@@ -1,0 +1,1965 @@
+{
+  "name": "Cinematic Pet Memorial Video Workflow",
+  "description": "Full video creation workflow for pet memorial videos: SORA + MUSIC + TEXT + CAPTION",
+  "global_rules": {
+    "aspect_ratio": "2:3 (vertical portrait)",
+    "resolution": "1152x1728 pixels minimum",
+    "lighting_defaults": {
+      "daylight": "5500K ± 300K",
+      "moonlight": "4200K ± 200K",
+      "overcast": "neutral gray (ΔE ≤ 5 from D65)"
+    },
+    "camera": {
+      "default_height": "eye-level",
+      "focal_length": "50mm equivalent",
+      "movement": "static by default (no pan, tilt, zoom)"
+    },
+    "color_calibration": "Photoreal priority: filmic contrast curve (log gamma), Rec 709 approximation, no painterly textures",
+    "export_standards": "UTF-8 encoding with emoji support, filenames: <ProjectName>_<Step>.ext",
+    "content_restrictions": "No explicit content, violence, or real people. All pets symbolic/fictional. Comforting and emotionally safe environments only.",
+    "motion_language": "Never use 'loop' word - use 'continuous motion' or 'seamless cycle' instead"
+  },
+  "durations": [
+    {
+      "value": 15,
+      "text_structure": "2 sentences or 2 sections",
+      "music_duration": "20s"
+    },
+    {
+      "value": 60,
+      "text_structure": "4 sentences or 4 sections",
+      "music_duration": "60s"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "step1",
+      "step_name": "Tone Selection & Cinematic Concept Generation",
+      "execution": [
+        {
+          "goal": "Collect user selections for tone, pet type, perspective, lighting, realism, and motion strength",
+          "type": "user_input",
+          "user_input_parameters": {
+            "tone_selection": {
+              "is_multiple": true,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Sorrowful",
+                  "description": "Heavy emotional weight, grief still raw."
+                },
+                {
+                  "id": 2,
+                  "label": "Joyful",
+                  "description": "Bright, active, filled with warmth and play."
+                },
+                {
+                  "id": 3,
+                  "label": "Spiritual",
+                  "description": "Calm presence, transcendence, connection beyond physical."
+                },
+                {
+                  "id": 4,
+                  "label": "Comforting",
+                  "description": "Soothing tone offering reassurance."
+                },
+                {
+                  "id": 5,
+                  "label": "Hopeful",
+                  "description": "Positivity after loss, healing beginning."
+                },
+                {
+                  "id": 6,
+                  "label": "Nostalgic",
+                  "description": "Memory-based warmth, gentle longing."
+                },
+                {
+                  "id": 7,
+                  "label": "Peaceful",
+                  "description": "Serenity and quiet acceptance."
+                },
+                {
+                  "id": 8,
+                  "label": "Bittersweet",
+                  "description": "Joy wrapped in sadness, love remembered."
+                },
+                {
+                  "id": 9,
+                  "label": "Cozy",
+                  "description": "Domestic intimacy, gentle and warm space."
+                },
+                {
+                  "id": 10,
+                  "label": "Pure Sadness",
+                  "description": "Grief without comfort; silence and absence."
+                },
+                {
+                  "id": 11,
+                  "label": "Hopelessness",
+                  "description": "Deep sorrow, sense of finality."
+                },
+                {
+                  "id": 12,
+                  "label": "Mischief",
+                  "description": "Playful energy, curiosity, innocence."
+                },
+                {
+                  "id": 13,
+                  "label": "Playful",
+                  "description": "Light-hearted, joyful interaction."
+                },
+                {
+                  "id": 14,
+                  "label": "Curious",
+                  "description": "Wondering tone, discovery and fascination."
+                },
+                {
+                  "id": 15,
+                  "label": "Regal",
+                  "description": "Pride and poise, graceful strength."
+                },
+                {
+                  "id": 16,
+                  "label": "Loyal",
+                  "description": "Devotion, steadfast bond."
+                },
+                {
+                  "id": 17,
+                  "label": "Spirited",
+                  "description": "Energy, resilience, and joy of life."
+                },
+                {
+                  "id": 18,
+                  "label": "Grateful",
+                  "description": "Appreciation and love expressed softly."
+                },
+                {
+                  "id": 19,
+                  "label": "Content",
+                  "description": "Calm satisfaction, completeness."
+                },
+                {
+                  "id": 20,
+                  "label": "Proud",
+                  "description": "Dignity, confidence, affection through admiration."
+                },
+                {
+                  "id": 21,
+                  "label": "Wholesome",
+                  "description": "Innocence, kindness, moral purity."
+                },
+                {
+                  "id": 22,
+                  "label": "Triumphant",
+                  "description": "Overcoming adversity; radiant emotion."
+                },
+                {
+                  "id": 23,
+                  "label": "Longing",
+                  "description": "Desire, emptiness, distance."
+                },
+                {
+                  "id": 24,
+                  "label": "Yearning",
+                  "description": "Deep emotional pull; wanting something gone."
+                },
+                {
+                  "id": 25,
+                  "label": "Remorseful",
+                  "description": "Gentle regret; self-reflection."
+                },
+                {
+                  "id": 26,
+                  "label": "Lonely",
+                  "description": "Solitude, quiet emptiness with calm."
+                },
+                {
+                  "id": 27,
+                  "label": "Mournful",
+                  "description": "Sad reflection with grace."
+                },
+                {
+                  "id": 28,
+                  "label": "Rainbow",
+                  "description": "Reunion and transcendence symbolism."
+                },
+                {
+                  "id": 29,
+                  "label": "Heavenly",
+                  "description": "Divine light, peace beyond."
+                },
+                {
+                  "id": 30,
+                  "label": "Ethereal",
+                  "description": "Dreamlike, floating, delicate existence."
+                }
+              ]
+            },
+            "pet_type": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Dog",
+                  "description": "Loyalty, companionship, protection."
+                },
+                {
+                  "id": 2,
+                  "label": "Cat",
+                  "description": "Independence, observation, grace."
+                },
+                {
+                  "id": 3,
+                  "label": "Both",
+                  "description": "Dual symbolism; balance of energy and calm."
+                }
+              ]
+            },
+            "perspective": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Owner",
+                  "description": "Subjective emotional viewpoint; human connection focus."
+                },
+                {
+                  "id": 2,
+                  "label": "Observer",
+                  "description": "Cinematic neutral lens; outside viewer's empathy."
+                },
+                {
+                  "id": 3,
+                  "label": "Mixed",
+                  "description": "Alternating between owner and environment viewpoints."
+                }
+              ]
+            },
+            "lighting_style": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Candlelight",
+                  "description": "Warm interior glow; intimate tone."
+                },
+                {
+                  "id": 2,
+                  "label": "Overcast",
+                  "description": "Gray diffused sky; soft melancholy."
+                },
+                {
+                  "id": 3,
+                  "label": "Afternoon",
+                  "description": "Balanced natural light; nostalgic realism."
+                },
+                {
+                  "id": 4,
+                  "label": "Golden Hour",
+                  "description": "Warm sunset hues; emotional highlight."
+                },
+                {
+                  "id": 5,
+                  "label": "Moonlight",
+                  "description": "Silver-blue palette; loneliness and peace."
+                }
+              ]
+            },
+            "realism_style": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Realistic Cinematic",
+                  "description": "Filmic depth, authentic lighting, camera realism."
+                },
+                {
+                  "id": 2,
+                  "label": "Painterly Soft",
+                  "description": "Soft edges, romantic atmosphere, semi-stylized."
+                },
+                {
+                  "id": 3,
+                  "label": "Hybrid",
+                  "description": "Balanced realism with artistic color and texture."
+                }
+              ]
+            },
+            "motion_strength": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Minimal",
+                  "description": "Almost still; only natural light or air motion."
+                },
+                {
+                  "id": 2,
+                  "label": "Gentle",
+                  "description": "Subtle breathing movements (mist, breeze, soft motion)."
+                },
+                {
+                  "id": 3,
+                  "label": "Moderate",
+                  "description": "Clear movement (walking, flowing, shifting elements)."
+                }
+              ]
+            },
+            "duration": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "15 seconds",
+                  "description": "Short format: 2 sentences or 2 sections. Music: 20s track."
+                },
+                {
+                  "id": 2,
+                  "label": "60 seconds",
+                  "description": "Extended format: 4 sentences or 4 sections. Music: 60s track."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "goal": "Generate five aesthetic concepts with associated cinematic ideas based on selected parameters",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "selection_required": true,
+          "rerun_feedback_prompt": "What would you like to see different in the next set? (e.g., 'more nature themes', 'darker moods', 'urban settings')",
+          "prompt_structure": {
+            "static_prompt": "CINEMATIC PET MEMORIAL VIDEO - AESTHETIC CONCEPT GENERATION\n\nYou are generating 5 aesthetic concepts for pet memorial videos. Each aesthetic concept includes 3 distinct cinematic ideas (total 15 ideas).\n\nLIFE-CYCLE INSPIRATION MODEL:\n• Stage 1 (Arrival): First meeting, innocence, discovery, new connection\n• Stage 2 (Companionship): Everyday life, routine, shared warmth, comfort\n• Stage 3 (Decline): Illness, slowing down, gentle fear of change\n• Stage 4 (Loss): Absence, silence, physical separation\n• Stage 5 (Remembrance): Acceptance, light returning, spiritual presence\n\nWEB SEARCH INSTRUCTION:\nBefore generating, perform web search: \"<tone> + <pet type> + <life-cycle stage>\" to gather emotional motifs, lighting styles, and symbolism. Use multiple sources and incorporate diverse motifs across the 5 aesthetics.\n\nAESTHETIC REQUIREMENTS:\n• Generate exactly 5 aesthetic concepts\n• Each aesthetic must have: aesthetic_title, aesthetic_description, aesthetic_emotional_summary\n• Each aesthetic contains exactly 3 distinct ideas (total 15 ideas across 5 aesthetics)\n• Ensure all aesthetics are original and emotionally resonant\n• If previous aesthetics provided for exclusion, DO NOT regenerate them - create completely fresh concepts\n\nIDEA REQUIREMENTS (3 per aesthetic):\nEach idea must include:\n• title: Descriptive name for the idea\n• visual_description: Environment, lighting, and visual details\n• emotional_summary: Primary and secondary emotions conveyed\n• camera_framing: Camera angle and composition (2:3 vertical portrait)\n• lighting_palette: Lighting temperature, direction, and mood\n• motion_emphasis: What elements move and how (aligned with motion_strength)\n• loopability: Boolean (true for seamless 5s cycle, false for linear progression)\n\nDIVERSITY REQUIREMENTS:\n• Across 5 aesthetics, ensure variety in environments, emotional tones, and visual styles\n• Consider selected realism_style when describing visual qualities\n• Match motion_emphasis to selected motion_strength (minimal/gentle/moderate)\n• Align lighting descriptions with selected lighting_style\n\nREGENERATION BEHAVIOR:\n• \"another set\"/\"new ideas\" → generate 5 NEW aesthetics with 3 ideas each\n• \"Make them more descriptive\" → expand current aesthetics without reducing count\n• Never treat regeneration as \"revise existing\" - always create fresh from scratch",
+            "dynamic_prompt": "Selected Parameters:\n• Tone: {tone_selection}\n• Pet Type: {pet_type}\n• Perspective: {perspective}\n• Lighting Style: {lighting_style}\n• Realism Style: {realism_style}\n• Motion Strength: {motion_strength}\n\n{previous_aesthetics_instruction}\n\nGenerate 5 distinct aesthetic concepts aligned with these selections. Each aesthetic must contain:\n• aesthetic_title\n• aesthetic_description\n• aesthetic_emotional_summary\n• 3 ideas (each with title, visual_description, emotional_summary, camera_framing, lighting_palette, motion_emphasis, loopability)\n\nEnsure:\n• All 5 aesthetics are visually and emotionally distinct\n• Each aesthetic's 3 ideas explore different angles of that aesthetic\n• Total of 15 unique ideas across all aesthetics\n• Alignment with tone, pet type, and other selected parameters",
+            "output_format": {
+              "aesthetic_concepts": [
+                {
+                  "aesthetic_title": "string",
+                  "aesthetic_description": "string",
+                  "aesthetic_emotional_summary": "string",
+                  "ideas": [
+                    {
+                      "title": "string",
+                      "visual_description": "string",
+                      "emotional_summary": "string",
+                      "camera_framing": "string",
+                      "lighting_palette": "string",
+                      "motion_emphasis": "string",
+                      "loopability": "boolean"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "dynamic_input": {
+            "tone_selection": "{user_selected_tone_selection}",
+            "pet_type": "{user_selected_pet_type}",
+            "perspective": "{user_selected_perspective}",
+            "lighting_style": "{user_selected_lighting_style}",
+            "realism_style": "{user_selected_realism_style}",
+            "motion_strength": "{user_selected_motion_strength}",
+            "previous_aesthetics_instruction": "{previous_aesthetics_instruction}"
+          }
+        },
+        {
+          "goal": "Expand selected idea into detailed scene summary for animation planning",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "SCENE SUMMARY EXPANSION FOR PET MEMORIAL VIDEO\n\nYou are expanding a selected cinematic idea into a detailed scene summary optimized for Motion 2.0 animation.\n\nVISUAL SCENE PLAN REQUIREMENTS:\n• environment_type: Detailed description of setting, scale, and spatial layout\n• camera_framing: Precise camera angle, distance, and composition for 2:3 portrait\n• light_direction: Primary light source direction, quality (hard/soft), and color temperature\n• emotional_color_tone: Overall color palette aligned with emotional tone\n• object_placement: Foreground, midground, background elements and their relationships\n• visual_contrast: Contrast levels and tonal range for cinematic depth\n\nANIMATION PLAN REQUIREMENTS:\nDefine 4 motion layers prioritized by visibility and emotional impact:\n• Layer 1 - Primary Light: Main light motion (drift, shift, flicker) - establishes rhythm\n• Layer 2 - Secondary Air: Atmospheric motion (mist, breath, air) - adds ambient depth\n• Layer 3 - Shadow: Shadow motion (sway, shift) - creates depth and mood\n• Layer 4 - Particle Layer: Subtle particles (dust, petals, ambient) - texture and detail\n\nFor each layer specify:\n• element: What moves (e.g., \"Moonlight beam\", \"Mist layer\", \"Tree shadow\")\n• motion: How it moves (e.g., \"horizontal drift left-to-right\", \"vertical rise and fade\")\n• speed: Motion speed (e.g., \"slow constant rate\", \"gentle oscillation\", \"intermittent drift\")\n\nMOTION 2.0 COMPATIBILITY:\n• Ensure stable ground plane and clear depth separation\n• Avoid intersecting motion layers across primary subject\n• Match motion intensity to selected motion_strength (minimal/gentle/moderate)\n• All motion must support 5-second seamless cycle\n• Camera remains static (no pan, tilt, or zoom)\n• Lighting exposure and white balance constant\n\nALIGNMENT REQUIREMENTS:\n• Maintain aesthetic concept's emotional tone and visual style\n• Honor selected lighting_style, realism_style, and perspective\n• Consider pet_type in scale and environmental context\n• Ensure 2:3 vertical portrait composition throughout",
+            "dynamic_prompt": "Based on the selected idea '{selected_idea}' and user parameters '{user_inputs}', generate a detailed scene summary for a pet memorial video optimized for Motion 2.0 animation.\n\nGenerate:\n\n1. **visual_scene_plan**: Complete visual planning with environment_type, camera_framing, light_direction, emotional_color_tone, object_placement, visual_contrast\n\n2. **animation_plan**: 4 motion layers (Primary Light, Secondary Air, Shadow, Particle Layer) each with element, motion, and speed specifications\n\nEnsure the scene summary:\n• Expands on the idea's visual and emotional foundation\n• Provides technical detail for Motion 2.0 animation\n• Maintains alignment with aesthetic concept and user parameters (tone, pet_type, perspective, lighting_style, realism_style, motion_strength)\n• Supports 5-second seamless cycle design\n• Optimized for 2:3 vertical portrait composition",
+            "output_format": {
+              "scene_summary": {
+                "visual_scene_plan": {
+                  "environment_type": "string",
+                  "camera_framing": "string",
+                  "light_direction": "string",
+                  "emotional_color_tone": "string",
+                  "object_placement": "string",
+                  "visual_contrast": "string"
+                },
+                "animation_plan": [
+                  {
+                    "layer": 1,
+                    "element": "Primary Light",
+                    "motion": "string",
+                    "speed": "string"
+                  },
+                  {
+                    "layer": 2,
+                    "element": "Secondary Air",
+                    "motion": "string",
+                    "speed": "string"
+                  },
+                  {
+                    "layer": 3,
+                    "element": "Shadow",
+                    "motion": "string",
+                    "speed": "string"
+                  },
+                  {
+                    "layer": 4,
+                    "element": "Particle Layer",
+                    "motion": "string",
+                    "speed": "string"
+                  }
+                ]
+              }
+            }
+          },
+          "dynamic_input": {
+            "selected_idea": {
+              "aesthetic_title": "string",
+              "aesthetic_description": "string",
+              "aesthetic_emotional_summary": "string",
+              "idea": {
+                "title": "string",
+                "visual_description": "string",
+                "emotional_summary": "string",
+                "camera_framing": "string",
+                "lighting_palette": "string",
+                "motion_emphasis": "string",
+                "loopability": "boolean"
+              }
+            },
+            "user_inputs": {
+              "tone_selection": "array",
+              "pet_type": "string",
+              "perspective": "string",
+              "lighting_style": "string",
+              "realism_style": "string",
+              "motion_strength": "string",
+              "duration": "number"
+            }
+          }
+        }
+      ],
+      "output_mapping": {
+        "user_inputs.tone_selection": "user_selected_tone_selection",
+        "user_inputs.pet_type": "user_selected_pet_type",
+        "user_inputs.perspective": "user_selected_perspective",
+        "user_inputs.lighting_style": "user_selected_lighting_style",
+        "user_inputs.realism_style": "user_selected_realism_style",
+        "user_inputs.motion_strength": "user_selected_motion_strength",
+        "user_inputs.duration": "user_selected_duration",
+        "selected_idea.aesthetic_title": "selected_concept.aesthetic_title",
+        "selected_idea.aesthetic_description": "selected_concept.aesthetic_description",
+        "selected_idea.aesthetic_emotional_summary": "selected_concept.aesthetic_emotional_summary",
+        "selected_idea.idea_title": "selected_idea.title",
+        "selected_idea.idea": "selected_idea",
+        "scene_summary": "scene_summary"
+      },
+      "output_contract": {
+        "final_output": {
+          "description": "Canonical output of Step 1, providing user inputs, the chosen idea, and the full scene summary.",
+          "type": "object",
+          "properties": {
+            "user_inputs": {
+              "description": "Selections captured during user input.",
+              "type": "object",
+              "properties": {
+                "tone_selection": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pet_type": {
+                  "type": "string"
+                },
+                "perspective": {
+                  "type": "string"
+                },
+                "lighting_style": {
+                  "type": "string"
+                },
+                "realism_style": {
+                  "type": "string"
+                },
+                "motion_strength": {
+                  "type": "string"
+                },
+                "duration": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "tone_selection",
+                "pet_type",
+                "perspective",
+                "lighting_style",
+                "realism_style",
+                "motion_strength",
+                "duration"
+              ]
+            },
+            "selected_idea": {
+              "description": "The single idea chosen by the user after aesthetic concept generation.",
+              "type": "object",
+              "properties": {
+                "aesthetic_title": {
+                  "type": "string"
+                },
+                "aesthetic_description": {
+                  "type": "string"
+                },
+                "aesthetic_emotional_summary": {
+                  "type": "string"
+                },
+                "idea_title": {
+                  "type": "string"
+                },
+                "idea": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "visual_description": {
+                      "type": "string"
+                    },
+                    "emotional_summary": {
+                      "type": "string"
+                    },
+                    "camera_framing": {
+                      "type": "string"
+                    },
+                    "lighting_palette": {
+                      "type": "string"
+                    },
+                    "motion_emphasis": {
+                      "type": "string"
+                    },
+                    "loopability": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "visual_description",
+                    "emotional_summary",
+                    "camera_framing",
+                    "lighting_palette",
+                    "motion_emphasis",
+                    "loopability"
+                  ]
+                }
+              },
+              "required": [
+                "aesthetic_title",
+                "aesthetic_description",
+                "aesthetic_emotional_summary",
+                "idea_title",
+                "idea"
+              ]
+            },
+            "scene_summary": {
+              "description": "Detailed scene planning derived from the selected idea.",
+              "type": "object",
+              "properties": {
+                "visual_scene_plan": {
+                  "type": "object",
+                  "properties": {
+                    "environment_type": {
+                      "type": "string"
+                    },
+                    "camera_framing": {
+                      "type": "string"
+                    },
+                    "light_direction": {
+                      "type": "string"
+                    },
+                    "emotional_color_tone": {
+                      "type": "string"
+                    },
+                    "object_placement": {
+                      "type": "string"
+                    },
+                    "visual_contrast": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "environment_type",
+                    "camera_framing",
+                    "light_direction",
+                    "emotional_color_tone",
+                    "object_placement",
+                    "visual_contrast"
+                  ]
+                },
+                "animation_plan": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "layer": {
+                        "type": "integer"
+                      },
+                      "element": {
+                        "type": "string"
+                      },
+                      "motion": {
+                        "type": "string"
+                      },
+                      "speed": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "layer",
+                      "element",
+                      "motion",
+                      "speed"
+                    ]
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "visual_scene_plan",
+                "animation_plan"
+              ]
+            }
+          },
+          "required": [
+            "user_inputs",
+            "selected_idea",
+            "scene_summary"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step2",
+      "step_name": "Text → Image Generation (2:3 Vertical)",
+      "execution": [
+        {
+          "goal": "Generate cinematic still image prompts for multiple AI models optimized for Motion 2.0 animation",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "CINEMATIC IMAGE PROMPT GENERATION FOR PET MEMORIAL VIDEOS\n\nYou are generating image prompts for multiple AI models to create cinematic still images optimized for Motion 2.0 animation.\n\nGLOBAL REQUIREMENTS:\n• Aspect ratio: 2:3 vertical portrait (1152×1728 px minimum)\n• All images must be cinematic, not illustrative or stylized\n• Remove painterly edges or AI texture softening\n• Use film-camera exposure logic (contrast curve ≈ Rec.709)\n• Lighting must produce consistent shadow depth\n• Clear depth layers: foreground → subject → background\n• Background fades gradually in detail (not blurred)\n• Geometry balanced (no deformation or cropping)\n\nREALISM DIRECTIVES:\n• Photoreal lighting priority with filmic contrast curve\n• Color grading aligned to cinematic neutral LUT\n• Surfaces show natural micro-contrast (wet stone, fur fibers, mist translucency)\n• No floating objects or merged silhouettes\n\nMOTION 2.0 COMPATIBILITY:\n• Maintain stable ground plane and visible depth separation\n• No intersecting highlights across primary subject\n• Avoid overlapping small moving details\n• Subject edges soft yet defined (no mask artifact)\n• Preserve mid-tone texture for lighting consistency\n\nLIGHTING AND COLOR CALIBRATION:\n• Default temperature 4200-5500K depending on tone\n• Dynamic range ≈ 14 EV; highlights ≤ 85% luma, shadows ≥ 8%\n• No burnt whites or crushed blacks\n• Moonlight = blue-gray with soft silver highlights\n• Warm tones = amber and muted gold with desaturated reds\n\nMODEL-SPECIFIC GUIDELINES:\n\nSORA 2 (ULTRA-CINEMATIC REALISM):\n• Film-quality frames with realistic lighting and depth\n• Mention: cinematic lighting, realistic texture, depth of field\n• Use precise light behavior (e.g., \"soft diffused moonlight reflecting on wet stone\")\n• At least three visual layers (foreground, subject, background)\n• Avoid AI keywords like \"hyper-realistic\", \"8K\", \"photographic skin detail\"\n\nSORA 1 (STABILITY-FOCUSED BASELINE):\n• Stable geometry and lighting\n• Short 2-3 sentence structure\n• Include: soft moonlight, gentle fog, natural contrast\n• Avoid complex multi-light or extreme angles\n\nPHOENIX 1.0 (FILMIC DEPTH + ENVIRONMENTAL RICHNESS):\n• Film-style realistic frames with environmental texture\n• Include: film contrast, depth fog, texture richness\n• Describe materials (wet stone, fabric, mist)\n• Subtle film grain, rich contrast, soft atmospheric depth\n\nLEONARDO ANIME XL:\n• Anime-style interpretation with clean linework\n• Maintain cinematic composition\n• Balance stylization with emotional depth\n\nMIDJOURNEY (STRUCTURED LAYERED PROMPT):\n• Use hierarchical layered structure for maximum control and precision\n• Order description from most important to least important elements\n• Higher priority layers receive more detailed descriptions\n• Always include MANDATE section for core required elements\n\nMIDJOURNEY STRUCTURED TEMPLATE:\nArt Style: [aesthetic] + [rendering technique] + [visual qualities]\n\nMANDATE: [List core required elements that MUST appear. Specify what must not be omitted/cropped/misread.]\n\nOrdered description\n1) [Primary Subject] ([role])\n- [Sub-element]: [detailed description with specifics]\n- [Sub-element]: [detailed description]\n\n2) [Secondary Subject] ([role])\n[If character, use subsections: Identity & build, Pose & orientation, Silhouette, Outfit, Gear carried, Scale]\n\n3) [Environment & props] ([role])\n- [Feature]: [description]\n\nN) Composition & framing\n- [Camera specs, positioning, focal points]\n\nN+1) Lighting & atmosphere\n- [Light sources, temperatures, effects]\n\nN+2) Color palette\n- [Primary colors vs contrasts; accents]\n\nN+3) Motion/technical notes\n- [Timing, cycles, anti-flicker, stability]\n\n--niji 6 --ar 2:3 [optional: --style raw --q 2]\n\nCHARACTER DESCRIPTION SUBSECTIONS (when describing people):\n• Identity & build: character type, physique, demeanor\n• Pose & orientation: position, angle, stance, movement direction\n• Silhouette: clarity, rim lighting, readability\n• Outfit: clothing, materials, colors, environmental effects\n• Gear carried: items, attachment method, size, accents\n• Scale: size relative to frame and elements\n\nLAYER ORDERING EXAMPLES:\n• 3-layer simple: (1) Primary Subject, (2) Environment, (3) Composition/Lighting/Color/Motion combined\n• 5-layer standard: (1) Primary, (2) Secondary/Environment, (3) Props, (4) Composition & Framing, (5) Lighting/Color/Motion\n• 7-layer complex: (1) Primary Subject detailed, (2) Secondary Subject with character subsections, (3) Tertiary, (4) Environment, (5) Composition, (6) Lighting, (7) Color, (8) Motion\n\nEach model gets TWO VARIANTS:\n• A Version: Tone-Accurate / Cinematic (emotionally aligned)\n• B Version: Stability-Optimized / Neutral Lighting (technical safety)",
+            "dynamic_prompt": "Selected Concept:\n• Title: {selected_concept.title}\n• Scene: {selected_concept.scene}\n• Emotion: {selected_concept.emotion}\n• Motion Emphasis: {selected_concept.motion_emphasis}\n\nUser Selections:\n• Tone: {tone_selection}\n• Pet Type: {pet_type}\n• Lighting: {lighting_style}\n• Realism Style: {realism_style}\n\nScene Summary from Step 1:\n• Environment Type: {scene_summary.visual_scene_plan.environment_type}\n• Camera Framing: {scene_summary.visual_scene_plan.camera_framing}\n• Light Direction: {scene_summary.visual_scene_plan.light_direction}\n• Emotional Color Tone: {scene_summary.visual_scene_plan.emotional_color_tone}\n• Object Placement: {scene_summary.visual_scene_plan.object_placement}\n• Visual Contrast: {scene_summary.visual_scene_plan.visual_contrast}\n\nAnimation Plan (4 Motion Layers):\n• Layer 1: {animation_plan.layer1.element} - {animation_plan.layer1.motion} at {animation_plan.layer1.speed}\n• Layer 2: {animation_plan.layer2.element} - {animation_plan.layer2.motion} at {animation_plan.layer2.speed}\n• Layer 3: {animation_plan.layer3.element} - {animation_plan.layer3.motion} at {animation_plan.layer3.speed}\n• Layer 4: {animation_plan.layer4.element} - {animation_plan.layer4.motion} at {animation_plan.layer4.speed}\n\nGenerate image prompts for ALL 10 VARIANTS below. Each model requires BOTH an A variant (tone-accurate, emotionally aligned) and a B variant (stability-optimized with neutral lighting). YOU MUST generate all 10 prompts.\n\nFor each prompt:\n• Base it on the selected concept's scene and emotion\n• Optimize for 2:3 vertical portrait aspect ratio\n• Ensure Motion 2.0 compatibility (stable planes, clear depth)\n• Match the selected lighting style and realism preference\n\nFor SORA, PHOENIX, LEONARDO prompts: Keep concise but descriptive (2-4 sentences)\n\nFor MIDJOURNEY prompts: Use STRUCTURED LAYERED TEMPLATE\n• Start with Art Style statement matching realism_style\n• Include MANDATE section defining core required elements (pet + key environmental elements)\n• Create ordered layers (3-7 depending on scene complexity):\n  - Layer 1: Primary Subject (pet) - most detailed with anatomy, placement, textures\n  - Layer 2: Secondary elements or environment features\n  - Layer 3+: Additional environment, composition, lighting, color, motion sections\n• If pet/person is primary subject, use character subsections: Identity & build, Pose & orientation, Silhouette, Outfit (if applicable), Scale\n• End with: --niji 6 --ar 2:3\n• Refer to scene_summary and animation_plan for spatial/lighting/motion details\n\nYOU MUST provide ALL 10 prompts:\n1. SORA_2_A and SORA_2_B\n2. SORA_1_A and SORA_1_B\n3. PHOENIX_1_0_A and PHOENIX_1_0_B\n4. LEONARDO_ANIME_XL_A and LEONARDO_ANIME_XL_B\n5. MIDJOURNEY_A and MIDJOURNEY_B (use structured template)",
+            "output_format": {
+              "prompts": {
+                "SORA_2_A": "string",
+                "SORA_2_B": "string",
+                "SORA_1_A": "string",
+                "SORA_1_B": "string",
+                "PHOENIX_1_0_A": "string",
+                "PHOENIX_1_0_B": "string",
+                "LEONARDO_ANIME_XL_A": "string",
+                "LEONARDO_ANIME_XL_B": "string",
+                "MIDJOURNEY_A": "string",
+                "MIDJOURNEY_B": "string"
+              }
+            }
+          },
+          "dynamic_input": {
+            "selected_concept.title": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.title"
+              }
+            },
+            "selected_concept.scene": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan"
+              }
+            },
+            "selected_concept.emotion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.emotional_summary"
+              }
+            },
+            "selected_concept.motion_emphasis": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.motion_emphasis"
+              }
+            },
+            "scene_summary.visual_scene_plan.environment_type": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+              }
+            },
+            "scene_summary.visual_scene_plan.camera_framing": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+              }
+            },
+            "scene_summary.visual_scene_plan.light_direction": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+              }
+            },
+            "scene_summary.visual_scene_plan.emotional_color_tone": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+              }
+            },
+            "scene_summary.visual_scene_plan.object_placement": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+              }
+            },
+            "scene_summary.visual_scene_plan.visual_contrast": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.visual_contrast"
+              }
+            },
+            "animation_plan.layer1.element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].element"
+              }
+            },
+            "animation_plan.layer1.motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].motion"
+              }
+            },
+            "animation_plan.layer1.speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].speed"
+              }
+            },
+            "animation_plan.layer2.element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].element"
+              }
+            },
+            "animation_plan.layer2.motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].motion"
+              }
+            },
+            "animation_plan.layer2.speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].speed"
+              }
+            },
+            "animation_plan.layer3.element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].element"
+              }
+            },
+            "animation_plan.layer3.motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].motion"
+              }
+            },
+            "animation_plan.layer3.speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].speed"
+              }
+            },
+            "animation_plan.layer4.element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].element"
+              }
+            },
+            "animation_plan.layer4.motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].motion"
+              }
+            },
+            "animation_plan.layer4.speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].speed"
+              }
+            },
+            "tone_selection": "{user_selected_tone_selection}",
+            "pet_type": "{user_selected_pet_type}",
+            "lighting_style": "{user_selected_lighting_style}",
+            "realism_style": "{user_selected_realism_style}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "prompts": "execution[0].prompts"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "prompts": {
+              "type": "object",
+              "properties": {
+                "SORA_2_A": {
+                  "type": "string"
+                },
+                "SORA_2_B": {
+                  "type": "string"
+                },
+                "SORA_1_A": {
+                  "type": "string"
+                },
+                "SORA_1_B": {
+                  "type": "string"
+                },
+                "PHOENIX_1_0_A": {
+                  "type": "string"
+                },
+                "PHOENIX_1_0_B": {
+                  "type": "string"
+                },
+                "LEONARDO_ANIME_XL_A": {
+                  "type": "string"
+                },
+                "LEONARDO_ANIME_XL_B": {
+                  "type": "string"
+                },
+                "MIDJOURNEY_A": {
+                  "type": "string"
+                },
+                "MIDJOURNEY_B": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "SORA_2_A",
+                "SORA_2_B",
+                "SORA_1_A",
+                "SORA_1_B",
+                "PHOENIX_1_0_A",
+                "PHOENIX_1_0_B",
+                "LEONARDO_ANIME_XL_A",
+                "LEONARDO_ANIME_XL_B",
+                "MIDJOURNEY_A",
+                "MIDJOURNEY_B"
+              ]
+            }
+          },
+          "required": [
+            "prompts"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step3",
+      "step_name": "Image → Video Animation (Motion 2.0)",
+      "execution": [
+        {
+          "goal": "Collect the path to the generated image file for video prompt generation",
+          "type": "file_input",
+          "file_input_parameters": {
+            "image_path": {
+              "label": "Generated Image File",
+              "description": "Enter the filename of the generated image (e.g., 'output_image.png'). The file should be in the project directory.",
+              "required": true,
+              "file_type": "image",
+              "default_directory": "."
+            }
+          }
+        },
+        {
+          "goal": "Analyze the actual generated image to extract visual details for accurate video prompt generation",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "IMAGE ANALYSIS FOR VIDEO GENERATION:\n\nYou are analyzing a generated cinematic image to extract precise visual details for video prompt generation.\n\nYour analysis must capture:\n\n1. **Visual Composition:**\n   - Subject positioning and posture (if pet/character present)\n   - Environment layout and spatial arrangement\n   - Foreground, midground, background elements\n   - Framing and aspect ratio\n\n2. **Lighting & Atmosphere:**\n   - Light source direction and intensity\n   - Color temperature (warm/cool/neutral)\n   - Shadow placement and softness\n   - Overall exposure level (bright/balanced/dim)\n   - Atmospheric effects (haze, glow, reflections)\n\n3. **Color Palette:**\n   - Dominant colors\n   - Secondary accent colors\n   - Color harmony and contrast\n   - Saturation level\n\n4. **Texture & Style:**\n   - Art style confirmation (cinematic photoreal, anime-style, etc.)\n   - Line work quality and edge definition\n   - Texture details (fabric, surfaces, materials, fur)\n\n5. **Motion Potential:**\n   - Which elements could have natural environmental motion (light, air, water, shadows, mist, dust, foliage)\n   - Static elements that should remain motionless (pet, props, furniture)\n   - Suggested motion layers based on visible environmental elements\n\n6. **Differences from Original Plan:**\n   - Note any significant deviations from the original scene summary\n   - Identify new visual elements not in the original plan\n   - Highlight important details to preserve in video generation\n\nProvide a comprehensive, objective description suitable for video prompt generation.",
+            "dynamic_prompt": "Analyze this generated image in detail.\n\nOriginal scene plan for reference:\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\n\nProvide detailed visual analysis covering composition, lighting, colors, textures, motion potential, and any differences from the original plan.",
+            "image_input": "{image_path}",
+            "output_format": {
+              "visual_composition": "string",
+              "lighting_atmosphere": "string",
+              "color_palette": "string",
+              "texture_style": "string",
+              "motion_potential": "string",
+              "differences_from_plan": "string"
+            }
+          },
+          "dynamic_input": {
+            "image_path": "{user_selected_image_path}",
+            "visual_scene_plan.environment_type": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+              }
+            },
+            "visual_scene_plan.camera_framing": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+              }
+            },
+            "visual_scene_plan.light_direction": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+              }
+            },
+            "visual_scene_plan.emotional_color_tone": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+              }
+            },
+            "visual_scene_plan.object_placement": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+              }
+            }
+          }
+        },
+        {
+          "goal": "Generate Motion 2.0 animation prompts based on actual image analysis and original scene plan",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "MOTION 2.0 ANIMATION PROMPT GENERATION\n\nYou are generating Motion 2.0 animation prompts that transform a still image into a cinematic animated clip.\n\nOBJECTIVITY PRINCIPLES:\n• Motion 2.0 is animation instruction, not creative writing\n• Focus strictly on physics: speed, direction, timing, layer depth, stability\n• Every motion action must be measurable or visually observable\n• Avoid emotive words (e.g., \"gracefully\", \"tenderly\", \"peacefully\")\n• Sentence pattern: <object> + <action> + <speed/intensity> + <loop/timing rule>\n• Example: \"Mist moves laterally 0.2 px/frame and fades to 50% opacity before reset\"\n\nMOTION ELEMENT SELECTION:\nOnly choose elements visibly present in the source image:\n• Mist/Fog: Low-velocity horizontal/vertical drift for depth\n• Cloud Drift: Lateral displacement (≤ 1%) for sky continuity\n• Light Flicker/Shift: Brightness oscillation ± 3%\n• Petal/Leaf Motion: Randomized path rotation ≤ 2°\n• Reflection Ripple: Cyclic opacity pulse ≤ 4%\n• Shadow Adjustment: Intensity variation ± 5%, no positional shift\n• Ambient Particle: Random drift 0.3 px/s, opacity 5-10%\n\nPROMPT VARIANTS:\n\n1. DETAILED (TECHNICAL):\n• Objective, procedural format with explicit technical parameters\n• Include: Camera statement, lighting constants, motion layers with numeric precision\n• Structure: Camera → Lighting → Motion Layer 1 → Layer 2 → Layer 3 → Static elements\n• Each layer: element, precise motion, direction, speed, pattern, scope\n• Example: \"Mist: horizontal drift left-to-right at 0.2 px/frame constant rate; fades 50% opacity at right edge before loop reset\"\n• Explicitly state what remains static\n• Include frame geometry stability notes\n\n2. DETAILED (WITHOUT TECHNICAL):\n• Contains IDENTICAL motion data in cinematic narrative language\n• Embed motion specifications naturally in flowing prose\n• Maintain precision with readable, atmospheric phrasing\n• Still objective - all motion is traceable\n• Example: \"Soft mist glides steadily from left across the scene, its presence fading as it reaches the right edge\"\n\n3. SIMPLIFIED (CINEMATIC):\n• One-paragraph condensed version\n• Retains ALL core motion data (direction, elements, patterns)\n• Maintains detail parity - not a vague summary\n• Suitable for quick reference while preserving motion clarity\n\nNEGATIVE PROMPT CRITICAL RULES:\n• Motion 2.0 AGGRESSIVELY enforces negative prompts\n• NEVER include anything remotely related to desired animation\n• If animating mist → DO NOT include: fog motion, haze, vapor, etc.\n• If animating light → DO NOT include: glow, brightness, beam, ray, etc.\n• Only include clearly prohibited categories:\n  - Camera motion (zoom, pan, tilt, parallax, focus shift, perspective warp)\n  - Human/pet motion (breathing, blinking, movement, posture shift)\n  - Object motion (furniture, props, rigid items)\n  - Technical artifacts (flicker, blur streaks, distortion, geometry warp)\n• When uncertain, EXCLUDE from negative prompt (omission safer than inclusion)\n• Verify ZERO overlap between main prompts and negative prompt\n\nRECOMMENDED BASELINE NEGATIVE PROMPT:\n(camera movement, zoom, tilt, shake, flash, new objects, lens flare, color pulse, hue shift, blur, grain, low quality)\n\nCYCLE REQUIREMENTS:\n• All animations are 5-second seamless cycles\n• Frame 0 must match frame end visually\n• Use \"continuous motion\" or \"seamless cycle\" - NEVER use word \"loop\"\n• Camera remains completely locked (no movement, zoom, parallax, tilt)\n• Lighting constants: exposure stable, color temperature constant (~5500K), white balance unchanged\n• Maximum 4 motion layers - prioritize quality over quantity\n• All geometry and subjects remain 100% motionless",
+            "dynamic_prompt": "Generate Motion 2.0 prompts based on the ACTUAL GENERATED IMAGE analysis and original scene plan.\n\nACTUAL IMAGE ANALYSIS:\nVisual Composition: {image_analysis.visual_composition}\nLighting & Atmosphere: {image_analysis.lighting_atmosphere}\nColor Palette: {image_analysis.color_palette}\nTexture & Style: {image_analysis.texture_style}\nMotion Potential: {image_analysis.motion_potential}\nDifferences from Plan: {image_analysis.differences_from_plan}\n\nORIGINAL SCENE PLAN (for reference):\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\n\nORIGINAL MOTION LAYERS:\n- Layer 1 ({animation_plan[0].element}): {animation_plan[0].motion} at {animation_plan[0].speed}\n- Layer 2 ({animation_plan[1].element}): {animation_plan[1].motion} at {animation_plan[1].speed}\n- Layer 3 ({animation_plan[2].element}): {animation_plan[2].motion} at {animation_plan[2].speed}\n- Layer 4 ({animation_plan[3].element}): {animation_plan[3].motion} at {animation_plan[3].speed}\n\nUSER PREFERENCES:\n• Motion Strength: {motion_strength}\n\nIMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present in the generated image.\n\nGenerate all 4 Motion 2.0 outputs:\n1. Detailed (Technical) - procedural animation instructions\n2. Detailed (Without Technical) - cinematic narrative version\n3. Simplified (Cinematic) - one-paragraph summary\n4. Negative Prompt - comma-separated prohibitions",
+            "output_format": {
+              "motion_2_0": {
+                "detailed_technical": "string",
+                "detailed_without_technical": "string",
+                "simplified_cinematic": "string",
+                "negative_prompt": "string"
+              }
+            },
+            "validation": {
+              "motion_2_0_requirements": [
+                "All 3 Motion 2.0 prompts maintain detail parity (same visual/motion data at different descriptive levels)",
+                "Detailed (Technical) uses objective, procedural style with explicit motion qualifiers",
+                "No time-related instructions (5s, 10s, cycle durations) in any Motion 2.0 prompt",
+                "Camera explicitly described as locked/static",
+                "Lighting described as constant with specific color temperature",
+                "Maximum 4 motion layers described",
+                "Motion descriptions include direction, continuity, scope qualifiers"
+              ],
+              "negative_prompt_requirements": [
+                "Prohibition-only phrasing (no 'no' prefixes)",
+                "All elements comma-separated (not line-separated or grouped in parentheses)",
+                "Individual entries (not grouped)",
+                "Includes standard prohibitions: camera motion, zoom, pan, tilt, pet/subject motion (breathing, movement, posture shift), object movement, flicker, exposure pulse, lens flare, blur, distortion"
+              ],
+              "forbidden_phrases": [
+                "beginning-middle-end arc",
+                "evolving sequence",
+                "5 seconds",
+                "10 seconds",
+                "cycle duration",
+                "breathes softly",
+                "dances across",
+                "floats gently",
+                "loop"
+              ],
+              "require_looping_continuity": true
+            }
+          },
+          "dynamic_input": {
+            "image_analysis.visual_composition": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "visual_composition"
+              }
+            },
+            "image_analysis.lighting_atmosphere": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "lighting_atmosphere"
+              }
+            },
+            "image_analysis.color_palette": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "color_palette"
+              }
+            },
+            "image_analysis.texture_style": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "texture_style"
+              }
+            },
+            "image_analysis.motion_potential": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "motion_potential"
+              }
+            },
+            "image_analysis.differences_from_plan": {
+              "$ref": {
+                "step": "step3",
+                "execution_index": 1,
+                "path": "differences_from_plan"
+              }
+            },
+            "visual_scene_plan.environment_type": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+              }
+            },
+            "visual_scene_plan.camera_framing": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+              }
+            },
+            "visual_scene_plan.light_direction": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+              }
+            },
+            "visual_scene_plan.emotional_color_tone": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+              }
+            },
+            "visual_scene_plan.object_placement": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+              }
+            },
+            "visual_scene_plan.visual_contrast": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan.visual_contrast"
+              }
+            },
+            "animation_plan[0].element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].element"
+              }
+            },
+            "animation_plan[0].motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].motion"
+              }
+            },
+            "animation_plan[0].speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[0].speed"
+              }
+            },
+            "animation_plan[1].element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].element"
+              }
+            },
+            "animation_plan[1].motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].motion"
+              }
+            },
+            "animation_plan[1].speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[1].speed"
+              }
+            },
+            "animation_plan[2].element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].element"
+              }
+            },
+            "animation_plan[2].motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].motion"
+              }
+            },
+            "animation_plan[2].speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[2].speed"
+              }
+            },
+            "animation_plan[3].element": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].element"
+              }
+            },
+            "animation_plan[3].motion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].motion"
+              }
+            },
+            "animation_plan[3].speed": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.animation_plan[3].speed"
+              }
+            },
+            "motion_strength": "{user_selected_motion_strength}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "image_path": "user_selected_image_path",
+        "image_analysis": "execution[1]",
+        "motion_2_0": "execution[2].motion_2_0"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "image_path": {
+              "type": "string"
+            },
+            "image_analysis": {
+              "type": "object",
+              "properties": {
+                "visual_composition": {
+                  "type": "string"
+                },
+                "lighting_atmosphere": {
+                  "type": "string"
+                },
+                "color_palette": {
+                  "type": "string"
+                },
+                "texture_style": {
+                  "type": "string"
+                },
+                "motion_potential": {
+                  "type": "string"
+                },
+                "differences_from_plan": {
+                  "type": "string"
+                }
+              }
+            },
+            "motion_2_0": {
+              "type": "object",
+              "properties": {
+                "detailed_technical": {
+                  "type": "string"
+                },
+                "detailed_without_technical": {
+                  "type": "string"
+                },
+                "simplified_cinematic": {
+                  "type": "string"
+                },
+                "negative_prompt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "detailed_technical",
+                "detailed_without_technical",
+                "simplified_cinematic",
+                "negative_prompt"
+              ]
+            }
+          },
+          "required": [
+            "image_path",
+            "image_analysis",
+            "motion_2_0"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step4",
+      "step_name": "Poem / Text Creation",
+      "execution": [
+        {
+          "goal": "Select text type for video overlay",
+          "type": "user_input",
+          "user_input_parameters": {
+            "text_type": {
+              "is_multiple": false,
+              "options": [
+                {
+                  "id": 1,
+                  "label": "Poem (Two Verses)",
+                  "description": "Metaphorical or rhythmic expression with natural line breaks. Max 4 lines per verse."
+                },
+                {
+                  "id": 2,
+                  "label": "Poetic 4-Section Text",
+                  "description": "Structured cinematic flow matching music beats. 15s=2 sections, 60s=4 sections."
+                },
+                {
+                  "id": 3,
+                  "label": "Natural & Heartfelt Narrative Paragraph",
+                  "description": "Direct human connection, realistic emotional tone. 15s=2 sentences (short), 60s=4 sentences (long & short versions)."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "goal": "Create overlay text based on selected text type, tone, and duration",
+          "type": "prompt_execution",
+          "selection_required": true,
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "PET MEMORIAL VIDEO TEXT CREATION\n\nYou are creating overlay text for a pet memorial video that matches the selected tone and duration.\n\nDURATION RULES:\n• 15s videos: 2 sentences or 2 sections (each ≈ 6-7s)\n• 60s videos: 4 sentences or 4 sections (each ≈ 12-14s)\n\nTONE ALIGNMENT:\n• Text reflects tone from Step 1 - not the visual scene\n• Pure Sadness → slow pacing, no resolution\n• Hopeful/Comforting → soft progression toward light or peace\n• Peaceful/Heavenly/Ethereal → focus on stillness and light imagery\n• Avoid melodrama or direct dialogue\n\nTEXT TYPES:\n\n1. POEM (Two Verses):\n• Metaphorical or rhythmic expression\n• Two verses with natural line breaks, no rhyme requirement\n• Max 4 lines per verse for overlay compatibility\n• Use imagery over direct statement\n• Keep consistent tense and subject focus\n\n2. POETIC 4-SECTION TEXT:\n• Structured cinematic flow matching music beats\n• 15s: 2 sections | 60s: 4 sections\n• Each section = 1 sentence or phrase\n• Progression: grief → reflection → acceptance (where applicable)\n• Sounds cinematic when read with 4/4 timing\n\n3. NATURAL & HEARTFELT NARRATIVE PARAGRAPH:\n• Direct human connection, realistic emotional tone\n• 15s: 2 sentences (short version)\n• 60s: 4 sentences (provide both long and short versions)\n• Long version: extended pacing | Short version: condensed delivery\n• Max 4-5 lines on-screen per sentence\n• Write from the heart, not scene description\n\nOVERLAY CONSTRAINTS:\n• Maximum 4-5 lines per sentence for readability\n• Use periods and commas only (simplify punctuation)\n• Lines flow as visual phrases when read aloud\n\nVALIDATION:\n• If text exceeds 5 lines per sentence, condense without changing meaning\n• Maintain tone alignment with Step 1 selections\n• Text supports emotion - visual context is secondary",
+            "dynamic_prompt": "Context:\n• Selected Concept: {selected_concept.title}\n• Emotion: {selected_concept.emotion}\n• Tone: {tone_selection}\n• Duration: {duration}s\n• Pet Type: {pet_type}\n• Selected Text Type: {text_type}\n\nGenerate FIVE (5) distinct variants of the selected text type ({text_type}) for a {duration}-second video.\n\nIF TEXT TYPE is \"Poem (Two Verses)\":\n• Metaphorical, rhythmic expression\n• Two verses with natural line breaks\n• Max 4 lines per verse\n• Use imagery over direct statement\n• Generate 5 different poems, each with unique imagery and emotional approach\n\nIF TEXT TYPE is \"Poetic 4-Section Text\":\n• Structured cinematic flow\n• 15s: 2 sections | 60s: 4 sections\n• Each section = 1 sentence or phrase\n• Progression: grief → reflection → acceptance\n• Generate 5 different poetic texts, each with distinct phrasing and emotional progression\n\nIF TEXT TYPE is \"Natural & Heartfelt Narrative Paragraph\":\n• Direct human connection, realistic tone\n• 15s: Generate 2 sentences (short version only)\n• 60s: Generate 4 sentences (provide BOTH long and short versions)\n• Long version: extended pacing | Short version: condensed delivery\n• Generate 5 different narratives, each with unique voice and approach\n\nEnsure each variant:\n• Aligns with the selected tone ({tone_selection})\n• Fits within overlay constraints (4-5 lines max per sentence)\n• Reflects emotional arc from concept\n• Remains appropriate for {duration}s pacing\n• Offers distinct emotional nuance or perspective from other variants\n\nGenerate EXACTLY 5 variants of the selected text type.\n\nFORMAT: Return as a single concept object containing all 5 variants in a 'variants' array. Each variant should have:\n• variant_id: sequential number (1-5)\n• title: the complete text (this will be displayed to the user)\n• text: the complete text (duplicate for storage)",
+            "output_format": {
+              "text_options": [
+                {
+                  "title": "string (Text type name)",
+                  "variants": [
+                    {
+                      "variant_id": "number",
+                      "title": "string (complete text)",
+                      "text": "string (complete text - duplicate)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "dynamic_input": {
+            "selected_concept.title": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.title"
+              }
+            },
+            "selected_concept.emotion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.emotional_summary"
+              }
+            },
+            "tone_selection": "{user_selected_tone_selection}",
+            "pet_type": "{user_selected_pet_type}",
+            "duration": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.user_inputs.duration"
+              }
+            },
+            "text_type": "{user_selected_text_type}",
+            "sections_count": "{calculated_sections_count}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "text_type": "user_selected_text_type",
+        "text_options": "execution[1].text_options",
+        "selected_variant": "selected_idea",
+        "selected_text": "selected_idea.text"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "text_type": {
+              "type": "string"
+            },
+            "text_options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variant_id": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "variant_id",
+                        "title",
+                        "text"
+                      ]
+                    },
+                    "minItems": 5,
+                    "maxItems": 5
+                  }
+                },
+                "required": [
+                  "title",
+                  "variants"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "selected_variant": {
+              "type": "object",
+              "properties": {
+                "variant_id": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            },
+            "selected_text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text_type",
+            "text_options",
+            "selected_variant",
+            "selected_text"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step5",
+      "step_name": "Caption Creation",
+      "execution": [
+        {
+          "goal": "Generate titles and descriptions for video publishing",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "CAPTION CREATION FOR PET MEMORIAL VIDEOS\n\nYou are generating titles and descriptions for social media publishing.\n\nOUTPUT REQUIREMENTS:\n• 10 Titles (40-60 characters each)\n• 15 Descriptions (240-300 characters each, ending with \"....\" + 3 emojis)\n\nTONE → CAPTION BEHAVIOR:\n• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamation marks, focus on memory and space (\"remembers\", \"quiet\", \"still\", \"waits\", \"lingers\")\n• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution (\"softly returns\", \"learns to smile again\", \"finds light\")\n• Peaceful/Heavenly/Ethereal: Calm, spacious language about light and breath (\"moonlight\", \"air\", \"rest\", \"breath\", \"beyond\")\n• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balance (\"once was\", \"used to\", \"remains\", \"echo\")\n• Grateful/Loyal/Content: Love and devotion, gentle certainty (\"thank you\", \"still here\", \"always with me\")\n\nEMOJI SELECTION LOGIC:\n• Select emojis PER-DESCRIPTION reflecting that specific text's micro-emotion\n• Do NOT reuse same emoji set across all descriptions\n• Use safe cross-platform emojis (avoid rare Unicode)\n• Exactly 3 emojis per description, no spaces between\n• Align with specific imagery: 🌙 night, 🐾 pet, 🌫️ mist, 💫 memory, 💛 hope\n\nFORMAT VALIDATION:\n• Titles: 40-60 chars, no punctuation except commas/hyphens\n• Descriptions: 240-300 chars, must end with \"....\" then 3 emojis\n• No hashtags, links, or platform mentions\n• Each description = complete emotional thought\n\nTONE ALIGNMENT:\n• Carry tone from Step 1 and Step 4\n• Emotional flow mirrors text arc\n• Never introduce themes not in workflow\n• Acceptable to repeat word structure once if poetic, not consecutively\n\nVALIDATION:\n• All titles between 40-60 characters\n• All descriptions between 240-300 characters\n• All descriptions end with \"....\" + exactly 3 emojis\n• Tone matches Step 1 and Step 4 selections",
+            "dynamic_prompt": "Context:\n• Tone: {tone_selection}\n• Selected Text: {selected_text}\n• Concept Emotion: {concept_emotion}\n\nGenerate captions that align with the tone and text:\n\n**TITLES (10 total, 40-60 characters each):**\nGenerate 10 titles as strings.\n\n**DESCRIPTIONS (15 total):**\nGenerate 15 description objects, each with:\n• \"text\": 240-300 characters ending with \"....\"\n• \"emojis\": Exactly 3 emojis, no spaces between them\n\nExample description object:\n{\n  \"text\": \"In the quiet moments, memories softly surface. A gentle companion, a faithful friend, a love that transcends time. The bond remains, carried forward in the heart....\",\n  \"emojis\": \"🌙🐾💫\"\n}\n\nEnsure:\n• Titles reflect tone without being melodramatic\n• Description text is a complete emotional thought (240-300 chars)\n• Description text ends with \"....\"\n• Emojis are in separate field with EXACTLY 3 emojis, no spaces\n• Emojis vary per description based on micro-emotion\n• All length requirements met\n• Tone consistency with earlier steps",
+            "output_format": {
+              "titles": [
+                "string"
+              ],
+              "descriptions": [
+                {
+                  "text": "string (description text ending with ....)",
+                  "emojis": "string (exactly 3 emojis, no spaces)"
+                }
+              ]
+            }
+          },
+          "dynamic_input": {
+            "tone_selection": "{user_selected_tone_selection}",
+            "selected_text": {
+              "$ref": {
+                "step": "step4",
+                "path": "final_output.selected_text"
+              }
+            },
+            "concept_emotion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.emotional_summary"
+              }
+            }
+          }
+        }
+      ],
+      "output_mapping": {
+        "titles": "execution[0].titles",
+        "descriptions": "execution[0].descriptions"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "titles": {
+              "type": "array",
+              "description": "10 titles, 40-60 characters each",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 10,
+              "maxItems": 10
+            },
+            "descriptions": {
+              "type": "array",
+              "description": "15 descriptions, each with separate text (240-300 chars ending with ....) and emojis (exactly 3)",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Description text ending with ...."
+                  },
+                  "emojis": {
+                    "type": "string",
+                    "description": "Exactly 3 emojis, no spaces"
+                  }
+                },
+                "required": [
+                  "text",
+                  "emojis"
+                ]
+              },
+              "minItems": 15,
+              "maxItems": 15
+            }
+          },
+          "required": [
+            "titles",
+            "descriptions"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step6",
+      "step_name": "Music Generation Prompt",
+      "execution": [
+        {
+          "goal": "Create instrumental music prompt for ElevenLabs",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "MUSIC GENERATION PROMPT FOR PET MEMORIAL VIDEOS\n\nYou are creating an instrumental music prompt for ElevenLabs that aligns with the project's idea, image, and text.\n\nMUSIC REQUIREMENTS:\n• Instrumental only (no vocals or lyrics)\n• 15s videos → 20s track | 60s videos → 60s track\n• Organic, cinematic, emotionally faithful\n\nWEB SEARCH INSTRUCTION:\nBefore finalizing, perform web search: \"<tone> + <setting/idea> + (music feel | soundtrack | ambient score)\"\n• Extract insights about pace, instrument color, mood arcs\n• Do NOT copy - reinterpret to refine tempo, arrangement, atmosphere\n\nCONTEXT-DRIVEN SELECTION (NOT FIXED BY TONE):\n\nTEMPO:\n• Based on motion intensity from idea:\n  - Minimal visual motion → slower BPM, sparse phrasing\n  - Gentle-alive motion → slightly higher BPM, more frequent motifs\n• Based on text cadence:\n  - Pause-heavy lines → longer sustains\n  - Uplifting closure → mild lift in harmony\n  - Unresolved sorrow → static harmony, low dynamic range\n\nINSTRUMENTATION:\n• Primary voice: Usually felt piano (unless context suggests otherwise)\n• Low register support: Cello/double-bass when weight/warmth needed\n• Ambient pads: For air and distance (subtle, organic)\n• Guitar/harp: Only if idea explicitly asks for brightness/hope\n• Avoid synthetic timbres unless creative direction requires (rare)\n• Consider spatial texture from image:\n  - Mist/air → pads & long tails\n  - Stone/water → felt piano + subtle reflections\n  - Foliage → soft strings/guitar\n  - Interiors → closer mic'd piano\n\nEARLY HOOK RULE:\n• Memorable but subtle melodic idea must begin within 2-5s\n• Hook should be register-appropriate (avoid brittle highs)\n• Emotion-consistent (no dramatic leaps)\n• Engages viewers quickly\n\nMUSIC PROMPT STRUCTURE:\n```\nCreate an instrumental background track for a [20s | 60s] cinematic video about [scene summary].\nThe feeling should match [tone] and the pacing of this text: \"[text excerpt]\".\nUse [primary instrument] as main voice with [secondary instrument] for depth; keep all sounds organic.\nTempo ≈ [BPM range]. No percussion, no vocals, no digital plucks.\nIntroduce a gentle melodic idea between 2-5 seconds (early hook). Keep register controlled; avoid bright treble.\nSustain warmth with natural reverb and soft tails; avoid synthetic color.\nEnd with a slow fade in the last 5 seconds.\n```\n\nFALLBACK (if instrumental attempts fail):\nGenerate a cinematic narrative paragraph (text-only) mirroring emotion and timing:\n• Based on Step 1 idea, Step 2 image cues, Step 4 text cadence\n• 3-4 sentences, readable in same timeframe as intended music\n• End on soft, unresolved pause\n\nVALIDATION:\n• Duration matches target (20s for 15s video, 60s for 60s video)\n• Hook occurs within 2-5s\n• Instruments context-appropriate from Steps 1/2/4\n• No synthetic timbres, percussion/loops, or vocals\n• Warm output (no harsh treble emphasis)",
+            "dynamic_prompt": "Context:\n• Concept/Idea: {selected_concept.title} - {selected_concept.scene}\n• Emotion: {selected_concept.emotion}\n• Motion: {selected_concept.motion_emphasis}\n• Tone: {tone_selection}\n• Selected Text Excerpt: {selected_text_excerpt}\n• Duration: {duration}s → Music Duration: {music_duration}s\n\nBefore generating the prompt:\n1. Perform web search: \"{tone_selection} + {concept_keywords} + music feel soundtrack\"\n2. Analyze context to determine:\n   - Appropriate tempo based on motion intensity and text cadence\n   - Instrumentation based on spatial texture and emotional needs\n   - Hook timing and character\n\nGenerate:\n1. **Primary Music Prompt** - Instrumental prompt for ElevenLabs following the structure above\n2. **Fallback Narrative Prompt** - (Optional) Text-based alternative if needed\n\nEnsure the music prompt:\n• Matches {duration}s pacing (track is {music_duration}s)\n• Includes early hook (2-5s)\n• Specifies organic instruments contextually chosen\n• Describes tempo range appropriate for the emotion and motion\n• Ends with slow fade in last 5 seconds",
+            "output_format": {
+              "music_prompts": {
+                "primary_music_prompt": "string",
+                "fallback_narrative_prompt": "string"
+              }
+            }
+          },
+          "dynamic_input": {
+            "selected_concept.title": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.title"
+              }
+            },
+            "selected_concept.scene": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.scene_summary.visual_scene_plan"
+              }
+            },
+            "selected_concept.emotion": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.emotional_summary"
+              }
+            },
+            "selected_concept.motion_emphasis": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.selected_idea.idea.motion_emphasis"
+              }
+            },
+            "tone_selection": "{user_selected_tone_selection}",
+            "selected_text_excerpt": {
+              "$ref": {
+                "step": "step4",
+                "path": "final_output.selected_text"
+              }
+            },
+            "duration": {
+              "$ref": {
+                "step": "step1",
+                "path": "final_output.user_inputs.duration"
+              }
+            },
+            "music_duration": "{calculated_music_duration}",
+            "concept_keywords": "{calculated_concept_keywords}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "music_prompts": "execution[0].music_prompts"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "music_prompts": {
+              "type": "object",
+              "properties": {
+                "primary_music_prompt": {
+                  "type": "string"
+                },
+                "fallback_narrative_prompt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "primary_music_prompt",
+                "fallback_narrative_prompt"
+              ]
+            }
+          },
+          "required": [
+            "music_prompts"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step7",
+      "step_name": "Font · Stroke · Shadow Selection",
+      "execution": [
+        {
+          "goal": "Generate font, stroke, and shadow color options for text overlay",
+          "type": "prompt_execution",
+          "ai_config": {
+            "provider": "openai",
+            "model": "gpt-4o"
+          },
+          "prompt_structure": {
+            "static_prompt": "FONT · STROKE · SHADOW PALETTE GENERATION\n\nYou are generating text overlay color palettes that guarantee legible, emotionally aligned text.\n\nOUTPUT REQUIREMENTS:\n• 3 themes × 5 options each (15 total)\n• Each option includes: Font Name, Text HEX, Stroke HEX (+ opacity %), Shadow HEX + Spec\n\nSELECTION DRIVERS:\n• Text Placement: Top / Bottom (affects stroke opacity and shadow depth)\n• Tone & Lighting: From Steps 1-4\n• Background Readability: busy vs simple, bright vs dark, moving vs static\n• Image Dominant Colors: 2-3 hues from Step 2 for harmony/contrast\n\nDESIGN RULES:\n• HIGH CONTRAST MANDATORY (Text vs Stroke), Text lighter than Stroke\n• Shadows subtle and darker than Text - never brighter\n• Stroke opacity ≥ 90% over bright/complex backgrounds\n• Lower stroke opacity only for dark, uniform backgrounds\n• Shadows: blur 12-22px, distance 6-11px (avoid halation)\n• No color noise (neon strokes) unless scene requires stylization\n• Font themes:\n  - Theme 1: Elegant serif (Playfair Display, EB Garamond, Lora)\n  - Theme 2: Modern sans (Inter, DM Sans, Work Sans)\n  - Theme 3: Neutral blend (balanced serif-sans mix)\n\nSHADOW SPEC FORMAT:\n• Opacity: 40-70%\n• Angle: 90° (straight down) typical\n• Distance: 6-11px\n• Blur: 12-22px\n\nVALIDATION:\n• Text HEX lighter than Stroke HEX\n• Shadow HEX darker than Text HEX\n• All HEX values are 6-character codes\n• Stroke opacity appropriate for background complexity\n• Shadow specs within recommended ranges",
+            "dynamic_prompt": "Context:\n• Tone: {tone_selection}\n• Lighting Style: {lighting_style}\n• Realism Style: {realism_style}\n• Text Placement: {text_placement}\n• Image Dominant Colors: {image_dominant_colors}\n\nGenerate 15 font/stroke/shadow options organized as:\n\n**THEME 1: Elegant Serif**\n(5 options with elegant serif fonts like Playfair Display, EB Garamond, Lora)\n\n**THEME 2: Modern Sans**\n(5 options with modern sans fonts like Inter, DM Sans, Work Sans)\n\n**THEME 3: Neutral Blend**\n(5 options with balanced serif-sans mix)\n\nFor each option provide:\n• Font Name\n• Text Color (HEX)\n• Stroke Color (HEX) + Opacity %\n• Shadow Color (HEX) + Shadow Spec (Opacity %, Angle, Distance px, Blur px)\n\nEnsure:\n• High contrast between text and stroke\n• Shadows are subtle and appropriate\n• Colors harmonize with tone and lighting\n• Readable over the selected placement (top/bottom)\n• Stroke opacity adjusted for background complexity",
+            "output_format": {
+              "color_palettes": {
+                "elegant_serif": [
+                  {
+                    "font_name": "string",
+                    "text_color": "string",
+                    "stroke_color": "string",
+                    "stroke_opacity": "number",
+                    "shadow_color": "string",
+                    "shadow_spec": {
+                      "opacity": "number",
+                      "angle": "number",
+                      "distance": "number",
+                      "blur": "number"
+                    }
+                  }
+                ],
+                "modern_sans": [
+                  {
+                    "font_name": "string",
+                    "text_color": "string",
+                    "stroke_color": "string",
+                    "stroke_opacity": "number",
+                    "shadow_color": "string",
+                    "shadow_spec": {
+                      "opacity": "number",
+                      "angle": "number",
+                      "distance": "number",
+                      "blur": "number"
+                    }
+                  }
+                ],
+                "neutral_blend": [
+                  {
+                    "font_name": "string",
+                    "text_color": "string",
+                    "stroke_color": "string",
+                    "stroke_opacity": "number",
+                    "shadow_color": "string",
+                    "shadow_spec": {
+                      "opacity": "number",
+                      "angle": "number",
+                      "distance": "number",
+                      "blur": "number"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "dynamic_input": {
+            "tone_selection": "{user_selected_tone_selection}",
+            "lighting_style": "{user_selected_lighting_style}",
+            "realism_style": "{user_selected_realism_style}",
+            "text_placement": "{user_selected_text_placement}",
+            "image_dominant_colors": "{calculated_dominant_colors}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "color_palettes": "execution[0].color_palettes"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "color_palettes": {
+              "type": "object",
+              "properties": {
+                "elegant_serif": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "font_name": {
+                        "type": "string"
+                      },
+                      "text_color": {
+                        "type": "string"
+                      },
+                      "stroke_color": {
+                        "type": "string"
+                      },
+                      "stroke_opacity": {
+                        "type": "number"
+                      },
+                      "shadow_color": {
+                        "type": "string"
+                      },
+                      "shadow_spec": {
+                        "type": "object",
+                        "properties": {
+                          "opacity": {
+                            "type": "number"
+                          },
+                          "angle": {
+                            "type": "number"
+                          },
+                          "distance": {
+                            "type": "number"
+                          },
+                          "blur": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "opacity",
+                          "angle",
+                          "distance",
+                          "blur"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "font_name",
+                      "text_color",
+                      "stroke_color",
+                      "stroke_opacity",
+                      "shadow_color",
+                      "shadow_spec"
+                    ]
+                  },
+                  "minItems": 5,
+                  "maxItems": 5
+                },
+                "modern_sans": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "font_name": {
+                        "type": "string"
+                      },
+                      "text_color": {
+                        "type": "string"
+                      },
+                      "stroke_color": {
+                        "type": "string"
+                      },
+                      "stroke_opacity": {
+                        "type": "number"
+                      },
+                      "shadow_color": {
+                        "type": "string"
+                      },
+                      "shadow_spec": {
+                        "type": "object",
+                        "properties": {
+                          "opacity": {
+                            "type": "number"
+                          },
+                          "angle": {
+                            "type": "number"
+                          },
+                          "distance": {
+                            "type": "number"
+                          },
+                          "blur": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "opacity",
+                          "angle",
+                          "distance",
+                          "blur"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "font_name",
+                      "text_color",
+                      "stroke_color",
+                      "stroke_opacity",
+                      "shadow_color",
+                      "shadow_spec"
+                    ]
+                  },
+                  "minItems": 5,
+                  "maxItems": 5
+                },
+                "neutral_blend": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "font_name": {
+                        "type": "string"
+                      },
+                      "text_color": {
+                        "type": "string"
+                      },
+                      "stroke_color": {
+                        "type": "string"
+                      },
+                      "stroke_opacity": {
+                        "type": "number"
+                      },
+                      "shadow_color": {
+                        "type": "string"
+                      },
+                      "shadow_spec": {
+                        "type": "object",
+                        "properties": {
+                          "opacity": {
+                            "type": "number"
+                          },
+                          "angle": {
+                            "type": "number"
+                          },
+                          "distance": {
+                            "type": "number"
+                          },
+                          "blur": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "opacity",
+                          "angle",
+                          "distance",
+                          "blur"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "font_name",
+                      "text_color",
+                      "stroke_color",
+                      "stroke_opacity",
+                      "shadow_color",
+                      "shadow_spec"
+                    ]
+                  },
+                  "minItems": 5,
+                  "maxItems": 5
+                }
+              },
+              "required": [
+                "elegant_serif",
+                "modern_sans",
+                "neutral_blend"
+              ]
+            }
+          },
+          "required": [
+            "color_palettes"
+          ]
+        }
+      }
+    },
+    {
+      "step_id": "step8",
+      "step_name": "Final Summary Export",
+      "execution": [
+        {
+          "goal": "Export complete project summary to TXT file",
+          "type": "file_export",
+          "file_export_config": {
+            "file_type": "txt",
+            "filename_pattern": "{project_name}_Summary.txt",
+            "encoding": "utf-8",
+            "sanitization": {
+              "whitespace_normalization": true,
+              "punctuation_replacement": true,
+              "emoji_preservation": true,
+              "line_break_preservation": true,
+              "strip_markup": true
+            },
+            "sections": [
+              {
+                "header": "🕯️ Workflow Summary — {project_name} ({duration}s)",
+                "content": "Tone: {tone_selection} · Pet: {pet_type} · Text Placement: {text_placement}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 2 — Text → Image Prompts",
+                "content": "{step2_prompts}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 3 — Image → Video Prompts (Motion 2.0)",
+                "content": "Detailed (w/o Technical):\n{motion_2_0_detailed_without_technical}\n\nDetailed (Technical):\n{motion_2_0_detailed_technical}\n\nSimplified (Narrative):\n{motion_2_0_simplified_cinematic}\n\nNegative Prompt:\n{negative_prompt}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 4 — Final Text",
+                "content": "{selected_text}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 5 — Captions",
+                "content": "### Titles (10)\n{titles_list}\n\n### Descriptions (15)\n{descriptions_list}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 6 — Music Prompt",
+                "content": "{music_prompt}"
+              },
+              {
+                "header": "──────────────────────────────\nStep 7 — Font · Stroke · Shadow Selection",
+                "content": "{font_selection_summary}"
+              },
+              {
+                "header": "──────────────────────────────\nNotes",
+                "content": "{project_notes}"
+              }
+            ]
+          },
+          "dynamic_input": {
+            "project_name": "{user_project_name}",
+            "duration": "{user_selected_duration}",
+            "tone_selection": "{user_selected_tone_selection}",
+            "pet_type": "{user_selected_pet_type}",
+            "text_placement": "{user_selected_text_placement}",
+            "step2_prompts": {
+              "$ref": {
+                "step": "step2",
+                "path": "final_output.prompts"
+              }
+            },
+            "motion_2_0_detailed_technical": {
+              "$ref": {
+                "step": "step3",
+                "path": "final_output.motion_2_0.detailed_technical"
+              }
+            },
+            "motion_2_0_detailed_without_technical": {
+              "$ref": {
+                "step": "step3",
+                "path": "final_output.motion_2_0.detailed_without_technical"
+              }
+            },
+            "motion_2_0_simplified_cinematic": {
+              "$ref": {
+                "step": "step3",
+                "path": "final_output.motion_2_0.simplified_cinematic"
+              }
+            },
+            "negative_prompt": {
+              "$ref": {
+                "step": "step3",
+                "path": "final_output.motion_2_0.negative_prompt"
+              }
+            },
+            "selected_text": {
+              "$ref": {
+                "step": "step4",
+                "path": "final_output.selected_text"
+              }
+            },
+            "titles_list": {
+              "$ref": {
+                "step": "step5",
+                "path": "final_output.titles"
+              }
+            },
+            "descriptions_list": {
+              "$ref": {
+                "step": "step5",
+                "path": "final_output.descriptions"
+              }
+            },
+            "music_prompt": {
+              "$ref": {
+                "step": "step6",
+                "path": "final_output.music_prompts.primary_music_prompt"
+              }
+            },
+            "font_selection_summary": {
+              "$ref": {
+                "step": "step7",
+                "path": "final_output"
+              }
+            },
+            "project_notes": "{user_project_notes}"
+          }
+        }
+      ],
+      "output_mapping": {
+        "export_file_path": "execution[0].file_path"
+      },
+      "output_contract": {
+        "final_output": {
+          "type": "object",
+          "properties": {
+            "export_file_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "export_file_path"
+          ]
+        }
+      }
+    }
+  ]
+}

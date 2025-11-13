@@ -1,0 +1,29 @@
+{
+  "_comment": "Example configuration for OpenAI provider",
+  "provider": "openai",
+  "model": "gpt-5",
+  "api_key_file": "OPENAI_API_KEY.txt",
+  "max_completion_tokens": 100000,
+  "use_responses_api": false,
+  "timeout": {
+    "connect": 30,
+    "read": 300
+  },
+  "_model_options": {
+    "_comment": "You can also use: gpt-4, gpt-4-turbo, gpt-3.5-turbo, etc.",
+    "_note": "Structured outputs (JSON schema) are supported in gpt-4 and above"
+  },
+  "_api_options": {
+    "_comment": "use_responses_api: Set to true to use the new Responses API (/v1/responses) instead of Chat Completions (/v1/chat/completions)",
+    "_note": "Responses API is stateful and includes built-in tools like web_search. Requires gpt-4o or newer models."
+  },
+  "_timeout_options": {
+    "_comment": "timeout: Configure connection and read timeouts in seconds",
+    "_note": "connect: Time to establish connection (default: 30s), read: Time to receive response (default: 300s)"
+  },
+  "_per_execution_override": {
+    "_comment": "Any configuration can be overridden per execution step in workflow.json",
+    "_note": "Add 'ai_config' field to execution with any config keys to override, including provider and model",
+    "_example": "{ \"ai_config\": { \"provider\": \"openai\", \"model\": \"gpt-4o-mini\", \"max_completion_tokens\": 16384 } }"
+  }
+}

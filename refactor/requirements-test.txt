@@ -1,0 +1,20 @@
+# Testing dependencies for the refactored workflow processor
+
+# Core testing framework
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Property-based testing / Chaos testing
+hypothesis>=6.98.0
+
+# Mocking and fixtures
+pytest-mock>=3.12.0
+
+# Test utilities
+pytest-timeout>=2.2.0
+pytest-xdist>=3.5.0  # Parallel test execution
+
+# Code quality
+flake8>=6.1.0
+black>=23.12.0
+mypy>=1.8.0
