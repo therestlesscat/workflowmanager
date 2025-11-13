@@ -1,0 +1,19 @@
+{
+  "state": {
+    "user_name": "Claude",
+    "greeting": "Hello, Claude! Welcome to the modular workflow system.",
+    "output_file": "./poc/output/hello_world_result.json"
+  },
+  "step_outputs": {
+    "step1_get_user_info": {
+      "value": "Claude"
+    },
+    "step2_build_greeting": {
+      "text": "Hello, Claude! Welcome to the modular workflow system."
+    },
+    "step3_display_result": {},
+    "step4_save_output": {
+      "file_path": "./poc/output/hello_world_result.json"
+    }
+  }
+}
