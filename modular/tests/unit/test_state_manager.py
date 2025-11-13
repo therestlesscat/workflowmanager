@@ -5,6 +5,7 @@ Unit tests for StateManager
 import pytest
 import os
 import json
+from engine.state_manager import StateManager
 
 
 @pytest.mark.unit
