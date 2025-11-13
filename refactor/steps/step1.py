@@ -126,16 +126,29 @@ class Step1(BaseStep):
 
         # User selections
         self.logger.info("\n📌 User Selections:")
-        self.logger.info(f"   Project: {user_inputs.get('project_name', 'N/A')}")
-        self.logger.info(f"   Duration: {user_inputs.get('duration', 'N/A')}s")
+
+        # Extract duration value if it's a dict
+        duration_value = user_inputs.get('duration', 'N/A')
+        if isinstance(duration_value, dict):
+            duration_value = duration_value.get('value', 'N/A')
+
+        self.logger.info(f"   Duration: {duration_value}s")
         self.logger.info(f"   Tone: {user_inputs.get('tone_selection', 'N/A')}")
         self.logger.info(f"   Theme: {user_inputs.get('theme_selection', 'N/A')}")
 
         # Selected idea
         if selected_idea:
             self.logger.info(f"\n🎯 Selected Concept:")
-            self.logger.info(f"   {selected_idea.get('label', 'N/A')}")
-            self.logger.info(f"   {selected_idea.get('description', 'N/A')}")
+            # Use correct field names: aesthetic_title and idea_title
+            aesthetic_title = selected_idea.get('aesthetic_title', 'N/A')
+            idea_title = selected_idea.get('idea_title', selected_idea.get('title', 'N/A'))
+            idea_visual = selected_idea.get('idea', {}).get('visual_description', '') if isinstance(selected_idea.get('idea'), dict) else ''
+
+            self.logger.info(f"   {aesthetic_title}: {idea_title}")
+            if idea_visual:
+                # Show first 100 chars of visual description
+                visual_preview = idea_visual[:100] + ('...' if len(idea_visual) > 100 else '')
+                self.logger.info(f"   {visual_preview}")
 
         # Scene summary
         if scene_summary:

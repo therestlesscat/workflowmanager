@@ -193,7 +193,9 @@ class WorkflowOrchestrator:
                     # Ask if user is ready to proceed (only for new steps, not when resuming)
                     step_id = step_config['step_id']
                     output_file = os.path.join(self.ws_folder, f"step_{step_id}_output.json")
+
                     if not os.path.exists(output_file):
+                        # Step not yet completed - ask user and execute
                         self.logger.info(f"\n{'='*80}")
                         self.logger.info(f"Ready to proceed to {step_id}?")
                         self.logger.info(f"{'='*80}")
@@ -208,28 +210,33 @@ class WorkflowOrchestrator:
                             else:
                                 self.logger.warning("Please press Enter to continue or 'q' to quit")
 
-                        # Offer fallback to Step 1 for Step 2 and Step 3
-                        if step_id in ['step2', 'step3']:
-                            fallback_option = self.offer_step1_fallback(step_id)
+                        # Execute step
+                        success = self._execute_step(step_config)
+                        if not success:
+                            self.logger.error(f"Step {step_config['step_id']} failed")
+                            return False
+                    else:
+                        # Step already completed - skip execution
+                        self.logger.debug(f"Skipping {step_id} - output file already exists")
+                        success = True
 
-                            if fallback_option:
-                                # Execute fallback
-                                should_restart = self.execute_step1_fallback(fallback_option, step_id)
+                    # Offer fallback to Step 1 AFTER Step 3 completes
+                    # (Only after step 3 because that's when user has seen all prompts and can decide)
+                    if step_id == 'step3':
+                        fallback_option = self.offer_step1_fallback(step_id)
 
-                                if should_restart:
-                                    # Restart workflow from Step 1
-                                    self.logger.info("\n🔄 Restarting workflow loop from Step 1...")
-                                    restart_workflow = True
-                                    break
+                        if fallback_option:
+                            # Execute fallback
+                            should_restart = self.execute_step1_fallback(fallback_option, step_id)
 
-                                # If option 3 was chosen and completed successfully, continue to current step
-                                # The step outputs have been updated, so just continue
+                            if should_restart:
+                                # Restart workflow from Step 1
+                                self.logger.info("\n🔄 Restarting workflow loop from Step 1...")
+                                restart_workflow = True
+                                break
 
-                    # Execute step
-                    success = self._execute_step(step_config)
-                    if not success:
-                        self.logger.error(f"Step {step_config['step_id']} failed")
-                        return False
+                            # If option 3 was chosen and completed successfully, continue to next step
+                            # The step outputs have been updated, so just continue
 
                 # Check if we need to restart
                 if restart_workflow:
@@ -430,7 +437,7 @@ class WorkflowOrchestrator:
         self.logger.info("  1. Start from beginning (re-select tone, theme, duration, generate NEW aesthetics)")
         self.logger.info("  2. Start of aesthetic selection (keep settings, generate NEW aesthetics)")
         self.logger.info("  3. End of aesthetic selection (keep settings, pick from LAST batch)")
-        self.logger.info("  n. No, continue with current selections")
+        self.logger.info("  n. No, continue to Step 4 (use current prompts)")
         self.logger.info(f"{'='*80}")
 
         while True:

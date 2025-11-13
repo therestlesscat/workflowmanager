@@ -83,13 +83,13 @@ Notes:
     )
 
     parser.add_argument(
-        "--verbose",
+        "-v", "--verbose",
         action="store_true",
         help="Enable verbose logging"
     )
 
     parser.add_argument(
-        "--ask-for-refinement",
+        "-afr", "--ask-for-refinement",
         action="store_true",
         help="Enable prompt refinement option for steps 2, 3, and 6"
     )

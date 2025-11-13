@@ -1,27 +1,25 @@
 """
-Step 5: Voice Generation (REFACTORED)
+Step 5: Title & Description Generation (REFACTORED)
 
-Generates voice direction options and ElevenLabs voice prompts.
+Generates titles and descriptions for final video publishing.
 
 REFACTORED to use core modules:
 - PromptEngine for prompt construction
 - APIExecutor for API calls and schema building
-- SelectionHelper for voice selection
 - DisplayFormatter for output formatting
 
-Original: workflow_processor.py:2999-3150
+Original: workflow_processor.py:3655-3691
 """
 
 from typing import Dict
 from .base_step import BaseStep
 from core.prompt_engine import PromptEngine
 from core.api_executor import APIExecutor
-from core.selection_helper import SelectionHelper
 from core.display_formatter import DisplayFormatter
 
 
 class Step5(BaseStep):
-    """Step 5: Voice Generation."""
+    """Step 5: Title & Description Generation."""
 
     def __init__(self, *args, **kwargs):
         """Initialize Step5."""
@@ -36,19 +34,18 @@ class Step5(BaseStep):
             ai_provider=self.ai_provider,
             cancel_event=getattr(self, 'cancel_event', None)
         )
-        self.selection = SelectionHelper(logger=self.logger)
         self.display = DisplayFormatter(logger=self.logger)
 
     def execute(self) -> bool:
         """
-        Execute Step 5: Generate voice prompts.
+        Execute Step 5: Generate titles and descriptions.
 
         Returns:
             bool: True if step completed successfully
         """
-        self.display.print_header("STEP 5: VOICE GENERATION")
+        self.display.print_header("STEP 5: TITLE & DESCRIPTION GENERATION")
 
-        # Execute voice generation
+        # Execute title/description generation
         execution = self.step_config['execution'][0]
         goal = execution.get('goal', '')
         self.logger.info(f"\n{goal}")
@@ -72,9 +69,9 @@ class Step5(BaseStep):
         self.user_inputs['api_response'] = content
         self.user_inputs['execution'] = [content]
 
-        # Display and handle voice options
-        if 'voice_directions' in content:
-            self._handle_voice_selection(content['voice_directions'])
+        # Display titles and descriptions
+        if 'titles' in content and 'descriptions' in content:
+            self._display_captions(content['titles'], content['descriptions'])
 
         # Save output
         step_output = self.construct_step_output()
@@ -82,73 +79,62 @@ class Step5(BaseStep):
 
         return True
 
-    # Simplified using APIExecutor.build_nested_schema
     def _get_response_format_schema(self) -> Dict:
-        """Get response format schema for voice directions."""
+        """Get response format schema for captions (titles and descriptions)."""
         return self.api_executor.build_nested_schema(
-            schema_name="voice_directions_response",
+            schema_name="captions_response",
             root_properties={
-                "voice_directions": {
+                "titles": {
                     "type": "array",
+                    "description": "10 titles in sentence case, 20-35 characters each",
+                    "items": {"type": "string"}
+                },
+                "descriptions": {
+                    "type": "array",
+                    "description": "15 descriptions, 240-300 characters each (including '....' and 3 emojis)",
                     "items": {
                         "type": "object",
                         "properties": {
-                            "direction": {"type": "string"},
-                            "elevenlabs_prompt": {"type": "string"}
+                            "text": {
+                                "type": "string",
+                                "description": "Description text ending with '....'"
+                            },
+                            "emojis": {
+                                "type": "string",
+                                "description": "Exactly 3 emojis, no spaces"
+                            }
                         },
-                        "required": ["direction", "elevenlabs_prompt"],
+                        "required": ["text", "emojis"],
                         "additionalProperties": False
                     }
                 }
             },
-            root_required=["voice_directions"]
+            root_required=["titles", "descriptions"]
         )
 
-    # Refactored using SelectionHelper and DisplayFormatter
-    # Copied from workflow_processor.py:2999-3150
-    def _handle_voice_selection(self, voice_directions: list) -> None:
-        """Display voice directions and let user select."""
-        num_voices = self.user_inputs.get('num_voices', 1)
+    def _display_captions(self, titles: list, descriptions: list) -> None:
+        """
+        Display titles and descriptions line by line.
 
-        self.display.print_header("VOICE DIRECTION OPTIONS")
+        Copied from workflow_processor.py:3665-3679
+        """
+        # Display in formatted code block style
+        self.logger.info(f"\n{'='*80}")
+        self.logger.info("📝 GENERATED CAPTIONS")
+        self.logger.info(f"{'='*80}\n")
 
-        # Display options using DisplayFormatter
-        display_options = []
-        for option in voice_directions:
-            direction = option.get('direction', '')
-            prompt = option.get('elevenlabs_prompt', '')
-            preview = prompt[:100] + "..." if len(prompt) > 100 else prompt
-            display_options.append(f"{direction}\n   ElevenLabs Prompt: {preview}")
+        # Display titles
+        self.logger.info("### Titles (20–35 characters)\n")
+        for idx, title in enumerate(titles, 1):
+            char_count = len(title)
+            self.logger.info(f"{idx}) {title} ({char_count} chars)")
 
-        for idx, display_text in enumerate(display_options, 1):
-            self.logger.info(f"\n{idx}. {display_text}")
-
-        # Select voice direction(s) using SelectionHelper
-        selected_voices = {}
-
-        for voice_num in range(1, num_voices + 1):
-            self.display.print_separator()
-            self.logger.info(f"Select voice direction for VOICE {voice_num}:")
-
-            selected_option = self.selection.select_single_from_list(
-                items=voice_directions,
-                prompt_text="Enter number",
-                display_fn=None,  # Already displayed above
-                header=None
-            )
-
-            if selected_option:
-                voice_key = f"voice_{voice_num}"
-                selected_voices[voice_key] = selected_option
-
-                direction = selected_option.get('direction', '')
-                self.display.print_success(f"Selected for Voice {voice_num}: {direction}")
-
-        # Store selections
-        self.user_inputs['selected_voice_directions'] = selected_voices
-
-        # Display summary using DisplayFormatter
-        self.display.print_header("VOICE SELECTIONS SUMMARY")
-        for voice_key, option in selected_voices.items():
-            direction = option.get('direction', '')
-            self.logger.info(f"\n{voice_key.upper()}: {direction}")
+        # Display descriptions
+        self.logger.info(f"\n### Descriptions (240–300 characters)\n")
+        for idx, desc in enumerate(descriptions, 1):
+            text = desc.get('text', '') if isinstance(desc, dict) else desc
+            emojis = desc.get('emojis', '') if isinstance(desc, dict) else ''
+            full_text = f"{text}{emojis}"
+            char_count = len(full_text)
+            self.logger.info(f"{idx}) {full_text} ({char_count} chars)")
+            self.logger.info("")

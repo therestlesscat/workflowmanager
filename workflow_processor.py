@@ -71,6 +71,13 @@ class OpenAIProvider(AIProvider):
 
     def __init__(self, config: Dict, logger: logging.Logger):
         super().__init__(config, logger)
+
+        # Debug log AI config (without API key)
+        if self.logger:
+            config_display = {k: v for k, v in self.config.items() if 'key' not in k.lower()}
+            self.logger.debug(f"AI Config: {json.dumps(config_display, indent=2)}")
+            self.logger.debug(f"Model: {self.config.get('model', 'not specified')}")
+
         # Parse timeout configuration
         timeout_config = self.config.get('timeout', {'connect': 30, 'read': 300})
         if isinstance(timeout_config, dict):
@@ -319,7 +326,26 @@ class OpenAIProvider(AIProvider):
         self.logger.debug("="*80)
         self.logger.debug(f"OPENAI {api_type.upper()} API RESPONSE:")
         self.logger.debug("="*80)
-        self.logger.debug(json.dumps(result, indent=2))
+
+        # Extract and format the actual response content
+        choices = result.get('choices', [])
+        if choices:
+            content = choices[0].get('message', {}).get('content', '')
+            # Try to format as indented JSON if possible
+            try:
+                parsed_json = json.loads(content)
+                formatted_response = json.dumps(parsed_json, indent=2)
+                self.logger.debug("API Response:\n" + formatted_response)
+            except (json.JSONDecodeError, TypeError):
+                # Not JSON, log as-is
+                self.logger.debug(f"API Response: {content}")
+
+        # Log token usage separately for clarity
+        if 'usage' in result:
+            usage = result['usage']
+            self.logger.info("\nToken Usage:")
+            self.logger.info(json.dumps(usage, indent=2))
+
         self.logger.debug("="*80)
 
 class ClaudeProvider(AIProvider):
@@ -327,6 +353,13 @@ class ClaudeProvider(AIProvider):
 
     def __init__(self, config: Dict, logger: logging.Logger):
         super().__init__(config, logger)
+
+        # Debug log AI config (without API key)
+        if self.logger:
+            config_display = {k: v for k, v in self.config.items() if 'key' not in k.lower()}
+            self.logger.debug(f"AI Config: {json.dumps(config_display, indent=2)}")
+            self.logger.debug(f"Model: {self.config.get('model', 'not specified')}")
+
         # Parse timeout configuration
         timeout_config = self.config.get('timeout', {'connect': 30, 'read': 300})
         if isinstance(timeout_config, dict):
@@ -471,7 +504,25 @@ class ClaudeProvider(AIProvider):
         self.logger.debug("="*80)
         self.logger.debug("CLAUDE API RESPONSE:")
         self.logger.debug("="*80)
-        self.logger.debug(json.dumps(result, indent=2))
+
+        # Extract and format the actual response content
+        if 'content' in result and result['content']:
+            content_text = result['content'][0].get('text', '')
+            # Try to format as indented JSON if possible
+            try:
+                parsed_json = json.loads(content_text)
+                formatted_response = json.dumps(parsed_json, indent=2)
+                self.logger.debug("API Response:\n" + formatted_response)
+            except (json.JSONDecodeError, TypeError):
+                # Not JSON, log as-is
+                self.logger.debug(f"API Response: {content_text}")
+
+        # Log token usage separately for clarity
+        if 'usage' in result:
+            usage = result['usage']
+            self.logger.debug("\nToken Usage:")
+            self.logger.debug(json.dumps(usage, indent=2))
+
         self.logger.debug("="*80)
 
 class WorkflowProcessor:
@@ -2838,57 +2889,62 @@ class WorkflowProcessor:
 
             self.logger.info("")
 
-        # If no prompts need shortening, we're done
+        # If no prompts need shortening, we still want to show prompts and ask for rerun
         if not prompts_to_shorten:
             self.logger.info("✅ All prompts are within their length limits!\n")
-            return
+            # Don't return - continue to show prompts and ask for rerun
+            shortened_prompts = motion_2_0_prompts.copy()  # Use originals as "shortened"
+            # Store originals even though we didn't shorten (needed for validation history)
+            if 'original_motion_2_0' not in self.user_inputs:
+                self.user_inputs['original_motion_2_0'] = motion_2_0_prompts.copy()
+        else:
 
-        # Store originals before shortening
-        if 'original_motion_2_0' not in self.user_inputs:
-            self.user_inputs['original_motion_2_0'] = motion_2_0_prompts.copy()
+            # Store originals before shortening
+            if 'original_motion_2_0' not in self.user_inputs:
+                self.user_inputs['original_motion_2_0'] = motion_2_0_prompts.copy()
 
-        # Shorten each prompt that exceeds the limit
-        self.logger.info(f"{'='*80}")
-        self.logger.info("✂️  SHORTENING PROMPTS USING GPT-4O-MINI")
-        self.logger.info(f"{'='*80}\n")
+            # Shorten each prompt that exceeds the limit
+            self.logger.info(f"{'='*80}")
+            self.logger.info("✂️  SHORTENING PROMPTS USING GPT-4O-MINI")
+            self.logger.info(f"{'='*80}\n")
 
-        shortened_prompts = {}
-        prompt_structure = execution.get('prompt_structure', {})
+            shortened_prompts = {}
+            prompt_structure = execution.get('prompt_structure', {})
 
-        for prompt_key, prompt_data in prompts_to_shorten.items():
-            self.logger.info(f"Shortening {prompt_key}...")
+            for prompt_key, prompt_data in prompts_to_shorten.items():
+                self.logger.info(f"Shortening {prompt_key}...")
 
-            # Build the prompt for AI
-            static_prompt = prompt_structure.get('static_prompt', '')
-            dynamic_prompt_template = prompt_structure.get('dynamic_prompt', '')
+                # Build the prompt for AI
+                static_prompt = prompt_structure.get('static_prompt', '')
+                dynamic_prompt_template = prompt_structure.get('dynamic_prompt', '')
 
-            # Replace placeholders in dynamic prompt
-            dynamic_prompt = dynamic_prompt_template.format(
+                # Replace placeholders in dynamic prompt
+                dynamic_prompt = dynamic_prompt_template.format(
                 prompt_type=prompt_key,
                 current_length=prompt_data['current_length'],
                 max_length=prompt_data['max_length'],
                 chars_over=prompt_data['chars_over'],
                 original_prompt=prompt_data['prompt']
-            )
+                )
 
-            full_prompt = f"{static_prompt}\n\n{dynamic_prompt}"
+                full_prompt = f"{static_prompt}\n\n{dynamic_prompt}"
 
-            # Call AI with provider configured from execution (supports ai_config override)
-            temp_provider = self._create_provider_with_config(execution)
-            messages = [{"role": "user", "content": full_prompt}]
+                # Call AI with provider configured from execution (supports ai_config override)
+                temp_provider = self._create_provider_with_config(execution)
+                messages = [{"role": "user", "content": full_prompt}]
 
-            # Build response format schema manually for validation
-            output_format = prompt_structure.get('output_format', {})
+                # Build response format schema manually for validation
+                output_format = prompt_structure.get('output_format', {})
 
-            # Build a simple schema from output_format
-            properties = {}
-            for key, value in output_format.items():
-                if isinstance(value, str):
-                    properties[key] = {"type": value}
-                elif isinstance(value, dict):
-                    properties[key] = value
+                # Build a simple schema from output_format
+                properties = {}
+                for key, value in output_format.items():
+                    if isinstance(value, str):
+                        properties[key] = {"type": value}
+                    elif isinstance(value, dict):
+                        properties[key] = value
 
-            response_format = {
+                response_format = {
                 "type": "json_schema",
                 "json_schema": {
                     "name": f"validation_{prompt_key}",
@@ -2900,30 +2956,30 @@ class WorkflowProcessor:
                         "additionalProperties": False
                     }
                 }
-            }
+                }
 
-            # Call API
-            content_str = temp_provider.call_api(messages, response_format=response_format, cancel_event=None)
+                # Call API
+                content_str = temp_provider.call_api(messages, response_format=response_format, cancel_event=None)
 
-            # Parse response
-            import json
-            response_data = json.loads(content_str)
-            shortened_prompt = response_data.get('shortened_prompt', '')
+                # Parse response
+                import json
+                response_data = json.loads(content_str)
+                shortened_prompt = response_data.get('shortened_prompt', '')
 
-            shortened_length = len(shortened_prompt)
-            self.logger.info(f"  Original: {prompt_data['current_length']} chars")
-            self.logger.info(f"  Shortened: {shortened_length} chars")
-            self.logger.info(f"  Reduction: {prompt_data['current_length'] - shortened_length} chars")
+                shortened_length = len(shortened_prompt)
+                self.logger.info(f"  Original: {prompt_data['current_length']} chars")
+                self.logger.info(f"  Shortened: {shortened_length} chars")
+                self.logger.info(f"  Reduction: {prompt_data['current_length'] - shortened_length} chars")
 
-            if shortened_length > prompt_data['max_length']:
-                self.logger.warning(f"  ⚠️  Still {shortened_length - prompt_data['max_length']} chars over limit!")
-            else:
-                self.logger.info(f"  ✅ Now within limit (buffer: {prompt_data['max_length'] - shortened_length} chars)")
+                if shortened_length > prompt_data['max_length']:
+                    self.logger.warning(f"  ⚠️  Still {shortened_length - prompt_data['max_length']} chars over limit!")
+                else:
+                    self.logger.info(f"  ✅ Now within limit (buffer: {prompt_data['max_length'] - shortened_length} chars)")
 
-            self.logger.info(f"\n  Result:\n  {shortened_prompt[:200]}..." if len(shortened_prompt) > 200 else f"\n  Result:\n  {shortened_prompt}")
+                self.logger.info(f"\n  Result:\n  {shortened_prompt[:200]}..." if len(shortened_prompt) > 200 else f"\n  Result:\n  {shortened_prompt}")
 
-            shortened_prompts[prompt_key] = shortened_prompt
-            self.logger.info("")
+                shortened_prompts[prompt_key] = shortened_prompt
+                self.logger.info("")
 
         # Store shortened prompts separately (don't replace originals)
         self.user_inputs['shortened_motion_2_0'] = shortened_prompts.copy()
@@ -2951,7 +3007,7 @@ class WorkflowProcessor:
             'original_prompts': self.user_inputs['original_motion_2_0'].copy(),
             'shortened_prompts': shortened_prompts.copy(),
             'length_savings': {k: len(self.user_inputs['original_motion_2_0'][k]) - len(shortened_prompts[k]) for k in shortened_prompts.keys()}
-        }
+            }
 
         # Load or create validation history
         if step and output_file:
@@ -2971,7 +3027,7 @@ class WorkflowProcessor:
         rerun = input("\nDo you want to rerun the prompt generation? (y/n): ").strip().lower()
 
         if rerun in ['y', 'yes']:
-            # User wants to regenerate - first ask which prompts to refine
+        # User wants to regenerate - first ask which prompts to refine
             self.logger.info(f"\n{'='*80}")
             self.logger.info("SELECT PROMPTS TO REFINE")
             self.logger.info(f"{'='*80}\n")
@@ -3881,8 +3937,10 @@ class WorkflowProcessor:
         """Parse JSON from API response, handling various formats."""
         try:
             return json.loads(content_str)
-        except json.JSONDecodeError:
-            self.logger.debug("Direct JSON parsing failed, trying to extract JSON content")
+        except json.JSONDecodeError as e:
+            self.logger.debug(f"Direct JSON parsing failed: {e}")
+            self.logger.debug("Trying to extract JSON content from response")
+
             # Look for content between the outermost { and }
             json_start = content_str.find('{')
             if json_start >= 0:
@@ -3901,12 +3959,19 @@ class WorkflowProcessor:
                     json_str = content_str[json_start:json_end]
                     try:
                         return json.loads(json_str)
-                    except json.JSONDecodeError as e:
-                        self.logger.error(f"Found JSON-like content but failed to parse: {e}")
-                        raise ValueError("Found malformed JSON in response")
+                    except json.JSONDecodeError as parse_error:
+                        self.logger.error(f"Found JSON content but it's malformed: {parse_error}")
+                        # Show a preview of the malformed JSON
+                        preview_length = min(500, len(json_str))
+                        self.logger.error(f"Malformed JSON preview (first {preview_length} chars):")
+                        self.logger.error(json_str[:preview_length])
+                        if len(json_str) > preview_length:
+                            self.logger.error(f"... ({len(json_str) - preview_length} more characters)")
+                        raise ValueError(f"Malformed JSON in response: {parse_error}")
 
-            self.logger.error("Response content:")
-            self.logger.error(content_str)
+            self.logger.error("No JSON content found in response")
+            self.logger.error(f"Response content (first 500 chars):")
+            self.logger.error(content_str[:500])
             raise ValueError("No JSON content found in response")
 
     def _select_prompts_to_refine(self, prompts: dict) -> list:
@@ -6603,8 +6668,8 @@ def main():
     parser = argparse.ArgumentParser(description="Process creative workflow template")
     parser.add_argument("--workflow_template", required=True, help="Path to workflow template JSON")
     parser.add_argument("--project_folder", required=True, help="Path to project output folder")
-    parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
-    parser.add_argument("--ask-for-refinement", action="store_true", help="Enable prompt refinement option for step 2")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logging")
+    parser.add_argument("-afr", "--ask-for-refinement", action="store_true", help="Enable prompt refinement option for step 2")
     parser.add_argument("--ai-config", default="ai_config.json", help="Path to AI config file (absolute or relative to project folder). Default: ai_config.json")
     args = parser.parse_args()
 

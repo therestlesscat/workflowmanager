@@ -891,7 +891,7 @@
                                 "detailed_technical": 1500,
                                 "detailed_without_technical": 1500,
                                 "simplified_cinematic": 1500,
-                                "negative_prompt": 1500
+                                "negative_prompt": 1000
                             }
                         },
                         "midjourney_animate": {
@@ -1120,7 +1120,7 @@
                             "motion_2_0.detailed_technical": 1500,
                             "motion_2_0.detailed_without_technical": 1500,
                             "motion_2_0.simplified_cinematic": 1500,
-                            "motion_2_0.negative_prompt": 1500
+                            "motion_2_0.negative_prompt": 1000
                         }
                     },
                     "prompt_structure": {

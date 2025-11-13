@@ -20,6 +20,7 @@ from core.api_executor import APIExecutor
 from core.selection_helper import SelectionHelper
 from core.display_formatter import DisplayFormatter
 from utils.json_utils import encode_image_to_base64
+import re
 
 
 class Step7(BaseStep):
@@ -192,64 +193,137 @@ class Step7(BaseStep):
             root_required=["themes"]
         )
 
-    def _handle_color_selection(self, themes: list) -> None:
-        """Display color themes and let user select a combination."""
-        self.display.print_header("COLOR COMBINATION OPTIONS")
+    def _hex_to_ansi_swatch(self, hex_color: str) -> str:
+        """Convert HEX color to ANSI colored block for terminal display.
 
-        # Flatten all options with theme context
-        all_options = []
+        Copied from workflow_processor.py:671-698
+        """
+        try:
+            # Remove # if present
+            hex_color = hex_color.lstrip('#')
+
+            # Parse RGB values
+            r = int(hex_color[0:2], 16)
+            g = int(hex_color[2:4], 16)
+            b = int(hex_color[4:6], 16)
+
+            # Create ANSI 24-bit color escape sequence (background color)
+            ansi_color = f"\033[48;2;{r};{g};{b}m"
+            reset = "\033[0m"
+
+            # Return colored block (two spaces for better visibility)
+            return f"{ansi_color}  {reset}"
+        except Exception:
+            # If conversion fails, return empty string
+            return "  "
+
+    def _strip_ansi_codes(self, text: str) -> str:
+        """Remove ANSI escape codes from a string.
+
+        Copied from workflow_processor.py:700-711
+        """
+        ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+        return ansi_escape.sub('', text)
+
+    def _pad_with_ansi(self, text: str, width: int) -> str:
+        """Pad a string to a specific width, accounting for ANSI codes.
+
+        Copied from workflow_processor.py:713-727
+        """
+        visual_length = len(self._strip_ansi_codes(text))
+        padding_needed = width - visual_length
+        if padding_needed > 0:
+            return text + (' ' * padding_needed)
+        return text
+
+    def _handle_color_selection(self, themes: list) -> None:
+        """Display color themes table with swatches and allow user selection.
+
+        Copied from workflow_processor.py:729-827
+        """
+        placement = self.user_inputs.get('placement', 'unknown')
+
+        self.logger.info(f"\n{'='*80}")
+        self.logger.info(f"🎨 TEXT OVERLAY COLOR COMBINATIONS — {placement.upper()} REGION")
+        self.logger.info(f"{'='*80}\n")
+
+        # Display all themes and options in a table format
         combo_number = 1
+        all_combos = []  # Store all combos for selection
 
         for theme in themes:
-            theme_name = theme.get('theme_name', 'Unknown Theme')
+            theme_name = theme.get('theme_name', 'Unnamed Theme')
             options = theme.get('options', [])
 
-            self.display.print_section(f"THEME: {theme_name}")
+            self.logger.info(f"### {theme_name}\n")
+            self.logger.info(f"{'─'*128}")
+            self.logger.info(f"{'#':<5} {'Font':<35} {'Text':<20} {'Stroke':<20} {'Shadow':<20} {'Shadow Details':<28}")
+            self.logger.info(f"{'─'*128}")
 
             for option in options:
-                # Display this option
-                self.logger.info(f"\n[{combo_number}] {option.get('font_name', 'Unknown Font')}")
-                self.logger.info(f"  Text: {option.get('text_color', 'N/A')}")
-                self.logger.info(f"  Stroke: {option.get('stroke_color', 'N/A')}")
-                self.logger.info(f"  Shadow: {option.get('shadow_color', 'N/A')} "
-                               f"(opacity: {option.get('shadow_opacity', 0)}, "
-                               f"angle: {option.get('shadow_angle', 0)}°, "
-                               f"distance: {option.get('shadow_distance', 0)}px, "
-                               f"blur: {option.get('shadow_blur', 0)}px)")
+                font = option.get('font_name', 'N/A')
+                text_color = option.get('text_color', '#000000')
+                stroke_color = option.get('stroke_color', '#000000')
+                shadow_color = option.get('shadow_color', '#000000')
+                shadow_opacity = option.get('shadow_opacity', 50)
+                shadow_angle = option.get('shadow_angle', 135)
+                shadow_distance = option.get('shadow_distance', 3)
+                shadow_size = option.get('shadow_size', 1)
+                shadow_blur = option.get('shadow_blur', 6)
 
-                # Store with metadata
-                option_with_theme = option.copy()
-                option_with_theme['theme_name'] = theme_name
-                option_with_theme['combo_number'] = combo_number
-                all_options.append(option_with_theme)
+                # Create color swatches
+                text_swatch = self._hex_to_ansi_swatch(text_color)
+                stroke_swatch = self._hex_to_ansi_swatch(stroke_color)
+                shadow_swatch = self._hex_to_ansi_swatch(shadow_color)
 
+                # Format color display with swatches
+                text_display = f"{text_swatch} {text_color}"
+                stroke_display = f"{stroke_swatch} {stroke_color}"
+                shadow_display = f"{shadow_swatch} {shadow_color}"
+
+                # Format shadow details
+                shadow_details = f"{int(shadow_opacity)}% ∠{int(shadow_angle)}° {int(shadow_distance)}px {int(shadow_size)}px {int(shadow_blur)}px"
+
+                # Pad each field accounting for ANSI codes
+                combo_str = f"{combo_number:<5}"
+                font_str = self._pad_with_ansi(font, 35)
+                text_str = self._pad_with_ansi(text_display, 20)
+                stroke_str = self._pad_with_ansi(stroke_display, 20)
+                shadow_str = self._pad_with_ansi(shadow_display, 20)
+                details_str = self._pad_with_ansi(shadow_details, 28)
+
+                # Display row with proper alignment
+                self.logger.info(f"{combo_str}{font_str}{text_str}{stroke_str}{shadow_str}{details_str}")
+
+                # Store combo for selection
+                all_combos.append({
+                    'number': combo_number,
+                    'theme_name': theme_name,
+                    'option': option
+                })
                 combo_number += 1
 
-        # Get user selection
-        self.logger.info(f"\n{'='*80}")
-        while True:
+            self.logger.info("")  # Blank line between themes
+
+        # Ask user to select
+        self.logger.info(f"{'='*80}")
+        selected_idx = None
+        while selected_idx is None:
             try:
-                choice = input(f"Select color combination (1-{len(all_options)}): ").strip()
-                selected_num = int(choice)
-                if 1 <= selected_num <= len(all_options):
-                    break
+                selection = input(f"\nPlease select a color combination (1-{len(all_combos)}): ").strip()
+                idx = int(selection)
+                if 1 <= idx <= len(all_combos):
+                    selected_idx = idx
+                    selected_combo = all_combos[idx - 1]
+
+                    self.logger.info(f"\n✓ Selected: #{idx} from {selected_combo['theme_name']}")
+
+                    # Store selection in user_inputs
+                    self.user_inputs['selected_combo_number'] = idx
+                    self.user_inputs['selected_theme_name'] = selected_combo['theme_name']
+                    self.user_inputs['selected_option'] = selected_combo['option']
+
                 else:
-                    self.logger.warning(f"Please enter a number between 1 and {len(all_options)}.")
-            except (ValueError, KeyboardInterrupt):
-                self.logger.warning("Invalid input. Please enter a number.")
-
-        # Store selection
-        selected_option = all_options[selected_num - 1]
-        self.user_inputs['selected_combo_number'] = selected_num
-        self.user_inputs['selected_theme_name'] = selected_option['theme_name']
-
-        # Store full option details (remove metadata keys)
-        option_details = {k: v for k, v in selected_option.items()
-                         if k not in ['theme_name', 'combo_number']}
-        self.user_inputs['selected_option'] = option_details
-
-        self.logger.info(f"\n✓ Selected combination #{selected_num} from theme '{selected_option['theme_name']}'")
-        self.logger.info(f"  Font: {option_details['font_name']}")
-        self.logger.info(f"  Text: {option_details['text_color']}")
-        self.logger.info(f"  Stroke: {option_details['stroke_color']}")
-        self.logger.info(f"  Shadow: {option_details['shadow_color']}\n")
+                    self.logger.warning(f"Please enter a number between 1 and {len(all_combos)}")
+            except ValueError:
+                self.logger.warning("Please enter a valid number")

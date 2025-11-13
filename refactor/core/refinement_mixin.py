@@ -137,36 +137,29 @@ class RefinementMixin:
 
         selected_keys = [available_keys[i] for i in selected_indices]
 
-        # Collect feedback for each selected key
+        # Collect feedback once and apply to all selected keys
         refinement_requests = {}
 
         self.display.print_header("PROVIDE REFINEMENT FEEDBACK")
-        self.logger.info("For each selected item, provide specific feedback on how to improve it.")
-        self.logger.info("Press Enter on an empty line to finish each feedback.\n")
+        self.logger.info("Provide feedback for all selected items.")
+        self.logger.info("Press Enter on an empty line to finish.\n")
 
-        for key in selected_keys:
-            display_name = key_display_names.get(key, key) if key_display_names else key
-            display_name_formatted = display_name.replace('_', ' ').title()
+        feedback_lines = []
+        while True:
+            line = input()
+            if line.strip() == '':
+                break
+            feedback_lines.append(line)
 
-            self.logger.info(f"\n{'─'*80}")
-            self.logger.info(f"Feedback for: {display_name_formatted}")
-            self.logger.info('─'*80)
+        feedback = '\n'.join(feedback_lines).strip()
 
-            feedback_lines = []
-            self.logger.info("Enter feedback (empty line to finish):")
-            while True:
-                line = input()
-                if line.strip() == '':
-                    break
-                feedback_lines.append(line)
-
-            feedback = '\n'.join(feedback_lines)
-            if feedback.strip():
-                refinement_requests[key] = feedback.strip()
-
-        if not refinement_requests:
+        if not feedback:
             self.logger.warning("No feedback provided. Skipping refinement.")
             return None
+
+        # Apply same feedback to all selected keys
+        for key in selected_keys:
+            refinement_requests[key] = feedback
 
         # Build refinement prompt
         self.logger.info("\n🤖 Generating refined content based on your feedback...")

@@ -1,0 +1,1 @@
+"""Mixins for prompts functionality."""

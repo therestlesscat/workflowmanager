@@ -153,33 +153,32 @@ class Step6(BaseStep):
             step_output = self.construct_step_output()
             self.save_step_output(step_output, clear_cache=True)
 
-            # Offer refinement
-            if self.ask_for_refinement:
-                while True:
-                    method = self._get_refinement_method()
-                    if method == 'reselect':
-                        if self._reselect_music():
-                            # Reload and display new prompts
-                            step_output = self.load_step_output('step6')
-                            final_output = step_output.get('final_output', {})
-                            self.display.print_music_prompts(
-                                track_title=final_output.get('track_title', ''),
-                                technical=final_output.get('elevenlabs_prompt_technical', ''),
-                                theatrical=final_output.get('elevenlabs_prompt_theatrical', '')
-                            )
-                    elif method == 'refine':
+            # Always offer refinement options after generating music prompts
+            while True:
+                method = self._get_refinement_method()
+                if method == 'reselect':
+                    if self._reselect_music():
+                        # Reload and display new prompts
                         step_output = self.load_step_output('step6')
-                        if self._refine_prompts(step_output):
-                            self.display.print_success("Music prompts updated successfully!")
-                            step_output = self.load_step_output('step6')
-                            final_output = step_output.get('final_output', {})
-                            self.display.print_music_prompts(
-                                track_title=final_output.get('track_title', ''),
-                                technical=final_output.get('elevenlabs_prompt_technical', ''),
-                                theatrical=final_output.get('elevenlabs_prompt_theatrical', '')
-                            )
-                    else:
-                        break
+                        final_output = step_output.get('final_output', {})
+                        self.display.print_music_prompts(
+                            track_title=final_output.get('track_title', ''),
+                            technical=final_output.get('elevenlabs_prompt_technical', ''),
+                            theatrical=final_output.get('elevenlabs_prompt_theatrical', '')
+                        )
+                elif method == 'refine':
+                    step_output = self.load_step_output('step6')
+                    if self._refine_prompts(step_output):
+                        self.display.print_success("Music prompts updated successfully!")
+                        step_output = self.load_step_output('step6')
+                        final_output = step_output.get('final_output', {})
+                        self.display.print_music_prompts(
+                            track_title=final_output.get('track_title', ''),
+                            technical=final_output.get('elevenlabs_prompt_technical', ''),
+                            theatrical=final_output.get('elevenlabs_prompt_theatrical', '')
+                        )
+                else:
+                    break
 
     # Simplified using APIExecutor.build_nested_schema
     def _get_music_options_schema(self) -> Dict:
@@ -217,43 +216,75 @@ class Step6(BaseStep):
         )
 
     # Refactored using SelectionHelper and DisplayFormatter
-    # Copied from workflow_processor.py:2764-2810
-    def _select_music_option(self, options: list) -> None:
+    # Copied from workflow_processor.py:2305-2357
+    def _select_music_option(self, dynamic_options: list) -> None:
         """Display music options and get selection."""
-        self.display.print_header("MUSIC DIRECTION OPTIONS")
+        # Base music options (hardcoded 1-5)
+        base_options = [
+            {"name": "Lo-Fi Warm Horizon", "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."},
+            {"name": "Soft Piano Glow", "description": "Felt piano resonance with slow decay and warm emotional clarity."},
+            {"name": "Acoustic Gentle Brightness", "description": "Finger-picked guitar, open-air mix, hopeful calm."},
+            {"name": "Ambient Reflection", "description": "Airy pads, slow harmonic movement, delicate chimes."},
+            {"name": "Minimal Strings of Hope", "description": "Light cello and violin blend, gradual emotional rise."}
+        ]
 
-        # Display first 10 options using DisplayFormatter
-        display_options = options[:10]
-        self.display.print_options_list(
-            options=display_options,
-            title="",  # Already printed header above
-            name_key='name',
-            description_key='description',
-            max_items=10
-        )
+        # Display all options
+        self.logger.info(f"\n{'='*80}")
+        self.logger.info("🎵 MUSIC DIRECTION OPTIONS")
+        self.logger.info(f"{'='*80}\n")
 
-        # Get selection using SelectionHelper
-        selected_option = self.selection.select_single_from_list(
-            items=display_options,
-            prompt_text="Enter number",
-            display_fn=None,  # Already displayed above
-            header=None
-        )
+        self.logger.info("BASE OPTIONS (1-5):\n")
+        for idx, option in enumerate(base_options, 1):
+            self.logger.info(f"{idx}. {option['name']}")
+            self.logger.info(f"   {option['description']}\n")
 
-        if selected_option:
-            # Calculate audio duration
-            video_duration = self.user_inputs.get('duration', 30)
-            duration_map = {15: 20, 30: 40, 60: 60}
-            audio_duration = duration_map.get(video_duration, 40)
+        self.logger.info(f"{'─'*80}\n")
+        self.logger.info("DYNAMIC PROJECT OPTIONS (6-10):\n")
 
-            # Store selection
-            idx = display_options.index(selected_option) + 1
-            self.user_inputs['selected_option_number'] = idx
-            self.user_inputs['selected_option_name'] = selected_option['name']
-            self.user_inputs['selected_option_description'] = selected_option['description']
-            self.user_inputs['audio_duration'] = audio_duration
+        # Limit dynamic options to first 5
+        display_dynamic = dynamic_options[:5]
+        for idx, option in enumerate(display_dynamic, 6):
+            self.logger.info(f"{idx}. {option['name']}")
+            self.logger.info(f"   {option['description']}\n")
 
-            self.display.print_success(f"Selected: {idx}. {selected_option['name']}")
+        # Ask user to select
+        self.logger.info(f"{'='*80}")
+        selected_idx = None
+        while selected_idx is None:
+            try:
+                selection = input("\nPlease select a music direction (1-10): ").strip()
+                idx = int(selection)
+                if 1 <= idx <= 10:
+                    selected_idx = idx
+                    # Get selected option details
+                    if idx <= 5:
+                        selected_option = base_options[idx - 1]
+                    else:
+                        selected_option = display_dynamic[idx - 6]
+
+                    self.logger.info(f"\n✓ Selected: {idx}. {selected_option['name']}")
+
+                    # Calculate audio duration based on video duration
+                    # Duration might be stored as dict with 'value' key
+                    duration_data = self.user_inputs.get('duration', 30)
+                    if isinstance(duration_data, dict):
+                        video_duration = duration_data.get('value', 30)
+                    else:
+                        video_duration = duration_data
+
+                    duration_map = {15: 20, 30: 40, 60: 60}
+                    audio_duration = duration_map.get(video_duration, 40)
+
+                    # Store selection in user_inputs
+                    self.user_inputs['selected_option_number'] = idx
+                    self.user_inputs['selected_option_name'] = selected_option['name']
+                    self.user_inputs['selected_option_description'] = selected_option['description']
+                    self.user_inputs['audio_duration'] = audio_duration
+                    break
+                else:
+                    self.logger.error("Please enter a number between 1 and 10")
+            except (ValueError, KeyError):
+                self.logger.error("Invalid input. Please enter a number between 1 and 10")
 
     # Copied from workflow_processor.py:1476-1504
     def _get_refinement_method(self) -> Optional[str]:

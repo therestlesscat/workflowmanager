@@ -133,19 +133,6 @@ class Step2(BaseStep):
                 else:
                     break
 
-            # Ask user to continue to next step
-            self.logger.info("\n" + "="*80)
-            while True:
-                ready = input("Press Enter to continue to Step 3, or 'q' to quit: ").strip().lower()
-                if ready == 'q':
-                    self.logger.info("\n👋 Exiting workflow...")
-                    import sys
-                    sys.exit(0)
-                elif ready == '':
-                    break
-                else:
-                    self.logger.warning("Please press Enter to continue or 'q' to quit")
-
         return True
 
     # Simplified using APIExecutor.build_prompts_schema_with_limits()
