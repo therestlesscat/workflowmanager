@@ -73,13 +73,46 @@ for module_id in sorted(registry.list_modules()):
 
 ### 2. Run Workflows
 
+**Setup AI Configuration**
+
+First, create `ai_config.json` from the example:
+```bash
+cp ai_config.example.json ai_config.json
+# Edit ai_config.json and update api_key_file path
+```
+
 **Run the OMS Video Generation Workflow**
 ```bash
-# Run default workflow (workflows/workflow_v2_proper.json)
-python run_workflow.py
+# Run with required parameters
+python run_workflow.py \
+  --workflow-template workflows/workflow_v2_proper.json \
+  --project-folder output
 
-# Or specify a custom workflow file
-python run_workflow.py workflows/custom_workflow.json
+# With custom AI config
+python run_workflow.py \
+  --workflow-template workflows/workflow_v2_proper.json \
+  --project-folder output \
+  --ai-config path/to/ai_config.json
+
+# Enable verbose logging
+python run_workflow.py \
+  --workflow-template workflows/workflow_v2_proper.json \
+  --project-folder output \
+  -v
+```
+
+**AI Config File Format**
+```json
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "api_key_file": "../OPENAI_API_KEY.txt",
+  "max_completion_tokens": 16384,
+  "timeout": {
+    "connect": 30,
+    "read": 600
+  }
+}
 ```
 
 **Programmatic Usage**
@@ -87,7 +120,11 @@ python run_workflow.py workflows/custom_workflow.json
 from engine.workflow_manager import WorkflowManager
 
 # Create manager with workflow path
-manager = WorkflowManager(workflow_path='workflows/workflow_v2_proper.json')
+manager = WorkflowManager(
+    workflow_path='workflows/workflow_v2_proper.json',
+    state_path='output/workflow_state.json',
+    services={'ai_config': ai_config}
+)
 
 # Execute workflow
 success = manager.run()
