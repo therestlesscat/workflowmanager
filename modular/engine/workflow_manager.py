@@ -50,7 +50,7 @@ class WorkflowManager:
         )
 
         # Register modules (would be auto-discovered in full implementation)
-        self._register_builtin_modules()
+        self.registry.discover_modules()
 
     def _load_workflow(self, path: str) -> Dict[str, Any]:
         """
