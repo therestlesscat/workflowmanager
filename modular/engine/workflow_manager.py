@@ -189,7 +189,7 @@ class WorkflowManager:
             outputs = module.execute(resolved_inputs, self.context)
 
             # Map outputs to state
-            output_mapping = module_config.get('outputs', {})
+            output_mapping = module_config.get('outputs_to_state', {})
             for module_output_key, state_key in output_mapping.items():
                 # Get value from module outputs (support nested paths)
                 value = self._get_nested_value(outputs, module_output_key)
