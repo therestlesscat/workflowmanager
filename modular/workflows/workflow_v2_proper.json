@@ -21,6 +21,20 @@
         {
           "module_id": "user.select_from_list",
           "inputs": {
+            "prompt": "Select video duration",
+            "options": [
+              "15 seconds (2 sentences per paragraph)",
+              "30 seconds (3 sentences per paragraph)",
+              "60 seconds (4 sentences per paragraph)"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "duration_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
             "prompt": "Select the emotional tone for your video",
             "options": [
               {
@@ -307,20 +321,6 @@
           },
           "outputs_to_state": {
             "selected_option": "motion_strength"
-          }
-        },
-        {
-          "module_id": "user.select_from_list",
-          "inputs": {
-            "prompt": "Select video duration",
-            "options": [
-              "15 seconds (2 sentences per paragraph)",
-              "30 seconds (3 sentences per paragraph)",
-              "60 seconds (4 sentences per paragraph)"
-            ]
-          },
-          "outputs_to_state": {
-            "selected_option": "duration_selection"
           }
         },
         {
