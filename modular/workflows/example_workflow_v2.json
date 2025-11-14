@@ -1,0 +1,257 @@
+{
+  "workflow_id": "video_generation_demo",
+  "name": "AI Video Generation Workflow (Modular)",
+  "description": "Demonstration of modular workflow system for AI video generation",
+  "version": "2.0",
+  "initial_state": {
+    "workflow_name": "AI Video Script Generator"
+  },
+  "steps": [
+    {
+      "step_id": "step1_welcome",
+      "name": "Display Welcome Header",
+      "modules": [
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "$state.workflow_name",
+            "emoji": "🎬",
+            "width": 80
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Welcome to the AI Video Generation System",
+            "show_separator": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step2_get_user_input",
+      "name": "Gather User Requirements",
+      "modules": [
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Enter your video topic",
+            "allow_empty": false
+          },
+          "outputs_to_state": {
+            "value": "video_topic"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select video style",
+            "options": ["Educational", "Entertainment", "Documentary", "Advertisement"],
+            "default": 0
+          },
+          "outputs_to_state": {
+            "value": "video_style",
+            "index": "style_index"
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Target duration in seconds",
+            "default": "60"
+          },
+          "outputs_to_state": {
+            "value": "duration"
+          }
+        },
+        {
+          "module_id": "user.confirm",
+          "inputs": {
+            "prompt": "Include background music",
+            "default": true
+          },
+          "outputs_to_state": {
+            "confirmed": "include_music"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step3_build_prompt",
+      "name": "Build AI Prompt",
+      "modules": [
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Create a {{style}} video script about {{topic}}. Duration: {{duration}} seconds. {{music_note}}",
+            "variables": {
+              "style": "$state.video_style",
+              "topic": "$state.video_topic",
+              "duration": "$state.duration",
+              "music_note": "$state.include_music ? 'Include music suggestions.' : 'No music required.'"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "ai_prompt"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generated Prompt"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "character": "-",
+            "width": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step4_call_ai",
+      "name": "Generate Script with AI",
+      "condition": {
+        "module_id": "workflow.conditional",
+        "inputs": {
+          "condition_value": "$state.video_topic",
+          "operator": "exists"
+        }
+      },
+      "modules": [
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Calling AI Service..."
+          }
+        },
+        {
+          "module_id": "api.anthropic",
+          "inputs": {
+            "prompt": "$state.ai_prompt",
+            "model": "claude-3-5-sonnet-20241022",
+            "temperature": 0.7,
+            "max_tokens": 2000
+          },
+          "outputs_to_state": {
+            "response": "generated_script",
+            "usage": "ai_usage"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generated Script"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step5_process_script",
+      "name": "Process and Format Script",
+      "modules": [
+        {
+          "module_id": "prompt.character_limiter",
+          "inputs": {
+            "text": "$state.generated_script",
+            "max_chars": 500,
+            "suffix": "... [truncated]"
+          },
+          "outputs_to_state": {
+            "limited_text": "script_preview",
+            "was_truncated": "is_truncated"
+          }
+        },
+        {
+          "module_id": "transform.extract_keys",
+          "inputs": {
+            "source": "$state.ai_usage",
+            "keys": ["input_tokens", "output_tokens", "total_tokens"],
+            "allow_missing": true
+          },
+          "outputs_to_state": {
+            "result": "token_stats"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step6_save_results",
+      "name": "Save Output Files",
+      "modules": [
+        {
+          "module_id": "save_json",
+          "inputs": {
+            "file_path": "output/workflow_results.json",
+            "data": {
+              "topic": "$state.video_topic",
+              "style": "$state.video_style",
+              "duration": "$state.duration",
+              "script": "$state.generated_script",
+              "tokens_used": "$state.token_stats"
+            },
+            "indent": 2,
+            "ensure_ascii": false
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Results saved successfully"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step7_generate_report",
+      "name": "Generate Summary Report",
+      "modules": [
+        {
+          "module_id": "prompt.join_strings",
+          "inputs": {
+            "strings": [
+              "Topic: $state.video_topic",
+              "Style: $state.video_style",
+              "Duration: $state.duration seconds",
+              "Music: $state.include_music",
+              "Tokens: $state.token_stats.total_tokens"
+            ],
+            "separator": "\n  ",
+            "prefix": "\n📊 Workflow Summary:\n  ",
+            "suffix": "\n"
+          },
+          "outputs_to_state": {
+            "joined": "summary_report"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "character": "=",
+            "width": 80,
+            "newlines_before": 1,
+            "newlines_after": 0
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step8_confirm_continue",
+      "name": "Ask to Continue",
+      "modules": [
+        {
+          "module_id": "user.confirm",
+          "inputs": {
+            "prompt": "Generate another video script",
+            "default": false
+          },
+          "outputs_to_state": {
+            "confirmed": "continue_workflow"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -91,3 +91,72 @@ class ModuleRegistry:
     def clear(self) -> None:
         """Clear all registered modules"""
         self._modules.clear()
+
+    def discover_modules(self, modules_path: Optional[str] = None) -> int:
+        """
+        Automatically discover and register all modules
+
+        Args:
+            modules_path: Path to modules directory (defaults to ./modules)
+
+        Returns:
+            Number of modules discovered and registered
+        """
+        import os
+        import importlib
+        import inspect
+        from pathlib import Path
+
+        if modules_path is None:
+            # Default to modules directory relative to this file
+            current_dir = Path(__file__).parent
+            modules_path = current_dir.parent / "modules"
+        else:
+            modules_path = Path(modules_path)
+
+        if not modules_path.exists():
+            raise FileNotFoundError(f"Modules directory not found: {modules_path}")
+
+        registered_count = 0
+
+        # Scan each category directory (display, user, api, etc.)
+        for category_dir in modules_path.iterdir():
+            if not category_dir.is_dir():
+                continue
+
+            if category_dir.name.startswith("_"):
+                continue
+
+            # Scan Python files in category directory
+            for py_file in category_dir.glob("*.py"):
+                if py_file.name.startswith("_"):
+                    continue
+
+                # Import the module
+                try:
+                    module_name = py_file.stem
+                    import_path = f"modules.{category_dir.name}.{module_name}"
+
+                    module = importlib.import_module(import_path)
+
+                    # Find Module subclasses in the imported module
+                    for name, obj in inspect.getmembers(module):
+                        if (inspect.isclass(obj) and
+                            issubclass(obj, Module) and
+                            obj is not Module and
+                            not inspect.isabstract(obj)):
+
+                            # Instantiate and register the module
+                            try:
+                                module_instance = obj()
+                                self.register(module_instance)
+                                registered_count += 1
+                            except Exception as e:
+                                # Skip modules that fail to instantiate
+                                pass
+
+                except Exception as e:
+                    # Skip files that fail to import
+                    pass
+
+        return registered_count
