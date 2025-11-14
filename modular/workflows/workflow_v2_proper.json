@@ -5,20 +5,6 @@
   "version": "2.0",
   "initial_state": {
     "workflow_name": "OMS Video Generator",
-    "durations": [
-      {
-        "value": 15,
-        "sentences_per_paragraph": 2
-      },
-      {
-        "value": 30,
-        "sentences_per_paragraph": 3
-      },
-      {
-        "value": 60,
-        "sentences_per_paragraph": 4
-      }
-    ],
     "tone_options": [
       {
         "id": 1,
@@ -265,10 +251,240 @@
   "steps": [
     {
       "step_id": "step1_user_input",
-      "name": "Step 1: Gather User Input",
-      "description": "Collect tone, theme, clarifiers, and duration from user",
-      "comment": "User selection modules will display options from initial_state tabular data",
-      "modules": []
+      "name": "Step 1: Gather User Input and Generate Concepts",
+      "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
+      "modules": [
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "OMS Video Generator - Configuration"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the emotional tone for your video",
+            "options": [
+              "1. Gratitude - Warm light, golden hue, gentle composition",
+              "2. Peaceful - Soft lighting, low motion, harmony through stillness",
+              "3. Centered - Balanced framing, clear symmetry, calm rhythm",
+              "4. Mindful - Subtle atmosphere, presence in details",
+              "5. Letting Go - Air movement, emotional release through motion",
+              "6. Acceptance - Muted tones, consistent lighting, grounded calm",
+              "7. Clarity - Defined focus, minimal clutter, bright tone",
+              "8. Gentle Growth - Gradual increase in light and color energy",
+              "9. Self-Compassion - Pastel palette, tactile warmth",
+              "10. Renewal - Sunrise tone, upward perspective",
+              "11. Serenity - Low contrast, tonal harmony",
+              "12. Reflection - Water, mirrors, quiet duality",
+              "13. Balance - Visual symmetry, ambient motion equilibrium",
+              "14. Stillness - Static subject, moving environment",
+              "15. Presence - Breathing rhythm, focused light",
+              "16. Empowered - Bright sunlight, confident warmth",
+              "17. Focused - Subject isolation, narrow composition",
+              "18. Resilient - Post-storm tone, warm-cool balance",
+              "19. Inspired - Motion with intention, early-day energy",
+              "20. Confident - Clean geometry, upward composition",
+              "21. Courageous - Directional light, subtle wind motion",
+              "22. Driven - Linear perspective, steady brightness",
+              "23. Hopeful - Sun-touched whites, ascending feel",
+              "24. Energetic - Vivid palette, kinetic framing",
+              "25. Optimistic - Open space, airy brightness",
+              "26. Creative - Playful framing, mixed tones",
+              "27. Thriving - Expanding color field, high harmony",
+              "28. Momentum - Continuous visual flow",
+              "29. Achievement - Crisp highlights, architectural tone",
+              "30. Visionary - Wide scope, ethereal distance"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "tone_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the theme for your content",
+            "options": [
+              "1. Mindfulness / Meditation - Steady rhythm, ambient breathing motion",
+              "2. Motivation / Discipline - Structured linear flow, focus imagery",
+              "3. Healing / Letting Go - Natural air release, water or light dispersal",
+              "4. Gratitude / Appreciation - Warm tactile detail, soft foreground focus",
+              "5. Creativity / Expression - Color variation, expressive composition",
+              "6. Self-Growth / Learning - Gentle motion, steady progression",
+              "7. Courage / Action - Directional energy, wind or light momentum",
+              "8. Positivity / Optimism - Airy tones, open contrast, bright gradients",
+              "9. Balance / Harmony - Symmetrical composition, mirrored light",
+              "10. Purpose / Meaning - Deep focus, layered contrast, symbolic depth"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "theme_selection"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Video Style Clarifiers"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select brightness level",
+            "options": [
+              "1. Bright Morning - Higher exposure, active light motion",
+              "2. Balanced Neutral - Soft contrast, medium exposure tone"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "brightness_level"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select visual style",
+            "options": [
+              "1. Realistic Grounded - Photographic stability, detail clarity",
+              "2. Stylized Ethereal - Softer color transitions, dream-tone"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "visual_style"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select motion strength",
+            "options": [
+              "1. Subtle - Small air/light movement",
+              "2. Pronounced - Stronger environmental shift"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "motion_strength"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select video duration",
+            "options": [
+              "15 seconds (2 sentences per paragraph)",
+              "30 seconds (3 sentences per paragraph)",
+              "60 seconds (4 sentences per paragraph)"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "duration_selection"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Aesthetic Concepts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.\n\n⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):\nOf the 5 aesthetic concepts, you MUST generate:\n• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)\n• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)\n\nThis 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.\n\nGiven the selected tone of {{tone_selection}}, theme of {{theme_selection}}, and clarifiers {{clarifiers}}, generate 5 distinct aesthetic concepts.\n\nFor each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.\n\nRULES:\n- Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.\n- All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.\n- Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"aesthetic_concepts\": [\n    {\n      \"aesthetic_title\": \"string\",\n      \"aesthetic_description\": \"string\",\n      \"aesthetic_emotional_summary\": \"string\",\n      \"ideas\": [\n        {\n          \"title\": \"string\",\n          \"visual_description\": \"string\",\n          \"emotional_summary\": \"string\",\n          \"camera_framing\": \"string\",\n          \"lighting_palette\": \"string\",\n          \"motion_emphasis\": \"string\",\n          \"loopability\": true\n        }\n      ]\n    }\n  ]\n}",
+            "variables": {
+              "tone_selection": "$state.tone_selection",
+              "theme_selection": "$state.theme_selection",
+              "clarifiers": "$state.brightness_level, $state.visual_style, $state.motion_strength"
+            }
+          },
+          "outputs_to_state": {
+            "result": "aesthetic_concepts_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.aesthetic_concepts_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.8,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "aesthetic_concepts_response"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generated 5 Aesthetic Concepts - User Selection Required"
+          },
+          "comment": "TODO: Add user.select_from_structured module to display concepts and ideas for selection"
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "file_path": "output/aesthetic_concepts.json"
+          },
+          "comment": "Save concepts for user review. TODO: Implement proper selection UI"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Expanding Selected Idea into Scene Summary"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.\n\nBased on the selected idea '{{selected_idea}}', generate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.\n\nPlease respond with ONLY a JSON object matching this format:\n{\n  \"scene_summary\": {\n    \"visual_scene_plan\": {\n      \"environment_type\": \"string\",\n      \"camera_framing\": \"string\",\n      \"light_direction\": \"string\",\n      \"emotional_color_tone\": \"string\",\n      \"object_placement\": \"string\",\n      \"visual_contrast\": \"string\"\n    },\n    \"animation_plan\": [\n      {\"layer\": 1, \"element\": \"Primary Light\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 2, \"element\": \"Secondary Air\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 3, \"element\": \"Shadow\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 4, \"element\": \"Particle Layer\", \"motion\": \"string\", \"speed\": \"string\"}\n    ]\n  }\n}",
+            "variables": {
+              "selected_idea": "$state.selected_idea"
+            }
+          },
+          "outputs_to_state": {
+            "result": "scene_expansion_prompt"
+          },
+          "comment": "TODO: selected_idea needs to come from user selection of concepts/ideas above"
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.scene_expansion_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "scene_summary"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "file_path": "output/scene_summary.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        }
+      ]
     }
   ]
 }
