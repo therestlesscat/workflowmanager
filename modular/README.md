@@ -71,17 +71,29 @@ for module_id in sorted(registry.list_modules()):
     print(f"  - {module_id}")
 ```
 
-### 2. Run Example Workflow
+### 2. Run Workflows
 
+**Option A: Run Complete OMS Video Generation Workflow**
 ```python
 from engine.workflow_manager import WorkflowManager
 import json
 
-# Load workflow
+# Load the actual OMS video generation workflow
+with open('workflows/workflow.json') as f:
+    workflow_def = json.load(f)
+
+# Execute 8-step video generation process
+manager = WorkflowManager()
+manager.load_workflow(workflow_def)
+manager.execute()
+```
+
+**Option B: Run Simple Example Workflow**
+```python
+# Load example demonstration workflow
 with open('workflows/example_workflow_v2.json') as f:
     workflow_def = json.load(f)
 
-# Execute
 manager = WorkflowManager()
 manager.load_workflow(workflow_def)
 manager.execute()
@@ -197,8 +209,9 @@ modular/
 │   └── workflow/
 ├── tests/
 │   └── unit/             # 206 passing tests
-├── workflows/            # Example workflow definitions
-│   └── example_workflow_v2.json
+├── workflows/            # Workflow definitions
+│   ├── workflow.json         # Complete OMS video generation (8 steps)
+│   └── example_workflow_v2.json  # Simple demo workflow
 └── test_discovery.py     # Quick discovery test
 ```
 
