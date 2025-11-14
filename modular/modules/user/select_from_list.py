@@ -9,15 +9,17 @@ from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExe
 class SelectFromListModule(Module):
     """
     Module for user selection from a list of options.
+    Supports both string options and tabular data (objects with id/label/description).
 
     Inputs:
         - prompt: Text prompt to display to user
-        - options: List of options to choose from
+        - options: List of options (strings or objects with id/label/description)
         - default: Default option index (0-based) if user presses Enter (optional)
         - show_index: Whether to show option numbers (default: True)
 
     Outputs:
-        - value: Selected option value
+        - value: Selected option value (label for objects, full string for strings)
+        - selected_option: Full selected option (for tabular data)
         - index: Index of selected option (0-based)
     """
 
@@ -62,7 +64,12 @@ class SelectFromListModule(Module):
             ModuleOutput(
                 name="value",
                 type="string",
-                description="Selected option value"
+                description="Selected option value (label for objects)"
+            ),
+            ModuleOutput(
+                name="selected_option",
+                type="string",
+                description="Full selected option text"
             ),
             ModuleOutput(
                 name="index",
@@ -87,15 +94,38 @@ class SelectFromListModule(Module):
                     None
                 )
 
+            # Check if options are objects (dicts) with id/label/description
+            is_tabular = (
+                len(options) > 0 and
+                isinstance(options[0], dict) and
+                'label' in options[0]
+            )
+
             # Display prompt
             context.logger.info(f"\n{prompt}")
 
             # Display options
             for i, option in enumerate(options):
-                if show_index:
-                    context.logger.info(f"  {i + 1}. {option}")
+                if is_tabular:
+                    # Format tabular data nicely
+                    label = option.get('label', '')
+                    description = option.get('description', '')
+                    if show_index:
+                        if description:
+                            context.logger.info(f"  {i + 1}. {label} - {description}")
+                        else:
+                            context.logger.info(f"  {i + 1}. {label}")
+                    else:
+                        if description:
+                            context.logger.info(f"  - {label} - {description}")
+                        else:
+                            context.logger.info(f"  - {label}")
                 else:
-                    context.logger.info(f"  - {option}")
+                    # Regular string options
+                    if show_index:
+                        context.logger.info(f"  {i + 1}. {option}")
+                    else:
+                        context.logger.info(f"  - {option}")
 
             # Build input prompt
             if default is not None:
@@ -147,8 +177,26 @@ class SelectFromListModule(Module):
                         None
                     )
 
+            # Prepare return values
+            selected_item = options[selected_index]
+            
+            if is_tabular:
+                # For tabular data, return the label as value
+                value = selected_item.get('label', str(selected_item))
+                # Also include full option text for reference
+                description = selected_item.get('description', '')
+                if description:
+                    selected_option = f"{value} - {description}"
+                else:
+                    selected_option = value
+            else:
+                # For string options, return as-is
+                value = selected_item
+                selected_option = selected_item
+
             return {
-                "value": options[selected_index],
+                "value": value,
+                "selected_option": selected_option,
                 "index": selected_index
             }
 
