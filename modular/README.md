@@ -73,30 +73,24 @@ for module_id in sorted(registry.list_modules()):
 
 ### 2. Run Workflows
 
-**Option A: Run Complete OMS Video Generation Workflow**
-```python
-from engine.workflow_manager import WorkflowManager
-import json
+**Run the OMS Video Generation Workflow**
+```bash
+# Run default workflow (workflows/workflow_v2_proper.json)
+python run_workflow.py
 
-# Load the actual OMS video generation workflow
-with open('workflows/workflow.json') as f:
-    workflow_def = json.load(f)
-
-# Execute 8-step video generation process
-manager = WorkflowManager()
-manager.load_workflow(workflow_def)
-manager.execute()
+# Or specify a custom workflow file
+python run_workflow.py workflows/custom_workflow.json
 ```
 
-**Option B: Run Simple Example Workflow**
+**Programmatic Usage**
 ```python
-# Load example demonstration workflow
-with open('workflows/example_workflow_v2.json') as f:
-    workflow_def = json.load(f)
+from engine.workflow_manager import WorkflowManager
 
-manager = WorkflowManager()
-manager.load_workflow(workflow_def)
-manager.execute()
+# Create manager with workflow path
+manager = WorkflowManager(workflow_path='workflows/workflow_v2_proper.json')
+
+# Execute workflow
+success = manager.run()
 ```
 
 ### 3. Create Custom Module
