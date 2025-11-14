@@ -1,0 +1,274 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "2.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator",
+    "durations": [
+      {
+        "value": 15,
+        "sentences_per_paragraph": 2
+      },
+      {
+        "value": 30,
+        "sentences_per_paragraph": 3
+      },
+      {
+        "value": 60,
+        "sentences_per_paragraph": 4
+      }
+    ],
+    "tone_options": [
+      {
+        "id": 1,
+        "label": "Gratitude",
+        "description": "Warm light, golden hue, gentle composition"
+      },
+      {
+        "id": 2,
+        "label": "Peaceful",
+        "description": "Soft lighting, low motion, harmony through stillness"
+      },
+      {
+        "id": 3,
+        "label": "Centered",
+        "description": "Balanced framing, clear symmetry, calm rhythm"
+      },
+      {
+        "id": 4,
+        "label": "Mindful",
+        "description": "Subtle atmosphere, presence in details"
+      },
+      {
+        "id": 5,
+        "label": "Letting Go",
+        "description": "Air movement, emotional release through motion"
+      },
+      {
+        "id": 6,
+        "label": "Acceptance",
+        "description": "Muted tones, consistent lighting, grounded calm"
+      },
+      {
+        "id": 7,
+        "label": "Clarity",
+        "description": "Defined focus, minimal clutter, bright tone"
+      },
+      {
+        "id": 8,
+        "label": "Gentle Growth",
+        "description": "Gradual increase in light and color energy"
+      },
+      {
+        "id": 9,
+        "label": "Self-Compassion",
+        "description": "Pastel palette, tactile warmth"
+      },
+      {
+        "id": 10,
+        "label": "Renewal",
+        "description": "Sunrise tone, upward perspective"
+      },
+      {
+        "id": 11,
+        "label": "Serenity",
+        "description": "Low contrast, tonal harmony"
+      },
+      {
+        "id": 12,
+        "label": "Reflection",
+        "description": "Water, mirrors, quiet duality"
+      },
+      {
+        "id": 13,
+        "label": "Balance",
+        "description": "Visual symmetry, ambient motion equilibrium"
+      },
+      {
+        "id": 14,
+        "label": "Stillness",
+        "description": "Static subject, moving environment"
+      },
+      {
+        "id": 15,
+        "label": "Presence",
+        "description": "Breathing rhythm, focused light"
+      },
+      {
+        "id": 16,
+        "label": "Empowered",
+        "description": "Bright sunlight, confident warmth"
+      },
+      {
+        "id": 17,
+        "label": "Focused",
+        "description": "Subject isolation, narrow composition"
+      },
+      {
+        "id": 18,
+        "label": "Resilient",
+        "description": "Post-storm tone, warm-cool balance"
+      },
+      {
+        "id": 19,
+        "label": "Inspired",
+        "description": "Motion with intention, early-day energy"
+      },
+      {
+        "id": 20,
+        "label": "Confident",
+        "description": "Clean geometry, upward composition"
+      },
+      {
+        "id": 21,
+        "label": "Courageous",
+        "description": "Directional light, subtle wind motion"
+      },
+      {
+        "id": 22,
+        "label": "Driven",
+        "description": "Linear perspective, steady brightness"
+      },
+      {
+        "id": 23,
+        "label": "Hopeful",
+        "description": "Sun-touched whites, ascending feel"
+      },
+      {
+        "id": 24,
+        "label": "Energetic",
+        "description": "Vivid palette, kinetic framing"
+      },
+      {
+        "id": 25,
+        "label": "Optimistic",
+        "description": "Open space, airy brightness"
+      },
+      {
+        "id": 26,
+        "label": "Creative",
+        "description": "Playful framing, mixed tones"
+      },
+      {
+        "id": 27,
+        "label": "Thriving",
+        "description": "Expanding color field, high harmony"
+      },
+      {
+        "id": 28,
+        "label": "Momentum",
+        "description": "Continuous visual flow"
+      },
+      {
+        "id": 29,
+        "label": "Achievement",
+        "description": "Crisp highlights, architectural tone"
+      },
+      {
+        "id": 30,
+        "label": "Visionary",
+        "description": "Wide scope, ethereal distance"
+      }
+    ],
+    "theme_options": [
+      {
+        "id": 1,
+        "label": "Mindfulness / Meditation",
+        "description": "Steady rhythm, ambient breathing motion"
+      },
+      {
+        "id": 2,
+        "label": "Motivation / Discipline",
+        "description": "Structured linear flow, focus imagery"
+      },
+      {
+        "id": 3,
+        "label": "Healing / Letting Go",
+        "description": "Natural air release, water or light dispersal"
+      },
+      {
+        "id": 4,
+        "label": "Gratitude / Appreciation",
+        "description": "Warm tactile detail, soft foreground focus"
+      },
+      {
+        "id": 5,
+        "label": "Creativity / Expression",
+        "description": "Color variation, expressive composition"
+      },
+      {
+        "id": 6,
+        "label": "Self-Growth / Learning",
+        "description": "Gentle motion, steady progression"
+      },
+      {
+        "id": 7,
+        "label": "Courage / Action",
+        "description": "Directional energy, wind or light momentum"
+      },
+      {
+        "id": 8,
+        "label": "Positivity / Optimism",
+        "description": "Airy tones, open contrast, bright gradients"
+      },
+      {
+        "id": 9,
+        "label": "Balance / Harmony",
+        "description": "Symmetrical composition, mirrored light"
+      },
+      {
+        "id": 10,
+        "label": "Purpose / Meaning",
+        "description": "Deep focus, layered contrast, symbolic depth"
+      }
+    ],
+    "clarifiers": {
+      "brightness_level": [
+        {
+          "id": 1,
+          "label": "Bright Morning",
+          "description": "Higher exposure, active light motion"
+        },
+        {
+          "id": 2,
+          "label": "Balanced Neutral",
+          "description": "Soft contrast, medium exposure tone"
+        }
+      ],
+      "visual_style": [
+        {
+          "id": 1,
+          "label": "Realistic Grounded",
+          "description": "Photographic stability, detail clarity"
+        },
+        {
+          "id": 2,
+          "label": "Stylized Ethereal",
+          "description": "Softer color transitions, dream-tone"
+        }
+      ],
+      "motion_strength": [
+        {
+          "id": 1,
+          "label": "Subtle",
+          "description": "Small air/light movement"
+        },
+        {
+          "id": 2,
+          "label": "Pronounced",
+          "description": "Stronger environmental shift"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step_id": "step1_user_input",
+      "name": "Step 1: Gather User Input",
+      "description": "Collect tone, theme, clarifiers, and duration from user",
+      "comment": "User selection modules will display options from initial_state tabular data",
+      "modules": []
+    }
+  ]
+}

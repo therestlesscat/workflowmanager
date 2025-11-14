@@ -15,7 +15,7 @@
     {
       "step_id": "step1_user_input",
       "name": "Step 1: Gather User Input & Theme Selection",
-      "description": "Collect tone/theme selection and duration from user",
+      "description": "Collect tone, theme, clarifiers, and duration from user",
       "modules": [
         {
           "module_id": "display.print_header",
@@ -28,33 +28,72 @@
         {
           "module_id": "display.print_section",
           "inputs": {
-            "text": "Step 1: Theme Selection",
+            "text": "Step 1: User Input Selection",
             "show_separator": true
           }
         },
         {
           "module_id": "user.select_from_list",
           "inputs": {
-            "prompt": "Select tone/theme (you can select multiple)",
+            "prompt": "Select TONE (multiple selections allowed)",
             "options": [
-              "Gratitude - Warm light, golden hue, gentle composition",
-              "Peaceful - Soft lighting, low motion, harmony through stillness",
-              "Centered - Balanced framing, clear symmetry, calm rhythm",
-              "Mindful - Subtle atmosphere, presence in details",
-              "Letting Go - Air movement, emotional release through motion",
-              "Acceptance - Muted tones, consistent lighting, grounded calm",
-              "Clarity - Defined focus, minimal clutter, bright tone",
-              "Gentle Growth - Gradual increase in light and color energy",
-              "Self-Compassion - Pastel palette, tactile warmth",
-              "Renewal - Sunrise tone, upward perspective",
-              "Serenity - Low contrast, tonal harmony",
-              "Reflection - Water, mirrors, quiet duality",
-              "Balance - Visual symmetry, ambient motion equilibrium",
-              "Stillness - Static subject, moving environment",
-              "Presence - Close perspective, textural emphasis"
+              "1. Gratitude - Warm light, golden hue, gentle composition",
+              "2. Peaceful - Soft lighting, low motion, harmony through stillness",
+              "3. Centered - Balanced framing, clear symmetry, calm rhythm",
+              "4. Mindful - Subtle atmosphere, presence in details",
+              "5. Letting Go - Air movement, emotional release through motion",
+              "6. Acceptance - Muted tones, consistent lighting, grounded calm",
+              "7. Clarity - Defined focus, minimal clutter, bright tone",
+              "8. Gentle Growth - Gradual increase in light and color energy",
+              "9. Self-Compassion - Pastel palette, tactile warmth",
+              "10. Renewal - Sunrise tone, upward perspective",
+              "11. Serenity - Low contrast, tonal harmony",
+              "12. Reflection - Water, mirrors, quiet duality",
+              "13. Balance - Visual symmetry, ambient motion equilibrium",
+              "14. Stillness - Static subject, moving environment",
+              "15. Presence - Breathing rhythm, focused light",
+              "16. Empowered - Bright sunlight, confident warmth",
+              "17. Focused - Subject isolation, narrow composition",
+              "18. Resilient - Post-storm tone, warm-cool balance",
+              "19. Inspired - Motion with intention, early-day energy",
+              "20. Confident - Clean geometry, upward composition",
+              "21. Courageous - Directional light, subtle wind motion",
+              "22. Driven - Linear perspective, steady brightness",
+              "23. Hopeful - Sun-touched whites, ascending feel",
+              "24. Energetic - Vivid palette, kinetic framing",
+              "25. Optimistic - Open space, airy brightness",
+              "26. Creative - Playful framing, mixed tones",
+              "27. Thriving - Expanding color field, high harmony",
+              "28. Momentum - Continuous visual flow",
+              "29. Achievement - Crisp highlights, architectural tone",
+              "30. Visionary - Wide scope, ethereal distance"
             ],
             "default": 0,
-            "show_index": true
+            "show_index": false
+          },
+          "outputs_to_state": {
+            "value": "selected_tone",
+            "index": "tone_index"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select THEME",
+            "options": [
+              "1. Mindfulness / Meditation - Steady rhythm, ambient breathing motion",
+              "2. Motivation / Discipline - Structured linear flow, focus imagery",
+              "3. Healing / Letting Go - Natural air release, water or light dispersal",
+              "4. Gratitude / Appreciation - Warm tactile detail, soft foreground focus",
+              "5. Creativity / Expression - Color variation, expressive composition",
+              "6. Self-Growth / Learning - Gentle motion, steady progression",
+              "7. Courage / Action - Directional energy, wind or light momentum",
+              "8. Positivity / Optimism - Airy tones, open contrast, bright gradients",
+              "9. Balance / Harmony - Symmetrical composition, mirrored light",
+              "10. Purpose / Meaning - Deep focus, layered contrast, symbolic depth"
+            ],
+            "default": 0,
+            "show_index": false
           },
           "outputs_to_state": {
             "value": "selected_theme",
@@ -64,9 +103,58 @@
         {
           "module_id": "user.select_from_list",
           "inputs": {
+            "prompt": "Select BRIGHTNESS LEVEL",
+            "options": [
+              "1. Bright Morning - Higher exposure, active light motion",
+              "2. Balanced Neutral - Soft contrast, medium exposure tone"
+            ],
+            "default": 1,
+            "show_index": false
+          },
+          "outputs_to_state": {
+            "value": "brightness_level",
+            "index": "brightness_index"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select VISUAL STYLE",
+            "options": [
+              "1. Realistic Grounded - Photographic stability, detail clarity",
+              "2. Stylized Ethereal - Softer color transitions, dream-tone"
+            ],
+            "default": 0,
+            "show_index": false
+          },
+          "outputs_to_state": {
+            "value": "visual_style",
+            "index": "visual_style_index"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select MOTION STRENGTH",
+            "options": [
+              "1. Subtle - Small air/light movement",
+              "2. Pronounced - Stronger environmental shift"
+            ],
+            "default": 0,
+            "show_index": false
+          },
+          "outputs_to_state": {
+            "value": "motion_strength",
+            "index": "motion_index"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
             "prompt": "Select video duration",
             "options": ["15 seconds", "30 seconds", "60 seconds"],
-            "default": 1
+            "default": 1,
+            "show_index": false
           },
           "outputs_to_state": {
             "value": "duration_label",
@@ -78,11 +166,14 @@
           "inputs": {
             "file_path": "output/step1_user_input.json",
             "data": {
-              "selected_theme": "$state.selected_theme",
-              "theme_index": "$state.theme_index",
-              "duration": "$state.duration_label",
-              "duration_index": "$state.duration_index"
-            }
+              "tone_selection": "$state.selected_tone",
+              "theme_selection": "$state.selected_theme",
+              "brightness_level": "$state.brightness_level",
+              "visual_style": "$state.visual_style",
+              "motion_strength": "$state.motion_strength",
+              "duration": "$state.duration_label"
+            },
+            "indent": 2
           }
         }
       ]
