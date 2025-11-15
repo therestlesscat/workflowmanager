@@ -143,7 +143,7 @@ class WorkflowDisplay(App):
     }
 
     #input_container {
-        height: auto;
+        height: 5;
         dock: bottom;
         background: $panel;
         padding: 0 1;
