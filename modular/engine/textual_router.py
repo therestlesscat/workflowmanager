@@ -84,12 +84,13 @@ class LogMessage(Static):
             event.stop()
 
     def on_click(self, event) -> None:
-        """Handle click on any widget"""
-        if hasattr(event, 'widget') and event.widget.id and event.widget.id.startswith("hex_"):
-            # Copy individual hex code from stored value
-            if hasattr(event.widget, '_hex_value'):
+        """Handle click on hex code widgets only"""
+        # Only handle clicks on hex code widgets, let other clicks pass through
+        if hasattr(event, 'widget') and hasattr(event.widget, 'id') and event.widget.id:
+            if event.widget.id.startswith("hex_") and hasattr(event.widget, '_hex_value'):
+                # Copy individual hex code from stored value
                 self._copy_to_clipboard(event.widget._hex_value)
-                event.stop()
+                # Don't stop propagation - let the event continue
 
     def _copy_to_clipboard(self, text: str) -> None:
         """Copy text to clipboard"""
