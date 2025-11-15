@@ -143,21 +143,19 @@ class WorkflowDisplay(App):
     }
 
     #input_container {
-        height: 5;
+        height: auto;
         dock: bottom;
         background: $panel;
-        padding: 1;
+        padding: 0 1;
     }
 
     #prompt_label {
         width: auto;
-        height: 1;
-        padding-right: 1;
+        padding: 1 0;
     }
 
     #user_input {
         width: 1fr;
-        height: 1;
     }
 
     Footer {
