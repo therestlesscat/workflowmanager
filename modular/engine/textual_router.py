@@ -40,7 +40,7 @@ class LogMessage(Static):
                 hex_matches = list(re.finditer(hex_pattern, self.message_text))
 
             if hex_matches and not self.message_style:
-                # Message contains hex codes - create clickable hex code buttons
+                # Message contains hex codes - create clickable hex code labels
                 with Horizontal(classes="log-text-with-hex"):
                     last_end = 0
                     for idx, match in enumerate(hex_matches):
@@ -49,9 +49,11 @@ class LogMessage(Static):
                             text_before = self.message_text[last_end:match.start()]
                             yield Static(text_before, markup=False, classes="log-text-inline")
 
-                        # Add clickable hex code button
+                        # Add clickable hex code as a styled Static with click handler
                         hex_code = match.group()
-                        yield Button(hex_code, variant="primary", classes="hex-button", id=f"hex_{self.message_id}_{idx}")
+                        hex_widget = Static(hex_code, classes="hex-code-clickable", id=f"hex_{self.message_id}_{idx}")
+                        hex_widget.can_focus = False  # Don't allow focus to prevent hover effects
+                        yield hex_widget
 
                         last_end = match.end()
 
@@ -75,16 +77,21 @@ class LogMessage(Static):
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button press"""
-        if event.button.id:
-            if event.button.id.startswith("copy_"):
-                # Copy entire line
-                self._copy_to_clipboard(self.message_text)
-                event.stop()
-            elif event.button.id.startswith("hex_"):
-                # Copy individual hex code
-                hex_code = event.button.label.plain
-                self._copy_to_clipboard(hex_code)
-                event.stop()
+        if event.button.id and event.button.id.startswith("copy_"):
+            # Copy entire line
+            self._copy_to_clipboard(self.message_text)
+            event.stop()
+
+    def on_click(self, event) -> None:
+        """Handle click on any widget"""
+        if hasattr(event, 'widget') and event.widget.id and event.widget.id.startswith("hex_"):
+            # Copy individual hex code
+            hex_code = event.widget.renderable
+            if hasattr(hex_code, 'plain'):
+                self._copy_to_clipboard(hex_code.plain)
+            else:
+                self._copy_to_clipboard(str(hex_code))
+            event.stop()
 
     def _copy_to_clipboard(self, text: str) -> None:
         """Copy text to clipboard"""
@@ -210,14 +217,18 @@ class WorkflowDisplay(App):
         height: auto;
     }
 
-    .hex-button {
+    .hex-code-clickable {
         width: auto;
-        height: 1;
-        min-width: 8;
-        min-height: 1;
+        height: auto;
+        color: $primary;
+        text-style: bold;
         padding: 0 1;
-        margin: 0 0;
-        border: none;
+        background: $surface;
+    }
+
+    .hex-code-clickable:hover {
+        background: $accent;
+        text-style: bold underline;
     }
 
     .copy-button {
@@ -282,9 +293,9 @@ class WorkflowDisplay(App):
     def compose(self) -> ComposeResult:
         """Create the layout"""
         yield Static(id="status_panel")
-        yield Static("", id="temp_status")  # Temporary status line for API calls, etc.
         with ScrollableContainer(id="output_log"):
             yield Vertical(id="log_container")
+        yield Static("", id="temp_status")  # Temporary status line for API calls, etc.
         with Horizontal(id="input_container"):
             yield Label("", id="prompt_label")
             yield Input(placeholder="Waiting for input...", id="user_input", disabled=True)
