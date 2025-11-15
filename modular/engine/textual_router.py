@@ -147,7 +147,6 @@ class WorkflowDisplay(App):
         dock: bottom;
         background: $panel;
         padding: 1;
-        align: left middle;
     }
 
     #prompt_label {
