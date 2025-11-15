@@ -32,46 +32,15 @@ class LogMessage(Static):
     def compose(self) -> ComposeResult:
         """Compose the log message with copy button"""
         with Horizontal(classes="log-message-row"):
-            # Check if message contains hex codes (only if message is short enough to avoid performance issues)
-            hex_matches = []
-            if len(self.message_text) < 2000:  # Only detect hex codes in shorter messages
-                import re
-                hex_pattern = r'#[0-9A-Fa-f]{6}\b'
-                hex_matches = list(re.finditer(hex_pattern, self.message_text))
-
-            if hex_matches and not self.message_style:
-                # Message contains hex codes - create clickable hex code labels
-                with Horizontal(classes="log-text-with-hex"):
-                    last_end = 0
-                    for idx, match in enumerate(hex_matches):
-                        # Add text before hex code
-                        if match.start() > last_end:
-                            text_before = self.message_text[last_end:match.start()]
-                            yield Static(text_before, markup=False, classes="log-text-inline")
-
-                        # Add clickable hex code as a styled Static with click handler
-                        hex_code = match.group()
-                        hex_widget = Static(hex_code, classes="hex-code-clickable", id=f"hex_{self.message_id}_{idx}")
-                        hex_widget.can_focus = False  # Don't allow focus to prevent hover effects
-                        hex_widget._hex_value = hex_code  # Store the hex code for click handler
-                        yield hex_widget
-
-                        last_end = match.end()
-
-                    # Add remaining text after last hex code
-                    if last_end < len(self.message_text):
-                        text_after = self.message_text[last_end:]
-                        yield Static(text_after, markup=False, classes="log-text-inline")
+            # Display message as plain text or with styling
+            if self.message_style:
+                # Use Rich Text object to safely apply styling without markup parsing
+                from rich.text import Text
+                styled_text = Text(self.message_text, style=self.message_style)
+                yield Static(styled_text, classes="log-text")
             else:
-                # No hex codes or styled text - display normally
-                if self.message_style:
-                    # Use Rich Text object to safely apply styling without markup parsing
-                    from rich.text import Text
-                    styled_text = Text(self.message_text, style=self.message_style)
-                    yield Static(styled_text, classes="log-text")
-                else:
-                    # Disable markup for plain text to avoid markup parsing errors
-                    yield Static(self.message_text, classes="log-text", markup=False)
+                # Disable markup for plain text to avoid markup parsing errors
+                yield Static(self.message_text, classes="log-text", markup=False)
 
             # Use a compact button for copying entire line
             yield Button("📋", variant="success", classes="copy-button", id=f"copy_{self.message_id}")
@@ -83,14 +52,6 @@ class LogMessage(Static):
             self._copy_to_clipboard(self.message_text)
             event.stop()
 
-    def on_click(self, event) -> None:
-        """Handle click on hex code widgets only"""
-        # Only handle clicks on hex code widgets, let other clicks pass through
-        if hasattr(event, 'widget') and hasattr(event.widget, 'id') and event.widget.id:
-            if event.widget.id.startswith("hex_") and hasattr(event.widget, '_hex_value'):
-                # Copy individual hex code from stored value
-                self._copy_to_clipboard(event.widget._hex_value)
-                # Don't stop propagation - let the event continue
 
     def _copy_to_clipboard(self, text: str) -> None:
         """Copy text to clipboard"""
@@ -205,30 +166,6 @@ class WorkflowDisplay(App):
         height: auto;
     }
 
-    .log-text-with-hex {
-        width: 1fr;
-        height: auto;
-        align: left middle;
-    }
-
-    .log-text-inline {
-        width: auto;
-        height: auto;
-    }
-
-    .hex-code-clickable {
-        width: auto;
-        height: auto;
-        color: $primary;
-        text-style: bold;
-        padding: 0 1;
-        background: $surface;
-    }
-
-    .hex-code-clickable:hover {
-        background: $accent;
-        text-style: bold underline;
-    }
 
     .copy-button {
         width: 3;
