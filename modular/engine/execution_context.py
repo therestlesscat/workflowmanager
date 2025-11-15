@@ -9,19 +9,12 @@ from .parameter_resolver import ParameterResolver
 
 
 class NoInfoPrefixFormatter(logging.Formatter):
-    """Custom formatter that removes INFO prefix but keeps other level prefixes"""
+    """Custom formatter for TUI mode - no prefixes since router methods add them"""
 
     def format(self, record):
-        # Check if this record has no_prefix extra attribute
-        if hasattr(record, 'no_prefix') and record.no_prefix:
-            return record.getMessage()
-
-        # For INFO level, don't show prefix
-        if record.levelno == logging.INFO:
-            return record.getMessage()
-
-        # For other levels, show prefix
-        return f"{record.levelname:<8s} {record.getMessage()}"
+        # In TUI mode, router.write_debug/warning/error already add prefixes
+        # So formatter should just return the message as-is
+        return record.getMessage()
 
 
 class ColoredConsoleFormatter(logging.Formatter):
