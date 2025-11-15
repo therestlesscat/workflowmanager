@@ -544,7 +544,14 @@ class WorkflowManager:
                     # Restart from target step with special module index
                     step_config = steps[target_step_index]
                     step_config['_start_from_module_index'] = target_module_index
-                    success = self._execute_step(step_config)
+
+                    try:
+                        success = self._execute_step(step_config)
+                    except Exception as e:
+                        self.context.logger.error(f"Error during jump back execution: {e}")
+                        import traceback
+                        self.context.logger.error(traceback.format_exc())
+                        success = False
 
                     # Remove the special flag
                     if '_start_from_module_index' in step_config:
@@ -552,7 +559,7 @@ class WorkflowManager:
 
                     if not success:
                         self.context.logger.error(f"\n{'='*80}")
-                        self.context.logger.error("Workflow failed")
+                        self.context.logger.error(f"Workflow failed after jump back to {target_step_id}, module {target_module_index}")
                         self.context.logger.error(f"{'='*80}\n")
                         return False
 
