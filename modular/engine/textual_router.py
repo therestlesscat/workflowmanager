@@ -202,7 +202,7 @@ class WorkflowDisplay(App):
         yield Static("", id="temp_status")  # Temporary status line for API calls, etc.
         with Horizontal(id="input_container"):
             yield Label("", id="prompt_label")
-            yield Input(placeholder="Waiting for input...", id="user_input")
+            yield Input(placeholder="Waiting for input...", id="user_input", disabled=True)
         yield Footer()
 
     def on_mount(self) -> None:
@@ -426,22 +426,18 @@ class WorkflowDisplay(App):
         prompt_label = self.query_one("#prompt_label", Label)
         prompt_label.update(message.prompt)
 
-        # Clear input and update placeholder
+        # Enable and focus input
         user_input = self.query_one("#user_input", Input)
+        user_input.disabled = False
         user_input.value = ""
         user_input.placeholder = "Type your response and press Enter..."
 
-        # Focus the input - use both focus() and set_focus() for reliability
-        user_input.focus()
-        self.set_focus(user_input)
+        # Focus after the update is complete
+        self.call_after_refresh(user_input.focus)
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         """Handle user input submission"""
         if event.input.id == "user_input":
-            # Only process if we're expecting input
-            if self.current_prompt_event is None:
-                return
-
             # Get the input value
             response = event.value
 
@@ -453,16 +449,14 @@ class WorkflowDisplay(App):
             if self.current_prompt_event is not None:
                 self.current_prompt_event.set()
 
-            # Clear prompt and reset input
+            # Clear prompt and disable input
             prompt_label = self.query_one("#prompt_label", Label)
             prompt_label.update("")
 
             user_input = self.query_one("#user_input", Input)
+            user_input.disabled = True
             user_input.value = ""
             user_input.placeholder = "Waiting for input..."
-
-            # Remove focus from input
-            user_input.blur()
 
             # Clear stored references
             self.current_prompt_event = None
