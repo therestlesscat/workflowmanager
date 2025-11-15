@@ -53,6 +53,7 @@ class LogMessage(Static):
                         hex_code = match.group()
                         hex_widget = Static(hex_code, classes="hex-code-clickable", id=f"hex_{self.message_id}_{idx}")
                         hex_widget.can_focus = False  # Don't allow focus to prevent hover effects
+                        hex_widget._hex_value = hex_code  # Store the hex code for click handler
                         yield hex_widget
 
                         last_end = match.end()
@@ -85,13 +86,10 @@ class LogMessage(Static):
     def on_click(self, event) -> None:
         """Handle click on any widget"""
         if hasattr(event, 'widget') and event.widget.id and event.widget.id.startswith("hex_"):
-            # Copy individual hex code
-            hex_code = event.widget.renderable
-            if hasattr(hex_code, 'plain'):
-                self._copy_to_clipboard(hex_code.plain)
-            else:
-                self._copy_to_clipboard(str(hex_code))
-            event.stop()
+            # Copy individual hex code from stored value
+            if hasattr(event.widget, '_hex_value'):
+                self._copy_to_clipboard(event.widget._hex_value)
+                event.stop()
 
     def _copy_to_clipboard(self, text: str) -> None:
         """Copy text to clipboard"""
