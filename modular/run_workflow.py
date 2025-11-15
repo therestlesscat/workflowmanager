@@ -65,6 +65,8 @@ def main():
                        help="Enable verbose logging")
     parser.add_argument("--ai-config", default="ai_config.json",
                        help="Path to AI config file (absolute or relative to project folder). Default: ai_config.json")
+    parser.add_argument("--tui", action="store_true",
+                       help="Enable TUI mode (Textual UI). Without this flag, runs in standard terminal mode.")
 
     args = parser.parse_args()
 
@@ -84,6 +86,10 @@ def main():
         project_folder = os.path.abspath(project_folder)
 
     os.makedirs(project_folder, exist_ok=True)
+
+    # Create ws subfolder for all workflow data
+    ws_folder = os.path.join(project_folder, 'ws')
+    os.makedirs(ws_folder, exist_ok=True)
 
     # Resolve AI config path
     # Priority: 1) Absolute path, 2) Relative to current dir, 3) Relative to project_folder
@@ -113,7 +119,9 @@ def main():
     services = {
         'ai_config': ai_config,
         'project_folder': project_folder,
-        'verbose': args.verbose
+        'ws_folder': ws_folder,
+        'verbose': args.verbose,
+        'use_tui': args.tui  # Pass TUI flag to workflow
     }
 
     # Set API keys as environment variables for modules to use
@@ -122,19 +130,127 @@ def main():
     if 'anthropic_api_key' in ai_config:
         os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
 
-    # Run the workflow
+    # Run the workflow with TextualRouter
     print(f"\nLoading workflow: {workflow_path}")
-    print(f"Output folder: {project_folder}\n")
+    print(f"Output folder: {project_folder}")
+    print(f"Workflow data folder: {ws_folder}\n")
+
+    # Set up log file for text selection/copying
+    import logging
+    log_file = os.path.join(ws_folder, 'workflow_log.txt')
+    print(f"Log file: {log_file}")
+
+    # Create file handler that writes all logs to file (append mode for resumes)
+    file_handler = logging.FileHandler(log_file, mode='a', encoding='utf-8')
+    file_handler.setLevel(logging.DEBUG)
+    file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+    file_handler.setFormatter(file_formatter)
+
+    # Add to root logger so all workflow logs are captured
+    root_logger = logging.getLogger()
+    root_logger.addHandler(file_handler)
+
+    # Also redirect stderr to the log file to capture Textual errors
+    import sys
+    class TeeStderr:
+        def __init__(self, file_path):
+            self.terminal = sys.stderr
+            self.log_file = open(file_path, 'a', encoding='utf-8')
+
+        def write(self, message):
+            self.terminal.write(message)
+            self.log_file.write(message)
+            self.log_file.flush()
+
+        def flush(self):
+            self.terminal.flush()
+            self.log_file.flush()
+
+    # Only redirect stderr if not already redirected
+    if not hasattr(sys.stderr, 'log_file'):
+        sys.stderr = TeeStderr(log_file)
+
+    print(f"All logs will be saved to: {log_file}")
+    print()
+
+    # Select router based on --tui flag
+    if args.tui:
+        print("Running in TUI mode (Textual UI)")
+        from engine.textual_router import get_textual_router
+        router = get_textual_router()
+        use_tui = True
+    else:
+        print("Running in standard terminal mode")
+        from engine.console_router import get_console_router
+        router = get_console_router()
+        use_tui = False
+
+    # Create result holder to get workflow result from thread
+    result_holder = {'success': False}
+
+    def workflow_callable():
+        """Workflow logic that runs in background/main thread"""
+        import time
+        import traceback
+
+        try:
+            if use_tui:
+                router.write_info("Initializing workflow manager...")
+            else:
+                print("Initializing workflow manager...")
+
+            manager = WorkflowManager(
+                workflow_path=workflow_path,
+                state_path=os.path.join(ws_folder, 'workflow_state.json'),
+                services=services
+            )
+
+            if use_tui:
+                router.write_info("Starting workflow execution...")
+            else:
+                print("Starting workflow execution...")
+
+            success = manager.run()
+            result_holder['success'] = success
+
+            if use_tui:
+                # Give user time to see final state
+                time.sleep(2)
+                # Exit the TUI
+                router.app.exit()
+
+        except Exception as e:
+            try:
+                if use_tui:
+                    router.write_error(f"Workflow error: {e}")
+                    router.write_error(traceback.format_exc())
+                    time.sleep(5)
+                    router.app.exit()
+                else:
+                    print(f"\nWorkflow error: {e}", file=sys.stderr)
+                    print(traceback.format_exc(), file=sys.stderr)
+                result_holder['success'] = False
+            except:
+                # If router failed, print to stderr
+                print(f"\nFATAL ERROR: {e}", file=sys.stderr)
+                print(traceback.format_exc(), file=sys.stderr)
+                result_holder['success'] = False
 
     try:
-        manager = WorkflowManager(
-            workflow_path=workflow_path,
-            state_path=os.path.join(project_folder, 'workflow_state.json'),
-            services=services
-        )
-        success = manager.run()
+        if use_tui:
+            # TUI mode: Define a wrapper that starts the router before running workflow
+            def router_and_workflow():
+                router.start()  # Wait for app to be ready and enable router
+                workflow_callable()  # Then run the actual workflow
 
-        if success:
+            # Run the app with the workflow
+            router.run(router_and_workflow)
+        else:
+            # Console mode: Just run the workflow directly
+            router.run(workflow_callable)
+
+        # Check result
+        if result_holder['success']:
             print(f"\nWorkflow completed successfully!")
             print(f"Output saved to: {project_folder}")
             sys.exit(0)
@@ -151,6 +267,16 @@ def main():
             import traceback
             traceback.print_exc()
         sys.exit(1)
+    finally:
+        # Ensure terminal is reset properly
+        try:
+            # Reset terminal to normal mode (disable mouse tracking)
+            print("\033[?1000l", end='', flush=True)  # Disable X10 mouse tracking
+            print("\033[?1002l", end='', flush=True)  # Disable button event tracking
+            print("\033[?1003l", end='', flush=True)  # Disable any event tracking
+            print("\033[?1006l", end='', flush=True)  # Disable SGR mouse mode
+        except:
+            pass
 
 
 if __name__ == "__main__":

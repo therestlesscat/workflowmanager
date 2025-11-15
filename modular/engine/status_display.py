@@ -1,0 +1,239 @@
+"""
+Status Display Module - State container for workflow status
+
+Stores workflow status (selections, tokens, current step) and notifies
+OutputRouter when state changes.
+
+Clean separation: StatusDisplay holds state, OutputRouter handles display.
+"""
+
+from typing import Optional, Dict, Any, Callable
+import threading
+
+
+class StatusDisplay:
+    """
+    Status state container with change notification.
+
+    Features:
+    - Stores workflow status (duration, tones, aesthetic, etc.)
+    - Tracks token usage (session and total)
+    - Notifies registered callback on state changes
+    - Thread-safe
+    """
+
+    def __init__(self):
+        self.lock = threading.Lock()
+
+        # Status data
+        self.duration = None
+        self.tones = []
+        self.theme = None
+        self.brightness = None
+        self.visual_style = None
+        self.motion_strength = None
+        self.aesthetic_title = None
+        self.aesthetic_description = None
+        self.idea_title = None
+        self.idea_visual = None
+        self.current_step = None
+        self.current_step_name = None
+
+        # Token tracking - per session
+        self.session_prompt_tokens = 0
+        self.session_completion_tokens = 0
+        self.session_tokens = 0
+
+        # Token tracking - total (across all sessions/resumes)
+        self.total_prompt_tokens = 0
+        self.total_completion_tokens = 0
+        self.total_tokens = 0
+
+        # Change notification callback
+        self._on_change_callback: Optional[Callable[[], None]] = None
+
+    def set_on_change(self, callback: Callable[[], None]):
+        """
+        Register callback to be called when state changes
+
+        Args:
+            callback: Function to call on state change (no arguments)
+        """
+        with self.lock:
+            self._on_change_callback = callback
+
+    def _notify_change(self):
+        """Notify callback of state change"""
+        if self._on_change_callback:
+            try:
+                self._on_change_callback()
+            except Exception:
+                # Don't let callback errors break workflow
+                pass
+
+    def start(self):
+        """Start (compatibility - no-op for this version)"""
+        pass
+
+    def stop(self):
+        """Stop (compatibility - no-op for this version)"""
+        pass
+
+    def update(self, force_print=False):
+        """Update (compatibility - no-op for this version)"""
+        pass
+
+    def set_duration(self, duration: int):
+        """Set video duration"""
+        with self.lock:
+            self.duration = duration
+        self._notify_change()
+
+    def set_tones(self, tones: list):
+        """Set selected emotional tones"""
+        with self.lock:
+            self.tones = tones if isinstance(tones, list) else [tones]
+        self._notify_change()
+
+    def set_theme(self, theme: str):
+        """Set selected theme"""
+        with self.lock:
+            self.theme = theme
+        self._notify_change()
+
+    def set_brightness(self, brightness: str):
+        """Set brightness level"""
+        with self.lock:
+            self.brightness = brightness
+        self._notify_change()
+
+    def set_visual_style(self, style: str):
+        """Set visual style"""
+        with self.lock:
+            self.visual_style = style
+        self._notify_change()
+
+    def set_motion_strength(self, strength: str):
+        """Set motion strength"""
+        with self.lock:
+            self.motion_strength = strength
+        self._notify_change()
+
+    def set_aesthetic(self, title: str, description: str = None):
+        """Set selected aesthetic concept"""
+        with self.lock:
+            self.aesthetic_title = title
+            self.aesthetic_description = description
+        self._notify_change()
+
+    def set_idea(self, title: str, visual: str = None):
+        """Set selected idea"""
+        with self.lock:
+            self.idea_title = title
+            self.idea_visual = visual
+        self._notify_change()
+
+    def set_current_step(self, step_id: str, step_name: str):
+        """Set current workflow step"""
+        with self.lock:
+            self.current_step = step_id
+            self.current_step_name = step_name
+        self._notify_change()
+
+    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int):
+        """Add token usage from an API call"""
+        with self.lock:
+            self.session_prompt_tokens += prompt_tokens
+            self.session_completion_tokens += completion_tokens
+            self.session_tokens += total_tokens
+            self.total_prompt_tokens += prompt_tokens
+            self.total_completion_tokens += completion_tokens
+            self.total_tokens += total_tokens
+        # Notify to update the display
+        self._notify_change()
+
+    def reset_session_tokens(self):
+        """Reset session token counters (keeps total)"""
+        with self.lock:
+            self.session_prompt_tokens = 0
+            self.session_completion_tokens = 0
+            self.session_tokens = 0
+        self._notify_change()
+
+    def reset_all_tokens(self):
+        """Reset all token counters (session and total)"""
+        with self.lock:
+            self.session_prompt_tokens = 0
+            self.session_completion_tokens = 0
+            self.session_tokens = 0
+            self.total_prompt_tokens = 0
+            self.total_completion_tokens = 0
+            self.total_tokens = 0
+        self._notify_change()
+
+    def load_state(self, state_data: Dict[str, Any]):
+        """Load status display state from workflow resume data"""
+        if not isinstance(state_data, dict):
+            return
+
+        with self.lock:
+            # Update all state fields
+            self.duration = state_data.get('duration')
+            self.tones = state_data.get('tones', [])
+            self.theme = state_data.get('theme')
+            self.brightness = state_data.get('brightness')
+            self.visual_style = state_data.get('visual_style')
+            self.motion_strength = state_data.get('motion_strength')
+            self.aesthetic_title = state_data.get('aesthetic_title')
+            self.aesthetic_description = state_data.get('aesthetic_description')
+            self.idea_title = state_data.get('idea_title')
+            self.idea_visual = state_data.get('idea_visual')
+            self.total_prompt_tokens = state_data.get('total_prompt_tokens', 0)
+            self.total_completion_tokens = state_data.get('total_completion_tokens', 0)
+            self.total_tokens = state_data.get('total_tokens', 0)
+
+        # Notify after loading all fields
+        self._notify_change()
+
+    def get_state(self) -> Dict[str, Any]:
+        """Get current status display state for saving to workflow resume"""
+        with self.lock:
+            return {
+                'duration': self.duration,
+                'tones': self.tones,
+                'theme': self.theme,
+                'brightness': self.brightness,
+                'visual_style': self.visual_style,
+                'motion_strength': self.motion_strength,
+                'aesthetic_title': self.aesthetic_title,
+                'aesthetic_description': self.aesthetic_description,
+                'idea_title': self.idea_title,
+                'idea_visual': self.idea_visual,
+                'total_prompt_tokens': self.total_prompt_tokens,
+                'total_completion_tokens': self.total_completion_tokens,
+                'total_tokens': self.total_tokens
+            }
+
+
+# Global instance
+_status_display: Optional[StatusDisplay] = None
+
+
+def get_status_display() -> StatusDisplay:
+    """Get or create the global status display instance"""
+    global _status_display
+    if _status_display is None:
+        _status_display = StatusDisplay()
+    return _status_display
+
+
+def start_status_display():
+    """Start the global status display"""
+    display = get_status_display()
+    display.start()
+
+
+def stop_status_display():
+    """Stop the global status display"""
+    display = get_status_display()
+    display.stop()

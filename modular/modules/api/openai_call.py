@@ -3,6 +3,12 @@ OpenAI API Module - Call OpenAI API for completions
 """
 
 import os
+import sys
+import json
+import re
+import time
+import threading
+import base64
 from typing import Dict, Any, List
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
 
@@ -16,13 +22,21 @@ class OpenAICallModule(Module):
         - model: OpenAI model to use (default: "gpt-4")
         - temperature: Temperature 0-2 (default: 0.7)
         - max_tokens: Maximum tokens to generate (optional)
+        - response_format: Response format config (optional)
         - api_key: OpenAI API key (optional, uses OPENAI_API_KEY env var if not provided)
+        - image_path: Path to image file for vision API (optional)
+        - image_url: URL to image for vision API (optional)
 
     Outputs:
-        - response: Generated text response
+        - response: Generated text response (markdown stripped if JSON)
         - model: Model used
         - usage: Token usage information
     """
+
+    # Class variable to track total token usage across all calls
+    total_prompt_tokens = 0
+    total_completion_tokens = 0
+    total_tokens = 0
 
     @property
     def module_id(self) -> str:
@@ -34,8 +48,23 @@ class OpenAICallModule(Module):
             ModuleInput(
                 name="prompt",
                 type="string",
-                required=True,
-                description="The prompt text"
+                required=False,
+                default=None,
+                description="The prompt text (use this OR messages, not both)"
+            ),
+            ModuleInput(
+                name="messages",
+                type="array",
+                required=False,
+                default=None,
+                description="Conversation messages array (use this OR prompt, not both)"
+            ),
+            ModuleInput(
+                name="system",
+                type="string",
+                required=False,
+                default=None,
+                description="System message (optional, ignored for o1 models)"
             ),
             ModuleInput(
                 name="model",
@@ -59,11 +88,32 @@ class OpenAICallModule(Module):
                 description="Maximum tokens to generate"
             ),
             ModuleInput(
+                name="response_format",
+                type="object",
+                required=False,
+                default=None,
+                description="Response format config"
+            ),
+            ModuleInput(
                 name="api_key",
                 type="string",
                 required=False,
                 default=None,
                 description="OpenAI API key (uses OPENAI_API_KEY env var if not provided)"
+            ),
+            ModuleInput(
+                name="image_path",
+                type="string",
+                required=False,
+                default=None,
+                description="Path to local image file for vision API (optional)"
+            ),
+            ModuleInput(
+                name="image_url",
+                type="string",
+                required=False,
+                default=None,
+                description="URL to image for vision API (optional)"
             )
         ]
 
@@ -99,13 +149,32 @@ class OpenAICallModule(Module):
             )
 
         try:
-            prompt = inputs['prompt']
+            prompt = self.get_input_value(inputs, 'prompt')
+            messages = self.get_input_value(inputs, 'messages')
+            system = self.get_input_value(inputs, 'system')
             model = self.get_input_value(inputs, 'model')
             temperature = self.get_input_value(inputs, 'temperature')
             max_tokens = self.get_input_value(inputs, 'max_tokens')
+            response_format = self.get_input_value(inputs, 'response_format')
             api_key = self.get_input_value(inputs, 'api_key')
+            image_path = self.get_input_value(inputs, 'image_path')
+            image_url = self.get_input_value(inputs, 'image_url')
 
-            # Get API key from env if not provided
+            # Validate inputs
+            if not prompt and not messages:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "Either 'prompt' or 'messages' must be provided",
+                    None
+                )
+
+            if prompt and messages:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "Cannot provide both 'prompt' and 'messages' - use one or the other",
+                    None
+                )
+
             if not api_key:
                 api_key = os.getenv('OPENAI_API_KEY')
                 if not api_key:
@@ -115,26 +184,114 @@ class OpenAICallModule(Module):
                         None
                     )
 
-            # Initialize client
             client = OpenAI(api_key=api_key)
 
-            context.logger.debug(f"Calling OpenAI API with model: {model}")
+            # Build messages array
+            if messages:
+                # Use provided messages array
+                api_messages = messages.copy() if isinstance(messages, list) else [messages]
+            else:
+                # Build from prompt and optional system message
+                api_messages = []
+                if system and not model.startswith('o1'):
+                    # Add system message (not supported in o1 models)
+                    api_messages.append({"role": "system", "content": system})
 
-            # Prepare completion params
+                # Build user message content (may include image)
+                if image_path or image_url:
+                    # Vision API format with image
+                    content = [{"type": "text", "text": prompt}]
+
+                    if image_path:
+                        # If relative path, resolve against project folder
+                        # If absolute path, use as-is
+                        if not os.path.isabs(image_path):
+                            project_folder = context.services.get('project_folder', '.')
+                            image_path = os.path.join(project_folder, image_path)
+                            context.logger.debug(f"Resolved image path: {image_path}")
+
+                        # Encode local image file
+                        image_data = self._encode_image(image_path, context)
+                        content.append({
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_data}"
+                            }
+                        })
+                    elif image_url:
+                        # Use image URL directly
+                        content.append({
+                            "type": "image_url",
+                            "image_url": {"url": image_url}
+                        })
+
+                    api_messages.append({"role": "user", "content": content})
+                else:
+                    # Standard text-only message
+                    api_messages.append({"role": "user", "content": prompt})
+
             completion_params = {
                 "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": temperature
+                "messages": api_messages
             }
+
+            # Only add temperature for models that support it (exclude o1 and gpt-5)
+            if not model.startswith('o1') and not model.startswith('gpt-5'):
+                completion_params["temperature"] = temperature
 
             if max_tokens is not None:
                 completion_params["max_tokens"] = int(max_tokens)
 
-            # Make API call
-            response = client.chat.completions.create(**completion_params)
+            if response_format is not None:
+                completion_params["response_format"] = response_format
+
+            context.logger.debug("=== OpenAI API Request ===")
+            context.logger.debug(f"Model: {model}")
+            context.logger.debug(f"Temperature: {temperature}")
+            if max_tokens:
+                context.logger.debug(f"Max tokens: {max_tokens}")
+            if response_format:
+                context.logger.debug(f"Response format: {response_format}")
+
+            # Sanitize request body for logging (shorten base64 data)
+            sanitized_params = self._sanitize_for_logging(completion_params)
+            context.logger.debug(f"Request body: {json.dumps(sanitized_params, indent=2)}")
+
+            # Start timer - update temp status line for single-line timer
+            start_time = time.time()
+            timer_running = threading.Event()
+            timer_running.set()
+
+            def show_timer():
+                while timer_running.is_set():
+                    elapsed = time.time() - start_time
+                    # Update temp status line if router available
+                    if context.router:
+                        context.router.update_temp_status(f"Calling OpenAI API ({model})... {elapsed:.1f}s")
+                    time.sleep(0.1)
+
+            timer_thread = threading.Thread(target=show_timer, daemon=True)
+            timer_thread.start()
+
+            try:
+                # Make API call
+                response = client.chat.completions.create(**completion_params)
+            finally:
+                # Stop timer
+                timer_running.clear()
+                timer_thread.join(timeout=0.5)
+                # Clear temp status line
+                if context.router:
+                    context.router.clear_temp_status()
+
+            # Calculate elapsed time
+            elapsed = time.time() - start_time
 
             # Extract response text
             response_text = response.choices[0].message.content
+
+            # Strip markdown code fences if present
+            cleaned_response = self._strip_markdown_fences(response_text)
 
             # Get usage info
             usage = {
@@ -143,12 +300,38 @@ class OpenAICallModule(Module):
                 "total_tokens": response.usage.total_tokens
             }
 
+            # Update total token usage
+            OpenAICallModule.total_prompt_tokens += usage["prompt_tokens"]
+            OpenAICallModule.total_completion_tokens += usage["completion_tokens"]
+            OpenAICallModule.total_tokens += usage["total_tokens"]
+
+            # Update status display with token usage
+            try:
+                from engine.status_display import get_status_display
+                display = get_status_display()
+                display.add_tokens(usage["prompt_tokens"], usage["completion_tokens"], usage["total_tokens"])
+            except Exception:
+                # Silently fail if status display is not available
+                pass
+
+            context.logger.debug("=== OpenAI API Response ===")
+            context.logger.debug(f"Response body: {cleaned_response[:500]}{'...' if len(cleaned_response) > 500 else ''}")
+            context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
+
+            # Log token usage as info with totals
             context.logger.info(
-                f"✓ OpenAI API call completed: {usage['total_tokens']} tokens"
+                f"Token usage - Prompt: {usage['prompt_tokens']}, "
+                f"Completion: {usage['completion_tokens']}, "
+                f"Total: {usage['total_tokens']}"
+            )
+            context.logger.info(
+                f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
+                f"Completion: {OpenAICallModule.total_completion_tokens}, "
+                f"Total: {OpenAICallModule.total_tokens}"
             )
 
             return {
-                "response": response_text,
+                "response": cleaned_response,
                 "model": response.model,
                 "usage": usage
             }
@@ -157,5 +340,55 @@ class OpenAICallModule(Module):
             raise ModuleExecutionError(
                 self.module_id,
                 f"OpenAI API call failed: {str(e)}",
+                e
+            )
+
+    def _strip_markdown_fences(self, text: str) -> str:
+        """Strip markdown code fences from response"""
+        pattern = r'^```(?:json)?[\s\S]*?\n(.*)\n```\s*$'
+        match = re.match(pattern, text.strip(), re.DOTALL)
+        if match:
+            return match.group(1).strip()
+        return text
+
+    def _sanitize_for_logging(self, data):
+        """Sanitize data for logging by shortening base64 image data"""
+        import copy
+        sanitized = copy.deepcopy(data)
+
+        def _sanitize_recursive(obj):
+            if isinstance(obj, dict):
+                for key, value in obj.items():
+                    if key == "url" and isinstance(value, str) and value.startswith("data:image/"):
+                        # Shorten base64 data URLs
+                        if "base64," in value:
+                            prefix = value.split("base64,")[0] + "base64,"
+                            obj[key] = prefix + value.split("base64,")[1][:10] + "...[truncated]"
+                    elif isinstance(value, (dict, list)):
+                        _sanitize_recursive(value)
+            elif isinstance(obj, list):
+                for item in obj:
+                    if isinstance(item, (dict, list)):
+                        _sanitize_recursive(item)
+
+        _sanitize_recursive(sanitized)
+        return sanitized
+
+    def _encode_image(self, image_path: str, context) -> str:
+        """Encode image file to base64 string"""
+        try:
+            context.logger.debug(f"Reading image file: {image_path}")
+            with open(image_path, "rb") as image_file:
+                return base64.b64encode(image_file.read()).decode('utf-8')
+        except FileNotFoundError:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Image file not found: {image_path}\nMake sure the image is in the project folder.",
+                None
+            )
+        except Exception as e:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Failed to encode image: {str(e)}",
                 e
             )

@@ -1,5 +1,33 @@
 """
 Module Interface - Base classes for modular workflow system
+
+🚨 CRITICAL: When creating new modules that inherit from Module 🚨
+
+ALL modules must be 100% GENERIC and reusable across ANY workflow type.
+
+NEVER hardcode workflow-specific values in your module:
+  ❌ NO hardcoded field names in code
+  ❌ NO hardcoded data structure assumptions
+  ❌ NO workflow-specific logic
+
+✅ ALWAYS make modules configurable:
+  - Field names → Module inputs (configurable via workflow JSON)
+  - Data keys → Module inputs (configurable via workflow JSON)
+  - Groups/categories → Retrieved from inputs or state
+  - Display fields → Passed as arrays in inputs
+
+Example BAD module:
+  class SelectAestheticConceptModule  # ❌ Workflow-specific name
+      concepts = data['aesthetic_concepts']  # ❌ Hardcoded key
+      title = concept['aesthetic_title']     # ❌ Hardcoded field
+
+Example GOOD module:
+  class SelectFromStructuredModule  # ✅ Generic name
+      array_key = inputs['array_key']        # ✅ Configurable
+      title_field = inputs['title_field']    # ✅ Configurable
+      title = item.get(title_field, '')      # ✅ Dynamic access
+
+See DESIGN_PRINCIPLES.md for full guidelines.
 """
 
 from abc import ABC, abstractmethod

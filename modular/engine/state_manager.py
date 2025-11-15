@@ -28,6 +28,8 @@ class StateManager:
         self.state: Dict[str, Any] = {}
         self.step_outputs: Dict[str, Dict[str, Any]] = {}
         self.storage_path = storage_path
+        self.current_step_id: Optional[str] = None  # Track which step is currently executing
+        self.state_step_mapping: Dict[str, str] = {}  # Maps state key -> step_id that created it
 
         # Load from disk if exists
         if storage_path and os.path.exists(storage_path):
@@ -42,6 +44,9 @@ class StateManager:
             value: Variable value
         """
         self.state[key] = value
+        # Track which step created this state variable
+        if self.current_step_id is not None:
+            self.state_step_mapping[key] = self.current_step_id
 
     def get(self, key: str, default: Any = None) -> Any:
         """
@@ -77,6 +82,34 @@ class StateManager:
         """
         if key in self.state:
             del self.state[key]
+        if key in self.state_step_mapping:
+            del self.state_step_mapping[key]
+
+    def set_current_step(self, step_id: str) -> None:
+        """
+        Set the current step ID for tracking which step creates state variables
+
+        Args:
+            step_id: Current step identifier
+        """
+        self.current_step_id = step_id
+
+    def get_state_grouped_by_step(self) -> Dict[str, Dict[str, Any]]:
+        """
+        Get state variables grouped by the step that created them
+
+        Returns:
+            Dictionary mapping step_id -> {state variables}
+        """
+        grouped = {}
+        for key, value in self.state.items():
+            if key.startswith('_'):
+                continue  # Skip internal variables
+            step_id = self.state_step_mapping.get(key, 'unknown')
+            if step_id not in grouped:
+                grouped[step_id] = {}
+            grouped[step_id][key] = value
+        return grouped
 
     def save_step_output(self, step_id: str, data: Dict[str, Any]) -> None:
         """

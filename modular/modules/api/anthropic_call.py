@@ -34,8 +34,23 @@ class AnthropicCallModule(Module):
             ModuleInput(
                 name="prompt",
                 type="string",
-                required=True,
-                description="The prompt text"
+                required=False,
+                default=None,
+                description="The prompt text (use this OR messages, not both)"
+            ),
+            ModuleInput(
+                name="messages",
+                type="array",
+                required=False,
+                default=None,
+                description="Conversation messages array (use this OR prompt, not both)"
+            ),
+            ModuleInput(
+                name="system",
+                type="string",
+                required=False,
+                default=None,
+                description="System message (optional)"
             ),
             ModuleInput(
                 name="model",
@@ -99,11 +114,28 @@ class AnthropicCallModule(Module):
             )
 
         try:
-            prompt = inputs['prompt']
+            prompt = self.get_input_value(inputs, 'prompt')
+            messages = self.get_input_value(inputs, 'messages')
+            system = self.get_input_value(inputs, 'system')
             model = self.get_input_value(inputs, 'model')
             temperature = self.get_input_value(inputs, 'temperature')
             max_tokens = int(self.get_input_value(inputs, 'max_tokens'))
             api_key = self.get_input_value(inputs, 'api_key')
+
+            # Validate inputs
+            if not prompt and not messages:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "Either 'prompt' or 'messages' must be provided",
+                    None
+                )
+
+            if prompt and messages:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "Cannot provide both 'prompt' and 'messages' - use one or the other",
+                    None
+                )
 
             # Get API key from env if not provided
             if not api_key:
@@ -118,15 +150,31 @@ class AnthropicCallModule(Module):
             # Initialize client
             client = Anthropic(api_key=api_key)
 
+            # Build messages array
+            # Note: Anthropic doesn't include system message in messages array - it's a separate parameter
+            if messages:
+                # Use provided messages array (should only contain user/assistant roles)
+                api_messages = messages.copy() if isinstance(messages, list) else [messages]
+            else:
+                # Build from prompt
+                api_messages = [{"role": "user", "content": prompt}]
+
             context.logger.debug(f"Calling Anthropic API with model: {model}")
 
+            # Build API call parameters
+            api_params = {
+                "model": model,
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+                "messages": api_messages
+            }
+
+            # Add system message if provided (as separate parameter for Anthropic)
+            if system:
+                api_params["system"] = system
+
             # Make API call
-            response = client.messages.create(
-                model=model,
-                max_tokens=max_tokens,
-                temperature=temperature,
-                messages=[{"role": "user", "content": prompt}]
-            )
+            response = client.messages.create(**api_params)
 
             # Extract response text
             response_text = response.content[0].text
@@ -138,8 +186,10 @@ class AnthropicCallModule(Module):
                 "total_tokens": response.usage.input_tokens + response.usage.output_tokens
             }
 
+            import json
+            usage_str = json.dumps(usage)
             context.logger.info(
-                f"✓ Anthropic API call completed: {usage['total_tokens']} tokens"
+                f"Anthropic API call completed - Token usage: {usage_str}"
             )
 
             return {

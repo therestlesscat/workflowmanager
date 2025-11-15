@@ -73,7 +73,15 @@ class TextInputModule(Module):
                     full_prompt = f"{prompt}: "
 
                 # Get input
-                user_input = input(full_prompt).strip()
+                # Use router if available, otherwise fall back to input()
+
+                if hasattr(context, "router") and context.router:
+
+                    user_input = context.router.prompt(full_prompt)
+
+                else:
+
+                    user_input = input(full_prompt).strip()
 
                 # Use default if empty and default provided
                 if not user_input and default:

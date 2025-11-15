@@ -1,5 +1,20 @@
 """
 Workflow Manager - Orchestrates module execution based on JSON workflow definition
+
+🚨 CRITICAL DESIGN PRINCIPLE 🚨
+This file is CORE ENGINE code and must be 100% GENERIC.
+
+NEVER hardcode workflow-specific values:
+  ❌ NO hardcoded field names (e.g., 'aesthetic_concepts', 'sora', 'video_prompts')
+  ❌ NO hardcoded groups or categories
+  ❌ NO workflow-specific logic or assumptions
+
+✅ ALL workflow-specific data must come from:
+  - Workflow JSON configuration
+  - Module outputs stored in state
+  - Dynamic retrieval from state (e.g., self.state.get('_all_groups'))
+
+See DESIGN_PRINCIPLES.md for full guidelines.
 """
 
 import json
@@ -10,6 +25,7 @@ from .module_registry import ModuleRegistry
 from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 from .execution_context import ExecutionContext
+from .retry_manager import RetryManager
 
 
 class WorkflowManager:
@@ -49,8 +65,25 @@ class WorkflowManager:
             config=self.workflow.get('config', {})
         )
 
+        # Initialize retry manager
+        self.retry_manager = RetryManager(self.context)
+
         # Register modules (would be auto-discovered in full implementation)
         self.registry.discover_modules()
+
+        # Initialize resume tracking
+        # Use the same directory as state_path if provided, otherwise use workflow directory
+        if state_path:
+            state_dir = os.path.dirname(state_path)
+            # Handle case where state_path is just a filename
+            if not state_dir:
+                state_dir = '.'
+        else:
+            state_dir = os.path.dirname(workflow_path)
+
+        # Use a different filename for workflow resume state to avoid conflicts
+        self.workflow_state_file = os.path.join(state_dir, 'workflow_resume.json')
+        self.resume_from_step = None
 
     def _load_workflow(self, path: str) -> Dict[str, Any]:
         """
@@ -72,6 +105,75 @@ class WorkflowManager:
         with open(path, 'r', encoding='utf-8') as f:
             return json.load(f)
 
+    def _get_input(self, prompt: str = "> ") -> str:
+        """
+        Get single-line input from user using router if available
+
+        Args:
+            prompt: Prompt to display
+
+        Returns:
+            User input string
+        """
+        try:
+            # Try to use router for TUI input
+            if hasattr(self.context, 'router') and self.context.router:
+                return self.context.router.prompt(prompt)
+        except Exception:
+            pass
+
+        # Fallback to standard input
+        return input(prompt).strip()
+
+    def _get_multiline_input(self, prompt: str = "> ") -> str:
+        """
+        Get multi-line input from user with full editing capabilities.
+        Uses prompt_toolkit for rich terminal input with:
+        - Multi-line editing
+        - Arrow keys to navigate
+        - Standard editing shortcuts (Ctrl+A, Ctrl+E, etc.)
+        - Press Esc+Enter or Meta+Enter to submit (or Ctrl+D on empty line)
+
+        Args:
+            prompt: Prompt to display
+
+        Returns:
+            Complete multi-line input string
+        """
+        try:
+            # Try to use router for TUI input
+            if hasattr(self.context, 'router') and self.context.router:
+                return self.context.router.prompt(prompt)
+        except Exception:
+            pass
+
+        try:
+            from prompt_toolkit import prompt as pt_prompt
+            from prompt_toolkit.key_binding import KeyBindings
+
+            # Create custom key bindings
+            kb = KeyBindings()
+
+            # Allow Esc+Enter or Alt+Enter to submit
+            @kb.add('escape', 'enter')
+            @kb.add('c-d')  # Ctrl+D also submits
+            def _(event):
+                event.current_buffer.validate_and_handle()
+
+            result = pt_prompt(
+                prompt,
+                multiline=True,
+                key_bindings=kb
+            )
+            return result.strip()
+
+        except ImportError:
+            # Fallback to basic input if prompt_toolkit not available
+            self.context.logger.warning("prompt_toolkit not installed, using basic input")
+            return input(prompt).strip()
+        except (EOFError, KeyboardInterrupt):
+            return ""
+
     def _register_builtin_modules(self):
         """Register built-in modules (in full implementation, would auto-discover)"""
         # Import and register modules
@@ -85,6 +187,277 @@ class WorkflowManager:
         # self.registry.register(PrintTextModule())
         # self.registry.register(SaveJSONModule())
 
+    def _save_workflow_state(self, completed_step_index: int, step_id: str) -> None:
+        """
+        Save workflow state after completing a step
+
+        Args:
+            completed_step_index: Index of the completed step
+            step_id: ID of the completed step
+        """
+        try:
+            import datetime
+
+            # Get state data grouped by step
+            state_by_step = self.state.get_state_grouped_by_step()
+
+            # Count total variables for logging
+            total_vars = sum(len(vars) for vars in state_by_step.values())
+            self.context.logger.debug(f"Saving {total_vars} state variables across {len(state_by_step)} steps")
+
+            # Get status display state if available
+            status_display_state = None
+            try:
+                from engine.status_display import get_status_display
+                display = get_status_display()
+                status_display_state = display.get_state()
+            except Exception:
+                pass
+
+            workflow_state = {
+                'workflow_path': self.workflow_path,
+                'completed_step_index': completed_step_index,
+                'completed_step_id': step_id,
+                'timestamp': datetime.datetime.now().isoformat(),
+                'state_by_step': state_by_step,
+                'status_display': status_display_state
+            }
+
+            # Ensure directory exists
+            state_dir = os.path.dirname(self.workflow_state_file)
+            if state_dir:
+                os.makedirs(state_dir, exist_ok=True)
+
+            with open(self.workflow_state_file, 'w', encoding='utf-8') as f:
+                json.dump(workflow_state, f, indent=2, default=str)
+
+            self.context.logger.info(f"💾 Saved workflow progress to: {self.workflow_state_file}")
+            self.context.logger.info(f"   You can safely stop and resume from step: {step_id}")
+
+        except Exception as e:
+            import traceback
+            self.context.logger.error(f"Failed to save workflow state: {str(e)}")
+            self.context.logger.debug(f"Traceback: {traceback.format_exc()}")
+
+    def _load_workflow_state(self) -> Optional[Dict[str, Any]]:
+        """
+        Load workflow state from file if it exists
+
+        Returns:
+            Workflow state dict or None if file doesn't exist
+        """
+        if not os.path.exists(self.workflow_state_file):
+            return None
+
+        try:
+            with open(self.workflow_state_file, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            self.context.logger.warning(f"Failed to load workflow state: {str(e)}")
+            return None
+
+    def _extract_status_display_from_state(self) -> Optional[Dict[str, Any]]:
+        """
+        Extract status display state from workflow state variables (fallback for old resume files)
+
+        Returns:
+            Dictionary with status display data, or None if extraction fails
+        """
+        extracted = {}
+
+        try:
+            # Extract duration - handle both dict and string formats
+            if self.state.has('duration_selection'):
+                duration_selection = self.state.get('duration_selection')
+                self.context.logger.debug(f"duration_selection type: {type(duration_selection)}, value: {duration_selection}")
+                if isinstance(duration_selection, dict) and 'video_duration' in duration_selection:
+                    extracted['duration'] = duration_selection['video_duration']
+                elif isinstance(duration_selection, str):
+                    # Parse string like "60 seconds - 4 sentences per paragraph, 65s soundtrack"
+                    # Extract just the number before "seconds"
+                    import re
+                    match = re.match(r'(\d+)\s*seconds?', duration_selection)
+                    if match:
+                        extracted['duration'] = int(match.group(1))
+                        self.context.logger.debug(f"Extracted duration from string: {extracted['duration']}")
+
+            # Extract tones - handle both dict and string formats
+            if self.state.has('tone_selection'):
+                tone_selection = self.state.get('tone_selection')
+                self.context.logger.debug(f"tone_selection type: {type(tone_selection)}")
+                if isinstance(tone_selection, dict) and 'selected_options' in tone_selection:
+                    tones = []
+                    for option in tone_selection['selected_options']:
+                        if isinstance(option, dict) and 'label' in option:
+                            tones.append(option['label'])
+                    if tones:
+                        extracted['tones'] = tones
+                elif isinstance(tone_selection, str):
+                    # Parse string like "Energetic - Vivid palette, kinetic framing, Confident - Clean geometry, upward composition"
+                    # Strategy: Find all occurrences of "Word(s) - " and extract just the Word(s) part
+                    # This works because tone names are always followed by " - " before their description
+                    import re
+                    # This regex captures any text followed by " - " (the tone name)
+                    # It uses a positive lookahead to ensure " - " exists but doesn't consume it
+                    # Then we look for either end of string or a pattern that suggests a new tone
+                    tone_pattern = r'([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+-\s+'
+                    matches = re.findall(tone_pattern, tone_selection)
+                    if matches:
+                        extracted['tones'] = matches
+                        self.context.logger.debug(f"Extracted tones from string: {extracted['tones']}")
+
+            # Extract theme, brightness, visual_style, motion_strength - handle both dict and string formats
+            for state_key, display_key in [
+                ('theme_selection', 'theme'),
+                ('brightness_level', 'brightness'),
+                ('visual_style', 'visual_style'),
+                ('motion_strength', 'motion_strength')
+            ]:
+                if self.state.has(state_key):
+                    selection = self.state.get(state_key)
+                    self.context.logger.debug(f"{state_key} type: {type(selection)}")
+                    if isinstance(selection, dict) and 'value' in selection:
+                        extracted[display_key] = selection['value']
+                    elif isinstance(selection, str):
+                        # String format: "Courage / Action - Directional energy, wind or light momentum"
+                        # Extract just the part before " - "
+                        extracted[display_key] = selection.split(' - ')[0].strip()
+                        self.context.logger.debug(f"Extracted {display_key} from string: {extracted[display_key]}")
+
+            # Extract aesthetic
+            if self.state.has('selected_concept'):
+                concept = self.state.get('selected_concept')
+                self.context.logger.debug(f"selected_concept type: {type(concept)}, keys: {concept.keys() if isinstance(concept, dict) else 'N/A'}")
+                if isinstance(concept, dict):
+                    extracted['aesthetic_title'] = concept.get('aesthetic_title')
+                    extracted['aesthetic_description'] = concept.get('aesthetic_description')
+                    self.context.logger.debug(f"Extracted aesthetic: {extracted.get('aesthetic_title')}")
+
+            # Extract idea
+            if self.state.has('selected_idea'):
+                idea = self.state.get('selected_idea')
+                self.context.logger.debug(f"selected_idea type: {type(idea)}, keys: {idea.keys() if isinstance(idea, dict) else 'N/A'}")
+                if isinstance(idea, dict):
+                    extracted['idea_title'] = idea.get('title')
+                    extracted['idea_visual'] = idea.get('visual_description')
+                    self.context.logger.debug(f"Extracted idea: {extracted.get('idea_title')}")
+
+            self.context.logger.debug(f"Total extracted fields: {list(extracted.keys())}")
+            return extracted if extracted else None
+
+        except Exception as e:
+            import traceback
+            self.context.logger.debug(f"Failed to extract status display from state: {e}")
+            self.context.logger.debug(traceback.format_exc())
+            return None
+
+    def _check_and_resume(self) -> Optional[int]:
+        """
+        Check for saved workflow state and ask user if they want to resume
+
+        Returns:
+            Index of step to resume from, or None to start fresh
+        """
+        self.context.logger.debug(f"Checking for saved state at: {self.workflow_state_file}")
+
+        saved_state = self._load_workflow_state()
+        if not saved_state:
+            self.context.logger.debug("No saved state found, starting fresh")
+            return None
+
+        completed_step = saved_state.get('completed_step_id', 'unknown')
+        timestamp = saved_state.get('timestamp', 'unknown')
+        next_step_index = saved_state.get('completed_step_index', -1) + 1
+
+        steps = self.workflow.get('steps', [])
+
+        # Check if workflow already completed all steps
+        if next_step_index >= len(steps):
+            self.context.logger.info("")
+            self.context.logger.info("=" * 80)
+            self.context.logger.info("WORKFLOW ALREADY COMPLETE")
+            self.context.logger.info("=" * 80)
+            self.context.logger.info(f"Last completed step: {completed_step}")
+            self.context.logger.info(f"Completed at: {timestamp}")
+            self.context.logger.info("")
+            self.context.logger.info("All steps have been completed.")
+            self.context.logger.info("Type 'fresh' to start over (this will overwrite the resume file), or press Ctrl+C to exit: ")
+
+            try:
+                user_input = self._get_input("> ").lower()
+                self.context.logger.info("")
+
+                if user_input == 'fresh':
+                    self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                    self.context.logger.info("")
+                    return None
+                else:
+                    self.context.logger.info("Workflow already complete. Exiting.")
+                    self.context.logger.info("")
+                    import sys
+                    sys.exit(0)
+
+            except (KeyboardInterrupt, EOFError):
+                self.context.logger.info("")
+                self.context.logger.info("Exiting.")
+                self.context.logger.info("")
+                import sys
+                sys.exit(0)
+
+        next_step_id = steps[next_step_index].get('step_id', 'unknown')
+
+        self.context.logger.info("")
+        self.context.logger.info("=" * 80)
+        self.context.logger.info("SAVED WORKFLOW STATE DETECTED")
+        self.context.logger.info("=" * 80)
+        self.context.logger.info(f"Last completed step: {completed_step}")
+        self.context.logger.info(f"Saved at: {timestamp}")
+        self.context.logger.info(f"Next step would be: {next_step_id}")
+        self.context.logger.info("")
+        self.context.logger.info("Would you like to resume from where you left off?")
+        self.context.logger.info("Press Enter to RESUME, or type 'fresh' to start over: ")
+
+        try:
+            user_input = self._get_input("> ").lower()
+            self.context.logger.info("")
+
+            if user_input == 'fresh':
+                self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                self.context.logger.info("")
+                return None
+            else:
+                # Store the full saved state for status display to use
+                self._loaded_state = saved_state
+
+                # Restore state - support both old flat format and new grouped format
+                state_by_step = saved_state.get('state_by_step', {})
+                if state_by_step:
+                    # New grouped format
+                    total_vars = 0
+                    for step_id_key, step_vars in state_by_step.items():
+                        for key, value in step_vars.items():
+                            self.state.set(key, value)
+                            self.state.state_step_mapping[key] = step_id_key
+                            total_vars += 1
+                    self.context.logger.info(f"Resuming from step: {next_step_id}")
+                    self.context.logger.info(f"Restored {total_vars} state variables from {len(state_by_step)} steps")
+                else:
+                    # Old flat format (backward compatibility)
+                    state_data = saved_state.get('state', {})
+                    for key, value in state_data.items():
+                        self.state.set(key, value)
+                    self.context.logger.info(f"Resuming from step: {next_step_id}")
+                    self.context.logger.info(f"Restored {len(state_data)} state variables")
+
+                self.context.logger.info("")
+                return next_step_index
+
+        except (KeyboardInterrupt, EOFError):
+            self.context.logger.info("")
+            self.context.logger.info("Starting fresh workflow")
+            self.context.logger.info("")
+            return None
+
     def run(self) -> bool:
         """
         Execute the entire workflow
@@ -93,29 +466,147 @@ class WorkflowManager:
             True if workflow completed successfully, False otherwise
         """
         workflow_name = self.workflow.get('workflow', {}).get('name', 'unnamed')
+
+        # Check for saved state and ask user about resuming
+        resume_from_index = self._check_and_resume()
+
+        # Initialize status display (router is already started by run_workflow.py)
+        try:
+            from engine.textual_router import get_textual_router
+            from engine.status_display import get_status_display
+
+            router = get_textual_router()
+            display = get_status_display()
+
+            # If resuming, always extract status display from state variables
+            # (Don't trust saved 'status_display' - it may contain unresolved references)
+            if resume_from_index is not None and hasattr(self, '_loaded_state'):
+                import sys
+                print("[DEBUG] Starting status display extraction...", file=sys.stderr, flush=True)
+                router.write_info("Extracting status display data from state variables...")
+                extracted_state = self._extract_status_display_from_state()
+                print(f"[DEBUG] Extracted state keys: {list(extracted_state.keys()) if extracted_state else 'None'}", file=sys.stderr, flush=True)
+                if extracted_state:
+                    print(f"[DEBUG] Extracted values: duration={extracted_state.get('duration')}, tones={extracted_state.get('tones')}, brightness={extracted_state.get('brightness')}", file=sys.stderr, flush=True)
+                    display.load_state(extracted_state)
+                    router.write_info(f"Status display restored: {list(extracted_state.keys())}")
+                else:
+                    router.write_warning("No status display data found in state")
+        except Exception as e:
+            # Log the error but continue
+            self.context.logger.warning(f"Output router initialization failed: {e}")
+            import traceback
+            self.context.logger.debug(traceback.format_exc())
+
         self.context.logger.info(f"\n{'='*80}")
         self.context.logger.info(f"Starting workflow: {workflow_name}")
         self.context.logger.info(f"{'='*80}\n")
 
         steps = self.workflow.get('steps', [])
 
-        for step_config in steps:
+        for step_index, step_config in enumerate(steps):
+            step_id = step_config.get('step_id', 'unknown')
+            step_name = step_config.get('name', step_id)
+
+            # Skip completed steps if resuming
+            if resume_from_index is not None and step_index < resume_from_index:
+                self.context.logger.info(f"Skipping completed step: {step_id}")
+                continue
+
+            # Note: Current step display is now handled by workflow JSON's explicit set_step calls
+            # This avoids duplicate banner prints
+
             success = self._execute_step(step_config)
             if not success:
-                self.context.logger.error(f"\n{'='*80}")
-                self.context.logger.error("Workflow failed")
-                self.context.logger.error(f"{'='*80}\n")
-                return False
+                # Check if this is a jump_back request (not a failure)
+                if self.state.has('_jump_back_step_id'):
+                    target_step_id = self.state.get('_jump_back_step_id')
+                    target_module_index = self.state.get('_jump_back_module_index')
+
+                    # Clear the flags
+                    self.state.delete('_jump_back_step_id')
+                    self.state.delete('_jump_back_module_index')
+
+                    # Find the target step index
+                    target_step_index = None
+                    for idx, step in enumerate(steps):
+                        if step.get('step_id') == target_step_id:
+                            target_step_index = idx
+                            break
+
+                    if target_step_index is None:
+                        self.context.logger.error(f"Target step '{target_step_id}' not found")
+                        return False
+
+                    # Clear state from target point onwards
+                    self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
+
+                    # Restart from target step with special module index
+                    step_config = steps[target_step_index]
+                    step_config['_start_from_module_index'] = target_module_index
+                    success = self._execute_step(step_config)
+
+                    # Remove the special flag
+                    if '_start_from_module_index' in step_config:
+                        del step_config['_start_from_module_index']
+
+                    if not success:
+                        self.context.logger.error(f"\n{'='*80}")
+                        self.context.logger.error("Workflow failed")
+                        self.context.logger.error(f"{'='*80}\n")
+                        return False
+
+                    # Save state after jump back
+                    self._save_workflow_state(target_step_index, target_step_id)
+
+                    # Continue from the step after the target
+                    for next_step_index in range(target_step_index + 1, len(steps)):
+                        next_step_config = steps[next_step_index]
+                        next_step_id = next_step_config.get('step_id', 'unknown')
+
+                        success = self._execute_step(next_step_config)
+                        if not success:
+                            # Check again for nested jump backs
+                            if self.state.has('_jump_back_step_id'):
+                                # Recursive jump back - restart the whole process
+                                return self.run()
+
+                            self.context.logger.error(f"\n{'='*80}")
+                            self.context.logger.error("Workflow failed")
+                            self.context.logger.error(f"{'='*80}\n")
+                            return False
+
+                        self._save_workflow_state(next_step_index, next_step_id)
+
+                    # All steps completed
+                    self.context.logger.info(f"\n{'='*80}")
+                    self.context.logger.info("Workflow completed successfully!")
+                    self.context.logger.info(f"{'='*80}\n")
+                    return True
+                else:
+                    self.context.logger.error(f"\n{'='*80}")
+                    self.context.logger.error("Workflow failed")
+                    self.context.logger.error(f"{'='*80}\n")
+
+                    # Note: Don't stop TextualRouter here - let run_workflow.py handle it
+                    return False
+
+            # Save workflow state after successful step completion
+            self._save_workflow_state(step_index, step_id)
 
         self.context.logger.info(f"\n{'='*80}")
         self.context.logger.info("Workflow completed successfully!")
         self.context.logger.info(f"{'='*80}\n")
 
+        # Note: TextualRouter will be stopped by run_workflow.py
+        # Note: workflow_resume.json is preserved for manual cleanup
+        # Delete it manually if you want a fresh start
+
         return True
 
     def _execute_step(self, step_config: Dict[str, Any]) -> bool:
         """
-        Execute a single step (pipeline of modules)
+        Execute a single step (pipeline of modules) with inline retry support
 
         Args:
             step_config: Step configuration from workflow JSON
@@ -133,17 +624,460 @@ class WorkflowManager:
             self.context.logger.info(f"Description: {description}")
         self.context.logger.info(f"{'─'*80}\n")
 
+        # Set current step for state tracking
+        self.state.set_current_step(step_id)
+
         # Track module outputs within this step
         module_outputs = {}
 
-        for i, module_config in enumerate(modules):
+        # Check if we should start from a specific module (for jump_back)
+        start_from_module = step_config.get('_start_from_module_index', 0)
+
+        # Use while loop instead of for loop to support jumping back for retry
+        i = start_from_module
+        while i < len(modules):
+            module_config = modules[i]
+            module_id = module_config.get('module_id', 'unknown')
+
+            # Log module execution with index
+            self.context.logger.debug(f"[Module {i}] {module_id}")
+            if module_id == 'unknown':
+                self.context.logger.error(f"Module {i} config: {module_config}")
+                self.context.logger.error(f"Module {i} keys: {list(module_config.keys()) if isinstance(module_config, dict) else 'NOT A DICT'}")
+
             success, outputs = self._execute_module(module_config, module_outputs)
             if not success:
                 self.context.logger.error(f"Step '{step_id}' failed at module {i+1}")
                 return False
 
+            # Debug: Check what outputs we got
+            self.context.logger.debug(f"Module {i} outputs keys: {list(outputs.keys())}")
+            if 'retry_requested' in outputs:
+                self.context.logger.debug(f"retry_requested = {outputs['retry_requested']}")
+
             # Merge outputs into module_outputs for next modules
             module_outputs.update(outputs)
+
+            # Check if this module is requesting a jump back to a previous step
+            retry_config = module_config.get('retryable', {})
+            self.context.logger.debug(f"Module {i} retry_config: {retry_config}")
+            jump_back_options = retry_config.get('jump_back_options', {})
+
+            if retry_config.get('enabled', False) and outputs.get('jump_back_requested', False):
+                jump_back_target = outputs.get('jump_back_target')
+                if jump_back_target and jump_back_target in jump_back_options:
+                    jump_config = jump_back_options[jump_back_target]
+                    target_step_id = jump_config.get('step_id')
+                    target_module_index = jump_config.get('module_index')
+
+                    self.context.logger.info("")
+                    self.context.logger.info("=" * 80)
+                    self.context.logger.info(f"Jumping back to {target_step_id}, Module {target_module_index + 1}")
+                    self.context.logger.info("=" * 80)
+                    self.context.logger.info("")
+
+                    # Set a flag to restart from specific point
+                    self.state.set('_jump_back_step_id', target_step_id)
+                    self.state.set('_jump_back_module_index', target_module_index)
+
+                    # Exit current step to trigger restart
+                    return False
+
+            # Check if this module is requesting retry of a previous module
+            if retry_config.get('enabled', False) and outputs.get('retry_requested', False):
+                self.context.logger.debug(f"Retry requested at module {i}, retry_config: {retry_config}")
+
+                # This module wants to retry a previous module
+                retry_module_index = retry_config.get('retry_module_index')
+                self.context.logger.debug(f"retry_module_index: {retry_module_index}")
+
+                if retry_module_index is None:
+                    self.context.logger.error("Retry requested but retry_module_index not specified")
+                    return False
+
+                # Validate retry_module_index
+                if retry_module_index < 0 or retry_module_index >= len(modules):
+                    self.context.logger.error(f"Invalid retry_module_index: {retry_module_index}")
+                    return False
+
+                target_module_config = modules[retry_module_index]
+                target_module_id = target_module_config.get('module_id')
+                self.context.logger.debug(f"Target module: {retry_module_index} - {target_module_id}")
+
+                # Get retry parameters
+                modifiable_params = retry_config.get('modifiable_params', [])
+                max_retries = retry_config.get('max_retries', None)  # None = unlimited
+
+                # Resolve target module inputs first (needed for model filtering)
+                target_inputs = target_module_config.get('inputs', {})
+                resolved_target_inputs = self.resolver.resolve(target_inputs, module_outputs)
+
+                # Filter parameters based on current model
+                current_model = resolved_target_inputs.get('model', '')
+                filtered_params = []
+                for param in modifiable_params:
+                    # Skip temperature for o1 models (they don't support it)
+                    if param == 'temperature' and current_model.startswith('o1'):
+                        continue
+                    filtered_params.append(param)
+                modifiable_params = filtered_params
+
+                # Get feedback configuration
+                feedback_config = retry_config.get('feedback', {})
+                feedback_enabled = feedback_config.get('enabled', False)
+
+                # Record the attempt that just happened (before asking for retry)
+                # Get the outputs from the most recent execution
+
+                # Find the target module's outputs in module_outputs
+                # We need to get the response from the API call
+                target_outputs = {}
+                for key, value in module_outputs.items():
+                    if key.startswith(target_module_id) or 'response' in key:
+                        target_outputs[key] = value
+
+                # Get the actual resolved inputs that were used during execution
+                resolved_inputs_key = f'_resolved_inputs_{target_module_id}'
+                actual_resolved_inputs = module_outputs.get(resolved_inputs_key)
+
+                # Debug: log what we found
+                if actual_resolved_inputs is not None:
+                    self.context.logger.debug(f"Found actual resolved inputs for {target_module_id}")
+                    if 'messages' in actual_resolved_inputs:
+                        self.context.logger.debug(f"Messages array has {len(actual_resolved_inputs['messages'])} messages")
+                else:
+                    self.context.logger.debug(f"No actual resolved inputs found for {target_module_id}, using re-resolved inputs")
+
+                # Use actual resolved inputs if available, otherwise fall back to re-resolving
+                inputs_to_record = actual_resolved_inputs if actual_resolved_inputs is not None else resolved_target_inputs
+
+                # Get current attempt number BEFORE recording
+                attempt_number = len(self.retry_manager.history.get(target_module_id, [])) + 1
+
+                # Record this attempt
+                self.retry_manager.record_attempt(target_module_id, attempt_number, inputs_to_record, target_outputs)
+
+                # Check max retries if specified
+                if max_retries is not None and attempt_number >= max_retries:
+                    self.context.logger.warning(f"Maximum retries ({max_retries}) reached")
+                    return False
+
+                # Show retry options
+                self.context.logger.info("")
+                self.context.logger.info("=" * 80)
+                self.context.logger.info(f"Retry requested for [Module {retry_module_index}] {target_module_id}")
+                self.context.logger.info(f"Attempt #{attempt_number}")
+
+                # Display history if not first attempt
+                if attempt_number > 1:
+                    self.retry_manager._display_history(target_module_id, modifiable_params)
+
+                self.context.logger.info("")
+                self.context.logger.info("Modify parameters for regeneration:")
+                self.context.logger.info("")
+
+                # Parameter descriptions
+                param_descriptions = {
+                    'temperature': 'AI creativity (0.0=focused, 2.0=creative)',
+                    'prompt': 'The full prompt text',
+                    'model': 'AI model to use',
+                    'max_tokens': 'Maximum response length'
+                }
+
+                option_num = 1
+                for param in modifiable_params:
+                    desc = param_descriptions.get(param, '')
+                    if desc:
+                        self.context.logger.info(f"  {option_num}. {param} - {desc}")
+                    else:
+                        self.context.logger.info(f"  {option_num}. {param}")
+                    option_num += 1
+                
+                # Add feedback option if enabled
+                feedback_option_num = None
+                if feedback_enabled:
+                    feedback_option_num = option_num
+                    feedback_label = feedback_config.get('display_label', 'Add feedback/guidance')
+                    self.context.logger.info(f"  {option_num}. feedback - {feedback_label}")
+                    option_num += 1
+                
+                done_option_num = option_num
+                self.context.logger.info("")
+                self.context.logger.info(f"Press Enter to continue, or select option (1-{done_option_num-1}):")
+
+                # Collect parameter modifications
+                modified_params = {}
+                feedback_text = None
+                
+                while True:
+                    try:
+                        selection = self._get_input("> ")
+                        self.context.logger.debug(f"Retry menu selection: '{selection}'")
+
+                        # Empty input (just Enter) means Done
+                        if not selection:
+                            self.context.logger.debug("Empty selection, breaking retry loop")
+                            break
+                        
+                        # Check if it's feedback option
+                        if feedback_enabled and feedback_option_num and selection == str(feedback_option_num):
+                            # Check if this is group-based feedback
+                            is_group_based = feedback_config.get('group_based', False)
+
+                            if is_group_based:
+                                # Get retry groups from module outputs
+                                retry_groups = outputs.get('retry_groups', [])
+                                if not retry_groups:
+                                    self.context.logger.warning("No retry groups specified")
+                                    continue
+
+                                # Collect single feedback for all selected groups
+                                self.context.logger.info("")
+                                groups_str = ', '.join([g.upper() for g in retry_groups])
+                                self.context.logger.info(f"Enter feedback for {groups_str}:")
+                                self.context.logger.info("(What should change? What to avoid? What to focus on?)")
+                                self.context.logger.info("(Press Esc+Enter to submit, or Ctrl+D to submit)")
+                                single_feedback = self._get_multiline_input("> ")
+
+                                # Apply the same feedback to all selected groups
+                                import json
+                                group_feedback = {}
+                                if single_feedback:
+                                    for group_name in retry_groups:
+                                        group_feedback[group_name] = single_feedback
+                                    self.context.logger.info(f"Feedback recorded for {groups_str}")
+
+                                # Store group feedback as JSON for template use
+                                feedback_text = json.dumps(group_feedback)
+
+                                # Also store retry groups list for template
+                                self.state.set('_retry_groups', retry_groups)
+
+                                self.context.logger.info("")
+                            else:
+                                # Regular feedback
+                                self.context.logger.info("")
+                                self.context.logger.info("Enter your feedback/guidance for the AI:")
+                                self.context.logger.info("(What should change? What to avoid? What to focus on?)")
+                                self.context.logger.info("(Press Esc+Enter to submit, or Ctrl+D to submit)")
+                                feedback_text = self._get_multiline_input("> ")
+                                if feedback_text:
+                                    self.context.logger.info(f"Feedback recorded: {feedback_text}")
+                                    self.context.logger.info("")
+                            continue
+
+                        try:
+                            option_idx = int(selection)
+                            param_idx = option_idx - 1
+                            if 0 <= param_idx < len(modifiable_params):
+                                param_name = modifiable_params[param_idx]
+
+                                # Get current value
+                                current_value = self.retry_manager._get_current_value(target_module_id, param_name)
+                                if current_value is None:
+                                    # Get from original config
+                                    current_value = target_module_config.get('inputs', {}).get(param_name, '')
+
+                                self.context.logger.info(f"Current value for '{param_name}': {current_value}")
+                                new_value = self._get_input(f"Enter new value: ")
+
+                                # Try to parse as number or keep as string
+                                try:
+                                    if '.' in new_value:
+                                        new_value = float(new_value)
+                                    else:
+                                        new_value = int(new_value)
+                                except ValueError:
+                                    pass  # Keep as string
+
+                                modified_params[param_name] = new_value
+                                self.context.logger.info(f"Set {param_name} = {new_value}")
+                                self.context.logger.info("")
+                            else:
+                                self.context.logger.warning("Invalid selection")
+                        except ValueError:
+                            self.context.logger.warning("Please enter a number or press Enter to continue")
+                    except (EOFError, KeyboardInterrupt):
+                        return False
+
+                if not modified_params and not feedback_text:
+                    self.context.logger.warning("No parameters modified and no feedback provided, using same values")
+
+                # Get retry history (used for feedback formatting and conversation building)
+                history = self.retry_manager.history.get(target_module_id, [])
+
+                # Handle feedback accumulation
+                if feedback_enabled and feedback_text:
+                    template_variable = feedback_config.get('template_variable', 'retry_feedback')
+                    # Note: We no longer use template-based retry for group-based feedback
+                    # Group-based retry now uses messages-based approach (see lines 640+)
+                    # This keeps the feedback for legacy non-group-based template retry only
+                    is_group_based = feedback_config.get('group_based', False)
+
+                    if not is_group_based:
+                        # Regular feedback accumulation
+                        feedback_key = f'_retry_feedback_{target_module_id}'
+                        accumulated_feedback = self.state.get(feedback_key, [])
+                        accumulated_feedback.append(feedback_text)
+
+                        # Store back to state
+                        self.state.set(feedback_key, accumulated_feedback)
+
+                        # Format for template
+                        if len(accumulated_feedback) == 1:
+                            feedback_formatted = f"\nUser feedback: {accumulated_feedback[0]}\n"
+                        else:
+                            feedback_formatted = "\nUser feedback from previous attempts:\n"
+                            for idx, fb in enumerate(accumulated_feedback, 1):
+                                feedback_formatted += f"- Attempt {idx}: {fb}\n"
+                        self.state.set(template_variable, feedback_formatted)
+
+                # Update target module's inputs with modifications
+                if 'inputs' not in target_module_config:
+                    target_module_config['inputs'] = {}
+
+                for param_name, new_value in modified_params.items():
+                    target_module_config['inputs'][param_name] = new_value
+
+                # Build conversation history from previous attempts
+                # (history already retrieved earlier for feedback formatting)
+                is_group_based = feedback_config.get('group_based', False) if feedback_enabled else False
+
+                if history:
+                    messages = []
+
+                    # Preserve system message if it exists in the ORIGINAL target module's messages array
+                    # (not from resolved_target_inputs, which is the current/resolved config)
+                    original_messages = target_module_config.get('inputs', {}).get('messages', [])
+                    if original_messages:
+                        for msg in original_messages:
+                            if msg.get('role') == 'system':
+                                messages.append(msg)
+                                self.context.logger.debug(f"Preserved system message for retry")
+                                break
+
+                    self.context.logger.debug(f"Building conversation history from {len(history)} previous attempts")
+
+                    # Add each previous attempt as user + assistant message pair
+                    for attempt in history:
+                        attempt_inputs = attempt.get('params', {})  # retry_manager stores as 'params', not 'inputs'
+                        attempt_outputs = attempt.get('outputs', {})
+
+                        # Get the prompt from this attempt (either 'prompt' field or first user message from 'messages')
+                        user_content = '[No prompt found]'
+
+                        if 'prompt' in attempt_inputs and attempt_inputs['prompt']:
+                            user_content = attempt_inputs['prompt']
+                        elif 'messages' in attempt_inputs and attempt_inputs['messages']:
+                            # If messages were used, get the last user message
+                            self.context.logger.debug(f"Attempt has messages array with {len(attempt_inputs['messages'])} messages")
+                            for msg in reversed(attempt_inputs['messages']):
+                                self.context.logger.debug(f"  Message role: {msg.get('role')}, content length: {len(str(msg.get('content', '')))}")
+                                if msg.get('role') == 'user':
+                                    user_content = msg.get('content', '')
+                                    self.context.logger.debug(f"  Found user message with content length: {len(user_content)}")
+                                    break
+                        else:
+                            self.context.logger.debug(f"Attempt has no prompt or messages: {list(attempt_inputs.keys())}")
+
+                        messages.append({"role": "user", "content": user_content})
+
+                        # Get the response from this attempt
+                        response = None
+                        for key, value in attempt_outputs.items():
+                            if 'response' in key.lower():
+                                response = value
+                                break
+
+                        if response:
+                            messages.append({"role": "assistant", "content": response})
+
+                    # Add the new user message with feedback (if any)
+                    # Check if response_format requires JSON mention
+                    response_format = resolved_target_inputs.get('response_format', {})
+                    needs_json_mention = (
+                        isinstance(response_format, dict) and
+                        response_format.get('type') == 'json_object'
+                    )
+
+                    if is_group_based and feedback_text:
+                        # Format group-based feedback as a clear user message
+                        import json
+                        try:
+                            group_feedback = json.loads(feedback_text)
+                            retry_groups = self.state.get('_retry_groups', [])
+
+                            # Build clear instructions for which groups to regenerate
+                            retry_message = "Please regenerate the following groups with the feedback provided:\n\n"
+
+                            for group_name, fb in group_feedback.items():
+                                retry_message += f"{group_name.upper()} GROUP:\n"
+                                retry_message += f"Feedback: {fb}\n\n"
+
+                            # Add instruction to keep other groups unchanged
+                            # Get all available groups from state (set by review modules)
+                            all_groups = (
+                                self.state.get('_all_prompt_groups') or
+                                self.state.get('_all_video_groups') or
+                                []
+                            )
+
+                            if not all_groups:
+                                self.context.logger.warning("Could not determine all available groups, skipping unchanged groups message")
+
+                            unchanged_groups = [g for g in all_groups if g not in retry_groups]
+                            if unchanged_groups:
+                                retry_message += f"Keep the following groups EXACTLY as they were in your previous response (no changes):\n"
+                                for group_name in unchanged_groups:
+                                    retry_message += f"- {group_name.upper()}\n"
+
+                        except json.JSONDecodeError:
+                            retry_message = "Please regenerate with the provided modifications."
+                    elif feedback_text:
+                        retry_message = feedback_text
+                    else:
+                        # If no feedback, just add a generic retry request
+                        retry_message = "Please try again with the modifications."
+
+                    # Add the feedback/retry message
+                    messages.append({"role": "user", "content": retry_message})
+
+                    # Add JSON format instruction as a separate message if needed
+                    if needs_json_mention and 'json' not in retry_message.lower():
+                        # Use more specific message for group-based feedback
+                        if is_group_based and feedback_text:
+                            messages.append({"role": "user", "content": "Please respond in JSON format with the same structure as before."})
+                        else:
+                            messages.append({"role": "user", "content": "Please respond in JSON format."})
+
+                    # Inject messages array into target module inputs
+                    target_module_config['inputs']['messages'] = messages
+
+                    # Remove 'prompt' from inputs since we're using messages now
+                    if 'prompt' in target_module_config['inputs']:
+                        del target_module_config['inputs']['prompt']
+
+                    self.context.logger.debug(f"Built conversation history with {len(messages)} messages")
+
+                # Clear state from retry_module_index onwards
+                for idx in range(retry_module_index, i + 1):
+                    mod_config = modules[idx]
+                    output_mapping = mod_config.get('outputs_to_state', {})
+                    for state_key in output_mapping.values():
+                        if self.state.has(state_key):
+                            self.state.delete(state_key)
+
+                # Jump back to retry_module_index to re-execute
+                self.context.logger.info("")
+                self.context.logger.info(f"Retrying from module {retry_module_index + 1}...")
+                self.context.logger.info("=" * 80)
+                self.context.logger.info("")
+
+                i = retry_module_index
+                continue
+
+            # Move to next module
+            i += 1
 
         # Save all module outputs as step output
         self.state.save_step_output(step_id, module_outputs)
@@ -170,6 +1104,25 @@ class WorkflowManager:
             self.context.logger.error("Module config missing 'module_id'")
             return False, {}
 
+        return self._execute_module_once(module_id, module_config, module_outputs)
+
+    def _execute_module_once(
+        self,
+        module_id: str,
+        module_config: Dict[str, Any],
+        module_outputs: Dict[str, Any]
+    ) -> tuple[bool, Dict[str, Any]]:
+        """
+        Execute a module once (used by both retry and non-retry paths)
+
+        Args:
+            module_id: Module identifier
+            module_config: Module configuration
+            module_outputs: Outputs from previous modules
+
+        Returns:
+            Tuple of (success, output_dict)
+        """
         try:
             # Get module from registry
             module = self.registry.get_module(module_id)
@@ -188,6 +1141,10 @@ class WorkflowManager:
             self.context.logger.debug(f"Executing module: {module_id}")
             outputs = module.execute(resolved_inputs, self.context)
 
+            # Store resolved inputs in outputs for retry history
+            # Use a module-specific key that won't conflict with other modules
+            outputs[f'_resolved_inputs_{module_id}'] = resolved_inputs
+
             # Map outputs to state
             output_mapping = module_config.get('outputs_to_state', {})
             for module_output_key, state_key in output_mapping.items():
@@ -203,6 +1160,7 @@ class WorkflowManager:
         except Exception as e:
             self.context.logger.error(f"Module '{module_id}' execution failed: {e}")
             return False, {}
+
 
     def _get_nested_value(self, obj: Dict[str, Any], path: str) -> Any:
         """

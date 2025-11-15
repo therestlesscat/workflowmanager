@@ -69,7 +69,15 @@ class ConfirmModule(Module):
             # Get confirmation
             while True:
                 try:
-                    user_input = input(full_prompt).strip().lower()
+                    # Use router if available, otherwise fall back to input()
+
+                    if hasattr(context, "router") and context.router:
+
+                        user_input = context.router.prompt(full_prompt)
+
+                    else:
+
+                        user_input = input(full_prompt).strip().lower()
 
                     # Use default if empty
                     if not user_input and default is not None:

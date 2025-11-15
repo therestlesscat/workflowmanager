@@ -2,6 +2,7 @@
 Parameter Resolver - Resolves parameter references like $state.key, $module.output
 """
 
+import re
 from typing import Dict, Any, Optional
 from .state_manager import StateManager
 
@@ -16,6 +17,10 @@ class ParameterResolver:
     - $step.step_id.key          - Get from specific step's output
     - $env.VAR_NAME             - Get from environment variable (future)
     - $config.key               - Get from workflow config (future)
+
+    Supports both pure references and embedded references:
+    - Pure: "$state.user_name" -> returns the value directly (can be any type)
+    - Embedded: "Hello $state.user_name!" -> returns interpolated string
     """
 
     def __init__(self, state_manager: StateManager):
@@ -53,25 +58,58 @@ class ParameterResolver:
 
     def _resolve_string(self, value: str, module_outputs: Dict[str, Any]) -> Any:
         """
-        Resolve a string reference
+        Resolve a string with parameter references
+
+        Handles two cases:
+        1. Pure reference: "$state.key" -> returns the actual value (can be any type)
+        2. Embedded references: "Text $state.key more text" -> returns interpolated string
 
         Args:
             value: String value to resolve
             module_outputs: Module outputs dictionary
 
         Returns:
-            Resolved value (can be any type)
+            Resolved value (pure reference returns any type, embedded returns string)
         """
-        # If doesn't start with $, it's a literal string
-        if not value.startswith('$'):
+        # Pattern to match $scope.path references
+        pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.]+)'
+
+        # Check if this is a pure reference (entire string is just $scope.path)
+        match = re.fullmatch(pattern, value)
+        if match:
+            # Pure reference - return the actual value (can be any type)
+            scope = match.group(1)
+            path = match.group(2)
+            return self._resolve_reference(scope, path, module_outputs)
+
+        # Check if string contains any embedded references
+        if '$' not in value:
+            # No references, return as-is
             return value
 
-        # Parse reference: $scope.path
-        parts = value[1:].split('.', 1)
-        scope = parts[0]
-        path = parts[1] if len(parts) > 1 else None
+        # Embedded references - perform string interpolation
+        def replace_reference(match):
+            scope = match.group(1)
+            path = match.group(2)
+            resolved_value = self._resolve_reference(scope, path, module_outputs)
+            # Convert to string for interpolation
+            return str(resolved_value) if resolved_value is not None else ''
 
-        # Resolve based on scope
+        # Replace all references in the string
+        return re.sub(pattern, replace_reference, value)
+
+    def _resolve_reference(self, scope: str, path: str, module_outputs: Dict[str, Any]) -> Any:
+        """
+        Resolve a single reference based on scope and path
+
+        Args:
+            scope: Reference scope (state, module, step)
+            path: Dot-separated path to navigate
+            module_outputs: Module outputs dictionary
+
+        Returns:
+            Resolved value
+        """
         if scope == 'state':
             return self._resolve_state(path)
         elif scope == 'module':
@@ -79,8 +117,8 @@ class ParameterResolver:
         elif scope == 'step':
             return self._resolve_step(path)
         else:
-            # Unknown scope, return as-is
-            return value
+            # Unknown scope
+            return None
 
     def _resolve_state(self, path: Optional[str]) -> Any:
         """

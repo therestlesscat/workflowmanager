@@ -2,6 +2,41 @@
 
 A fully modular, plugin-based workflow engine where workflows are JSON-defined and composed of reusable, stateless modules.
 
+---
+
+## 🚨 CRITICAL DESIGN PRINCIPLE 🚨
+
+### **ZERO HARDCODED WORKFLOW-SPECIFIC VALUES**
+
+This system is **100% generic and reusable** across ANY workflow type. Before writing ANY code in `engine/` or `modules/`:
+
+### 📖 **READ THIS FIRST: [DESIGN_PRINCIPLES.md](./DESIGN_PRINCIPLES.md)** 📖
+
+**The Golden Rule**:
+> If you're typing a field name, group name, or data structure that's specific to ONE workflow in your Python code... **STOP**. Make it configurable via workflow JSON instead.
+
+**Code Review Checklist** - ALL must be ✅ before committing:
+- [ ] ✅ No hardcoded field names in Python code
+- [ ] ✅ No hardcoded groups or categories
+- [ ] ✅ No workflow-specific assumptions
+- [ ] ✅ Module name is generic (not workflow-specific)
+- [ ] ✅ All configuration comes from JSON, not code
+
+**Examples**:
+```python
+# ❌ WRONG - Hardcoded workflow-specific
+concepts = data['aesthetic_concepts']
+title = concept['aesthetic_title']
+
+# ✅ CORRECT - Generic and configurable
+array_key = inputs['array_key']  # From workflow JSON
+title_field = inputs['title_field']  # From workflow JSON
+items = data.get(array_key, [])
+title = item.get(title_field, '')
+```
+
+---
+
 ## 🎯 Architecture Overview
 
 ### Core Principles

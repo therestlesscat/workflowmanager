@@ -1,0 +1,1127 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "2.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator"
+  },
+  "steps": [
+    {
+      "step_id": "step1_user_input",
+      "name": "Step 1: Gather User Input and Generate Concepts",
+      "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
+      "modules": [
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "OMS Video Generator - Configuration"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select video duration",
+            "options": [
+              "15 seconds (2 sentences per paragraph)",
+              "30 seconds (3 sentences per paragraph)",
+              "60 seconds (4 sentences per paragraph)"
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "duration_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the emotional tone for your video",
+            "options": [
+              {
+                "id": 1,
+                "label": "Gratitude",
+                "description": "Warm light, golden hue, gentle composition"
+              },
+              {
+                "id": 2,
+                "label": "Peaceful",
+                "description": "Soft lighting, low motion, harmony through stillness"
+              },
+              {
+                "id": 3,
+                "label": "Centered",
+                "description": "Balanced framing, clear symmetry, calm rhythm"
+              },
+              {
+                "id": 4,
+                "label": "Mindful",
+                "description": "Subtle atmosphere, presence in details"
+              },
+              {
+                "id": 5,
+                "label": "Letting Go",
+                "description": "Air movement, emotional release through motion"
+              },
+              {
+                "id": 6,
+                "label": "Acceptance",
+                "description": "Muted tones, consistent lighting, grounded calm"
+              },
+              {
+                "id": 7,
+                "label": "Clarity",
+                "description": "Defined focus, minimal clutter, bright tone"
+              },
+              {
+                "id": 8,
+                "label": "Gentle Growth",
+                "description": "Gradual increase in light and color energy"
+              },
+              {
+                "id": 9,
+                "label": "Self-Compassion",
+                "description": "Pastel palette, tactile warmth"
+              },
+              {
+                "id": 10,
+                "label": "Renewal",
+                "description": "Sunrise tone, upward perspective"
+              },
+              {
+                "id": 11,
+                "label": "Serenity",
+                "description": "Low contrast, tonal harmony"
+              },
+              {
+                "id": 12,
+                "label": "Reflection",
+                "description": "Water, mirrors, quiet duality"
+              },
+              {
+                "id": 13,
+                "label": "Balance",
+                "description": "Visual symmetry, ambient motion equilibrium"
+              },
+              {
+                "id": 14,
+                "label": "Stillness",
+                "description": "Static subject, moving environment"
+              },
+              {
+                "id": 15,
+                "label": "Presence",
+                "description": "Breathing rhythm, focused light"
+              },
+              {
+                "id": 16,
+                "label": "Empowered",
+                "description": "Bright sunlight, confident warmth"
+              },
+              {
+                "id": 17,
+                "label": "Focused",
+                "description": "Subject isolation, narrow composition"
+              },
+              {
+                "id": 18,
+                "label": "Resilient",
+                "description": "Post-storm tone, warm-cool balance"
+              },
+              {
+                "id": 19,
+                "label": "Inspired",
+                "description": "Motion with intention, early-day energy"
+              },
+              {
+                "id": 20,
+                "label": "Confident",
+                "description": "Clean geometry, upward composition"
+              },
+              {
+                "id": 21,
+                "label": "Courageous",
+                "description": "Directional light, subtle wind motion"
+              },
+              {
+                "id": 22,
+                "label": "Driven",
+                "description": "Linear perspective, steady brightness"
+              },
+              {
+                "id": 23,
+                "label": "Hopeful",
+                "description": "Sun-touched whites, ascending feel"
+              },
+              {
+                "id": 24,
+                "label": "Energetic",
+                "description": "Vivid palette, kinetic framing"
+              },
+              {
+                "id": 25,
+                "label": "Optimistic",
+                "description": "Open space, airy brightness"
+              },
+              {
+                "id": 26,
+                "label": "Creative",
+                "description": "Playful framing, mixed tones"
+              },
+              {
+                "id": 27,
+                "label": "Thriving",
+                "description": "Expanding color field, high harmony"
+              },
+              {
+                "id": 28,
+                "label": "Momentum",
+                "description": "Continuous visual flow"
+              },
+              {
+                "id": 29,
+                "label": "Achievement",
+                "description": "Crisp highlights, architectural tone"
+              },
+              {
+                "id": 30,
+                "label": "Visionary",
+                "description": "Wide scope, ethereal distance"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "tone_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the theme for your content",
+            "options": [
+              {
+                "id": 1,
+                "label": "Mindfulness / Meditation",
+                "description": "Steady rhythm, ambient breathing motion"
+              },
+              {
+                "id": 2,
+                "label": "Motivation / Discipline",
+                "description": "Structured linear flow, focus imagery"
+              },
+              {
+                "id": 3,
+                "label": "Healing / Letting Go",
+                "description": "Natural air release, water or light dispersal"
+              },
+              {
+                "id": 4,
+                "label": "Gratitude / Appreciation",
+                "description": "Warm tactile detail, soft foreground focus"
+              },
+              {
+                "id": 5,
+                "label": "Creativity / Expression",
+                "description": "Color variation, expressive composition"
+              },
+              {
+                "id": 6,
+                "label": "Self-Growth / Learning",
+                "description": "Gentle motion, steady progression"
+              },
+              {
+                "id": 7,
+                "label": "Courage / Action",
+                "description": "Directional energy, wind or light momentum"
+              },
+              {
+                "id": 8,
+                "label": "Positivity / Optimism",
+                "description": "Airy tones, open contrast, bright gradients"
+              },
+              {
+                "id": 9,
+                "label": "Balance / Harmony",
+                "description": "Symmetrical composition, mirrored light"
+              },
+              {
+                "id": 10,
+                "label": "Purpose / Meaning",
+                "description": "Deep focus, layered contrast, symbolic depth"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "theme_selection"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Video Style Clarifiers"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select brightness level",
+            "options": [
+              {
+                "id": 1,
+                "label": "Bright Morning",
+                "description": "Higher exposure, active light motion"
+              },
+              {
+                "id": 2,
+                "label": "Balanced Neutral",
+                "description": "Soft contrast, medium exposure tone"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "brightness_level"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select visual style",
+            "options": [
+              {
+                "id": 1,
+                "label": "Realistic Grounded",
+                "description": "Photographic stability, detail clarity"
+              },
+              {
+                "id": 2,
+                "label": "Stylized Ethereal",
+                "description": "Softer color transitions, dream-tone"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "visual_style"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select motion strength",
+            "options": [
+              {
+                "id": 1,
+                "label": "Subtle",
+                "description": "Small air/light movement"
+              },
+              {
+                "id": 2,
+                "label": "Pronounced",
+                "description": "Stronger environmental shift"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "motion_strength"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Aesthetic Concepts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.\n\n⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):\nOf the 5 aesthetic concepts, you MUST generate:\n• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)\n• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)\n\nThis 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.\n\nGiven the selected tone of {{tone_selection}}, theme of {{theme_selection}}, and clarifiers {{clarifiers}}, generate 5 distinct aesthetic concepts.\n\n{{retry_feedback}}\n\nFor each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.\n\nRULES:\n- Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.\n- All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.\n- Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"aesthetic_concepts\": [\n    {\n      \"aesthetic_title\": \"string\",\n      \"aesthetic_description\": \"string\",\n      \"aesthetic_emotional_summary\": \"string\",\n      \"ideas\": [\n        {\n          \"title\": \"string\",\n          \"visual_description\": \"string\",\n          \"emotional_summary\": \"string\",\n          \"camera_framing\": \"string\",\n          \"lighting_palette\": \"string\",\n          \"motion_emphasis\": \"string\",\n          \"loopability\": true\n        }\n      ]\n    }\n  ]\n}",
+            "variables": {
+              "tone_selection": "$state.tone_selection",
+              "theme_selection": "$state.theme_selection",
+              "clarifiers": "$state.brightness_level, $state.visual_style, $state.motion_strength"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "aesthetic_concepts_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.aesthetic_concepts_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.8,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "aesthetic_concepts_response"
+          }
+        },
+        {
+          "module_id": "user.select_from_structured",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "parent_array_key": "aesthetic_concepts",
+            "child_array_key": "ideas",
+            "parent_display_fields": ["aesthetic_title", "aesthetic_description", "aesthetic_emotional_summary"],
+            "child_display_fields": ["title", "visual_description", "emotional_summary", "camera_framing", "lighting_palette", "motion_emphasis"],
+            "prompt": "Select an idea from the generated aesthetic concepts"
+          },
+          "outputs_to_state": {
+            "selected_parent": "selected_concept",
+            "selected_child": "selected_idea",
+            "parent_index": "selected_concept_index",
+            "child_index": "selected_idea_index"
+          },
+          "retryable": {
+            "enabled": true,
+            "retry_module_index": 11,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "template_variable": "retry_feedback",
+              "display_label": "Provide guidance for regeneration"
+            },
+            "max_retries": 5
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "file_path": "aesthetic_concepts.json"
+          },
+          "comment": "Save concepts for user review. TODO: Implement proper selection UI"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Expanding Selected Idea into Scene Summary"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.\n\nSelected Aesthetic Concept: {{concept_title}}\nSelected Idea: {{idea_title}}\nVisual Description: {{visual_description}}\nEmotional Summary: {{emotional_summary}}\nCamera Framing: {{camera_framing}}\nLighting Palette: {{lighting_palette}}\nMotion Emphasis: {{motion_emphasis}}\n\nGenerate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.\n\nPlease respond with ONLY a JSON object matching this format:\n{\n  \"scene_summary\": {\n    \"visual_scene_plan\": {\n      \"environment_type\": \"string\",\n      \"camera_framing\": \"string\",\n      \"light_direction\": \"string\",\n      \"emotional_color_tone\": \"string\",\n      \"object_placement\": \"string\",\n      \"visual_contrast\": \"string\"\n    },\n    \"animation_plan\": [\n      {\"layer\": 1, \"element\": \"Primary Light\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 2, \"element\": \"Secondary Air\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 3, \"element\": \"Shadow\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 4, \"element\": \"Particle Layer\", \"motion\": \"string\", \"speed\": \"string\"}\n    ]\n  }\n}",
+            "variables": {
+              "concept_title": "$state.selected_concept.aesthetic_title",
+              "idea_title": "$state.selected_idea.title",
+              "visual_description": "$state.selected_idea.visual_description",
+              "emotional_summary": "$state.selected_idea.emotional_summary",
+              "camera_framing": "$state.selected_idea.camera_framing",
+              "lighting_palette": "$state.selected_idea.lighting_palette",
+              "motion_emphasis": "$state.selected_idea.motion_emphasis"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "scene_expansion_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.scene_expansion_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "scene_summary"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "title": "Generated Scene Summary",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "file_path": "scene_summary.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step2_prompt_generation",
+      "name": "Step 2: Text-to-Image Prompt Generation",
+      "description": "Generate model-optimized image prompts for SORA 2, SORA 1, PHOENIX 1.0, LEONARDO Anime XL, and Midjourney (A & B variants)",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 2: Text-to-Image Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Model-Optimized Prompts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "You are generating text-to-image prompts for 6 different AI models. Each prompt must be fully self-contained and optimized for its specific model.\n\n{{prompt_retry_feedback}}\n\nPREVIOUS PROMPTS (if regenerating specific groups):\n{{previous_prompts}}\n\nIMPORTANT: If the regeneration instructions say \"KEEP UNCHANGED\" for a group, you MUST return the exact previous prompts for that group without any modifications.\n\nGLOBAL RULES FOR ALL MODELS:\n• Every prompt must be fully self-contained (no cross-reference like \"same as above\")\n• Maintain identical composition, lighting direction (~5500 K unless specified otherwise), tone, and motion anchors across models\n• Use anime/lofi art style inspired by Studio Ghibli cinematic realism\n• Ensure Motion 2.0 compatibility: stable geometry, clear motion anchors (light/air/shadow/particles)\n• Aspect ratio default: 2:3 (vertical)\n• Composition hierarchy: Subject → Environment → Light → Palette → Texture\n\nSCENE INFORMATION FROM STEP 1:\nEnvironment: {{environment_type}}\nCamera: {{camera_framing}}\nLighting: {{light_direction}}\nColor Tone: {{emotional_color_tone}}\nObjects: {{object_placement}}\nContrast: {{visual_contrast}}\n\nMotion Anchors:\n- Layer 1: {{layer1_element}} - {{layer1_motion}} ({{layer1_speed}})\n- Layer 2: {{layer2_element}} - {{layer2_motion}} ({{layer2_speed}})\n- Layer 3: {{layer3_element}} - {{layer3_motion}} ({{layer3_speed}})\n- Layer 4: {{layer4_element}} - {{layer4_motion}} ({{layer4_speed}})\n\nGenerate 6 model-specific prompts following these requirements:\n\n1. SORA_2_A - Ultra-Cinematic Anime Realism:\n   • Include the words \"cel-shaded\" and \"hand-drawn\"\n   • Emphasize cinematic lighting depth with anime gradients\n   • Avoid photoreal texture terms\n   • Create warm subject-environment contrast\n   • Restate full scene context\n\n2. SORA_1_A - Stability-Focused Anime Base:\n   • Use short, balanced phrasing\n   • Avoid complex camera angles\n   • Prioritize consistent geometry and exposure\n   • Keep descriptions concise (2-3 sentences ideal)\n\n3. PHOENIX_1_0_A - Filmic Anime Depth + Environment Richness:\n   • Use \"anime film still,\" \"hand-painted background,\" \"painterly gradient lighting\"\n   • Describe environment materials in detail\n   • Emphasize atmospheric depth\n\n4. LEONARDO_ANIME_XL_A - Vivid Anime Realism:\n   • Use \"anime illustration\" and \"hand-drawn Japanese animation style\"\n   • Include micro-details (hair strands, cel folds, fabric textures)\n   • Emphasize balanced lighting and expressive color\n\n5. MIDJOURNEY_A - Structured Layered (Tone-Accurate / Cinematic):\n   • Use structured format with sections: Art Style, MANDATE, Ordered description (1-7 layers), Composition & framing, Lighting & atmosphere, Color palette, Motion/technical notes\n   • End with: --niji 6 --ar 2:3\n   • Emotionally aligned with selected tone\n   • Rich atmospheric depth\n\n6. MIDJOURNEY_B - Structured Layered (Stability-Optimized / Neutral):\n   • Same structure as MIDJOURNEY_A\n   • End with: --niji 6 --ar 2:3 --style raw --q 2\n   • Neutral daylight, flatter tones (~5500K)\n   • Simplified motion anchors for stability\n   • Explicit geometric structure\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"prompts\": {\n    \"SORA_2_A\": \"string\",\n    \"SORA_1_A\": \"string\",\n    \"PHOENIX_1_0_A\": \"string\",\n    \"LEONARDO_ANIME_XL_A\": \"string\",\n    \"MIDJOURNEY_A\": \"string\",\n    \"MIDJOURNEY_B\": \"string\"\n  }\n}",
+            "variables": {
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
+              "visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
+              "layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
+              "layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
+              "layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
+              "layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
+              "layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
+              "layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
+              "layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
+              "layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
+              "layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
+              "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
+              "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
+              "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed",
+              "previous_prompts": "$state._previous_prompts"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "prompt_generation_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.prompt_generation_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "generated_prompts"
+          }
+        },
+        {
+          "module_id": "user.review_grouped_prompts",
+          "inputs": {
+            "prompts": "$state.generated_prompts",
+            "groups": {
+              "sora": ["SORA_1_A", "SORA_2_A"],
+              "leonardo": ["PHOENIX_1_0_A", "LEONARDO_ANIME_XL_A"],
+              "midjourney": ["MIDJOURNEY_A", "MIDJOURNEY_B"]
+            },
+            "title": "Review Generated Text-to-Image Prompts"
+          },
+          "outputs_to_state": {
+            "accepted": "prompts_accepted",
+            "retry_requested": "prompts_retry_requested",
+            "retry_groups": "prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "retry_module_index": 4,
+            "modifiable_params": ["temperature"],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "prompt_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "max_retries": 5
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.generated_prompts",
+            "file_path": "generated_prompts.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step3_video_prompt_generation",
+      "name": "Step 3: Image → Video Generation",
+      "description": "Analyze generated image and create Motion 2.0 and Midjourney Animate prompts for video generation",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 3: Image → Video Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Image File Input"
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Enter the path to the generated image file (e.g., 'output_image.png')",
+            "allow_empty": false
+          },
+          "outputs_to_state": {
+            "value": "image_path"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Analyzing Generated Image"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "IMAGE ANALYSIS FOR VIDEO GENERATION:\n\nYou are analyzing a generated anime/lofi-style image to extract precise visual details for video prompt generation.\n\nYour analysis must capture:\n\n1. **Visual Composition:**\n   - Subject positioning and posture (if human/character present)\n   - Environment layout and spatial arrangement\n   - Foreground, midground, background elements\n   - Framing and aspect ratio\n\n2. **Lighting & Atmosphere:**\n   - Light source direction and intensity\n   - Color temperature (warm/cool/neutral)\n   - Shadow placement and softness\n   - Overall exposure level (bright/balanced/dim)\n   - Atmospheric effects (haze, glow, reflections)\n\n3. **Color Palette:**\n   - Dominant colors\n   - Secondary accent colors\n   - Color harmony and contrast\n   - Saturation level\n\n4. **Texture & Style:**\n   - Art style confirmation (cel-shaded, hand-drawn, painterly)\n   - Line work quality (clean outlines, soft edges)\n   - Texture details (fabric, surfaces, materials)\n\n5. **Motion Potential:**\n   - Which elements could have natural environmental motion (light, air, water, shadows, steam, dust, foliage)\n   - Static elements that should remain motionless\n   - Suggested motion layers based on visible environmental elements\n\n6. **Differences from Original Plan:**\n   - Note any significant deviations from the original scene summary\n   - Identify new visual elements not in the original plan\n   - Highlight important details to preserve in video generation\n\nOriginal scene plan for reference:\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n\nProvide detailed visual analysis covering composition, lighting, colors, textures, motion potential, and any differences from the original plan.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"visual_composition\": \"string\",\n  \"lighting_atmosphere\": \"string\",\n  \"color_palette\": \"string\",\n  \"texture_style\": \"string\",\n  \"motion_potential\": \"string\",\n  \"differences_from_plan\": \"string\"\n}",
+            "variables": {
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "image_analysis_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.image_analysis_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.5,
+            "response_format": {
+              "type": "json_object"
+            },
+            "image_path": "$state.image_path"
+          },
+          "outputs_to_state": {
+            "response": "image_analysis"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "title": "Image Analysis Results",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Video Prompts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "GENERATE VIDEO ANIMATION PROMPTS\n\nYou are generating video prompts for Motion 2.0 and Midjourney Animate based on the actual generated image.\n\nGLOBAL RULES:\n• All prompts describe 5-second looping clips with seamless continuity\n• Camera must remain completely static (no zoom, pan, tilt, parallax, or focus shift)\n• Human subjects remain 100% motionless (no breathing, blinking, posture changes, mouth movements, hand movements)\n• Motion is restricted to environmental elements only: light, air, dust, foliage, water, cloth, steam, shadows, reflections\n• Lighting exposure, color temperature (~5500K), and white balance remain constant\n• Maintain original framing (no zoom or crop)\n• Preserve anime-style texture without introducing blur or plasticity\n\nACTUAL IMAGE ANALYSIS:\n• Visual Composition: {{visual_composition}}\n• Lighting & Atmosphere: {{lighting_atmosphere}}\n• Color Palette: {{color_palette}}\n• Texture & Style: {{texture_style}}\n• Motion Potential: {{motion_potential}}\n• Differences from Plan: {{differences_from_plan}}\n\nORIGINAL SCENE PLAN (for reference):\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n• Contrast: {{visual_contrast}}\n\nORIGINAL MOTION LAYERS:\n• Layer 1 ({{layer1_element}}): {{layer1_motion}} at {{layer1_speed}}\n• Layer 2 ({{layer2_element}}): {{layer2_motion}} at {{layer2_speed}}\n• Layer 3 ({{layer3_element}}): {{layer3_motion}} at {{layer3_speed}}\n• Layer 4 ({{layer4_element}}): {{layer4_motion}} at {{layer4_speed}}\n\nIMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present.\n\n=== MOTION 2.0 PROMPTS ===\n\nGenerate 3 Motion 2.0 prompt variants plus negative prompt:\n\n1. **Detailed (Technical)** - Objective, procedural format with explicit technical parameters\n   • Structure: Camera statement → Lighting constants → Motion Layer 1 → Layer 2 → Layer 3 → Layer 4\n   • Each motion layer: \"[Element]: [precise motion with direction, speed, pattern, scope]\"\n   • Include frame geometry stability notes\n   • Explicitly state what remains static\n   • Use precise technical language, NOT theatrical/metaphorical\n   • Example: \"Sunlight beam: left-to-right horizontal drift at constant slow rate; seamless loop at right edge\"\n\n2. **Detailed (Without Technical)** - IDENTICAL visual/motion data as Technical but cinematic narrative language\n   • Contains same motion specifications as Technical variant\n   • Written in flowing prose instead of procedural format\n   • Embed motion specs naturally\n   • Example: \"Morning light glides steadily from the left side of the table toward the right\"\n   • Still objective - no vague metaphors\n\n3. **Simplified (Cinematic)** - One-paragraph condensed version\n   • Retains ALL core motion data from Detailed variants\n   • Still describes each motion layer's behavior clearly\n   • Suitable for runtime generation where brevity is needed\n\n4. **Negative Prompt** - DYNAMICALLY GENERATED scene-specific prohibitions\n   • Format: prohibition-only phrasing, comma-separated, NO \"no\" prefixes\n   • Required categories: human motion (breathing, blinking, mouth movement, hand gestures, posture shifts), camera motion (zoom, pan, tilt, parallax, focus shift), unwanted effects (flicker, exposure pulse, blur, distortion), object movement (furniture, props, rigid items)\n   • Adapt dynamically based on scene content - NO hardcoded lists\n   • CRITICAL: Verify ZERO overlap with main prompts - any conflict creates unpredictable results\n   • DO NOT include terms remotely related to desired animation elements\n\n=== MIDJOURNEY ANIMATE PROMPTS ===\n\nGenerate 2 Midjourney Animate prompt variants:\n\n1. **Variant A (Cinematic Description)** - Natural flowing prose\n   • Start with: \"Studio Ghibli anime film aesthetic, 2D cel-shaded anime/lofi style with clean outlines and cinematic lighting.\"\n   • Scene and subject description\n   • \"Static camera, fixed position.\"\n   • Objective, detailed animation description with direction, speed, pattern\n   • Emotional tone statement\n   • Append dynamically generated --no section: --no [prohibition elements]\n   • DO NOT include --motion parameter\n\n2. **Variant B (Structured Template)** - Labeled sections format\n   • Sections: Art Style, Scene Description, Camera, Animation Layer 1, Layer 2, Layer 3, Layer 4 (if applicable), Emotional Tone\n   • Each animation layer: element name, motion type, direction, speed, continuity pattern\n   • Example: \"Animation Layer 1: Sunlight beam - horizontal drift from left edge to right edge, constant slow speed, seamless loop\"\n   • Append dynamically generated --no section\n   • DO NOT include --motion or other command parameters (--niji 6, --ar 2:3, --style raw, --q 2)\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"motion_2_0\": {\n    \"detailed_technical\": \"string\",\n    \"detailed_without_technical\": \"string\",\n    \"simplified_cinematic\": \"string\",\n    \"negative_prompt\": \"string\"\n  },\n  \"midjourney_animate\": {\n    \"cinematic_description\": \"string\",\n    \"structured_template\": \"string\"\n  }\n}",
+            "variables": {
+              "visual_composition": "$state.image_analysis.visual_composition",
+              "lighting_atmosphere": "$state.image_analysis.lighting_atmosphere",
+              "color_palette": "$state.image_analysis.color_palette",
+              "texture_style": "$state.image_analysis.texture_style",
+              "motion_potential": "$state.image_analysis.motion_potential",
+              "differences_from_plan": "$state.image_analysis.differences_from_plan",
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
+              "visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
+              "layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
+              "layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
+              "layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
+              "layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
+              "layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
+              "layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
+              "layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
+              "layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
+              "layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
+              "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
+              "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
+              "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "video_prompt_generation_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.video_prompt_generation_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "video_prompts"
+          }
+        },
+        {
+          "module_id": "user.review_video_prompts",
+          "inputs": {
+            "prompts": "$state.video_prompts",
+            "title": "Generated Video Prompts"
+          },
+          "outputs_to_state": {
+            "accepted": "video_prompts_accepted",
+            "retry_requested": "video_prompts_retry_requested",
+            "retry_groups": "video_prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "retry_module_index": 10,
+            "modifiable_params": ["temperature"],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "video_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "max_retries": 5
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.video_prompts",
+            "file_path": "video_prompts.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step4_color_palette",
+      "name": "Step 4: Generate Color Palette",
+      "description": "Create comprehensive color palette based on selected aesthetic and scene",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 4: Color Palette Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Comprehensive Color Palette"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Generate a comprehensive color palette for the video based on the aesthetic concept and scene summary.\n\nSelected Aesthetic Concept: {{concept_title}}\nEmotional Tone: {{emotional_summary}}\nScene Environment: {{environment_type}}\nLighting: {{light_direction}}\nColor Tone: {{emotional_color_tone}}\n\nCreate a detailed color palette including:\n\n1. **Primary Colors** (3-4 colors):\n   - Color name\n   - Hex code\n   - RGB values\n   - Usage context (where/when to use)\n   - Emotional association\n\n2. **Secondary Colors** (2-3 colors):\n   - Supporting colors that complement primaries\n   - Hex, RGB, usage context\n\n3. **Accent Colors** (2-3 colors):\n   - Highlight colors for emphasis\n   - Hex, RGB, usage context\n\n4. **Lighting Colors**:\n   - Primary light color (temperature ~5500K unless specified)\n   - Shadow color\n   - Highlight color\n\n5. **Atmospheric Colors**:\n   - Fog/haze color (if applicable)\n   - Reflection color\n   - Ambient color\n\n6. **Color Harmony Analysis**:\n   - Overall color scheme type (complementary, analogous, triadic, etc.)\n   - Temperature balance (warm/cool ratio)\n   - Saturation profile\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"color_palette\": {\n    \"primary_colors\": [\n      {\n        \"name\": \"string\",\n        \"hex\": \"string\",\n        \"rgb\": \"string\",\n        \"usage\": \"string\",\n        \"emotion\": \"string\"\n      }\n    ],\n    \"secondary_colors\": [\n      {\n        \"name\": \"string\",\n        \"hex\": \"string\",\n        \"rgb\": \"string\",\n        \"usage\": \"string\"\n      }\n    ],\n    \"accent_colors\": [\n      {\n        \"name\": \"string\",\n        \"hex\": \"string\",\n        \"rgb\": \"string\",\n        \"usage\": \"string\"\n      }\n    ],\n    \"lighting_colors\": {\n      \"primary_light\": {\"hex\": \"string\", \"rgb\": \"string\", \"temperature\": \"string\"},\n      \"shadow\": {\"hex\": \"string\", \"rgb\": \"string\"},\n      \"highlight\": {\"hex\": \"string\", \"rgb\": \"string\"}\n    },\n    \"atmospheric_colors\": {\n      \"fog_haze\": {\"hex\": \"string\", \"rgb\": \"string\"},\n      \"reflection\": {\"hex\": \"string\", \"rgb\": \"string\"},\n      \"ambient\": {\"hex\": \"string\", \"rgb\": \"string\"}\n    },\n    \"harmony_analysis\": {\n      \"scheme_type\": \"string\",\n      \"temperature_balance\": \"string\",\n      \"saturation_profile\": \"string\"\n    }\n  }\n}",
+            "variables": {
+              "concept_title": "$state.selected_concept.aesthetic_title",
+              "emotional_summary": "$state.selected_idea.emotional_summary",
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "color_palette_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.color_palette_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "color_palette"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.color_palette",
+            "title": "Generated Color Palette",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.color_palette",
+            "file_path": "color_palette.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step5_music_prompts",
+      "name": "Step 5: Generate Music Prompts",
+      "description": "Create detailed music and audio specifications for the video",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 5: Music & Audio Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Music Specifications"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Generate comprehensive music and audio specifications for the meditation/lofi video.\n\nDuration: {{duration}}\nTheme: {{theme}}\nTone: {{tone}}\nEmotional Summary: {{emotional_summary}}\nMotion Strength: {{motion_strength}}\n\nCreate detailed music specifications including:\n\n1. **Genre & Style**:\n   - Primary genre\n   - Sub-genre or style fusion\n   - Reference styles or artists (for inspiration only)\n\n2. **Tempo & Rhythm**:\n   - BPM (beats per minute)\n   - Time signature\n   - Rhythm pattern description\n   - Groove characteristics\n\n3. **Instrumentation**:\n   - Primary instruments (list with role descriptions)\n   - Secondary instruments\n   - Ambient/texture layers\n   - Percussion elements\n\n4. **Mood & Atmosphere**:\n   - Overall mood descriptor\n   - Emotional progression (start → middle → end)\n   - Atmospheric qualities\n   - Energy level\n\n5. **Dynamic Progression**:\n   - Intro characteristics\n   - Main section development\n   - Breakdown/variation points\n   - Outro/fade characteristics\n   - Loop seamlessness notes\n\n6. **Audio Effects & Processing**:\n   - Reverb settings\n   - Delay characteristics\n   - Filter sweeps or modulation\n   - Spatial effects\n   - Compression/dynamics\n\n7. **Frequency Balance**:\n   - Low frequency content\n   - Mid-range presence\n   - High frequency character\n\n8. **Prompts for AI Music Generation**:\n   - Prompt for Suno AI\n   - Prompt for Udio\n   - Prompt for general music AI tools\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"music_specifications\": {\n    \"genre_style\": {\n      \"primary_genre\": \"string\",\n      \"sub_genre\": \"string\",\n      \"reference_styles\": [\"string\"]\n    },\n    \"tempo_rhythm\": {\n      \"bpm\": \"number\",\n      \"time_signature\": \"string\",\n      \"rhythm_pattern\": \"string\",\n      \"groove\": \"string\"\n    },\n    \"instrumentation\": {\n      \"primary\": [{\"instrument\": \"string\", \"role\": \"string\"}],\n      \"secondary\": [\"string\"],\n      \"ambient_layers\": [\"string\"],\n      \"percussion\": [\"string\"]\n    },\n    \"mood_atmosphere\": {\n      \"overall_mood\": \"string\",\n      \"emotional_progression\": \"string\",\n      \"atmospheric_qualities\": \"string\",\n      \"energy_level\": \"string\"\n    },\n    \"dynamic_progression\": {\n      \"intro\": \"string\",\n      \"main_section\": \"string\",\n      \"breakdown_variation\": \"string\",\n      \"outro\": \"string\",\n      \"loop_notes\": \"string\"\n    },\n    \"audio_effects\": {\n      \"reverb\": \"string\",\n      \"delay\": \"string\",\n      \"modulation\": \"string\",\n      \"spatial\": \"string\",\n      \"dynamics\": \"string\"\n    },\n    \"frequency_balance\": {\n      \"low\": \"string\",\n      \"mid\": \"string\",\n      \"high\": \"string\"\n    },\n    \"ai_music_prompts\": {\n      \"suno_prompt\": \"string\",\n      \"udio_prompt\": \"string\",\n      \"general_prompt\": \"string\"\n    }\n  }\n}",
+            "variables": {
+              "duration": "$state.duration_selection",
+              "theme": "$state.theme_selection",
+              "tone": "$state.tone_selection",
+              "emotional_summary": "$state.selected_idea.emotional_summary",
+              "motion_strength": "$state.motion_strength"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "music_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.music_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "music_specifications"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.music_specifications",
+            "title": "Generated Music Specifications",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.music_specifications",
+            "file_path": "music_specifications.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step6_storyboard",
+      "name": "Step 6: Generate Storyboard",
+      "description": "Create detailed scene-by-scene storyboard with timing and transitions",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 6: Storyboard Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Creating Scene-by-Scene Storyboard"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Create a detailed storyboard for the meditation/lofi video.\n\nDuration: {{duration}}\nAesthetic Concept: {{concept_title}}\nSelected Idea: {{idea_title}}\nVisual Description: {{visual_description}}\nEmotional Summary: {{emotional_summary}}\n\nScene Summary:\n- Environment: {{environment_type}}\n- Camera: {{camera_framing}}\n- Lighting: {{light_direction}}\n- Color Tone: {{emotional_color_tone}}\n\nAnimation Layers:\n- Layer 1: {{layer1_element}} - {{layer1_motion}} ({{layer1_speed}})\n- Layer 2: {{layer2_element}} - {{layer2_motion}} ({{layer2_speed}})\n- Layer 3: {{layer3_element}} - {{layer3_motion}} ({{layer3_speed}})\n- Layer 4: {{layer4_element}} - {{layer4_motion}} ({{layer4_speed}})\n\nCreate a storyboard breaking down the video into scenes/segments. For each scene, provide:\n\n1. **Scene Number & Timing**:\n   - Scene number\n   - Start timestamp\n   - Duration\n   - End timestamp\n\n2. **Visual Description**:\n   - Main visual elements\n   - Subject state/position\n   - Environment details\n   - Key visual focus\n\n3. **Camera Details**:\n   - Camera angle\n   - Framing\n   - Movement (if any - should be static for lofi aesthetic)\n   - Focus points\n\n4. **Lighting & Color**:\n   - Light source position\n   - Light intensity\n   - Color temperature\n   - Shadow characteristics\n   - Color palette reference\n\n5. **Motion Elements**:\n   - Active motion layers for this scene\n   - Motion speed/intensity\n   - Motion direction\n   - Static elements\n\n6. **Audio/Music Cues**:\n   - Music section\n   - Audio elements\n   - Sound effects (if any)\n   - Volume level\n\n7. **Transitions**:\n   - Transition type to next scene\n   - Transition duration\n   - Transition notes\n\n8. **Emotional Beat**:\n   - Emotional tone for this segment\n   - Narrative purpose\n   - Viewer experience goal\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"storyboard\": {\n    \"total_duration\": \"string\",\n    \"total_scenes\": \"number\",\n    \"scenes\": [\n      {\n        \"scene_number\": \"number\",\n        \"start_time\": \"string\",\n        \"duration\": \"string\",\n        \"end_time\": \"string\",\n        \"visual_description\": \"string\",\n        \"camera\": {\n          \"angle\": \"string\",\n          \"framing\": \"string\",\n          \"movement\": \"string\",\n          \"focus_points\": \"string\"\n        },\n        \"lighting_color\": {\n          \"light_position\": \"string\",\n          \"intensity\": \"string\",\n          \"color_temperature\": \"string\",\n          \"shadows\": \"string\",\n          \"palette_reference\": \"string\"\n        },\n        \"motion_elements\": {\n          \"active_layers\": [\"string\"],\n          \"speed_intensity\": \"string\",\n          \"direction\": \"string\",\n          \"static_elements\": \"string\"\n        },\n        \"audio_cues\": {\n          \"music_section\": \"string\",\n          \"audio_elements\": \"string\",\n          \"sound_effects\": \"string\",\n          \"volume\": \"string\"\n        },\n        \"transition\": {\n          \"type\": \"string\",\n          \"duration\": \"string\",\n          \"notes\": \"string\"\n        },\n        \"emotional_beat\": {\n          \"tone\": \"string\",\n          \"purpose\": \"string\",\n          \"viewer_experience\": \"string\"\n        }\n      }\n    ]\n  }\n}",
+            "variables": {
+              "duration": "$state.duration_selection",
+              "concept_title": "$state.selected_concept.aesthetic_title",
+              "idea_title": "$state.selected_idea.title",
+              "visual_description": "$state.selected_idea.visual_description",
+              "emotional_summary": "$state.selected_idea.emotional_summary",
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
+              "layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
+              "layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
+              "layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
+              "layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
+              "layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
+              "layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
+              "layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
+              "layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
+              "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
+              "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
+              "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "storyboard_prompt"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "prompt": "$state.storyboard_prompt",
+            "model": "gpt-4o",
+            "temperature": 0.7,
+            "response_format": {
+              "type": "json_object"
+            }
+          },
+          "outputs_to_state": {
+            "response": "storyboard"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.storyboard",
+            "title": "Generated Storyboard",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.storyboard",
+            "file_path": "storyboard.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step7_final_summary",
+      "name": "Step 7: Generate Final Summary & Export",
+      "description": "Create comprehensive workflow summary and export all outputs",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 7: Final Summary & Export"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Compiling Workflow Results"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "workflow_id": "oms_video_generation",
+              "workflow_version": "2.0",
+              "completed_timestamp": "{{timestamp}}",
+              "user_selections": {
+                "duration": "$state.duration_selection",
+                "tone": "$state.tone_selection",
+                "theme": "$state.theme_selection",
+                "brightness": "$state.brightness_level",
+                "visual_style": "$state.visual_style",
+                "motion_strength": "$state.motion_strength"
+              },
+              "selected_concept": {
+                "aesthetic_title": "$state.selected_concept.aesthetic_title",
+                "aesthetic_description": "$state.selected_concept.aesthetic_description",
+                "selected_idea": "$state.selected_idea"
+              },
+              "scene_summary": "$state.scene_summary",
+              "generated_outputs": {
+                "text_to_image_prompts": "$state.generated_prompts",
+                "video_prompts": "$state.video_prompts",
+                "color_palette": "$state.color_palette",
+                "music_specifications": "$state.music_specifications",
+                "storyboard": "$state.storyboard"
+              },
+              "image_analysis": "$state.image_analysis",
+              "workflow_files": {
+                "aesthetic_concepts": "aesthetic_concepts.json",
+                "scene_summary": "scene_summary.json",
+                "generated_prompts": "generated_prompts.json",
+                "video_prompts": "video_prompts.json",
+                "color_palette": "color_palette.json",
+                "music_specifications": "music_specifications.json",
+                "storyboard": "storyboard.json",
+                "final_complete": "final_workflow_complete.json"
+              }
+            },
+            "file_path": "final_workflow_complete.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80,
+            "newlines_before": 2
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "WORKFLOW COMPLETE"
+          }
+        },
+        {
+          "module_id": "prompt.join_strings",
+          "inputs": {
+            "strings": [
+              "Duration: $state.duration_selection",
+              "Theme: $state.theme_selection",
+              "Tone: $state.tone_selection",
+              "Selected Concept: $state.selected_concept.aesthetic_title",
+              "",
+              "Generated Outputs:",
+              "- Text-to-Image Prompts (6 models)",
+              "- Video Prompts (Motion 2.0 & Midjourney Animate)",
+              "- Color Palette",
+              "- Music Specifications",
+              "- Storyboard",
+              "",
+              "All files saved to project folder",
+              "Final summary: final_workflow_complete.json"
+            ],
+            "separator": "\n"
+          },
+          "outputs_to_state": {
+            "joined": "final_summary_text"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "$state.final_summary_text"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80,
+            "newlines_after": 2
+          }
+        }
+      ]
+    }
+  ]
+}
