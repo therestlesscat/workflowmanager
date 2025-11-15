@@ -30,52 +30,17 @@ class LogMessage(Static):
         self.message_id = message_id
 
     def compose(self) -> ComposeResult:
-        """Compose the log message with copy button"""
-        with Horizontal(classes="log-message-row"):
-            # Display message as plain text or with styling
-            if self.message_style:
-                # Use Rich Text object to safely apply styling without markup parsing
-                from rich.text import Text
-                styled_text = Text(self.message_text, style=self.message_style)
-                yield Static(styled_text, classes="log-text")
-            else:
-                # Disable markup for plain text to avoid markup parsing errors
-                yield Static(self.message_text, classes="log-text", markup=False)
+        """Compose the log message"""
+        # Display message as plain text or with styling
+        if self.message_style:
+            # Use Rich Text object to safely apply styling without markup parsing
+            from rich.text import Text
+            styled_text = Text(self.message_text, style=self.message_style)
+            yield Static(styled_text, classes="log-text")
+        else:
+            # Disable markup for plain text to avoid markup parsing errors
+            yield Static(self.message_text, classes="log-text", markup=False)
 
-            # Use a compact button for copying entire line
-            yield Button("📋", variant="success", classes="copy-button", id=f"copy_{self.message_id}")
-
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        """Handle button press"""
-        if event.button.id and event.button.id.startswith("copy_"):
-            # Copy entire line
-            self._copy_to_clipboard(self.message_text)
-            event.stop()
-
-
-    def _copy_to_clipboard(self, text: str) -> None:
-        """Copy text to clipboard"""
-        try:
-            import pyperclip
-            pyperclip.copy(text)
-            self.app.notify("Copied to clipboard!", severity="information", timeout=1)
-        except ImportError:
-            # Fallback to system commands
-            import subprocess
-            import sys
-            try:
-                if sys.platform == 'win32':
-                    process = subprocess.Popen(['clip'], stdin=subprocess.PIPE, shell=True)
-                    process.communicate(text.encode('utf-16'))
-                elif sys.platform == 'darwin':
-                    process = subprocess.Popen(['pbcopy'], stdin=subprocess.PIPE)
-                    process.communicate(text.encode('utf-8'))
-                else:
-                    process = subprocess.Popen(['xclip', '-selection', 'clipboard'], stdin=subprocess.PIPE)
-                    process.communicate(text.encode('utf-8'))
-                self.app.notify("Copied to clipboard!", severity="information", timeout=1)
-            except Exception as e:
-                self.app.notify(f"Copy failed: {e}", severity="error", timeout=2)
 
 
 class UpdateStatus(Message):
