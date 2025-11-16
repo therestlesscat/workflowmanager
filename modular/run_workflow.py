@@ -67,8 +67,8 @@ def main():
                        help="Path to AI config file (absolute or relative to project folder). Default: ai_config.json")
     parser.add_argument("--tui", action="store_true",
                        help="Enable TUI mode (Textual UI). Without this flag, runs in standard terminal mode.")
-    parser.add_argument("--pt", action="store_true",
-                       help="Enable prompt_toolkit TUI mode (advanced text selection). Overrides --tui if both specified.")
+    parser.add_argument("--rich", action="store_true",
+                       help="Enable Rich TUI mode (sticky status panel with perfect text selection). Overrides --tui if both specified.")
 
     args = parser.parse_args()
 
@@ -118,9 +118,9 @@ def main():
         sys.exit(1)
 
     # Prepare services dictionary with AI config
-    # --pt overrides --tui if both specified
-    use_pt = args.pt
-    use_tui = args.tui and not use_pt  # Only use Textual if --pt not specified
+    # --rich overrides --tui if both specified
+    use_rich = args.rich
+    use_tui = args.tui and not use_rich  # Only use Textual if --rich not specified
 
     services = {
         'ai_config': ai_config,
@@ -128,7 +128,7 @@ def main():
         'ws_folder': ws_folder,
         'verbose': args.verbose,
         'use_tui': use_tui,  # Pass TUI flag to workflow
-        'use_pt': use_pt  # Pass prompt_toolkit flag to workflow
+        'use_rich': use_rich  # Pass Rich flag to workflow
     }
 
     # Set API keys as environment variables for modules to use
@@ -180,11 +180,11 @@ def main():
     print(f"All logs will be saved to: {log_file}")
     print()
 
-    # Select router based on --pt/--tui flags
-    if use_pt:
-        print("Running in Prompt Toolkit TUI mode (advanced text selection)")
-        from engine.prompt_toolkit_router import get_prompt_toolkit_router
-        router = get_prompt_toolkit_router()
+    # Select router based on --rich/--tui flags
+    if use_rich:
+        print("Running in Rich TUI mode (sticky status panel)")
+        from engine.rich_router import get_rich_router
+        router = get_rich_router()
     elif use_tui:
         print("Running in TUI mode (Textual UI)")
         from engine.textual_router import get_textual_router
@@ -203,7 +203,7 @@ def main():
         import traceback
 
         try:
-            if use_tui:
+            if use_rich or use_tui:
                 router.write_info("Initializing workflow manager...")
             else:
                 print("Initializing workflow manager...")
@@ -214,7 +214,7 @@ def main():
                 services=services
             )
 
-            if use_tui:
+            if use_rich or use_tui:
                 router.write_info("Starting workflow execution...")
             else:
                 print("Starting workflow execution...")
@@ -222,7 +222,10 @@ def main():
             success = manager.run()
             result_holder['success'] = success
 
-            if use_pt or use_tui:
+            if use_rich:
+                # Rich mode: just disable at the end
+                router.disable()
+            elif use_tui:
                 # Give user time to see final state
                 time.sleep(2)
                 # Exit the TUI
@@ -230,11 +233,14 @@ def main():
 
         except Exception as e:
             try:
-                if use_pt or use_tui:
+                if use_rich or use_tui:
                     router.write_error(f"Workflow error: {e}")
                     router.write_error(traceback.format_exc())
                     time.sleep(5)
-                    router.app.exit()
+                    if use_rich:
+                        router.disable()
+                    else:
+                        router.app.exit()
                 else:
                     print(f"\nWorkflow error: {e}", file=sys.stderr)
                     print(traceback.format_exc(), file=sys.stderr)
@@ -246,22 +252,9 @@ def main():
                 result_holder['success'] = False
 
     try:
-        if use_pt:
-            # Prompt Toolkit mode: Run workflow in background thread, app in main thread
-            import threading
-
-            # Enable router and create app
-            router.enable()
-
-            # Start workflow in background thread
-            workflow_thread = threading.Thread(target=workflow_callable, daemon=True)
-            workflow_thread.start()
-
-            # Run the app in main thread (blocking until Ctrl+C/Ctrl+Q)
-            router.run()
-
-            # Wait for workflow to complete after app exits
-            workflow_thread.join(timeout=1)
+        if use_rich:
+            # Rich mode: Just run workflow directly (router handles UI)
+            router.run(workflow_callable)
         elif use_tui:
             # Textual TUI mode: Define a wrapper that starts the router before running workflow
             def router_and_workflow():
