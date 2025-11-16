@@ -210,7 +210,7 @@ def main():
         import traceback
 
         try:
-            if use_rich or use_tui:
+            if use_pt or use_rich or use_tui:
                 router.write_info("Initializing workflow manager...")
             else:
                 print("Initializing workflow manager...")
@@ -221,7 +221,7 @@ def main():
                 services=services
             )
 
-            if use_rich or use_tui:
+            if use_pt or use_rich or use_tui:
                 router.write_info("Starting workflow execution...")
             else:
                 print("Starting workflow execution...")
@@ -240,11 +240,13 @@ def main():
 
         except Exception as e:
             try:
-                if use_rich or use_tui:
+                if use_pt or use_rich or use_tui:
                     router.write_error(f"Workflow error: {e}")
                     router.write_error(traceback.format_exc())
                     time.sleep(5)
-                    if use_rich:
+                    if use_pt:
+                        router.disable()
+                    elif use_rich:
                         router.disable()
                     else:
                         router.app.exit()

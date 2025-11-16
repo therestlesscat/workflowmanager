@@ -121,12 +121,12 @@ class PromptToolkitRouter:
             return self.status_text + "\n\n" + self.temp_status_text
         return self.status_text
 
-    def _process_message_queue(self):
-        """Process messages from queue (called from background thread)"""
-        while self.enabled and self.app and self.app.is_running:
-            try:
-                # Wait for a message with timeout
-                msg_type, data = self.message_queue.get(timeout=0.05)
+    async def _process_message_queue_async(self):
+        """Process messages from queue (called periodically from event loop)"""
+        try:
+            # Process all available messages
+            while True:
+                msg_type, data = self.message_queue.get_nowait()
 
                 if msg_type == 'log':
                     # Append to log buffer
@@ -160,15 +160,15 @@ class PromptToolkitRouter:
                 elif msg_type == 'exit':
                     if self.app:
                         self.app.exit()
-                    break
+                    return
 
                 # Invalidate UI to trigger redraw
                 if self.app:
                     self.app.invalidate()
 
-            except queue.Empty:
-                # No message, just continue
-                pass
+        except queue.Empty:
+            # No more messages
+            pass
 
     def _create_layout(self):
         """Create the application layout"""
@@ -294,19 +294,35 @@ class PromptToolkitRouter:
         workflow_thread = threading.Thread(target=workflow_callable, daemon=True)
         workflow_thread.start()
 
-        # Start message queue processing in background thread
-        queue_thread = threading.Thread(target=self._process_message_queue, daemon=True)
-        queue_thread.start()
+        # Run application with background task for queue processing
+        async def run_with_queue_processing():
+            # Start background task
+            async def process_queue_periodically():
+                while self.enabled:
+                    await self._process_message_queue_async()
+                    await asyncio.sleep(0.05)  # Check every 50ms
+
+            task = asyncio.create_task(process_queue_periodically())
+
+            try:
+                # Run the application
+                await self.app.run_async()
+            finally:
+                # Cancel background task
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
 
         # Run application (blocking)
         try:
-            self.app.run()
+            asyncio.run(run_with_queue_processing())
         finally:
             # Signal threads to stop
             self.enabled = False
             # Wait for workflow to finish
             workflow_thread.join(timeout=1.0)
-            queue_thread.join(timeout=0.5)
 
     # ========== Public API (called from workflow thread) ==========
 

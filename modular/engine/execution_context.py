@@ -165,10 +165,11 @@ class ExecutionContext:
                             pass
 
                 handler = RouterLoggingHandler(router)
-                # Use colored formatter for console mode, regular for TUI/Rich modes
+                # Use colored formatter for console mode, regular for TUI/Rich/PT modes
+                use_pt = self.services.get('use_pt', False)
                 use_rich = self.services.get('use_rich', False)
                 use_tui = self.services.get('use_tui', False)
-                if use_rich or use_tui:
+                if use_pt or use_rich or use_tui:
                     formatter = NoInfoPrefixFormatter()
                 else:
                     formatter = ColoredConsoleFormatter()
