@@ -601,10 +601,18 @@ class TextualRouter:
             # App not running yet
             pass
 
+    def _strip_ansi_codes(self, text: str) -> str:
+        """Remove ANSI escape codes from text"""
+        import re
+        ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+        return ansi_escape.sub('', text)
+
     def write(self, message: str, style: str = ""):
         """Write a message to the output log"""
         if not self.enabled:
             return
+        # Strip ANSI codes since Textual doesn't render them
+        message = self._strip_ansi_codes(message)
         # Post message to app (thread-safe)
         self.app.call_from_thread(self.app.post_message, WriteLog(message, style))
 
