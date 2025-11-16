@@ -52,26 +52,43 @@ def example_to_json_schema(example_obj):
 
 def extract_schema_from_template(template):
     """Extract JSON schema from template text"""
-    # Pattern 1: "Please respond with ONLY a JSON object matching this exact format:"
-    match = re.search(
-        r'Please respond with ONLY a JSON object matching this exact format:\s*(\{.*?\})\s*$',
-        template,
-        re.DOTALL
-    )
+    # Pattern 1: "Please respond with ONLY a JSON" or "Return ONLY a JSON"
+    # Look for the instruction line
+    patterns = [
+        r'Please respond with ONLY a JSON object matching this exact format:\s*',
+        r'Return ONLY a JSON object in this exact format:\s*',
+        r'Please respond with ONLY a JSON[^{]*:\s*'
+    ]
 
-    if match:
-        schema_text = match.group(1)
-        # Parse the example JSON
-        try:
-            example = json.loads(schema_text)
-            # Convert to JSON Schema
-            json_schema = example_to_json_schema(example)
-            # Remove the schema from template
-            clean_template = template[:match.start()].rstrip()
-            return clean_template, json_schema
-        except json.JSONDecodeError as e:
-            print(f"Failed to parse schema: {e}", file=sys.stderr)
-            return template, None
+    for pattern in patterns:
+        match = re.search(pattern, template, re.IGNORECASE)
+        if match:
+            # Find the JSON that follows
+            json_start = match.end()
+            # The JSON should be from the first { to the end of the template
+            remaining = template[json_start:].strip()
+
+            if remaining.startswith('{'):
+                # Clean up placeholder patterns before parsing
+                # Replace "..." string placeholders with actual string
+                cleaned = remaining.replace('"..."', '"placeholder"')
+                # Remove array continuation markers like "... (5 total)"
+                cleaned = re.sub(r',?\s*\.\.\.\s*\([^)]+\)', '', cleaned)
+                # Remove standalone "..." in arrays/objects
+                cleaned = re.sub(r',?\s*\.\.\.\s*,?', '', cleaned)
+
+                # Parse the JSON (it should go to the end)
+                try:
+                    example = json.loads(cleaned)
+                    # Convert to JSON Schema
+                    json_schema = example_to_json_schema(example)
+                    # Remove the schema instruction and JSON from template
+                    clean_template = template[:match.start()].rstrip()
+                    return clean_template, json_schema
+                except json.JSONDecodeError as e:
+                    print(f"Failed to parse schema: {e}", file=sys.stderr)
+                    print(f"JSON text preview: {cleaned[:200]}", file=sys.stderr)
+                    return template, None
 
     # Pattern 2: Generic JSON instruction (no schema provided)
     # These don't have explicit schemas, so we'll just note them

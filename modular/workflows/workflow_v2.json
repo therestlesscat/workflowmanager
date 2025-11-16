@@ -592,7 +592,7 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.\n\nSelected Aesthetic Concept: {{concept_title}}\nSelected Idea: {{idea_title}}\nVisual Description: {{visual_description}}\nEmotional Summary: {{emotional_summary}}\nCamera Framing: {{camera_framing}}\nLighting Palette: {{lighting_palette}}\nMotion Emphasis: {{motion_emphasis}}\n\nGenerate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.\n\nPlease respond with ONLY a JSON object matching this format:\n{\n  \"scene_summary\": {\n    \"visual_scene_plan\": {\n      \"environment_type\": \"string\",\n      \"camera_framing\": \"string\",\n      \"light_direction\": \"string\",\n      \"emotional_color_tone\": \"string\",\n      \"object_placement\": \"string\",\n      \"visual_contrast\": \"string\"\n    },\n    \"animation_plan\": [\n      {\"layer\": 1, \"element\": \"Primary Light\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 2, \"element\": \"Secondary Air\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 3, \"element\": \"Shadow\", \"motion\": \"string\", \"speed\": \"string\"},\n      {\"layer\": 4, \"element\": \"Particle Layer\", \"motion\": \"string\", \"speed\": \"string\"}\n    ]\n  }\n}",
+            "template": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.\n\nSelected Aesthetic Concept: {{concept_title}}\nSelected Idea: {{idea_title}}\nVisual Description: {{visual_description}}\nEmotional Summary: {{emotional_summary}}\nCamera Framing: {{camera_framing}}\nLighting Palette: {{lighting_palette}}\nMotion Emphasis: {{motion_emphasis}}\n\nGenerate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.",
             "variables": {
               "concept_title": "$state.selected_concept.aesthetic_title",
               "idea_title": "$state.selected_idea.title",
@@ -601,10 +601,89 @@
               "camera_framing": "$state.selected_idea.camera_framing",
               "lighting_palette": "$state.selected_idea.lighting_palette",
               "motion_emphasis": "$state.selected_idea.motion_emphasis"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "scene_summary": {
+                  "type": "object",
+                  "properties": {
+                    "visual_scene_plan": {
+                      "type": "object",
+                      "properties": {
+                        "environment_type": {
+                          "type": "string"
+                        },
+                        "camera_framing": {
+                          "type": "string"
+                        },
+                        "light_direction": {
+                          "type": "string"
+                        },
+                        "emotional_color_tone": {
+                          "type": "string"
+                        },
+                        "object_placement": {
+                          "type": "string"
+                        },
+                        "visual_contrast": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "environment_type",
+                        "camera_framing",
+                        "light_direction",
+                        "emotional_color_tone",
+                        "object_placement",
+                        "visual_contrast"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "animation_plan": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "layer": {
+                            "type": "integer"
+                          },
+                          "element": {
+                            "type": "string"
+                          },
+                          "motion": {
+                            "type": "string"
+                          },
+                          "speed": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "layer",
+                          "element",
+                          "motion",
+                          "speed"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "visual_scene_plan",
+                    "animation_plan"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "scene_summary"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "scene_expansion_prompt"
+            "rendered": "scene_expansion_prompt",
+            "output_schema": "scene_expansion_schema"
           }
         },
         {
@@ -616,7 +695,8 @@
                 "role": "user",
                 "content": "$state.scene_expansion_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.scene_expansion_schema"
           },
           "outputs_to_state": {
             "response": "scene_summary"
@@ -1132,7 +1212,7 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "STEP 4 — TEXT CREATION (NARRATIVE PARAGRAPHS)\n\nYou are generating emotional overlay text for a lofi/anime aesthetic video. Generate THREE complete text sets, each containing SIX narrative paragraphs.\n\nCORE RULES:\n• Overlay texts must NOT describe or restate the scene visually\n• Instead evoke emotion, introspection, or abstract meaning that complements the scene\n• Each text set must have exactly 6 paragraphs:\n  - 3 ADDRESSED to viewer (using 'you', second person)\n  - 3 NON-ADDRESSED (introspective/abstract, NO 'you' or second person)\n• Each sentence must appear on its own line for pacing\n• No exclamation marks, avoid rhetorical questions\n• Use plain verbs: feel, breathe, move, begin, notice\n• Universal vocabulary, grade-6 reading level\n• Avoid repeating key nouns more than once per paragraph\n• Each sentence must be 40-60 characters in length\n• Each sentence should fit ≤ 4 overlay lines on screen\n\nGLOBAL WRITING PHILOSOPHY:\n• Write FOR the viewer, never ABOUT the person in the image\n• Invite reflection or calm motivation\n• Text acts as a mirror — helping viewer feel present, accepted, or inspired\n• Avoid literal scene descriptions; convey the emotional lesson\n• Use intentional breathing rhythm in pacing\n\nVOICE OPTIONS:\n• ADDRESSED: Direct second person ('you', 'your')\n• NON-ADDRESSED: Introspective statements without 'you' (e.g., 'Stillness holds its own strength')\n• Never use third-person narrative ('he', 'she', 'they') unless metaphorical\n\nTONE IMAGERY ALIGNMENT:\n• Gentle/Mindful → light, stillness, breath, warmth\n• Resilient/Courageous → steps, sunrise, forward, steady\n• Hopeful/Optimistic → open sky, new light, renewal\n• Creative/Inspired → flow, color, motion, becoming\n• Acceptance/Peaceful → settle, rest, continue, whole\n\nCONSTRUCTION GUIDE (for each paragraph):\n• Sentence 1: Observation or grounding (anchors emotion)\n• Sentence 2: Realization or invitation (opens perspective)\n• Sentence 3 (if 3+ sentences): Insight or progression\n• Sentence 4 (if 4 sentences): Closure or deeper reflection\n\nCOMMON ERRORS TO AVOID:\n• Missing tone imagery → Re-add light/breath/motion metaphor\n• Too wordy → Split into shorter sentences\n• Feels scripted → Replace 'should/must' with gentle invitations ('can', 'may', 'you're allowed to')\n• Text describes scene → Rewrite to address viewer emotion\n\nBased on the following project details, generate three complete text sets:\n\nSentences per paragraph: {{sentences_per_paragraph}}\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nClarifiers: {{clarifiers}}\n\nSelected Idea: {{selected_idea_title}}\nScene Summary: {{scene_summary_text}}\n\nGenerate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:\n1. Match the tone and theme emotional direction\n2. Use exactly {{sentences_per_paragraph}} sentences per paragraph\n3. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')\n4. Ensure variety across the three sets in mood, phrasing, and approach\n\nReturn ONLY a JSON object in this exact format:\n{\n  \"text_sets\": [\n    {\n      \"set_id\": \"set_1\",\n      \"paragraphs\": [\n        {\"paragraph_id\": 1, \"type\": \"addressed\", \"sentences\": [\"...\", \"...\"]},\n        {\"paragraph_id\": 2, \"type\": \"addressed\", \"sentences\": [\"...\", \"...\"]},\n        {\"paragraph_id\": 3, \"type\": \"addressed\", \"sentences\": [\"...\", \"...\"]},\n        {\"paragraph_id\": 4, \"type\": \"non_addressed\", \"sentences\": [\"...\", \"...\"]},\n        {\"paragraph_id\": 5, \"type\": \"non_addressed\", \"sentences\": [\"...\", \"...\"]},\n        {\"paragraph_id\": 6, \"type\": \"non_addressed\", \"sentences\": [\"...\", \"...\"]}\n      ]\n    },\n    {\"set_id\": \"set_2\", \"paragraphs\": [...]},\n    {\"set_id\": \"set_3\", \"paragraphs\": [...]}\n  ]\n}",
+            "template": "STEP 4 — TEXT CREATION (NARRATIVE PARAGRAPHS)\n\nYou are generating emotional overlay text for a lofi/anime aesthetic video. Generate THREE complete text sets, each containing SIX narrative paragraphs.\n\nCORE RULES:\n• Overlay texts must NOT describe or restate the scene visually\n• Instead evoke emotion, introspection, or abstract meaning that complements the scene\n• Each text set must have exactly 6 paragraphs:\n  - 3 ADDRESSED to viewer (using 'you', second person)\n  - 3 NON-ADDRESSED (introspective/abstract, NO 'you' or second person)\n• Each sentence must appear on its own line for pacing\n• No exclamation marks, avoid rhetorical questions\n• Use plain verbs: feel, breathe, move, begin, notice\n• Universal vocabulary, grade-6 reading level\n• Avoid repeating key nouns more than once per paragraph\n• Each sentence must be 40-60 characters in length\n• Each sentence should fit ≤ 4 overlay lines on screen\n\nGLOBAL WRITING PHILOSOPHY:\n• Write FOR the viewer, never ABOUT the person in the image\n• Invite reflection or calm motivation\n• Text acts as a mirror — helping viewer feel present, accepted, or inspired\n• Avoid literal scene descriptions; convey the emotional lesson\n• Use intentional breathing rhythm in pacing\n\nVOICE OPTIONS:\n• ADDRESSED: Direct second person ('you', 'your')\n• NON-ADDRESSED: Introspective statements without 'you' (e.g., 'Stillness holds its own strength')\n• Never use third-person narrative ('he', 'she', 'they') unless metaphorical\n\nTONE IMAGERY ALIGNMENT:\n• Gentle/Mindful → light, stillness, breath, warmth\n• Resilient/Courageous → steps, sunrise, forward, steady\n• Hopeful/Optimistic → open sky, new light, renewal\n• Creative/Inspired → flow, color, motion, becoming\n• Acceptance/Peaceful → settle, rest, continue, whole\n\nCONSTRUCTION GUIDE (for each paragraph):\n• Sentence 1: Observation or grounding (anchors emotion)\n• Sentence 2: Realization or invitation (opens perspective)\n• Sentence 3 (if 3+ sentences): Insight or progression\n• Sentence 4 (if 4 sentences): Closure or deeper reflection\n\nCOMMON ERRORS TO AVOID:\n• Missing tone imagery → Re-add light/breath/motion metaphor\n• Too wordy → Split into shorter sentences\n• Feels scripted → Replace 'should/must' with gentle invitations ('can', 'may', 'you're allowed to')\n• Text describes scene → Rewrite to address viewer emotion\n\nBased on the following project details, generate three complete text sets:\n\nSentences per paragraph: {{sentences_per_paragraph}}\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nClarifiers: {{clarifiers}}\n\nSelected Idea: {{selected_idea_title}}\nScene Summary: {{scene_summary_text}}\n\nGenerate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:\n1. Match the tone and theme emotional direction\n2. Use exactly {{sentences_per_paragraph}} sentences per paragraph\n3. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')\n4. Ensure variety across the three sets in mood, phrasing, and approach",
             "variables": {
               "sentences_per_paragraph": "$state.duration_selection.paragraph_line_count",
               "tone_selection": "$state.tone_selection",
@@ -1140,10 +1220,62 @@
               "clarifiers": "$state.clarifiers",
               "selected_idea_title": "$state.selected_idea.title",
               "scene_summary_text": "$state.scene_summary"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "text_sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "set_id": {
+                        "type": "string"
+                      },
+                      "paragraphs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "paragraph_id": {
+                              "type": "integer"
+                            },
+                            "type": {
+                              "type": "string"
+                            },
+                            "sentences": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "paragraph_id",
+                            "type",
+                            "sentences"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "set_id",
+                      "paragraphs"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "text_sets"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "text_generation_prompt"
+            "rendered": "text_generation_prompt",
+            "output_schema": "text_generation_schema"
           }
         },
         {
@@ -1159,7 +1291,8 @@
                 "role": "user",
                 "content": "$state.text_generation_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.text_generation_schema"
           },
           "outputs_to_state": {
             "response": "text_sets_response"
@@ -1245,16 +1378,52 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "STEP 5 — CAPTION CREATION (v2)\n\nYou are generating titles and descriptions for final video publishing across all platforms.\n\nCORE REQUIREMENTS:\n• Generate 10 TITLES (20–35 characters each, sentence case)\n• Generate 15 DESCRIPTIONS (240–300 characters each, ending with '....' + 3 emojis)\n• All content must align with the tone from Step 1 and emotional arc from Step 4\n• Titles use sentence case, not title case\n• No hashtags, links, or platform mentions\n\nTONE → CAPTION BEHAVIOR:\n• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamations. Words: 'remembers', 'quiet', 'still', 'waits', 'lingers'\n• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution. Words: 'softly returns', 'learns to smile again', 'finds light'\n• Peaceful/Heavenly/Ethereal: Calm, spacious, weight on light and breath. Words: 'moonlight', 'air', 'rest', 'breath', 'beyond'\n• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balanced. Words: 'once was', 'used to', 'remains', 'echo'\n• Grateful/Loyal/Content: Love and devotion, gentle certainty. Words: 'thank you', 'still here', 'always with me'\n\nEMOJI SELECTION LOGIC:\n• Select 3 emojis PER DESCRIPTION (not the same set for all)\n• Emojis must reflect the micro-emotion of THAT specific description\n• Use cross-platform safe emojis (avoid rare Unicode variants)\n• No spaces between emojis\n• Examples: 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water\n\nTITLE RULES:\n• 20-35 characters (strict)\n• Sentence case (capitalize only first word and proper nouns)\n• No punctuation except commas or hyphens\n• Emotionally aligned with tone\n• Unique and visually distinct from each other\n\nDESCRIPTION RULES:\n• 240-300 characters INCLUDING the '....' and emojis (strict)\n• Must end with '....' (4 dots) followed immediately by 3 emojis\n• Each description is a complete emotional unit\n• Tone must match Step 1 and mirror emotional arc from Step 4\n• No repetition of word structure in consecutive descriptions\n• Do NOT introduce themes not present in original tone\n\nVALIDATION:\n• Every title must be 20-35 characters\n• Every description must be 240-300 characters total (text + '....' + emojis)\n• Every description must have exactly 3 emojis at the end\n• Emoji selection must vary across descriptions\n• Tone consistency throughout all captions\n\nBased on the following project details, generate 10 titles and 15 descriptions:\n\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nSelected Idea: {{selected_idea_title}}\nSelected Paragraph (emotional reference): {{selected_paragraph_text}}\n\nGenerate captions that:\n1. Match the tone and theme emotional direction\n2. Mirror the emotional arc from the selected paragraph\n3. Use varied emoji combinations (3 per description, contextually matched)\n4. Meet all length requirements (titles: 20-35 chars, descriptions: 240-300 chars total)\n5. End descriptions with '....' + 3 emojis\n6. Use sentence case for titles\n\nReturn ONLY a JSON object in this exact format:\n{\n  \"titles\": [\n    \"Title 1\",\n    \"Title 2\",\n    \"Title 3\",\n    \"Title 4\",\n    \"Title 5\",\n    \"Title 6\",\n    \"Title 7\",\n    \"Title 8\",\n    \"Title 9\",\n    \"Title 10\"\n  ],\n  \"descriptions\": [\n    {\n      \"text\": \"Description text ending with ....\",\n      \"emojis\": \"🌙💫☁️\"\n    },\n    ... (15 total)\n  ]\n}",
+            "template": "STEP 5 — CAPTION CREATION (v2)\n\nYou are generating titles and descriptions for final video publishing across all platforms.\n\nCORE REQUIREMENTS:\n• Generate 10 TITLES (20–35 characters each, sentence case)\n• Generate 15 DESCRIPTIONS (240–300 characters each, ending with '....' + 3 emojis)\n• All content must align with the tone from Step 1 and emotional arc from Step 4\n• Titles use sentence case, not title case\n• No hashtags, links, or platform mentions\n\nTONE → CAPTION BEHAVIOR:\n• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamations. Words: 'remembers', 'quiet', 'still', 'waits', 'lingers'\n• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution. Words: 'softly returns', 'learns to smile again', 'finds light'\n• Peaceful/Heavenly/Ethereal: Calm, spacious, weight on light and breath. Words: 'moonlight', 'air', 'rest', 'breath', 'beyond'\n• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balanced. Words: 'once was', 'used to', 'remains', 'echo'\n• Grateful/Loyal/Content: Love and devotion, gentle certainty. Words: 'thank you', 'still here', 'always with me'\n\nEMOJI SELECTION LOGIC:\n• Select 3 emojis PER DESCRIPTION (not the same set for all)\n• Emojis must reflect the micro-emotion of THAT specific description\n• Use cross-platform safe emojis (avoid rare Unicode variants)\n• No spaces between emojis\n• Examples: 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water\n\nTITLE RULES:\n• 20-35 characters (strict)\n• Sentence case (capitalize only first word and proper nouns)\n• No punctuation except commas or hyphens\n• Emotionally aligned with tone\n• Unique and visually distinct from each other\n\nDESCRIPTION RULES:\n• 240-300 characters INCLUDING the '....' and emojis (strict)\n• Must end with '....' (4 dots) followed immediately by 3 emojis\n• Each description is a complete emotional unit\n• Tone must match Step 1 and mirror emotional arc from Step 4\n• No repetition of word structure in consecutive descriptions\n• Do NOT introduce themes not present in original tone\n\nVALIDATION:\n• Every title must be 20-35 characters\n• Every description must be 240-300 characters total (text + '....' + emojis)\n• Every description must have exactly 3 emojis at the end\n• Emoji selection must vary across descriptions\n• Tone consistency throughout all captions\n\nBased on the following project details, generate 10 titles and 15 descriptions:\n\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nSelected Idea: {{selected_idea_title}}\nSelected Paragraph (emotional reference): {{selected_paragraph_text}}\n\nGenerate captions that:\n1. Match the tone and theme emotional direction\n2. Mirror the emotional arc from the selected paragraph\n3. Use varied emoji combinations (3 per description, contextually matched)\n4. Meet all length requirements (titles: 20-35 chars, descriptions: 240-300 chars total)\n5. End descriptions with '....' + 3 emojis\n6. Use sentence case for titles",
             "variables": {
               "tone_selection": "$state.tone_selection",
               "theme_selection": "$state.theme_selection",
               "selected_idea_title": "$state.selected_idea.title",
               "selected_paragraph_text": "$state.selected_paragraph.sentences"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "titles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "descriptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "emojis": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "emojis"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "titles",
+                "descriptions"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "titles_descriptions_prompt"
+            "rendered": "titles_descriptions_prompt",
+            "output_schema": "titles_descriptions_schema"
           }
         },
         {
@@ -1270,7 +1439,8 @@
                 "role": "user",
                 "content": "$state.titles_descriptions_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.titles_descriptions_schema"
           },
           "outputs_to_state": {
             "response": "titles_descriptions_response"
@@ -1575,17 +1745,46 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "STEP 6 — MUSIC GENERATION (Dynamic Options 6-10)\n\nYou are generating 5 unique music direction options for an anime/lofi cinematic short.\n\nGENERATION CRITERIA:\n1. TONE MAPPING: Each option aligns with the selected tones (e.g., Gentle Growth → soft piano + pad)\n2. THEME CONTEXT: Musical narrative mirrors the theme (e.g., Healing → reverb-rich warmth)\n3. SCENE & LIGHT: Reflect the scene summary (lighting temperature, motion speed, emotional color)\n4. STYLE BALANCE: Respect clarifiers (e.g., Realistic Grounded → acoustic textures; Stylized Ethereal → ambient synths)\n5. DIVERSITY RULE: Ensure 5 distinct options (tempo, texture, core instrument, emotional arc)\n\nMUSICAL PHILOSOPHY:\n• Emotion first: Music reflects light and air, not beats or tempo\n• Organic imperfection: Slight timing variation (±10%) feels human\n• Register control: Use low-mid range (A2-E4) for warm depth\n• Dynamic arc: Match visual motion soft → bloom → fade\n• Modal coloring: Use add9 / sus2 / open chords for emotional balance\n• Texture: Optional analog grain (−35 LUFS) for lofi authenticity\n• Harmony: Avoid strong major/minor resolution — stay open ended\n\nOUTPUT REQUIREMENTS:\n• Generate exactly 5 unique music options\n• Each option must have: name (2-3 words), description (concise, mentions core instrument + texture + emotional feel)\n• Names should be evocative and match the project's emotional arc\n• Descriptions should be brief (1 sentence, ~10-20 words)\n• Options must be musically distinct from each other\n• These will be numbered 6-10 when displayed to user\n• These options should be MORE SPECIFIC to the project context than the base options (1-5)\n\nEXAMPLE OPTIONS:\n{\n  \"name\": \"Soft Renewal\",\n  \"description\": \"Piano + pad texture for sunrise growth tone.\"\n}\n{\n  \"name\": \"Evening Resolve\",\n  \"description\": \"Guitar and cello duet reflecting warm golden light.\"\n}\n\nBased on the following project details, generate 5 dynamic music options:\n\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nClarifiers: {{clarifiers}}\nScene Summary: {{scene_summary}}\nSelected Idea: {{selected_idea_title}}\n\nGenerate 5 musically distinct yet emotionally coherent options that:\n1. Align with the tone(s) selected\n2. Mirror the theme's emotional narrative\n3. Reflect the scene's lighting and motion characteristics\n4. Respect the visual style indicated by clarifiers\n5. Offer variety in tempo, texture, instrumentation, and emotional arc\n\nReturn ONLY a JSON object in this exact format:\n{\n  \"dynamic_options\": [\n    {\n      \"name\": \"Option Name\",\n      \"description\": \"Brief description with instrument and emotion.\"\n    },\n    ... (5 total)\n  ]\n}",
+            "template": "STEP 6 — MUSIC GENERATION (Dynamic Options 6-10)\n\nYou are generating 5 unique music direction options for an anime/lofi cinematic short.\n\nGENERATION CRITERIA:\n1. TONE MAPPING: Each option aligns with the selected tones (e.g., Gentle Growth → soft piano + pad)\n2. THEME CONTEXT: Musical narrative mirrors the theme (e.g., Healing → reverb-rich warmth)\n3. SCENE & LIGHT: Reflect the scene summary (lighting temperature, motion speed, emotional color)\n4. STYLE BALANCE: Respect clarifiers (e.g., Realistic Grounded → acoustic textures; Stylized Ethereal → ambient synths)\n5. DIVERSITY RULE: Ensure 5 distinct options (tempo, texture, core instrument, emotional arc)\n\nMUSICAL PHILOSOPHY:\n• Emotion first: Music reflects light and air, not beats or tempo\n• Organic imperfection: Slight timing variation (±10%) feels human\n• Register control: Use low-mid range (A2-E4) for warm depth\n• Dynamic arc: Match visual motion soft → bloom → fade\n• Modal coloring: Use add9 / sus2 / open chords for emotional balance\n• Texture: Optional analog grain (−35 LUFS) for lofi authenticity\n• Harmony: Avoid strong major/minor resolution — stay open ended\n\nOUTPUT REQUIREMENTS:\n• Generate exactly 5 unique music options\n• Each option must have: name (2-3 words), description (concise, mentions core instrument + texture + emotional feel)\n• Names should be evocative and match the project's emotional arc\n• Descriptions should be brief (1 sentence, ~10-20 words)\n• Options must be musically distinct from each other\n• These will be numbered 6-10 when displayed to user\n• These options should be MORE SPECIFIC to the project context than the base options (1-5)\n\nEXAMPLE OPTIONS:\n{\n  \"name\": \"Soft Renewal\",\n  \"description\": \"Piano + pad texture for sunrise growth tone.\"\n}\n{\n  \"name\": \"Evening Resolve\",\n  \"description\": \"Guitar and cello duet reflecting warm golden light.\"\n}\n\nBased on the following project details, generate 5 dynamic music options:\n\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nClarifiers: {{clarifiers}}\nScene Summary: {{scene_summary}}\nSelected Idea: {{selected_idea_title}}\n\nGenerate 5 musically distinct yet emotionally coherent options that:\n1. Align with the tone(s) selected\n2. Mirror the theme's emotional narrative\n3. Reflect the scene's lighting and motion characteristics\n4. Respect the visual style indicated by clarifiers\n5. Offer variety in tempo, texture, instrumentation, and emotional arc",
             "variables": {
               "tone_selection": "$state.tone_selection",
               "theme_selection": "$state.theme_selection",
               "clarifiers": "$state.clarifiers",
               "scene_summary": "$state.scene_summary",
               "selected_idea_title": "$state.selected_idea.title"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "dynamic_options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "dynamic_options"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "music_options_prompt"
+            "rendered": "music_options_prompt",
+            "output_schema": "music_options_schema"
           }
         },
         {
@@ -1601,7 +1800,8 @@
                 "role": "user",
                 "content": "$state.music_options_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.music_options_schema"
           },
           "outputs_to_state": {
             "response": "music_options_response"
@@ -1764,7 +1964,7 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "STEP 6 — ELEVENLABS PROMPT GENERATION (BOTH VERSIONS)\n\nYou are generating TWO different ElevenLabs prompts for the same video.\n\n{{elevenlabs_refinement_feedback}}\n\n=== PROMPT 1: TECHNICAL VERSION ===\n\nDURATION SCALING RULES:\n• 15s video → 20s audio (Two-phase: Intro → Resolution)\n• 30s video → 40s audio (Three-phase: Intro → Bloom → Resolution)\n• 60s video → 60s audio (Four-phase: Intro → Bloom → Lift → Fade)\n\nSTRUCTURE BLUEPRINT:\n| Section | Time Range | Emotional Purpose | Audio Treatment |\n| Intro | 0-5s | Grounding | Soft attack; establish key and tone |\n| Bloom | 6-18s | Growth | Add harmonic layer / chord motion |\n| Lift | 19-40s (60s only) | Peak emotion | Slight expansion, no beat increase |\n| Resolution | Final phase | Closure | Slow fade / reverb decay |\n\nSOUND DESIGN REQUIREMENTS:\n• Register: A2-E4 (low-mid range for warm depth)\n• Tempo: 60-80 BPM with humanized timing\n• Loudness: ~−12 LUFS integrated\n• Reverb: Soft room tail only (no metallic plates)\n• Texture: Optional analog grain at −35 LUFS\n• No vocals or percussion\n• Seamless loop integrity\n• Gentle fade ending\n\nTECHNICAL PROMPT TEMPLATE:\nCreate a {{audio_duration}}-second instrumental track titled \"{{track_title}}\" for an anime/lofi cinematic short about {{tone_selection}} and {{theme_selection}}.\nUse {{main_instrument}} supported by {{secondary_layer}}.\nTempo: 60-80 BPM with humanized timing.\nThe track should feel {{emotion_keywords}}, matching {{visual_motion_reference}}.\nStructure: {{structure_based_on_duration}}.\nKeep register between A2-E4; add soft room reverb and analog texture (−35 LUFS).\nNo vocals or percussion. End with a gentle fade aligned with motion loop.\n\n=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===\n\nIMPORTANT RULES:\n• DO NOT mention instruments (piano, guitar, strings, etc.)\n• DO NOT mention BPM, tempo, or musical notes\n• DO NOT mention technical audio terms (reverb, LUFS, register, etc.)\n• DO NOT use musical terminology (chords, harmony, melody, etc.)\n\nINSTEAD, focus on:\n• What the viewer SEES (visual scene, lighting, motion, atmosphere)\n• What the viewer FEELS (emotional journey, mood progression)\n• The NARRATIVE arc (beginning → middle → end)\n• Sensory descriptions (warmth, softness, movement, stillness)\n• Emotional pacing (gentle opening → emotional bloom → peaceful resolution)\n• Atmospheric qualities (air, light, space, time)\n\nTHEATRICAL PROMPT STYLE:\nWrite as if describing a film scene to a composer who will capture the essence through music, but focus entirely on the visual and emotional experience, not the musical execution.\n\nEXAMPLE THEATRICAL PROMPT:\n\"Create a {{audio_duration}}-second soundtrack for a quiet morning scene. The camera shows soft light filtering through window curtains, casting gentle shadows across a peaceful room. Time moves slowly here. The emotional journey begins with stillness and contemplation, gradually opening into a sense of acceptance and warmth. By the end, there's a feeling of hope settling in—not loud or triumphant, but quiet and sure. The mood is introspective yet comforting, like the first breath after a long sleep. Let the music carry the weight of gentle transformation.\"\n\nGenerate TWO ElevenLabs prompts for this video:\n\nSelected Music Option: {{selected_option_name}}\nOption Description: {{selected_option_description}}\n\nProject Context:\nVideo Duration: {{video_duration}}s\nAudio Duration: {{audio_duration}}s\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nScene Summary: {{scene_summary}}\nCore Idea: {{selected_idea_title}}\nEmotional Text: {{selected_paragraph_text}}\n\nGENERATE:\n\n1. TECHNICAL PROMPT:\n   - Uses correct audio duration ({{audio_duration}}s)\n   - Specifies main instrument and secondary layers from selected option\n   - Includes BPM range (60-80)\n   - Describes emotion keywords matching tone/theme\n   - References visual motion from scene summary\n   - Specifies structure phases based on duration\n   - Includes all technical requirements (register A2-E4, reverb, analog texture, no vocals/percussion)\n\n2. THEATRICAL PROMPT:\n   - Paints the visual scene (lighting, motion, atmosphere)\n   - Describes the emotional journey (using tone and theme)\n   - Captures the narrative arc (beginning → middle → end)\n   - Uses sensory and atmospheric language (warmth, stillness, light, space)\n   - Avoids ALL musical terminology (no instruments, BPM, notes, chords, etc.)\n   - Tells a story that music should accompany, not how to create it\n\nReturn ONLY a JSON object in this exact format:\n{\n  \"track_title\": \"Title matching mood\",\n  \"elevenlabs_prompt_technical\": \"Technical prompt with instruments/BPM...\",\n  \"elevenlabs_prompt_theatrical\": \"Theatrical description without musical technicalities...\"\n}",
+            "template": "STEP 6 — ELEVENLABS PROMPT GENERATION (BOTH VERSIONS)\n\nYou are generating TWO different ElevenLabs prompts for the same video.\n\n{{elevenlabs_refinement_feedback}}\n\n=== PROMPT 1: TECHNICAL VERSION ===\n\nDURATION SCALING RULES:\n• 15s video → 20s audio (Two-phase: Intro → Resolution)\n• 30s video → 40s audio (Three-phase: Intro → Bloom → Resolution)\n• 60s video → 60s audio (Four-phase: Intro → Bloom → Lift → Fade)\n\nSTRUCTURE BLUEPRINT:\n| Section | Time Range | Emotional Purpose | Audio Treatment |\n| Intro | 0-5s | Grounding | Soft attack; establish key and tone |\n| Bloom | 6-18s | Growth | Add harmonic layer / chord motion |\n| Lift | 19-40s (60s only) | Peak emotion | Slight expansion, no beat increase |\n| Resolution | Final phase | Closure | Slow fade / reverb decay |\n\nSOUND DESIGN REQUIREMENTS:\n• Register: A2-E4 (low-mid range for warm depth)\n• Tempo: 60-80 BPM with humanized timing\n• Loudness: ~−12 LUFS integrated\n• Reverb: Soft room tail only (no metallic plates)\n• Texture: Optional analog grain at −35 LUFS\n• No vocals or percussion\n• Seamless loop integrity\n• Gentle fade ending\n\nTECHNICAL PROMPT TEMPLATE:\nCreate a {{audio_duration}}-second instrumental track titled \"{{track_title}}\" for an anime/lofi cinematic short about {{tone_selection}} and {{theme_selection}}.\nUse {{main_instrument}} supported by {{secondary_layer}}.\nTempo: 60-80 BPM with humanized timing.\nThe track should feel {{emotion_keywords}}, matching {{visual_motion_reference}}.\nStructure: {{structure_based_on_duration}}.\nKeep register between A2-E4; add soft room reverb and analog texture (−35 LUFS).\nNo vocals or percussion. End with a gentle fade aligned with motion loop.\n\n=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===\n\nIMPORTANT RULES:\n• DO NOT mention instruments (piano, guitar, strings, etc.)\n• DO NOT mention BPM, tempo, or musical notes\n• DO NOT mention technical audio terms (reverb, LUFS, register, etc.)\n• DO NOT use musical terminology (chords, harmony, melody, etc.)\n\nINSTEAD, focus on:\n• What the viewer SEES (visual scene, lighting, motion, atmosphere)\n• What the viewer FEELS (emotional journey, mood progression)\n• The NARRATIVE arc (beginning → middle → end)\n• Sensory descriptions (warmth, softness, movement, stillness)\n• Emotional pacing (gentle opening → emotional bloom → peaceful resolution)\n• Atmospheric qualities (air, light, space, time)\n\nTHEATRICAL PROMPT STYLE:\nWrite as if describing a film scene to a composer who will capture the essence through music, but focus entirely on the visual and emotional experience, not the musical execution.\n\nEXAMPLE THEATRICAL PROMPT:\n\"Create a {{audio_duration}}-second soundtrack for a quiet morning scene. The camera shows soft light filtering through window curtains, casting gentle shadows across a peaceful room. Time moves slowly here. The emotional journey begins with stillness and contemplation, gradually opening into a sense of acceptance and warmth. By the end, there's a feeling of hope settling in—not loud or triumphant, but quiet and sure. The mood is introspective yet comforting, like the first breath after a long sleep. Let the music carry the weight of gentle transformation.\"\n\nGenerate TWO ElevenLabs prompts for this video:\n\nSelected Music Option: {{selected_option_name}}\nOption Description: {{selected_option_description}}\n\nProject Context:\nVideo Duration: {{video_duration}}s\nAudio Duration: {{audio_duration}}s\nTone: {{tone_selection}}\nTheme: {{theme_selection}}\nScene Summary: {{scene_summary}}\nCore Idea: {{selected_idea_title}}\nEmotional Text: {{selected_paragraph_text}}\n\nGENERATE:\n\n1. TECHNICAL PROMPT:\n   - Uses correct audio duration ({{audio_duration}}s)\n   - Specifies main instrument and secondary layers from selected option\n   - Includes BPM range (60-80)\n   - Describes emotion keywords matching tone/theme\n   - References visual motion from scene summary\n   - Specifies structure phases based on duration\n   - Includes all technical requirements (register A2-E4, reverb, analog texture, no vocals/percussion)\n\n2. THEATRICAL PROMPT:\n   - Paints the visual scene (lighting, motion, atmosphere)\n   - Describes the emotional journey (using tone and theme)\n   - Captures the narrative arc (beginning → middle → end)\n   - Uses sensory and atmospheric language (warmth, stillness, light, space)\n   - Avoids ALL musical terminology (no instruments, BPM, notes, chords, etc.)\n   - Tells a story that music should accompany, not how to create it",
             "variables": {
               "elevenlabs_refinement_feedback": "$state.elevenlabs_refinement_feedback",
               "selected_option_name": "$state.selected_music_option.name",
@@ -1776,10 +1976,31 @@
               "scene_summary": "$state.scene_summary",
               "selected_idea_title": "$state.selected_idea.title",
               "selected_paragraph_text": "$state.selected_paragraph.sentences"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "track_title": {
+                  "type": "string"
+                },
+                "elevenlabs_prompt_technical": {
+                  "type": "string"
+                },
+                "elevenlabs_prompt_theatrical": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "track_title",
+                "elevenlabs_prompt_technical",
+                "elevenlabs_prompt_theatrical"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "elevenlabs_prompts_prompt"
+            "rendered": "elevenlabs_prompts_prompt",
+            "output_schema": "elevenlabs_schemas_schema"
           }
         },
         {
@@ -1795,7 +2016,8 @@
                 "role": "user",
                 "content": "$state.elevenlabs_prompts_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.elevenlabs_schemas_schema"
           },
           "outputs_to_state": {
             "response": "elevenlabs_prompts_response"
