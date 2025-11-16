@@ -418,7 +418,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/user_input_module18.txt",
+              "$ref": "prompts/aesthetic_concepts_generation.txt",
               "type": "text"
             },
             "variables": {
@@ -626,7 +626,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/prompt_generation_module4.txt",
+              "$ref": "prompts/image_prompts_generation.txt",
               "type": "text"
             },
             "variables": {
@@ -794,7 +794,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/video_prompt_generation_module6.txt",
+              "$ref": "prompts/image_analysis_for_video.txt",
               "type": "text"
             },
             "variables": {
@@ -849,7 +849,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/video_prompt_generation_module10.txt",
+              "$ref": "prompts/video_animation_prompts.txt",
               "type": "text"
             },
             "variables": {
@@ -975,7 +975,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/text_overlays_module3.txt",
+              "$ref": "prompts/narrative_text_overlays.txt",
               "type": "text"
             },
             "variables": {
@@ -1097,7 +1097,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/titles_descriptions_module3.txt",
+              "$ref": "prompts/captions_titles_descriptions.txt",
               "type": "text"
             },
             "variables": {
@@ -1257,7 +1257,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/text_colors_module5.txt",
+              "$ref": "prompts/font_stroke_shadow_colors.txt",
               "type": "text"
             },
             "variables": {
@@ -1371,7 +1371,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/music_generation_module3.txt",
+              "$ref": "prompts/music_dynamic_options.txt",
               "type": "text"
             },
             "variables": {
@@ -1569,7 +1569,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/music_generation_module16.txt",
+              "$ref": "prompts/elevenlabs_prompts.txt",
               "type": "text"
             },
             "variables": {
@@ -1789,7 +1789,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/workflow_summary_module7.txt",
+              "$ref": "prompts/summary_sora_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -1809,7 +1809,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/workflow_summary_module8.txt",
+              "$ref": "prompts/summary_motion_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -1829,7 +1829,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/workflow_summary_module9.txt",
+              "$ref": "prompts/summary_environment_details.txt",
               "type": "text"
             },
             "variables": {
@@ -1880,7 +1880,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/workflow_summary_module12.txt",
+              "$ref": "prompts/summary_titles_list.txt",
               "type": "text"
             },
             "variables": {
@@ -1953,7 +1953,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/workflow_summary_module15.txt",
+              "$ref": "prompts/summary_full_workflow.txt",
               "type": "text"
             },
             "variables": {
