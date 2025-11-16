@@ -1276,7 +1276,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {},
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
             "prompt": "$state.color_combinations_prompt",
             "image_path": "$state.image_path",
             "output_schema": "$state.color_combinations_schema"
