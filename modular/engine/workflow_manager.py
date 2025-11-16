@@ -601,9 +601,11 @@ class WorkflowManager:
             success = self._execute_step(step_config)
             if not success:
                 # Check if this is a jump_back request (not a failure)
+                self.context.logger.debug(f"Step returned False. Checking for jump_back flag: {self.state.has('_jump_back_step_id')}")
                 if self.state.has('_jump_back_step_id'):
                     target_step_id = self.state.get('_jump_back_step_id')
                     target_module_index = self.state.get('_jump_back_module_index')
+                    self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}")
 
                     # Clear the flags
                     self.state.delete('_jump_back_step_id')
@@ -648,6 +650,12 @@ class WorkflowManager:
                         del step_config['_start_from_module_index']
 
                     if not success:
+                        # Check for nested jump back request
+                        if self.state.has('_jump_back_step_id'):
+                            # Nested jump back - restart the whole workflow
+                            self.context.logger.info("Nested jump back detected, restarting workflow...")
+                            return self.run()
+
                         self.context.logger.error(f"\n{'='*80}")
                         self.context.logger.error(f"Workflow failed after jump back to {target_step_id}, module {target_module_index}")
                         self.context.logger.error(f"{'='*80}\n")
@@ -847,10 +855,13 @@ class WorkflowManager:
                     self.context.logger.info("")
 
                     # Set a flag to restart from specific point
+                    self.context.logger.debug(f"Setting jump_back flags: target_step_id={target_step_id}, target_module_index={target_module_index}")
                     self.state.set('_jump_back_step_id', target_step_id)
                     self.state.set('_jump_back_module_index', target_module_index)
+                    self.context.logger.debug(f"Jump_back flags set. State has flag: {self.state.has('_jump_back_step_id')}")
 
                     # Exit current step to trigger restart
+                    self.context.logger.debug("Returning False to trigger jump back handler")
                     return False
 
             # Check if this module is requesting retry of a previous module
