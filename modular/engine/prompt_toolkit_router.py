@@ -307,8 +307,9 @@ class PromptToolkitRouter:
         # Write prompt to log
         self.write(prompt_text)
 
-        # Invalidate to show input field
+        # Focus the input buffer
         if self.app:
+            self.app.layout.focus(self.input_buffer)
             self.app.invalidate()
 
         # Wait for response
