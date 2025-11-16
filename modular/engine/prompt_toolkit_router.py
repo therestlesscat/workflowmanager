@@ -379,7 +379,9 @@ class PromptToolkitRouter:
 
         # For input mode, use F-keys for scroll (less likely to conflict)
         # Use eager=True to override default buffer key bindings
+        # Also try arrow keys and page up/down with eager=True
         @kb.add('f5', eager=True)  # F5 to scroll up
+        @kb.add('up', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
             # Increase scroll offset (scroll back one line)
@@ -389,6 +391,7 @@ class PromptToolkitRouter:
             event.app.invalidate()
 
         @kb.add('f6', eager=True)  # F6 to scroll down
+        @kb.add('down', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def scroll_down_input(event):
             """Scroll down in log (works in input mode)"""
             # Decrease scroll offset (scroll forward one line)
@@ -398,6 +401,7 @@ class PromptToolkitRouter:
             event.app.invalidate()
 
         @kb.add('f7', eager=True)  # F7 for page up
+        @kb.add('pageup', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_up_input(event):
             """Page up in log (works in input mode)"""
             # Scroll back 10 lines
@@ -406,6 +410,7 @@ class PromptToolkitRouter:
             event.app.invalidate()
 
         @kb.add('f8', eager=True)  # F8 for page down
+        @kb.add('pagedown', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_down_input(event):
             """Page down in log (works in input mode)"""
             # Scroll forward 10 lines
