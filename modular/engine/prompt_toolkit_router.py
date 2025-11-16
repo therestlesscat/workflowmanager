@@ -186,6 +186,11 @@ class PromptToolkitRouter:
             """Exit on Ctrl+C"""
             event.app.exit()
 
+        @kb.add('c-q')
+        def quit_app(event):
+            """Exit on Ctrl+Q"""
+            event.app.exit()
+
         @kb.add('enter')
         def handle_enter(event):
             """Handle Enter key for input submission"""
