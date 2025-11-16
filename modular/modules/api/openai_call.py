@@ -231,10 +231,15 @@ class OpenAICallModule(Module):
             if api_endpoint == 'responses':
                 # Responses API format
                 converted_input = self._convert_messages_to_responses_input(api_messages)
+
                 request_params = {
                     "model": model,
                     "input": converted_input
                 }
+
+                # Add JSON instruction via instructions parameter when response_format is json_object
+                if response_format is not None and response_format.get('type') == 'json_object':
+                    request_params["instructions"] = "You must respond with valid JSON only. Do not include any explanatory text, markdown code fences, or other formatting. Return only the raw JSON object that matches the schema provided in the user's prompt."
 
                 # Responses API uses text.format for JSON schema enforcement
                 # Note: When response_format is json_object (not a full schema), we can't use strict mode
