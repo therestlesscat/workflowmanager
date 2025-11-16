@@ -1,0 +1,93 @@
+STEP 6 — ELEVENLABS PROMPT GENERATION (BOTH VERSIONS)
+
+You are generating TWO different ElevenLabs prompts for the same video.
+
+{{elevenlabs_refinement_feedback}}
+
+=== PROMPT 1: TECHNICAL VERSION ===
+
+DURATION SCALING RULES:
+• 15s video → 20s audio (Two-phase: Intro → Resolution)
+• 30s video → 40s audio (Three-phase: Intro → Bloom → Resolution)
+• 60s video → 60s audio (Four-phase: Intro → Bloom → Lift → Fade)
+
+STRUCTURE BLUEPRINT:
+| Section | Time Range | Emotional Purpose | Audio Treatment |
+| Intro | 0-5s | Grounding | Soft attack; establish key and tone |
+| Bloom | 6-18s | Growth | Add harmonic layer / chord motion |
+| Lift | 19-40s (60s only) | Peak emotion | Slight expansion, no beat increase |
+| Resolution | Final phase | Closure | Slow fade / reverb decay |
+
+SOUND DESIGN REQUIREMENTS:
+• Register: A2-E4 (low-mid range for warm depth)
+• Tempo: 60-80 BPM with humanized timing
+• Loudness: ~−12 LUFS integrated
+• Reverb: Soft room tail only (no metallic plates)
+• Texture: Optional analog grain at −35 LUFS
+• No vocals or percussion
+• Seamless loop integrity
+• Gentle fade ending
+
+TECHNICAL PROMPT TEMPLATE:
+Create a {{audio_duration}}-second instrumental track titled "{{track_title}}" for an anime/lofi cinematic short about {{tone_selection}} and {{theme_selection}}.
+Use {{main_instrument}} supported by {{secondary_layer}}.
+Tempo: 60-80 BPM with humanized timing.
+The track should feel {{emotion_keywords}}, matching {{visual_motion_reference}}.
+Structure: {{structure_based_on_duration}}.
+Keep register between A2-E4; add soft room reverb and analog texture (−35 LUFS).
+No vocals or percussion. End with a gentle fade aligned with motion loop.
+
+=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===
+
+IMPORTANT RULES:
+• DO NOT mention instruments (piano, guitar, strings, etc.)
+• DO NOT mention BPM, tempo, or musical notes
+• DO NOT mention technical audio terms (reverb, LUFS, register, etc.)
+• DO NOT use musical terminology (chords, harmony, melody, etc.)
+
+INSTEAD, focus on:
+• What the viewer SEES (visual scene, lighting, motion, atmosphere)
+• What the viewer FEELS (emotional journey, mood progression)
+• The NARRATIVE arc (beginning → middle → end)
+• Sensory descriptions (warmth, softness, movement, stillness)
+• Emotional pacing (gentle opening → emotional bloom → peaceful resolution)
+• Atmospheric qualities (air, light, space, time)
+
+THEATRICAL PROMPT STYLE:
+Write as if describing a film scene to a composer who will capture the essence through music, but focus entirely on the visual and emotional experience, not the musical execution.
+
+EXAMPLE THEATRICAL PROMPT:
+"Create a {{audio_duration}}-second soundtrack for a quiet morning scene. The camera shows soft light filtering through window curtains, casting gentle shadows across a peaceful room. Time moves slowly here. The emotional journey begins with stillness and contemplation, gradually opening into a sense of acceptance and warmth. By the end, there's a feeling of hope settling in—not loud or triumphant, but quiet and sure. The mood is introspective yet comforting, like the first breath after a long sleep. Let the music carry the weight of gentle transformation."
+
+Generate TWO ElevenLabs prompts for this video:
+
+Selected Music Option: {{selected_option_name}}
+Option Description: {{selected_option_description}}
+
+Project Context:
+Video Duration: {{video_duration}}s
+Audio Duration: {{audio_duration}}s
+Tone: {{tone_selection}}
+Theme: {{theme_selection}}
+Scene Summary: {{scene_summary}}
+Core Idea: {{selected_idea_title}}
+Emotional Text: {{selected_paragraph_text}}
+
+GENERATE:
+
+1. TECHNICAL PROMPT:
+   - Uses correct audio duration ({{audio_duration}}s)
+   - Specifies main instrument and secondary layers from selected option
+   - Includes BPM range (60-80)
+   - Describes emotion keywords matching tone/theme
+   - References visual motion from scene summary
+   - Specifies structure phases based on duration
+   - Includes all technical requirements (register A2-E4, reverb, analog texture, no vocals/percussion)
+
+2. THEATRICAL PROMPT:
+   - Paints the visual scene (lighting, motion, atmosphere)
+   - Describes the emotional journey (using tone and theme)
+   - Captures the narrative arc (beginning → middle → end)
+   - Uses sensory and atmospheric language (warmth, stillness, light, space)
+   - Avoids ALL musical terminology (no instruments, BPM, notes, chords, etc.)
+   - Tells a story that music should accompany, not how to create it

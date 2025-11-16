@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "properties": {
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "theme_name": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "font_name": {
+                  "type": "string"
+                },
+                "text_color": {
+                  "type": "string"
+                },
+                "stroke_color": {
+                  "type": "string"
+                },
+                "shadow_color": {
+                  "type": "string"
+                },
+                "shadow_opacity": {
+                  "type": "string"
+                },
+                "shadow_angle": {
+                  "type": "string"
+                },
+                "shadow_distance": {
+                  "type": "string"
+                },
+                "shadow_size": {
+                  "type": "string"
+                },
+                "shadow_blur": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "font_name",
+                "text_color",
+                "stroke_color",
+                "shadow_color",
+                "shadow_opacity",
+                "shadow_angle",
+                "shadow_distance",
+                "shadow_size",
+                "shadow_blur"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "theme_name",
+          "options"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "themes"
+  ],
+  "additionalProperties": false
+}

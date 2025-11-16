@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "titles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "descriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "emojis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "emojis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "titles",
+    "descriptions"
+  ],
+  "additionalProperties": false
+}
