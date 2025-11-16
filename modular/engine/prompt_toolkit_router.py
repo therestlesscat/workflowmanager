@@ -313,68 +313,37 @@ class PromptToolkitRouter:
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up_normal(event):
             """Scroll up in log (when not in input mode)"""
-            # Move cursor up by finding previous line
-            pos = self.log_buffer.cursor_position
-            if pos > 0:
-                # Find the start of current line
-                text_before = self.log_buffer.text[:pos]
-                last_newline = text_before.rfind('\n')
-                if last_newline > 0:
-                    # Find the start of previous line
-                    text_before_prev = text_before[:last_newline]
-                    prev_newline = text_before_prev.rfind('\n')
-                    self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
-                else:
-                    self.log_buffer.cursor_position = 0
+            # Use scroll offset approach
+            max_offset = max(0, len(self.log_lines) - 1)
+            if self.scroll_offset < max_offset:
+                self.scroll_offset += 1
+                self._update_log_display()
             event.app.invalidate()
 
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down_normal(event):
             """Scroll down in log (when not in input mode)"""
-            # Move cursor down by finding next line
-            pos = self.log_buffer.cursor_position
-            text = self.log_buffer.text
-            if pos < len(text):
-                # Find next newline
-                next_newline = text.find('\n', pos)
-                if next_newline >= 0:
-                    self.log_buffer.cursor_position = next_newline + 1
-                else:
-                    self.log_buffer.cursor_position = len(text)
+            # Use scroll offset approach
+            if self.scroll_offset > 0:
+                self.scroll_offset -= 1
+                self._update_log_display()
             event.app.invalidate()
 
         @kb.add('pageup', filter=Condition(lambda: not self.waiting_for_input))
         def page_up_normal(event):
             """Page up in log (when not in input mode)"""
-            # Move up 10 lines
-            for _ in range(10):
-                pos = self.log_buffer.cursor_position
-                if pos > 0:
-                    text_before = self.log_buffer.text[:pos]
-                    last_newline = text_before.rfind('\n')
-                    if last_newline > 0:
-                        text_before_prev = text_before[:last_newline]
-                        prev_newline = text_before_prev.rfind('\n')
-                        self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
-                    else:
-                        self.log_buffer.cursor_position = 0
-                        break
+            # Scroll back 10 lines
+            max_offset = max(0, len(self.log_lines) - 1)
+            self.scroll_offset = min(max_offset, self.scroll_offset + 10)
+            self._update_log_display()
             event.app.invalidate()
 
         @kb.add('pagedown', filter=Condition(lambda: not self.waiting_for_input))
         def page_down_normal(event):
             """Page down in log (when not in input mode)"""
-            # Move down 10 lines
-            for _ in range(10):
-                pos = self.log_buffer.cursor_position
-                text = self.log_buffer.text
-                if pos < len(text):
-                    next_newline = text.find('\n', pos)
-                    if next_newline >= 0:
-                        self.log_buffer.cursor_position = next_newline + 1
-                    else:
-                        self.log_buffer.cursor_position = len(text)
-                        break
+            # Scroll forward 10 lines
+            self.scroll_offset = max(0, self.scroll_offset - 10)
+            self._update_log_display()
             event.app.invalidate()
 
         # For input mode, use F-keys for scroll (less likely to conflict)
@@ -385,7 +354,9 @@ class PromptToolkitRouter:
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
             # Increase scroll offset (scroll back one line)
-            if self.scroll_offset < len(self.log_lines) - 1:
+            # Cap at number of lines to prevent scrolling past the top
+            max_offset = max(0, len(self.log_lines) - 1)
+            if self.scroll_offset < max_offset:
                 self.scroll_offset += 1
                 self._update_log_display()
             event.app.invalidate()
@@ -404,8 +375,9 @@ class PromptToolkitRouter:
         @kb.add('pageup', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_up_input(event):
             """Page up in log (works in input mode)"""
-            # Scroll back 10 lines
-            self.scroll_offset = min(len(self.log_lines) - 1, self.scroll_offset + 10)
+            # Scroll back 10 lines, cap at max offset
+            max_offset = max(0, len(self.log_lines) - 1)
+            self.scroll_offset = min(max_offset, self.scroll_offset + 10)
             self._update_log_display()
             event.app.invalidate()
 
@@ -422,7 +394,8 @@ class PromptToolkitRouter:
         def go_home(event):
             """Go to start of log"""
             # Scroll to beginning (show oldest lines)
-            self.scroll_offset = len(self.log_lines) - 1
+            max_offset = max(0, len(self.log_lines) - 1)
+            self.scroll_offset = max_offset
             self._update_log_display()
             event.app.invalidate()
 
