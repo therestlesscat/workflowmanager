@@ -41,6 +41,8 @@ class PromptToolkitRouter:
         self.message_queue = queue.Queue()
 
         # Buffers (only accessed from main thread)
+        # Note: log_buffer is not read_only to allow programmatic inserts,
+        # but user editing is prevented via key bindings
         self.log_buffer = Buffer()
         self.input_buffer = Buffer()
 
@@ -270,6 +272,45 @@ class PromptToolkitRouter:
                 # Refocus log
                 event.app.layout.focus(self.log_buffer)
 
+        # Scroll bindings for log window (when focused)
+        @kb.add('up')
+        def scroll_up(event):
+            """Scroll up in log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                event.current_buffer.cursor_up()
+
+        @kb.add('down')
+        def scroll_down(event):
+            """Scroll down in log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                event.current_buffer.cursor_down()
+
+        @kb.add('pageup')
+        def page_up(event):
+            """Page up in log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                for _ in range(10):
+                    event.current_buffer.cursor_up()
+
+        @kb.add('pagedown')
+        def page_down(event):
+            """Page down in log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                for _ in range(10):
+                    event.current_buffer.cursor_down()
+
+        @kb.add('home')
+        def go_home(event):
+            """Go to start of log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                event.current_buffer.cursor_position = 0
+
+        @kb.add('end')
+        def go_end(event):
+            """Go to end of log"""
+            if event.app.layout.has_focus(self.log_buffer):
+                event.current_buffer.cursor_position = len(event.current_buffer.text)
+
         return kb
 
     def run(self, workflow_callable):
@@ -287,7 +328,7 @@ class PromptToolkitRouter:
             layout=layout,
             key_bindings=key_bindings,
             full_screen=True,
-            mouse_support=True
+            mouse_support=False  # Disable to allow native terminal text selection
         )
 
         # Start workflow in background thread
