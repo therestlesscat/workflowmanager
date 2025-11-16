@@ -16,6 +16,7 @@ from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.layout.controls import BufferControl
 from prompt_toolkit.buffer import Buffer
 from prompt_toolkit.layout.containers import ScrollOffsets
+from prompt_toolkit.filters import Condition
 import asyncio
 import queue
 import threading
@@ -275,7 +276,7 @@ class PromptToolkitRouter:
         # Scroll bindings for log window
         # Use Ctrl+Up/Down to scroll log even when input is focused
         @kb.add('c-up')
-        @kb.add('up', filter=lambda: not self.waiting_for_input)
+        @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up(event):
             """Scroll up in log"""
             # Get current scroll position
@@ -292,7 +293,7 @@ class PromptToolkitRouter:
                     self.log_buffer.cursor_position = 0
 
         @kb.add('c-down')
-        @kb.add('down', filter=lambda: not self.waiting_for_input)
+        @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down(event):
             """Scroll down in log"""
             # Move cursor down in log buffer
