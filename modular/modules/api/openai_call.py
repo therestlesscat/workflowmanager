@@ -148,6 +148,7 @@ class OpenAICallModule(Module):
             temperature = merged_config.get('temperature', 0.7)
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
+            api_endpoint = merged_config.get('api_endpoint', 'messages')  # 'messages' or 'responses'
 
             # Validate inputs
             if not prompt and not messages:
@@ -219,22 +220,33 @@ class OpenAICallModule(Module):
                     # Standard text-only message
                     api_messages.append({"role": "user", "content": prompt})
 
-            completion_params = {
-                "model": model,
-                "messages": api_messages
-            }
+            # Build request parameters based on API endpoint
+            if api_endpoint == 'responses':
+                # Responses API format
+                converted_input = self._convert_messages_to_responses_input(api_messages)
+                request_params = {
+                    "model": model,
+                    "input": converted_input
+                }
+            else:
+                # Chat completions format (default)
+                request_params = {
+                    "model": model,
+                    "messages": api_messages
+                }
 
             # Only add temperature for models that support it (exclude o1 and gpt-5)
             if not model.startswith('o1') and not model.startswith('gpt-5'):
-                completion_params["temperature"] = temperature
+                request_params["temperature"] = temperature
 
             if max_tokens is not None:
-                completion_params["max_tokens"] = int(max_tokens)
+                request_params["max_completion_tokens" if api_endpoint == 'responses' else "max_tokens"] = int(max_tokens)
 
             if response_format is not None:
-                completion_params["response_format"] = response_format
+                request_params["response_format"] = response_format
 
             context.logger.debug("=== OpenAI API Request ===")
+            context.logger.debug(f"Endpoint: {api_endpoint}")
             context.logger.debug(f"Model: {model}")
             context.logger.debug(f"Temperature: {temperature}")
             if max_tokens:
@@ -243,7 +255,7 @@ class OpenAICallModule(Module):
                 context.logger.debug(f"Response format: {response_format}")
 
             # Sanitize request body for logging (shorten base64 data)
-            sanitized_params = self._sanitize_for_logging(completion_params)
+            sanitized_params = self._sanitize_for_logging(request_params)
             context.logger.debug(f"Request body: {json.dumps(sanitized_params, indent=2)}")
 
             # Start timer - update temp status line for single-line timer
@@ -263,8 +275,11 @@ class OpenAICallModule(Module):
             timer_thread.start()
 
             try:
-                # Make API call
-                response = client.chat.completions.create(**completion_params)
+                # Make API call based on endpoint
+                if api_endpoint == 'responses':
+                    response = client.responses.create(**request_params)
+                else:
+                    response = client.chat.completions.create(**request_params)
             finally:
                 # Stop timer
                 timer_running.clear()
@@ -276,18 +291,50 @@ class OpenAICallModule(Module):
             # Calculate elapsed time
             elapsed = time.time() - start_time
 
-            # Extract response text
-            response_text = response.choices[0].message.content
+            # Extract response text based on endpoint
+            if api_endpoint == 'responses':
+                # Responses API format: response has output_messages array
+                # Extract text from the last message
+                if hasattr(response, 'output') and response.output:
+                    # output is a list of message objects
+                    last_message = response.output[-1] if isinstance(response.output, list) else response.output
+                    if hasattr(last_message, 'content'):
+                        # content is a list of content items
+                        content_items = last_message.content if isinstance(last_message.content, list) else [last_message.content]
+                        # Extract text from content items
+                        text_parts = []
+                        for item in content_items:
+                            if hasattr(item, 'text'):
+                                text_parts.append(item.text)
+                            elif isinstance(item, dict) and 'text' in item:
+                                text_parts.append(item['text'])
+                        response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
+                    else:
+                        response_text = str(last_message)
+                else:
+                    response_text = str(response)
+            else:
+                # Chat completions format: response.choices[0].message.content
+                response_text = response.choices[0].message.content
 
             # Strip markdown code fences if present
             cleaned_response = self._strip_markdown_fences(response_text)
 
             # Get usage info
-            usage = {
-                "prompt_tokens": response.usage.prompt_tokens,
-                "completion_tokens": response.usage.completion_tokens,
-                "total_tokens": response.usage.total_tokens
-            }
+            if api_endpoint == 'responses':
+                # Responses API may have different usage structure
+                usage = {
+                    "prompt_tokens": getattr(response.usage, 'input_tokens', 0) if hasattr(response, 'usage') else 0,
+                    "completion_tokens": getattr(response.usage, 'output_tokens', 0) if hasattr(response, 'usage') else 0,
+                    "total_tokens": getattr(response.usage, 'total_tokens', 0) if hasattr(response, 'usage') else 0
+                }
+            else:
+                # Chat completions format
+                usage = {
+                    "prompt_tokens": response.usage.prompt_tokens,
+                    "completion_tokens": response.usage.completion_tokens,
+                    "total_tokens": response.usage.total_tokens
+                }
 
             # Update total token usage
             OpenAICallModule.total_prompt_tokens += usage["prompt_tokens"]
@@ -331,6 +378,72 @@ class OpenAICallModule(Module):
                 f"OpenAI API call failed: {str(e)}",
                 e
             )
+
+    def _convert_messages_to_responses_input(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """
+        Convert chat completions messages format to responses API input format
+
+        Chat completions format:
+            {"role": "system|user|assistant", "content": "text" or [{"type": "text", ...}]}
+
+        Responses API format:
+            {"role": "developer|user|assistant", "content": [{"type": "input_text", "text": "..."}]}
+
+        Args:
+            messages: List of messages in chat completions format
+
+        Returns:
+            List of messages in responses API format
+        """
+        converted = []
+
+        for msg in messages:
+            role = msg["role"]
+            content = msg["content"]
+
+            # Map system -> developer
+            if role == "system":
+                role = "developer"
+
+            # Convert content to typed array format
+            if isinstance(content, str):
+                # Simple string content
+                converted_content = [{"type": "input_text", "text": content}]
+            elif isinstance(content, list):
+                # Already in array format (e.g., vision API with images)
+                converted_content = []
+                for item in content:
+                    item_type = item.get("type")
+
+                    if item_type == "text":
+                        # Text content
+                        converted_content.append({
+                            "type": "input_text",
+                            "text": item.get("text", "")
+                        })
+                    elif item_type == "image_url":
+                        # Image content
+                        image_url_data = item.get("image_url", {})
+                        url = image_url_data.get("url", "") if isinstance(image_url_data, dict) else image_url_data
+
+                        # For responses API, images use input_image type
+                        converted_content.append({
+                            "type": "input_image",
+                            "source": {"type": "url", "url": url}
+                        })
+                    else:
+                        # Unknown type, preserve as-is
+                        converted_content.append(item)
+            else:
+                # Unexpected format, wrap as text
+                converted_content = [{"type": "input_text", "text": str(content)}]
+
+            converted.append({
+                "role": role,
+                "content": converted_content
+            })
+
+        return converted
 
     def _strip_markdown_fences(self, text: str) -> str:
         """Strip markdown code fences from response"""
