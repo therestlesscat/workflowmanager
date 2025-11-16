@@ -27,19 +27,24 @@
                   "type": "string"
                 },
                 "shadow_opacity": {
-                  "type": "string"
+                  "type": "integer",
+                  "description": "Shadow opacity as integer 0-100 (without % sign)"
                 },
                 "shadow_angle": {
-                  "type": "string"
+                  "type": "integer",
+                  "description": "Shadow angle in degrees (without degree symbol)"
                 },
                 "shadow_distance": {
-                  "type": "string"
+                  "type": "integer",
+                  "description": "Shadow distance in pixels (without px suffix)"
                 },
                 "shadow_size": {
-                  "type": "string"
+                  "type": "integer",
+                  "description": "Shadow size in pixels (without px suffix)"
                 },
                 "shadow_blur": {
-                  "type": "string"
+                  "type": "integer",
+                  "description": "Shadow blur in pixels (without px suffix)"
                 }
               },
               "required": [
