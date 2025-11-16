@@ -37,24 +37,14 @@ class RichRouter:
         self.enabled = True
         self.running = True
 
-        # Enter fullscreen alternate buffer
-        print(self.term.enter_fullscreen, end='', flush=True)
-        print(self.term.hide_cursor, end='', flush=True)
-
-        # Clear screen
-        print(self.term.clear, end='', flush=True)
-
-        # Draw initial status
+        # Clear screen and draw initial status
+        self.console.clear()
         self._draw_status()
 
     def disable(self):
         """Disable the rich router"""
         self.enabled = False
         self.running = False
-
-        # Exit fullscreen and restore cursor
-        print(self.term.exit_fullscreen, end='', flush=True)
-        print(self.term.normal_cursor, end='', flush=True)
 
     def run(self, workflow_callable):
         """Run the workflow (simple passthrough for console-like interface)"""
@@ -70,7 +60,7 @@ class RichRouter:
             self._draw_status()
 
     def _draw_status(self):
-        """Draw the status panel at the top"""
+        """Draw the status panel"""
         lines = []
 
         # Session info
@@ -118,28 +108,15 @@ class RichRouter:
 
         content = "\n".join(lines) if lines else "[dim]Workflow Status[/]"
 
-        # Calculate status height
-        self.status_height = len(lines) + 2  # +2 for panel borders
+        # Create and print panel
+        panel = Panel(
+            content,
+            title="[bold]Workflow Status[/]",
+            border_style="blue"
+        )
 
-        # Move to top and draw panel
-        with self.term.location(0, 0):
-            # Create panel with content
-            panel = Panel(
-                content,
-                title="[bold]Workflow Status[/]",
-                border_style="blue",
-                width=self.term.width
-            )
-
-            # Render to string and print
-            from io import StringIO
-            str_buffer = StringIO()
-            temp_console = Console(file=str_buffer, width=self.term.width, legacy_windows=False)
-            temp_console.print(panel)
-            panel_str = str_buffer.getvalue()
-
-            # Print the panel
-            print(panel_str, end='', flush=True)
+        self.console.print(panel)
+        self.console.print()  # Add spacing after panel
 
     def _get_log_start_line(self):
         """Get the line number where logs should start (below status panel)"""
@@ -150,11 +127,7 @@ class RichRouter:
         if not self.enabled:
             return
 
-        # Position cursor below status panel
-        log_line = self._get_log_start_line()
-
-        # Just print normally - terminal handles scrolling and selection naturally
-        # Use rich console for colored output
+        # Just print - terminal handles scrolling and selection naturally
         if style:
             self.console.print(f"[{style}]{message}[/]")
         else:
@@ -198,19 +171,8 @@ class RichRouter:
         # Write prompt to output
         self.write(prompt_text)
 
-        # Temporarily exit fullscreen for input
-        print(self.term.exit_fullscreen, end='', flush=True)
-        print(self.term.normal_cursor, end='', flush=True)
-
         # Get input using standard input()
         response = input(">>> ")
-
-        # Re-enter fullscreen
-        print(self.term.enter_fullscreen, end='', flush=True)
-        print(self.term.hide_cursor, end='', flush=True)
-
-        # Redraw status
-        self._draw_status()
 
         return response
 
