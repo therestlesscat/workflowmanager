@@ -125,10 +125,15 @@ def main():
     use_rich = args.rich and not use_pt
     use_tui = args.tui and not use_rich and not use_pt
 
+    # Generate timestamp for this session (will be used for logs)
+    from datetime import datetime
+    session_timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
     services = {
         'ai_config': ai_config,
         'project_folder': project_folder,
         'ws_folder': ws_folder,
+        'session_timestamp': session_timestamp,
         'verbose': args.verbose,
         'use_tui': use_tui,  # Pass TUI flag to workflow
         'use_rich': use_rich,  # Pass Rich flag to workflow
@@ -148,11 +153,17 @@ def main():
 
     # Set up log file for text selection/copying
     import logging
-    log_file = os.path.join(ws_folder, 'workflow_log.txt')
+
+    # Create logs subfolder
+    logs_folder = os.path.join(ws_folder, 'logs')
+    os.makedirs(logs_folder, exist_ok=True)
+
+    # Use session timestamp from services
+    log_file = os.path.join(logs_folder, f'workflow_log_{session_timestamp}.txt')
     print(f"Log file: {log_file}")
 
-    # Create file handler that writes all logs to file (append mode for resumes)
-    file_handler = logging.FileHandler(log_file, mode='a', encoding='utf-8')
+    # Create file handler that writes all logs to file (new file for each run)
+    file_handler = logging.FileHandler(log_file, mode='w', encoding='utf-8')
     file_handler.setLevel(logging.DEBUG)
     file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
     file_handler.setFormatter(file_formatter)
@@ -165,7 +176,7 @@ def main():
     class TeeStderr:
         def __init__(self, file_path):
             self.terminal = sys.stderr
-            self.log_file = open(file_path, 'a', encoding='utf-8')
+            self.log_file = open(file_path, 'w', encoding='utf-8')
 
         def write(self, message):
             self.terminal.write(message)
@@ -187,7 +198,7 @@ def main():
     if use_pt:
         print("Running in prompt_toolkit mode (split panes with queue-based threading)")
         from engine.prompt_toolkit_router import get_prompt_toolkit_router
-        router = get_prompt_toolkit_router()
+        router = get_prompt_toolkit_router(logs_folder=logs_folder, session_timestamp=session_timestamp)
     elif use_rich:
         print("Running in Rich TUI mode (sticky status panel)")
         from engine.rich_router import get_rich_router

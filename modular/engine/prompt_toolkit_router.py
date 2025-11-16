@@ -33,10 +33,12 @@ class PromptToolkitRouter:
     - Periodic queue processing from event loop
     """
 
-    def __init__(self, status_display):
+    def __init__(self, status_display, logs_folder=None, session_timestamp=None):
         self.status_display = status_display
         self.enabled = False
         self.app = None
+        self.logs_folder = logs_folder
+        self.session_timestamp = session_timestamp
 
         # Thread-safe message queue
         self.message_queue = queue.Queue()
@@ -49,9 +51,8 @@ class PromptToolkitRouter:
 
         # Add event handler to reset scroll when user types in input buffer
         def on_input_text_changed(event):
-            if self.scroll_offset > 0:
-                self.scroll_offset = 0
-                self._update_log_display()
+            # Move log cursor to end when user starts typing
+            self.log_buffer.cursor_position = len(self.log_buffer.text)
 
         self.input_buffer.on_text_changed += on_input_text_changed
 
@@ -141,31 +142,16 @@ class PromptToolkitRouter:
         return self.status_text
 
     def _update_log_display(self):
-        """Update the log buffer to show the correct window of lines based on scroll_offset"""
+        """Update the log buffer with all lines"""
         if not self.log_lines:
+            self.log_buffer.text = ""
             return
 
-        # Calculate which lines to show
-        total_lines = len(self.log_lines)
+        # Always show ALL lines
+        # Cursor navigation (via cursor_up/cursor_down) will handle scrolling
+        self.log_buffer.text = '\n'.join(self.log_lines)
 
-        # Clamp scroll_offset to valid range
-        self.scroll_offset = max(0, min(self.scroll_offset, total_lines - 1))
-
-        # Show from (total - offset - window_size) to (total - offset)
-        # If scroll_offset = 0, show the most recent lines
-        end_idx = total_lines - self.scroll_offset
-        start_idx = max(0, end_idx - 1000)  # Show up to 1000 lines in buffer
-
-        # Ensure end_idx is valid
-        end_idx = max(start_idx, min(end_idx, total_lines))
-
-        # Get the lines to display
-        visible_lines = self.log_lines[start_idx:end_idx]
-
-        # Update buffer text
-        self.log_buffer.text = '\n'.join(visible_lines)
-
-        # Put cursor at end
+        # Keep cursor at end so new content appears at bottom
         self.log_buffer.cursor_position = len(self.log_buffer.text)
 
     async def _process_message_queue_async(self):
@@ -245,6 +231,7 @@ class PromptToolkitRouter:
             buffer=self.log_buffer,
             focusable=True
         )
+
         self.log_window = Window(
             content=self.log_control,
             wrap_lines=True,
@@ -303,9 +290,7 @@ class PromptToolkitRouter:
             """Handle Enter key for input submission"""
             if self.waiting_for_input and self.input_event:
                 # Reset scroll to bottom when submitting input
-                if self.scroll_offset > 0:
-                    self.scroll_offset = 0
-                    self._update_log_display()
+                self.log_buffer.cursor_position = len(self.log_buffer.text)
 
                 # Get input value
                 response = self.input_buffer.text
@@ -333,44 +318,32 @@ class PromptToolkitRouter:
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up_normal(event):
             """Scroll up in log (when not in input mode)"""
-            # Use scroll offset approach
-            if len(self.log_lines) == 0:
-                return
-            max_offset = len(self.log_lines) - 1
-            if self.scroll_offset < max_offset:
-                self.scroll_offset += 1
-                self._update_log_display()
+            if self.log_window:
+                self.log_window._scroll_up()
                 event.app.invalidate()
 
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down_normal(event):
             """Scroll down in log (when not in input mode)"""
-            # Use scroll offset approach
-            if self.scroll_offset > 0:
-                self.scroll_offset -= 1
-                self._update_log_display()
-            event.app.invalidate()
+            if self.log_window:
+                self.log_window._scroll_down()
+                event.app.invalidate()
 
         @kb.add('pageup', filter=Condition(lambda: not self.waiting_for_input))
         def page_up_normal(event):
             """Page up in log (when not in input mode)"""
-            if len(self.log_lines) == 0:
-                return
-            # Scroll back 10 lines
-            max_offset = len(self.log_lines) - 1
-            old_offset = self.scroll_offset
-            self.scroll_offset = min(max_offset, self.scroll_offset + 10)
-            if old_offset != self.scroll_offset:
-                self._update_log_display()
+            if self.log_window:
+                for _ in range(10):
+                    self.log_window._scroll_up()
                 event.app.invalidate()
 
         @kb.add('pagedown', filter=Condition(lambda: not self.waiting_for_input))
         def page_down_normal(event):
             """Page down in log (when not in input mode)"""
-            # Scroll forward 10 lines
-            self.scroll_offset = max(0, self.scroll_offset - 10)
-            self._update_log_display()
-            event.app.invalidate()
+            if self.log_window:
+                for _ in range(10):
+                    self.log_window._scroll_down()
+                event.app.invalidate()
 
         # For input mode, use F-keys for scroll (less likely to conflict)
         # Use eager=True to override default buffer key bindings
@@ -379,64 +352,48 @@ class PromptToolkitRouter:
         @kb.add('up', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
-            # Increase scroll offset (scroll back one line)
-            # Cap at number of lines to prevent scrolling past the top
-            if len(self.log_lines) == 0:
-                return
-            max_offset = len(self.log_lines) - 1
-            if self.scroll_offset < max_offset:
-                self.scroll_offset += 1
-                self._update_log_display()
+            if self.log_window:
+                self.log_window._scroll_up()
                 event.app.invalidate()
 
         @kb.add('f6', eager=True)  # F6 to scroll down
         @kb.add('down', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def scroll_down_input(event):
             """Scroll down in log (works in input mode)"""
-            # Decrease scroll offset (scroll forward one line)
-            if self.scroll_offset > 0:
-                self.scroll_offset -= 1
-                self._update_log_display()
-            event.app.invalidate()
+            if self.log_window:
+                self.log_window._scroll_down()
+                event.app.invalidate()
 
         @kb.add('f7', eager=True)  # F7 for page up
         @kb.add('pageup', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_up_input(event):
             """Page up in log (works in input mode)"""
-            if len(self.log_lines) == 0:
-                return
-            # Scroll back 10 lines, cap at max offset
-            max_offset = len(self.log_lines) - 1
-            old_offset = self.scroll_offset
-            self.scroll_offset = min(max_offset, self.scroll_offset + 10)
-            if old_offset != self.scroll_offset:
-                self._update_log_display()
+            if self.log_window:
+                for _ in range(10):
+                    self.log_window._scroll_up()
                 event.app.invalidate()
 
         @kb.add('f8', eager=True)  # F8 for page down
         @kb.add('pagedown', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_down_input(event):
             """Page down in log (works in input mode)"""
-            # Scroll forward 10 lines
-            self.scroll_offset = max(0, self.scroll_offset - 10)
-            self._update_log_display()
-            event.app.invalidate()
+            if self.log_window:
+                for _ in range(10):
+                    self.log_window._scroll_down()
+                event.app.invalidate()
 
         @kb.add('escape', 'h')  # Alt+H for home
         def go_home(event):
             """Go to start of log"""
-            # Scroll to beginning (show oldest lines)
-            max_offset = max(0, len(self.log_lines) - 1)
-            self.scroll_offset = max_offset
-            self._update_log_display()
+            # Move cursor to beginning
+            self.log_buffer.cursor_position = 0
             event.app.invalidate()
 
         @kb.add('escape', 'e')  # Alt+E for end
         def go_end(event):
             """Go to end of log"""
-            # Scroll to end (show most recent lines)
-            self.scroll_offset = 0
-            self._update_log_display()
+            # Move cursor to end
+            self.log_buffer.cursor_position = len(self.log_buffer.text)
             event.app.invalidate()
 
         return kb
@@ -569,12 +526,12 @@ class PromptToolkitRouter:
 _prompt_toolkit_router: Optional['PromptToolkitRouter'] = None
 
 
-def get_prompt_toolkit_router(status_display=None) -> 'PromptToolkitRouter':
+def get_prompt_toolkit_router(status_display=None, logs_folder=None, session_timestamp=None) -> 'PromptToolkitRouter':
     """Get or create the global prompt_toolkit router instance"""
     global _prompt_toolkit_router
     if _prompt_toolkit_router is None:
         if status_display is None:
             from engine.status_display import get_status_display
             status_display = get_status_display()
-        _prompt_toolkit_router = PromptToolkitRouter(status_display)
+        _prompt_toolkit_router = PromptToolkitRouter(status_display, logs_folder, session_timestamp)
     return _prompt_toolkit_router
