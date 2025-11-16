@@ -33,8 +33,8 @@ class PromptToolkitRouter:
         self.current_response_holder = None
         self.input_buffer = Buffer()
 
-        # Subscribe to status display changes
-        self.status_display.subscribe(self._on_status_change)
+        # Register for status change notifications
+        self.status_display.set_on_change(self._on_status_change)
 
     def enable(self):
         """Enable the prompt_toolkit router and start the application"""
