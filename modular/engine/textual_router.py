@@ -36,10 +36,10 @@ class LogMessage(Static):
             # Use Rich Text object to safely apply styling without markup parsing
             from rich.text import Text
             styled_text = Text(self.message_text, style=self.message_style)
-            yield Static(styled_text, classes="log-text")
+            yield Static(styled_text, classes="log-text", shrink=False)
         else:
             # Disable markup for plain text to avoid markup parsing errors
-            yield Static(self.message_text, classes="log-text", markup=False)
+            yield Static(self.message_text, classes="log-text", markup=False, shrink=False)
 
 
 
@@ -112,22 +112,16 @@ class WorkflowDisplay(App):
     #output_log {
         height: 1fr;
         border: solid $primary;
+        overflow-x: auto;
     }
 
     #log_container {
-        width: 100%;
+        width: auto;
         height: auto;
-    }
-
-    .log-message-row {
-        width: 100%;
-        height: auto;
-        padding: 0 1;
-        align: left middle;
     }
 
     .log-text {
-        width: 1fr;
+        width: auto;
         height: auto;
     }
 
