@@ -471,30 +471,29 @@ class WorkflowManager:
         resume_from_index = self._check_and_resume()
 
         # Initialize status display (router is already started by run_workflow.py)
+        # Load status display state on resume
         try:
-            from engine.textual_router import get_textual_router
             from engine.status_display import get_status_display
 
-            router = get_textual_router()
+            router = self.context.router  # Use the router passed in via context
             display = get_status_display()
 
             # If resuming, always extract status display from state variables
             # (Don't trust saved 'status_display' - it may contain unresolved references)
             if resume_from_index is not None and hasattr(self, '_loaded_state'):
-                import sys
-                print("[DEBUG] Starting status display extraction...", file=sys.stderr, flush=True)
-                router.write_info("Extracting status display data from state variables...")
+                if router:
+                    router.write_info("Extracting status display data from state variables...")
                 extracted_state = self._extract_status_display_from_state()
-                print(f"[DEBUG] Extracted state keys: {list(extracted_state.keys()) if extracted_state else 'None'}", file=sys.stderr, flush=True)
                 if extracted_state:
-                    print(f"[DEBUG] Extracted values: duration={extracted_state.get('duration')}, tones={extracted_state.get('tones')}, brightness={extracted_state.get('brightness')}", file=sys.stderr, flush=True)
                     display.load_state(extracted_state)
-                    router.write_info(f"Status display restored: {list(extracted_state.keys())}")
+                    if router:
+                        router.write_info(f"Status display restored: {list(extracted_state.keys())}")
                 else:
-                    router.write_warning("No status display data found in state")
+                    if router:
+                        router.write_warning("No status display data found in state")
         except Exception as e:
             # Log the error but continue
-            self.context.logger.warning(f"Output router initialization failed: {e}")
+            self.context.logger.warning(f"Status display initialization failed: {e}")
             import traceback
             self.context.logger.debug(traceback.format_exc())
 
