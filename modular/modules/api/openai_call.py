@@ -272,11 +272,9 @@ class OpenAICallModule(Module):
                     request_params["text"] = {
                         "format": {
                             "type": "json_schema",
-                            "json_schema": {
-                                "name": "output_schema",
-                                "schema": output_schema,
-                                "strict": True
-                            }
+                            "name": "output_schema",
+                            "schema": output_schema,
+                            "strict": True
                         }
                     }
                     context.logger.debug("Using strict JSON schema enforcement via text.format")
