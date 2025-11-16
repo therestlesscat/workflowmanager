@@ -147,10 +147,17 @@ class PromptToolkitRouter:
 
         # Calculate which lines to show
         total_lines = len(self.log_lines)
+
+        # Clamp scroll_offset to valid range
+        self.scroll_offset = max(0, min(self.scroll_offset, total_lines - 1))
+
         # Show from (total - offset - window_size) to (total - offset)
         # If scroll_offset = 0, show the most recent lines
         end_idx = total_lines - self.scroll_offset
         start_idx = max(0, end_idx - 1000)  # Show up to 1000 lines in buffer
+
+        # Ensure end_idx is valid
+        end_idx = max(start_idx, min(end_idx, total_lines))
 
         # Get the lines to display
         visible_lines = self.log_lines[start_idx:end_idx]
