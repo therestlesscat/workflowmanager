@@ -4,7 +4,7 @@
   "model": "gpt-5",
   "api_key_file": "OPENAI_API_KEY.txt",
   "max_completion_tokens": 100000,
-  "use_responses_api": false,
+  "api_endpoint": "messages",
   "timeout": {
     "connect": 30,
     "read": 300
@@ -14,8 +14,8 @@
     "_note": "Structured outputs (JSON schema) are supported in gpt-4 and above"
   },
   "_api_options": {
-    "_comment": "use_responses_api: Set to true to use the new Responses API (/v1/responses) instead of Chat Completions (/v1/chat/completions)",
-    "_note": "Responses API is stateful and includes built-in tools like web_search. Requires gpt-4o or newer models."
+    "_comment": "api_endpoint: Set to 'responses' to use the new Responses API (/v1/responses) or 'messages' for Chat Completions (/v1/chat/completions)",
+    "_note": "Responses API is stateful and includes built-in tools like web_search. Requires gpt-4o or newer models. Default: 'messages'"
   },
   "_timeout_options": {
     "_comment": "timeout: Configure connection and read timeouts in seconds",

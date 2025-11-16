@@ -154,13 +154,8 @@ class OpenAICallModule(Module):
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
 
-            # Support both api_endpoint and use_responses_api for backwards compatibility
-            if 'api_endpoint' in merged_config:
-                api_endpoint = merged_config['api_endpoint']
-            elif 'use_responses_api' in merged_config:
-                api_endpoint = 'responses' if merged_config['use_responses_api'] else 'messages'
-            else:
-                api_endpoint = 'messages'  # Default
+            # Get API endpoint from config (defaults to 'messages')
+            api_endpoint = merged_config.get('api_endpoint', 'messages')
 
             # Validate inputs
             if not prompt and not messages:
@@ -241,25 +236,10 @@ class OpenAICallModule(Module):
                     "input": converted_input
                 }
 
-                # Responses API uses tools for JSON output, not response_format
-                if response_format is not None and response_format.get('type') == 'json_object':
-                    request_params["tools"] = [
-                        {
-                            "type": "function",
-                            "name": "return_json",
-                            "description": "Return the refined JSON object.",
-                            "parameters": {
-                                "type": "object",
-                                "properties": {},
-                                "additionalProperties": True
-                            }
-                        }
-                    ]
-                    # Force the model to use the return_json tool
-                    request_params["tool_choice"] = {
-                        "type": "function",
-                        "name": "return_json"
-                    }
+                # Responses API doesn't support response_format parameter
+                # Instead, rely on prompt instructions to return JSON
+                # The markdown fence stripping will extract the JSON from the response
+                # Note: tools/tool_choice approach returns empty arguments, so we skip it
             else:
                 # Chat completions format (default)
                 request_params = {
@@ -337,9 +317,12 @@ class OpenAICallModule(Module):
                     context.logger.debug(f"Last message type: {type(last_message)}")
                     context.logger.debug(f"Last message has content: {hasattr(last_message, 'content')}")
 
+                    # Debug: log all attributes of last_message
+                    context.logger.debug(f"Last message attributes: {dir(last_message)}")
+
                     # Check if the message itself is a tool call (ResponseFunctionToolCall)
-                    if hasattr(last_message, 'arguments'):
-                        # The message IS the tool call - extract arguments directly
+                    if hasattr(last_message, 'arguments') and last_message.arguments and last_message.arguments != '{}':
+                        # The message IS the tool call with non-empty arguments - extract arguments directly
                         response_text = last_message.arguments
                         context.logger.debug(f"Extracted arguments from message: {response_text[:100]}...")
                     elif hasattr(last_message, 'content'):
@@ -374,6 +357,8 @@ class OpenAICallModule(Module):
                             response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
                             context.logger.debug(f"No tool call found, using text parts or str(content)")
                     else:
+                        # No content attribute - try to get string representation
+                        context.logger.debug(f"No content attribute, using str(last_message)")
                         response_text = str(last_message)
                 else:
                     response_text = str(response)
