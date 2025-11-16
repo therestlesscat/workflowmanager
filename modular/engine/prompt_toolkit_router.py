@@ -47,6 +47,10 @@ class PromptToolkitRouter:
         self.log_buffer = Buffer()
         self.input_buffer = Buffer()
 
+        # Window references (set during layout creation)
+        self.log_window = None
+        self.log_control = None
+
         # State
         self.status_text = ""
         self.temp_status_text = ""
@@ -193,11 +197,12 @@ class PromptToolkitRouter:
         )
 
         # Log window (scrollable, fills remaining space)
-        log_window = Window(
-            content=BufferControl(
-                buffer=self.log_buffer,
-                focusable=True
-            ),
+        self.log_control = BufferControl(
+            buffer=self.log_buffer,
+            focusable=True
+        )
+        self.log_window = Window(
+            content=self.log_control,
             scroll_offsets=ScrollOffsets(bottom=0),
             wrap_lines=True
         )
@@ -232,7 +237,7 @@ class PromptToolkitRouter:
             HSplit([
                 status_window,
                 separator,
-                log_window,
+                self.log_window,
                 input_indicator,
                 input_window,
             ]),
@@ -279,76 +284,42 @@ class PromptToolkitRouter:
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up(event):
             """Scroll up in log"""
-            # Get current scroll position
-            current_pos = self.log_buffer.cursor_position
-            if current_pos > 0:
-                # Move cursor up in log buffer
-                text = self.log_buffer.text[:current_pos]
-                lines = text.split('\n')
-                if len(lines) > 1:
-                    # Go to previous line
-                    prev_line_end = len('\n'.join(lines[:-1]))
-                    self.log_buffer.cursor_position = max(0, prev_line_end)
-                else:
-                    self.log_buffer.cursor_position = 0
+            if self.log_window and self.log_window.vertical_scroll:
+                self.log_window.vertical_scroll -= 1
 
         @kb.add('c-down')
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down(event):
             """Scroll down in log"""
-            # Move cursor down in log buffer
-            current_pos = self.log_buffer.cursor_position
-            text = self.log_buffer.text
-            if current_pos < len(text):
-                # Find next newline
-                next_newline = text.find('\n', current_pos)
-                if next_newline != -1:
-                    self.log_buffer.cursor_position = min(len(text), next_newline + 1)
-                else:
-                    self.log_buffer.cursor_position = len(text)
+            if self.log_window and self.log_window.vertical_scroll is not None:
+                self.log_window.vertical_scroll += 1
 
         @kb.add('c-pageup')
         @kb.add('pageup')
         def page_up(event):
             """Page up in log"""
-            # Move up 10 lines
-            for _ in range(10):
-                current_pos = self.log_buffer.cursor_position
-                if current_pos > 0:
-                    text = self.log_buffer.text[:current_pos]
-                    lines = text.split('\n')
-                    if len(lines) > 1:
-                        prev_line_end = len('\n'.join(lines[:-1]))
-                        self.log_buffer.cursor_position = max(0, prev_line_end)
-                    else:
-                        self.log_buffer.cursor_position = 0
-                        break
+            if self.log_window and self.log_window.vertical_scroll:
+                self.log_window.vertical_scroll -= 10
 
         @kb.add('c-pagedown')
         @kb.add('pagedown')
         def page_down(event):
             """Page down in log"""
-            # Move down 10 lines
-            for _ in range(10):
-                current_pos = self.log_buffer.cursor_position
-                text = self.log_buffer.text
-                if current_pos < len(text):
-                    next_newline = text.find('\n', current_pos)
-                    if next_newline != -1:
-                        self.log_buffer.cursor_position = min(len(text), next_newline + 1)
-                    else:
-                        self.log_buffer.cursor_position = len(text)
-                        break
+            if self.log_window and self.log_window.vertical_scroll is not None:
+                self.log_window.vertical_scroll += 10
 
         @kb.add('c-home')
         def go_home(event):
             """Go to start of log"""
-            self.log_buffer.cursor_position = 0
+            if self.log_window:
+                self.log_window.vertical_scroll = 0
 
         @kb.add('c-end')
         def go_end(event):
             """Go to end of log"""
-            self.log_buffer.cursor_position = len(self.log_buffer.text)
+            if self.log_window:
+                # Scroll to a very large number to go to end
+                self.log_window.vertical_scroll = 999999
 
         return kb
 
