@@ -116,12 +116,12 @@ class WorkflowDisplay(App):
     }
 
     #log_container {
-        width: auto;
+        width: 100%;
         height: auto;
     }
 
     .log-text {
-        width: auto;
+        width: 100%;
         height: auto;
     }
 
