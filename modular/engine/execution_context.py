@@ -83,11 +83,19 @@ class ExecutionContext:
         self.config = config or {}
 
         # Get router reference first (before creating logger)
-        # Check if we should use TUI mode
+        # Check which mode to use (priority: pt > tui > console)
+        use_pt = self.services.get('use_pt', False)
         use_tui = self.services.get('use_tui', False)
 
-        if use_tui:
-            # TUI mode - get TextualRouter
+        if use_pt:
+            # Prompt Toolkit mode - get PromptToolkitRouter
+            try:
+                from engine.prompt_toolkit_router import get_prompt_toolkit_router
+                self.router = get_prompt_toolkit_router()
+            except Exception:
+                self.router = None
+        elif use_tui:
+            # Textual TUI mode - get TextualRouter
             try:
                 from engine.textual_router import get_textual_router
                 self.router = get_textual_router()
@@ -149,9 +157,10 @@ class ExecutionContext:
                             pass
 
                 handler = RouterLoggingHandler(router)
-                # Use colored formatter for console mode, regular for TUI mode
+                # Use colored formatter for console mode, regular for TUI/PT modes
+                use_pt = self.services.get('use_pt', False)
                 use_tui = self.services.get('use_tui', False)
-                if use_tui:
+                if use_pt or use_tui:
                     formatter = NoInfoPrefixFormatter()
                 else:
                     formatter = ColoredConsoleFormatter()

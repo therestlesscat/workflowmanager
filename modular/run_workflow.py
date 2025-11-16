@@ -67,6 +67,8 @@ def main():
                        help="Path to AI config file (absolute or relative to project folder). Default: ai_config.json")
     parser.add_argument("--tui", action="store_true",
                        help="Enable TUI mode (Textual UI). Without this flag, runs in standard terminal mode.")
+    parser.add_argument("--pt", action="store_true",
+                       help="Enable prompt_toolkit TUI mode (advanced text selection). Overrides --tui if both specified.")
 
     args = parser.parse_args()
 
@@ -116,12 +118,17 @@ def main():
         sys.exit(1)
 
     # Prepare services dictionary with AI config
+    # --pt overrides --tui if both specified
+    use_pt = args.pt
+    use_tui = args.tui and not use_pt  # Only use Textual if --pt not specified
+
     services = {
         'ai_config': ai_config,
         'project_folder': project_folder,
         'ws_folder': ws_folder,
         'verbose': args.verbose,
-        'use_tui': args.tui  # Pass TUI flag to workflow
+        'use_tui': use_tui,  # Pass TUI flag to workflow
+        'use_pt': use_pt  # Pass prompt_toolkit flag to workflow
     }
 
     # Set API keys as environment variables for modules to use
@@ -173,17 +180,19 @@ def main():
     print(f"All logs will be saved to: {log_file}")
     print()
 
-    # Select router based on --tui flag
-    if args.tui:
+    # Select router based on --pt/--tui flags
+    if use_pt:
+        print("Running in Prompt Toolkit TUI mode (advanced text selection)")
+        from engine.prompt_toolkit_router import get_prompt_toolkit_router
+        router = get_prompt_toolkit_router()
+    elif use_tui:
         print("Running in TUI mode (Textual UI)")
         from engine.textual_router import get_textual_router
         router = get_textual_router()
-        use_tui = True
     else:
         print("Running in standard terminal mode")
         from engine.console_router import get_console_router
         router = get_console_router()
-        use_tui = False
 
     # Create result holder to get workflow result from thread
     result_holder = {'success': False}
@@ -213,7 +222,7 @@ def main():
             success = manager.run()
             result_holder['success'] = success
 
-            if use_tui:
+            if use_pt or use_tui:
                 # Give user time to see final state
                 time.sleep(2)
                 # Exit the TUI
@@ -221,7 +230,7 @@ def main():
 
         except Exception as e:
             try:
-                if use_tui:
+                if use_pt or use_tui:
                     router.write_error(f"Workflow error: {e}")
                     router.write_error(traceback.format_exc())
                     time.sleep(5)
@@ -237,8 +246,12 @@ def main():
                 result_holder['success'] = False
 
     try:
-        if use_tui:
-            # TUI mode: Define a wrapper that starts the router before running workflow
+        if use_pt:
+            # Prompt Toolkit mode: Start router and run workflow
+            router.enable()  # Start the prompt_toolkit app
+            workflow_callable()  # Run workflow in main thread
+        elif use_tui:
+            # Textual TUI mode: Define a wrapper that starts the router before running workflow
             def router_and_workflow():
                 router.start()  # Wait for app to be ready and enable router
                 workflow_callable()  # Then run the actual workflow
