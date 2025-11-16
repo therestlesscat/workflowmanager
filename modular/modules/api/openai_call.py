@@ -237,18 +237,10 @@ class OpenAICallModule(Module):
                 }
 
                 # Responses API uses text.format for JSON schema enforcement
-                if response_format is not None and response_format.get('type') == 'json_object':
-                    request_params["text"] = {
-                        "format": {
-                            "type": "json_schema",
-                            "name": "response_schema",
-                            "schema": {
-                                "type": "object",
-                                "additionalProperties": True
-                            },
-                            "strict": True
-                        }
-                    }
+                # Note: When response_format is json_object (not a full schema), we can't use strict mode
+                # because we don't have the full schema. So we skip text.format and rely on prompt.
+                # To use strict schema enforcement, the workflow would need to provide the full JSON schema
+                # in response_format instead of just {type: "json_object"}
             else:
                 # Chat completions format (default)
                 request_params = {
