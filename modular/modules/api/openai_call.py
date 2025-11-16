@@ -155,8 +155,8 @@ class OpenAICallModule(Module):
             response_format = merged_config.get('response_format')
             reasoning_effort = merged_config.get('reasoning_effort')
 
-            # Get API endpoint from config (defaults to 'messages')
-            api_endpoint = merged_config.get('api_endpoint', 'messages')
+            # Get API endpoint from config (defaults to 'completions')
+            api_endpoint = merged_config.get('api_endpoint', 'completions')
 
             # Validate inputs
             if not prompt and not messages:

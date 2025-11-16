@@ -1235,10 +1235,10 @@ class WorkflowManager:
                     # Add JSON format instruction as a separate system message if needed
                     # For /chat/completions API, remind about the schema from the original prompt
                     if needs_json_mention and 'json' not in retry_message.lower():
-                        # Check if this is /chat/completions API (api_endpoint defaults to 'messages')
-                        api_endpoint = resolved_target_inputs.get('api_endpoint', 'messages')
+                        # Check if this is /chat/completions API (api_endpoint defaults to 'completions')
+                        api_endpoint = resolved_target_inputs.get('api_endpoint', 'completions')
 
-                        if api_endpoint == 'messages':
+                        if api_endpoint == 'completions':
                             # For /chat/completions, add strong reminder about JSON schema from original prompt
                             json_reminder = (
                                 "IMPORTANT: Your response MUST be valid JSON matching the exact schema "
