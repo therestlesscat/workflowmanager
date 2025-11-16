@@ -247,9 +247,21 @@ def main():
 
     try:
         if use_pt:
-            # Prompt Toolkit mode: Start router and run workflow
-            router.enable()  # Start the prompt_toolkit app
-            workflow_callable()  # Run workflow in main thread
+            # Prompt Toolkit mode: Run workflow in background thread, app in main thread
+            import threading
+
+            # Enable router and create app
+            router.enable()
+
+            # Start workflow in background thread
+            workflow_thread = threading.Thread(target=workflow_callable, daemon=True)
+            workflow_thread.start()
+
+            # Run the app in main thread (blocking until Ctrl+C/Ctrl+Q)
+            router.run()
+
+            # Wait for workflow to complete after app exits
+            workflow_thread.join(timeout=1)
         elif use_tui:
             # Textual TUI mode: Define a wrapper that starts the router before running workflow
             def router_and_workflow():

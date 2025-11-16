@@ -216,7 +216,7 @@ class PromptToolkitRouter:
         return kb
 
     def _start_app(self):
-        """Start the prompt_toolkit application in a separate thread"""
+        """Start the prompt_toolkit application (blocking, call in main thread)"""
         layout = self._create_layout()
         key_bindings = self._create_key_bindings()
 
@@ -227,19 +227,10 @@ class PromptToolkitRouter:
             mouse_support=True
         )
 
-        def run_app():
-            try:
-                self.app.run()
-            except Exception as e:
-                # App closed or error
-                pass
-
-        self.app_thread = threading.Thread(target=run_app, daemon=True)
-        self.app_thread.start()
-
-        # Wait a bit for app to start
-        import time
-        time.sleep(0.1)
+    def run(self):
+        """Run the application (blocking)"""
+        if self.app:
+            self.app.run()
 
     def write(self, message: str, style: str = ""):
         """Write a message to the output log"""
