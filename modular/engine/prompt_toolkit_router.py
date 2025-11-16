@@ -27,6 +27,7 @@ class PromptToolkitRouter:
         self.app = None
         self.app_thread = None
         self.log_buffer = Buffer()  # Not read-only so we can append logs
+        self.log_lines = []  # Store log lines separately for thread-safe appending
         self.status_text = ""
         self.temp_status_text = ""
         self.current_prompt_event = None
@@ -240,14 +241,21 @@ class PromptToolkitRouter:
         if not self.enabled:
             return
 
-        # Append to log buffer using proper API
-        # Move cursor to end and insert text
-        self.log_buffer.cursor_position = len(self.log_buffer.text)
-        if self.log_buffer.text:
-            self.log_buffer.insert_text("\n")
-        self.log_buffer.insert_text(message)
+        # Append to log lines list (thread-safe)
+        self.log_lines.append(message)
 
-        # Invalidate to refresh
+        # Update buffer text with all lines
+        # This is safer than using insert_text from different threads
+        try:
+            new_text = "\n".join(self.log_lines)
+            self.log_buffer.text = new_text
+            # Move cursor to end
+            self.log_buffer.cursor_position = len(new_text)
+        except:
+            # If buffer update fails, just continue
+            pass
+
+        # Invalidate to refresh (thread-safe)
         if self.app:
             self.app.invalidate()
 
