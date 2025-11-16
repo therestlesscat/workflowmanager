@@ -54,9 +54,12 @@ class WorkflowManager:
         self.workflow_path = workflow_path
         self.workflow = self._load_workflow(workflow_path)
 
+        # Store workflow directory for file reference resolution
+        self.workflow_dir = os.path.dirname(os.path.abspath(workflow_path))
+
         # Initialize core components
         self.state = StateManager(state_path)
-        self.resolver = ParameterResolver(self.state)
+        self.resolver = ParameterResolver(self.state, base_dir=self.workflow_dir)
         self.registry = ModuleRegistry()
         self.context = ExecutionContext(
             state_manager=self.state,

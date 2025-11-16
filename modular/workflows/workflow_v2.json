@@ -592,7 +592,10 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.\n\nSelected Aesthetic Concept: {{concept_title}}\nSelected Idea: {{idea_title}}\nVisual Description: {{visual_description}}\nEmotional Summary: {{emotional_summary}}\nCamera Framing: {{camera_framing}}\nLighting Palette: {{lighting_palette}}\nMotion Emphasis: {{motion_emphasis}}\n\nGenerate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.",
+            "template": {
+              "$ref": "prompts/scene_expansion.txt",
+              "type": "text"
+            },
             "variables": {
               "concept_title": "$state.selected_concept.aesthetic_title",
               "idea_title": "$state.selected_idea.title",
@@ -603,82 +606,8 @@
               "motion_emphasis": "$state.selected_idea.motion_emphasis"
             },
             "output_schema": {
-              "type": "object",
-              "properties": {
-                "scene_summary": {
-                  "type": "object",
-                  "properties": {
-                    "visual_scene_plan": {
-                      "type": "object",
-                      "properties": {
-                        "environment_type": {
-                          "type": "string"
-                        },
-                        "camera_framing": {
-                          "type": "string"
-                        },
-                        "light_direction": {
-                          "type": "string"
-                        },
-                        "emotional_color_tone": {
-                          "type": "string"
-                        },
-                        "object_placement": {
-                          "type": "string"
-                        },
-                        "visual_contrast": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "environment_type",
-                        "camera_framing",
-                        "light_direction",
-                        "emotional_color_tone",
-                        "object_placement",
-                        "visual_contrast"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "animation_plan": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "layer": {
-                            "type": "integer"
-                          },
-                          "element": {
-                            "type": "string"
-                          },
-                          "motion": {
-                            "type": "string"
-                          },
-                          "speed": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "layer",
-                          "element",
-                          "motion",
-                          "speed"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "visual_scene_plan",
-                    "animation_plan"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "scene_summary"
-              ],
-              "additionalProperties": false
+              "$ref": "schemas/scene_expansion_schema.json",
+              "type": "json"
             }
           },
           "outputs_to_state": {

@@ -1,0 +1,11 @@
+Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.
+
+Selected Aesthetic Concept: {{concept_title}}
+Selected Idea: {{idea_title}}
+Visual Description: {{visual_description}}
+Emotional Summary: {{emotional_summary}}
+Camera Framing: {{camera_framing}}
+Lighting Palette: {{lighting_palette}}
+Motion Emphasis: {{motion_emphasis}}
+
+Generate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.

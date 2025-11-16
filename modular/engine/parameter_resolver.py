@@ -3,6 +3,8 @@ Parameter Resolver - Resolves parameter references like $state.key, $module.outp
 """
 
 import re
+import os
+import json
 from typing import Dict, Any, Optional
 from .state_manager import StateManager
 
@@ -17,20 +19,24 @@ class ParameterResolver:
     - $step.step_id.key          - Get from specific step's output
     - $env.VAR_NAME             - Get from environment variable (future)
     - $config.key               - Get from workflow config (future)
+    - {"$ref": "path", "type": "text|json"} - Load content from external file
 
     Supports both pure references and embedded references:
     - Pure: "$state.user_name" -> returns the value directly (can be any type)
     - Embedded: "Hello $state.user_name!" -> returns interpolated string
     """
 
-    def __init__(self, state_manager: StateManager):
+    def __init__(self, state_manager: StateManager, base_dir: str = '.'):
         """
         Initialize parameter resolver
 
         Args:
             state_manager: StateManager instance for state access
+            base_dir: Base directory for resolving file references (typically workflow directory)
         """
         self.state = state_manager
+        self.base_dir = base_dir
+        self._file_cache = {}  # Cache for loaded files to avoid repeated disk I/O
 
     def resolve(self, value: Any, module_outputs: Dict[str, Any] = None) -> Any:
         """
@@ -45,6 +51,19 @@ class ParameterResolver:
         """
         if module_outputs is None:
             module_outputs = {}
+
+        # Check for $ref pattern before other type checking
+        if isinstance(value, dict) and '$ref' in value:
+            ref_path = value['$ref']
+            ref_type = value.get('type', 'text')
+
+            # Validate $ref value
+            if not isinstance(ref_path, str):
+                raise ValueError(f"$ref value must be a string, got {type(ref_path).__name__}")
+            if ref_type not in ('text', 'json'):
+                raise ValueError(f"$ref type must be 'text' or 'json', got '{ref_type}'")
+
+            return self._load_file_reference(ref_path, ref_type)
 
         if isinstance(value, str):
             return self._resolve_string(value, module_outputs)
@@ -215,3 +234,61 @@ class ParameterResolver:
                 return None
 
         return current
+
+    def _load_file_reference(self, ref_path: str, ref_type: str) -> Any:
+        """
+        Load content from an external file reference
+
+        Args:
+            ref_path: Path to the file (relative or absolute)
+            ref_type: Type of content to load ("text" or "json")
+
+        Returns:
+            Loaded content (string for text, parsed object for json)
+
+        Raises:
+            ValueError: If ref_type is invalid
+            FileNotFoundError: If file doesn't exist
+            json.JSONDecodeError: If JSON parsing fails
+        """
+        # Build absolute path
+        if not os.path.isabs(ref_path):
+            full_path = os.path.normpath(os.path.join(self.base_dir, ref_path))
+        else:
+            full_path = os.path.normpath(ref_path)
+
+        # Security: Ensure the path is within base_dir (prevent path traversal)
+        if not os.path.isabs(ref_path):
+            real_base = os.path.realpath(self.base_dir)
+            real_path = os.path.realpath(full_path)
+            if not real_path.startswith(real_base):
+                raise ValueError(f"File reference '{ref_path}' points outside workflow directory")
+
+        # Check cache
+        cache_key = (full_path, ref_type)
+        if cache_key in self._file_cache:
+            return self._file_cache[cache_key]
+
+        # Validate file exists
+        if not os.path.exists(full_path):
+            raise FileNotFoundError(f"Referenced file not found: {ref_path} (resolved to: {full_path})")
+
+        # Load based on type
+        if ref_type == "text":
+            with open(full_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+        elif ref_type == "json":
+            with open(full_path, 'r', encoding='utf-8') as f:
+                try:
+                    content = json.load(f)
+                except json.JSONDecodeError as e:
+                    raise json.JSONDecodeError(
+                        f"Invalid JSON in referenced file '{ref_path}': {e.msg}",
+                        e.doc, e.pos
+                    )
+        else:
+            raise ValueError(f"Invalid $ref type: '{ref_type}'. Must be 'text' or 'json'")
+
+        # Cache and return
+        self._file_cache[cache_key] = content
+        return content
