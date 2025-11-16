@@ -51,6 +51,10 @@ class PromptToolkitRouter:
         self.log_window = None
         self.log_control = None
 
+        # Scrollback management
+        self.log_lines = []  # Full log history
+        self.scroll_offset = 0  # Lines scrolled back from bottom (0 = at bottom)
+
         # State
         self.status_text = ""
         self.temp_status_text = ""
@@ -128,6 +132,27 @@ class PromptToolkitRouter:
             return self.status_text + "\n\n" + self.temp_status_text
         return self.status_text
 
+    def _update_log_display(self):
+        """Update the log buffer to show the correct window of lines based on scroll_offset"""
+        if not self.log_lines:
+            return
+
+        # Calculate which lines to show
+        total_lines = len(self.log_lines)
+        # Show from (total - offset - window_size) to (total - offset)
+        # If scroll_offset = 0, show the most recent lines
+        end_idx = total_lines - self.scroll_offset
+        start_idx = max(0, end_idx - 1000)  # Show up to 1000 lines in buffer
+
+        # Get the lines to display
+        visible_lines = self.log_lines[start_idx:end_idx]
+
+        # Update buffer text
+        self.log_buffer.text = '\n'.join(visible_lines)
+
+        # Put cursor at end
+        self.log_buffer.cursor_position = len(self.log_buffer.text)
+
     async def _process_message_queue_async(self):
         """Process messages from queue (called periodically from event loop)"""
         try:
@@ -136,12 +161,14 @@ class PromptToolkitRouter:
                 msg_type, data = self.message_queue.get_nowait()
 
                 if msg_type == 'log':
-                    # Append to log buffer
-                    old_len = len(self.log_buffer.text)
-                    self.log_buffer.insert_text(data + '\n')
-                    # Only auto-scroll if already at bottom (within 50 chars of end)
-                    if self.log_buffer.cursor_position >= old_len - 50:
-                        self.log_buffer.cursor_position = len(self.log_buffer.text)
+                    # Add to log lines history
+                    self.log_lines.append(data)
+
+                    # If at bottom (scroll_offset == 0), stay at bottom
+                    if self.scroll_offset == 0:
+                        # Update buffer to show recent lines
+                        self._update_log_display()
+                    # If scrolled back, don't auto-scroll (user is reading history)
 
                 elif msg_type == 'status_update':
                     self._update_status_text()
@@ -355,119 +382,51 @@ class PromptToolkitRouter:
         @kb.add('f5', eager=True)  # F5 to scroll up
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
-            # Debug: Add marker to log
-            old_text = self.log_buffer.text
-            self.log_buffer.text = old_text + "[F5 PRESSED]\n"
-
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-
-            # Manual cursor positioning
-            pos = self.log_buffer.cursor_position
-            if pos > 0:
-                text_before = self.log_buffer.text[:pos]
-                last_newline = text_before.rfind('\n')
-                if last_newline > 0:
-                    text_before_prev = text_before[:last_newline]
-                    prev_newline = text_before_prev.rfind('\n')
-                    self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
-                else:
-                    self.log_buffer.cursor_position = 0
-
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Increase scroll offset (scroll back one line)
+            if self.scroll_offset < len(self.log_lines) - 1:
+                self.scroll_offset += 1
+                self._update_log_display()
             event.app.invalidate()
 
         @kb.add('f6', eager=True)  # F6 to scroll down
         def scroll_down_input(event):
             """Scroll down in log (works in input mode)"""
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-
-            # Manual cursor positioning
-            pos = self.log_buffer.cursor_position
-            text = self.log_buffer.text
-            if pos < len(text):
-                next_newline = text.find('\n', pos)
-                if next_newline >= 0:
-                    self.log_buffer.cursor_position = next_newline + 1
-                else:
-                    self.log_buffer.cursor_position = len(text)
-
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Decrease scroll offset (scroll forward one line)
+            if self.scroll_offset > 0:
+                self.scroll_offset -= 1
+                self._update_log_display()
             event.app.invalidate()
 
         @kb.add('f7', eager=True)  # F7 for page up
         def page_up_input(event):
             """Page up in log (works in input mode)"""
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-
-            # Move up 10 lines
-            for _ in range(10):
-                pos = self.log_buffer.cursor_position
-                if pos > 0:
-                    text_before = self.log_buffer.text[:pos]
-                    last_newline = text_before.rfind('\n')
-                    if last_newline > 0:
-                        text_before_prev = text_before[:last_newline]
-                        prev_newline = text_before_prev.rfind('\n')
-                        self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
-                    else:
-                        self.log_buffer.cursor_position = 0
-                        break
-
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Scroll back 10 lines
+            self.scroll_offset = min(len(self.log_lines) - 1, self.scroll_offset + 10)
+            self._update_log_display()
             event.app.invalidate()
 
         @kb.add('f8', eager=True)  # F8 for page down
         def page_down_input(event):
             """Page down in log (works in input mode)"""
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-
-            # Move down 10 lines
-            for _ in range(10):
-                pos = self.log_buffer.cursor_position
-                text = self.log_buffer.text
-                if pos < len(text):
-                    next_newline = text.find('\n', pos)
-                    if next_newline >= 0:
-                        self.log_buffer.cursor_position = next_newline + 1
-                    else:
-                        self.log_buffer.cursor_position = len(text)
-                        break
-
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Scroll forward 10 lines
+            self.scroll_offset = max(0, self.scroll_offset - 10)
+            self._update_log_display()
             event.app.invalidate()
 
         @kb.add('escape', 'h')  # Alt+H for home
         def go_home(event):
             """Go to start of log"""
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-            self.log_buffer.cursor_position = 0
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Scroll to beginning (show oldest lines)
+            self.scroll_offset = len(self.log_lines) - 1
+            self._update_log_display()
             event.app.invalidate()
 
         @kb.add('escape', 'e')  # Alt+E for end
         def go_end(event):
             """Go to end of log"""
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-            event.app.layout.focus(self.log_buffer)
-            self.log_buffer.cursor_position = len(self.log_buffer.text)
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
+            # Scroll to end (show most recent lines)
+            self.scroll_offset = 0
+            self._update_log_display()
             event.app.invalidate()
 
         return kb
