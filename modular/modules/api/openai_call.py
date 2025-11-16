@@ -250,6 +250,7 @@ class OpenAICallModule(Module):
                             "description": "Return the refined JSON object.",
                             "parameters": {
                                 "type": "object",
+                                "properties": {},
                                 "additionalProperties": True
                             }
                         }
