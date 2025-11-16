@@ -246,13 +246,11 @@ class OpenAICallModule(Module):
                     request_params["tools"] = [
                         {
                             "type": "function",
-                            "function": {
-                                "name": "return_json",
-                                "description": "Return the refined JSON object.",
-                                "parameters": {
-                                    "type": "object",
-                                    "additionalProperties": True
-                                }
+                            "name": "return_json",
+                            "description": "Return the refined JSON object.",
+                            "parameters": {
+                                "type": "object",
+                                "additionalProperties": True
                             }
                         }
                     ]
