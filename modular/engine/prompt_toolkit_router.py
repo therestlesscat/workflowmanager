@@ -280,46 +280,90 @@ class PromptToolkitRouter:
 
         # Scroll bindings for log window
         # Use Ctrl+Up/Down to scroll log even when input is focused
+        # These work by temporarily focusing the log buffer, performing the scroll, then refocusing input
         @kb.add('c-up')
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up(event):
             """Scroll up in log"""
-            if self.log_window and self.log_window.vertical_scroll:
-                self.log_window.vertical_scroll -= 1
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move cursor up
+            self.log_buffer.cursor_up()
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         @kb.add('c-down')
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down(event):
             """Scroll down in log"""
-            if self.log_window and self.log_window.vertical_scroll is not None:
-                self.log_window.vertical_scroll += 1
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move cursor down
+            self.log_buffer.cursor_down()
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         @kb.add('c-pageup')
         @kb.add('pageup')
         def page_up(event):
             """Page up in log"""
-            if self.log_window and self.log_window.vertical_scroll:
-                self.log_window.vertical_scroll -= 10
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move cursor up multiple lines
+            for _ in range(10):
+                self.log_buffer.cursor_up()
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         @kb.add('c-pagedown')
         @kb.add('pagedown')
         def page_down(event):
             """Page down in log"""
-            if self.log_window and self.log_window.vertical_scroll is not None:
-                self.log_window.vertical_scroll += 10
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move cursor down multiple lines
+            for _ in range(10):
+                self.log_buffer.cursor_down()
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         @kb.add('c-home')
         def go_home(event):
             """Go to start of log"""
-            if self.log_window:
-                self.log_window.vertical_scroll = 0
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move to start
+            self.log_buffer.cursor_position = 0
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         @kb.add('c-end')
         def go_end(event):
             """Go to end of log"""
-            if self.log_window:
-                # Scroll to a very large number to go to end
-                self.log_window.vertical_scroll = 999999
+            # Save current focus
+            current_focus = event.app.layout.current_window
+            # Focus log buffer
+            event.app.layout.focus(self.log_buffer)
+            # Move to end
+            self.log_buffer.cursor_position = len(self.log_buffer.text)
+            # Restore focus if we were in input mode
+            if self.waiting_for_input and current_focus:
+                event.app.layout.focus(current_focus)
 
         return kb
 
