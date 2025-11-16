@@ -143,12 +143,24 @@ class OpenAICallModule(Module):
             # Apply module ai_config on top of global (module overrides global)
             merged_config = {**global_ai_config, **module_ai_config}
 
+            # Debug logging for ai_config merge
+            context.logger.debug(f"Global ai_config: {global_ai_config}")
+            context.logger.debug(f"Module ai_config: {module_ai_config}")
+            context.logger.debug(f"Merged ai_config: {merged_config}")
+
             # Extract individual parameters from merged config with defaults
             model = merged_config.get('model', 'gpt-4')
             temperature = merged_config.get('temperature', 0.7)
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
-            api_endpoint = merged_config.get('api_endpoint', 'messages')  # 'messages' or 'responses'
+
+            # Support both api_endpoint and use_responses_api for backwards compatibility
+            if 'api_endpoint' in merged_config:
+                api_endpoint = merged_config['api_endpoint']
+            elif 'use_responses_api' in merged_config:
+                api_endpoint = 'responses' if merged_config['use_responses_api'] else 'messages'
+            else:
+                api_endpoint = 'messages'  # Default
 
             # Validate inputs
             if not prompt and not messages:
