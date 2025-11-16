@@ -491,6 +491,42 @@ class WorkflowManager:
             self.context.logger.info("")
             return None
 
+    def _replace_step_templates(self, value: Any, step_number: int, step_id: str, total_steps: int) -> Any:
+        """
+        Replace template variables in strings with actual values.
+
+        Supports:
+        - {step_number}: 1-based step index
+        - {step_id}: Step identifier
+        - {total_steps}: Total number of steps
+
+        Args:
+            value: The value to process (can be str, dict, list, or other)
+            step_number: Current step number (1-based)
+            step_id: Current step ID
+            total_steps: Total number of steps in workflow
+
+        Returns:
+            Value with templates replaced
+        """
+        if isinstance(value, str):
+            # Replace all template variables
+            return (value
+                    .replace('{step_number}', str(step_number))
+                    .replace('{step_id}', step_id)
+                    .replace('{total_steps}', str(total_steps)))
+        elif isinstance(value, dict):
+            # Recursively process dictionary values
+            return {k: self._replace_step_templates(v, step_number, step_id, total_steps)
+                    for k, v in value.items()}
+        elif isinstance(value, list):
+            # Recursively process list items
+            return [self._replace_step_templates(item, step_number, step_id, total_steps)
+                    for item in value]
+        else:
+            # Return other types as-is
+            return value
+
     def run(self) -> bool:
         """
         Execute the entire workflow
@@ -535,9 +571,20 @@ class WorkflowManager:
         self.context.logger.info(f"{'='*80}\n")
 
         steps = self.workflow.get('steps', [])
+        total_steps = len(steps)
 
-        for step_index, step_config in enumerate(steps):
-            step_id = step_config.get('step_id', 'unknown')
+        for step_index, step_config_orig in enumerate(steps):
+            step_id = step_config_orig.get('step_id', 'unknown')
+            step_number = step_index + 1  # 1-based numbering
+
+            # Apply template replacement to the entire step config
+            step_config = self._replace_step_templates(
+                step_config_orig,
+                step_number,
+                step_id,
+                total_steps
+            )
+
             step_name = step_config.get('name', step_id)
 
             # Skip completed steps if resuming
@@ -574,7 +621,15 @@ class WorkflowManager:
                     self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
 
                     # Restart from target step with special module index
-                    step_config = steps[target_step_index]
+                    # Apply template replacement for jump back target
+                    target_step_number = target_step_index + 1
+                    step_config_orig = steps[target_step_index]
+                    step_config = self._replace_step_templates(
+                        step_config_orig,
+                        target_step_number,
+                        target_step_id,
+                        total_steps
+                    )
                     step_config['_start_from_module_index'] = target_module_index
 
                     try:
