@@ -83,11 +83,19 @@ class ExecutionContext:
         self.config = config or {}
 
         # Get router reference first (before creating logger)
-        # Check which mode to use (priority: rich > tui > console)
+        # Check which mode to use (priority: pt > rich > tui > console)
+        use_pt = self.services.get('use_pt', False)
         use_rich = self.services.get('use_rich', False)
         use_tui = self.services.get('use_tui', False)
 
-        if use_rich:
+        if use_pt:
+            # prompt_toolkit mode - get PromptToolkitRouter
+            try:
+                from engine.prompt_toolkit_router import get_prompt_toolkit_router
+                self.router = get_prompt_toolkit_router()
+            except Exception:
+                self.router = None
+        elif use_rich:
             # Rich mode - get RichRouter
             try:
                 from engine.rich_router import get_rich_router

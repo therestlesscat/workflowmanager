@@ -69,6 +69,8 @@ def main():
                        help="Enable TUI mode (Textual UI). Without this flag, runs in standard terminal mode.")
     parser.add_argument("--rich", action="store_true",
                        help="Enable Rich TUI mode (sticky status panel with perfect text selection). Overrides --tui if both specified.")
+    parser.add_argument("--pt", action="store_true",
+                       help="Enable prompt_toolkit mode (split panes with queue-based threading). Overrides --tui and --rich if specified.")
 
     args = parser.parse_args()
 
@@ -118,9 +120,10 @@ def main():
         sys.exit(1)
 
     # Prepare services dictionary with AI config
-    # --rich overrides --tui if both specified
-    use_rich = args.rich
-    use_tui = args.tui and not use_rich  # Only use Textual if --rich not specified
+    # Priority: --pt > --rich > --tui
+    use_pt = args.pt
+    use_rich = args.rich and not use_pt
+    use_tui = args.tui and not use_rich and not use_pt
 
     services = {
         'ai_config': ai_config,
@@ -128,7 +131,8 @@ def main():
         'ws_folder': ws_folder,
         'verbose': args.verbose,
         'use_tui': use_tui,  # Pass TUI flag to workflow
-        'use_rich': use_rich  # Pass Rich flag to workflow
+        'use_rich': use_rich,  # Pass Rich flag to workflow
+        'use_pt': use_pt  # Pass prompt_toolkit flag to workflow
     }
 
     # Set API keys as environment variables for modules to use
@@ -179,8 +183,12 @@ def main():
     print(f"All logs will be saved to: {log_file}")
     print()
 
-    # Select router based on --rich/--tui flags
-    if use_rich:
+    # Select router based on --pt/--rich/--tui flags
+    if use_pt:
+        print("Running in prompt_toolkit mode (split panes with queue-based threading)")
+        from engine.prompt_toolkit_router import get_prompt_toolkit_router
+        router = get_prompt_toolkit_router()
+    elif use_rich:
         print("Running in Rich TUI mode (sticky status panel)")
         from engine.rich_router import get_rich_router
         router = get_rich_router()
@@ -251,7 +259,11 @@ def main():
                 result_holder['success'] = False
 
     try:
-        if use_rich:
+        if use_pt:
+            # prompt_toolkit mode: router.run() handles threading internally
+            router.enable()
+            router.run(workflow_callable)
+        elif use_rich:
             # Rich mode: Just run workflow directly (router handles UI)
             router.run(workflow_callable)
         elif use_tui:

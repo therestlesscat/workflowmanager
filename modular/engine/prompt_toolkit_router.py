@@ -1,0 +1,395 @@
+"""
+Prompt Toolkit Router - Proper threading with queue-based communication
+
+Architecture:
+- Main thread: Runs prompt_toolkit Application (event loop)
+- Background thread: Runs workflow
+- Communication: Thread-safe queue for messages
+- UI updates: ONLY from main thread via periodic queue processing
+
+This fixes the threading issues from the original implementation.
+"""
+
+from prompt_toolkit import Application
+from prompt_toolkit.layout import Layout, HSplit, Window, FormattedTextControl, VSplit
+from prompt_toolkit.key_binding import KeyBindings
+from prompt_toolkit.layout.controls import BufferControl
+from prompt_toolkit.buffer import Buffer
+from prompt_toolkit.layout.containers import ScrollOffsets
+import asyncio
+import queue
+import threading
+from typing import Optional
+
+
+class PromptToolkitRouter:
+    """
+    Router using prompt_toolkit with proper threading model
+
+    Key Design:
+    - All UI updates happen in main thread
+    - Workflow thread sends messages via queue
+    - Periodic queue processing from event loop
+    """
+
+    def __init__(self, status_display):
+        self.status_display = status_display
+        self.enabled = False
+        self.app = None
+
+        # Thread-safe message queue
+        self.message_queue = queue.Queue()
+
+        # Buffers (only accessed from main thread)
+        self.log_buffer = Buffer()
+        self.input_buffer = Buffer()
+
+        # State
+        self.status_text = ""
+        self.temp_status_text = ""
+
+        # Input handling
+        self.input_event = None
+        self.input_response = None
+        self.waiting_for_input = False
+
+        # Register for status change notifications
+        self.status_display.set_on_change(self._on_status_change)
+
+    def enable(self):
+        """Enable the router"""
+        self.enabled = True
+
+    def disable(self):
+        """Disable the router"""
+        self.enabled = False
+        if self.app and self.app.is_running:
+            # Queue exit command
+            self.message_queue.put(('exit', None))
+
+    def _on_status_change(self):
+        """Called when StatusDisplay state changes - queues UI update"""
+        if self.enabled:
+            self.message_queue.put(('status_update', None))
+
+    def _update_status_text(self):
+        """Update the status panel text from StatusDisplay (main thread only)"""
+        lines = []
+
+        # Session info
+        if self.status_display.current_step_name:
+            lines.append(f"Step: {self.status_display.current_step_name}")
+
+        # Initial selections
+        if self.status_display.duration:
+            lines.append(f"Duration: {self.status_display.duration}s")
+        if self.status_display.tones:
+            tones_str = ", ".join(self.status_display.tones) if isinstance(self.status_display.tones, list) else str(self.status_display.tones)
+            lines.append(f"Tones: {tones_str}")
+        if self.status_display.theme:
+            lines.append(f"Theme: {self.status_display.theme}")
+        if self.status_display.brightness:
+            lines.append(f"Brightness: {self.status_display.brightness}")
+        if self.status_display.visual_style:
+            lines.append(f"Visual Style: {self.status_display.visual_style}")
+        if self.status_display.motion_strength:
+            lines.append(f"Motion: {self.status_display.motion_strength}")
+
+        # Aesthetic and idea
+        if self.status_display.aesthetic_title:
+            lines.append(f"\nAesthetic: {self.status_display.aesthetic_title}")
+            if self.status_display.aesthetic_description:
+                lines.append(f"  {self.status_display.aesthetic_description[:60]}...")
+
+        if self.status_display.idea_title:
+            lines.append(f"Idea: {self.status_display.idea_title}")
+            if self.status_display.idea_visual:
+                lines.append(f"  {self.status_display.idea_visual[:60]}...")
+
+        # Token usage
+        if self.status_display.session_tokens > 0:
+            lines.append(f"\nSession Tokens: {self.status_display.session_tokens:,}")
+
+        if self.status_display.total_tokens > 0:
+            lines.append(f"Total Tokens: {self.status_display.total_tokens:,}")
+
+        self.status_text = "\n".join(lines)
+
+    def _get_status_text(self):
+        """Get current status text for display"""
+        if self.temp_status_text:
+            return self.status_text + "\n\n" + self.temp_status_text
+        return self.status_text
+
+    def _process_message_queue(self):
+        """Process messages from queue (called from background thread)"""
+        while self.enabled and self.app and self.app.is_running:
+            try:
+                # Wait for a message with timeout
+                msg_type, data = self.message_queue.get(timeout=0.05)
+
+                if msg_type == 'log':
+                    # Append to log buffer
+                    self.log_buffer.insert_text(data + '\n')
+                    # Auto-scroll to bottom
+                    self.log_buffer.cursor_position = len(self.log_buffer.text)
+
+                elif msg_type == 'status_update':
+                    self._update_status_text()
+
+                elif msg_type == 'temp_status':
+                    self.temp_status_text = data
+
+                elif msg_type == 'clear_temp_status':
+                    self.temp_status_text = ""
+
+                elif msg_type == 'prompt':
+                    # Show prompt in log
+                    prompt_text = data
+                    self.log_buffer.insert_text(prompt_text)
+                    self.log_buffer.cursor_position = len(self.log_buffer.text)
+
+                    # Set input mode
+                    self.waiting_for_input = True
+                    self.input_buffer.text = ""
+
+                    # Focus input
+                    if self.app:
+                        self.app.layout.focus(self.input_buffer)
+
+                elif msg_type == 'exit':
+                    if self.app:
+                        self.app.exit()
+                    break
+
+                # Invalidate UI to trigger redraw
+                if self.app:
+                    self.app.invalidate()
+
+            except queue.Empty:
+                # No message, just continue
+                pass
+
+    def _create_layout(self):
+        """Create the application layout"""
+        # Status window at top
+        status_window = Window(
+            content=FormattedTextControl(
+                text=self._get_status_text,
+                focusable=False
+            ),
+            height=lambda: len(self._get_status_text().split('\n')),
+            dont_extend_height=True
+        )
+
+        # Separator
+        separator = Window(
+            height=1,
+            char="─",
+            dont_extend_height=True
+        )
+
+        # Log window (scrollable, fills remaining space)
+        log_window = Window(
+            content=BufferControl(
+                buffer=self.log_buffer,
+                focusable=True
+            ),
+            scroll_offsets=ScrollOffsets(bottom=0),
+            wrap_lines=True
+        )
+
+        # Input prompt indicator
+        def get_input_indicator():
+            if self.waiting_for_input:
+                return ">>> "
+            return ""
+
+        input_indicator = Window(
+            content=FormattedTextControl(
+                text=get_input_indicator,
+                focusable=False
+            ),
+            height=1,
+            dont_extend_height=True
+        )
+
+        # Input window
+        input_window = Window(
+            content=BufferControl(
+                buffer=self.input_buffer,
+                focusable=True
+            ),
+            height=1,
+            dont_extend_height=True
+        )
+
+        # Layout: status at top, logs in middle, input at bottom
+        return Layout(
+            HSplit([
+                status_window,
+                separator,
+                log_window,
+                input_indicator,
+                input_window,
+            ]),
+            focused_element=self.log_buffer
+        )
+
+    def _create_key_bindings(self):
+        """Create key bindings"""
+        kb = KeyBindings()
+
+        @kb.add('c-c')
+        @kb.add('c-q')
+        def exit_app(event):
+            """Exit on Ctrl+C or Ctrl+Q"""
+            event.app.exit()
+
+        @kb.add('enter')
+        def handle_enter(event):
+            """Handle Enter key for input submission"""
+            if self.waiting_for_input and self.input_event:
+                # Get input value
+                response = self.input_buffer.text
+
+                # Store response
+                self.input_response = response
+
+                # Signal response ready
+                self.input_event.set()
+
+                # Clear input state
+                self.waiting_for_input = False
+                self.input_buffer.text = ""
+
+                # Echo input to log
+                self.log_buffer.insert_text(response + '\n')
+                self.log_buffer.cursor_position = len(self.log_buffer.text)
+
+                # Refocus log
+                event.app.layout.focus(self.log_buffer)
+
+        return kb
+
+    def run(self, workflow_callable):
+        """
+        Run the router (blocking, call from main thread)
+
+        Args:
+            workflow_callable: Function that runs the workflow
+        """
+        # Create application
+        layout = self._create_layout()
+        key_bindings = self._create_key_bindings()
+
+        self.app = Application(
+            layout=layout,
+            key_bindings=key_bindings,
+            full_screen=True,
+            mouse_support=True
+        )
+
+        # Start workflow in background thread
+        workflow_thread = threading.Thread(target=workflow_callable, daemon=True)
+        workflow_thread.start()
+
+        # Start message queue processing in background thread
+        queue_thread = threading.Thread(target=self._process_message_queue, daemon=True)
+        queue_thread.start()
+
+        # Run application (blocking)
+        try:
+            self.app.run()
+        finally:
+            # Signal threads to stop
+            self.enabled = False
+            # Wait for workflow to finish
+            workflow_thread.join(timeout=1.0)
+            queue_thread.join(timeout=0.5)
+
+    # ========== Public API (called from workflow thread) ==========
+
+    def write(self, message: str, style: str = ""):
+        """Write a message to the log (thread-safe)"""
+        if not self.enabled:
+            print(message)
+            return
+        self.message_queue.put(('log', message))
+
+    def write_debug(self, message: str):
+        """Write a debug message"""
+        self.write(f"DEBUG: {message}")
+
+    def write_info(self, message: str):
+        """Write an info message"""
+        self.write(message)
+
+    def write_warning(self, message: str):
+        """Write a warning message"""
+        self.write(f"WARNING: {message}")
+
+    def write_error(self, message: str):
+        """Write an error message"""
+        self.write(f"ERROR: {message}")
+
+    def write_separator(self, char: str = "─", length: int = 80):
+        """Write a separator line"""
+        self.write(char * length)
+
+    def update_temp_status(self, message: str):
+        """Update temporary status line (thread-safe)"""
+        if not self.enabled:
+            return
+        self.message_queue.put(('temp_status', message))
+
+    def clear_temp_status(self):
+        """Clear temporary status line (thread-safe)"""
+        if not self.enabled:
+            return
+        self.message_queue.put(('clear_temp_status', None))
+
+    def prompt(self, prompt_text: str) -> str:
+        """
+        Prompt user for input (thread-safe)
+
+        Args:
+            prompt_text: The prompt to display
+
+        Returns:
+            User's input string, or None if app exited
+        """
+        if not self.enabled:
+            return input(prompt_text)
+
+        # Create event for response
+        self.input_event = threading.Event()
+        self.input_response = None
+
+        # Queue the prompt message
+        self.message_queue.put(('prompt', prompt_text))
+
+        # Wait for response
+        while not self.input_event.is_set():
+            self.input_event.wait(timeout=0.1)
+            # Check if app is still running
+            if self.app and not self.app.is_running:
+                return None
+
+        # Return the response
+        return self.input_response
+
+
+# Global instance
+_prompt_toolkit_router: Optional['PromptToolkitRouter'] = None
+
+
+def get_prompt_toolkit_router(status_display=None) -> 'PromptToolkitRouter':
+    """Get or create the global prompt_toolkit router instance"""
+    global _prompt_toolkit_router
+    if _prompt_toolkit_router is None:
+        if status_display is None:
+            from engine.status_display import get_status_display
+            status_display = get_status_display()
+        _prompt_toolkit_router = PromptToolkitRouter(status_display)
+    return _prompt_toolkit_router
