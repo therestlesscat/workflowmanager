@@ -67,32 +67,11 @@ class OpenAICallModule(Module):
                 description="System message (optional, ignored for o1 models)"
             ),
             ModuleInput(
-                name="model",
-                type="string",
-                required=False,
-                default="gpt-4",
-                description="OpenAI model to use"
-            ),
-            ModuleInput(
-                name="temperature",
-                type="number",
-                required=False,
-                default=0.7,
-                description="Temperature 0-2"
-            ),
-            ModuleInput(
-                name="max_tokens",
-                type="number",
-                required=False,
-                default=None,
-                description="Maximum tokens to generate"
-            ),
-            ModuleInput(
-                name="response_format",
+                name="ai_config",
                 type="object",
                 required=False,
                 default=None,
-                description="Response format config"
+                description="AI configuration (model, temperature, max_tokens, etc.) - overrides global config"
             ),
             ModuleInput(
                 name="api_key",
@@ -149,16 +128,26 @@ class OpenAICallModule(Module):
             )
 
         try:
+            # Get request-specific inputs
             prompt = self.get_input_value(inputs, 'prompt')
             messages = self.get_input_value(inputs, 'messages')
             system = self.get_input_value(inputs, 'system')
-            model = self.get_input_value(inputs, 'model')
-            temperature = self.get_input_value(inputs, 'temperature')
-            max_tokens = self.get_input_value(inputs, 'max_tokens')
-            response_format = self.get_input_value(inputs, 'response_format')
             api_key = self.get_input_value(inputs, 'api_key')
             image_path = self.get_input_value(inputs, 'image_path')
             image_url = self.get_input_value(inputs, 'image_url')
+
+            # Merge ai_config: start with global, apply module override
+            global_ai_config = context.services.get('ai_config', {})
+            module_ai_config = self.get_input_value(inputs, 'ai_config') or {}
+
+            # Apply module ai_config on top of global (module overrides global)
+            merged_config = {**global_ai_config, **module_ai_config}
+
+            # Extract individual parameters from merged config with defaults
+            model = merged_config.get('model', 'gpt-4')
+            temperature = merged_config.get('temperature', 0.7)
+            max_tokens = merged_config.get('max_tokens')
+            response_format = merged_config.get('response_format')
 
             # Validate inputs
             if not prompt and not messages:

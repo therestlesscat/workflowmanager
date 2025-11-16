@@ -719,7 +719,12 @@ class WorkflowManager:
                 resolved_target_inputs = self.resolver.resolve(target_inputs, module_outputs)
 
                 # Filter parameters based on current model
-                current_model = resolved_target_inputs.get('model', '')
+                # Extract model from ai_config hierarchy
+                ai_config_module = resolved_target_inputs.get('ai_config', {})
+                ai_config_global = self.context.services.get('ai_config', {})
+                merged_ai_config = {**ai_config_global, **ai_config_module}
+                current_model = merged_ai_config.get('model', '')
+
                 filtered_params = []
                 for param in modifiable_params:
                     # Skip temperature for o1 models (they don't support it)

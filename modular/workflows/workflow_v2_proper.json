@@ -431,17 +431,15 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "user",
                 "content": "$state.aesthetic_concepts_prompt"
               }
-            ],
-            "temperature": 0.8,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "aesthetic_concepts_response"
@@ -538,17 +536,15 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "user",
                 "content": "$state.scene_expansion_prompt"
               }
-            ],
-            "temperature": 0.7,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "scene_summary"
@@ -652,17 +648,15 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "user",
                 "content": "$state.prompt_generation_prompt"
               }
-            ],
-            "temperature": 0.7,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "generated_prompts"
@@ -790,17 +784,15 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "user",
                 "content": "$state.image_analysis_prompt"
               }
             ],
-            "temperature": 0.5,
-            "response_format": {
-              "type": "json_object"
-            },
             "image_path": "$state.image_path"
           },
           "outputs_to_state": {
@@ -859,17 +851,15 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "user",
                 "content": "$state.video_prompt_generation_prompt"
               }
-            ],
-            "temperature": 0.7,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "video_prompts"
@@ -960,7 +950,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "system",
@@ -970,11 +962,7 @@
                 "role": "user",
                 "content": "$state.text_generation_prompt"
               }
-            ],
-            "temperature": 0.9,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "text_sets_response"
@@ -1075,7 +1063,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "system",
@@ -1085,11 +1075,7 @@
                 "role": "user",
                 "content": "$state.titles_descriptions_prompt"
               }
-            ],
-            "temperature": 0.8,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "titles_descriptions_response"
@@ -1227,12 +1213,10 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "prompt": "$state.color_combinations_prompt",
-            "model": "gpt-5",
-            "temperature": 0.7,
-            "response_format": {
-              "type": "json_object"
+            "ai_config": {
+              "model": "gpt-5"
             },
+            "prompt": "$state.color_combinations_prompt",
             "image_path": "$state.image_path"
           },
           "outputs_to_state": {
@@ -1340,7 +1324,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "system",
@@ -1350,11 +1336,7 @@
                 "role": "user",
                 "content": "$state.music_options_prompt"
               }
-            ],
-            "temperature": 0.9,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "music_options_response"
@@ -1537,7 +1519,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "model": "gpt-5",
+            "ai_config": {
+              "model": "gpt-5"
+            },
             "messages": [
               {
                 "role": "system",
@@ -1547,11 +1531,7 @@
                 "role": "user",
                 "content": "$state.elevenlabs_prompts_prompt"
               }
-            ],
-            "temperature": 0.8,
-            "response_format": {
-              "type": "json_object"
-            }
+            ]
           },
           "outputs_to_state": {
             "response": "elevenlabs_prompts_response"
