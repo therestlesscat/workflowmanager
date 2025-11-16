@@ -351,9 +351,14 @@ class PromptToolkitRouter:
             event.app.invalidate()
 
         # For input mode, use F-keys for scroll (less likely to conflict)
-        @kb.add('f5')  # F5 to scroll up
+        # Use eager=True to override default buffer key bindings
+        @kb.add('f5', eager=True)  # F5 to scroll up
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
+            # Debug: Add marker to log
+            old_text = self.log_buffer.text
+            self.log_buffer.text = old_text + "[F5 PRESSED]\n"
+
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
@@ -374,7 +379,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('f6')  # F6 to scroll down
+        @kb.add('f6', eager=True)  # F6 to scroll down
         def scroll_down_input(event):
             """Scroll down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
@@ -395,7 +400,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('f7')  # F7 for page up
+        @kb.add('f7', eager=True)  # F7 for page up
         def page_up_input(event):
             """Page up in log (works in input mode)"""
             current_focus = event.app.layout.current_window
@@ -420,7 +425,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('f8')  # F8 for page down
+        @kb.add('f8', eager=True)  # F8 for page down
         def page_down_input(event):
             """Page down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
