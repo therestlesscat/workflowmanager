@@ -26,7 +26,7 @@ class PromptToolkitRouter:
         self.enabled = False
         self.app = None
         self.app_thread = None
-        self.log_buffer = Buffer(read_only=True)
+        self.log_buffer = Buffer()  # Not read-only so we can append logs
         self.status_text = ""
         self.temp_status_text = ""
         self.current_prompt_event = None
@@ -241,13 +241,12 @@ class PromptToolkitRouter:
         if not self.enabled:
             return
 
-        # Convert ANSI codes to FormattedText
-        formatted_msg = self._ansi_to_formatted_text(message)
-
-        # Append to log buffer
-        current = self.log_buffer.text
-        new_text = current + ("\n" if current else "") + message
-        self.log_buffer.text = new_text
+        # Append to log buffer using proper API
+        # Move cursor to end and insert text
+        self.log_buffer.cursor_position = len(self.log_buffer.text)
+        if self.log_buffer.text:
+            self.log_buffer.insert_text("\n")
+        self.log_buffer.insert_text(message)
 
         # Invalidate to refresh
         if self.app:
