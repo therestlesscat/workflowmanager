@@ -321,22 +321,37 @@ class OpenAICallModule(Module):
 
             # Extract response text based on endpoint
             if api_endpoint == 'responses':
-                # Responses API format: response has output_messages array
-                # Extract text from the last message
+                # Responses API format: response has output array
+                # Check if response used tool (function call) for JSON
                 if hasattr(response, 'output') and response.output:
                     # output is a list of message objects
                     last_message = response.output[-1] if isinstance(response.output, list) else response.output
+
                     if hasattr(last_message, 'content'):
                         # content is a list of content items
                         content_items = last_message.content if isinstance(last_message.content, list) else [last_message.content]
-                        # Extract text from content items
+
+                        # Check for tool calls (function responses with JSON)
                         text_parts = []
+                        response_text = None
                         for item in content_items:
-                            if hasattr(item, 'text'):
+                            # Tool call has type and arguments
+                            if hasattr(item, 'arguments'):
+                                # This is a tool call - extract the JSON arguments
+                                response_text = item.arguments
+                                break
+                            elif hasattr(item, 'text'):
                                 text_parts.append(item.text)
-                            elif isinstance(item, dict) and 'text' in item:
-                                text_parts.append(item['text'])
-                        response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
+                            elif isinstance(item, dict):
+                                if 'arguments' in item:
+                                    response_text = item['arguments']
+                                    break
+                                elif 'text' in item:
+                                    text_parts.append(item['text'])
+
+                        # If no tool call found, join text parts
+                        if response_text is None:
+                            response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
                     else:
                         response_text = str(last_message)
                 else:
