@@ -242,7 +242,6 @@ class OpenAICallModule(Module):
                 # Find the last user message and append schema instruction
                 for i in range(len(api_messages) - 1, -1, -1):
                     if api_messages[i].get('role') == 'user':
-                        import json
                         schema_text = f"\n\nPlease respond with JSON matching this schema:\n```json\n{json.dumps(output_schema, indent=2)}\n```"
 
                         # Handle different content types
