@@ -281,32 +281,49 @@ class PromptToolkitRouter:
                 event.app.layout.focus(self.log_buffer)
 
         # Scroll bindings for log window
-        # Use Alt+Up/Down (or arrow keys when not in input) to scroll log
-        # Alt combinations are less likely to be captured by terminal emulator
-        @kb.add('escape', 'up')  # Alt+Up on many terminals
+        # In API wait mode (not waiting_for_input): arrow keys and PageUp/PageDown work
+        # In input mode (waiting_for_input): Use Alt+letter combinations
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
-        def scroll_up(event):
-            """Scroll up in log"""
-            # Save current focus
-            current_focus = event.app.layout.current_window
-            was_waiting = self.waiting_for_input
-
-            # Focus log buffer
-            event.app.layout.focus(self.log_buffer)
-            # Move cursor up
+        def scroll_up_normal(event):
+            """Scroll up in log (when not in input mode)"""
             self.log_buffer.cursor_up()
-
-            # Restore focus if we were in input mode
-            if was_waiting and current_focus:
-                event.app.layout.focus(current_focus)
-
-            # Force redraw
             event.app.invalidate()
 
-        @kb.add('escape', 'down')  # Alt+Down
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
-        def scroll_down(event):
-            """Scroll down in log"""
+        def scroll_down_normal(event):
+            """Scroll down in log (when not in input mode)"""
+            self.log_buffer.cursor_down()
+            event.app.invalidate()
+
+        @kb.add('pageup', filter=Condition(lambda: not self.waiting_for_input))
+        def page_up_normal(event):
+            """Page up in log (when not in input mode)"""
+            for _ in range(10):
+                self.log_buffer.cursor_up()
+            event.app.invalidate()
+
+        @kb.add('pagedown', filter=Condition(lambda: not self.waiting_for_input))
+        def page_down_normal(event):
+            """Page down in log (when not in input mode)"""
+            for _ in range(10):
+                self.log_buffer.cursor_down()
+            event.app.invalidate()
+
+        # For input mode, use Alt+K/J (vim-style) for scroll
+        @kb.add('escape', 'k')  # Alt+K to scroll up
+        def scroll_up_input(event):
+            """Scroll up in log (works in input mode)"""
+            current_focus = event.app.layout.current_window
+            was_waiting = self.waiting_for_input
+            event.app.layout.focus(self.log_buffer)
+            self.log_buffer.cursor_up()
+            if was_waiting and current_focus:
+                event.app.layout.focus(current_focus)
+            event.app.invalidate()
+
+        @kb.add('escape', 'j')  # Alt+J to scroll down
+        def scroll_down_input(event):
+            """Scroll down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
@@ -315,10 +332,9 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('escape', '[')  # Alt+[ for page up
-        @kb.add('pageup')
-        def page_up(event):
-            """Page up in log"""
+        @kb.add('escape', 'u')  # Alt+U for page up
+        def page_up_input(event):
+            """Page up in log (works in input mode)"""
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
@@ -328,10 +344,9 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('escape', ']')  # Alt+] for page down
-        @kb.add('pagedown')
-        def page_down(event):
-            """Page down in log"""
+        @kb.add('escape', 'd')  # Alt+D for page down
+        def page_down_input(event):
+            """Page down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
