@@ -1132,12 +1132,13 @@ class WorkflowManager:
                 # (history already retrieved earlier for feedback formatting)
                 is_group_based = feedback_config.get('group_based', False) if feedback_enabled else False
 
-                if history:
+                # Build messages if we have history OR feedback (don't skip first retry!)
+                if history or (feedback_enabled and feedback_text):
                     messages = []
 
-                    # Preserve system message if it exists in the ORIGINAL target module's messages array
-                    # (not from resolved_target_inputs, which is the current/resolved config)
-                    original_messages = target_module_config.get('inputs', {}).get('messages', [])
+                    # Preserve system message if it exists in the RESOLVED original messages
+                    # Use resolved_target_inputs which has state references resolved
+                    original_messages = resolved_target_inputs.get('messages', [])
                     if original_messages:
                         for msg in original_messages:
                             if msg.get('role') == 'system':
