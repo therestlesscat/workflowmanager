@@ -31,14 +31,18 @@ class LogMessage(Static):
 
     def compose(self) -> ComposeResult:
         """Compose the log message"""
-        # Display message as plain text or with styling
-        if self.message_style:
-            # Use Rich Text object to safely apply styling without markup parsing
-            from rich.text import Text
+        from rich.text import Text
+
+        # Check if message_text is already a Rich Text object
+        if isinstance(self.message_text, Text):
+            # Already a Rich Text object, use it directly
+            yield Static(self.message_text, classes="log-text", shrink=False)
+        elif self.message_style:
+            # Apply style to plain text
             styled_text = Text(self.message_text, style=self.message_style)
             yield Static(styled_text, classes="log-text", shrink=False)
         else:
-            # Disable markup for plain text to avoid markup parsing errors
+            # Plain text without styling
             yield Static(self.message_text, classes="log-text", markup=False, shrink=False)
 
 
@@ -595,20 +599,68 @@ class TextualRouter:
             # App not running yet
             pass
 
-    def _strip_ansi_codes(self, text: str) -> str:
-        """Remove ANSI escape codes from text"""
+    def _ansi_to_rich_text(self, text: str):
+        """Convert ANSI codes to Rich Text object"""
         import re
-        ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
-        return ansi_escape.sub('', text)
+        from rich.text import Text
+
+        # Pattern to match ANSI 24-bit color codes: \033[48;2;R;G;Bm
+        ansi_bg_pattern = re.compile(r'\x1B\[48;2;(\d+);(\d+);(\d+)m')
+        # Pattern to match reset code
+        ansi_reset_pattern = re.compile(r'\x1B\[0m')
+
+        # Split text by ANSI codes
+        result = Text()
+        pos = 0
+        current_bg = None
+
+        for match in re.finditer(r'\x1B\[[^m]+m', text):
+            # Add text before this code
+            if match.start() > pos:
+                chunk = text[pos:match.start()]
+                if current_bg:
+                    result.append(chunk, style=f"on {current_bg}")
+                else:
+                    result.append(chunk)
+
+            # Check what type of code this is
+            code = match.group(0)
+            bg_match = ansi_bg_pattern.match(code)
+
+            if bg_match:
+                # Background color code
+                r, g, b = bg_match.groups()
+                current_bg = f"rgb({r},{g},{b})"
+            elif ansi_reset_pattern.match(code):
+                # Reset code
+                current_bg = None
+
+            pos = match.end()
+
+        # Add remaining text
+        if pos < len(text):
+            chunk = text[pos:]
+            if current_bg:
+                result.append(chunk, style=f"on {current_bg}")
+            else:
+                result.append(chunk)
+
+        return result
 
     def write(self, message: str, style: str = ""):
         """Write a message to the output log"""
         if not self.enabled:
             return
-        # Strip ANSI codes since Textual doesn't render them
-        message = self._strip_ansi_codes(message)
-        # Post message to app (thread-safe)
-        self.app.call_from_thread(self.app.post_message, WriteLog(message, style))
+        # Convert ANSI codes to Rich Text for proper color rendering
+        # Check if message contains ANSI codes
+        if '\x1B[' in message:
+            # Convert to Rich Text object
+            rich_text = self._ansi_to_rich_text(message)
+            # Post as Rich Text with empty string message (text is in the Rich object)
+            self.app.call_from_thread(self.app.post_message, WriteLog(rich_text, style))
+        else:
+            # Plain text, no conversion needed
+            self.app.call_from_thread(self.app.post_message, WriteLog(message, style))
 
     def write_debug(self, message: str):
         """Write a debug message"""
