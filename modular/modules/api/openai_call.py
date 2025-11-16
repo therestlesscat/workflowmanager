@@ -465,11 +465,26 @@ class OpenAICallModule(Module):
         return converted
 
     def _strip_markdown_fences(self, text: str) -> str:
-        """Strip markdown code fences from response"""
+        """
+        Strip markdown code fences from response
+
+        Handles patterns like:
+        - ```json\n{...}\n```
+        - ```\n{...}\n```
+        - Some text before\n```json\n{...}\n```
+        """
+        # Try to find JSON code block anywhere in the text
+        pattern = r'```(?:json)?\s*\n([\s\S]*?)\n```'
+        match = re.search(pattern, text, re.DOTALL)
+        if match:
+            return match.group(1).strip()
+
+        # Fallback: check if entire text is wrapped in code fences
         pattern = r'^```(?:json)?[\s\S]*?\n(.*)\n```\s*$'
         match = re.match(pattern, text.strip(), re.DOTALL)
         if match:
             return match.group(1).strip()
+
         return text
 
     def _sanitize_for_logging(self, data):
