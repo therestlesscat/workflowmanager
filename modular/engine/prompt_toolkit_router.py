@@ -306,13 +306,20 @@ class PromptToolkitRouter:
         # Write prompt to log
         self.write(prompt_text)
 
-        # Focus the input buffer
+        # Focus the input buffer (app.invalidate is thread-safe)
         if self.app:
+            # Focus change - this should be safe to call from any thread
             self.app.layout.focus(self.input_buffer)
+            # Invalidate is thread-safe and will trigger a redraw
             self.app.invalidate()
 
-        # Wait for response
-        response_event.wait()
+        # Wait for response (with timeout to allow checking if app exited)
+        while not response_event.is_set():
+            # Wait with timeout so we can check if app is still running
+            response_event.wait(timeout=0.1)
+            # If app was closed, return None
+            if self.app and not self.app.is_running:
+                return None
 
         return response_holder['response']
 
