@@ -240,6 +240,22 @@ class OpenAICallModule(Module):
                     "model": model,
                     "input": converted_input
                 }
+
+                # Responses API uses tools for JSON output, not response_format
+                if response_format is not None and response_format.get('type') == 'json_object':
+                    request_params["tools"] = [
+                        {
+                            "type": "function",
+                            "function": {
+                                "name": "return_json",
+                                "description": "Return the refined JSON object.",
+                                "parameters": {
+                                    "type": "object",
+                                    "additionalProperties": True
+                                }
+                            }
+                        }
+                    ]
             else:
                 # Chat completions format (default)
                 request_params = {
@@ -247,15 +263,16 @@ class OpenAICallModule(Module):
                     "messages": api_messages
                 }
 
+                # Chat completions uses response_format
+                if response_format is not None:
+                    request_params["response_format"] = response_format
+
             # Only add temperature for models that support it (exclude o1 and gpt-5)
             if not model.startswith('o1') and not model.startswith('gpt-5'):
                 request_params["temperature"] = temperature
 
             if max_tokens is not None:
                 request_params["max_completion_tokens" if api_endpoint == 'responses' else "max_tokens"] = int(max_tokens)
-
-            if response_format is not None:
-                request_params["response_format"] = response_format
 
             context.logger.debug("=== OpenAI API Request ===")
             context.logger.debug(f"Endpoint: {api_endpoint}")
