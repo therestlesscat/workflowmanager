@@ -286,27 +286,68 @@ class PromptToolkitRouter:
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up_normal(event):
             """Scroll up in log (when not in input mode)"""
-            self.log_buffer.cursor_up()
+            # Move cursor up by finding previous line
+            pos = self.log_buffer.cursor_position
+            if pos > 0:
+                # Find the start of current line
+                text_before = self.log_buffer.text[:pos]
+                last_newline = text_before.rfind('\n')
+                if last_newline > 0:
+                    # Find the start of previous line
+                    text_before_prev = text_before[:last_newline]
+                    prev_newline = text_before_prev.rfind('\n')
+                    self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
+                else:
+                    self.log_buffer.cursor_position = 0
             event.app.invalidate()
 
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down_normal(event):
             """Scroll down in log (when not in input mode)"""
-            self.log_buffer.cursor_down()
+            # Move cursor down by finding next line
+            pos = self.log_buffer.cursor_position
+            text = self.log_buffer.text
+            if pos < len(text):
+                # Find next newline
+                next_newline = text.find('\n', pos)
+                if next_newline >= 0:
+                    self.log_buffer.cursor_position = next_newline + 1
+                else:
+                    self.log_buffer.cursor_position = len(text)
             event.app.invalidate()
 
         @kb.add('pageup', filter=Condition(lambda: not self.waiting_for_input))
         def page_up_normal(event):
             """Page up in log (when not in input mode)"""
+            # Move up 10 lines
             for _ in range(10):
-                self.log_buffer.cursor_up()
+                pos = self.log_buffer.cursor_position
+                if pos > 0:
+                    text_before = self.log_buffer.text[:pos]
+                    last_newline = text_before.rfind('\n')
+                    if last_newline > 0:
+                        text_before_prev = text_before[:last_newline]
+                        prev_newline = text_before_prev.rfind('\n')
+                        self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
+                    else:
+                        self.log_buffer.cursor_position = 0
+                        break
             event.app.invalidate()
 
         @kb.add('pagedown', filter=Condition(lambda: not self.waiting_for_input))
         def page_down_normal(event):
             """Page down in log (when not in input mode)"""
+            # Move down 10 lines
             for _ in range(10):
-                self.log_buffer.cursor_down()
+                pos = self.log_buffer.cursor_position
+                text = self.log_buffer.text
+                if pos < len(text):
+                    next_newline = text.find('\n', pos)
+                    if next_newline >= 0:
+                        self.log_buffer.cursor_position = next_newline + 1
+                    else:
+                        self.log_buffer.cursor_position = len(text)
+                        break
             event.app.invalidate()
 
         # For input mode, use F-keys for scroll (less likely to conflict)
@@ -316,7 +357,19 @@ class PromptToolkitRouter:
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
-            self.log_buffer.cursor_up()
+
+            # Manual cursor positioning
+            pos = self.log_buffer.cursor_position
+            if pos > 0:
+                text_before = self.log_buffer.text[:pos]
+                last_newline = text_before.rfind('\n')
+                if last_newline > 0:
+                    text_before_prev = text_before[:last_newline]
+                    prev_newline = text_before_prev.rfind('\n')
+                    self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
+                else:
+                    self.log_buffer.cursor_position = 0
+
             if was_waiting and current_focus:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
@@ -327,7 +380,17 @@ class PromptToolkitRouter:
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
-            self.log_buffer.cursor_down()
+
+            # Manual cursor positioning
+            pos = self.log_buffer.cursor_position
+            text = self.log_buffer.text
+            if pos < len(text):
+                next_newline = text.find('\n', pos)
+                if next_newline >= 0:
+                    self.log_buffer.cursor_position = next_newline + 1
+                else:
+                    self.log_buffer.cursor_position = len(text)
+
             if was_waiting and current_focus:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
@@ -338,8 +401,21 @@ class PromptToolkitRouter:
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
+
+            # Move up 10 lines
             for _ in range(10):
-                self.log_buffer.cursor_up()
+                pos = self.log_buffer.cursor_position
+                if pos > 0:
+                    text_before = self.log_buffer.text[:pos]
+                    last_newline = text_before.rfind('\n')
+                    if last_newline > 0:
+                        text_before_prev = text_before[:last_newline]
+                        prev_newline = text_before_prev.rfind('\n')
+                        self.log_buffer.cursor_position = prev_newline + 1 if prev_newline >= 0 else 0
+                    else:
+                        self.log_buffer.cursor_position = 0
+                        break
+
             if was_waiting and current_focus:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
@@ -350,8 +426,19 @@ class PromptToolkitRouter:
             current_focus = event.app.layout.current_window
             was_waiting = self.waiting_for_input
             event.app.layout.focus(self.log_buffer)
+
+            # Move down 10 lines
             for _ in range(10):
-                self.log_buffer.cursor_down()
+                pos = self.log_buffer.cursor_position
+                text = self.log_buffer.text
+                if pos < len(text):
+                    next_newline = text.find('\n', pos)
+                    if next_newline >= 0:
+                        self.log_buffer.cursor_position = next_newline + 1
+                    else:
+                        self.log_buffer.cursor_position = len(text)
+                        break
+
             if was_waiting and current_focus:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
