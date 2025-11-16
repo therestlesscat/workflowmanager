@@ -283,10 +283,29 @@ class PromptToolkitRouter:
             """Exit on Ctrl+C or Ctrl+Q"""
             event.app.exit()
 
+        # Add a filter to detect any text input and reset scroll
+        from prompt_toolkit.key_binding.key_processor import KeyPress
+
+        @kb.add('<any>', filter=Condition(lambda: self.waiting_for_input))
+        def handle_any_key(event):
+            """Reset scroll on any text input"""
+            # Check if this is a regular character (not a control key)
+            key = event.key_sequence[0].key if event.key_sequence else None
+            # If it's a single character (text input), reset scroll
+            if key and len(key) == 1 and self.scroll_offset > 0:
+                self.scroll_offset = 0
+                self._update_log_display()
+                event.app.invalidate()
+
         @kb.add('enter')
         def handle_enter(event):
             """Handle Enter key for input submission"""
             if self.waiting_for_input and self.input_event:
+                # Reset scroll to bottom when submitting input
+                if self.scroll_offset > 0:
+                    self.scroll_offset = 0
+                    self._update_log_display()
+
                 # Get input value
                 response = self.input_buffer.text
 
@@ -301,8 +320,8 @@ class PromptToolkitRouter:
                 self.input_buffer.text = ""
 
                 # Echo input to log
-                self.log_buffer.insert_text(response + '\n')
-                self.log_buffer.cursor_position = len(self.log_buffer.text)
+                self.log_lines.append(response)
+                self._update_log_display()
 
                 # Refocus log
                 event.app.layout.focus(self.log_buffer)
