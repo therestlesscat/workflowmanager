@@ -281,9 +281,9 @@ class PromptToolkitRouter:
                 event.app.layout.focus(self.log_buffer)
 
         # Scroll bindings for log window
-        # Use Ctrl+Up/Down to scroll log even when input is focused
-        # These work by temporarily focusing the log buffer, performing the scroll, then refocusing input
-        @kb.add('c-up')
+        # Use Alt+Up/Down (or arrow keys when not in input) to scroll log
+        # Alt combinations are less likely to be captured by terminal emulator
+        @kb.add('escape', 'up')  # Alt+Up on many terminals
         @kb.add('up', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_up(event):
             """Scroll up in log"""
@@ -303,7 +303,7 @@ class PromptToolkitRouter:
             # Force redraw
             event.app.invalidate()
 
-        @kb.add('c-down')
+        @kb.add('escape', 'down')  # Alt+Down
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down(event):
             """Scroll down in log"""
@@ -315,7 +315,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('c-pageup')
+        @kb.add('escape', '[')  # Alt+[ for page up
         @kb.add('pageup')
         def page_up(event):
             """Page up in log"""
@@ -328,7 +328,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('c-pagedown')
+        @kb.add('escape', ']')  # Alt+] for page down
         @kb.add('pagedown')
         def page_down(event):
             """Page down in log"""
@@ -341,7 +341,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('c-home')
+        @kb.add('escape', 'h')  # Alt+H for home
         def go_home(event):
             """Go to start of log"""
             current_focus = event.app.layout.current_window
@@ -352,7 +352,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('c-end')
+        @kb.add('escape', 'e')  # Alt+E for end
         def go_end(event):
             """Go to end of log"""
             current_focus = event.app.layout.current_window
