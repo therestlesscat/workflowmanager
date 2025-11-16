@@ -334,11 +334,13 @@ class PromptToolkitRouter:
         def scroll_up_normal(event):
             """Scroll up in log (when not in input mode)"""
             # Use scroll offset approach
-            max_offset = max(0, len(self.log_lines) - 1)
+            if len(self.log_lines) == 0:
+                return
+            max_offset = len(self.log_lines) - 1
             if self.scroll_offset < max_offset:
                 self.scroll_offset += 1
                 self._update_log_display()
-            event.app.invalidate()
+                event.app.invalidate()
 
         @kb.add('down', filter=Condition(lambda: not self.waiting_for_input))
         def scroll_down_normal(event):
@@ -352,11 +354,15 @@ class PromptToolkitRouter:
         @kb.add('pageup', filter=Condition(lambda: not self.waiting_for_input))
         def page_up_normal(event):
             """Page up in log (when not in input mode)"""
+            if len(self.log_lines) == 0:
+                return
             # Scroll back 10 lines
-            max_offset = max(0, len(self.log_lines) - 1)
+            max_offset = len(self.log_lines) - 1
+            old_offset = self.scroll_offset
             self.scroll_offset = min(max_offset, self.scroll_offset + 10)
-            self._update_log_display()
-            event.app.invalidate()
+            if old_offset != self.scroll_offset:
+                self._update_log_display()
+                event.app.invalidate()
 
         @kb.add('pagedown', filter=Condition(lambda: not self.waiting_for_input))
         def page_down_normal(event):
@@ -375,11 +381,13 @@ class PromptToolkitRouter:
             """Scroll up in log (works in input mode)"""
             # Increase scroll offset (scroll back one line)
             # Cap at number of lines to prevent scrolling past the top
-            max_offset = max(0, len(self.log_lines) - 1)
+            if len(self.log_lines) == 0:
+                return
+            max_offset = len(self.log_lines) - 1
             if self.scroll_offset < max_offset:
                 self.scroll_offset += 1
                 self._update_log_display()
-            event.app.invalidate()
+                event.app.invalidate()
 
         @kb.add('f6', eager=True)  # F6 to scroll down
         @kb.add('down', eager=True, filter=Condition(lambda: self.waiting_for_input))
@@ -395,11 +403,15 @@ class PromptToolkitRouter:
         @kb.add('pageup', eager=True, filter=Condition(lambda: self.waiting_for_input))
         def page_up_input(event):
             """Page up in log (works in input mode)"""
+            if len(self.log_lines) == 0:
+                return
             # Scroll back 10 lines, cap at max offset
-            max_offset = max(0, len(self.log_lines) - 1)
+            max_offset = len(self.log_lines) - 1
+            old_offset = self.scroll_offset
             self.scroll_offset = min(max_offset, self.scroll_offset + 10)
-            self._update_log_display()
-            event.app.invalidate()
+            if old_offset != self.scroll_offset:
+                self._update_log_display()
+                event.app.invalidate()
 
         @kb.add('f8', eager=True)  # F8 for page down
         @kb.add('pagedown', eager=True, filter=Condition(lambda: self.waiting_for_input))
