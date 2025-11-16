@@ -206,12 +206,15 @@ class PromptToolkitRouter:
                 if self.current_prompt_event is not None:
                     self.current_prompt_event.set()
 
-                # Clear input
-                self.input_buffer.text = ""
+                # Clear input buffer properly
+                self.input_buffer.reset()
 
                 # Clear prompt state
                 self.current_prompt_event = None
                 self.current_response_holder = None
+
+                # Refocus log window
+                event.app.layout.focus(self.log_buffer)
 
         return kb
 
@@ -297,8 +300,8 @@ class PromptToolkitRouter:
         self.current_prompt_event = response_event
         self.current_response_holder = response_holder
 
-        # Clear input buffer
-        self.input_buffer.text = ""
+        # Clear input buffer properly
+        self.input_buffer.reset()
 
         # Write prompt to log
         self.write(prompt_text)
