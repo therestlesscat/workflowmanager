@@ -431,9 +431,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "user",
@@ -536,9 +534,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "user",
@@ -648,9 +644,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "user",
@@ -784,9 +778,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "user",
@@ -851,9 +843,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "user",
@@ -950,9 +940,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "system",
@@ -1063,9 +1051,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "system",
@@ -1213,9 +1199,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "prompt": "$state.color_combinations_prompt",
             "image_path": "$state.image_path"
           },
@@ -1324,9 +1308,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "system",
@@ -1519,9 +1501,7 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {
-              "model": "gpt-5"
-            },
+            "ai_config": {},
             "messages": [
               {
                 "role": "system",

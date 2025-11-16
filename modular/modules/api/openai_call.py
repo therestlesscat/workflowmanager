@@ -153,6 +153,7 @@ class OpenAICallModule(Module):
             temperature = merged_config.get('temperature', 0.7)
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
+            reasoning_effort = merged_config.get('reasoning_effort')
 
             # Get API endpoint from config (defaults to 'messages')
             api_endpoint = merged_config.get('api_endpoint', 'messages')
@@ -264,6 +265,10 @@ class OpenAICallModule(Module):
             if max_tokens is not None:
                 request_params["max_completion_tokens" if api_endpoint == 'responses' else "max_tokens"] = int(max_tokens)
 
+            # Add reasoning_effort if present in config
+            if reasoning_effort is not None:
+                request_params["reasoning_effort"] = reasoning_effort
+
             context.logger.debug("=== OpenAI API Request ===")
             context.logger.debug(f"Endpoint: {api_endpoint}")
             context.logger.debug(f"Model: {model}")
@@ -272,6 +277,8 @@ class OpenAICallModule(Module):
                 context.logger.debug(f"Max tokens: {max_tokens}")
             if response_format:
                 context.logger.debug(f"Response format: {response_format}")
+            if reasoning_effort:
+                context.logger.debug(f"Reasoning effort: {reasoning_effort}")
 
             # Sanitize request body for logging (shorten base64 data)
             sanitized_params = self._sanitize_for_logging(request_params)
