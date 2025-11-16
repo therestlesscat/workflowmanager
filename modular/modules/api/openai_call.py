@@ -399,7 +399,9 @@ class OpenAICallModule(Module):
             {"role": "system|user|assistant", "content": "text" or [{"type": "text", ...}]}
 
         Responses API format:
-            {"role": "developer|user|assistant", "content": [{"type": "input_text", "text": "..."}]}
+            {"role": "developer|user|assistant", "content": [{"type": "input_text|output_text", "text": "..."}]}
+
+        Note: User/developer messages use "input_text", assistant messages use "output_text"
 
         Args:
             messages: List of messages in chat completions format
@@ -417,10 +419,15 @@ class OpenAICallModule(Module):
             if role == "system":
                 role = "developer"
 
+            # Determine content type based on role
+            # Assistant messages use output_text, user/developer use input_text
+            text_type = "output_text" if role == "assistant" else "input_text"
+            image_type = "output_image" if role == "assistant" else "input_image"
+
             # Convert content to typed array format
             if isinstance(content, str):
                 # Simple string content
-                converted_content = [{"type": "input_text", "text": content}]
+                converted_content = [{"type": text_type, "text": content}]
             elif isinstance(content, list):
                 # Already in array format (e.g., vision API with images)
                 converted_content = []
@@ -430,7 +437,7 @@ class OpenAICallModule(Module):
                     if item_type == "text":
                         # Text content
                         converted_content.append({
-                            "type": "input_text",
+                            "type": text_type,
                             "text": item.get("text", "")
                         })
                     elif item_type == "image_url":
@@ -438,9 +445,9 @@ class OpenAICallModule(Module):
                         image_url_data = item.get("image_url", {})
                         url = image_url_data.get("url", "") if isinstance(image_url_data, dict) else image_url_data
 
-                        # For responses API, images use input_image type
+                        # For responses API, images use input_image or output_image
                         converted_content.append({
-                            "type": "input_image",
+                            "type": image_type,
                             "source": {"type": "url", "url": url}
                         })
                     else:
@@ -448,7 +455,7 @@ class OpenAICallModule(Module):
                         converted_content.append(item)
             else:
                 # Unexpected format, wrap as text
-                converted_content = [{"type": "input_text", "text": str(content)}]
+                converted_content = [{"type": text_type, "text": str(content)}]
 
             converted.append({
                 "role": role,
