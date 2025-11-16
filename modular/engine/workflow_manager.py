@@ -71,6 +71,9 @@ class WorkflowManager:
         # Register modules (would be auto-discovered in full implementation)
         self.registry.discover_modules()
 
+        # Build module name lookup map: {step_id: {module_name: module_index}}
+        self.module_name_map = self._build_module_name_map()
+
         # Initialize resume tracking
         # Use the same directory as state_path if provided, otherwise use workflow directory
         if state_path:
@@ -104,6 +107,36 @@ class WorkflowManager:
 
         with open(path, 'r', encoding='utf-8') as f:
             return json.load(f)
+
+    def _build_module_name_map(self) -> Dict[str, Dict[str, int]]:
+        """
+        Build a nested hashmap for fast module name lookups.
+
+        Returns:
+            Dict mapping step_id -> {module_name -> module_index}
+        """
+        name_map = {}
+
+        for step in self.workflow.get('steps', []):
+            step_id = step.get('step_id')
+            if not step_id:
+                continue
+
+            step_map = {}
+            for idx, module in enumerate(step.get('modules', [])):
+                module_name = module.get('name')
+                if module_name:
+                    if module_name in step_map:
+                        self.context.logger.warning(
+                            f"Duplicate module name '{module_name}' in step '{step_id}' - using first occurrence"
+                        )
+                    else:
+                        step_map[module_name] = idx
+
+            if step_map:
+                name_map[step_id] = step_map
+
+        return name_map
 
     def _get_input(self, prompt: str = "> ") -> str:
         """
@@ -610,6 +643,55 @@ class WorkflowManager:
 
         return True
 
+    def _resolve_module_index(self, step_id: str, module_target) -> Optional[int]:
+        """
+        Resolve module_target (name or index) to index within specified step.
+        Uses pre-built hashmap for O(1) name lookups.
+
+        Args:
+            step_id: The step ID containing the target module
+            module_target: Either a module name (str) or index (int)
+
+        Returns:
+            Resolved module index, or None if not found
+        """
+        # Find the step config to get module count for validation
+        step_config = None
+        for step in self.workflow.get('steps', []):
+            if step.get('step_id') == step_id:
+                step_config = step
+                break
+
+        if not step_config:
+            self.context.logger.error(f"Step '{step_id}' not found in workflow")
+            return None
+
+        modules = step_config.get('modules', [])
+
+        # If already an index, validate and return
+        if isinstance(module_target, int):
+            if 0 <= module_target < len(modules):
+                return module_target
+            else:
+                self.context.logger.error(
+                    f"Module index {module_target} out of bounds for step '{step_id}' (has {len(modules)} modules)"
+                )
+                return None
+
+        # If string, use hashmap for O(1) lookup
+        if isinstance(module_target, str):
+            step_map = self.module_name_map.get(step_id, {})
+            if module_target in step_map:
+                return step_map[module_target]
+
+            self.context.logger.error(
+                f"Module name '{module_target}' not found in step '{step_id}'"
+            )
+            return None
+
+        self.context.logger.error(f"Invalid module_target type: {type(module_target)}")
+        return None
+
     def _execute_step(self, step_config: Dict[str, Any]) -> bool:
         """
         Execute a single step (pipeline of modules) with inline retry support
@@ -635,6 +717,9 @@ class WorkflowManager:
 
         # Track module outputs within this step
         module_outputs = {}
+
+        # Get module name → index mapping for this step from pre-built hashmap
+        module_name_to_index = self.module_name_map.get(step_id, {})
 
         # Check if we should start from a specific module (for jump_back)
         start_from_module = step_config.get('_start_from_module_index', 0)
@@ -673,8 +758,29 @@ class WorkflowManager:
                 jump_back_target = outputs.get('jump_back_target')
                 if jump_back_target and jump_back_target in jump_back_options:
                     jump_config = jump_back_options[jump_back_target]
-                    target_step_id = jump_config.get('step_id')
-                    target_module_index = jump_config.get('module_index')
+
+                    # Support both new and legacy field names
+                    target_step_id = jump_config.get('target_step_id', jump_config.get('step_id'))
+                    module_target = jump_config.get('target_module_name', jump_config.get('module_index'))
+
+                    if target_step_id is None:
+                        self.context.logger.error("Jump back target missing step reference")
+                        return False
+
+                    if module_target is None:
+                        self.context.logger.error("Jump back target missing module reference")
+                        return False
+
+                    # Resolve module_target to actual index
+                    target_module_index = self._resolve_module_index(target_step_id, module_target)
+
+                    if target_module_index is None:
+                        return False  # Error already logged
+
+                    self.context.logger.debug(
+                        f"Resolved jump_back target '{module_target}' in step '{target_step_id}' "
+                        f"→ module index {target_module_index}"
+                    )
 
                     self.context.logger.info("")
                     self.context.logger.info("=" * 80)
@@ -693,22 +799,39 @@ class WorkflowManager:
             if retry_config.get('enabled', False) and outputs.get('retry_requested', False):
                 self.context.logger.debug(f"Retry requested at module {i}, retry_config: {retry_config}")
 
-                # This module wants to retry a previous module
-                retry_module_index = retry_config.get('retry_module_index')
-                self.context.logger.debug(f"retry_module_index: {retry_module_index}")
+                # Support both new and legacy field names
+                module_target = retry_config.get('target_module_name', retry_config.get('retry_module_index'))
+                self.context.logger.debug(f"module_target: {module_target}")
 
-                if retry_module_index is None:
-                    self.context.logger.error("Retry requested but retry_module_index not specified")
+                if module_target is None:
+                    self.context.logger.error("Retry requested but no retry target specified")
                     return False
 
-                # Validate retry_module_index
-                if retry_module_index < 0 or retry_module_index >= len(modules):
-                    self.context.logger.error(f"Invalid retry_module_index: {retry_module_index}")
+                # Resolve module_target to index (supports both name and index)
+                if isinstance(module_target, str):
+                    # Name-based lookup
+                    if module_target not in module_name_to_index:
+                        self.context.logger.error(
+                            f"Retry target module name '{module_target}' not found in step"
+                        )
+                        return False
+                    resolved_retry_index = module_name_to_index[module_target]
+                else:
+                    # Index-based (backward compatible)
+                    resolved_retry_index = int(module_target)
+
+                # Validate index bounds
+                if resolved_retry_index < 0 or resolved_retry_index >= len(modules):
+                    self.context.logger.error(f"Invalid retry index: {resolved_retry_index}")
                     return False
 
-                target_module_config = modules[retry_module_index]
+                self.context.logger.debug(
+                    f"Resolved retry target '{module_target}' → module index {resolved_retry_index}"
+                )
+
+                target_module_config = modules[resolved_retry_index]
                 target_module_id = target_module_config.get('module_id')
-                self.context.logger.debug(f"Target module: {retry_module_index} - {target_module_id}")
+                self.context.logger.debug(f"Target module: {resolved_retry_index} - {target_module_id}")
 
                 # Get retry parameters
                 modifiable_params = retry_config.get('modifiable_params', [])
@@ -776,7 +899,7 @@ class WorkflowManager:
                 # Show retry options
                 self.context.logger.info("")
                 self.context.logger.info("=" * 80)
-                self.context.logger.info(f"Retry requested for [Module {retry_module_index}] {target_module_id}")
+                self.context.logger.info(f"Retry requested for [Module {resolved_retry_index}] {target_module_id}")
                 self.context.logger.info(f"Attempt #{attempt_number}")
 
                 # Display history if not first attempt
@@ -1070,8 +1193,8 @@ class WorkflowManager:
 
                     self.context.logger.debug(f"Built conversation history with {len(messages)} messages")
 
-                # Clear state from retry_module_index onwards
-                for idx in range(retry_module_index, i + 1):
+                # Clear state from resolved_retry_index onwards
+                for idx in range(resolved_retry_index, i + 1):
                     mod_config = modules[idx]
                     output_mapping = mod_config.get('outputs_to_state', {})
                     for state_key in output_mapping.values():
@@ -1080,11 +1203,11 @@ class WorkflowManager:
 
                 # Jump back to retry_module_index to re-execute
                 self.context.logger.info("")
-                self.context.logger.info(f"Retrying from module {retry_module_index + 1}...")
+                self.context.logger.info(f"Retrying from module {resolved_retry_index + 1}...")
                 self.context.logger.info("=" * 80)
                 self.context.logger.info("")
 
-                i = retry_module_index
+                i = resolved_retry_index
                 continue
 
             # Move to next module

@@ -158,7 +158,6 @@ def main():
     root_logger.addHandler(file_handler)
 
     # Also redirect stderr to the log file to capture Textual errors
-    import sys
     class TeeStderr:
         def __init__(self, file_path):
             self.terminal = sys.stderr
