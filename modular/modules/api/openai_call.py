@@ -323,22 +323,37 @@ class OpenAICallModule(Module):
             if api_endpoint == 'responses':
                 # Responses API format: response has output array
                 # Check if response used tool (function call) for JSON
+                context.logger.debug(f"Response object type: {type(response)}")
+                context.logger.debug(f"Response has output: {hasattr(response, 'output')}")
+
                 if hasattr(response, 'output') and response.output:
                     # output is a list of message objects
                     last_message = response.output[-1] if isinstance(response.output, list) else response.output
+                    context.logger.debug(f"Last message type: {type(last_message)}")
+                    context.logger.debug(f"Last message has content: {hasattr(last_message, 'content')}")
 
-                    if hasattr(last_message, 'content'):
+                    # Check if the message itself is a tool call (ResponseFunctionToolCall)
+                    if hasattr(last_message, 'arguments'):
+                        # The message IS the tool call - extract arguments directly
+                        response_text = last_message.arguments
+                        context.logger.debug(f"Extracted arguments from message: {response_text[:100]}...")
+                    elif hasattr(last_message, 'content'):
                         # content is a list of content items
                         content_items = last_message.content if isinstance(last_message.content, list) else [last_message.content]
+                        context.logger.debug(f"Content items count: {len(content_items)}")
 
                         # Check for tool calls (function responses with JSON)
                         text_parts = []
                         response_text = None
-                        for item in content_items:
+                        for i, item in enumerate(content_items):
+                            context.logger.debug(f"Item {i} type: {type(item)}")
+                            context.logger.debug(f"Item {i} has arguments: {hasattr(item, 'arguments')}")
+
                             # Tool call has type and arguments
                             if hasattr(item, 'arguments'):
                                 # This is a tool call - extract the JSON arguments
                                 response_text = item.arguments
+                                context.logger.debug(f"Extracted arguments: {response_text[:100]}...")
                                 break
                             elif hasattr(item, 'text'):
                                 text_parts.append(item.text)
@@ -352,6 +367,7 @@ class OpenAICallModule(Module):
                         # If no tool call found, join text parts
                         if response_text is None:
                             response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
+                            context.logger.debug(f"No tool call found, using text parts or str(content)")
                     else:
                         response_text = str(last_message)
                 else:
