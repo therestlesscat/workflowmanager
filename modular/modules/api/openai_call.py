@@ -236,10 +236,19 @@ class OpenAICallModule(Module):
                     "input": converted_input
                 }
 
-                # Responses API doesn't support response_format parameter
-                # Instead, rely on prompt instructions to return JSON
-                # The markdown fence stripping will extract the JSON from the response
-                # Note: tools/tool_choice approach returns empty arguments, so we skip it
+                # Responses API uses text.format for JSON schema enforcement
+                if response_format is not None and response_format.get('type') == 'json_object':
+                    request_params["text"] = {
+                        "format": {
+                            "type": "json_schema",
+                            "name": "response_schema",
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": True
+                            },
+                            "strict": True
+                        }
+                    }
             else:
                 # Chat completions format (default)
                 request_params = {
