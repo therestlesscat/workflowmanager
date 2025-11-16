@@ -255,6 +255,11 @@ class OpenAICallModule(Module):
                             }
                         }
                     ]
+                    # Force the model to use the return_json tool
+                    request_params["tool_choice"] = {
+                        "type": "function",
+                        "name": "return_json"
+                    }
             else:
                 # Chat completions format (default)
                 request_params = {
