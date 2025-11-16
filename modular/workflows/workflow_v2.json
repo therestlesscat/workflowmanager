@@ -417,15 +417,88 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.\n\n⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):\nOf the 5 aesthetic concepts, you MUST generate:\n• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)\n• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)\n\nThis 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.\n\nGiven the selected tone of {{tone_selection}}, theme of {{theme_selection}}, and clarifiers {{clarifiers}}, generate 5 distinct aesthetic concepts.\n\n{{retry_feedback}}\n\nFor each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.\n\nRULES:\n- Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.\n- All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.\n- Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"aesthetic_concepts\": [\n    {\n      \"aesthetic_title\": \"string\",\n      \"aesthetic_description\": \"string\",\n      \"aesthetic_emotional_summary\": \"string\",\n      \"ideas\": [\n        {\n          \"title\": \"string\",\n          \"visual_description\": \"string\",\n          \"emotional_summary\": \"string\",\n          \"camera_framing\": \"string\",\n          \"lighting_palette\": \"string\",\n          \"motion_emphasis\": \"string\",\n          \"loopability\": true\n        }\n      ]\n    }\n  ]\n}",
+            "template": "Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.\n\n⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):\nOf the 5 aesthetic concepts, you MUST generate:\n• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)\n• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)\n\nThis 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.\n\nGiven the selected tone of {{tone_selection}}, theme of {{theme_selection}}, and clarifiers {{clarifiers}}, generate 5 distinct aesthetic concepts.\n\n{{retry_feedback}}\n\nFor each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.\n\nRULES:\n- Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.\n- All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.\n- Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry.",
             "variables": {
               "tone_selection": "$state.tone_selection",
               "theme_selection": "$state.theme_selection",
               "clarifiers": "$state.brightness_level, $state.visual_style, $state.motion_strength"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "aesthetic_concepts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "aesthetic_title": {
+                        "type": "string"
+                      },
+                      "aesthetic_description": {
+                        "type": "string"
+                      },
+                      "aesthetic_emotional_summary": {
+                        "type": "string"
+                      },
+                      "ideas": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "visual_description": {
+                              "type": "string"
+                            },
+                            "emotional_summary": {
+                              "type": "string"
+                            },
+                            "camera_framing": {
+                              "type": "string"
+                            },
+                            "lighting_palette": {
+                              "type": "string"
+                            },
+                            "motion_emphasis": {
+                              "type": "string"
+                            },
+                            "loopability": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "visual_description",
+                            "emotional_summary",
+                            "camera_framing",
+                            "lighting_palette",
+                            "motion_emphasis",
+                            "loopability"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "aesthetic_title",
+                      "aesthetic_description",
+                      "aesthetic_emotional_summary",
+                      "ideas"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "aesthetic_concepts"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "aesthetic_concepts_prompt"
+            "rendered": "aesthetic_concepts_prompt",
+            "output_schema": "aesthetic_concepts_schema"
           }
         },
         {
@@ -437,7 +510,8 @@
                 "role": "user",
                 "content": "$state.aesthetic_concepts_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.aesthetic_concepts_schema"
           },
           "outputs_to_state": {
             "response": "aesthetic_concepts_response"
@@ -607,7 +681,7 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "You are generating text-to-image prompts for 6 different AI models. Each prompt must be fully self-contained and optimized for its specific model.\n\n{{prompt_retry_feedback}}\n\nPREVIOUS PROMPTS (if regenerating specific groups):\n{{previous_prompts}}\n\nIMPORTANT: If the regeneration instructions say \"KEEP UNCHANGED\" for a group, you MUST return the exact previous prompts for that group without any modifications.\n\n=== SELECTED AESTHETIC CONCEPT & IDEA (CRITICAL CONTEXT) ===\n\nAesthetic Concept: {{aesthetic_title}}\nAesthetic Description: {{aesthetic_description}}\nAesthetic Emotional Summary: {{aesthetic_emotional_summary}}\n\nSelected Idea: {{idea_title}}\nIdea Visual Description: {{idea_visual_description}}\nIdea Emotional Summary: {{idea_emotional_summary}}\nIdea Camera Framing: {{idea_camera_framing}}\nIdea Lighting Palette: {{idea_lighting_palette}}\nIdea Motion Emphasis: {{idea_motion_emphasis}}\n\nIMPORTANT: ALL generated prompts MUST align with and reflect the above aesthetic concept and selected idea. The visual description, emotional tone, and style from the aesthetic concept are MANDATORY and must be clearly present in every prompt.\n\n=== EXPANDED SCENE DETAILS ===\n\nEnvironment: {{environment_type}}\nCamera: {{camera_framing}}\nLighting: {{light_direction}}\nColor Tone: {{emotional_color_tone}}\nObjects: {{object_placement}}\nContrast: {{visual_contrast}}\n\nMotion Anchors:\n- Layer 1: {{layer1_element}} - {{layer1_motion}} ({{layer1_speed}})\n- Layer 2: {{layer2_element}} - {{layer2_motion}} ({{layer2_speed}})\n- Layer 3: {{layer3_element}} - {{layer3_motion}} ({{layer3_speed}})\n- Layer 4: {{layer4_element}} - {{layer4_motion}} ({{layer4_speed}})\n\n=== GLOBAL RULES FOR ALL MODELS ===\n\n• Every prompt must be fully self-contained (no cross-reference like \"same as above\")\n• Maintain identical composition, lighting direction (~5500 K unless specified otherwise), tone, and motion anchors across models\n• Use anime/lofi art style inspired by Studio Ghibli cinematic realism\n• Ensure Motion 2.0 compatibility: stable geometry, clear motion anchors (light/air/shadow/particles)\n• Aspect ratio default: 2:3 (vertical)\n• Composition hierarchy: Subject → Environment → Light → Palette → Texture\n• CRITICAL: Stay true to the selected aesthetic concept and idea - the visual description and emotional tone must be clearly reflected\n\nGenerate 6 model-specific prompts following these requirements:\n\n1. SORA_2_A — Ultra-Cinematic Anime Realism:\n   • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics\n   • Include the words \"cel-shaded\" and \"hand-drawn\"\n   • Emphasize cinematic lighting depth with anime gradients\n   • Avoid photoreal texture terms (8K, photographic skin detail, etc.)\n   • Create warm subject-environment contrast\n   • Maintain hand-drawn feel with soft anime gradients\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n2. SORA_1_A — Stability-Focused Anime Base:\n   • You are generating a prompt for SORA 1, which prioritizes stability and consistent geometry\n   • Use short, balanced phrasing (e.g., \"soft morning anime light,\" \"gentle gradient shade\")\n   • Avoid complex camera angles and elaborate light rigs\n   • Prioritize consistent geometry and exposure\n   • Keep descriptions concise (2-3 sentences ideal)\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n3. PHOENIX_1_0_A — Filmic Anime Depth + Environment Richness:\n   • You are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds\n   • Use \"anime film still,\" \"hand-painted background,\" \"painterly gradient lighting\"\n   • Describe environment materials in detail (wood grain, foliage texture, cloud layers)\n   • Avoid harsh digital sharpness\n   • Emphasize atmospheric depth and painterly quality\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n4. LEONARDO_ANIME_XL_A — Vivid Anime Realism:\n   • You are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details\n   • Use \"anime illustration\" and \"hand-drawn Japanese animation style\"\n   • Include micro-details (hair strands, cel folds, fabric textures)\n   • Emphasize balanced lighting and expressive color\n   • Prioritize color vibrancy over photorealism\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n5. MIDJOURNEY_A — Structured Layered Prompt (Tone-Accurate / Cinematic)\n\nCRITICAL AESTHETIC FOUNDATION:\n• The selected aesthetic concept ({{aesthetic_title}}: {{aesthetic_description}}) and idea ({{idea_title}}: {{idea_visual_description}}) are MANDATORY foundation for this prompt\n• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections\n• The emotional tone ({{aesthetic_emotional_summary}}, {{idea_emotional_summary}}) must be clearly present throughout\n\nUSE STRUCTURED LAYERED PROMPT TEMPLATE:\n\nMIDJOURNEY STRUCTURED TEMPLATE FORMAT:\n\nArt Style: [aesthetic] + [rendering technique] + [visual qualities]\nExample: \"anime/ghibli/lofi style, clean cel shading with soft natural gradients\"\n\nMANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]\nExample: \"Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread].\"\n\nOrdered description\n1) [Primary Subject] ([role/purpose in scene])\n- [Sub-element 1]: [detailed description with visual specifics, placement, textures]\n- [Sub-element 2]: [detailed description with lighting interaction, effects]\n- [Sub-element N]: [relationship to other elements, atmospheric integration]\n\n2) [Secondary Subject or Environment] ([clarification of role])\n- [Feature 1]: [description with materials, scale, visual accents]\n- [Feature 2]: [placement, relationship to primary subject]\n\n3) [Environment & props] ([atmospheric role])\n- [Ground/surface]: [material, texture, details]\n- [Background features]: [placement, description, scale]\n- [Atmospheric elements]: [particles, effects, distant features]\n\nN) Composition & framing\n- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]\n- [Horizon placement]; [subject positioning]; [focal points]\n- [Depth/parallax elements]; [framing devices]\n\nN+1) Lighting & atmosphere\n- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)\n- [Fill/bounce light sources] from [direction/surface]\n- [Specular highlights] on [surfaces]; [atmospheric effects]\n- [Visibility notes for clarity]; [special light sources and their role]\n\nN+2) Color palette\n- [Primary color relationships] vs [contrasting colors]\n- [Material/surface colors]; [accent colors]\n- [Atmospheric color shifts]\n\nN+3) Motion/technical notes\n- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]\n- [Longer period motions]; [looped effects]\n- Anti-flicker intent via [technical approaches]\n- [Geometry/spatial locks for stability]\n\n--niji 6 --ar 2:3 --style raw --q 2\n\nCHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):\n• Identity & build: character type, physique, demeanor\n• Pose & orientation: position, angle, stance, movement direction\n• Silhouette: clarity, rim lighting, readability\n• Outfit: clothing, materials, colors, environmental effects\n• Gear carried: items, attachment method, size, accents\n• Scale: size relative to frame and elements\n\nLAYER ORDERING RULES:\n• Order layers from most important to least important\n• Higher importance = more detail\n• Use 3-7 layers depending on scene complexity\n• Top layers (1-2): Richest detail\n• Middle layers (3-4): Moderate detail\n• Lower layers (5-7): Concise descriptions\n\nFOR THIS VARIANT (A - Tone-Accurate / Cinematic):\n• Emotionally aligned with selected aesthetic tone\n• Expressive gradient lighting with cinematic softness\n• Rich atmospheric depth\n• Include all motion anchors from animation plan\n• Grounded in the selected aesthetic concept's visual style\n\nIMPORTANT LIMITATIONS:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)\n• Every element must be self-contained - no cross-references\n\n6. MIDJOURNEY_B — Full Cinematic/Theatrical Description (Neutral / Stability-Optimized)\n\nCRITICAL AESTHETIC FOUNDATION:\n• Begin by grounding the description in the selected aesthetic concept ({{aesthetic_title}}: {{aesthetic_description}}) and idea ({{idea_title}}: {{idea_visual_description}})\n• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description\n• Reference the aesthetic's key visual elements explicitly in the description\n\nFORMAT: Write as flowing, theatrical description (NOT structured template)\n• Full cinematic narrative that paints the complete picture\n• Rich, immersive prose that describes the scene as if directing a film\n• Natural flowing language, not bullet points or structured sections\n\nCONTENT TO INCLUDE (in natural prose):\n• Art style foundation (anime/ghibli/lofi style, cel shading) integrated with aesthetic concept\n• Complete scene setting and environment with materials and textures\n• Primary subject(s) with full visual details (if characters: physique, pose, outfit, scale)\n• Secondary elements and background features\n• Composition and camera perspective (type, height, focal length)\n• Lighting setup with color temperature (~5500K for this variant), direction, quality, and atmospheric effects\n• Color palette and atmospheric qualities\n• Material textures and surface qualities\n• Motion elements: {{layer1_element}} ({{layer1_motion}} at {{layer1_speed}}), {{layer2_element}} ({{layer2_motion}} at {{layer2_speed}}), {{layer3_element}} ({{layer3_motion}} at {{layer3_speed}}), {{layer4_element}} ({{layer4_motion}} at {{layer4_speed}})\n• Emotional atmosphere aligned with aesthetic concept\n\nFOR THIS VARIANT (B - Neutral / Stability-Optimized):\n• Neutral daylight, flatter tones (~5500K)\n• Simplified motion anchors for animation stability\n• Explicit geometric structure and clear depth separation\n• Balanced, stable composition\n• Include all motion anchors from animation plan\n\nEXAMPLE APPROACH:\n\"In the [aesthetic style], we see [complete cinematic description of the scene]. The composition captures [primary subject details with materials, lighting, placement]. [Environment description with atmospheric qualities]. The camera [framing and perspective details]. Lighting flows from [direction and quality], creating [specific lighting effects] at approximately 5500K. The color palette features [palette description]. [Motion anchor 1] moves [description], while [motion anchor 2-4 descriptions]. The overall atmosphere embodies [emotional tone aligned with aesthetic]. --niji 6 --ar 2:3 --style raw --q 2\"\n\nIMPORTANT LIMITATIONS:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)\n• Every element must be self-contained - no cross-references\n• End with: --niji 6 --ar 2:3 --style raw --q 2\n\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"prompts\": {\n    \"SORA_2_A\": \"string\",\n    \"SORA_1_A\": \"string\",\n    \"PHOENIX_1_0_A\": \"string\",\n    \"LEONARDO_ANIME_XL_A\": \"string\",\n    \"MIDJOURNEY_A\": \"string\",\n    \"MIDJOURNEY_B\": \"string\"\n  }\n}",
+            "template": "You are generating text-to-image prompts for 6 different AI models. Each prompt must be fully self-contained and optimized for its specific model.\n\n{{prompt_retry_feedback}}\n\nPREVIOUS PROMPTS (if regenerating specific groups):\n{{previous_prompts}}\n\nIMPORTANT: If the regeneration instructions say \"KEEP UNCHANGED\" for a group, you MUST return the exact previous prompts for that group without any modifications.\n\n=== SELECTED AESTHETIC CONCEPT & IDEA (CRITICAL CONTEXT) ===\n\nAesthetic Concept: {{aesthetic_title}}\nAesthetic Description: {{aesthetic_description}}\nAesthetic Emotional Summary: {{aesthetic_emotional_summary}}\n\nSelected Idea: {{idea_title}}\nIdea Visual Description: {{idea_visual_description}}\nIdea Emotional Summary: {{idea_emotional_summary}}\nIdea Camera Framing: {{idea_camera_framing}}\nIdea Lighting Palette: {{idea_lighting_palette}}\nIdea Motion Emphasis: {{idea_motion_emphasis}}\n\nIMPORTANT: ALL generated prompts MUST align with and reflect the above aesthetic concept and selected idea. The visual description, emotional tone, and style from the aesthetic concept are MANDATORY and must be clearly present in every prompt.\n\n=== EXPANDED SCENE DETAILS ===\n\nEnvironment: {{environment_type}}\nCamera: {{camera_framing}}\nLighting: {{light_direction}}\nColor Tone: {{emotional_color_tone}}\nObjects: {{object_placement}}\nContrast: {{visual_contrast}}\n\nMotion Anchors:\n- Layer 1: {{layer1_element}} - {{layer1_motion}} ({{layer1_speed}})\n- Layer 2: {{layer2_element}} - {{layer2_motion}} ({{layer2_speed}})\n- Layer 3: {{layer3_element}} - {{layer3_motion}} ({{layer3_speed}})\n- Layer 4: {{layer4_element}} - {{layer4_motion}} ({{layer4_speed}})\n\n=== GLOBAL RULES FOR ALL MODELS ===\n\n• Every prompt must be fully self-contained (no cross-reference like \"same as above\")\n• Maintain identical composition, lighting direction (~5500 K unless specified otherwise), tone, and motion anchors across models\n• Use anime/lofi art style inspired by Studio Ghibli cinematic realism\n• Ensure Motion 2.0 compatibility: stable geometry, clear motion anchors (light/air/shadow/particles)\n• Aspect ratio default: 2:3 (vertical)\n• Composition hierarchy: Subject → Environment → Light → Palette → Texture\n• CRITICAL: Stay true to the selected aesthetic concept and idea - the visual description and emotional tone must be clearly reflected\n\nGenerate 6 model-specific prompts following these requirements:\n\n1. SORA_2_A — Ultra-Cinematic Anime Realism:\n   • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics\n   • Include the words \"cel-shaded\" and \"hand-drawn\"\n   • Emphasize cinematic lighting depth with anime gradients\n   • Avoid photoreal texture terms (8K, photographic skin detail, etc.)\n   • Create warm subject-environment contrast\n   • Maintain hand-drawn feel with soft anime gradients\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n2. SORA_1_A — Stability-Focused Anime Base:\n   • You are generating a prompt for SORA 1, which prioritizes stability and consistent geometry\n   • Use short, balanced phrasing (e.g., \"soft morning anime light,\" \"gentle gradient shade\")\n   • Avoid complex camera angles and elaborate light rigs\n   • Prioritize consistent geometry and exposure\n   • Keep descriptions concise (2-3 sentences ideal)\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n3. PHOENIX_1_0_A — Filmic Anime Depth + Environment Richness:\n   • You are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds\n   • Use \"anime film still,\" \"hand-painted background,\" \"painterly gradient lighting\"\n   • Describe environment materials in detail (wood grain, foliage texture, cloud layers)\n   • Avoid harsh digital sharpness\n   • Emphasize atmospheric depth and painterly quality\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n4. LEONARDO_ANIME_XL_A — Vivid Anime Realism:\n   • You are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details\n   • Use \"anime illustration\" and \"hand-drawn Japanese animation style\"\n   • Include micro-details (hair strands, cel folds, fabric textures)\n   • Emphasize balanced lighting and expressive color\n   • Prioritize color vibrancy over photorealism\n   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors\n\n5. MIDJOURNEY_A — Structured Layered Prompt (Tone-Accurate / Cinematic)\n\nCRITICAL AESTHETIC FOUNDATION:\n• The selected aesthetic concept ({{aesthetic_title}}: {{aesthetic_description}}) and idea ({{idea_title}}: {{idea_visual_description}}) are MANDATORY foundation for this prompt\n• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections\n• The emotional tone ({{aesthetic_emotional_summary}}, {{idea_emotional_summary}}) must be clearly present throughout\n\nUSE STRUCTURED LAYERED PROMPT TEMPLATE:\n\nMIDJOURNEY STRUCTURED TEMPLATE FORMAT:\n\nArt Style: [aesthetic] + [rendering technique] + [visual qualities]\nExample: \"anime/ghibli/lofi style, clean cel shading with soft natural gradients\"\n\nMANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]\nExample: \"Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread].\"\n\nOrdered description\n1) [Primary Subject] ([role/purpose in scene])\n- [Sub-element 1]: [detailed description with visual specifics, placement, textures]\n- [Sub-element 2]: [detailed description with lighting interaction, effects]\n- [Sub-element N]: [relationship to other elements, atmospheric integration]\n\n2) [Secondary Subject or Environment] ([clarification of role])\n- [Feature 1]: [description with materials, scale, visual accents]\n- [Feature 2]: [placement, relationship to primary subject]\n\n3) [Environment & props] ([atmospheric role])\n- [Ground/surface]: [material, texture, details]\n- [Background features]: [placement, description, scale]\n- [Atmospheric elements]: [particles, effects, distant features]\n\nN) Composition & framing\n- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]\n- [Horizon placement]; [subject positioning]; [focal points]\n- [Depth/parallax elements]; [framing devices]\n\nN+1) Lighting & atmosphere\n- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)\n- [Fill/bounce light sources] from [direction/surface]\n- [Specular highlights] on [surfaces]; [atmospheric effects]\n- [Visibility notes for clarity]; [special light sources and their role]\n\nN+2) Color palette\n- [Primary color relationships] vs [contrasting colors]\n- [Material/surface colors]; [accent colors]\n- [Atmospheric color shifts]\n\nN+3) Motion/technical notes\n- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]\n- [Longer period motions]; [looped effects]\n- Anti-flicker intent via [technical approaches]\n- [Geometry/spatial locks for stability]\n\n--niji 6 --ar 2:3 --style raw --q 2\n\nCHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):\n• Identity & build: character type, physique, demeanor\n• Pose & orientation: position, angle, stance, movement direction\n• Silhouette: clarity, rim lighting, readability\n• Outfit: clothing, materials, colors, environmental effects\n• Gear carried: items, attachment method, size, accents\n• Scale: size relative to frame and elements\n\nLAYER ORDERING RULES:\n• Order layers from most important to least important\n• Higher importance = more detail\n• Use 3-7 layers depending on scene complexity\n• Top layers (1-2): Richest detail\n• Middle layers (3-4): Moderate detail\n• Lower layers (5-7): Concise descriptions\n\nFOR THIS VARIANT (A - Tone-Accurate / Cinematic):\n• Emotionally aligned with selected aesthetic tone\n• Expressive gradient lighting with cinematic softness\n• Rich atmospheric depth\n• Include all motion anchors from animation plan\n• Grounded in the selected aesthetic concept's visual style\n\nIMPORTANT LIMITATIONS:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)\n• Every element must be self-contained - no cross-references\n\n6. MIDJOURNEY_B — Full Cinematic/Theatrical Description (Neutral / Stability-Optimized)\n\nCRITICAL AESTHETIC FOUNDATION:\n• Begin by grounding the description in the selected aesthetic concept ({{aesthetic_title}}: {{aesthetic_description}}) and idea ({{idea_title}}: {{idea_visual_description}})\n• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description\n• Reference the aesthetic's key visual elements explicitly in the description\n\nFORMAT: Write as flowing, theatrical description (NOT structured template)\n• Full cinematic narrative that paints the complete picture\n• Rich, immersive prose that describes the scene as if directing a film\n• Natural flowing language, not bullet points or structured sections\n\nCONTENT TO INCLUDE (in natural prose):\n• Art style foundation (anime/ghibli/lofi style, cel shading) integrated with aesthetic concept\n• Complete scene setting and environment with materials and textures\n• Primary subject(s) with full visual details (if characters: physique, pose, outfit, scale)\n• Secondary elements and background features\n• Composition and camera perspective (type, height, focal length)\n• Lighting setup with color temperature (~5500K for this variant), direction, quality, and atmospheric effects\n• Color palette and atmospheric qualities\n• Material textures and surface qualities\n• Motion elements: {{layer1_element}} ({{layer1_motion}} at {{layer1_speed}}), {{layer2_element}} ({{layer2_motion}} at {{layer2_speed}}), {{layer3_element}} ({{layer3_motion}} at {{layer3_speed}}), {{layer4_element}} ({{layer4_motion}} at {{layer4_speed}})\n• Emotional atmosphere aligned with aesthetic concept\n\nFOR THIS VARIANT (B - Neutral / Stability-Optimized):\n• Neutral daylight, flatter tones (~5500K)\n• Simplified motion anchors for animation stability\n• Explicit geometric structure and clear depth separation\n• Balanced, stable composition\n• Include all motion anchors from animation plan\n\nEXAMPLE APPROACH:\n\"In the [aesthetic style], we see [complete cinematic description of the scene]. The composition captures [primary subject details with materials, lighting, placement]. [Environment description with atmospheric qualities]. The camera [framing and perspective details]. Lighting flows from [direction and quality], creating [specific lighting effects] at approximately 5500K. The color palette features [palette description]. [Motion anchor 1] moves [description], while [motion anchor 2-4 descriptions]. The overall atmosphere embodies [emotional tone aligned with aesthetic]. --niji 6 --ar 2:3 --style raw --q 2\"\n\nIMPORTANT LIMITATIONS:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)\n• Every element must be self-contained - no cross-references\n• End with: --niji 6 --ar 2:3 --style raw --q 2",
             "variables": {
               "aesthetic_title": "$state.selected_concept.aesthetic_title",
               "aesthetic_description": "$state.selected_concept.aesthetic_description",
@@ -637,10 +711,52 @@
               "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
               "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed",
               "previous_prompts": "$state._previous_prompts"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "prompts": {
+                  "type": "object",
+                  "properties": {
+                    "SORA_2_A": {
+                      "type": "string"
+                    },
+                    "SORA_1_A": {
+                      "type": "string"
+                    },
+                    "PHOENIX_1_0_A": {
+                      "type": "string"
+                    },
+                    "LEONARDO_ANIME_XL_A": {
+                      "type": "string"
+                    },
+                    "MIDJOURNEY_A": {
+                      "type": "string"
+                    },
+                    "MIDJOURNEY_B": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "SORA_2_A",
+                    "SORA_1_A",
+                    "PHOENIX_1_0_A",
+                    "LEONARDO_ANIME_XL_A",
+                    "MIDJOURNEY_A",
+                    "MIDJOURNEY_B"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "prompts"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "prompt_generation_prompt"
+            "rendered": "prompt_generation_prompt",
+            "output_schema": "prompt_generation_schema"
           }
         },
         {
@@ -652,7 +768,8 @@
                 "role": "user",
                 "content": "$state.prompt_generation_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.prompt_generation_schema"
           },
           "outputs_to_state": {
             "response": "generated_prompts"
@@ -766,17 +883,50 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "IMAGE ANALYSIS FOR VIDEO GENERATION:\n\nYou are analyzing a generated anime/lofi-style image to extract precise visual details for video prompt generation.\n\nYour analysis must capture:\n\n1. **Visual Composition:**\n   - Subject positioning and posture (if human/character present)\n   - Environment layout and spatial arrangement\n   - Foreground, midground, background elements\n   - Framing and aspect ratio\n\n2. **Lighting & Atmosphere:**\n   - Light source direction and intensity\n   - Color temperature (warm/cool/neutral)\n   - Shadow placement and softness\n   - Overall exposure level (bright/balanced/dim)\n   - Atmospheric effects (haze, glow, reflections)\n\n3. **Color Palette:**\n   - Dominant colors\n   - Secondary accent colors\n   - Color harmony and contrast\n   - Saturation level\n\n4. **Texture & Style:**\n   - Art style confirmation (cel-shaded, hand-drawn, painterly)\n   - Line work quality (clean outlines, soft edges)\n   - Texture details (fabric, surfaces, materials)\n\n5. **Motion Potential:**\n   - Which elements could have natural environmental motion (light, air, water, shadows, steam, dust, foliage)\n   - Static elements that should remain motionless\n   - Suggested motion layers based on visible environmental elements\n\n6. **Differences from Original Plan:**\n   - Note any significant deviations from the original scene summary\n   - Identify new visual elements not in the original plan\n   - Highlight important details to preserve in video generation\n\nOriginal scene plan for reference:\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n\nProvide detailed visual analysis covering composition, lighting, colors, textures, motion potential, and any differences from the original plan.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"visual_composition\": \"string\",\n  \"lighting_atmosphere\": \"string\",\n  \"color_palette\": \"string\",\n  \"texture_style\": \"string\",\n  \"motion_potential\": \"string\",\n  \"differences_from_plan\": \"string\"\n}",
+            "template": "IMAGE ANALYSIS FOR VIDEO GENERATION:\n\nYou are analyzing a generated anime/lofi-style image to extract precise visual details for video prompt generation.\n\nYour analysis must capture:\n\n1. **Visual Composition:**\n   - Subject positioning and posture (if human/character present)\n   - Environment layout and spatial arrangement\n   - Foreground, midground, background elements\n   - Framing and aspect ratio\n\n2. **Lighting & Atmosphere:**\n   - Light source direction and intensity\n   - Color temperature (warm/cool/neutral)\n   - Shadow placement and softness\n   - Overall exposure level (bright/balanced/dim)\n   - Atmospheric effects (haze, glow, reflections)\n\n3. **Color Palette:**\n   - Dominant colors\n   - Secondary accent colors\n   - Color harmony and contrast\n   - Saturation level\n\n4. **Texture & Style:**\n   - Art style confirmation (cel-shaded, hand-drawn, painterly)\n   - Line work quality (clean outlines, soft edges)\n   - Texture details (fabric, surfaces, materials)\n\n5. **Motion Potential:**\n   - Which elements could have natural environmental motion (light, air, water, shadows, steam, dust, foliage)\n   - Static elements that should remain motionless\n   - Suggested motion layers based on visible environmental elements\n\n6. **Differences from Original Plan:**\n   - Note any significant deviations from the original scene summary\n   - Identify new visual elements not in the original plan\n   - Highlight important details to preserve in video generation\n\nOriginal scene plan for reference:\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n\nProvide detailed visual analysis covering composition, lighting, colors, textures, motion potential, and any differences from the original plan.",
             "variables": {
               "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
               "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
               "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
               "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
               "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "visual_composition": {
+                  "type": "string"
+                },
+                "lighting_atmosphere": {
+                  "type": "string"
+                },
+                "color_palette": {
+                  "type": "string"
+                },
+                "texture_style": {
+                  "type": "string"
+                },
+                "motion_potential": {
+                  "type": "string"
+                },
+                "differences_from_plan": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "visual_composition",
+                "lighting_atmosphere",
+                "color_palette",
+                "texture_style",
+                "motion_potential",
+                "differences_from_plan"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "image_analysis_prompt"
+            "rendered": "image_analysis_prompt",
+            "output_schema": "image_analysis_schema"
           }
         },
         {
@@ -789,7 +939,8 @@
                 "content": "$state.image_analysis_prompt"
               }
             ],
-            "image_path": "$state.image_path"
+            "image_path": "$state.image_path",
+            "output_schema": "$state.image_analysis_schema"
           },
           "outputs_to_state": {
             "response": "image_analysis"
@@ -812,7 +963,7 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "GENERATE VIDEO ANIMATION PROMPTS\n\nYou are generating video prompts for Motion 2.0 and Midjourney Animate based on the actual generated image.\n\nGLOBAL RULES:\n• All prompts describe 5-second looping clips with seamless continuity\n• Camera must remain completely static (no zoom, pan, tilt, parallax, or focus shift)\n• Human subjects remain 100% motionless (no breathing, blinking, posture changes, mouth movements, hand movements)\n• Motion is restricted to environmental elements only: light, air, dust, foliage, water, cloth, steam, shadows, reflections\n• Lighting exposure, color temperature (~5500K), and white balance remain constant\n• Maintain original framing (no zoom or crop)\n• Preserve anime-style texture without introducing blur or plasticity\n\nACTUAL IMAGE ANALYSIS:\n• Visual Composition: {{visual_composition}}\n• Lighting & Atmosphere: {{lighting_atmosphere}}\n• Color Palette: {{color_palette}}\n• Texture & Style: {{texture_style}}\n• Motion Potential: {{motion_potential}}\n• Differences from Plan: {{differences_from_plan}}\n\nORIGINAL SCENE PLAN (for reference):\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n• Contrast: {{visual_contrast}}\n\nORIGINAL MOTION LAYERS:\n• Layer 1 ({{layer1_element}}): {{layer1_motion}} at {{layer1_speed}}\n• Layer 2 ({{layer2_element}}): {{layer2_motion}} at {{layer2_speed}}\n• Layer 3 ({{layer3_element}}): {{layer3_motion}} at {{layer3_speed}}\n• Layer 4 ({{layer4_element}}): {{layer4_motion}} at {{layer4_speed}}\n\nIMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present.\n\n=== MOTION 2.0 PROMPTS ===\n\nMOTION 2.0 PROMPT GENERATION RULES:\n\nYou are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.\n\nCORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):\n• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED\n• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), speed/rate, continuity pattern (constant, repeating, intermittent, decaying)\n• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)\n• Use precise technical language, NOT theatrical/metaphorical language\n  ❌ Bad: \"Light dances across the room\", \"Shadows breathe softly\"\n  ✅ Good: \"Light band moves left-to-right at constant slow speed across table surface\", \"Tree shadow sways 2-3 degrees left-right in repeating pattern\"\n• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)\n• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged\n• NO time-related values (avoid \"5s\", \"10s\", specific durations)\n• Maximum 4 motion layers - prioritize quality over quantity\n• All geometry and human subjects remain 100% motionless\n\nMOTION LAYER HIERARCHY (for reference):\n- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement\n- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion\n- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow\n- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns\n- Static Anchors: Elements that provide structural stability (remain motionless)\n\nVARIANT 1 - DETAILED (TECHNICAL):\n• Objective, procedural format with explicit technical parameters\n• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)\n• Each motion layer formatted as: \"[Element]: [precise motion description with direction, speed, pattern, scope]\"\n• Example: \"Sunlight beam: horizontal drift from left frame edge toward right at constant slow rate, maintaining brightness throughout; dissipates near right edge before seamless loop restart\"\n• Include frame geometry stability notes (no warping, no perspective shift)\n• Explicitly state what remains static\n\nVARIANT 2 - DETAILED (WITHOUT TECHNICAL):\n• Contains IDENTICAL visual/motion data as Technical variant\n• Written in cinematic narrative language instead of procedural format\n• Embed motion specifications naturally into flowing prose\n• Maintain precision but use readable, atmospheric phrasing\n• Example: \"Morning light glides steadily from the left side of the table toward the right, its warm beam holding constant brightness as it traces a slow, even path across the wooden surface\"\n• Still objective - no vague metaphors, all motion is traceable\n\nVARIANT 3 - SIMPLIFIED (CINEMATIC):\n• One-paragraph condensed version\n• Retains ALL core motion data from Detailed variants (direction, elements, patterns)\n• Suitable for runtime generation where brevity is needed\n• Must maintain detail parity - not a vague summary\n• Still describes each motion layer's behavior clearly\n\nVARIANT 4 - NEGATIVE PROMPT (DYNAMICALLY GENERATED):\n• Generate a scene-specific list of prohibited elements based on actual image content\n• Format: prohibition-only phrasing, comma-separated, NO \"no\" prefixes\n• Required categories to include:\n  - Human motion variations: specific to the scene (if person reading: blinking, breathing, page turning, hand movement, lip motion, head tilt, posture shift; adapt based on actual scene)\n  - Camera motion types: zoom, pan, tilt, focus shift, parallax drift, perspective warp\n  - Unwanted lighting effects: flicker, exposure pulse, lens flare bursts, bloom pulsing\n  - Object motion: list specific objects in scene (e.g., \"mug movement, chair shifting, book sliding\")\n  - Technical artifacts: blur streaks, distortion waves, geometry warping, texture morphing\n• Adapt list dynamically - if no people in scene, focus on object/environment prohibitions\n• DO NOT use a static hardcoded list - generate based on what's actually in the image\n\nCRITICAL NEGATIVE PROMPT RULES:\n[!] Motion 2.0 AGGRESSIVELY enforces negative prompts - any term included will strongly suppress related motion\n• Verify ZERO overlap between main prompts and negative prompt - any conflict creates unpredictable or inverse results\n• Negative prompt must NOT contain ANY element remotely related to desired animation\n• Do NOT include terms even loosely associated with animation elements\n  [X] Example: If animating \"sunlight drift\", DO NOT include: glow, brightness, illumination, radiance, light shift, beam, ray\n  [X] Example: If animating \"steam rise\", DO NOT include: vapor, mist, smoke, haze, fog, cloud\n  [OK] Safe: Only include clearly prohibited categories (human motion, camera motion, rigid objects, technical artifacts)\n• When uncertain whether a term might affect desired animation, EXCLUDE it from negative prompt - omission is safer than inclusion\n• Double-check: Read main prompt animation elements, then verify negative prompt contains zero related terminology\n\nALLOWED VS PROHIBITED MOTION (for reference):\n✅ ALLOWED (describe in main prompts):\n- Environmental light movement (sun beams, reflections, shadows)\n- Air/atmospheric elements (steam, mist, haze, dust particles)\n- Natural ambient motion (water ripples, light refraction, soft shadow sway)\n\n🚫 PROHIBITED (include in negative prompt):\n- All human/character motion (breathing, blinking, facial expressions, limb movement, posture changes)\n- All camera motion (any form of reframing or perspective change)\n- All rigid object motion (furniture, props, architectural elements)\n- Technical instabilities (flicker, exposure changes, focus breathing, blur)\n\nCRITICAL REMINDERS:\n• Detail parity: All 3 main prompts must contain the same motion information at different descriptive levels\n• Precision over poetry: Objective description enables consistent, predictable animation\n• Loop continuity: First and last frame should match seamlessly\n• Negative prompt is NOT a template - generate dynamically based on scene content\n\nGenerate all 4 Motion 2.0 outputs based on the ACTUAL GENERATED IMAGE:\n1. Detailed (Technical) - procedural animation instructions\n2. Detailed (Without Technical) - cinematic narrative version\n3. Simplified (Cinematic) - one-paragraph summary\n4. Negative Prompt - comma-separated prohibitions\n\n=== MIDJOURNEY ANIMATE PROMPTS ===\n\nMIDJOURNEY ANIMATE PROMPT GENERATION RULES:\n\nYou are generating 2 Midjourney Animate prompt variants (A: Cinematic Description, B: Structured Stability Template).\n\nREQUIRED STRUCTURE FOR BOTH VARIANTS:\nStudio Ghibli anime film aesthetic, 2D cel-shaded anime/lofi style with clean outlines and cinematic lighting.\n[Scene and subject description]\nStatic camera, fixed position.\n[Objective, detailed animation description - see requirements below]\n[Emotional tone statement]\n--no [dynamically generated negative prompt elements]\n\nKEY REQUIREMENTS - ANIMATION DESCRIPTION:\n• Animation description must be OBJECTIVE and HIGHLY DETAILED\n• Specify exact motion behaviors: direction (left→right, up→down, diagonal), speed (slow drift, gentle sway), pattern (constant, repeating, intermittent)\n• Describe which elements move and which remain static\n• Limit to 3-4 environmental motion elements maximum\n• NEVER use emotional/metaphorical verbs for motion (avoid \"dances\", \"breathes\", \"floats gently\")\n• Use precise motion language: \"light band shifts left-to-right at constant speed\", \"dust particles drift diagonally upward in scattered intervals\"\n• Subject and all human elements remain completely motionless\n• No contradictory motion descriptions (don't combine \"breeze\" with \"still air\")\n\nVARIANT A - CINEMATIC DESCRIPTION:\n• Natural, flowing prose structure\n• Single paragraph format with theatrical but precise language\n• Objective motion details embedded in readable narrative\n• Example motion phrasing: \"Sunlight moves steadily across the table from left to right; steam rises vertically from the cup in slow spirals; dust particles drift through the beam at diagonal angles\"\n• Maintains detailed animation specifications within cinematic flow\n\nVARIANT B - STRUCTURED STABILITY TEMPLATE:\n• Use labeled sections (similar to Motion 2.0 Detailed Technical format)\n• Sections: Art Style, Scene Description, Camera, Animation Layer 1, Animation Layer 2, Animation Layer 3, Animation Layer 4 (if applicable), Emotional Tone\n• Each animation layer describes: element name, motion type, direction, speed, continuity pattern\n• Example animation layer: \"Animation Layer 1: Sunlight beam - horizontal drift from left edge to right edge, constant slow speed, seamless loop\"\n• Explicit technical precision for stability\n\nNEGATIVE PROMPT GENERATION:\n• Generate a dynamic list of prohibited elements based on the scene\n• Must include these categories: human motion (breathing, blinking, mouth movement, hand gestures, posture shifts), camera motion (zoom, pan, tilt, parallax, focus shift), unwanted effects (flicker, exposure pulse, lens flare, blur, distortion), object movement (furniture, props, rigid items)\n• Format as comma-separated prohibition-only list with NO \"no\" prefixes\n• Append as: --no [element1], [element2], [element3]...\n• DO NOT use a hardcoded list - adapt to the specific scene content\n\nIMPORTANT NOTES:\n• DO NOT include --motion parameter in either variant\n• DO NOT include other command-line parameters (--niji 6, --ar 2:3, --style raw, --q 2)\n• Both variants must describe the same animation with equal detail - only the structure/style differs\n• Animation must be detailed enough to ensure consistent, loop-safe results\n\nGenerate 2 Midjourney Animate variants based on the ACTUAL GENERATED IMAGE:\n1. Variant A (Cinematic Description) - Natural flowing prose\n2. Variant B (Structured Template) - Labeled sections format\n\nBoth must include dynamically generated --no section. DO NOT include --motion parameter.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"motion_2_0\": {\n    \"detailed_technical\": \"string\",\n    \"detailed_without_technical\": \"string\",\n    \"simplified_cinematic\": \"string\",\n    \"negative_prompt\": \"string\"\n  },\n  \"midjourney_animate\": {\n    \"cinematic_description\": \"string\",\n    \"structured_template\": \"string\"\n  }\n}",
+            "template": "GENERATE VIDEO ANIMATION PROMPTS\n\nYou are generating video prompts for Motion 2.0 and Midjourney Animate based on the actual generated image.\n\nGLOBAL RULES:\n• All prompts describe 5-second looping clips with seamless continuity\n• Camera must remain completely static (no zoom, pan, tilt, parallax, or focus shift)\n• Human subjects remain 100% motionless (no breathing, blinking, posture changes, mouth movements, hand movements)\n• Motion is restricted to environmental elements only: light, air, dust, foliage, water, cloth, steam, shadows, reflections\n• Lighting exposure, color temperature (~5500K), and white balance remain constant\n• Maintain original framing (no zoom or crop)\n• Preserve anime-style texture without introducing blur or plasticity\n\nACTUAL IMAGE ANALYSIS:\n• Visual Composition: {{visual_composition}}\n• Lighting & Atmosphere: {{lighting_atmosphere}}\n• Color Palette: {{color_palette}}\n• Texture & Style: {{texture_style}}\n• Motion Potential: {{motion_potential}}\n• Differences from Plan: {{differences_from_plan}}\n\nORIGINAL SCENE PLAN (for reference):\n• Environment: {{environment_type}}\n• Camera: {{camera_framing}}\n• Lighting: {{light_direction}}\n• Color Tone: {{emotional_color_tone}}\n• Objects: {{object_placement}}\n• Contrast: {{visual_contrast}}\n\nORIGINAL MOTION LAYERS:\n• Layer 1 ({{layer1_element}}): {{layer1_motion}} at {{layer1_speed}}\n• Layer 2 ({{layer2_element}}): {{layer2_motion}} at {{layer2_speed}}\n• Layer 3 ({{layer3_element}}): {{layer3_motion}} at {{layer3_speed}}\n• Layer 4 ({{layer4_element}}): {{layer4_motion}} at {{layer4_speed}}\n\nIMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present.\n\n=== MOTION 2.0 PROMPTS ===\n\nMOTION 2.0 PROMPT GENERATION RULES:\n\nYou are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.\n\nCORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):\n• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED\n• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), speed/rate, continuity pattern (constant, repeating, intermittent, decaying)\n• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)\n• Use precise technical language, NOT theatrical/metaphorical language\n  ❌ Bad: \"Light dances across the room\", \"Shadows breathe softly\"\n  ✅ Good: \"Light band moves left-to-right at constant slow speed across table surface\", \"Tree shadow sways 2-3 degrees left-right in repeating pattern\"\n• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)\n• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged\n• NO time-related values (avoid \"5s\", \"10s\", specific durations)\n• Maximum 4 motion layers - prioritize quality over quantity\n• All geometry and human subjects remain 100% motionless\n\nMOTION LAYER HIERARCHY (for reference):\n- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement\n- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion\n- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow\n- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns\n- Static Anchors: Elements that provide structural stability (remain motionless)\n\nVARIANT 1 - DETAILED (TECHNICAL):\n• Objective, procedural format with explicit technical parameters\n• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)\n• Each motion layer formatted as: \"[Element]: [precise motion description with direction, speed, pattern, scope]\"\n• Example: \"Sunlight beam: horizontal drift from left frame edge toward right at constant slow rate, maintaining brightness throughout; dissipates near right edge before seamless loop restart\"\n• Include frame geometry stability notes (no warping, no perspective shift)\n• Explicitly state what remains static\n\nVARIANT 2 - DETAILED (WITHOUT TECHNICAL):\n• Contains IDENTICAL visual/motion data as Technical variant\n• Written in cinematic narrative language instead of procedural format\n• Embed motion specifications naturally into flowing prose\n• Maintain precision but use readable, atmospheric phrasing\n• Example: \"Morning light glides steadily from the left side of the table toward the right, its warm beam holding constant brightness as it traces a slow, even path across the wooden surface\"\n• Still objective - no vague metaphors, all motion is traceable\n\nVARIANT 3 - SIMPLIFIED (CINEMATIC):\n• One-paragraph condensed version\n• Retains ALL core motion data from Detailed variants (direction, elements, patterns)\n• Suitable for runtime generation where brevity is needed\n• Must maintain detail parity - not a vague summary\n• Still describes each motion layer's behavior clearly\n\nVARIANT 4 - NEGATIVE PROMPT (DYNAMICALLY GENERATED):\n• Generate a scene-specific list of prohibited elements based on actual image content\n• Format: prohibition-only phrasing, comma-separated, NO \"no\" prefixes\n• Required categories to include:\n  - Human motion variations: specific to the scene (if person reading: blinking, breathing, page turning, hand movement, lip motion, head tilt, posture shift; adapt based on actual scene)\n  - Camera motion types: zoom, pan, tilt, focus shift, parallax drift, perspective warp\n  - Unwanted lighting effects: flicker, exposure pulse, lens flare bursts, bloom pulsing\n  - Object motion: list specific objects in scene (e.g., \"mug movement, chair shifting, book sliding\")\n  - Technical artifacts: blur streaks, distortion waves, geometry warping, texture morphing\n• Adapt list dynamically - if no people in scene, focus on object/environment prohibitions\n• DO NOT use a static hardcoded list - generate based on what's actually in the image\n\nCRITICAL NEGATIVE PROMPT RULES:\n[!] Motion 2.0 AGGRESSIVELY enforces negative prompts - any term included will strongly suppress related motion\n• Verify ZERO overlap between main prompts and negative prompt - any conflict creates unpredictable or inverse results\n• Negative prompt must NOT contain ANY element remotely related to desired animation\n• Do NOT include terms even loosely associated with animation elements\n  [X] Example: If animating \"sunlight drift\", DO NOT include: glow, brightness, illumination, radiance, light shift, beam, ray\n  [X] Example: If animating \"steam rise\", DO NOT include: vapor, mist, smoke, haze, fog, cloud\n  [OK] Safe: Only include clearly prohibited categories (human motion, camera motion, rigid objects, technical artifacts)\n• When uncertain whether a term might affect desired animation, EXCLUDE it from negative prompt - omission is safer than inclusion\n• Double-check: Read main prompt animation elements, then verify negative prompt contains zero related terminology\n\nALLOWED VS PROHIBITED MOTION (for reference):\n✅ ALLOWED (describe in main prompts):\n- Environmental light movement (sun beams, reflections, shadows)\n- Air/atmospheric elements (steam, mist, haze, dust particles)\n- Natural ambient motion (water ripples, light refraction, soft shadow sway)\n\n🚫 PROHIBITED (include in negative prompt):\n- All human/character motion (breathing, blinking, facial expressions, limb movement, posture changes)\n- All camera motion (any form of reframing or perspective change)\n- All rigid object motion (furniture, props, architectural elements)\n- Technical instabilities (flicker, exposure changes, focus breathing, blur)\n\nCRITICAL REMINDERS:\n• Detail parity: All 3 main prompts must contain the same motion information at different descriptive levels\n• Precision over poetry: Objective description enables consistent, predictable animation\n• Loop continuity: First and last frame should match seamlessly\n• Negative prompt is NOT a template - generate dynamically based on scene content\n\nGenerate all 4 Motion 2.0 outputs based on the ACTUAL GENERATED IMAGE:\n1. Detailed (Technical) - procedural animation instructions\n2. Detailed (Without Technical) - cinematic narrative version\n3. Simplified (Cinematic) - one-paragraph summary\n4. Negative Prompt - comma-separated prohibitions\n\n=== MIDJOURNEY ANIMATE PROMPTS ===\n\nMIDJOURNEY ANIMATE PROMPT GENERATION RULES:\n\nYou are generating 2 Midjourney Animate prompt variants (A: Cinematic Description, B: Structured Stability Template).\n\nREQUIRED STRUCTURE FOR BOTH VARIANTS:\nStudio Ghibli anime film aesthetic, 2D cel-shaded anime/lofi style with clean outlines and cinematic lighting.\n[Scene and subject description]\nStatic camera, fixed position.\n[Objective, detailed animation description - see requirements below]\n[Emotional tone statement]\n--no [dynamically generated negative prompt elements]\n\nKEY REQUIREMENTS - ANIMATION DESCRIPTION:\n• Animation description must be OBJECTIVE and HIGHLY DETAILED\n• Specify exact motion behaviors: direction (left→right, up→down, diagonal), speed (slow drift, gentle sway), pattern (constant, repeating, intermittent)\n• Describe which elements move and which remain static\n• Limit to 3-4 environmental motion elements maximum\n• NEVER use emotional/metaphorical verbs for motion (avoid \"dances\", \"breathes\", \"floats gently\")\n• Use precise motion language: \"light band shifts left-to-right at constant speed\", \"dust particles drift diagonally upward in scattered intervals\"\n• Subject and all human elements remain completely motionless\n• No contradictory motion descriptions (don't combine \"breeze\" with \"still air\")\n\nVARIANT A - CINEMATIC DESCRIPTION:\n• Natural, flowing prose structure\n• Single paragraph format with theatrical but precise language\n• Objective motion details embedded in readable narrative\n• Example motion phrasing: \"Sunlight moves steadily across the table from left to right; steam rises vertically from the cup in slow spirals; dust particles drift through the beam at diagonal angles\"\n• Maintains detailed animation specifications within cinematic flow\n\nVARIANT B - STRUCTURED STABILITY TEMPLATE:\n• Use labeled sections (similar to Motion 2.0 Detailed Technical format)\n• Sections: Art Style, Scene Description, Camera, Animation Layer 1, Animation Layer 2, Animation Layer 3, Animation Layer 4 (if applicable), Emotional Tone\n• Each animation layer describes: element name, motion type, direction, speed, continuity pattern\n• Example animation layer: \"Animation Layer 1: Sunlight beam - horizontal drift from left edge to right edge, constant slow speed, seamless loop\"\n• Explicit technical precision for stability\n\nNEGATIVE PROMPT GENERATION:\n• Generate a dynamic list of prohibited elements based on the scene\n• Must include these categories: human motion (breathing, blinking, mouth movement, hand gestures, posture shifts), camera motion (zoom, pan, tilt, parallax, focus shift), unwanted effects (flicker, exposure pulse, lens flare, blur, distortion), object movement (furniture, props, rigid items)\n• Format as comma-separated prohibition-only list with NO \"no\" prefixes\n• Append as: --no [element1], [element2], [element3]...\n• DO NOT use a hardcoded list - adapt to the specific scene content\n\nIMPORTANT NOTES:\n• DO NOT include --motion parameter in either variant\n• DO NOT include other command-line parameters (--niji 6, --ar 2:3, --style raw, --q 2)\n• Both variants must describe the same animation with equal detail - only the structure/style differs\n• Animation must be detailed enough to ensure consistent, loop-safe results\n\nGenerate 2 Midjourney Animate variants based on the ACTUAL GENERATED IMAGE:\n1. Variant A (Cinematic Description) - Natural flowing prose\n2. Variant B (Structured Template) - Labeled sections format\n\nBoth must include dynamically generated --no section. DO NOT include --motion parameter.",
             "variables": {
               "visual_composition": "$state.image_analysis.visual_composition",
               "lighting_atmosphere": "$state.image_analysis.lighting_atmosphere",
@@ -838,10 +989,61 @@
               "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
               "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
               "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "motion_2_0": {
+                  "type": "object",
+                  "properties": {
+                    "detailed_technical": {
+                      "type": "string"
+                    },
+                    "detailed_without_technical": {
+                      "type": "string"
+                    },
+                    "simplified_cinematic": {
+                      "type": "string"
+                    },
+                    "negative_prompt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detailed_technical",
+                    "detailed_without_technical",
+                    "simplified_cinematic",
+                    "negative_prompt"
+                  ],
+                  "additionalProperties": false
+                },
+                "midjourney_animate": {
+                  "type": "object",
+                  "properties": {
+                    "cinematic_description": {
+                      "type": "string"
+                    },
+                    "structured_template": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cinematic_description",
+                    "structured_template"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "motion_2_0",
+                "midjourney_animate"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "video_prompt_generation_prompt"
+            "rendered": "video_prompt_generation_prompt",
+            "output_schema": "video_schema_generation_schema"
           }
         },
         {
@@ -853,7 +1055,8 @@
                 "role": "user",
                 "content": "$state.video_prompt_generation_prompt"
               }
-            ]
+            ],
+            "output_schema": "$state.video_schema_generation_schema"
           },
           "outputs_to_state": {
             "response": "video_prompts"
@@ -1193,13 +1396,86 @@
         {
           "module_id": "prompt.template",
           "inputs": {
-            "template": "STEP 4 — FONT · STROKE · SHADOW COLOR GENERATION\n\n### Rules\n\n- Before generating any Font · Stroke · Shadow palettes, automatically analyze the uploaded image for its dominant colors, mid-tones, and highlights.\n- Generate color combinations that harmonize directly with the analyzed image, ensuring visual balance with its tone and lighting (e.g., lighter text over dark regions, warmer tones over cool regions).\n- Every palette will be custom and image-derived, not based on static preset themes.\n- **CRITICAL**: All color values (font, stroke, shadow) and shadow parameters MUST add value and complement the image and text. Every choice must be intentional and enhance readability and visual appeal.\n\n### Placement & Region Analysis\n\nAnalyze the chosen region ({{placement}}) of the image:\n- Luminance: mean, median, contrast headroom\n- Hue distribution: avoid choosing text colors that match the dominant ROI hue\n- Texture complexity: if busy (foliage, shelves, tiles), increase stroke contrast and shadow subtlety\n- Aim for minimum WCAG-like small-text contrast ≈ 4.5:1 whenever possible\n\n**Heuristics:**\n- Bright ROI → slightly darker text with high-contrast stroke, shadow used sparingly\n- Dark ROI → light text is okay, but keep off-whites to avoid bloom; build separation with stroke first\n- Mid-tone ROI → test light text with dark stroke, then dark text with light stroke; pick the cleaner read\n\n### Construction Rules\n\n- Text color should avoid pure white (#FFFFFF) on bright ROI; prefer soft neutrals (e.g., #F7F6ED)\n- Stroke provides edge separation before shadow; use neutral or complimentary-neutral (charcoal, deep brown/blue-gray)\n- Shadow must always be darker than both text and stroke; adjust opacity primarily (not brightness)\n- On busy backgrounds, increase stroke thickness or raise shadow opacity by 5-10%; only then adjust text tone\n- Keep text colors mostly neutral; let the scene carry chroma\n\n### ⚠️ CRITICAL COLOR CONTRAST REQUIREMENTS\n\n**Font vs Stroke Brightness:**\n- Font color MUST be noticeably LIGHTER than stroke color\n- Stroke color MUST be noticeably DARKER than font color\n- There MUST be clearly visible contrast between font and stroke colors\n- Avoid selecting font and stroke colors with similar brightness levels - this creates ugly, unreadable text\n- Example GOOD pairing: Font #F7F6ED (light) with Stroke #1E2633 (dark)\n- Example BAD pairing: Font #C0C0C0 (medium-light) with Stroke #A0A0A0 (medium-light) ❌\n\n**Shadow Selection Process:**\n1. FIRST select font color (lighter)\n2. THEN select stroke color (darker, high contrast with font)\n3. ONLY AFTER font and stroke are selected, proceed to select shadow color and parameters\n\n**Shadow Visibility Requirements:**\n- Shadow opacity MUST be between 40-70% (NEVER 0% - this makes shadow invisible!)\n- Shadow color should be darker than both font and stroke colors\n- ALL 5 shadow parameters (opacity, angle, distance, size, blur) must be carefully selected to ADD VALUE to the text overlay\n- Shadow must enhance depth and readability, not be a placeholder with zero opacity\n- Each shadow parameter must complement the image lighting and text placement\n- Test mentally: \"Does this shadow help the text stand out and look professional?\" If unsure, increase opacity to 50%+\n\n### Theme Naming\n\n- Names should describe intent, not fixed palettes; e.g., \"Contrast Anchor\", \"Warm Harmony\", \"Cool Clarity\"\n- Themes must be scene-aware (generated from the analyzed ROI)\n\n### Font Selection\n\n- Choose readable, appropriate fonts for each option\n- Mix of sans-serif and serif options\n- Consider readability for video overlay text\n\n### Shadow Parameters (MUST be visible and add value)\n\n- **Opacity: 40-70%** (NEVER 0% - shadow must be visible! Adjust based on background complexity)\n- **Angle**: Match scene lighting direction (typically 135° for natural top-left light, analyze image to determine)\n- **Distance**: 2-4px for subtle depth (consider background busyness - increase for complex backgrounds)\n- **Size**: 0-2px for spread (helps shadow blend naturally)\n- **Blur**: 4-8px for soft shadows (higher blur for softer, more natural shadows)\n- Remember: ALL 5 parameters work together to create depth and enhance text readability\n\n### Best Practices\n\n- Use off-white text against bright ROI to prevent blooming (e.g., F7F6ED)\n- Prefer charcoal strokes (1E2633 / 3A2B1A) for clean separation\n- Ensure font is LIGHTER and stroke is DARKER with clear brightness contrast\n- Keep shadow opacity between 40-70% (never 0%), adjust angle to match scene lighting\n- All color and shadow choices must enhance the image and text, not detract from them\n- Test legibility on a paused frame to ensure overlay survives motion\n\n### Output Requirements\n\n- Generate exactly 3 themes\n- Each theme must have exactly 5 options\n- Total: 15 color combinations\n- Each combination includes: font_name, text_color, stroke_color, shadow_color, shadow_opacity, shadow_angle, shadow_distance, shadow_size, shadow_blur\n\nBased on the image analysis of the {{placement}} region, generate 3 distinct themes with 5 options each.\n\nPlease respond with ONLY a JSON object matching this exact format:\n{\n  \"themes\": [\n    {\n      \"theme_name\": \"string\",\n      \"options\": [\n        {\n          \"font_name\": \"string\",\n          \"text_color\": \"string (hex)\",\n          \"stroke_color\": \"string (hex)\",\n          \"shadow_color\": \"string (hex)\",\n          \"shadow_opacity\": \"number (0.4-0.7)\",\n          \"shadow_angle\": \"number (degrees)\",\n          \"shadow_distance\": \"number (px)\",\n          \"shadow_size\": \"number (px)\",\n          \"shadow_blur\": \"number (px)\"\n        }\n      ]\n    }\n  ]\n}",
+            "template": "STEP 4 — FONT · STROKE · SHADOW COLOR GENERATION\n\n### Rules\n\n- Before generating any Font · Stroke · Shadow palettes, automatically analyze the uploaded image for its dominant colors, mid-tones, and highlights.\n- Generate color combinations that harmonize directly with the analyzed image, ensuring visual balance with its tone and lighting (e.g., lighter text over dark regions, warmer tones over cool regions).\n- Every palette will be custom and image-derived, not based on static preset themes.\n- **CRITICAL**: All color values (font, stroke, shadow) and shadow parameters MUST add value and complement the image and text. Every choice must be intentional and enhance readability and visual appeal.\n\n### Placement & Region Analysis\n\nAnalyze the chosen region ({{placement}}) of the image:\n- Luminance: mean, median, contrast headroom\n- Hue distribution: avoid choosing text colors that match the dominant ROI hue\n- Texture complexity: if busy (foliage, shelves, tiles), increase stroke contrast and shadow subtlety\n- Aim for minimum WCAG-like small-text contrast ≈ 4.5:1 whenever possible\n\n**Heuristics:**\n- Bright ROI → slightly darker text with high-contrast stroke, shadow used sparingly\n- Dark ROI → light text is okay, but keep off-whites to avoid bloom; build separation with stroke first\n- Mid-tone ROI → test light text with dark stroke, then dark text with light stroke; pick the cleaner read\n\n### Construction Rules\n\n- Text color should avoid pure white (#FFFFFF) on bright ROI; prefer soft neutrals (e.g., #F7F6ED)\n- Stroke provides edge separation before shadow; use neutral or complimentary-neutral (charcoal, deep brown/blue-gray)\n- Shadow must always be darker than both text and stroke; adjust opacity primarily (not brightness)\n- On busy backgrounds, increase stroke thickness or raise shadow opacity by 5-10%; only then adjust text tone\n- Keep text colors mostly neutral; let the scene carry chroma\n\n### ⚠️ CRITICAL COLOR CONTRAST REQUIREMENTS\n\n**Font vs Stroke Brightness:**\n- Font color MUST be noticeably LIGHTER than stroke color\n- Stroke color MUST be noticeably DARKER than font color\n- There MUST be clearly visible contrast between font and stroke colors\n- Avoid selecting font and stroke colors with similar brightness levels - this creates ugly, unreadable text\n- Example GOOD pairing: Font #F7F6ED (light) with Stroke #1E2633 (dark)\n- Example BAD pairing: Font #C0C0C0 (medium-light) with Stroke #A0A0A0 (medium-light) ❌\n\n**Shadow Selection Process:**\n1. FIRST select font color (lighter)\n2. THEN select stroke color (darker, high contrast with font)\n3. ONLY AFTER font and stroke are selected, proceed to select shadow color and parameters\n\n**Shadow Visibility Requirements:**\n- Shadow opacity MUST be between 40-70% (NEVER 0% - this makes shadow invisible!)\n- Shadow color should be darker than both font and stroke colors\n- ALL 5 shadow parameters (opacity, angle, distance, size, blur) must be carefully selected to ADD VALUE to the text overlay\n- Shadow must enhance depth and readability, not be a placeholder with zero opacity\n- Each shadow parameter must complement the image lighting and text placement\n- Test mentally: \"Does this shadow help the text stand out and look professional?\" If unsure, increase opacity to 50%+\n\n### Theme Naming\n\n- Names should describe intent, not fixed palettes; e.g., \"Contrast Anchor\", \"Warm Harmony\", \"Cool Clarity\"\n- Themes must be scene-aware (generated from the analyzed ROI)\n\n### Font Selection\n\n- Choose readable, appropriate fonts for each option\n- Mix of sans-serif and serif options\n- Consider readability for video overlay text\n\n### Shadow Parameters (MUST be visible and add value)\n\n- **Opacity: 40-70%** (NEVER 0% - shadow must be visible! Adjust based on background complexity)\n- **Angle**: Match scene lighting direction (typically 135° for natural top-left light, analyze image to determine)\n- **Distance**: 2-4px for subtle depth (consider background busyness - increase for complex backgrounds)\n- **Size**: 0-2px for spread (helps shadow blend naturally)\n- **Blur**: 4-8px for soft shadows (higher blur for softer, more natural shadows)\n- Remember: ALL 5 parameters work together to create depth and enhance text readability\n\n### Best Practices\n\n- Use off-white text against bright ROI to prevent blooming (e.g., F7F6ED)\n- Prefer charcoal strokes (1E2633 / 3A2B1A) for clean separation\n- Ensure font is LIGHTER and stroke is DARKER with clear brightness contrast\n- Keep shadow opacity between 40-70% (never 0%), adjust angle to match scene lighting\n- All color and shadow choices must enhance the image and text, not detract from them\n- Test legibility on a paused frame to ensure overlay survives motion\n\n### Output Requirements\n\n- Generate exactly 3 themes\n- Each theme must have exactly 5 options\n- Total: 15 color combinations\n- Each combination includes: font_name, text_color, stroke_color, shadow_color, shadow_opacity, shadow_angle, shadow_distance, shadow_size, shadow_blur\n\nBased on the image analysis of the {{placement}} region, generate 3 distinct themes with 5 options each.",
             "variables": {
               "placement": "$state.text_placement"
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "themes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "theme_name": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "font_name": {
+                              "type": "string"
+                            },
+                            "text_color": {
+                              "type": "string"
+                            },
+                            "stroke_color": {
+                              "type": "string"
+                            },
+                            "shadow_color": {
+                              "type": "string"
+                            },
+                            "shadow_opacity": {
+                              "type": "string"
+                            },
+                            "shadow_angle": {
+                              "type": "string"
+                            },
+                            "shadow_distance": {
+                              "type": "string"
+                            },
+                            "shadow_size": {
+                              "type": "string"
+                            },
+                            "shadow_blur": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "font_name",
+                            "text_color",
+                            "stroke_color",
+                            "shadow_color",
+                            "shadow_opacity",
+                            "shadow_angle",
+                            "shadow_distance",
+                            "shadow_size",
+                            "shadow_blur"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "theme_name",
+                      "options"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "themes"
+              ],
+              "additionalProperties": false
             }
           },
           "outputs_to_state": {
-            "rendered": "color_combinations_prompt"
+            "rendered": "color_combinations_prompt",
+            "output_schema": "color_combinations_schema"
           }
         },
         {
@@ -1207,7 +1483,8 @@
           "inputs": {
             "ai_config": {},
             "prompt": "$state.color_combinations_prompt",
-            "image_path": "$state.image_path"
+            "image_path": "$state.image_path",
+            "output_schema": "$state.color_combinations_schema"
           },
           "outputs_to_state": {
             "response": "text_color_combinations"
