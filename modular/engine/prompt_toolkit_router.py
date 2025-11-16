@@ -309,8 +309,8 @@ class PromptToolkitRouter:
                 self.log_buffer.cursor_down()
             event.app.invalidate()
 
-        # For input mode, use Alt+K/J (vim-style) for scroll
-        @kb.add('escape', 'k')  # Alt+K to scroll up
+        # For input mode, use F-keys for scroll (less likely to conflict)
+        @kb.add('f5')  # F5 to scroll up
         def scroll_up_input(event):
             """Scroll up in log (works in input mode)"""
             current_focus = event.app.layout.current_window
@@ -321,7 +321,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('escape', 'j')  # Alt+J to scroll down
+        @kb.add('f6')  # F6 to scroll down
         def scroll_down_input(event):
             """Scroll down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
@@ -332,7 +332,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('escape', 'u')  # Alt+U for page up
+        @kb.add('f7')  # F7 for page up
         def page_up_input(event):
             """Page up in log (works in input mode)"""
             current_focus = event.app.layout.current_window
@@ -344,7 +344,7 @@ class PromptToolkitRouter:
                 event.app.layout.focus(current_focus)
             event.app.invalidate()
 
-        @kb.add('escape', 'd')  # Alt+D for page down
+        @kb.add('f8')  # F8 for page down
         def page_down_input(event):
             """Page down in log (works in input mode)"""
             current_focus = event.app.layout.current_window
