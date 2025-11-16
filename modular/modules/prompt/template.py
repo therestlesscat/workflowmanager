@@ -39,6 +39,12 @@ class TemplateModule(Module):
                 type="object",
                 required=True,
                 description="Dictionary of variable names to values"
+            ),
+            ModuleInput(
+                name="output_schema",
+                type="object",
+                required=False,
+                description="JSON schema for expected output structure (optional)"
             )
         ]
 
@@ -49,6 +55,11 @@ class TemplateModule(Module):
                 name="rendered",
                 type="string",
                 description="Rendered template string"
+            ),
+            ModuleOutput(
+                name="output_schema",
+                type="object",
+                description="JSON schema for expected output (if provided)"
             )
         ]
 
@@ -57,6 +68,7 @@ class TemplateModule(Module):
         try:
             template = inputs['template']
             variables = inputs['variables']
+            output_schema = inputs.get('output_schema')
 
             # Find all {{variable}} placeholders
             pattern = r'\{\{(\w+)\}\}'
@@ -82,8 +94,15 @@ class TemplateModule(Module):
                 )
 
             context.logger.debug(f"✓ Rendered template ({len(placeholders)} variables)")
+            if output_schema:
+                context.logger.debug(f"✓ Output schema provided")
 
-            return {"rendered": rendered}
+            # Return rendered template and schema (if provided)
+            result = {"rendered": rendered}
+            if output_schema:
+                result["output_schema"] = output_schema
+
+            return result
 
         except Exception as e:
             raise ModuleExecutionError(

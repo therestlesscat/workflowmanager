@@ -93,6 +93,13 @@ class OpenAICallModule(Module):
                 required=False,
                 default=None,
                 description="URL to image for vision API (optional)"
+            ),
+            ModuleInput(
+                name="output_schema",
+                type="object",
+                required=False,
+                default=None,
+                description="JSON schema for expected output structure (optional)"
             )
         ]
 
@@ -135,6 +142,7 @@ class OpenAICallModule(Module):
             api_key = self.get_input_value(inputs, 'api_key')
             image_path = self.get_input_value(inputs, 'image_path')
             image_url = self.get_input_value(inputs, 'image_url')
+            output_schema = self.get_input_value(inputs, 'output_schema')
 
             # Merge ai_config: start with global, apply module override
             global_ai_config = context.services.get('ai_config', {})
@@ -228,6 +236,27 @@ class OpenAICallModule(Module):
                     # Standard text-only message
                     api_messages.append({"role": "user", "content": prompt})
 
+            # Handle output_schema: append to the last user message if using /completions
+            # For /responses, we'll handle it differently below
+            if output_schema and api_endpoint == 'completions':
+                # Find the last user message and append schema instruction
+                for i in range(len(api_messages) - 1, -1, -1):
+                    if api_messages[i].get('role') == 'user':
+                        import json
+                        schema_text = f"\n\nPlease respond with JSON matching this schema:\n```json\n{json.dumps(output_schema, indent=2)}\n```"
+
+                        # Handle different content types
+                        content = api_messages[i]['content']
+                        if isinstance(content, str):
+                            api_messages[i]['content'] = content + schema_text
+                        elif isinstance(content, list):
+                            # For vision API with array content, append to the text part
+                            for item in content:
+                                if item.get('type') == 'text':
+                                    item['text'] = item['text'] + schema_text
+                                    break
+                        break
+
             # Build request parameters based on API endpoint
             if api_endpoint == 'responses':
                 # Responses API format
@@ -238,15 +267,23 @@ class OpenAICallModule(Module):
                     "input": converted_input
                 }
 
-                # Add JSON instruction via instructions parameter when response_format is json_object
-                if response_format is not None and response_format.get('type') == 'json_object':
+                # Handle output_schema for /responses endpoint using text.format
+                if output_schema:
+                    # Use strict JSON schema enforcement via text.format
+                    request_params["text"] = {
+                        "format": {
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": "output_schema",
+                                "schema": output_schema,
+                                "strict": True
+                            }
+                        }
+                    }
+                    context.logger.debug("Using strict JSON schema enforcement via text.format")
+                elif response_format is not None and response_format.get('type') == 'json_object':
+                    # Fallback: Add JSON instruction via instructions parameter when response_format is json_object
                     request_params["instructions"] = "You must respond with valid JSON only. Do not include any explanatory text, markdown code fences, or other formatting. Return only the raw JSON object that matches the schema provided in the user's prompt."
-
-                # Responses API uses text.format for JSON schema enforcement
-                # Note: When response_format is json_object (not a full schema), we can't use strict mode
-                # because we don't have the full schema. So we skip text.format and rely on prompt.
-                # To use strict schema enforcement, the workflow would need to provide the full JSON schema
-                # in response_format instead of just {type: "json_object"}
             else:
                 # Chat completions format (default)
                 request_params = {
@@ -255,7 +292,11 @@ class OpenAICallModule(Module):
                 }
 
                 # Chat completions uses response_format
-                if response_format is not None:
+                # If output_schema is provided, ensure JSON mode is enabled
+                if output_schema and response_format is None:
+                    request_params["response_format"] = {"type": "json_object"}
+                    context.logger.debug("Auto-enabling JSON mode for output_schema")
+                elif response_format is not None:
                     request_params["response_format"] = response_format
 
             # Only add temperature for models that support it (exclude o1 and gpt-5)
@@ -279,6 +320,8 @@ class OpenAICallModule(Module):
                 context.logger.debug(f"Response format: {response_format}")
             if reasoning_effort:
                 context.logger.debug(f"Reasoning effort: {reasoning_effort}")
+            if output_schema:
+                context.logger.debug(f"Output schema provided (enforcing structure)")
 
             # Sanitize request body for logging (shorten base64 data)
             sanitized_params = self._sanitize_for_logging(request_params)
