@@ -272,44 +272,82 @@ class PromptToolkitRouter:
                 # Refocus log
                 event.app.layout.focus(self.log_buffer)
 
-        # Scroll bindings for log window (when focused)
-        @kb.add('up')
+        # Scroll bindings for log window
+        # Use Ctrl+Up/Down to scroll log even when input is focused
+        @kb.add('c-up')
+        @kb.add('up', filter=lambda: not self.waiting_for_input)
         def scroll_up(event):
             """Scroll up in log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                event.current_buffer.cursor_up()
+            # Get current scroll position
+            current_pos = self.log_buffer.cursor_position
+            if current_pos > 0:
+                # Move cursor up in log buffer
+                text = self.log_buffer.text[:current_pos]
+                lines = text.split('\n')
+                if len(lines) > 1:
+                    # Go to previous line
+                    prev_line_end = len('\n'.join(lines[:-1]))
+                    self.log_buffer.cursor_position = max(0, prev_line_end)
+                else:
+                    self.log_buffer.cursor_position = 0
 
-        @kb.add('down')
+        @kb.add('c-down')
+        @kb.add('down', filter=lambda: not self.waiting_for_input)
         def scroll_down(event):
             """Scroll down in log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                event.current_buffer.cursor_down()
+            # Move cursor down in log buffer
+            current_pos = self.log_buffer.cursor_position
+            text = self.log_buffer.text
+            if current_pos < len(text):
+                # Find next newline
+                next_newline = text.find('\n', current_pos)
+                if next_newline != -1:
+                    self.log_buffer.cursor_position = min(len(text), next_newline + 1)
+                else:
+                    self.log_buffer.cursor_position = len(text)
 
+        @kb.add('c-pageup')
         @kb.add('pageup')
         def page_up(event):
             """Page up in log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                for _ in range(10):
-                    event.current_buffer.cursor_up()
+            # Move up 10 lines
+            for _ in range(10):
+                current_pos = self.log_buffer.cursor_position
+                if current_pos > 0:
+                    text = self.log_buffer.text[:current_pos]
+                    lines = text.split('\n')
+                    if len(lines) > 1:
+                        prev_line_end = len('\n'.join(lines[:-1]))
+                        self.log_buffer.cursor_position = max(0, prev_line_end)
+                    else:
+                        self.log_buffer.cursor_position = 0
+                        break
 
+        @kb.add('c-pagedown')
         @kb.add('pagedown')
         def page_down(event):
             """Page down in log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                for _ in range(10):
-                    event.current_buffer.cursor_down()
+            # Move down 10 lines
+            for _ in range(10):
+                current_pos = self.log_buffer.cursor_position
+                text = self.log_buffer.text
+                if current_pos < len(text):
+                    next_newline = text.find('\n', current_pos)
+                    if next_newline != -1:
+                        self.log_buffer.cursor_position = min(len(text), next_newline + 1)
+                    else:
+                        self.log_buffer.cursor_position = len(text)
+                        break
 
-        @kb.add('home')
+        @kb.add('c-home')
         def go_home(event):
             """Go to start of log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                event.current_buffer.cursor_position = 0
+            self.log_buffer.cursor_position = 0
 
-        @kb.add('end')
+        @kb.add('c-end')
         def go_end(event):
             """Go to end of log"""
-            if event.app.layout.has_focus(self.log_buffer):
-                event.current_buffer.cursor_position = len(event.current_buffer.text)
+            self.log_buffer.cursor_position = len(self.log_buffer.text)
 
         return kb
 
