@@ -1232,13 +1232,26 @@ class WorkflowManager:
                     # Add the feedback/retry message
                     messages.append({"role": "user", "content": retry_message})
 
-                    # Add JSON format instruction as a separate message if needed
+                    # Add JSON format instruction as a separate system message if needed
+                    # For /chat/completions API, remind about the schema from the original prompt
                     if needs_json_mention and 'json' not in retry_message.lower():
-                        # Use more specific message for group-based feedback
-                        if is_group_based and feedback_text:
-                            messages.append({"role": "user", "content": "Please respond in JSON format with the same structure as before."})
+                        # Check if this is /chat/completions API (api_endpoint defaults to 'messages')
+                        api_endpoint = resolved_target_inputs.get('api_endpoint', 'messages')
+
+                        if api_endpoint == 'messages':
+                            # For /chat/completions, add strong reminder about JSON schema from original prompt
+                            json_reminder = (
+                                "IMPORTANT: Your response MUST be valid JSON matching the exact schema "
+                                "provided in the original prompt above. Do not include any explanatory text, "
+                                "markdown code fences, or other formatting. Return only the raw JSON object."
+                            )
+                            messages.append({"role": "system", "content": json_reminder})
                         else:
-                            messages.append({"role": "user", "content": "Please respond in JSON format."})
+                            # For /responses API, use simpler reminder (has instructions parameter)
+                            if is_group_based and feedback_text:
+                                messages.append({"role": "user", "content": "Please respond in JSON format with the same structure as before."})
+                            else:
+                                messages.append({"role": "user", "content": "Please respond in JSON format."})
 
                     # Inject messages array into target module inputs
                     target_module_config['inputs']['messages'] = messages
