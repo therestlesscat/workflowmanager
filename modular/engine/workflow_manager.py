@@ -1229,9 +1229,10 @@ class WorkflowManager:
                 if history or (feedback_enabled and feedback_text):
                     messages = []
 
-                    # Preserve system message if it exists in the RESOLVED original messages
+                    # Preserve system message if it exists in the RESOLVED original input
                     # Use resolved_target_inputs which has state references resolved
-                    original_messages = resolved_target_inputs.get('messages', [])
+                    original_input = resolved_target_inputs.get('input', [])
+                    original_messages = original_input if isinstance(original_input, list) else []
                     if original_messages:
                         for msg in original_messages:
                             if msg.get('role') == 'system':
@@ -1246,22 +1247,24 @@ class WorkflowManager:
                         attempt_inputs = attempt.get('params', {})  # retry_manager stores as 'params', not 'inputs'
                         attempt_outputs = attempt.get('outputs', {})
 
-                        # Get the prompt from this attempt (either 'prompt' field or first user message from 'messages')
-                        user_content = '[No prompt found]'
+                        # Get the input from this attempt (string or array)
+                        user_content = '[No input found]'
 
-                        if 'prompt' in attempt_inputs and attempt_inputs['prompt']:
-                            user_content = attempt_inputs['prompt']
-                        elif 'messages' in attempt_inputs and attempt_inputs['messages']:
-                            # If messages were used, get the last user message
-                            self.context.logger.debug(f"Attempt has messages array with {len(attempt_inputs['messages'])} messages")
-                            for msg in reversed(attempt_inputs['messages']):
-                                self.context.logger.debug(f"  Message role: {msg.get('role')}, content length: {len(str(msg.get('content', '')))}")
-                                if msg.get('role') == 'user':
-                                    user_content = msg.get('content', '')
-                                    self.context.logger.debug(f"  Found user message with content length: {len(user_content)}")
-                                    break
+                        if 'input' in attempt_inputs and attempt_inputs['input']:
+                            input_data = attempt_inputs['input']
+                            if isinstance(input_data, str):
+                                user_content = input_data
+                            elif isinstance(input_data, list):
+                                # If input is an array, get the last user message
+                                self.context.logger.debug(f"Attempt has input array with {len(input_data)} messages")
+                                for msg in reversed(input_data):
+                                    self.context.logger.debug(f"  Message role: {msg.get('role')}, content length: {len(str(msg.get('content', '')))}")
+                                    if msg.get('role') == 'user':
+                                        user_content = msg.get('content', '')
+                                        self.context.logger.debug(f"  Found user message with content length: {len(user_content)}")
+                                        break
                         else:
-                            self.context.logger.debug(f"Attempt has no prompt or messages: {list(attempt_inputs.keys())}")
+                            self.context.logger.debug(f"Attempt has no input: {list(attempt_inputs.keys())}")
 
                         messages.append({"role": "user", "content": user_content})
 
@@ -1351,10 +1354,12 @@ class WorkflowManager:
                             else:
                                 messages.append({"role": "user", "content": "Please respond in JSON format."})
 
-                    # Inject messages array into target module inputs
-                    target_module_config['inputs']['messages'] = messages
+                    # Inject messages array into target module inputs as 'input'
+                    target_module_config['inputs']['input'] = messages
 
-                    # Remove 'prompt' from inputs since we're using messages now
+                    # Remove old 'messages' or 'prompt' from inputs if they exist
+                    if 'messages' in target_module_config['inputs']:
+                        del target_module_config['inputs']['messages']
                     if 'prompt' in target_module_config['inputs']:
                         del target_module_config['inputs']['prompt']
 
