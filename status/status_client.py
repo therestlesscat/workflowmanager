@@ -61,6 +61,14 @@ class StatusClient:
 
         self.lock = threading.Lock()
 
+        # Debug log file
+        import os
+        from datetime import datetime
+        self.debug_log = open(os.path.join(os.path.dirname(__file__), 'status_client_debug.log'), 'a')
+        self.debug_log.write(f"\n=== Status Client Created at {datetime.now()} ===\n")
+        self.debug_log.write(f"port={status_port}, project_folder={project_folder}, workflow_name={workflow_name}\n")
+        self.debug_log.flush()
+
     def connect(self) -> bool:
         """
         Try to connect to status server.
@@ -136,9 +144,13 @@ class StatusClient:
         Args:
             **kwargs: Status fields to update (duration, tones, theme, etc.)
         """
-        print(f"[DEBUG] StatusClient.send_update called: connected={self.connected}, project_id={self.project_id}, updates={kwargs}")
+        from datetime import datetime
+        self.debug_log.write(f"[{datetime.now()}] send_update called: connected={self.connected}, project_id={self.project_id}, updates={kwargs}\n")
+        self.debug_log.flush()
+
         if not self.connected or not self.project_id:
-            print(f"[DEBUG] StatusClient.send_update: Skipping (not connected or no project_id)")
+            self.debug_log.write(f"[{datetime.now()}] send_update: Skipping (connected={self.connected}, project_id={self.project_id})\n")
+            self.debug_log.flush()
             return
 
         with self.lock:
@@ -147,14 +159,18 @@ class StatusClient:
                     project_id=self.project_id,
                     updates=kwargs
                 )
-                print(f"[DEBUG] StatusClient.send_update: Sending message: {update_msg.to_json()}")
+                self.debug_log.write(f"[{datetime.now()}] send_update: Sending message: {update_msg.to_json()}\n")
+                self.debug_log.flush()
                 self._send_message(update_msg.to_json())
-                print(f"[DEBUG] StatusClient.send_update: Message sent successfully")
+                self.debug_log.write(f"[{datetime.now()}] send_update: Message sent successfully\n")
+                self.debug_log.flush()
             except Exception as e:
                 # Connection lost - mark as disconnected
-                print(f"[DEBUG] StatusClient.send_update: Exception during send: {e}")
+                self.debug_log.write(f"[{datetime.now()}] send_update: Exception during send: {e}\n")
+                self.debug_log.flush()
                 import traceback
-                traceback.print_exc()
+                traceback.print_exc(file=self.debug_log)
+                self.debug_log.flush()
                 self.connected = False
 
     def disconnect(self, reason: str = "completed"):
