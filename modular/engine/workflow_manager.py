@@ -256,7 +256,8 @@ class WorkflowManager:
                 'completed_step_id': step_id,
                 'timestamp': datetime.datetime.now().isoformat(),
                 'state_by_step': state_by_step,
-                'status_display': status_display_state
+                'status_display': status_display_state,
+                'retry_history': self.retry_manager.history
             }
 
             # Ensure directory exists
@@ -484,6 +485,13 @@ class WorkflowManager:
                         self.state.set(key, value)
                     self.context.logger.info(f"Resuming from step: {next_step_id}")
                     self.context.logger.info(f"Restored {len(state_data)} state variables")
+
+                # Restore retry history if available
+                retry_history = saved_state.get('retry_history', {})
+                if retry_history:
+                    self.retry_manager.history = retry_history
+                    total_attempts = sum(len(attempts) for attempts in retry_history.values())
+                    self.context.logger.info(f"Restored retry history: {len(retry_history)} modules, {total_attempts} total attempts")
 
                 self.context.logger.info("")
                 return next_step_index
