@@ -7,10 +7,9 @@ No TUI, no fancy panels - just plain text output.
 
 import sys
 import threading
-import tempfile
-import subprocess
-import os
 from typing import Optional
+from prompt_toolkit import prompt as pt_prompt
+from prompt_toolkit.key_binding import KeyBindings
 
 
 class ConsoleRouter:
@@ -124,7 +123,7 @@ class ConsoleRouter:
 
     def prompt(self, message: str) -> str:
         """
-        Prompt user for input with multi-line editor support
+        Prompt user for input with multi-line support using prompt_toolkit
 
         Args:
             message: Prompt message to display
@@ -132,57 +131,25 @@ class ConsoleRouter:
         Returns:
             User's response string
         """
-        print(message)
-        print("(Press Enter for single-line input, or type 'e' to open editor for multi-line input)")
-
-        choice = input("Choice [Enter/e]: ").strip().lower()
-
-        if choice == 'e':
-            return self._open_editor_for_input()
-        else:
-            # Single-line input
-            user_input = input("> ").strip()
-            return user_input
-
-    def _open_editor_for_input(self) -> str:
-        """
-        Open system editor for multi-line input
-
-        Returns:
-            Multi-line text from editor
-        """
-        # Determine which editor to use
-        editor = os.environ.get('EDITOR',
-                               os.environ.get('VISUAL',
-                               'notepad' if sys.platform == 'win32' else 'nano'))
-
-        # Create a temporary file
-        with tempfile.NamedTemporaryFile(mode='w+', suffix='.txt', delete=False) as tf:
-            temp_filename = tf.name
-            # Add helpful instructions
-            tf.write("# Enter your text below. Lines starting with # will be ignored.\n")
-            tf.write("# Save and close the editor when done.\n\n")
-
+        # Use prompt_toolkit for multi-line input
+        # Alt+Enter or Esc+Enter for new lines, Enter to submit
         try:
-            # Open editor
-            subprocess.call([editor, temp_filename])
+            # Create custom key bindings for multi-line
+            bindings = KeyBindings()
 
-            # Read the content
-            with open(temp_filename, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
+            # Show helpful message
+            print(message)
+            print("(Alt+Enter or Esc+Enter for new line, Enter to submit)")
 
-            # Filter out comment lines and join
-            content_lines = [line.rstrip() for line in lines if not line.strip().startswith('#')]
-            content = '\n'.join(content_lines).strip()
-
-            return content
-
-        finally:
-            # Clean up temp file
-            try:
-                os.unlink(temp_filename)
-            except Exception:
-                pass
+            result = pt_prompt(
+                "> ",
+                multiline=True,
+                key_bindings=bindings
+            )
+            return result.strip()
+        except (EOFError, KeyboardInterrupt):
+            # Handle Ctrl+C or Ctrl+D gracefully
+            return ""
 
 
 # Singleton instance
