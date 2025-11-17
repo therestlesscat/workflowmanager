@@ -132,14 +132,21 @@ class StatusServer:
         buffer = ""
         project_id = None
 
+        self.debug_log.write(f"[{datetime.now()}] _handle_client: New client connected from {addr}\n")
+        self.debug_log.flush()
+
         try:
             while self.running:
                 # Read data from client
                 data = client_socket.recv(4096)
                 if not data:
+                    self.debug_log.write(f"[{datetime.now()}] _handle_client: No data received, connection closed\n")
+                    self.debug_log.flush()
                     break
 
                 buffer += data.decode('utf-8')
+                self.debug_log.write(f"[{datetime.now()}] _handle_client: Received {len(data)} bytes, buffer size={len(buffer)}\n")
+                self.debug_log.flush()
 
                 # Process complete messages (newline-delimited)
                 while '\n' in buffer:
@@ -147,13 +154,21 @@ class StatusServer:
                     if not line.strip():
                         continue
 
+                    self.debug_log.write(f"[{datetime.now()}] _handle_client: Processing message: {line[:100]}...\n")
+                    self.debug_log.flush()
+
                     try:
                         message = parse_message(line)
                         msg_type = get_message_type(message)
 
+                        self.debug_log.write(f"[{datetime.now()}] _handle_client: Message type: {msg_type}\n")
+                        self.debug_log.flush()
+
                         if msg_type == MESSAGE_REGISTER:
                             project_id = self._handle_register(client_socket, message)
                         elif msg_type == MESSAGE_UPDATE:
+                            self.debug_log.write(f"[{datetime.now()}] _handle_client: Calling _handle_update\n")
+                            self.debug_log.flush()
                             self._handle_update(message)
                         elif msg_type == MESSAGE_PING:
                             self._handle_ping(client_socket, message)
@@ -164,9 +179,16 @@ class StatusServer:
                             self._send_error(client_socket, f"Unknown message type: {msg_type}")
 
                     except Exception as e:
+                        self.debug_log.write(f"[{datetime.now()}] _handle_client: Exception processing message: {e}\n")
+                        self.debug_log.flush()
+                        import traceback
+                        traceback.print_exc(file=self.debug_log)
+                        self.debug_log.flush()
                         self._send_error(client_socket, f"Error processing message: {e}")
 
         except Exception as e:
+            self.debug_log.write(f"[{datetime.now()}] _handle_client: Connection error: {e}\n")
+            self.debug_log.flush()
             pass  # Connection error, client probably disconnected
 
         finally:
