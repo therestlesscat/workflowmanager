@@ -633,6 +633,29 @@ class WorkflowManager:
                     # Clear state from target point onwards
                     self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
 
+                    # Clear retry history for modules in target step and onwards
+                    modules_to_clear = []
+                    for step_idx in range(target_step_index, len(steps)):
+                        step = steps[step_idx]
+                        for module_config in step.get('modules', []):
+                            module_id = module_config.get('module_id')
+                            module_name = module_config.get('name')
+                            # Retry history is keyed by module name if available, otherwise module_id
+                            if module_name:
+                                modules_to_clear.append(module_name)
+                            elif module_id:
+                                modules_to_clear.append(module_id)
+
+                    # Clear retry history for these modules
+                    cleared_count = 0
+                    for module_key in modules_to_clear:
+                        if module_key in self.retry_manager.history:
+                            del self.retry_manager.history[module_key]
+                            cleared_count += 1
+
+                    if cleared_count > 0:
+                        self.context.logger.info(f"Cleared retry history for {cleared_count} modules from {target_step_id} onwards")
+
                     # Restart from target step with special module index
                     # Apply template replacement for jump back target
                     target_step_number = target_step_index + 1
