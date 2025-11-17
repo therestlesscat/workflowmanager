@@ -75,6 +75,7 @@ class StatusDisplay:
         """
         with self.lock:
             self._status_client_forwarder = status_client
+            print(f"[DEBUG] StatusDisplay: Registered status client forwarder: {status_client}")
 
     def _notify_change(self):
         """Notify callback of state change"""
@@ -102,7 +103,10 @@ class StatusDisplay:
         with self.lock:
             self.duration = duration
             if self._status_client_forwarder:
+                print(f"[DEBUG] StatusDisplay.set_duration: Forwarding duration={duration} to status client")
                 self._status_client_forwarder.set_duration(duration)
+            else:
+                print(f"[DEBUG] StatusDisplay.set_duration: No forwarder registered, duration={duration}")
         self._notify_change()
 
     def set_tones(self, tones: list):

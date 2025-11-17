@@ -618,7 +618,9 @@ class WorkflowManager:
         resume_from_index = self._check_and_resume()
 
         # Initialize centralized status client if status_port is provided
+        print(f"[DEBUG] workflow_manager.run(): status_port = {self.status_port}")
         if self.status_port:
+            print(f"[DEBUG] Attempting to connect to status server on port {self.status_port}")
             try:
                 import sys
                 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
@@ -629,20 +631,31 @@ class WorkflowManager:
                     project_folder=self.project_folder,
                     workflow_name=workflow_name
                 )
+                print(f"[DEBUG] StatusClientWrapper created")
 
                 # Try to connect to status server
+                print(f"[DEBUG] Calling status_client.start()...")
                 if self.status_client.start():
                     self.context.logger.info(f"Connected to status server on port {self.status_port}")
+                    print(f"[DEBUG] Connected successfully! project_id={self.status_client.client.project_id}")
                     # Register status_client with StatusDisplay so updates get forwarded
                     from engine.status_display import get_status_display
                     local_display = get_status_display()
+                    print(f"[DEBUG] Registering forwarder with StatusDisplay...")
                     local_display.set_status_client_forwarder(self.status_client)
+                    print(f"[DEBUG] Forwarder registered")
                 else:
+                    print(f"[DEBUG] Connection failed")
                     self.context.logger.info(f"Status server not available on port {self.status_port}, continuing without status display")
                     self.status_client = None
             except Exception as e:
+                print(f"[DEBUG] Exception during status client init: {e}")
+                import traceback
+                traceback.print_exc()
                 self.context.logger.warning(f"Failed to initialize status client: {e}")
                 self.status_client = None
+        else:
+            print(f"[DEBUG] No status_port provided, skipping status server connection")
 
         # Initialize status display (router is already started by run_workflow.py)
         # Load status display state on resume
