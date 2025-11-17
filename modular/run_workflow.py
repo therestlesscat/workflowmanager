@@ -71,6 +71,8 @@ def main():
                        help="Enable Rich TUI mode (sticky status panel with perfect text selection). Overrides --tui if both specified.")
     parser.add_argument("--pt", action="store_true",
                        help="Enable prompt_toolkit mode (split panes with queue-based threading). Overrides --tui and --rich if specified.")
+    parser.add_argument("--status-port", type=int, default=None,
+                       help="Port of centralized status server (optional). If provided, workflow will send status updates to external status server.")
 
     args = parser.parse_args()
 
@@ -229,7 +231,9 @@ def main():
             manager = WorkflowManager(
                 workflow_path=workflow_path,
                 state_path=os.path.join(ws_folder, 'workflow_state.json'),
-                services=services
+                services=services,
+                status_port=args.status_port,
+                project_folder=project_folder
             )
 
             if use_pt or use_rich or use_tui:
@@ -239,6 +243,9 @@ def main():
 
             success = manager.run()
             result_holder['success'] = success
+
+            # Clean up status client connection
+            manager.cleanup_status_client(success=success)
 
             if use_rich:
                 # Rich mode: just disable at the end

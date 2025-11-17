@@ -1,0 +1,6 @@
+{
+  "port": 9876,
+  "ping_interval_seconds": 10,
+  "ping_timeout_count": 3,
+  "max_projects": 50
+}

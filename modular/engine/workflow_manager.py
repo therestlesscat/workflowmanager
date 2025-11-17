@@ -41,7 +41,9 @@ class WorkflowManager:
         self,
         workflow_path: str,
         state_path: Optional[str] = None,
-        services: Optional[Dict[str, Any]] = None
+        services: Optional[Dict[str, Any]] = None,
+        status_port: Optional[int] = None,
+        project_folder: Optional[str] = None
     ):
         """
         Initialize workflow manager
@@ -50,12 +52,19 @@ class WorkflowManager:
             workflow_path: Path to workflow JSON file
             state_path: Optional path to persist state
             services: Optional dictionary of services to provide to modules
+            status_port: Optional port for centralized status server
+            project_folder: Optional project folder path for status display
         """
         self.workflow_path = workflow_path
         self.workflow = self._load_workflow(workflow_path)
 
         # Store workflow directory for file reference resolution
         self.workflow_dir = os.path.dirname(os.path.abspath(workflow_path))
+
+        # Store status server configuration
+        self.status_port = status_port
+        self.project_folder = project_folder or os.path.dirname(os.path.abspath(workflow_path))
+        self.status_client = None  # Will be initialized in run() if status_port is provided
 
         # Initialize core components
         self.state = StateManager(state_path)
@@ -90,6 +99,16 @@ class WorkflowManager:
         # Use a different filename for workflow resume state to avoid conflicts
         self.workflow_state_file = os.path.join(state_dir, 'workflow_resume.json')
         self.resume_from_step = None
+
+    def cleanup_status_client(self, success: bool = True):
+        """Clean up status client connection"""
+        if self.status_client:
+            try:
+                reason = "completed" if success else "failed"
+                self.status_client.disconnect(reason=reason)
+                self.status_client = None
+            except Exception as e:
+                self.context.logger.debug(f"Error disconnecting status client: {e}")
 
     def _load_workflow(self, path: str) -> Dict[str, Any]:
         """
@@ -598,6 +617,29 @@ class WorkflowManager:
         # Check for saved state and ask user about resuming
         resume_from_index = self._check_and_resume()
 
+        # Initialize centralized status client if status_port is provided
+        if self.status_port:
+            try:
+                import sys
+                sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
+                from status.status_client import StatusClientWrapper
+
+                self.status_client = StatusClientWrapper(
+                    status_port=self.status_port,
+                    project_folder=self.project_folder,
+                    workflow_name=workflow_name
+                )
+
+                # Try to connect to status server
+                if self.status_client.start():
+                    self.context.logger.info(f"Connected to status server on port {self.status_port}")
+                else:
+                    self.context.logger.info(f"Status server not available on port {self.status_port}, continuing without status display")
+                    self.status_client = None
+            except Exception as e:
+                self.context.logger.warning(f"Failed to initialize status client: {e}")
+                self.status_client = None
+
         # Initialize status display (router is already started by run_workflow.py)
         # Load status display state on resume
         try:
@@ -614,6 +656,9 @@ class WorkflowManager:
                 extracted_state = self._extract_status_display_from_state()
                 if extracted_state:
                     display.load_state(extracted_state)
+                    # If using centralized status client, load state into it as well
+                    if self.status_client:
+                        self.status_client.load_state(extracted_state)
                     if router:
                         router.write_info(f"Status display restored: {list(extracted_state.keys())}")
                 else:
