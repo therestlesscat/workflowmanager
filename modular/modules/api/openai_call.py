@@ -166,11 +166,6 @@ class OpenAICallModule(Module):
             # Get API endpoint from config (defaults to 'completions')
             api_endpoint = merged_config.get('api_endpoint', 'completions')
 
-            # Force completions endpoint when image is provided (responses doesn't support images)
-            if (image_path or image_url) and api_endpoint == 'responses':
-                context.logger.debug(f"Forcing completions endpoint due to image input (was: {api_endpoint})")
-                api_endpoint = 'completions'
-
             # Validate inputs
             if not prompt and not messages:
                 raise ModuleExecutionError(

@@ -876,7 +876,9 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {},
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
             "messages": [
               {
                 "role": "user",
