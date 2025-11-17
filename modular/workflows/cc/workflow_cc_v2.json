@@ -1,0 +1,1296 @@
+{
+  "workflow_id": "cinematic_pet_memorial",
+  "name": "Cinematic Pet Memorial Video Workflow (Modular)",
+  "description": "Full video creation workflow for pet memorial videos: SORA + MUSIC + TEXT + CAPTION",
+  "version": "2.0",
+  "initial_state": {
+    "workflow_name": "Cinematic Pet Memorial"
+  },
+  "global_config": {
+    "aspect_ratio": "2:3 (vertical portrait)",
+    "resolution": "1152x1728 pixels minimum",
+    "lighting_defaults": {
+      "daylight": "5500K ± 300K",
+      "moonlight": "4200K ± 200K",
+      "overcast": "neutral gray (ΔE ≤ 5 from D65)"
+    },
+    "camera": {
+      "default_height": "eye-level",
+      "focal_length": "50mm equivalent",
+      "movement": "static by default (no pan, tilt, zoom)"
+    },
+    "color_calibration": "Photoreal priority: filmic contrast curve (log gamma), Rec 709 approximation, no painterly textures",
+    "export_standards": "UTF-8 encoding with emoji support, filenames: <ProjectName>_<Step>.ext",
+    "content_restrictions": "No explicit content, violence, or real people. All pets symbolic/fictional. Comforting and emotionally safe environments only.",
+    "motion_language": "Never use 'loop' word - use 'continuous motion' or 'seamless cycle' instead"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "name": "Step {step_number}: Tone Selection & Cinematic Concept Generation",
+      "description": "Collect user selections for tone, pet type, perspective, lighting, realism, and motion; generate aesthetic concepts; expand selected idea into scene summary",
+      "modules": [
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "start"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step1",
+            "step_name": "Step {step_number}: Tone Selection & Cinematic Concept Generation"
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Cinematic Pet Memorial - User Input"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select video duration",
+            "options": [
+              {
+                "id": 1,
+                "label": "15 seconds",
+                "description": "Short format: 2 sentences or 2 sections. Music: 20s track.",
+                "value": 15,
+                "text_structure": "2 sentences or 2 sections",
+                "music_duration": 20
+              },
+              {
+                "id": 2,
+                "label": "60 seconds",
+                "description": "Extended format: 4 sentences or 4 sections. Music: 60s track.",
+                "value": 60,
+                "text_structure": "4 sentences or 4 sections",
+                "music_duration": 60
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "duration_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select tone(s) for your video (multiple selection allowed)",
+            "multi_select": true,
+            "options": [
+              {"id": 1, "label": "Sorrowful", "description": "Heavy emotional weight, grief still raw."},
+              {"id": 2, "label": "Joyful", "description": "Bright, active, filled with warmth and play."},
+              {"id": 3, "label": "Spiritual", "description": "Calm presence, transcendence, connection beyond physical."},
+              {"id": 4, "label": "Comforting", "description": "Soothing tone offering reassurance."},
+              {"id": 5, "label": "Hopeful", "description": "Positivity after loss, healing beginning."},
+              {"id": 6, "label": "Nostalgic", "description": "Memory-based warmth, gentle longing."},
+              {"id": 7, "label": "Peaceful", "description": "Serenity and quiet acceptance."},
+              {"id": 8, "label": "Bittersweet", "description": "Joy wrapped in sadness, love remembered."},
+              {"id": 9, "label": "Cozy", "description": "Domestic intimacy, gentle and warm space."},
+              {"id": 10, "label": "Pure Sadness", "description": "Grief without comfort; silence and absence."},
+              {"id": 11, "label": "Hopelessness", "description": "Deep sorrow, sense of finality."},
+              {"id": 12, "label": "Mischief", "description": "Playful energy, curiosity, innocence."},
+              {"id": 13, "label": "Playful", "description": "Light-hearted, joyful interaction."},
+              {"id": 14, "label": "Curious", "description": "Wondering tone, discovery and fascination."},
+              {"id": 15, "label": "Regal", "description": "Pride and poise, graceful strength."},
+              {"id": 16, "label": "Loyal", "description": "Devotion, steadfast bond."},
+              {"id": 17, "label": "Spirited", "description": "Energy, resilience, and joy of life."},
+              {"id": 18, "label": "Grateful", "description": "Appreciation and love expressed softly."},
+              {"id": 19, "label": "Content", "description": "Calm satisfaction, completeness."},
+              {"id": 20, "label": "Proud", "description": "Dignity, confidence, affection through admiration."},
+              {"id": 21, "label": "Wholesome", "description": "Innocence, kindness, moral purity."},
+              {"id": 22, "label": "Triumphant", "description": "Overcoming adversity; radiant emotion."},
+              {"id": 23, "label": "Longing", "description": "Desire, emptiness, distance."},
+              {"id": 24, "label": "Yearning", "description": "Deep emotional pull; wanting something gone."},
+              {"id": 25, "label": "Remorseful", "description": "Gentle regret; self-reflection."},
+              {"id": 26, "label": "Lonely", "description": "Solitude, quiet emptiness with calm."},
+              {"id": 27, "label": "Mournful", "description": "Sad reflection with grace."},
+              {"id": 28, "label": "Rainbow", "description": "Reunion and transcendence symbolism."},
+              {"id": 29, "label": "Heavenly", "description": "Divine light, peace beyond."},
+              {"id": 30, "label": "Ethereal", "description": "Dreamlike, floating, delicate existence."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_options": "tone_selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select pet type",
+            "options": [
+              {"id": 1, "label": "Dog", "description": "Loyalty, companionship, protection."},
+              {"id": 2, "label": "Cat", "description": "Independence, observation, grace."},
+              {"id": 3, "label": "Both", "description": "Dual symbolism; balance of energy and calm."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "pet_type"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select perspective",
+            "options": [
+              {"id": 1, "label": "Owner", "description": "Subjective emotional viewpoint; human connection focus."},
+              {"id": 2, "label": "Observer", "description": "Cinematic neutral lens; outside viewer's empathy."},
+              {"id": 3, "label": "Mixed", "description": "Alternating between owner and environment viewpoints."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "perspective"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select lighting style",
+            "options": [
+              {"id": 1, "label": "Candlelight", "description": "Warm interior glow; intimate tone."},
+              {"id": 2, "label": "Overcast", "description": "Gray diffused sky; soft melancholy."},
+              {"id": 3, "label": "Afternoon", "description": "Balanced natural light; nostalgic realism."},
+              {"id": 4, "label": "Golden Hour", "description": "Warm sunset hues; emotional highlight."},
+              {"id": 5, "label": "Moonlight", "description": "Silver-blue palette; loneliness and peace."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "lighting_style"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select realism style",
+            "options": [
+              {"id": 1, "label": "Realistic Cinematic", "description": "Filmic depth, authentic lighting, camera realism."},
+              {"id": 2, "label": "Painterly Soft", "description": "Soft edges, romantic atmosphere, semi-stylized."},
+              {"id": 3, "label": "Hybrid", "description": "Balanced realism with artistic color and texture."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "realism_style"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select motion strength",
+            "options": [
+              {"id": 1, "label": "Minimal", "description": "Almost still; only natural light or air motion."},
+              {"id": 2, "label": "Gentle", "description": "Subtle breathing movements (mist, breeze, soft motion)."},
+              {"id": 3, "label": "Moderate", "description": "Clear movement (walking, flowing, shifting elements)."}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "motion_strength"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Aesthetic Concepts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step1_aesthetic_concept_generation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "tone_selection": "$state.tone_selection",
+              "pet_type": "$state.pet_type",
+              "perspective": "$state.perspective",
+              "lighting_style": "$state.lighting_style",
+              "realism_style": "$state.realism_style",
+              "motion_strength": "$state.motion_strength",
+              "previous_aesthetics_instruction": "$state.previous_aesthetics_instruction"
+            },
+            "output_schema": {
+              "$ref": "schemas/step1_aesthetic_concepts_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "aesthetic_concepts_prompt",
+            "output_schema": "aesthetic_concepts_schema"
+          },
+          "name": "aesthetic_concepts_prompt_template"
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.aesthetic_concepts_prompt"
+              }
+            ],
+            "output_schema": "$state.aesthetic_concepts_schema"
+          },
+          "outputs_to_state": {
+            "response": "aesthetic_concepts_response"
+          },
+          "name": "aesthetic_concepts_api"
+        },
+        {
+          "module_id": "user.select_from_structured",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "parent_array_key": "aesthetic_concepts",
+            "child_array_key": "ideas",
+            "parent_display_fields": ["aesthetic_title", "aesthetic_description", "aesthetic_emotional_summary"],
+            "child_display_fields": ["title", "visual_description", "emotional_summary", "camera_framing", "lighting_palette", "motion_emphasis"],
+            "prompt": "Select an idea from the generated aesthetic concepts"
+          },
+          "outputs_to_state": {
+            "selected_parent": "selected_concept",
+            "selected_child": "selected_idea",
+            "parent_index": "selected_concept_index",
+            "child_index": "selected_idea_index"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": ["temperature"],
+            "feedback": {
+              "enabled": true,
+              "template_variable": "retry_feedback",
+              "display_label": "Provide guidance for regeneration"
+            },
+            "no_feedback_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response.",
+            "target_module_name": "aesthetic_concepts_api"
+          },
+          "name": "select_concept"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Expanding Selected Idea into Scene Summary"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step1_scene_summary_expansion.txt",
+              "type": "text"
+            },
+            "variables": {
+              "selected_idea": "$state.selected_idea",
+              "user_inputs": {
+                "tone_selection": "$state.tone_selection",
+                "pet_type": "$state.pet_type",
+                "perspective": "$state.perspective",
+                "lighting_style": "$state.lighting_style",
+                "realism_style": "$state.realism_style",
+                "motion_strength": "$state.motion_strength",
+                "duration": "$state.duration_selection"
+              }
+            },
+            "output_schema": {
+              "$ref": "schemas/step1_scene_summary_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "scene_expansion_prompt",
+            "output_schema": "scene_expansion_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.scene_expansion_prompt"
+              }
+            ],
+            "output_schema": "$state.scene_expansion_schema"
+          },
+          "outputs_to_state": {
+            "response": "scene_summary"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "title": "Generated Scene Summary",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "file_path": "scene_summary.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step2",
+      "name": "Step {step_number}: Text → Image Generation (2:3 Vertical)",
+      "description": "Generate cinematic still image prompts for multiple AI models optimized for Motion 2.0 animation",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 2: Text → Image Generation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step2",
+            "step_name": "Step {step_number}: Text → Image Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Model-Optimized Image Prompts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step2_image_prompt_generation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "selected_concept_title": "$state.selected_idea.title",
+              "selected_concept_scene": "$state.scene_summary.scene_summary.visual_scene_plan",
+              "selected_concept_emotion": "$state.selected_idea.emotional_summary",
+              "selected_concept_motion_emphasis": "$state.selected_idea.motion_emphasis",
+              "tone_selection": "$state.tone_selection",
+              "pet_type": "$state.pet_type",
+              "lighting_style": "$state.lighting_style",
+              "realism_style": "$state.realism_style",
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
+              "visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
+              "layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
+              "layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
+              "layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
+              "layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
+              "layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
+              "layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
+              "layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
+              "layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
+              "layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
+              "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
+              "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
+              "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
+            },
+            "output_schema": {
+              "$ref": "schemas/step2_prompts_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "image_prompts_generation_prompt",
+            "output_schema": "image_prompts_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.image_prompts_generation_prompt"
+              }
+            ],
+            "output_schema": "$state.image_prompts_schema"
+          },
+          "outputs_to_state": {
+            "response": "generated_prompts"
+          },
+          "name": "generate_image_prompts_api"
+        },
+        {
+          "module_id": "user.review_grouped_prompts",
+          "inputs": {
+            "prompts": "$state.generated_prompts",
+            "groups": {
+              "sora": [
+                "SORA_1_A",
+                "SORA_1_B",
+                "SORA_2_A",
+                "SORA_2_B"
+              ],
+              "leonardo": [
+                "PHOENIX_1_0_A",
+                "PHOENIX_1_0_B",
+                "LEONARDO_ANIME_XL_A",
+                "LEONARDO_ANIME_XL_B"
+              ],
+              "midjourney": [
+                "MIDJOURNEY_A",
+                "MIDJOURNEY_B"
+              ]
+            },
+            "title": "Review Generated Text-to-Image Prompts"
+          },
+          "outputs_to_state": {
+            "accepted": "prompts_accepted",
+            "retry_requested": "prompts_retry_requested",
+            "retry_groups": "prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "prompt_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "jump_back_options": {
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "step1",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "step1",
+                "target_module_name": "select_concept"
+              }
+            },
+            "target_module_name": "generate_image_prompts_api"
+          },
+          "name": "review_prompts"
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.generated_prompts",
+            "title": "Generated Image Prompts",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.generated_prompts",
+            "file_path": "generated_image_prompts.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step3",
+      "name": "Step {step_number}: Image → Video Animation (Motion 2.0)",
+      "description": "Analyze generated image and create Motion 2.0 animation prompts",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 3: Image → Video Animation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step3",
+            "step_name": "Step {step_number}: Image → Video Animation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Image File Input"
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Enter image file path",
+            "allow_empty": false
+          },
+          "outputs_to_state": {
+            "value": "image_path"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Analyzing Generated Image"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step3_image_analysis.txt",
+              "type": "text"
+            },
+            "variables": {
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement"
+            },
+            "output_schema": {
+              "$ref": "schemas/step3_image_analysis_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "image_analysis_prompt",
+            "output_schema": "image_analysis_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.image_analysis_prompt"
+              }
+            ],
+            "image_path": "$state.image_path",
+            "output_schema": "$state.image_analysis_schema"
+          },
+          "outputs_to_state": {
+            "response": "image_analysis"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "title": "Image Analysis Results",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Motion 2.0 Prompts"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step3_motion_2_0_generation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "visual_composition": "$state.image_analysis.visual_composition",
+              "lighting_atmosphere": "$state.image_analysis.lighting_atmosphere",
+              "color_palette": "$state.image_analysis.color_palette",
+              "texture_style": "$state.image_analysis.texture_style",
+              "motion_potential": "$state.image_analysis.motion_potential",
+              "differences_from_plan": "$state.image_analysis.differences_from_plan",
+              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
+              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
+              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
+              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
+              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
+              "visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
+              "layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
+              "layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
+              "layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
+              "layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
+              "layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
+              "layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
+              "layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
+              "layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
+              "layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
+              "layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
+              "layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
+              "layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed",
+              "motion_strength": "$state.motion_strength"
+            },
+            "output_schema": {
+              "$ref": "schemas/step3_motion_2_0_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "motion_prompts_generation_prompt",
+            "output_schema": "motion_prompts_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.motion_prompts_generation_prompt"
+              }
+            ],
+            "output_schema": "$state.motion_prompts_schema"
+          },
+          "outputs_to_state": {
+            "response": "motion_prompts"
+          },
+          "name": "generate_motion_prompts_api"
+        },
+        {
+          "module_id": "user.review_video_prompts",
+          "inputs": {
+            "prompts": "$state.motion_prompts",
+            "title": "Generated Motion 2.0 Prompts"
+          },
+          "outputs_to_state": {
+            "accepted": "motion_prompts_accepted",
+            "retry_requested": "motion_prompts_retry_requested",
+            "retry_groups": "motion_prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "video_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "jump_back_options": {
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)",
+                "target_step_id": "step2",
+                "target_module_name": "review_prompts"
+              },
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "step1",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "step1",
+                "target_module_name": "select_concept"
+              }
+            },
+            "target_module_name": "generate_motion_prompts_api"
+          },
+          "name": "review_motion_prompts"
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.motion_prompts",
+            "title": "Generated Motion 2.0 Prompts",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.motion_prompts",
+            "file_path": "motion_prompts.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step4",
+      "name": "Step {step_number}: Poem / Text Creation",
+      "description": "Generate emotional narrative text overlays for video",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 4: Poem / Text Creation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step4",
+            "step_name": "Step {step_number}: Poem / Text Creation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Text Type Selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select text type for video overlay",
+            "options": [
+              {
+                "id": 1,
+                "label": "Poem (Two Verses)",
+                "description": "Metaphorical or rhythmic expression with natural line breaks. Max 4 lines per verse."
+              },
+              {
+                "id": 2,
+                "label": "Poetic 4-Section Text",
+                "description": "Structured cinematic flow matching music beats. 15s=2 sections, 60s=4 sections."
+              },
+              {
+                "id": 3,
+                "label": "Natural & Heartfelt Narrative Paragraph",
+                "description": "Direct human connection, realistic emotional tone. 15s=2 sentences (short), 60s=4 sentences (long & short versions)."
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "text_type"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating text overlay variants..."
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step4_text_creation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "selected_concept_title": "$state.selected_idea.title",
+              "selected_concept_emotion": "$state.selected_idea.emotional_summary",
+              "tone_selection": "$state.tone_selection",
+              "pet_type": "$state.pet_type",
+              "duration": "$state.duration_selection.value",
+              "text_type": "$state.text_type.label"
+            },
+            "output_schema": {
+              "$ref": "schemas/step4_text_options_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "text_generation_prompt",
+            "output_schema": "text_generation_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.text_generation_prompt"
+              }
+            ],
+            "output_schema": "$state.text_generation_schema"
+          },
+          "outputs_to_state": {
+            "response": "text_options_response"
+          },
+          "name": "generate_text_api"
+        },
+        {
+          "module_id": "user.select_from_structured",
+          "inputs": {
+            "data": "$state.text_options_response",
+            "parent_array_key": "text_options",
+            "child_array_key": "variants",
+            "parent_display_fields": ["title"],
+            "child_display_fields": ["variant_id", "title", "text"],
+            "prompt": "Select a text variant"
+          },
+          "outputs_to_state": {
+            "selected_parent": "selected_text_type",
+            "selected_child": "selected_text_variant"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": ["temperature"],
+            "feedback": {
+              "enabled": true,
+              "template_variable": "retry_feedback",
+              "display_label": "Provide guidance for regeneration"
+            },
+            "target_module_name": "generate_text_api"
+          },
+          "name": "select_text_variant"
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "text_type": "$state.text_type",
+              "text_options": "$state.text_options_response",
+              "selected_variant": "$state.selected_text_variant"
+            },
+            "file_path": "text_overlay.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step5",
+      "name": "Step {step_number}: Caption Creation",
+      "description": "Generate titles and descriptions for video publishing",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 5: Caption Creation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step5",
+            "step_name": "Step {step_number}: Caption Creation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating titles and descriptions..."
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step5_caption_creation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "tone_selection": "$state.tone_selection",
+              "selected_text": "$state.selected_text_variant.text",
+              "concept_emotion": "$state.selected_idea.emotional_summary"
+            },
+            "output_schema": {
+              "$ref": "schemas/step5_captions_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "captions_generation_prompt",
+            "output_schema": "captions_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are an expert at creating engaging, emotionally resonant titles and descriptions for pet memorial videos."
+              },
+              {
+                "role": "user",
+                "content": "$state.captions_generation_prompt"
+              }
+            ],
+            "output_schema": "$state.captions_schema"
+          },
+          "outputs_to_state": {
+            "response": "captions_response"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.captions_response",
+            "items_path": "titles",
+            "prefix_template": "\n=== GENERATED TITLES (10) ===\n",
+            "item_template": "{{index}}. {{.}}",
+            "suffix_template": "",
+            "item_separator": "\n"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.captions_response",
+            "items_path": "descriptions",
+            "prefix_template": "\n=== GENERATED DESCRIPTIONS (15) ===\n",
+            "item_template": "{{index}}. {{text}}{{emojis}}",
+            "suffix_template": "",
+            "item_separator": "\n\n"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.captions_response",
+            "file_path": "captions.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step6",
+      "name": "Step {step_number}: Music Generation Prompt",
+      "description": "Create instrumental music prompt for ElevenLabs",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 6: Music Generation Prompt"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step6",
+            "step_name": "Step {step_number}: Music Generation Prompt"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating instrumental music prompt..."
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step6_music_prompt_generation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "selected_concept_title": "$state.selected_idea.title",
+              "selected_concept_scene": "$state.scene_summary.scene_summary.visual_scene_plan",
+              "selected_concept_emotion": "$state.selected_idea.emotional_summary",
+              "selected_concept_motion_emphasis": "$state.selected_idea.motion_emphasis",
+              "tone_selection": "$state.tone_selection",
+              "selected_text_excerpt": "$state.selected_text_variant.text",
+              "duration": "$state.duration_selection.value",
+              "music_duration": "$state.duration_selection.music_duration"
+            },
+            "output_schema": {
+              "$ref": "schemas/step6_music_prompts_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "music_generation_prompt",
+            "output_schema": "music_prompts_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are an expert at creating emotional, cinematic music direction for pet memorial videos."
+              },
+              {
+                "role": "user",
+                "content": "$state.music_generation_prompt"
+              }
+            ],
+            "output_schema": "$state.music_prompts_schema"
+          },
+          "outputs_to_state": {
+            "response": "music_prompts"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.music_prompts",
+            "items_path": "",
+            "prefix_template": "\n=== PRIMARY MUSIC PROMPT ===\n{{music_prompts.primary_music_prompt}}\n\n=== FALLBACK NARRATIVE PROMPT ===\n{{music_prompts.fallback_narrative_prompt}}\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.music_prompts",
+            "file_path": "music_prompts.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step7",
+      "name": "Step {step_number}: Font · Stroke · Shadow Selection",
+      "description": "Generate font, stroke, and shadow color options for text overlay",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 7: Font · Stroke · Shadow Selection"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step7",
+            "step_name": "Step {step_number}: Font · Stroke · Shadow Selection"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Text Placement Selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select text placement for color palette generation",
+            "options": [
+              {"id": 1, "label": "Top", "description": "Text at top of image"},
+              {"id": 2, "label": "Bottom", "description": "Text at bottom of image"}
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "text_placement"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating color palettes..."
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/step7_font_palette_generation.txt",
+              "type": "text"
+            },
+            "variables": {
+              "tone_selection": "$state.tone_selection",
+              "lighting_style": "$state.lighting_style",
+              "realism_style": "$state.realism_style",
+              "text_placement": "$state.text_placement.label"
+            },
+            "output_schema": {
+              "$ref": "schemas/step7_color_palettes_output.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "color_palettes_generation_prompt",
+            "output_schema": "color_palettes_schema"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "model": "gpt-4o"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "$state.color_palettes_generation_prompt"
+              }
+            ],
+            "image_path": "$state.image_path",
+            "output_schema": "$state.color_palettes_schema"
+          },
+          "outputs_to_state": {
+            "response": "color_palettes"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.color_palettes",
+            "title": "Generated Color Palettes",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.color_palettes",
+            "file_path": "color_palettes.json"
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "step8",
+      "name": "Step {step_number}: Final Summary Export",
+      "description": "Compile all workflow results and export to text file",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 8: Final Summary Export"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "step8",
+            "step_name": "Step {step_number}: Final Summary Export"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating workflow summary..."
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "schemas/step8_file_export_config.json",
+              "type": "text"
+            },
+            "variables": {
+              "duration": "$state.duration_selection.value",
+              "tone_selection": "$state.tone_selection",
+              "pet_type": "$state.pet_type.label",
+              "text_placement": "$state.text_placement.label",
+              "generated_prompts": "$state.generated_prompts",
+              "motion_prompts": "$state.motion_prompts",
+              "selected_text": "$state.selected_text_variant.text",
+              "captions": "$state.captions_response",
+              "music_prompts": "$state.music_prompts",
+              "color_palettes": "$state.color_palettes"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "workflow_summary_text"
+          }
+        },
+        {
+          "module_id": "io.write_text",
+          "inputs": {
+            "content": "$state.workflow_summary_text",
+            "file_path": "workflow_summary.txt",
+            "encoding": "utf-8"
+          },
+          "outputs_to_state": {
+            "file_path": "summary_file_path"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "✓ Workflow summary exported to workflow_summary.txt"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    }
+  ]
+}

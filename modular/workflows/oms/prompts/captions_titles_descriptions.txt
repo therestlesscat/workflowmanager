@@ -8,25 +8,19 @@ CORE REQUIREMENTS:
 • All content must align with the tone from Step 1 and emotional arc from Step 4
 • Titles use sentence case, not title case
 • No hashtags, links, or platform mentions
-
-TONE → CAPTION BEHAVIOR:
-• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamations. Words: 'remembers', 'quiet', 'still', 'waits', 'lingers'
-• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution. Words: 'softly returns', 'learns to smile again', 'finds light'
-• Peaceful/Heavenly/Ethereal: Calm, spacious, weight on light and breath. Words: 'moonlight', 'air', 'rest', 'breath', 'beyond'
-• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balanced. Words: 'once was', 'used to', 'remains', 'echo'
-• Grateful/Loyal/Content: Love and devotion, gentle certainty. Words: 'thank you', 'still here', 'always with me'
+• DO NOT write titles / descriptions in first person
 
 EMOJI SELECTION LOGIC:
 • Select 3 emojis PER DESCRIPTION (not the same set for all)
 • Emojis must reflect the micro-emotion of THAT specific description
 • Use cross-platform safe emojis (avoid rare Unicode variants)
 • No spaces between emojis
-• Examples: 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water
+• Examples (but not limited to): 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water
 
 TITLE RULES:
 • 20-35 characters (strict)
 • Sentence case (capitalize only first word and proper nouns)
-• No punctuation except commas or hyphens
+• No punctuation except commas
 • Emotionally aligned with tone
 • Unique and visually distinct from each other
 
@@ -49,7 +43,10 @@ Based on the following project details, generate 10 titles and 15 descriptions:
 
 Tone: {{tone_selection}}
 Theme: {{theme_selection}}
-Selected Idea: {{selected_idea_title}}
+Selected Idea: {{idea_title}}
+Idea Visual Description: {{idea_visual_description}}
+Idea Emotional Summary: {{idea_emotional_summary}}
+Idea Motion Emphasis: {{idea_motion_emphasis}}
 Selected Paragraph (emotional reference): {{selected_paragraph_text}}
 
 Generate captions that:

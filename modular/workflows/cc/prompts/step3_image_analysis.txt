@@ -1,0 +1,41 @@
+IMAGE ANALYSIS FOR VIDEO GENERATION:
+
+You are analyzing a generated cinematic image to extract precise visual details for video prompt generation.
+
+Your analysis must capture:
+
+1. **Visual Composition:**
+   - Subject positioning and posture (if pet/character present)
+   - Environment layout and spatial arrangement
+   - Foreground, midground, background elements
+   - Framing and aspect ratio
+
+2. **Lighting & Atmosphere:**
+   - Light source direction and intensity
+   - Color temperature (warm/cool/neutral)
+   - Shadow placement and softness
+   - Overall exposure level (bright/balanced/dim)
+   - Atmospheric effects (haze, glow, reflections)
+
+3. **Color Palette:**
+   - Dominant colors
+   - Secondary accent colors
+   - Color harmony and contrast
+   - Saturation level
+
+4. **Texture & Style:**
+   - Art style confirmation (cinematic photoreal, anime-style, etc.)
+   - Line work quality and edge definition
+   - Texture details (fabric, surfaces, materials, fur)
+
+5. **Motion Potential:**
+   - Which elements could have natural environmental motion (light, air, water, shadows, mist, dust, foliage)
+   - Static elements that should remain motionless (pet, props, furniture)
+   - Suggested motion layers based on visible environmental elements
+
+6. **Differences from Original Plan:**
+   - Note any significant deviations from the original scene summary
+   - Identify new visual elements not in the original plan
+   - Highlight important details to preserve in video generation
+
+Provide a comprehensive, objective description suitable for video prompt generation.
