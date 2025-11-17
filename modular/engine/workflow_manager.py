@@ -1345,7 +1345,13 @@ class WorkflowManager:
             module = self.registry.get_module(module_id)
 
             # Resolve inputs
-            raw_inputs = module_config.get('inputs', {})
+            raw_inputs = module_config.get('inputs', {}).copy()
+
+            # Inject jump_back_options if they exist in retryable config
+            retryable = module_config.get('retryable', {})
+            if retryable.get('enabled') and retryable.get('jump_back_options'):
+                raw_inputs['jump_back_options'] = retryable['jump_back_options']
+
             resolved_inputs = self.resolver.resolve(raw_inputs, module_outputs)
 
             # Validate inputs

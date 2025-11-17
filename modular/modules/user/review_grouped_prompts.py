@@ -50,6 +50,13 @@ class ReviewGroupedPromptsModule(Module):
                 required=False,
                 default="Review Generated Prompts",
                 description="Display title"
+            ),
+            ModuleInput(
+                name="jump_back_options",
+                type="object",
+                required=False,
+                default={},
+                description="Jump back options for navigation"
             )
         ]
 
@@ -70,6 +77,16 @@ class ReviewGroupedPromptsModule(Module):
                 name="retry_groups",
                 type="array",
                 description="Array of group names to retry"
+            ),
+            ModuleOutput(
+                name="jump_back_requested",
+                type="boolean",
+                description="Whether jump back was requested"
+            ),
+            ModuleOutput(
+                name="jump_back_target",
+                type="string",
+                description="Target for jump back (option ID)"
             )
         ]
 
@@ -79,6 +96,7 @@ class ReviewGroupedPromptsModule(Module):
             prompts_data = inputs['prompts']
             groups = inputs['groups']
             title = self.get_input_value(inputs, 'title')
+            jump_back_options = self.get_input_value(inputs, 'jump_back_options')
 
             # Handle different data structures
             if prompts_data is None:
@@ -139,6 +157,17 @@ class ReviewGroupedPromptsModule(Module):
             context.logger.info("Options:")
             for idx, group_name in enumerate(group_names, 1):
                 context.logger.info(f"  {idx}. Regenerate {group_name.upper()} group")
+
+            # Display jump back options if available
+            option_map = {}  # Map option numbers to jump_back IDs
+            if jump_back_options:
+                next_option_num = len(group_names) + 1
+                for jump_id, jump_config in jump_back_options.items():
+                    description = jump_config.get('description', jump_id)
+                    context.logger.info(f"  {next_option_num}. {description}")
+                    option_map[str(next_option_num)] = jump_id
+                    next_option_num += 1
+
             context.logger.info("")
             context.logger.info("Press Enter to accept all prompts")
             context.logger.info("Or enter group numbers to regenerate (comma-separated, e.g., '1,3')")
@@ -160,7 +189,20 @@ class ReviewGroupedPromptsModule(Module):
                 return {
                     "accepted": True,
                     "retry_requested": False,
-                    "retry_groups": []
+                    "retry_groups": [],
+                    "jump_back_requested": False,
+                    "jump_back_target": ""
+                }
+
+            # Check for jump back option selection
+            if jump_back_options and selection.strip() in option_map:
+                jump_target = option_map[selection.strip()]
+                return {
+                    "accepted": False,
+                    "retry_requested": False,
+                    "retry_groups": [],
+                    "jump_back_requested": True,
+                    "jump_back_target": jump_target
                 }
 
             if selection == 'r':
@@ -169,7 +211,9 @@ class ReviewGroupedPromptsModule(Module):
                 return {
                     "accepted": False,
                     "retry_requested": True,
-                    "retry_groups": group_names
+                    "retry_groups": group_names,
+                    "jump_back_requested": False,
+                    "jump_back_target": ""
                 }
 
             # Parse group numbers
@@ -188,14 +232,18 @@ class ReviewGroupedPromptsModule(Module):
                     return {
                         "accepted": False,
                         "retry_requested": True,
-                        "retry_groups": retry_groups
+                        "retry_groups": retry_groups,
+                        "jump_back_requested": False,
+                        "jump_back_target": ""
                     }
                 else:
                     context.logger.warning("No valid groups selected, accepting all")
                     return {
                         "accepted": True,
                         "retry_requested": False,
-                        "retry_groups": []
+                        "retry_groups": [],
+                        "jump_back_requested": False,
+                        "jump_back_target": ""
                     }
 
             except ValueError:
@@ -203,7 +251,9 @@ class ReviewGroupedPromptsModule(Module):
                 return {
                     "accepted": True,
                     "retry_requested": False,
-                    "retry_groups": []
+                    "retry_groups": [],
+                    "jump_back_requested": False,
+                    "jump_back_target": ""
                 }
 
         except Exception as e:
