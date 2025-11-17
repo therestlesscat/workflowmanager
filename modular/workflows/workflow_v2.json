@@ -434,7 +434,8 @@
           "outputs_to_state": {
             "rendered": "aesthetic_concepts_prompt",
             "output_schema": "aesthetic_concepts_schema"
-          }
+          },
+          "name": "aesthetic_concepts_prompt_template"
         },
         {
           "module_id": "api.openai",
@@ -722,6 +723,18 @@
               "template_variable": "prompt_retry_feedback",
               "display_label": "Provide feedback for selected group"
             },
+            "jump_back_options": {
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "user_input",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              }
+            },
             "target_module_name": "generate_prompts_api"
           },
           "name": "review_prompts"
@@ -777,11 +790,35 @@
         {
           "module_id": "user.text_input",
           "inputs": {
-            "prompt": "Enter the path to the generated image file (e.g., 'output_image.png')",
-            "allow_empty": false
+            "prompt": "Enter image file path (or 'r' for retry options)",
+            "allow_empty": false,
+            "retry_trigger_keyword": "r",
+            "retry_options": {
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts"
+              }
+            }
           },
           "outputs_to_state": {
             "value": "image_path"
+          },
+          "retryable": {
+            "enabled": true,
+            "jump_back_options": {
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "user_input",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              }
+            }
           }
         },
         {
@@ -926,6 +963,18 @@
               "group_based": true,
               "template_variable": "video_retry_feedback",
               "display_label": "Provide feedback for selected group"
+            },
+            "jump_back_options": {
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "user_input",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              }
             },
             "target_module_name": "generate_video_prompts_api"
           },
