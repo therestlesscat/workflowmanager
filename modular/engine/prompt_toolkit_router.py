@@ -491,12 +491,13 @@ class PromptToolkitRouter:
             return
         self.message_queue.put(('clear_temp_status', None))
 
-    def prompt(self, prompt_text: str) -> str:
+    def prompt(self, prompt_text: str, multiline: bool = False) -> str:
         """
         Prompt user for input (thread-safe)
 
         Args:
             prompt_text: The prompt to display
+            multiline: Ignored (for compatibility with other routers)
 
         Returns:
             User's input string, or None if app exited

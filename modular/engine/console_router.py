@@ -121,35 +121,40 @@ class ConsoleRouter:
         # Clear the line
         print("\r" + " " * 80 + "\r", end='', flush=True)
 
-    def prompt(self, message: str) -> str:
+    def prompt(self, message: str, multiline: bool = False) -> str:
         """
-        Prompt user for input with multi-line support using prompt_toolkit
+        Prompt user for input with optional multi-line support
 
         Args:
             message: Prompt message to display
+            multiline: If True, use prompt_toolkit for multi-line input. If False, use regular input()
 
         Returns:
             User's response string
         """
-        # Use prompt_toolkit for multi-line input
-        # Alt+Enter or Esc+Enter for new lines, Enter to submit
-        try:
-            # Create custom key bindings for multi-line
-            bindings = KeyBindings()
+        if multiline:
+            # Use prompt_toolkit for multi-line input
+            # Alt+Enter or Esc+Enter for new lines, Enter to submit
+            try:
+                # Create custom key bindings for multi-line
+                bindings = KeyBindings()
 
-            # Show helpful message
-            print(message)
-            print("(Alt+Enter or Esc+Enter for new line, Enter to submit)")
+                # Show helpful message
+                print(message)
+                print("(Alt+Enter or Esc+Enter for new line, Enter to submit)")
 
-            result = pt_prompt(
-                "> ",
-                multiline=True,
-                key_bindings=bindings
-            )
-            return result.strip()
-        except (EOFError, KeyboardInterrupt):
-            # Handle Ctrl+C or Ctrl+D gracefully
-            return ""
+                result = pt_prompt(
+                    "> ",
+                    multiline=True,
+                    key_bindings=bindings
+                )
+                return result.strip()
+            except (EOFError, KeyboardInterrupt):
+                # Handle Ctrl+C or Ctrl+D gracefully
+                return ""
+        else:
+            # Regular single-line input
+            return input(message).strip()
 
 
 # Singleton instance

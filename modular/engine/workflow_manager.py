@@ -177,9 +177,9 @@ class WorkflowManager:
             Complete multi-line input string
         """
         try:
-            # Try to use router for TUI input
+            # Try to use router for TUI input with multiline=True
             if hasattr(self.context, 'router') and self.context.router:
-                return self.context.router.prompt(prompt)
+                return self.context.router.prompt(prompt, multiline=True)
         except Exception:
             pass
 

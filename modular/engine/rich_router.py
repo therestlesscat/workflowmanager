@@ -460,7 +460,7 @@ class RichRouter:
 
         return response
 
-    def prompt(self, prompt_text: str) -> str:
+    def prompt(self, prompt_text: str, multiline: bool = False) -> str:
         """Prompt user for input"""
         if not self.enabled:
             return input(prompt_text)

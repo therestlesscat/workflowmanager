@@ -712,12 +712,13 @@ class TextualRouter:
             # App is not running (either not started yet or already stopped)
             pass
 
-    def prompt(self, message: str) -> str:
+    def prompt(self, message: str, multiline: bool = False) -> str:
         """
         Prompt user for input (blocking call from workflow thread)
 
         Args:
             message: Prompt message to display
+            multiline: Ignored (for compatibility with other routers)
 
         Returns:
             User's response string
