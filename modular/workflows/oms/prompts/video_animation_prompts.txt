@@ -1,6 +1,8 @@
 GENERATE VIDEO ANIMATION PROMPTS
 
-You are generating video prompts for Motion 2.0 and Midjourney Animate based on the actual generated image.
+You are generating video prompts for Motion 2.0 and Midjourney Animate based on the provided image.
+
+CRITICAL: First analyze the provided image carefully, then generate prompts based on what you see.
 
 GLOBAL RULES:
 • All prompts describe 5-second looping clips with seamless continuity
@@ -11,15 +13,16 @@ GLOBAL RULES:
 • Maintain original framing (no zoom or crop)
 • Preserve anime-style texture without introducing blur or plasticity
 
-ACTUAL IMAGE ANALYSIS:
-• Visual Composition: {{visual_composition}}
-• Lighting & Atmosphere: {{lighting_atmosphere}}
-• Color Palette: {{color_palette}}
-• Texture & Style: {{texture_style}}
-• Motion Potential: {{motion_potential}}
-• Differences from Plan: {{differences_from_plan}}
+IMAGE ANALYSIS TASK:
+First, analyze the provided image and identify:
+1. Visual composition (subject placement, depth layers, focal points)
+2. Lighting and atmosphere (quality, direction, mood)
+3. Color palette (dominant colors, contrasts, temperature)
+4. Texture and style (rendering technique, surface qualities)
+5. Motion potential (elements that could animate: mist, light, shadows, particles, etc.)
+6. How it differs from or matches the original scene plan below
 
-ORIGINAL SCENE PLAN (for reference):
+ORIGINAL SCENE PLAN (for reference only):
 • Environment: {{environment_type}}
 • Camera: {{camera_framing}}
 • Lighting: {{light_direction}}
@@ -27,13 +30,13 @@ ORIGINAL SCENE PLAN (for reference):
 • Objects: {{object_placement}}
 • Contrast: {{visual_contrast}}
 
-ORIGINAL MOTION LAYERS:
+ORIGINAL MOTION LAYERS (suggested, adapt based on actual image):
 • Layer 1 ({{layer1_element}}): {{layer1_motion}} at {{layer1_speed}}
 • Layer 2 ({{layer2_element}}): {{layer2_motion}} at {{layer2_speed}}
 • Layer 3 ({{layer3_element}}): {{layer3_motion}} at {{layer3_speed}}
 • Layer 4 ({{layer4_element}}): {{layer4_motion}} at {{layer4_speed}}
 
-IMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present.
+IMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE that you see, using the original plan only as reference context. Adapt motion layers to match the actual visual elements present in the image.
 
 === MOTION 2.0 PROMPTS ===
 

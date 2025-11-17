@@ -833,62 +833,7 @@
         {
           "module_id": "display.print_section",
           "inputs": {
-            "text": "Analyzing Generated Image"
-          }
-        },
-        {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/image_analysis_for_video.txt",
-              "type": "text"
-            },
-            "variables": {
-              "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement"
-            },
-            "output_schema": {
-              "$ref": "schemas/image_analysis_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "image_analysis_prompt",
-            "output_schema": "image_analysis_schema"
-          }
-        },
-        {
-          "module_id": "api.openai",
-          "inputs": {
-            "ai_config": {},
-            "messages": [
-              {
-                "role": "user",
-                "content": "$state.image_analysis_prompt"
-              }
-            ],
-            "image_path": "$state.image_path",
-            "output_schema": "$state.image_analysis_schema"
-          },
-          "outputs_to_state": {
-            "response": "image_analysis"
-          }
-        },
-        {
-          "module_id": "display.print_json",
-          "inputs": {
-            "data": "$state.image_analysis",
-            "title": "Image Analysis Results",
-            "pretty": true
-          }
-        },
-        {
-          "module_id": "display.print_section",
-          "inputs": {
-            "text": "Generating Video Prompts"
+            "text": "Generating Video Prompts from Image"
           }
         },
         {
@@ -899,12 +844,6 @@
               "type": "text"
             },
             "variables": {
-              "visual_composition": "$state.image_analysis.visual_composition",
-              "lighting_atmosphere": "$state.image_analysis.lighting_atmosphere",
-              "color_palette": "$state.image_analysis.color_palette",
-              "texture_style": "$state.image_analysis.texture_style",
-              "motion_potential": "$state.image_analysis.motion_potential",
-              "differences_from_plan": "$state.image_analysis.differences_from_plan",
               "environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
               "camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
               "light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
@@ -944,6 +883,7 @@
                 "content": "$state.video_prompt_generation_prompt"
               }
             ],
+            "image_path": "$state.image_path",
             "output_schema": "$state.video_schema_generation_schema"
           },
           "outputs_to_state": {
