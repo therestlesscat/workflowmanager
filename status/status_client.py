@@ -10,11 +10,20 @@ import time
 import json
 from typing import Optional, Dict, Any
 
-from status_protocol import (
-    RegisterMessage, UpdateMessage, PingMessage, DisconnectMessage,
-    parse_message, get_message_type,
-    MESSAGE_REGISTERED, MESSAGE_PONG, MESSAGE_ERROR
-)
+try:
+    # Try absolute import first (when imported as module)
+    from status.status_protocol import (
+        RegisterMessage, UpdateMessage, PingMessage, DisconnectMessage,
+        parse_message, get_message_type,
+        MESSAGE_REGISTERED, MESSAGE_PONG, MESSAGE_ERROR
+    )
+except ImportError:
+    # Fall back to relative import (when run from status directory)
+    from status_protocol import (
+        RegisterMessage, UpdateMessage, PingMessage, DisconnectMessage,
+        parse_message, get_message_type,
+        MESSAGE_REGISTERED, MESSAGE_PONG, MESSAGE_ERROR
+    )
 
 
 class StatusClient:

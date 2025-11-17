@@ -23,11 +23,20 @@ from rich.live import Live
 from rich.layout import Layout
 from rich.text import Text
 
-from status_protocol import (
-    MESSAGE_REGISTER, MESSAGE_UPDATE, MESSAGE_PING, MESSAGE_DISCONNECT,
-    RegisteredMessage, PongMessage, ErrorMessage,
-    parse_message, get_message_type
-)
+try:
+    # Try absolute import first (when imported as module)
+    from status.status_protocol import (
+        MESSAGE_REGISTER, MESSAGE_UPDATE, MESSAGE_PING, MESSAGE_DISCONNECT,
+        RegisteredMessage, PongMessage, ErrorMessage,
+        parse_message, get_message_type
+    )
+except ImportError:
+    # Fall back to relative import (when run from status directory)
+    from status_protocol import (
+        MESSAGE_REGISTER, MESSAGE_UPDATE, MESSAGE_PING, MESSAGE_DISCONNECT,
+        RegisteredMessage, PongMessage, ErrorMessage,
+        parse_message, get_message_type
+    )
 
 
 @dataclass
