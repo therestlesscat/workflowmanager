@@ -52,6 +52,9 @@ class StatusDisplay:
         # Change notification callback
         self._on_change_callback: Optional[Callable[[], None]] = None
 
+        # Status client forwarder (for centralized status server)
+        self._status_client_forwarder = None
+
     def set_on_change(self, callback: Callable[[], None]):
         """
         Register callback to be called when state changes
@@ -61,6 +64,17 @@ class StatusDisplay:
         """
         with self.lock:
             self._on_change_callback = callback
+
+    def set_status_client_forwarder(self, status_client):
+        """
+        Register a status client to forward all updates to.
+        Used for centralized status server integration.
+
+        Args:
+            status_client: StatusClientWrapper instance to forward updates to
+        """
+        with self.lock:
+            self._status_client_forwarder = status_client
 
     def _notify_change(self):
         """Notify callback of state change"""
@@ -87,36 +101,48 @@ class StatusDisplay:
         """Set video duration"""
         with self.lock:
             self.duration = duration
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_duration(duration)
         self._notify_change()
 
     def set_tones(self, tones: list):
         """Set selected emotional tones"""
         with self.lock:
             self.tones = tones if isinstance(tones, list) else [tones]
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_tones(self.tones)
         self._notify_change()
 
     def set_theme(self, theme: str):
         """Set selected theme"""
         with self.lock:
             self.theme = theme
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_theme(theme)
         self._notify_change()
 
     def set_brightness(self, brightness: str):
         """Set brightness level"""
         with self.lock:
             self.brightness = brightness
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_brightness(brightness)
         self._notify_change()
 
     def set_visual_style(self, style: str):
         """Set visual style"""
         with self.lock:
             self.visual_style = style
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_visual_style(style)
         self._notify_change()
 
     def set_motion_strength(self, strength: str):
         """Set motion strength"""
         with self.lock:
             self.motion_strength = strength
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_motion_strength(strength)
         self._notify_change()
 
     def set_aesthetic(self, title: str, description: str = None):
@@ -124,6 +150,8 @@ class StatusDisplay:
         with self.lock:
             self.aesthetic_title = title
             self.aesthetic_description = description
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_aesthetic(title, description)
         self._notify_change()
 
     def set_idea(self, title: str, visual: str = None):
@@ -131,6 +159,8 @@ class StatusDisplay:
         with self.lock:
             self.idea_title = title
             self.idea_visual = visual
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_idea(title, visual)
         self._notify_change()
 
     def set_current_step(self, step_id: str, step_name: str):
@@ -138,6 +168,8 @@ class StatusDisplay:
         with self.lock:
             self.current_step = step_id
             self.current_step_name = step_name
+            if self._status_client_forwarder:
+                self._status_client_forwarder.set_current_step(step_id, step_name)
         self._notify_change()
 
     def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int):
@@ -149,6 +181,8 @@ class StatusDisplay:
             self.total_prompt_tokens += prompt_tokens
             self.total_completion_tokens += completion_tokens
             self.total_tokens += total_tokens
+            if self._status_client_forwarder:
+                self._status_client_forwarder.add_tokens(prompt_tokens, completion_tokens, total_tokens)
         # Notify to update the display
         self._notify_change()
 

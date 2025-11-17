@@ -633,6 +633,10 @@ class WorkflowManager:
                 # Try to connect to status server
                 if self.status_client.start():
                     self.context.logger.info(f"Connected to status server on port {self.status_port}")
+                    # Register status_client with StatusDisplay so updates get forwarded
+                    from engine.status_display import get_status_display
+                    local_display = get_status_display()
+                    local_display.set_status_client_forwarder(self.status_client)
                 else:
                     self.context.logger.info(f"Status server not available on port {self.status_port}, continuing without status display")
                     self.status_client = None
