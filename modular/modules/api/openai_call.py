@@ -166,6 +166,11 @@ class OpenAICallModule(Module):
             # Get API endpoint from config (defaults to 'completions')
             api_endpoint = merged_config.get('api_endpoint', 'completions')
 
+            # Force completions endpoint when image is provided (responses doesn't support images)
+            if (image_path or image_url) and api_endpoint == 'responses':
+                context.logger.debug(f"Forcing completions endpoint due to image input (was: {api_endpoint})")
+                api_endpoint = 'completions'
+
             # Validate inputs
             if not prompt and not messages:
                 raise ModuleExecutionError(
@@ -196,6 +201,52 @@ class OpenAICallModule(Module):
             if messages:
                 # Use provided messages array
                 api_messages = messages.copy() if isinstance(messages, list) else [messages]
+
+                # If image is provided, inject it into the first user message
+                if image_path or image_url:
+                    # Find first user message and convert content to multipart format
+                    for i, msg in enumerate(api_messages):
+                        if msg.get('role') == 'user':
+                            current_content = msg.get('content', '')
+
+                            # Build multipart content array
+                            content_parts = []
+
+                            # Add text content
+                            if isinstance(current_content, str):
+                                content_parts.append({"type": "text", "text": current_content})
+                            elif isinstance(current_content, list):
+                                # Already multipart, keep existing parts
+                                content_parts.extend(current_content)
+
+                            # Add image
+                            if image_path:
+                                # Resolve path
+                                if not os.path.isabs(image_path):
+                                    project_folder = context.services.get('project_folder', '.')
+                                    resolved_path = os.path.join(project_folder, image_path)
+                                    context.logger.debug(f"Resolved image path: {resolved_path}")
+                                else:
+                                    resolved_path = image_path
+
+                                # Encode local image file
+                                image_data = self._encode_image(resolved_path, context)
+                                content_parts.append({
+                                    "type": "image_url",
+                                    "image_url": {
+                                        "url": f"data:image/jpeg;base64,{image_data}"
+                                    }
+                                })
+                            elif image_url:
+                                # Use image URL directly
+                                content_parts.append({
+                                    "type": "image_url",
+                                    "image_url": {"url": image_url}
+                                })
+
+                            # Update message with multipart content
+                            api_messages[i]['content'] = content_parts
+                            break  # Only add to first user message
             else:
                 # Build from prompt and optional system message
                 api_messages = []
