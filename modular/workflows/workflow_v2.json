@@ -794,6 +794,9 @@
             "allow_empty": false,
             "retry_trigger_keyword": "r",
             "retry_options": {
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)"
+              },
               "restart_full": {
                 "description": "Start over - regenerate aesthetic concepts and ideas"
               },
@@ -808,6 +811,11 @@
           "retryable": {
             "enabled": true,
             "jump_back_options": {
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "review_prompts"
+              },
               "restart_full": {
                 "description": "Start over - regenerate aesthetic concepts and ideas",
                 "target_step_id": "user_input",
@@ -965,6 +973,11 @@
               "display_label": "Provide feedback for selected group"
             },
             "jump_back_options": {
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "review_prompts"
+              },
               "restart_full": {
                 "description": "Start over - regenerate aesthetic concepts and ideas",
                 "target_step_id": "user_input",
