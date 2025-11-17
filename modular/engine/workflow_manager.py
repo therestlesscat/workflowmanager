@@ -1271,13 +1271,12 @@ class WorkflowManager:
                     elif feedback_text:
                         retry_message = feedback_text
                     else:
-                        # If no feedback, add a retry request with previous results context
-                        # Special handling for modules that generate lists of items
-                        if target_module_id == 'aesthetic_concepts_api' or (
-                            'aesthetic' in target_module_id.lower() and 'concept' in target_module_id.lower()
-                        ):
-                            retry_message = "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response."
+                        # If no feedback, check if there's a custom retry message in config
+                        custom_retry_message = retry_config.get('no_feedback_message')
+                        if custom_retry_message:
+                            retry_message = custom_retry_message
                         else:
+                            # Default generic retry request
                             retry_message = "Please try again with the modifications."
 
                     # Add the feedback/retry message

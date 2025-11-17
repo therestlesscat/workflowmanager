@@ -491,6 +491,7 @@
               "template_variable": "retry_feedback",
               "display_label": "Provide guidance for regeneration"
             },
+            "no_feedback_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response.",
             "target_module_name": "aesthetic_concepts_api"
           },
           "name": "select_concept"
