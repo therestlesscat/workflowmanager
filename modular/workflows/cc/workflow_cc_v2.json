@@ -237,7 +237,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.aesthetic_concepts_prompt"
@@ -320,7 +320,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.scene_expansion_prompt"
@@ -432,7 +432,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.image_prompts_generation_prompt"
@@ -596,7 +596,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.image_analysis_prompt"
@@ -673,7 +673,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.motion_prompts_generation_prompt"
@@ -841,7 +841,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.text_generation_prompt"
@@ -953,7 +953,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at creating engaging, emotionally resonant titles and descriptions for pet memorial videos."
@@ -1065,7 +1065,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at creating emotional, cinematic music direction for pet memorial videos."
@@ -1180,7 +1180,7 @@
             "ai_config": {
               "model": "gpt-4o"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.color_palettes_generation_prompt"

@@ -46,18 +46,11 @@ class OpenAICallModule(Module):
     def inputs(self) -> List[ModuleInput]:
         return [
             ModuleInput(
-                name="prompt",
-                type="string",
-                required=False,
+                name="input",
+                type=None,  # Accepts string or array
+                required=True,
                 default=None,
-                description="The prompt text (use this OR messages, not both)"
-            ),
-            ModuleInput(
-                name="messages",
-                type="array",
-                required=False,
-                default=None,
-                description="Conversation messages array (use this OR prompt, not both)"
+                description="Input for the API - can be a string (converted to user message) or messages array"
             ),
             ModuleInput(
                 name="system",
@@ -136,8 +129,7 @@ class OpenAICallModule(Module):
 
         try:
             # Get request-specific inputs
-            prompt = self.get_input_value(inputs, 'prompt')
-            messages = self.get_input_value(inputs, 'messages')
+            input_data = self.get_input_value(inputs, 'input')
             system = self.get_input_value(inputs, 'system')
             api_key = self.get_input_value(inputs, 'api_key')
             image_path = self.get_input_value(inputs, 'image_path')
@@ -167,17 +159,10 @@ class OpenAICallModule(Module):
             api_endpoint = merged_config.get('api_endpoint', 'completions')
 
             # Validate inputs
-            if not prompt and not messages:
+            if not input_data:
                 raise ModuleExecutionError(
                     self.module_id,
-                    "Either 'prompt' or 'messages' must be provided",
-                    None
-                )
-
-            if prompt and messages:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    "Cannot provide both 'prompt' and 'messages' - use one or the other",
+                    "'input' parameter is required",
                     None
                 )
 
@@ -192,95 +177,71 @@ class OpenAICallModule(Module):
 
             client = OpenAI(api_key=api_key)
 
-            # Build messages array
-            if messages:
-                # Use provided messages array
-                api_messages = messages.copy() if isinstance(messages, list) else [messages]
-
-                # If image is provided, inject it into the first user message
-                if image_path or image_url:
-                    # Find first user message and convert content to multipart format
-                    for i, msg in enumerate(api_messages):
-                        if msg.get('role') == 'user':
-                            current_content = msg.get('content', '')
-
-                            # Build multipart content array
-                            content_parts = []
-
-                            # Add text content
-                            if isinstance(current_content, str):
-                                content_parts.append({"type": "text", "text": current_content})
-                            elif isinstance(current_content, list):
-                                # Already multipart, keep existing parts
-                                content_parts.extend(current_content)
-
-                            # Add image
-                            if image_path:
-                                # Resolve path
-                                if not os.path.isabs(image_path):
-                                    project_folder = context.services.get('project_folder', '.')
-                                    resolved_path = os.path.join(project_folder, image_path)
-                                    context.logger.debug(f"Resolved image path: {resolved_path}")
-                                else:
-                                    resolved_path = image_path
-
-                                # Encode local image file
-                                image_data = self._encode_image(resolved_path, context)
-                                content_parts.append({
-                                    "type": "image_url",
-                                    "image_url": {
-                                        "url": f"data:image/jpeg;base64,{image_data}"
-                                    }
-                                })
-                            elif image_url:
-                                # Use image URL directly
-                                content_parts.append({
-                                    "type": "image_url",
-                                    "image_url": {"url": image_url}
-                                })
-
-                            # Update message with multipart content
-                            api_messages[i]['content'] = content_parts
-                            break  # Only add to first user message
-            else:
-                # Build from prompt and optional system message
+            # Build messages array from input (accepts string or array)
+            if isinstance(input_data, list):
+                # Input is already a messages array
+                api_messages = input_data.copy()
+            elif isinstance(input_data, str):
+                # Input is a string - convert to messages array
                 api_messages = []
                 if system and not model.startswith('o1'):
                     # Add system message (not supported in o1 models)
                     api_messages.append({"role": "system", "content": system})
 
-                # Build user message content (may include image)
-                if image_path or image_url:
-                    # Vision API format with image
-                    content = [{"type": "text", "text": prompt}]
+                # Add user message (will add image later if needed)
+                api_messages.append({"role": "user", "content": input_data})
+            else:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    f"'input' must be a string or array, got {type(input_data)}",
+                    None
+                )
 
-                    if image_path:
-                        # If relative path, resolve against project folder
-                        # If absolute path, use as-is
-                        if not os.path.isabs(image_path):
-                            project_folder = context.services.get('project_folder', '.')
-                            image_path = os.path.join(project_folder, image_path)
-                            context.logger.debug(f"Resolved image path: {image_path}")
+            # If image is provided, inject it into the first user message
+            if image_path or image_url:
+                # Find first user message and convert content to multipart format
+                for i, msg in enumerate(api_messages):
+                    if msg.get('role') == 'user':
+                        current_content = msg.get('content', '')
 
-                        # Encode local image file
-                        image_data = self._encode_image(image_path, context)
-                        content.append({
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{image_data}"
-                            }
-                        })
-                    elif image_url:
-                        # Use image URL directly
-                        content.append({
-                            "type": "image_url",
-                            "image_url": {"url": image_url}
-                        })
+                        # Build multipart content array
+                        content_parts = []
 
-                    api_messages.append({"role": "user", "content": content})
-                else:
-                    # Standard text-only message
-                    api_messages.append({"role": "user", "content": prompt})
+                        # Add text content
+                        if isinstance(current_content, str):
+                            content_parts.append({"type": "text", "text": current_content})
+                        elif isinstance(current_content, list):
+                            # Already multipart, keep existing parts
+                            content_parts.extend(current_content)
+
+                        # Add image
+                        if image_path:
+                            # Resolve path
+                            if not os.path.isabs(image_path):
+                                project_folder = context.services.get('project_folder', '.')
+                                resolved_path = os.path.join(project_folder, image_path)
+                                context.logger.debug(f"Resolved image path: {resolved_path}")
+                            else:
+                                resolved_path = image_path
+
+                            # Encode local image file
+                            image_data = self._encode_image(resolved_path, context)
+                            content_parts.append({
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{image_data}"
+                                }
+                            })
+                        elif image_url:
+                            # Use image URL directly
+                            content_parts.append({
+                                "type": "image_url",
+                                "image_url": {"url": image_url}
+                            })
+
+                        # Update message with multipart content
+                        api_messages[i]['content'] = content_parts
+                        break  # Only add to first user message
 
             # Handle output_schema: append to the last user message if using /completions
             # For /responses, we'll handle it differently below

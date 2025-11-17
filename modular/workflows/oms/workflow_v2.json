@@ -441,7 +441,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.aesthetic_concepts_prompt"
@@ -556,7 +556,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.scene_expansion_prompt"
@@ -675,7 +675,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.prompt_generation_prompt"
@@ -879,7 +879,7 @@
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "messages": [
+            "input": [
               {
                 "role": "user",
                 "content": "$state.video_prompt_generation_prompt"
@@ -1005,7 +1005,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at generating emotional narrative text overlays for lofi/anime aesthetic videos. You excel at creating text that evokes emotion and complements visual scenes."
@@ -1125,7 +1125,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at creating engaging, emotionally resonant titles and descriptions for lofi/anime aesthetic videos. You excel at tone-matched captions with perfect emoji selection."
@@ -1284,7 +1284,7 @@
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "prompt": "$state.color_combinations_prompt",
+            "input": "$state.color_combinations_prompt",
             "image_path": "$state.image_path",
             "output_schema": "$state.color_combinations_schema"
           },
@@ -1402,7 +1402,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at creating emotional, cinematic music direction for lofi/anime aesthetic videos. You excel at matching musical choices to visual tone and emotional narrative."
@@ -1605,7 +1605,7 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "messages": [
+            "input": [
               {
                 "role": "system",
                 "content": "You are an expert at creating ElevenLabs music generation prompts. You excel at both technical specifications and theatrical descriptions that capture emotional essence."
