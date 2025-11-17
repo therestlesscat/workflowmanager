@@ -293,6 +293,46 @@ class WorkflowManager:
             self.context.logger.warning(f"Failed to load workflow state: {str(e)}")
             return None
 
+    def _cleanup_workspace_files(self) -> None:
+        """
+        Clean up workspace files when starting fresh.
+        Deletes all files in the workspace directory except logs folder.
+        """
+        try:
+            ws_dir = self.context.project_folder
+            if not ws_dir or not os.path.exists(ws_dir):
+                return
+
+            deleted_count = 0
+            kept_count = 0
+
+            for item in os.listdir(ws_dir):
+                item_path = os.path.join(ws_dir, item)
+
+                # Skip logs directory
+                if item == 'logs' or item.startswith('.'):
+                    kept_count += 1
+                    continue
+
+                try:
+                    if os.path.isfile(item_path):
+                        os.remove(item_path)
+                        deleted_count += 1
+                        self.context.logger.debug(f"Deleted file: {item}")
+                    elif os.path.isdir(item_path):
+                        import shutil
+                        shutil.rmtree(item_path)
+                        deleted_count += 1
+                        self.context.logger.debug(f"Deleted directory: {item}")
+                except Exception as e:
+                    self.context.logger.warning(f"Failed to delete {item}: {e}")
+
+            if deleted_count > 0:
+                self.context.logger.info(f"🗑️  Cleaned workspace: deleted {deleted_count} items (kept logs)")
+
+        except Exception as e:
+            self.context.logger.warning(f"Failed to clean workspace: {str(e)}")
+
     def _extract_status_display_from_state(self) -> Optional[Dict[str, Any]]:
         """
         Extract status display state from workflow state variables (fallback for old resume files)
@@ -428,6 +468,8 @@ class WorkflowManager:
                     self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
                     # Clear retry history when starting fresh
                     self.retry_manager.history.clear()
+                    # Clean up workspace files (keep logs)
+                    self._cleanup_workspace_files()
                     self.context.logger.info("")
                     return None
                 else:
@@ -464,6 +506,8 @@ class WorkflowManager:
                 self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
                 # Clear retry history when starting fresh
                 self.retry_manager.history.clear()
+                # Clean up workspace files (keep logs)
+                self._cleanup_workspace_files()
                 self.context.logger.info("")
                 return None
             else:
