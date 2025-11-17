@@ -212,18 +212,26 @@ class StatusServer:
         project_id = message.get('project_id')
         updates = message.get('updates', {})
 
+        print(f"[DEBUG] Server._handle_update: project_id={project_id}, updates={updates}")
+
         if not project_id:
+            print(f"[DEBUG] Server._handle_update: No project_id, skipping")
             return
 
         with self.projects_lock:
             project = self.projects.get(project_id)
             if not project:
+                print(f"[DEBUG] Server._handle_update: Project {project_id} not found in projects dict")
                 return
 
             # Apply updates to project state
+            print(f"[DEBUG] Server._handle_update: Applying {len(updates)} updates to project {project_id}")
             for key, value in updates.items():
                 if hasattr(project, key):
+                    print(f"[DEBUG] Server._handle_update: Setting {key}={value}")
                     setattr(project, key, value)
+                else:
+                    print(f"[DEBUG] Server._handle_update: Project doesn't have attribute '{key}', skipping")
 
     def _handle_ping(self, client_socket: socket.socket, message: Dict[str, Any]):
         """Handle heartbeat ping"""

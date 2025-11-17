@@ -136,7 +136,9 @@ class StatusClient:
         Args:
             **kwargs: Status fields to update (duration, tones, theme, etc.)
         """
+        print(f"[DEBUG] StatusClient.send_update called: connected={self.connected}, project_id={self.project_id}, updates={kwargs}")
         if not self.connected or not self.project_id:
+            print(f"[DEBUG] StatusClient.send_update: Skipping (not connected or no project_id)")
             return
 
         with self.lock:
@@ -145,9 +147,14 @@ class StatusClient:
                     project_id=self.project_id,
                     updates=kwargs
                 )
+                print(f"[DEBUG] StatusClient.send_update: Sending message: {update_msg.to_json()}")
                 self._send_message(update_msg.to_json())
-            except Exception:
+                print(f"[DEBUG] StatusClient.send_update: Message sent successfully")
+            except Exception as e:
                 # Connection lost - mark as disconnected
+                print(f"[DEBUG] StatusClient.send_update: Exception during send: {e}")
+                import traceback
+                traceback.print_exc()
                 self.connected = False
 
     def disconnect(self, reason: str = "completed"):
