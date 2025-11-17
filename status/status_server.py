@@ -101,6 +101,11 @@ class StatusServer:
         # Track which projects to show (for clearing)
         self.hidden_projects = set()
 
+        # Debug log file
+        self.debug_log = open(os.path.join(os.path.dirname(__file__), 'status_server_debug.log'), 'w')
+        self.debug_log.write(f"=== Status Server Debug Log Started at {datetime.now()} ===\n")
+        self.debug_log.flush()
+
     def _load_config(self, config_path: Optional[str]) -> Dict[str, Any]:
         """Load configuration from JSON file"""
         if config_path is None:
@@ -212,26 +217,30 @@ class StatusServer:
         project_id = message.get('project_id')
         updates = message.get('updates', {})
 
-        print(f"[DEBUG] Server._handle_update: project_id={project_id}, updates={updates}")
+        self.debug_log.write(f"[{datetime.now()}] Server._handle_update: project_id={project_id}, updates={updates}\n")
+        self.debug_log.flush()
 
         if not project_id:
-            print(f"[DEBUG] Server._handle_update: No project_id, skipping")
+            self.debug_log.write(f"[{datetime.now()}] Server._handle_update: No project_id, skipping\n")
+            self.debug_log.flush()
             return
 
         with self.projects_lock:
             project = self.projects.get(project_id)
             if not project:
-                print(f"[DEBUG] Server._handle_update: Project {project_id} not found in projects dict")
+                self.debug_log.write(f"[{datetime.now()}] Server._handle_update: Project {project_id} not found in projects dict\n")
+                self.debug_log.flush()
                 return
 
             # Apply updates to project state
-            print(f"[DEBUG] Server._handle_update: Applying {len(updates)} updates to project {project_id}")
+            self.debug_log.write(f"[{datetime.now()}] Server._handle_update: Applying {len(updates)} updates to project {project_id}\n")
             for key, value in updates.items():
                 if hasattr(project, key):
-                    print(f"[DEBUG] Server._handle_update: Setting {key}={value}")
+                    self.debug_log.write(f"[{datetime.now()}] Server._handle_update: Setting {key}={value}\n")
                     setattr(project, key, value)
                 else:
-                    print(f"[DEBUG] Server._handle_update: Project doesn't have attribute '{key}', skipping")
+                    self.debug_log.write(f"[{datetime.now()}] Server._handle_update: Project doesn't have attribute '{key}', skipping\n")
+            self.debug_log.flush()
 
     def _handle_ping(self, client_socket: socket.socket, message: Dict[str, Any]):
         """Handle heartbeat ping"""
