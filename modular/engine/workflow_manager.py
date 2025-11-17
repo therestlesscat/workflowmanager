@@ -426,6 +426,8 @@ class WorkflowManager:
 
                 if user_input == 'fresh':
                     self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                    # Clear retry history when starting fresh
+                    self.retry_manager.history.clear()
                     self.context.logger.info("")
                     return None
                 else:
@@ -460,6 +462,8 @@ class WorkflowManager:
 
             if user_input == 'fresh':
                 self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                # Clear retry history when starting fresh
+                self.retry_manager.history.clear()
                 self.context.logger.info("")
                 return None
             else:
