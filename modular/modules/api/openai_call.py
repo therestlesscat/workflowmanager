@@ -204,17 +204,10 @@ class OpenAICallModule(Module):
                     if msg.get('role') == 'user':
                         current_content = msg.get('content', '')
 
-                        # Build multipart content array
+                        # Build multipart content array (image FIRST, then text)
                         content_parts = []
 
-                        # Add text content
-                        if isinstance(current_content, str):
-                            content_parts.append({"type": "text", "text": current_content})
-                        elif isinstance(current_content, list):
-                            # Already multipart, keep existing parts
-                            content_parts.extend(current_content)
-
-                        # Add image
+                        # Add image FIRST
                         if image_path:
                             # Resolve path
                             if not os.path.isabs(image_path):
@@ -238,6 +231,13 @@ class OpenAICallModule(Module):
                                 "type": "image_url",
                                 "image_url": {"url": image_url}
                             })
+
+                        # Add text content AFTER image
+                        if isinstance(current_content, str):
+                            content_parts.append({"type": "text", "text": current_content})
+                        elif isinstance(current_content, list):
+                            # Already multipart, keep existing parts
+                            content_parts.extend(current_content)
 
                         # Update message with multipart content
                         api_messages[i]['content'] = content_parts
