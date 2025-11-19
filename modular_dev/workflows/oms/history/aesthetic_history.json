@@ -1,7 +1,8 @@
 {
   "aesthetics": [],
   "config": {
-    "exclusion_window_days": 7,
+    "selected_exclusion_days": 10,
+    "generated_exclusion_days": 5,
     "max_entries": 100,
     "similarity_threshold": 0.85
   }

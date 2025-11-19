@@ -1,10 +1,15 @@
 """
 Aesthetic History Module - Track aesthetics with embedding-based similarity detection
+
+Storage Structure:
+- aesthetic_history.json: Metadata only (small, fast to load)
+- aesthetic_embeddings.pkl: Binary embeddings (loaded only when needed)
 """
 
 import os
 import json
-import time
+import pickle
+import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional, Tuple
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
@@ -360,18 +365,27 @@ class SaveGeneratedAestheticsModule(Module):
 
             client = OpenAI(api_key=api_key)
 
-            # Generate embeddings for all aesthetics in batch
-            embeddings = self._get_embeddings_batch(client, aesthetics, context)
+            # Generate embeddings for all aesthetics and ideas in batch
+            # Returns: [(aesthetic_emb, [idea1_emb, idea2_emb, idea3_emb]), ...]
+            embedding_data = self._get_embeddings_batch(client, aesthetics, context)
+
+            # Load existing embeddings
+            embeddings_file = history_file.replace('.json', '_embeddings.pkl')
+            existing_embeddings = self._load_embeddings(embeddings_file, context)
 
             # Check for duplicates and save
             duplicate_info = []
             now = datetime.now().isoformat()
 
             for i, aesthetic in enumerate(aesthetics):
-                # Check similarity with existing history
+                aesthetic_id = str(uuid.uuid4())
+                aesthetic_emb, idea_embs = embedding_data[i]
+
+                # Check similarity with existing history (aesthetic-level only)
                 match = self._find_similar_aesthetic(
-                    embeddings[i],
+                    aesthetic_emb,
                     all_history.get('aesthetics', []),
+                    existing_embeddings,
                     similarity_threshold,
                     context
                 )
@@ -388,19 +402,25 @@ class SaveGeneratedAestheticsModule(Module):
                         f"→ '{match['title']}' ({match['similarity']:.2%})"
                     )
 
-                # Save to history (even if similar - user might prefer this variation)
+                # Save metadata to JSON (no embeddings)
                 new_entry = {
+                    "id": aesthetic_id,
                     "title": aesthetic.get('aesthetic_title', 'Untitled'),
                     "description": aesthetic.get('aesthetic_description', ''),
                     "emotional_summary": aesthetic.get('aesthetic_emotional_summary', ''),
                     "ideas": aesthetic.get('ideas', []),
-                    "embedding": embeddings[i],
                     "status": "generated",
                     "generated_at": now,
                     "selected_at": None
                 }
 
                 all_history['aesthetics'].append(new_entry)
+
+                # Save embeddings to separate file
+                existing_embeddings[aesthetic_id] = {
+                    "aesthetic": aesthetic_emb,
+                    "ideas": idea_embs
+                }
 
             # Cleanup old entries if needed
             max_entries = all_history.get('config', {}).get('max_entries', 100)
@@ -409,17 +429,28 @@ class SaveGeneratedAestheticsModule(Module):
                     key=lambda x: datetime.fromisoformat(x.get('generated_at', '1970-01-01').replace('Z', '+00:00'))
                 )
                 removed_count = len(all_history['aesthetics']) - max_entries
+                removed_aesthetics = all_history['aesthetics'][:-max_entries]
                 all_history['aesthetics'] = all_history['aesthetics'][-max_entries:]
+
+                # Remove embeddings for deleted aesthetics
+                for removed in removed_aesthetics:
+                    existing_embeddings.pop(removed['id'], None)
+
                 context.logger.info(f"Cleaned up {removed_count} old entries (kept last {max_entries})")
 
-            # Save updated history
+            # Save updated history (metadata only)
             with open(history_file, 'w', encoding='utf-8') as f:
                 json.dump(all_history, f, indent=2, ensure_ascii=False)
 
+            # Save embeddings (binary)
+            self._save_embeddings(embeddings_file, existing_embeddings, context)
+
             context.logger.info(
                 f"✓ Saved {len(aesthetics)} aesthetics to history "
-                f"({len(duplicate_info)} similar to existing)"
+                f"({len(embedding_data)} aesthetics × 4 embeddings = {len(embedding_data) * 4} total embeddings in 1 API call)"
             )
+            if duplicate_info:
+                context.logger.info(f"  ⚠ {len(duplicate_info)} similar to existing")
 
             return {
                 "saved_count": len(aesthetics),
@@ -439,42 +470,84 @@ class SaveGeneratedAestheticsModule(Module):
         client: Any,
         aesthetics: List[Dict[str, Any]],
         context
-    ) -> List[List[float]]:
-        """Generate embeddings for all aesthetics in one batch API call"""
-        # Build text representations for all aesthetics
+    ) -> List[Tuple[List[float], List[List[float]]]]:
+        """
+        Generate embeddings for all aesthetics and ideas in one batch API call.
+
+        Returns:
+            List of tuples: [(aesthetic_embedding, [idea1_emb, idea2_emb, idea3_emb]), ...]
+        """
+        # Build text representations for all aesthetics and ideas
         texts = []
-        for aesthetic in aesthetics:
-            text_parts = []
+        text_indices = []  # Track which texts belong to which aesthetic
 
+        for i, aesthetic in enumerate(aesthetics):
+            # 1. Aesthetic-level embedding (title + description + emotional_summary)
+            aesthetic_parts = []
             if 'aesthetic_title' in aesthetic:
-                text_parts.append(f"Title: {aesthetic['aesthetic_title']}")
+                aesthetic_parts.append(f"Title: {aesthetic['aesthetic_title']}")
             if 'aesthetic_description' in aesthetic:
-                text_parts.append(f"Description: {aesthetic['aesthetic_description']}")
+                aesthetic_parts.append(f"Description: {aesthetic['aesthetic_description']}")
             if 'aesthetic_emotional_summary' in aesthetic:
-                text_parts.append(f"Emotion: {aesthetic['aesthetic_emotional_summary']}")
+                aesthetic_parts.append(f"Emotion: {aesthetic['aesthetic_emotional_summary']}")
 
-            # Include first idea for more context
-            if 'ideas' in aesthetic and len(aesthetic['ideas']) > 0:
-                idea = aesthetic['ideas'][0]
+            texts.append(" | ".join(aesthetic_parts))
+            text_indices.append(('aesthetic', i, 0))
+
+            # 2. Idea-level embeddings (one per idea)
+            ideas = aesthetic.get('ideas', [])
+            for j, idea in enumerate(ideas):
+                idea_parts = []
                 if 'title' in idea:
-                    text_parts.append(f"Idea: {idea['title']}")
+                    idea_parts.append(f"Title: {idea['title']}")
                 if 'visual_description' in idea:
-                    text_parts.append(f"Visual: {idea['visual_description']}")
+                    idea_parts.append(f"Visual: {idea['visual_description']}")
+                if 'emotional_summary' in idea:
+                    idea_parts.append(f"Emotion: {idea['emotional_summary']}")
+                if 'camera_framing' in idea:
+                    idea_parts.append(f"Framing: {idea['camera_framing']}")
+                if 'lighting_palette' in idea:
+                    idea_parts.append(f"Lighting: {idea['lighting_palette']}")
 
-            texts.append(" | ".join(text_parts))
+                texts.append(" | ".join(idea_parts))
+                text_indices.append(('idea', i, j))
 
-        context.logger.debug(f"Generating embeddings for {len(texts)} aesthetics in batch...")
+        context.logger.debug(
+            f"Generating embeddings for {len(aesthetics)} aesthetics "
+            f"({len(aesthetics)} aesthetic + {len(texts) - len(aesthetics)} idea embeddings) "
+            f"= {len(texts)} total in batch..."
+        )
 
-        # Single batch API call
+        # Single batch API call for ALL embeddings
         response = client.embeddings.create(
             model="text-embedding-3-small",
             input=texts
         )
 
         embeddings = [item.embedding for item in response.data]
-        context.logger.info(f"✓ Generated {len(embeddings)} embeddings in 1 API call")
+        context.logger.info(
+            f"✓ Generated {len(embeddings)} embeddings in 1 API call "
+            f"({len(aesthetics)} aesthetics × ~4 embeddings each)"
+        )
 
-        return embeddings
+        # Reorganize embeddings by aesthetic
+        result = []
+        for i in range(len(aesthetics)):
+            aesthetic_emb = None
+            idea_embs = []
+
+            for idx, (emb_type, aesthetic_idx, idea_idx) in enumerate(text_indices):
+                if aesthetic_idx != i:
+                    continue
+
+                if emb_type == 'aesthetic':
+                    aesthetic_emb = embeddings[idx]
+                else:  # idea
+                    idea_embs.append(embeddings[idx])
+
+            result.append((aesthetic_emb, idea_embs))
+
+        return result
 
     def _cosine_similarity(self, a: List[float], b: List[float]) -> float:
         """Calculate cosine similarity between two vectors"""
@@ -493,10 +566,11 @@ class SaveGeneratedAestheticsModule(Module):
         self,
         new_embedding: List[float],
         history_aesthetics: List[Dict[str, Any]],
+        existing_embeddings: Dict[str, Any],
         threshold: float,
         context
     ) -> Dict[str, Any]:
-        """Find similar aesthetic in history using embeddings"""
+        """Find similar aesthetic in history using embeddings from separate file"""
         best_match = {
             'found': False,
             'similarity': 0.0,
@@ -506,10 +580,16 @@ class SaveGeneratedAestheticsModule(Module):
         }
 
         for i, aesthetic in enumerate(history_aesthetics):
-            if 'embedding' not in aesthetic:
+            aesthetic_id = aesthetic.get('id')
+            if not aesthetic_id or aesthetic_id not in existing_embeddings:
                 continue
 
-            similarity = self._cosine_similarity(new_embedding, aesthetic['embedding'])
+            # Compare with aesthetic-level embedding only
+            stored_emb = existing_embeddings[aesthetic_id].get('aesthetic')
+            if not stored_emb:
+                continue
+
+            similarity = self._cosine_similarity(new_embedding, stored_emb)
 
             if similarity >= threshold and similarity > best_match['similarity']:
                 best_match = {
@@ -521,6 +601,31 @@ class SaveGeneratedAestheticsModule(Module):
                 }
 
         return best_match
+
+    def _load_embeddings(self, embeddings_file: str, context) -> Dict[str, Any]:
+        """Load embeddings from pickle file"""
+        if not os.path.exists(embeddings_file):
+            context.logger.debug(f"Embeddings file not found, starting fresh: {embeddings_file}")
+            return {}
+
+        try:
+            with open(embeddings_file, 'rb') as f:
+                embeddings = pickle.load(f)
+            context.logger.debug(f"Loaded {len(embeddings)} aesthetic embeddings from {embeddings_file}")
+            return embeddings
+        except Exception as e:
+            context.logger.warning(f"Failed to load embeddings file: {e}. Starting fresh.")
+            return {}
+
+    def _save_embeddings(self, embeddings_file: str, embeddings: Dict[str, Any], context):
+        """Save embeddings to pickle file"""
+        os.makedirs(os.path.dirname(embeddings_file), exist_ok=True)
+        with open(embeddings_file, 'wb') as f:
+            pickle.dump(embeddings, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+        # Get file size for logging
+        size_kb = os.path.getsize(embeddings_file) / 1024
+        context.logger.info(f"✓ Saved {len(embeddings)} aesthetic embeddings ({size_kb:.1f} KB)")
 
 
 class UpdateSelectedAestheticModule(Module):
