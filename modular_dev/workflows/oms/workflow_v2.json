@@ -415,6 +415,20 @@
           }
         },
         {
+          "module_id": "history.load_aesthetic_history",
+          "inputs": {
+            "history_file": "workflows/oms/history/aesthetic_history.json",
+            "exclusion_window_days": 7,
+            "max_exclusion_items": 20
+          },
+          "outputs_to_state": {
+            "recent_aesthetics": "recent_aesthetics",
+            "exclusion_prompt": "exclusion_prompt",
+            "history_stats": "history_stats",
+            "all_history": "all_history"
+          }
+        },
+        {
           "module_id": "prompt.template",
           "inputs": {
             "template": {
@@ -431,7 +445,8 @@
               "visual_style": "$state.visual_style.label",
               "visual_style_description": "$state.visual_style.description",
               "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description"
+              "motion_strength_description": "$state.motion_strength.description",
+              "exclusion_list": "$state.exclusion_prompt"
             },
             "output_schema": {
               "$ref": "schemas/aesthetic_concepts_schema.json",
@@ -522,6 +537,21 @@
             "idea_title": "$state.selected_idea.title",
             "idea_visual": "$state.selected_idea.visual_description",
             "idea_emotional_summary": "$state.selected_idea.emotional_summary"
+          }
+        },
+        {
+          "module_id": "history.save_aesthetic_selection",
+          "inputs": {
+            "history_file": "workflows/oms/history/aesthetic_history.json",
+            "aesthetic": "$state.selected_concept",
+            "idea": "$state.selected_idea",
+            "all_history": "$state.all_history",
+            "similarity_threshold": 0.85
+          },
+          "outputs_to_state": {
+            "match_found": "history_match_found",
+            "match_info": "history_match_info",
+            "new_entry": "history_new_entry"
           }
         },
         {
