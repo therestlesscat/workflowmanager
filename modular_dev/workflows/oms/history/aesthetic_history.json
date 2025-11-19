@@ -1,0 +1,8 @@
+{
+  "aesthetics": [],
+  "config": {
+    "exclusion_window_days": 7,
+    "max_entries": 100,
+    "similarity_threshold": 0.85
+  }
+}

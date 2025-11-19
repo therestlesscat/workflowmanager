@@ -12,13 +12,16 @@ from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExe
 
 class LoadAestheticHistoryModule(Module):
     """
-    Load aesthetic history and generate exclusion list based on time window.
+    Load aesthetic history and generate exclusion list based on status and time window.
 
-    Uses embeddings to detect similar concepts across different wordings.
+    Uses different exclusion windows based on status:
+    - "selected" aesthetics: Longer exclusion (default 10 days)
+    - "generated" aesthetics: Shorter exclusion (default 5 days)
 
     Inputs:
         - history_file: Path to history JSON file
-        - exclusion_window_days: Number of days to exclude recent aesthetics (default: 7)
+        - selected_exclusion_days: Days to exclude selected aesthetics (default: 10)
+        - generated_exclusion_days: Days to exclude generated aesthetics (default: 5)
         - max_exclusion_items: Maximum number of items to include in exclusion prompt (default: 20)
 
     Outputs:
@@ -42,11 +45,18 @@ class LoadAestheticHistoryModule(Module):
                 description="Path to aesthetic history JSON file"
             ),
             ModuleInput(
-                name="exclusion_window_days",
+                name="selected_exclusion_days",
                 type="number",
                 required=False,
-                default=7,
-                description="Number of days to exclude recent aesthetics"
+                default=10,
+                description="Number of days to exclude selected aesthetics"
+            ),
+            ModuleInput(
+                name="generated_exclusion_days",
+                type="number",
+                required=False,
+                default=5,
+                description="Number of days to exclude generated-only aesthetics"
             ),
             ModuleInput(
                 name="max_exclusion_items",
@@ -86,16 +96,18 @@ class LoadAestheticHistoryModule(Module):
         """Load history and generate exclusion data"""
         try:
             history_file = inputs['history_file']
-            exclusion_window_days = self.get_input_value(inputs, 'exclusion_window_days')
+            selected_exclusion_days = self.get_input_value(inputs, 'selected_exclusion_days')
+            generated_exclusion_days = self.get_input_value(inputs, 'generated_exclusion_days')
             max_exclusion_items = self.get_input_value(inputs, 'max_exclusion_items')
 
             # Load or initialize history
             history_data = self._load_history(history_file, context)
 
-            # Get recent aesthetics within window
+            # Get recent aesthetics within windows
             recent_aesthetics = self._get_recent_aesthetics(
                 history_data,
-                exclusion_window_days
+                selected_exclusion_days,
+                generated_exclusion_days
             )
 
             # Limit to max items (most recent first)
@@ -109,15 +121,23 @@ class LoadAestheticHistoryModule(Module):
             exclusion_prompt = self._format_exclusion_prompt(recent_aesthetics)
 
             # Calculate statistics
+            total = len(history_data.get('aesthetics', []))
+            selected_count = sum(1 for a in history_data.get('aesthetics', []) if a.get('status') == 'selected')
+            generated_count = total - selected_count
+
             stats = {
-                "total_aesthetics": len(history_data.get('aesthetics', [])),
+                "total_aesthetics": total,
+                "selected_count": selected_count,
+                "generated_count": generated_count,
                 "excluded_count": len(recent_aesthetics),
-                "exclusion_window_days": exclusion_window_days
+                "selected_exclusion_days": selected_exclusion_days,
+                "generated_exclusion_days": generated_exclusion_days
             }
 
             context.logger.info(
-                f"✓ History loaded: {stats['total_aesthetics']} total, "
-                f"{stats['excluded_count']} excluded (last {exclusion_window_days} days)"
+                f"✓ History loaded: {total} total "
+                f"({selected_count} selected, {generated_count} generated-only), "
+                f"{stats['excluded_count']} excluded"
             )
 
             return {
@@ -136,26 +156,23 @@ class LoadAestheticHistoryModule(Module):
 
     def _load_history(self, history_file: str, context) -> Dict[str, Any]:
         """Load history from JSON file or create new"""
-        # Check if file exists
         if not os.path.exists(history_file):
             context.logger.info(f"History file not found, creating new: {history_file}")
-            # Create directory if needed
             os.makedirs(os.path.dirname(history_file), exist_ok=True)
-            # Initialize empty history
             history_data = {
                 "aesthetics": [],
                 "config": {
-                    "exclusion_window_days": 7,
+                    "selected_exclusion_days": 10,
+                    "generated_exclusion_days": 5,
                     "max_entries": 100,
-                    "similarity_threshold": 0.85
+                    "similarity_threshold_selected": 0.85,
+                    "similarity_threshold_generated": 0.85
                 }
             }
-            # Save initial file
             with open(history_file, 'w', encoding='utf-8') as f:
                 json.dump(history_data, f, indent=2, ensure_ascii=False)
             return history_data
 
-        # Load existing history
         with open(history_file, 'r', encoding='utf-8') as f:
             history_data = json.load(f)
 
@@ -164,28 +181,43 @@ class LoadAestheticHistoryModule(Module):
     def _get_recent_aesthetics(
         self,
         history_data: Dict[str, Any],
-        window_days: int
+        selected_days: int,
+        generated_days: int
     ) -> List[Dict[str, Any]]:
-        """Get aesthetics created within the time window"""
-        cutoff_date = datetime.now() - timedelta(days=window_days)
+        """Get aesthetics within exclusion windows based on status"""
+        now = datetime.now()
+        selected_cutoff = now - timedelta(days=selected_days)
+        generated_cutoff = now - timedelta(days=generated_days)
+
         recent = []
 
         for aesthetic in history_data.get('aesthetics', []):
-            created_at_str = aesthetic.get('created_at')
-            if not created_at_str:
+            status = aesthetic.get('status', 'generated')
+
+            # Determine which timestamp to use
+            if status == 'selected':
+                timestamp_str = aesthetic.get('selected_at') or aesthetic.get('generated_at')
+                cutoff = selected_cutoff
+            else:
+                timestamp_str = aesthetic.get('generated_at')
+                cutoff = generated_cutoff
+
+            if not timestamp_str:
                 continue
 
             # Parse ISO format datetime
-            created_at = datetime.fromisoformat(created_at_str.replace('Z', '+00:00'))
+            timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
 
-            if created_at >= cutoff_date:
+            if timestamp >= cutoff:
                 recent.append(aesthetic)
 
-        # Sort by created_at descending (most recent first)
-        recent.sort(
-            key=lambda x: datetime.fromisoformat(x['created_at'].replace('Z', '+00:00')),
-            reverse=True
-        )
+        # Sort by most recent first (selected_at or generated_at)
+        def get_sort_key(a):
+            if a.get('status') == 'selected' and a.get('selected_at'):
+                return datetime.fromisoformat(a['selected_at'].replace('Z', '+00:00'))
+            return datetime.fromisoformat(a.get('generated_at', '1970-01-01').replace('Z', '+00:00'))
+
+        recent.sort(key=get_sort_key, reverse=True)
 
         return recent
 
@@ -199,7 +231,8 @@ class LoadAestheticHistoryModule(Module):
         lines.append("")
 
         for i, aesthetic in enumerate(aesthetics, 1):
-            lines.append(f"[{i}] {aesthetic.get('title', 'Untitled')}")
+            status_label = "✓ SELECTED" if aesthetic.get('status') == 'selected' else "○ Generated"
+            lines.append(f"[{i}] {aesthetic.get('title', 'Untitled')} ({status_label})")
 
             # Add description if available
             if 'description' in aesthetic:
@@ -208,13 +241,6 @@ class LoadAestheticHistoryModule(Module):
                     desc = desc[:150] + "..."
                 lines.append(f"    {desc}")
 
-            # Add idea if available
-            idea = aesthetic.get('idea', {})
-            if idea and isinstance(idea, dict):
-                idea_title = idea.get('title', '')
-                if idea_title:
-                    lines.append(f"    Idea: {idea_title}")
-
             lines.append("")
 
         lines.append("Generate completely NEW concepts different from the above.")
@@ -222,31 +248,302 @@ class LoadAestheticHistoryModule(Module):
         return "\n".join(lines)
 
 
-class SaveAestheticSelectionModule(Module):
+class SaveGeneratedAestheticsModule(Module):
     """
-    Save selected aesthetic to history with embedding for similarity detection.
+    Save all generated aesthetics to history with embeddings (batch processing).
 
-    Checks if aesthetic is similar to existing entries and either:
-    - Updates existing entry (increments usage_count)
-    - Adds as new entry
+    This module saves ALL aesthetics generated by the AI before user selection.
+    Uses batch embedding API to generate embeddings for all aesthetics in one call.
+
+    Inputs:
+        - history_file: Path to history JSON file
+        - aesthetics: List of all generated aesthetic concepts
+        - all_history: Full history data (from load module)
+        - similarity_threshold: Similarity threshold for detecting duplicates (default: 0.85)
+        - api_key: OpenAI API key for embeddings
+
+    Outputs:
+        - saved_count: Number of aesthetics saved
+        - duplicate_count: Number of similar aesthetics detected
+        - duplicate_info: List of similar aesthetics found
+    """
+
+    @property
+    def module_id(self) -> str:
+        return "history.save_generated_aesthetics"
+
+    @property
+    def inputs(self) -> List[ModuleInput]:
+        return [
+            ModuleInput(
+                name="history_file",
+                type="string",
+                required=True,
+                description="Path to aesthetic history JSON file"
+            ),
+            ModuleInput(
+                name="aesthetics",
+                type="array",
+                required=True,
+                description="List of all generated aesthetic concepts"
+            ),
+            ModuleInput(
+                name="all_history",
+                type="object",
+                required=True,
+                description="Full history data from load module"
+            ),
+            ModuleInput(
+                name="similarity_threshold",
+                type="number",
+                required=False,
+                default=0.85,
+                description="Similarity threshold for detecting duplicates (0.0-1.0)"
+            ),
+            ModuleInput(
+                name="api_key",
+                type="string",
+                required=False,
+                default=None,
+                description="OpenAI API key for embeddings (uses OPENAI_API_KEY env if not provided)"
+            )
+        ]
+
+    @property
+    def outputs(self) -> List[ModuleOutput]:
+        return [
+            ModuleOutput(
+                name="saved_count",
+                type="number",
+                description="Number of aesthetics saved to history"
+            ),
+            ModuleOutput(
+                name="duplicate_count",
+                type="number",
+                description="Number of similar aesthetics detected"
+            ),
+            ModuleOutput(
+                name="duplicate_info",
+                type="array",
+                description="List of detected duplicates"
+            )
+        ]
+
+    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+        """Save all generated aesthetics to history with batch embeddings"""
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise ModuleExecutionError(
+                self.module_id,
+                "openai library not installed. Install with: pip install openai",
+                None
+            )
+
+        try:
+            history_file = inputs['history_file']
+            aesthetics = inputs['aesthetics']
+            all_history = inputs['all_history']
+            similarity_threshold = self.get_input_value(inputs, 'similarity_threshold')
+            api_key = self.get_input_value(inputs, 'api_key')
+
+            # Initialize OpenAI client
+            if not api_key:
+                api_key = os.getenv('OPENAI_API_KEY')
+
+            if not api_key:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "No OpenAI API key provided (set OPENAI_API_KEY env or pass api_key input)",
+                    None
+                )
+
+            client = OpenAI(api_key=api_key)
+
+            # Generate embeddings for all aesthetics in batch
+            embeddings = self._get_embeddings_batch(client, aesthetics, context)
+
+            # Check for duplicates and save
+            duplicate_info = []
+            now = datetime.now().isoformat()
+
+            for i, aesthetic in enumerate(aesthetics):
+                # Check similarity with existing history
+                match = self._find_similar_aesthetic(
+                    embeddings[i],
+                    all_history.get('aesthetics', []),
+                    similarity_threshold,
+                    context
+                )
+
+                if match['found']:
+                    duplicate_info.append({
+                        'new_title': aesthetic.get('aesthetic_title', 'Untitled'),
+                        'similar_to': match['title'],
+                        'similarity': match['similarity'],
+                        'status': match['status']
+                    })
+                    context.logger.debug(
+                        f"Similar aesthetic detected: '{aesthetic.get('aesthetic_title')}' "
+                        f"→ '{match['title']}' ({match['similarity']:.2%})"
+                    )
+
+                # Save to history (even if similar - user might prefer this variation)
+                new_entry = {
+                    "title": aesthetic.get('aesthetic_title', 'Untitled'),
+                    "description": aesthetic.get('aesthetic_description', ''),
+                    "emotional_summary": aesthetic.get('aesthetic_emotional_summary', ''),
+                    "ideas": aesthetic.get('ideas', []),
+                    "embedding": embeddings[i],
+                    "status": "generated",
+                    "generated_at": now,
+                    "selected_at": None
+                }
+
+                all_history['aesthetics'].append(new_entry)
+
+            # Cleanup old entries if needed
+            max_entries = all_history.get('config', {}).get('max_entries', 100)
+            if len(all_history['aesthetics']) > max_entries:
+                all_history['aesthetics'].sort(
+                    key=lambda x: datetime.fromisoformat(x.get('generated_at', '1970-01-01').replace('Z', '+00:00'))
+                )
+                removed_count = len(all_history['aesthetics']) - max_entries
+                all_history['aesthetics'] = all_history['aesthetics'][-max_entries:]
+                context.logger.info(f"Cleaned up {removed_count} old entries (kept last {max_entries})")
+
+            # Save updated history
+            with open(history_file, 'w', encoding='utf-8') as f:
+                json.dump(all_history, f, indent=2, ensure_ascii=False)
+
+            context.logger.info(
+                f"✓ Saved {len(aesthetics)} aesthetics to history "
+                f"({len(duplicate_info)} similar to existing)"
+            )
+
+            return {
+                "saved_count": len(aesthetics),
+                "duplicate_count": len(duplicate_info),
+                "duplicate_info": duplicate_info
+            }
+
+        except Exception as e:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Failed to save generated aesthetics: {str(e)}",
+                e
+            )
+
+    def _get_embeddings_batch(
+        self,
+        client: Any,
+        aesthetics: List[Dict[str, Any]],
+        context
+    ) -> List[List[float]]:
+        """Generate embeddings for all aesthetics in one batch API call"""
+        # Build text representations for all aesthetics
+        texts = []
+        for aesthetic in aesthetics:
+            text_parts = []
+
+            if 'aesthetic_title' in aesthetic:
+                text_parts.append(f"Title: {aesthetic['aesthetic_title']}")
+            if 'aesthetic_description' in aesthetic:
+                text_parts.append(f"Description: {aesthetic['aesthetic_description']}")
+            if 'aesthetic_emotional_summary' in aesthetic:
+                text_parts.append(f"Emotion: {aesthetic['aesthetic_emotional_summary']}")
+
+            # Include first idea for more context
+            if 'ideas' in aesthetic and len(aesthetic['ideas']) > 0:
+                idea = aesthetic['ideas'][0]
+                if 'title' in idea:
+                    text_parts.append(f"Idea: {idea['title']}")
+                if 'visual_description' in idea:
+                    text_parts.append(f"Visual: {idea['visual_description']}")
+
+            texts.append(" | ".join(text_parts))
+
+        context.logger.debug(f"Generating embeddings for {len(texts)} aesthetics in batch...")
+
+        # Single batch API call
+        response = client.embeddings.create(
+            model="text-embedding-3-small",
+            input=texts
+        )
+
+        embeddings = [item.embedding for item in response.data]
+        context.logger.info(f"✓ Generated {len(embeddings)} embeddings in 1 API call")
+
+        return embeddings
+
+    def _cosine_similarity(self, a: List[float], b: List[float]) -> float:
+        """Calculate cosine similarity between two vectors"""
+        import math
+
+        dot_product = sum(x * y for x, y in zip(a, b))
+        magnitude_a = math.sqrt(sum(x * x for x in a))
+        magnitude_b = math.sqrt(sum(y * y for y in b))
+
+        if magnitude_a == 0 or magnitude_b == 0:
+            return 0.0
+
+        return dot_product / (magnitude_a * magnitude_b)
+
+    def _find_similar_aesthetic(
+        self,
+        new_embedding: List[float],
+        history_aesthetics: List[Dict[str, Any]],
+        threshold: float,
+        context
+    ) -> Dict[str, Any]:
+        """Find similar aesthetic in history using embeddings"""
+        best_match = {
+            'found': False,
+            'similarity': 0.0,
+            'index': -1,
+            'title': '',
+            'status': ''
+        }
+
+        for i, aesthetic in enumerate(history_aesthetics):
+            if 'embedding' not in aesthetic:
+                continue
+
+            similarity = self._cosine_similarity(new_embedding, aesthetic['embedding'])
+
+            if similarity >= threshold and similarity > best_match['similarity']:
+                best_match = {
+                    'found': True,
+                    'similarity': similarity,
+                    'index': i,
+                    'title': aesthetic.get('title', 'Untitled'),
+                    'status': aesthetic.get('status', 'generated')
+                }
+
+        return best_match
+
+
+class UpdateSelectedAestheticModule(Module):
+    """
+    Update the selected aesthetic's status in history.
+
+    This module updates a single aesthetic from "generated" to "selected"
+    and adds the selected_at timestamp.
 
     Inputs:
         - history_file: Path to history JSON file
         - aesthetic: Selected aesthetic concept
         - idea: Selected idea from the aesthetic
         - all_history: Full history data (from load module)
-        - similarity_threshold: Similarity threshold for matching (default: 0.85)
-        - api_key: OpenAI API key for embeddings
 
     Outputs:
-        - match_found: Boolean indicating if similar aesthetic found
-        - match_info: Information about the match (if any)
-        - new_entry: Boolean indicating if new entry was added
+        - updated: Boolean indicating if update was successful
+        - aesthetic_index: Index of updated aesthetic in history
     """
 
     @property
     def module_id(self) -> str:
-        return "history.save_aesthetic_selection"
+        return "history.update_selected_aesthetic"
 
     @property
     def inputs(self) -> List[ModuleInput]:
@@ -274,20 +571,6 @@ class SaveAestheticSelectionModule(Module):
                 type="object",
                 required=True,
                 description="Full history data from load module"
-            ),
-            ModuleInput(
-                name="similarity_threshold",
-                type="number",
-                required=False,
-                default=0.85,
-                description="Similarity threshold for matching (0.0-1.0)"
-            ),
-            ModuleInput(
-                name="api_key",
-                type="string",
-                required=False,
-                default=None,
-                description="OpenAI API key for embeddings (uses OPENAI_API_KEY env if not provided)"
             )
         ]
 
@@ -295,293 +578,70 @@ class SaveAestheticSelectionModule(Module):
     def outputs(self) -> List[ModuleOutput]:
         return [
             ModuleOutput(
-                name="match_found",
+                name="updated",
                 type="boolean",
-                description="True if similar aesthetic found in history"
+                description="True if aesthetic was found and updated"
             ),
             ModuleOutput(
-                name="match_info",
-                type="object",
-                description="Information about matched aesthetic"
-            ),
-            ModuleOutput(
-                name="new_entry",
-                type="boolean",
-                description="True if new entry was added"
+                name="aesthetic_index",
+                type="number",
+                description="Index of updated aesthetic in history"
             )
         ]
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Save aesthetic to history with similarity checking"""
-        try:
-            from openai import OpenAI
-        except ImportError:
-            raise ModuleExecutionError(
-                self.module_id,
-                "openai library not installed. Install with: pip install openai",
-                None
-            )
-
+        """Update selected aesthetic status in history"""
         try:
             history_file = inputs['history_file']
             aesthetic = inputs['aesthetic']
             idea = inputs['idea']
             all_history = inputs['all_history']
-            similarity_threshold = self.get_input_value(inputs, 'similarity_threshold')
-            api_key = self.get_input_value(inputs, 'api_key')
 
-            # Initialize OpenAI client
-            if not api_key:
-                api_key = os.getenv('OPENAI_API_KEY')
+            # Find the aesthetic in history by title
+            aesthetic_title = aesthetic.get('aesthetic_title', '')
+            idea_title = idea.get('title', '')
 
-            if not api_key:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    "No OpenAI API key provided (set OPENAI_API_KEY env or pass api_key input)",
-                    None
-                )
+            found_index = -1
+            for i, hist_aesthetic in enumerate(all_history['aesthetics']):
+                if hist_aesthetic.get('title') == aesthetic_title:
+                    # Check if one of the ideas matches
+                    for hist_idea in hist_aesthetic.get('ideas', []):
+                        if hist_idea.get('title') == idea_title:
+                            found_index = i
+                            break
+                    if found_index >= 0:
+                        break
 
-            client = OpenAI(api_key=api_key)
+            if found_index >= 0:
+                # Update status and add selected timestamp
+                all_history['aesthetics'][found_index]['status'] = 'selected'
+                all_history['aesthetics'][found_index]['selected_at'] = datetime.now().isoformat()
+                all_history['aesthetics'][found_index]['selected_idea_title'] = idea_title
 
-            # Generate embedding for new aesthetic
-            new_embedding = self._get_embedding(client, aesthetic, idea, context)
-
-            # Check for similar aesthetics
-            match_result = self._find_similar_aesthetic(
-                new_embedding,
-                all_history.get('aesthetics', []),
-                similarity_threshold,
-                context
-            )
-
-            # Update history
-            if match_result['found']:
-                # Update existing entry
-                self._update_existing_entry(
-                    history_file,
-                    all_history,
-                    match_result['index'],
-                    aesthetic,
-                    idea,
-                    context
-                )
+                # Save updated history
+                with open(history_file, 'w', encoding='utf-8') as f:
+                    json.dump(all_history, f, indent=2, ensure_ascii=False)
 
                 context.logger.info(
-                    f"✓ Similar aesthetic found: '{match_result['title']}' "
-                    f"(similarity: {match_result['similarity']:.2%})"
+                    f"✓ Updated aesthetic '{aesthetic_title}' to status: selected"
                 )
 
                 return {
-                    "match_found": True,
-                    "match_info": match_result,
-                    "new_entry": False
+                    "updated": True,
+                    "aesthetic_index": found_index
                 }
             else:
-                # Add new entry
-                self._add_new_entry(
-                    history_file,
-                    all_history,
-                    aesthetic,
-                    idea,
-                    new_embedding,
-                    context
+                context.logger.warning(
+                    f"Aesthetic '{aesthetic_title}' not found in history for update"
                 )
-
-                context.logger.info(f"✓ New aesthetic added to history")
-
                 return {
-                    "match_found": False,
-                    "match_info": {},
-                    "new_entry": True
+                    "updated": False,
+                    "aesthetic_index": -1
                 }
 
         except Exception as e:
             raise ModuleExecutionError(
                 self.module_id,
-                f"Failed to save aesthetic selection: {str(e)}",
+                f"Failed to update selected aesthetic: {str(e)}",
                 e
             )
-
-    def _get_embedding(
-        self,
-        client: Any,
-        aesthetic: Dict[str, Any],
-        idea: Dict[str, Any],
-        context
-    ) -> List[float]:
-        """Generate embedding for aesthetic + idea"""
-        # Combine aesthetic and idea into single text
-        text_parts = []
-
-        # Aesthetic parts
-        if 'aesthetic_title' in aesthetic:
-            text_parts.append(f"Title: {aesthetic['aesthetic_title']}")
-        if 'aesthetic_description' in aesthetic:
-            text_parts.append(f"Description: {aesthetic['aesthetic_description']}")
-        if 'aesthetic_emotional_summary' in aesthetic:
-            text_parts.append(f"Emotion: {aesthetic['aesthetic_emotional_summary']}")
-
-        # Idea parts
-        if 'title' in idea:
-            text_parts.append(f"Idea: {idea['title']}")
-        if 'visual_description' in idea:
-            text_parts.append(f"Visual: {idea['visual_description']}")
-
-        combined_text = " | ".join(text_parts)
-
-        context.logger.debug(f"Generating embedding for: {combined_text[:100]}...")
-
-        # Call OpenAI embeddings API
-        response = client.embeddings.create(
-            model="text-embedding-3-small",
-            input=combined_text
-        )
-
-        embedding = response.data[0].embedding
-        context.logger.debug(f"✓ Generated embedding ({len(embedding)} dimensions)")
-
-        return embedding
-
-    def _cosine_similarity(self, a: List[float], b: List[float]) -> float:
-        """Calculate cosine similarity between two vectors"""
-        import math
-
-        # Dot product
-        dot_product = sum(x * y for x, y in zip(a, b))
-
-        # Magnitudes
-        magnitude_a = math.sqrt(sum(x * x for x in a))
-        magnitude_b = math.sqrt(sum(y * y for y in b))
-
-        # Cosine similarity
-        if magnitude_a == 0 or magnitude_b == 0:
-            return 0.0
-
-        return dot_product / (magnitude_a * magnitude_b)
-
-    def _find_similar_aesthetic(
-        self,
-        new_embedding: List[float],
-        history_aesthetics: List[Dict[str, Any]],
-        threshold: float,
-        context
-    ) -> Dict[str, Any]:
-        """Find similar aesthetic in history using embeddings"""
-        best_match = {
-            'found': False,
-            'similarity': 0.0,
-            'index': -1,
-            'title': '',
-            'usage_count': 0
-        }
-
-        for i, aesthetic in enumerate(history_aesthetics):
-            # Skip if no embedding
-            if 'embedding' not in aesthetic:
-                continue
-
-            # Calculate similarity
-            similarity = self._cosine_similarity(new_embedding, aesthetic['embedding'])
-
-            # Check if above threshold and better than current best
-            if similarity >= threshold and similarity > best_match['similarity']:
-                best_match = {
-                    'found': True,
-                    'similarity': similarity,
-                    'index': i,
-                    'title': aesthetic.get('title', 'Untitled'),
-                    'usage_count': aesthetic.get('usage_count', 1)
-                }
-
-        if best_match['found']:
-            context.logger.debug(
-                f"Match found at index {best_match['index']}: "
-                f"'{best_match['title']}' (similarity: {best_match['similarity']:.2%})"
-            )
-
-        return best_match
-
-    def _update_existing_entry(
-        self,
-        history_file: str,
-        all_history: Dict[str, Any],
-        index: int,
-        aesthetic: Dict[str, Any],
-        idea: Dict[str, Any],
-        context
-    ):
-        """Update existing history entry (increment usage count)"""
-        entry = all_history['aesthetics'][index]
-
-        # Increment usage count
-        entry['usage_count'] = entry.get('usage_count', 1) + 1
-
-        # Update last_used_at
-        entry['last_used_at'] = datetime.now().isoformat()
-
-        # Add variation to list
-        if 'variations' not in entry:
-            entry['variations'] = []
-
-        variation_title = aesthetic.get('aesthetic_title', 'Untitled')
-        if variation_title not in entry['variations']:
-            entry['variations'].append(variation_title)
-
-        # Save updated history
-        with open(history_file, 'w', encoding='utf-8') as f:
-            json.dump(all_history, f, indent=2, ensure_ascii=False)
-
-        context.logger.debug(
-            f"Updated entry: {entry.get('title')} "
-            f"(usage count: {entry['usage_count']})"
-        )
-
-    def _add_new_entry(
-        self,
-        history_file: str,
-        all_history: Dict[str, Any],
-        aesthetic: Dict[str, Any],
-        idea: Dict[str, Any],
-        embedding: List[float],
-        context
-    ):
-        """Add new aesthetic to history"""
-        now = datetime.now().isoformat()
-
-        new_entry = {
-            "title": aesthetic.get('aesthetic_title', 'Untitled'),
-            "description": aesthetic.get('aesthetic_description', ''),
-            "emotional_summary": aesthetic.get('aesthetic_emotional_summary', ''),
-            "idea": {
-                "title": idea.get('title', ''),
-                "visual_description": idea.get('visual_description', ''),
-                "emotional_summary": idea.get('emotional_summary', ''),
-                "camera_framing": idea.get('camera_framing', ''),
-                "lighting_palette": idea.get('lighting_palette', ''),
-                "motion_emphasis": idea.get('motion_emphasis', '')
-            },
-            "embedding": embedding,
-            "created_at": now,
-            "last_used_at": now,
-            "usage_count": 1,
-            "variations": []
-        }
-
-        # Add to history
-        all_history['aesthetics'].append(new_entry)
-
-        # Cleanup if needed (limit to max entries)
-        max_entries = all_history.get('config', {}).get('max_entries', 100)
-        if len(all_history['aesthetics']) > max_entries:
-            # Remove oldest entries
-            all_history['aesthetics'].sort(
-                key=lambda x: datetime.fromisoformat(x['created_at'].replace('Z', '+00:00'))
-            )
-            all_history['aesthetics'] = all_history['aesthetics'][-max_entries:]
-            context.logger.info(f"Cleaned up old entries (kept last {max_entries})")
-
-        # Save updated history
-        with open(history_file, 'w', encoding='utf-8') as f:
-            json.dump(all_history, f, indent=2, ensure_ascii=False)
-
-        context.logger.debug(f"Added new entry: {new_entry['title']}")

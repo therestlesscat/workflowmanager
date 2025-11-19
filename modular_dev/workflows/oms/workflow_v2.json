@@ -418,7 +418,8 @@
           "module_id": "history.load_aesthetic_history",
           "inputs": {
             "history_file": "workflows/oms/history/aesthetic_history.json",
-            "exclusion_window_days": 7,
+            "selected_exclusion_days": 10,
+            "generated_exclusion_days": 5,
             "max_exclusion_items": 20
           },
           "outputs_to_state": {
@@ -478,6 +479,20 @@
             "response": "aesthetic_concepts_response"
           },
           "name": "aesthetic_concepts_api"
+        },
+        {
+          "module_id": "history.save_generated_aesthetics",
+          "inputs": {
+            "history_file": "workflows/oms/history/aesthetic_history.json",
+            "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
+            "all_history": "$state.all_history",
+            "similarity_threshold": 0.85
+          },
+          "outputs_to_state": {
+            "saved_count": "history_saved_count",
+            "duplicate_count": "history_duplicate_count",
+            "duplicate_info": "history_duplicate_info"
+          }
         },
         {
           "module_id": "user.select_from_structured",
@@ -540,18 +555,16 @@
           }
         },
         {
-          "module_id": "history.save_aesthetic_selection",
+          "module_id": "history.update_selected_aesthetic",
           "inputs": {
             "history_file": "workflows/oms/history/aesthetic_history.json",
             "aesthetic": "$state.selected_concept",
             "idea": "$state.selected_idea",
-            "all_history": "$state.all_history",
-            "similarity_threshold": 0.85
+            "all_history": "$state.all_history"
           },
           "outputs_to_state": {
-            "match_found": "history_match_found",
-            "match_info": "history_match_info",
-            "new_entry": "history_new_entry"
+            "updated": "history_updated",
+            "aesthetic_index": "history_aesthetic_index"
           }
         },
         {
