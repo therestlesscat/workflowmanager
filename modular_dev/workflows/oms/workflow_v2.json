@@ -485,8 +485,7 @@
           "inputs": {
             "history_file": "workflows/oms/history/aesthetic_history.json",
             "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
-            "all_history": "$state.all_history",
-            "similarity_threshold": 0.85
+            "all_history": "$state.all_history"
           },
           "outputs_to_state": {
             "saved_count": "history_saved_count",

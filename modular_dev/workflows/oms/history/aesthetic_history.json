@@ -1,9 +1,545 @@
 {
-  "aesthetics": [],
+  "aesthetics": [
+    {
+      "id": "b878a268-fdf5-41ca-b5f9-0a39a1570466",
+      "title": "Whispering Forest",
+      "description": "A mystical forest with towering trees that seem to whisper secrets, bathed in warm golden light filtering through the leaves.",
+      "emotional_summary": "A sense of peace and wonder fills the air, as if the forest itself is alive and welcoming.",
+      "ideas": [
+        {
+          "title": "Golden Canopy",
+          "visual_description": "Sunlight filters through the dense canopy of leaves, casting intricate patterns on the forest floor.",
+          "emotional_summary": "A serene moment of connection with nature, feeling the gentle embrace of warmth.",
+          "camera_framing": "Wide angle, capturing the expanse of the forest and the play of light.",
+          "lighting_palette": "Warm golden hues with dappled shadows.",
+          "motion_emphasis": "Subtle movement of leaves rustling in a gentle breeze.",
+          "loopability": true
+        },
+        {
+          "title": "Whispering Leaves",
+          "visual_description": "Close-up of leaves swaying gently, as if whispering secrets to the wind.",
+          "emotional_summary": "A calming presence, inviting contemplation and mindfulness.",
+          "camera_framing": "Close-up shot focusing on the intricate details of the leaves.",
+          "lighting_palette": "Soft golden light highlighting the textures.",
+          "motion_emphasis": "Gentle swaying of leaves.",
+          "loopability": true
+        },
+        {
+          "title": "Path of Light",
+          "visual_description": "A narrow path lit by shafts of golden light, leading deeper into the forest.",
+          "emotional_summary": "An inviting journey into the heart of tranquility and discovery.",
+          "camera_framing": "Medium shot from the perspective of a wanderer entering the path.",
+          "lighting_palette": "Bright with strong contrasts of light and shadow.",
+          "motion_emphasis": "Subtle flickering of light as it plays on the path.",
+          "loopability": true
+        }
+      ],
+      "status": "selected",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": "2025-11-19T15:12:23.054933",
+      "selected_idea_title": "Golden Canopy"
+    },
+    {
+      "id": "c9683ad9-0679-40d4-a634-7efe08974cb0",
+      "title": "Floating Lanterns",
+      "description": "An ethereal realm of floating lanterns illuminating a tranquil sky, casting reflections on a calm sea below.",
+      "emotional_summary": "A feeling of timeless beauty and serene gratitude, as if witnessing a celestial celebration.",
+      "ideas": [
+        {
+          "title": "Lanterns in the Sky",
+          "visual_description": "Lanterns glide gracefully across a twilight sky, their warm glow mirrored on the water's surface.",
+          "emotional_summary": "A sense of awe at the beauty of a tranquil, dreamlike moment.",
+          "camera_framing": "Panoramic view capturing both the sky and its reflection.",
+          "lighting_palette": "Soft, warm glows against a cool twilight backdrop.",
+          "motion_emphasis": "Gentle drift of lanterns.",
+          "loopability": true
+        },
+        {
+          "title": "Celestial Reflections",
+          "visual_description": "Close-up of lanterns reflecting in the rippling water, creating a mesmerizing dance of light.",
+          "emotional_summary": "A soothing visual echo of peace and harmony.",
+          "camera_framing": "Close-up with a focus on the interplay of light and water.",
+          "lighting_palette": "Warm golds and cool blues.",
+          "motion_emphasis": "Subtle ripples in the water.",
+          "loopability": true
+        },
+        {
+          "title": "Guardians of Light",
+          "visual_description": "Lanterns surround a small island, their light casting a protective glow.",
+          "emotional_summary": "A feeling of safety and calm, as if embraced by a circle of guardians.",
+          "camera_framing": "Wide shot to encompass the island and surrounding lights.",
+          "lighting_palette": "Golden orbs against a darkening horizon.",
+          "motion_emphasis": "Slow, rhythmic bobbing of lanterns.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "e31e2246-544c-47c1-8389-84e800be7190",
+      "title": "Tranquil Morning Garden",
+      "description": "A serene garden bathed in the bright morning light, with dew-kissed flowers and gently swaying grasses.",
+      "emotional_summary": "A refreshing start to the day, filled with gratitude for the beauty of nature.",
+      "ideas": [
+        {
+          "title": "Dew-Kissed Blossoms",
+          "visual_description": "Close-up of flowers with dew drops glistening in the morning sun.",
+          "emotional_summary": "A moment of pure beauty and appreciation for life's small details.",
+          "camera_framing": "Macro shot highlighting the texture and sparkle.",
+          "lighting_palette": "Bright and fresh with sparkling highlights.",
+          "motion_emphasis": "Subtle quivering of petals.",
+          "loopability": true
+        },
+        {
+          "title": "Grassy Sway",
+          "visual_description": "Gently swaying grasses, their tips catching the morning light.",
+          "emotional_summary": "A calming rhythm inviting mindfulness and relaxation.",
+          "camera_framing": "Medium shot with a focus on the movement.",
+          "lighting_palette": "Soft, warm sunlight with gentle shadows.",
+          "motion_emphasis": "Light swaying in the breeze.",
+          "loopability": true
+        },
+        {
+          "title": "Garden Pathway",
+          "visual_description": "A stone path winding through the garden, dappled in morning light.",
+          "emotional_summary": "An invitation to explore and reflect in a peaceful environment.",
+          "camera_framing": "Wide shot capturing the path and surrounding flora.",
+          "lighting_palette": "Bright with dynamic contrasts.",
+          "motion_emphasis": "Subtle flickers of light and shadow.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "394ba28c-dbe3-4b55-83a0-715d96cb9ebf",
+      "title": "Sunlit Library",
+      "description": "A cozy library filled with books, where sunlight streams through large windows, creating a warm, inviting atmosphere.",
+      "emotional_summary": "A haven of knowledge and comfort, inspiring gratitude and curiosity.",
+      "ideas": [
+        {
+          "title": "Golden Pages",
+          "visual_description": "Close-up of books with sunlight illuminating the pages, creating a warm glow.",
+          "emotional_summary": "A feeling of warmth and discovery, where every page is a new adventure.",
+          "camera_framing": "Close-up on the pages with focus on texture.",
+          "lighting_palette": "Rich, golden hues with soft shadows.",
+          "motion_emphasis": "Subtle flickering of light across pages.",
+          "loopability": true
+        },
+        {
+          "title": "Window Nook",
+          "visual_description": "A reading nook by the window, bathed in soft sunlight.",
+          "emotional_summary": "A tranquil escape into a world of stories and imagination.",
+          "camera_framing": "Medium shot capturing the nook and window.",
+          "lighting_palette": "Warm light with soft highlights.",
+          "motion_emphasis": "Gentle play of light through the window.",
+          "loopability": true
+        },
+        {
+          "title": "Dusty Sunbeams",
+          "visual_description": "Dust motes floating in sunbeams, creating a magical atmosphere.",
+          "emotional_summary": "A sense of timelessness and quiet reflection.",
+          "camera_framing": "Wide shot capturing the dance of light and dust.",
+          "lighting_palette": "Soft, diffused light with specks of gold.",
+          "motion_emphasis": "Slow movement of dust particles.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "4b937bc5-0709-4c5f-8f04-b97ea6f541b6",
+      "title": "Seaside Sunrise",
+      "description": "A tranquil seaside at dawn, where the first rays of sunlight dance on gentle waves.",
+      "emotional_summary": "A moment of gratitude for the dawn of a new day, bringing hope and renewal.",
+      "ideas": [
+        {
+          "title": "Golden Horizon",
+          "visual_description": "The sun peeks over the horizon, painting the sky in warm colors.",
+          "emotional_summary": "Awe and inspiration at the beauty of nature's daily miracle.",
+          "camera_framing": "Wide shot to capture the expanse of the sky and sea.",
+          "lighting_palette": "Warm yellows and oranges blending into cool blues.",
+          "motion_emphasis": "Gentle motion of waves.",
+          "loopability": true
+        },
+        {
+          "title": "Shell Reflections",
+          "visual_description": "Close-up of shells on the sand, reflecting the morning light.",
+          "emotional_summary": "A moment of reflection and appreciation for simple beauty.",
+          "camera_framing": "Close-up with focus on texture and reflection.",
+          "lighting_palette": "Bright with strong highlights.",
+          "motion_emphasis": "Subtle movement of light on shells.",
+          "loopability": true
+        },
+        {
+          "title": "Morning Walk",
+          "visual_description": "Footprints in the sand, leading towards the sunrise.",
+          "emotional_summary": "A sense of journey and optimism for the day ahead.",
+          "camera_framing": "Medium shot following the footprints.",
+          "lighting_palette": "Warm light with elongated shadows.",
+          "motion_emphasis": "Gentle waves lapping at the shore.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "4da7e859-9a0f-453a-986d-7266d1941386",
+      "title": "Zen Tea Room",
+      "description": "A minimalist tea room, where steam from a freshly brewed cup dances in the morning light.",
+      "emotional_summary": "A peaceful, meditative space that invites mindfulness and gratitude.",
+      "ideas": [
+        {
+          "title": "Steamy Contemplation",
+          "visual_description": "Close-up of steam swirling above a teacup, catching the light.",
+          "emotional_summary": "A moment of introspection and calm, appreciating the simple pleasures.",
+          "camera_framing": "Close-up focusing on the steam and teacup.",
+          "lighting_palette": "Soft, warm light with gentle highlights.",
+          "motion_emphasis": "Subtle swirling of steam.",
+          "loopability": true
+        },
+        {
+          "title": "Sunlit Tatami",
+          "visual_description": "Sunlight streaming in, casting patterns on the tatami mats.",
+          "emotional_summary": "A serene atmosphere that encourages mindfulness and presence.",
+          "camera_framing": "Wide shot capturing the room's simplicity and light.",
+          "lighting_palette": "Bright with clean, defined lines.",
+          "motion_emphasis": "Gentle play of light patterns.",
+          "loopability": true
+        },
+        {
+          "title": "Bamboo Shadows",
+          "visual_description": "Bamboo plants outside the window, their shadows dancing inside.",
+          "emotional_summary": "A connection to nature, fostering peace and gratitude.",
+          "camera_framing": "Medium shot with focus on the interplay of light and shadow.",
+          "lighting_palette": "Soft, natural light with high contrast.",
+          "motion_emphasis": "Subtle swaying of bamboo shadows.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "8f9d87a4-7784-4c43-b316-ad8d436945fb",
+      "title": "Mountain Meditation",
+      "description": "A peaceful mountain landscape at sunrise, with mist rising from the valleys.",
+      "emotional_summary": "A feeling of awe and gratitude for the majestic beauty of nature.",
+      "ideas": [
+        {
+          "title": "Misty Peaks",
+          "visual_description": "Mountains emerging from a sea of mist, kissed by the golden light of dawn.",
+          "emotional_summary": "Awe-inspiring beauty that evokes gratitude and peace.",
+          "camera_framing": "Wide shot capturing the vastness and serenity.",
+          "lighting_palette": "Warm golds transitioning to cooler blues.",
+          "motion_emphasis": "Slow drift of mist.",
+          "loopability": true
+        },
+        {
+          "title": "Valley of Light",
+          "visual_description": "Sunlight pouring into a valley, illuminating the landscape.",
+          "emotional_summary": "A sense of renewal and hope as the day begins.",
+          "camera_framing": "Medium shot focusing on the play of light.",
+          "lighting_palette": "Bright and radiant with dynamic contrasts.",
+          "motion_emphasis": "Subtle movement of light across the valley.",
+          "loopability": true
+        },
+        {
+          "title": "Serene Ascent",
+          "visual_description": "A winding path leading up the mountain, bathed in morning light.",
+          "emotional_summary": "A journey of tranquility and introspection.",
+          "camera_framing": "Medium shot following the path.",
+          "lighting_palette": "Warm light with soft shadows.",
+          "motion_emphasis": "Gentle movement of light and shadow.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:12:23.041944",
+      "selected_at": null
+    },
+    {
+      "id": "322937ed-d56f-4026-babf-c849e826f9b8",
+      "title": "Celestial Oasis",
+      "description": "A mystical realm where a tranquil oasis floats among the stars, surrounded by ethereal constellations.",
+      "emotional_summary": "A sense of infinite peace and wonder.",
+      "ideas": [
+        {
+          "title": "Starry Reflection",
+          "visual_description": "A clear pond reflecting a sky full of stars, with gentle ripples distorting the celestial image.",
+          "emotional_summary": "A feeling of cosmic harmony and introspection.",
+          "camera_framing": "Close-up of the water's surface.",
+          "lighting_palette": "Soft blues and silvers with a hint of golden glow.",
+          "motion_emphasis": "Subtle rippling of water.",
+          "loopability": true
+        },
+        {
+          "title": "Floating Constellations",
+          "visual_description": "Constellations slowly drifting across the sky above the oasis.",
+          "emotional_summary": "Awe and tranquility as the universe moves.",
+          "camera_framing": "Wide-angle shot capturing the sky and oasis.",
+          "lighting_palette": "Deep navy and twinkling whites.",
+          "motion_emphasis": "Gentle drifting of stars.",
+          "loopability": true
+        },
+        {
+          "title": "Lunar Glow",
+          "visual_description": "A soft moonlight bathes the oasis, creating an ethereal glow.",
+          "emotional_summary": "Serenity and a touch of mysticism.",
+          "camera_framing": "Medium shot focusing on the oasis with the moon in the background.",
+          "lighting_palette": "Pale gold and silvery whites.",
+          "motion_emphasis": "Slight shimmering of moonlight.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "1426be35-c7c6-469a-8bbd-4f001ca73d78",
+      "title": "Dreamweaver's Meadow",
+      "description": "A mystical meadow where dreams take form, filled with luminescent flora and floating wisps of light.",
+      "emotional_summary": "A dreamlike wonder and soothing calmness.",
+      "ideas": [
+        {
+          "title": "Luminous Blossoms",
+          "visual_description": "Flowers glowing with a soft inner light, swaying gently in the breeze.",
+          "emotional_summary": "A sense of magical serenity and gratitude.",
+          "camera_framing": "Close-up of the blossoms gently moving.",
+          "lighting_palette": "Soft pastels with radiant whites.",
+          "motion_emphasis": "Gentle swaying of flowers.",
+          "loopability": true
+        },
+        {
+          "title": "Wisps of Light",
+          "visual_description": "Floating orbs of light drift leisurely through the meadow.",
+          "emotional_summary": "Whimsy and a sense of peaceful exploration.",
+          "camera_framing": "Wide shot capturing the meadow and floating wisps.",
+          "lighting_palette": "Warm golden hues with hints of lavender.",
+          "motion_emphasis": "Slow drift of light orbs.",
+          "loopability": true
+        },
+        {
+          "title": "Starry Canopy",
+          "visual_description": "The sky above the meadow is a blanket of stars, twinkling softly.",
+          "emotional_summary": "A feeling of being embraced by the universe.",
+          "camera_framing": "View from below looking up at the sky.",
+          "lighting_palette": "Deep blues and shimmering silvers.",
+          "motion_emphasis": "Subtle twinkling of stars.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "8dc5e585-f592-4c69-a6de-91c95198858e",
+      "title": "Sunlit Orchard",
+      "description": "A peaceful orchard at dawn, where sunlight filters through the trees, casting playful shadows.",
+      "emotional_summary": "A sense of warmth, renewal, and gratitude.",
+      "ideas": [
+        {
+          "title": "Golden Apples",
+          "visual_description": "Sunlight catching on ripe apples, making them glisten like gold.",
+          "emotional_summary": "Richness and abundance of nature.",
+          "camera_framing": "Close-up of apples on the branch.",
+          "lighting_palette": "Warm golds and vibrant greens.",
+          "motion_emphasis": "Gentle sway of branches.",
+          "loopability": true
+        },
+        {
+          "title": "Dappled Light",
+          "visual_description": "Sunlight streaming through leaves, creating a dance of light and shadow on the ground.",
+          "emotional_summary": "Playful and calming, like nature's lullaby.",
+          "camera_framing": "Ground-level shot capturing light patterns.",
+          "lighting_palette": "Bright yellows and earthy browns.",
+          "motion_emphasis": "Movement of light and shadow.",
+          "loopability": true
+        },
+        {
+          "title": "Morning Dew",
+          "visual_description": "Dewdrops on grass, sparkling in the morning sun.",
+          "emotional_summary": "Freshness and a new beginning.",
+          "camera_framing": "Macro shot of dewdrops on grass blades.",
+          "lighting_palette": "Soft greens and clear blues.",
+          "motion_emphasis": "Glistening of dew in sunlight.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "784e0324-6bfd-4a28-bd27-3406d55c652b",
+      "title": "Harmonious Village",
+      "description": "A quaint village nestled in rolling hills, with warm sunlight casting a golden hue over cobblestone streets and rustic cottages.",
+      "emotional_summary": "A feeling of community, contentment, and nostalgia.",
+      "ideas": [
+        {
+          "title": "Chimney Smoke",
+          "visual_description": "Soft plumes of smoke rising from cottage chimneys, blending with the morning mist.",
+          "emotional_summary": "Cozy and homely, evoking a sense of belonging.",
+          "camera_framing": "Wide shot of the village with smoke rising.",
+          "lighting_palette": "Warm oranges and soft grays.",
+          "motion_emphasis": "Gentle rise of smoke.",
+          "loopability": true
+        },
+        {
+          "title": "Sunlit Bridge",
+          "visual_description": "A small stone bridge over a sparkling brook, bathed in morning light.",
+          "emotional_summary": "Tranquility and the simple beauty of rural life.",
+          "camera_framing": "Medium shot of the bridge with water flowing beneath.",
+          "lighting_palette": "Golden yellows and clear blue.",
+          "motion_emphasis": "Flowing water and flickering light.",
+          "loopability": true
+        },
+        {
+          "title": "Flowering Window Boxes",
+          "visual_description": "Cottage windows decorated with vibrant flowers, swaying in the breeze.",
+          "emotional_summary": "Joyful and colorful expression of life.",
+          "camera_framing": "Close-up of a window with flowers.",
+          "lighting_palette": "Bright reds, yellows, and greens.",
+          "motion_emphasis": "Subtle movement of flowers.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "dd30df02-4078-4b93-b09f-76a336bb5199",
+      "title": "Radiant Riverbank",
+      "description": "A serene riverbank glowing in the morning sun, with gentle currents and lush greenery.",
+      "emotional_summary": "A sense of flow, calm, and connection to nature.",
+      "ideas": [
+        {
+          "title": "Shimmering Stream",
+          "visual_description": "Sunlight dancing on the river's surface, creating a shimmering effect.",
+          "emotional_summary": "A playful and soothing dance of light.",
+          "camera_framing": "Wide shot of the river with sunlight reflections.",
+          "lighting_palette": "Bright silvers and verdant greens.",
+          "motion_emphasis": "Subtle shimmering of water.",
+          "loopability": true
+        },
+        {
+          "title": "Willow's Embrace",
+          "visual_description": "A willow tree leaning over the river, with its leaves brushing the water.",
+          "emotional_summary": "Gentle embrace of nature, providing solace.",
+          "camera_framing": "Medium shot of the tree and river.",
+          "lighting_palette": "Soft golds and deep greens.",
+          "motion_emphasis": "Swaying of willow branches.",
+          "loopability": true
+        },
+        {
+          "title": "Darting Dragonflies",
+          "visual_description": "Dragonflies flitting above the water, catching the light on their iridescent wings.",
+          "emotional_summary": "Liveliness and the ephemeral beauty of nature.",
+          "camera_framing": "Close-up of dragonflies in flight.",
+          "lighting_palette": "Vibrant blues and purples.",
+          "motion_emphasis": "Quick, darting movements.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "cc142c5b-6811-4a42-b683-613a91406651",
+      "title": "Blossom Pathway",
+      "description": "A picturesque path lined with cherry blossoms, where petals fall gently in the breeze.",
+      "emotional_summary": "A sense of beauty in transience and the joy of the present moment.",
+      "ideas": [
+        {
+          "title": "Petal Rain",
+          "visual_description": "Cherry blossom petals falling like gentle rain, covering the path.",
+          "emotional_summary": "A romantic and fleeting beauty.",
+          "camera_framing": "Wide shot of the path with falling petals.",
+          "lighting_palette": "Soft pinks and bright whites.",
+          "motion_emphasis": "Slow descent of petals.",
+          "loopability": true
+        },
+        {
+          "title": "Sunlit Archway",
+          "visual_description": "An archway of cherry trees bathed in sunlight, creating a natural tunnel.",
+          "emotional_summary": "A welcoming embrace of light and nature.",
+          "camera_framing": "Medium shot looking through the archway.",
+          "lighting_palette": "Warm golds and delicate pinks.",
+          "motion_emphasis": "Light flickering through leaves.",
+          "loopability": true
+        },
+        {
+          "title": "Whispering Breeze",
+          "visual_description": "A gentle breeze rustling the blossoms, sending petals swirling.",
+          "emotional_summary": "A whisper of nature's voice, calming and serene.",
+          "camera_framing": "Close-up of blossoms in motion.",
+          "lighting_palette": "Bright morning light with pastel tones.",
+          "motion_emphasis": "Swaying branches and swirling petals.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    },
+    {
+      "id": "1b3a9755-e5a7-4b7d-a830-92ec56bdd447",
+      "title": "Golden Field",
+      "description": "A vast field of golden wheat swaying gently under a bright morning sky.",
+      "emotional_summary": "A feeling of abundance, gratitude, and the rhythm of life.",
+      "ideas": [
+        {
+          "title": "Wheat Waves",
+          "visual_description": "Golden wheat fields moving like waves in the wind.",
+          "emotional_summary": "A peaceful and rhythmic dance of nature.",
+          "camera_framing": "Wide-angle shot capturing the field's expanse.",
+          "lighting_palette": "Warm yellows and sky blues.",
+          "motion_emphasis": "Subtle wave-like motion of wheat.",
+          "loopability": true
+        },
+        {
+          "title": "Sun-Kissed Horizon",
+          "visual_description": "The sun rising over the horizon, casting long shadows across the field.",
+          "emotional_summary": "A hopeful and renewing start to the day.",
+          "camera_framing": "Medium shot focusing on the horizon.",
+          "lighting_palette": "Bright oranges and deep shadows.",
+          "motion_emphasis": "Slow transition of shadows.",
+          "loopability": true
+        },
+        {
+          "title": "Fluttering Birds",
+          "visual_description": "A flock of birds flying low over the wheat, their wings catching the sunlight.",
+          "emotional_summary": "Freedom and the interconnectedness of life.",
+          "camera_framing": "Close-up of birds in flight with wheat in the background.",
+          "lighting_palette": "Golden hues with flashes of white.",
+          "motion_emphasis": "Graceful flight of birds.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-19T15:26:18.448436",
+      "selected_at": null
+    }
+  ],
   "config": {
     "selected_exclusion_days": 10,
     "generated_exclusion_days": 5,
     "max_entries": 100,
-    "similarity_threshold": 0.85
+    "similarity_threshold_title": 0.85,
+    "similarity_threshold_description": 0.6,
+    "similarity_threshold_emotion": 0.6
   }
 }

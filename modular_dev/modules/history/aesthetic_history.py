@@ -170,8 +170,9 @@ class LoadAestheticHistoryModule(Module):
                     "selected_exclusion_days": 10,
                     "generated_exclusion_days": 5,
                     "max_entries": 100,
-                    "similarity_threshold_selected": 0.85,
-                    "similarity_threshold_generated": 0.85
+                    "similarity_threshold_title": 0.85,
+                    "similarity_threshold_description": 0.6,
+                    "similarity_threshold_emotion": 0.6
                 }
             }
             with open(history_file, 'w', encoding='utf-8') as f:
@@ -296,14 +297,7 @@ class SaveGeneratedAestheticsModule(Module):
                 name="all_history",
                 type="object",
                 required=True,
-                description="Full history data from load module"
-            ),
-            ModuleInput(
-                name="similarity_threshold",
-                type="number",
-                required=False,
-                default=0.85,
-                description="Similarity threshold for detecting duplicates (0.0-1.0)"
+                description="Full history data from load module (includes config with thresholds)"
             ),
             ModuleInput(
                 name="api_key",
@@ -349,7 +343,6 @@ class SaveGeneratedAestheticsModule(Module):
             history_file = inputs['history_file']
             aesthetics = inputs['aesthetics']
             all_history = inputs['all_history']
-            similarity_threshold = self.get_input_value(inputs, 'similarity_threshold')
             api_key = self.get_input_value(inputs, 'api_key')
 
             # Initialize OpenAI client
@@ -379,14 +372,14 @@ class SaveGeneratedAestheticsModule(Module):
 
             for i, aesthetic in enumerate(aesthetics):
                 aesthetic_id = str(uuid.uuid4())
-                aesthetic_emb, idea_embs = embedding_data[i]
+                emb_data = embedding_data[i]
 
-                # Check similarity with existing history (aesthetic-level only)
+                # Check similarity with existing history using cascading check
                 match = self._find_similar_aesthetic(
-                    aesthetic_emb,
+                    emb_data,
                     all_history.get('aesthetics', []),
                     existing_embeddings,
-                    similarity_threshold,
+                    all_history.get('config', {}),
                     context
                 )
 
@@ -394,12 +387,16 @@ class SaveGeneratedAestheticsModule(Module):
                     duplicate_info.append({
                         'new_title': aesthetic.get('aesthetic_title', 'Untitled'),
                         'similar_to': match['title'],
-                        'similarity': match['similarity'],
+                        'similarity_title': match.get('similarity_title', 0),
+                        'similarity_description': match.get('similarity_description', 0),
+                        'similarity_emotion': match.get('similarity_emotion', 0),
                         'status': match['status']
                     })
                     context.logger.debug(
                         f"Similar aesthetic detected: '{aesthetic.get('aesthetic_title')}' "
-                        f"→ '{match['title']}' ({match['similarity']:.2%})"
+                        f"→ '{match['title']}' (T:{match.get('similarity_title', 0):.2f} "
+                        f"D:{match.get('similarity_description', 0):.2f} "
+                        f"E:{match.get('similarity_emotion', 0):.2f})"
                     )
 
                 # Save metadata to JSON (no embeddings)
@@ -416,10 +413,12 @@ class SaveGeneratedAestheticsModule(Module):
 
                 all_history['aesthetics'].append(new_entry)
 
-                # Save embeddings to separate file
+                # Save embeddings to separate file (new structure)
                 existing_embeddings[aesthetic_id] = {
-                    "aesthetic": aesthetic_emb,
-                    "ideas": idea_embs
+                    "title": emb_data['title'],
+                    "description": emb_data['description'],
+                    "emotion": emb_data['emotion'],
+                    "ideas": emb_data['ideas']
                 }
 
             # Cleanup old entries if needed
@@ -470,31 +469,39 @@ class SaveGeneratedAestheticsModule(Module):
         client: Any,
         aesthetics: List[Dict[str, Any]],
         context
-    ) -> List[Tuple[List[float], List[List[float]]]]:
+    ) -> List[Dict[str, Any]]:
         """
         Generate embeddings for all aesthetics and ideas in one batch API call.
 
         Returns:
-            List of tuples: [(aesthetic_embedding, [idea1_emb, idea2_emb, idea3_emb]), ...]
+            List of dicts: [{
+                'title': embedding,
+                'description': embedding,
+                'emotion': embedding,
+                'ideas': [idea1_emb, idea2_emb, idea3_emb]
+            }, ...]
         """
         # Build text representations for all aesthetics and ideas
         texts = []
         text_indices = []  # Track which texts belong to which aesthetic
 
         for i, aesthetic in enumerate(aesthetics):
-            # 1. Aesthetic-level embedding (title + description + emotional_summary)
-            aesthetic_parts = []
+            # 1. Title embedding (separate)
             if 'aesthetic_title' in aesthetic:
-                aesthetic_parts.append(f"Title: {aesthetic['aesthetic_title']}")
+                texts.append(aesthetic['aesthetic_title'])
+                text_indices.append(('title', i, 0))
+
+            # 2. Description embedding (separate)
             if 'aesthetic_description' in aesthetic:
-                aesthetic_parts.append(f"Description: {aesthetic['aesthetic_description']}")
+                texts.append(aesthetic['aesthetic_description'])
+                text_indices.append(('description', i, 0))
+
+            # 3. Emotional summary embedding (separate)
             if 'aesthetic_emotional_summary' in aesthetic:
-                aesthetic_parts.append(f"Emotion: {aesthetic['aesthetic_emotional_summary']}")
+                texts.append(aesthetic['aesthetic_emotional_summary'])
+                text_indices.append(('emotion', i, 0))
 
-            texts.append(" | ".join(aesthetic_parts))
-            text_indices.append(('aesthetic', i, 0))
-
-            # 2. Idea-level embeddings (one per idea)
+            # 4. Idea-level embeddings (one per idea)
             ideas = aesthetic.get('ideas', [])
             for j, idea in enumerate(ideas):
                 idea_parts = []
@@ -514,7 +521,7 @@ class SaveGeneratedAestheticsModule(Module):
 
         context.logger.debug(
             f"Generating embeddings for {len(aesthetics)} aesthetics "
-            f"({len(aesthetics)} aesthetic + {len(texts) - len(aesthetics)} idea embeddings) "
+            f"(3 aesthetic fields + 3 ideas per aesthetic) "
             f"= {len(texts)} total in batch..."
         )
 
@@ -527,25 +534,33 @@ class SaveGeneratedAestheticsModule(Module):
         embeddings = [item.embedding for item in response.data]
         context.logger.info(
             f"✓ Generated {len(embeddings)} embeddings in 1 API call "
-            f"({len(aesthetics)} aesthetics × ~4 embeddings each)"
+            f"({len(aesthetics)} aesthetics × 6 embeddings each)"
         )
 
         # Reorganize embeddings by aesthetic
         result = []
         for i in range(len(aesthetics)):
-            aesthetic_emb = None
-            idea_embs = []
+            aesthetic_data = {
+                'title': None,
+                'description': None,
+                'emotion': None,
+                'ideas': []
+            }
 
             for idx, (emb_type, aesthetic_idx, idea_idx) in enumerate(text_indices):
                 if aesthetic_idx != i:
                     continue
 
-                if emb_type == 'aesthetic':
-                    aesthetic_emb = embeddings[idx]
+                if emb_type == 'title':
+                    aesthetic_data['title'] = embeddings[idx]
+                elif emb_type == 'description':
+                    aesthetic_data['description'] = embeddings[idx]
+                elif emb_type == 'emotion':
+                    aesthetic_data['emotion'] = embeddings[idx]
                 else:  # idea
-                    idea_embs.append(embeddings[idx])
+                    aesthetic_data['ideas'].append(embeddings[idx])
 
-            result.append((aesthetic_emb, idea_embs))
+            result.append(aesthetic_data)
 
         return result
 
@@ -564,16 +579,31 @@ class SaveGeneratedAestheticsModule(Module):
 
     def _find_similar_aesthetic(
         self,
-        new_embedding: List[float],
+        new_emb_data: Dict[str, Any],
         history_aesthetics: List[Dict[str, Any]],
         existing_embeddings: Dict[str, Any],
-        threshold: float,
+        config: Dict[str, Any],
         context
     ) -> Dict[str, Any]:
-        """Find similar aesthetic in history using embeddings from separate file"""
+        """
+        Find similar aesthetic using cascading similarity checks.
+
+        Cascading logic:
+        1. Check title similarity (threshold from config, default 0.85)
+        2. If title passes, check description similarity (threshold from config, default 0.6)
+        3. If description passes, check emotion similarity (threshold from config, default 0.6)
+        4. Only flag as duplicate if ALL THREE pass
+        """
+        # Get thresholds from config
+        threshold_title = config.get('similarity_threshold_title', 0.85)
+        threshold_description = config.get('similarity_threshold_description', 0.6)
+        threshold_emotion = config.get('similarity_threshold_emotion', 0.6)
+
         best_match = {
             'found': False,
-            'similarity': 0.0,
+            'similarity_title': 0.0,
+            'similarity_description': 0.0,
+            'similarity_emotion': 0.0,
             'index': -1,
             'title': '',
             'status': ''
@@ -584,17 +614,51 @@ class SaveGeneratedAestheticsModule(Module):
             if not aesthetic_id or aesthetic_id not in existing_embeddings:
                 continue
 
-            # Compare with aesthetic-level embedding only
-            stored_emb = existing_embeddings[aesthetic_id].get('aesthetic')
-            if not stored_emb:
+            stored_emb = existing_embeddings[aesthetic_id]
+
+            # Cascading check: Step 1 - Title
+            if not stored_emb.get('title') or not new_emb_data.get('title'):
                 continue
 
-            similarity = self._cosine_similarity(new_embedding, stored_emb)
+            title_sim = self._cosine_similarity(new_emb_data['title'], stored_emb['title'])
 
-            if similarity >= threshold and similarity > best_match['similarity']:
+            if title_sim < threshold_title:
+                # Title doesn't match, skip this aesthetic
+                continue
+
+            # Step 2 - Description (only if title passed)
+            if not stored_emb.get('description') or not new_emb_data.get('description'):
+                continue
+
+            desc_sim = self._cosine_similarity(new_emb_data['description'], stored_emb['description'])
+
+            if desc_sim < threshold_description:
+                # Description doesn't match, skip this aesthetic
+                continue
+
+            # Step 3 - Emotion (only if title AND description passed)
+            if not stored_emb.get('emotion') or not new_emb_data.get('emotion'):
+                continue
+
+            emotion_sim = self._cosine_similarity(new_emb_data['emotion'], stored_emb['emotion'])
+
+            if emotion_sim < threshold_emotion:
+                # Emotion doesn't match, skip this aesthetic
+                continue
+
+            # All three checks passed! This is a duplicate
+            # Check if this is a better match than previous best
+            combined_score = (title_sim + desc_sim + emotion_sim) / 3
+            best_combined = (best_match['similarity_title'] +
+                           best_match['similarity_description'] +
+                           best_match['similarity_emotion']) / 3
+
+            if combined_score > best_combined:
                 best_match = {
                     'found': True,
-                    'similarity': similarity,
+                    'similarity_title': title_sim,
+                    'similarity_description': desc_sim,
+                    'similarity_emotion': emotion_sim,
                     'index': i,
                     'title': aesthetic.get('title', 'Untitled'),
                     'status': aesthetic.get('status', 'generated')
