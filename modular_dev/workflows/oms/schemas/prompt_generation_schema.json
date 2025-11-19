@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "SORA_2_A": {
+          "type": "string"
+        },
+        "SORA_1_A": {
+          "type": "string"
+        },
+        "PHOENIX_1_0_A": {
+          "type": "string"
+        },
+        "LEONARDO_ANIME_XL_A": {
+          "type": "string"
+        },
+        "MIDJOURNEY_A": {
+          "type": "string"
+        },
+        "MIDJOURNEY_B": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "SORA_2_A",
+        "SORA_1_A",
+        "PHOENIX_1_0_A",
+        "LEONARDO_ANIME_XL_A",
+        "MIDJOURNEY_A",
+        "MIDJOURNEY_B"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "prompts"
+  ],
+  "additionalProperties": false
+}

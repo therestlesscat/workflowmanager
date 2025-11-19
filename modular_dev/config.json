@@ -1,0 +1,10 @@
+{
+  "rich_router": {
+    "scroll": {
+      "lines_per_page": 10,
+      "lines_per_arrow": 1,
+      "fast_scroll_threshold_ms": 200,
+      "max_scrollback_lines": 10000
+    }
+  }
+}

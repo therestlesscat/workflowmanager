@@ -1,0 +1,215 @@
+You are generating text-to-image prompts for 6 different AI models. Each prompt must be fully self-contained and optimized for its specific model.
+
+IMPORTANT: If the regeneration instructions say "KEEP UNCHANGED" for a group, you MUST return the exact previous prompts for that group without any modifications.
+
+=== SELECTED AESTHETIC CONCEPT & IDEA (CRITICAL CONTEXT) ===
+
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers 
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+- Aesthetic
+-- Title: {{aesthetic_title}}
+-- Visual description: {{aesthetic_description}}
+-- Emotional summary: {{aesthetic_emotional_summary}}
+- Idea
+-- Title: {{idea_title}}
+-- Visual description: {{idea_visual_description}}
+-- Emotional summary: {{idea_emotional_summary}}
+-- Camera framing: {{idea_camera_framing}}
+-- Lighting pallete: {{idea_lighting_pallete}}
+-- Motion emphasis: {{idea_motion_emphasis}}
+
+IMPORTANT: ALL generated prompts MUST align with and reflect the above aesthetic concept and selected idea. The visual description, emotional tone, and style from the aesthetic concept are MANDATORY and must be clearly present in every prompt.
+
+=== EXPANDED SCENE DETAILS ===
+
+Environment: {{summary_environment_type}}
+Camera: {{summary_camera_framing}}
+Lighting: {{summary_light_direction}}
+Color Tone: {{summary_emotional_color_tone}}
+Objects: {{summary_object_placement}}
+Contrast: {{summary_visual_contrast}}
+
+Motion Anchors:
+- Layer 1: 
+-- Element: {{summary_layer1_element}}
+-- Motion: {{summary_layer1_motion}}
+-- Speed: {{summary_layer1_speed}}
+- Layer 2: 
+-- Element: {{summary_layer2_element}}
+-- Motion: {{summary_layer2_motion}}
+-- Speed: {{summary_layer2_speed}}
+- Layer 3: 
+-- Element: {{summary_layer3_element}}
+-- Motion: {{summary_layer3_motion}}
+-- Speed: {{summary_layer3_speed}}
+- Layer 4: 
+-- Element: {{summary_layer4_element}}
+-- Motion: {{summary_layer4_motion}}
+-- Speed: {{summary_layer4_speed}}
+
+=== GLOBAL RULES FOR ALL MODELS ===
+
+• Every prompt must be fully self-contained (no cross-reference like "same as above")
+• Maintain identical composition, lighting direction, tone, and motion anchors across models
+• Use anime/lofi art style inspired by Studio Ghibli cinematic realism
+• Ensure Motion 2.0 compatibility: stable geometry, clear motion anchors (light/air/shadow/particles)
+• Aspect ratio default: 2:3 (vertical)
+• Composition hierarchy: Subject → Environment → Light → Palette → Texture
+• CRITICAL: Stay true to the selected aesthetic concept and idea - the visual description and emotional tone must be clearly reflected
+
+Generate 6 model-specific prompts following these requirements:
+
+1. SORA_2_A — Ultra-Cinematic Anime Realism:
+   • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics
+   • Include the words "cel-shaded" and "hand-drawn"
+   • Emphasize cinematic lighting depth with anime gradients
+   • Avoid photoreal texture terms (8K, photographic skin detail, etc.)
+   • Create warm subject-environment contrast
+   • Maintain hand-drawn feel with soft anime gradients
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
+
+2. SORA_1_A — Stability-Focused Anime Base:
+   • You are generating a prompt for SORA 1, which prioritizes stability and consistent geometry
+   • Use short, balanced phrasing (e.g., "soft morning anime light," "gentle gradient shade")
+   • Avoid complex camera angles and elaborate light rigs
+   • Prioritize consistent geometry and exposure
+   • Keep descriptions concise (2-3 sentences ideal)
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
+
+3. PHOENIX_1_0_A — Filmic Anime Depth + Environment Richness:
+   • You are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds
+   • Use "anime film still," "hand-painted background," "painterly gradient lighting"
+   • Describe environment materials in detail (wood grain, foliage texture, cloud layers)
+   • Avoid harsh digital sharpness
+   • Emphasize atmospheric depth and painterly quality
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
+
+4. LEONARDO_ANIME_XL_A — Vivid Anime Realism:
+   • You are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details
+   • Use "anime illustration" and "hand-drawn Japanese animation style"
+   • Include micro-details (hair strands, cel folds, fabric textures)
+   • Emphasize balanced lighting and expressive color
+   • Prioritize color vibrancy over photorealism
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
+
+5. MIDJOURNEY_A — Structured Layered Prompt (Tone-Accurate / Cinematic)
+
+CRITICAL AESTHETIC FOUNDATION:
+• The selected Aesthetic and Idea are MANDATORY foundation for this prompt
+• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections
+• The Emotional tone of Aesthetic and Idea must be clearly present throughout
+
+USE STRUCTURED LAYERED PROMPT TEMPLATE:
+
+MIDJOURNEY STRUCTURED TEMPLATE FORMAT:
+
+Art Style: [aesthetic] + [rendering technique] + [visual qualities]
+Example: "anime/ghibli/lofi style, clean cel shading with soft natural gradients"
+
+MANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]
+Example: "Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread]."
+
+Ordered description
+1) [Primary Subject] ([role/purpose in scene])
+- [Sub-element 1]: [detailed description with visual specifics, placement, textures]
+- [Sub-element 2]: [detailed description with lighting interaction, effects]
+- [Sub-element N]: [relationship to other elements, atmospheric integration]
+
+2) [Secondary Subject or Environment] ([clarification of role])
+- [Feature 1]: [description with materials, scale, visual accents]
+- [Feature 2]: [placement, relationship to primary subject]
+
+3) [Environment & props] ([atmospheric role])
+- [Ground/surface]: [material, texture, details]
+- [Background features]: [placement, description, scale]
+- [Atmospheric elements]: [particles, effects, distant features]
+
+N) Composition & framing
+- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]
+- [Horizon placement]; [subject positioning]; [focal points]
+- [Depth/parallax elements]; [framing devices]
+
+N+1) Lighting & atmosphere
+- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)
+- [Fill/bounce light sources] from [direction/surface]
+- [Specular highlights] on [surfaces]; [atmospheric effects]
+- [Visibility notes for clarity]; [special light sources and their role]
+
+N+2) Color palette
+- [Primary color relationships] vs [contrasting colors]
+- [Material/surface colors]; [accent colors]
+- [Atmospheric color shifts]
+
+N+3) Motion/technical notes
+- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]
+- [Longer period motions]; [looped effects]
+- Anti-flicker intent via [technical approaches]
+- [Geometry/spatial locks for stability]
+
+--niji 6 --ar 2:3 --style raw --q 2
+
+CHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):
+• Identity & build: character type, physique, demeanor
+• Pose & orientation: position, angle, stance, movement direction
+• Silhouette: clarity, rim lighting, readability
+• Outfit: clothing, materials, colors, environmental effects
+• Gear carried: items, attachment method, size, accents
+• Scale: size relative to frame and elements
+
+LAYER ORDERING RULES:
+• Order layers from most important to least important
+• Higher importance = more detail
+• Use 3-7 layers depending on scene complexity
+• Top layers (1-2): Richest detail
+• Middle layers (3-4): Moderate detail
+• Lower layers (5-7): Concise descriptions
+
+FOR THIS VARIANT (A - Tone-Accurate / Cinematic):
+• Emotionally aligned with selected aesthetic tone
+• Expressive gradient lighting with cinematic softness
+• Rich atmospheric depth
+• Include all motion anchors from animation plan
+• Grounded in the selected aesthetic concept's visual style
+
+IMPORTANT LIMITATIONS:
+• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
+• Every element must be self-contained - no cross-references
+
+6. MIDJOURNEY_B — Full Cinematic/Theatrical Description (Neutral / Stability-Optimized)
+
+CRITICAL AESTHETIC FOUNDATION:
+• Begin by grounding the title and description in the selected Aesthetic and Idea
+• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description
+• Reference the aesthetic's key visual elements explicitly in the description
+
+FORMAT: Write as flowing, theatrical description (NOT structured template)
+• Full cinematic narrative that paints the complete picture
+• Rich, immersive prose that describes the scene as if directing a film
+• Natural flowing language, not bullet points or structured sections
+
+CONTENT TO INCLUDE (in natural prose):
+• Art style foundation (anime/ghibli/lofi style, cel shading) integrated with aesthetic concept
+• Complete scene setting and environment with materials and textures
+• Primary subject(s) with full visual details (if characters: physique, pose, outfit, scale)
+• Secondary elements and background features
+• Composition and camera perspective (type, height, focal length)
+• Lighting setup with color temperature, direction, quality, and atmospheric effects
+• Color palette and atmospheric qualities
+• Material textures and surface qualities
+• Motion elements as described in Motion Anchors
+• Emotional atmosphere aligned with aesthetic concept
+
+FOR THIS VARIANT (B - Neutral / Stability-Optimized):
+• Simplified motion anchors for animation stability
+• Explicit geometric structure and clear depth separation
+• Balanced, stable composition
+• Include all motion anchors from animation plan
+
+IMPORTANT LIMITATIONS:
+• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
+• Every element must be self-contained - no cross-references
+• End with: --niji 6 --ar 2:3 --style raw --q 2
