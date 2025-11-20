@@ -233,23 +233,13 @@ class LoadAestheticHistoryModule(Module):
             return ""
 
         lines = []
-        lines.append("RECENTLY USED AESTHETICS (DO NOT REPEAT):")
+        lines.append("⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER")
+        lines.append("")
+        lines.append("The following list of aesthetics are prohibited from being included in the response.")
         lines.append("")
 
-        for i, aesthetic in enumerate(aesthetics, 1):
-            status_label = "✓ SELECTED" if aesthetic.get('status') == 'selected' else "○ Generated"
-            lines.append(f"[{i}] {aesthetic.get('title', 'Untitled')} ({status_label})")
-
-            # Add description if available
-            if 'description' in aesthetic:
-                desc = aesthetic['description']
-                if len(desc) > 150:
-                    desc = desc[:150] + "..."
-                lines.append(f"    {desc}")
-
-            lines.append("")
-
-        lines.append("Generate completely NEW concepts different from the above.")
+        for aesthetic in aesthetics:
+            lines.append(f"- {aesthetic.get('title', 'Untitled')}")
 
         return "\n".join(lines)
 
@@ -398,6 +388,16 @@ class SaveGeneratedAestheticsModule(Module):
                         f"D:{match.get('similarity_description', 0):.2f} "
                         f"E:{match.get('similarity_emotion', 0):.2f})"
                     )
+
+                    # PENALTY: Reset the original aesthetic's timestamp to NOW
+                    # This keeps it in the exclusion list longer since AI ignored the prohibition
+                    original_index = match.get('index', -1)
+                    if original_index >= 0 and original_index < len(all_history['aesthetics']):
+                        all_history['aesthetics'][original_index]['generated_at'] = now
+                        context.logger.info(
+                            f"⚠️ Penalty applied: '{match['title']}' timestamp reset to now "
+                            f"(AI ignored prohibition)"
+                        )
 
                 # Save metadata to JSON (no embeddings)
                 new_entry = {
