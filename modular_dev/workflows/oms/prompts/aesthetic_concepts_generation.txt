@@ -16,6 +16,10 @@ Given following selected  Generate 7 distinct aesthetic concepts.
 -- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
 -- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
 
+⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER
+
+The following list of aesthetics are prohibited from being included in the response.
+
 {{exclusion_list}}
 
 For each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.

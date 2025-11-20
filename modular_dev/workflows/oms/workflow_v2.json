@@ -424,7 +424,7 @@
           },
           "outputs_to_state": {
             "recent_aesthetics": "recent_aesthetics",
-            "exclusion_prompt": "exclusion_prompt",
+            "exclusion_list": "exclusion_list",
             "history_stats": "history_stats",
             "all_history": "all_history"
           }
@@ -447,7 +447,7 @@
               "visual_style_description": "$state.visual_style.description",
               "motion_strength": "$state.motion_strength.label",
               "motion_strength_description": "$state.motion_strength.description",
-              "exclusion_list": "$state.exclusion_prompt"
+              "exclusion_list": "$state.exclusion_list"
             },
             "output_schema": {
               "$ref": "schemas/aesthetic_concepts_schema.json",

@@ -81,9 +81,9 @@ class LoadAestheticHistoryModule(Module):
                 description="Recent aesthetics within exclusion window"
             ),
             ModuleOutput(
-                name="exclusion_prompt",
+                name="exclusion_list",
                 type="string",
-                description="Formatted exclusion list for prompt"
+                description="Bullet list of prohibited aesthetic titles (just the list, header is in template)"
             ),
             ModuleOutput(
                 name="history_stats",
@@ -122,8 +122,8 @@ class LoadAestheticHistoryModule(Module):
                     f"Limited exclusion list to {max_exclusion_items} most recent items"
                 )
 
-            # Format exclusion prompt
-            exclusion_prompt = self._format_exclusion_prompt(recent_aesthetics)
+            # Format exclusion list (just bullet points, header is in template)
+            exclusion_list = self._format_exclusion_list(recent_aesthetics)
 
             # Calculate statistics
             total = len(history_data.get('aesthetics', []))
@@ -147,7 +147,7 @@ class LoadAestheticHistoryModule(Module):
 
             return {
                 "recent_aesthetics": recent_aesthetics,
-                "exclusion_prompt": exclusion_prompt,
+                "exclusion_list": exclusion_list,
                 "history_stats": stats,
                 "all_history": history_data
             }
@@ -227,17 +227,18 @@ class LoadAestheticHistoryModule(Module):
 
         return recent
 
-    def _format_exclusion_prompt(self, aesthetics: List[Dict[str, Any]]) -> str:
-        """Format aesthetics into exclusion prompt text"""
+    def _format_exclusion_list(self, aesthetics: List[Dict[str, Any]]) -> str:
+        """
+        Format aesthetics into a simple bullet list for template insertion.
+        Returns empty string if no aesthetics.
+
+        Note: Header text ("⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER" etc.)
+        is in the template file, giving user easy control over wording.
+        """
         if not aesthetics:
             return ""
 
         lines = []
-        lines.append("⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER")
-        lines.append("")
-        lines.append("The following list of aesthetics are prohibited from being included in the response.")
-        lines.append("")
-
         for aesthetic in aesthetics:
             lines.append(f"- {aesthetic.get('title', 'Untitled')}")
 
