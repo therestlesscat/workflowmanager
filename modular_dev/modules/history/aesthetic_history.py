@@ -69,6 +69,13 @@ class LoadAestheticHistoryModule(Module):
                 required=False,
                 default=20,
                 description="Maximum number of items in exclusion prompt"
+            ),
+            ModuleInput(
+                name="exclusion_item_template",
+                type="string",
+                required=False,
+                default="- {title}: {description}",
+                description="Template for formatting each exclusion item (supports: title, description, emotional_summary)"
             )
         ]
 
@@ -104,6 +111,7 @@ class LoadAestheticHistoryModule(Module):
             selected_exclusion_days = self.get_input_value(inputs, 'selected_exclusion_days')
             generated_exclusion_days = self.get_input_value(inputs, 'generated_exclusion_days')
             max_exclusion_items = self.get_input_value(inputs, 'max_exclusion_items')
+            exclusion_item_template = self.get_input_value(inputs, 'exclusion_item_template')
 
             # Load or initialize history
             history_data = self._load_history(history_file, context)
@@ -122,8 +130,12 @@ class LoadAestheticHistoryModule(Module):
                     f"Limited exclusion list to {max_exclusion_items} most recent items"
                 )
 
-            # Format exclusion list (just bullet points, header is in template)
-            exclusion_list = self._format_exclusion_list(recent_aesthetics)
+            # Format exclusion list using template
+            exclusion_list = self._format_exclusion_list(
+                recent_aesthetics,
+                exclusion_item_template,
+                context
+            )
 
             # Calculate statistics
             total = len(history_data.get('aesthetics', []))
@@ -227,10 +239,18 @@ class LoadAestheticHistoryModule(Module):
 
         return recent
 
-    def _format_exclusion_list(self, aesthetics: List[Dict[str, Any]]) -> str:
+    def _format_exclusion_list(
+        self,
+        aesthetics: List[Dict[str, Any]],
+        item_template: str,
+        context
+    ) -> str:
         """
-        Format aesthetics into a simple bullet list for template insertion.
+        Format aesthetics into a list using customizable template.
         Returns empty string if no aesthetics.
+
+        Template can use: {title}, {description}, {emotional_summary}
+        Example: "- {title}: {description}"
 
         Note: Header text ("⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER" etc.)
         is in the template file, giving user easy control over wording.
@@ -240,7 +260,27 @@ class LoadAestheticHistoryModule(Module):
 
         lines = []
         for aesthetic in aesthetics:
-            lines.append(f"- {aesthetic.get('title', 'Untitled')}")
+            try:
+                # Prepare template variables
+                template_vars = {
+                    'title': aesthetic.get('title', 'Untitled'),
+                    'description': aesthetic.get('description', ''),
+                    'emotional_summary': aesthetic.get('emotional_summary', '')
+                }
+
+                # Format line using template
+                line = item_template.format(**template_vars)
+                lines.append(line)
+            except KeyError as e:
+                context.logger.warning(
+                    f"Invalid template variable {e} in exclusion_item_template. "
+                    f"Available: title, description, emotional_summary"
+                )
+                # Fallback to simple format
+                lines.append(f"- {aesthetic.get('title', 'Untitled')}")
+            except Exception as e:
+                context.logger.warning(f"Failed to format exclusion item: {e}")
+                lines.append(f"- {aesthetic.get('title', 'Untitled')}")
 
         return "\n".join(lines)
 
@@ -859,7 +899,7 @@ class EnrichAestheticsWithDuplicateInfo(Module):
                 name="warning_template",
                 type="string",
                 required=False,
-                default="⚠️ Similar to: {duplicate_of} (Title: {similarity_title:.0%}, Desc: {similarity_description:.0%}, Emotion: {similarity_emotion:.0%})",
+                default="⚠️⚠️⚠️ Similar to: {duplicate_of} (Title: {similarity_title:.0%}, Desc: {similarity_description:.0%}, Emotion: {similarity_emotion:.0%})",
                 description="Template string for duplicate warning message"
             )
         ]
@@ -925,7 +965,7 @@ class EnrichAestheticsWithDuplicateInfo(Module):
                         aesthetic['duplicate_warning'] = warning
                     except Exception as e:
                         context.logger.warning(f"Failed to format warning template: {e}")
-                        aesthetic['duplicate_warning'] = f"⚠️ Similar to: {dup_data['similar_to']}"
+                        aesthetic['duplicate_warning'] = f"⚠️⚠️⚠️ Similar to: {dup_data['similar_to']}"
 
                     enriched_count += 1
                     context.logger.debug(
