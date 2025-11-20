@@ -494,12 +494,23 @@
           }
         },
         {
+          "module_id": "history.enrich_aesthetics_with_duplicate_info",
+          "inputs": {
+            "response_data": "$state.aesthetic_concepts_response",
+            "duplicate_info": "$state.history_duplicate_info"
+          },
+          "outputs_to_state": {
+            "enriched_response": "aesthetic_concepts_response"
+          }
+        },
+        {
           "module_id": "user.select_from_structured",
           "inputs": {
             "data": "$state.aesthetic_concepts_response",
             "parent_array_key": "aesthetic_concepts",
             "child_array_key": "ideas",
             "parent_display_fields": [
+              "duplicate_warning",
               "aesthetic_title",
               "aesthetic_description",
               "aesthetic_emotional_summary"

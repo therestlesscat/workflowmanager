@@ -815,3 +815,141 @@ class UpdateSelectedAestheticModule(Module):
                 f"Failed to update selected aesthetic: {str(e)}",
                 e
             )
+
+
+class EnrichAestheticsWithDuplicateInfo(Module):
+    """
+    Enrich aesthetics with duplicate detection metadata for display.
+
+    Takes the full response data and duplicate_info from save operation,
+    and adds duplicate metadata to each aesthetic that was flagged.
+
+    This allows the display layer to show duplicate warnings without
+    hardcoding any logic.
+
+    Inputs:
+        - response_data: Full response object containing aesthetic_concepts array
+        - duplicate_info: List of duplicate detection results
+        - warning_template: Template for duplicate warning message (optional)
+
+    Outputs:
+        - enriched_response: Response object with enriched aesthetics
+    """
+
+    @property
+    def module_id(self) -> str:
+        return "history.enrich_aesthetics_with_duplicate_info"
+
+    @property
+    def inputs(self) -> List[ModuleInput]:
+        return [
+            ModuleInput(
+                name="response_data",
+                type="object",
+                required=True,
+                description="Full response object containing aesthetic_concepts array"
+            ),
+            ModuleInput(
+                name="duplicate_info",
+                type="array",
+                required=True,
+                description="List of duplicate detection results from save operation"
+            ),
+            ModuleInput(
+                name="warning_template",
+                type="string",
+                required=False,
+                default="⚠️ Similar to: {duplicate_of} (Title: {similarity_title:.0%}, Desc: {similarity_description:.0%}, Emotion: {similarity_emotion:.0%})",
+                description="Template string for duplicate warning message"
+            )
+        ]
+
+    @property
+    def outputs(self) -> List[ModuleOutput]:
+        return [
+            ModuleOutput(
+                name="enriched_response",
+                type="object",
+                description="Response object with aesthetics enriched with duplicate metadata"
+            )
+        ]
+
+    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+        """Enrich aesthetics with duplicate information"""
+        try:
+            response_data = inputs['response_data']
+            duplicate_info = inputs['duplicate_info']
+            warning_template = self.get_input_value(inputs, 'warning_template')
+
+            # Make a copy of the response to avoid modifying the original
+            enriched_response = dict(response_data)
+            aesthetics = enriched_response.get('aesthetic_concepts', [])
+
+            # Create a mapping of aesthetic titles to duplicate info
+            duplicate_map = {}
+            for dup in duplicate_info:
+                new_title = dup.get('new_title')
+                duplicate_map[new_title] = {
+                    'similar_to': dup.get('similar_to'),
+                    'similarity_title': dup.get('similarity_title', 0),
+                    'similarity_description': dup.get('similarity_description', 0),
+                    'similarity_emotion': dup.get('similarity_emotion', 0),
+                    'status': dup.get('status')
+                }
+
+            # Enrich each aesthetic with duplicate metadata (in-place modification)
+            enriched_count = 0
+            for aesthetic in aesthetics:
+                title = aesthetic.get('aesthetic_title', '')
+
+                if title in duplicate_map:
+                    dup_data = duplicate_map[title]
+
+                    # Add duplicate metadata
+                    aesthetic['duplicate_detected'] = True
+                    aesthetic['duplicate_of'] = dup_data['similar_to']
+                    aesthetic['similarity_scores'] = {
+                        'title': dup_data['similarity_title'],
+                        'description': dup_data['similarity_description'],
+                        'emotion': dup_data['similarity_emotion']
+                    }
+
+                    # Generate warning message from template
+                    try:
+                        warning = warning_template.format(
+                            duplicate_of=dup_data['similar_to'],
+                            similarity_title=dup_data['similarity_title'],
+                            similarity_description=dup_data['similarity_description'],
+                            similarity_emotion=dup_data['similarity_emotion']
+                        )
+                        aesthetic['duplicate_warning'] = warning
+                    except Exception as e:
+                        context.logger.warning(f"Failed to format warning template: {e}")
+                        aesthetic['duplicate_warning'] = f"⚠️ Similar to: {dup_data['similar_to']}"
+
+                    enriched_count += 1
+                    context.logger.debug(
+                        f"Enriched '{title}' with duplicate info → '{dup_data['similar_to']}'"
+                    )
+                else:
+                    # Not a duplicate
+                    aesthetic['duplicate_detected'] = False
+
+            # Update the response with enriched aesthetics
+            enriched_response['aesthetic_concepts'] = aesthetics
+
+            context.logger.info(
+                f"✓ Enriched {len(aesthetics)} aesthetics "
+                f"({enriched_count} with duplicate warnings)"
+            )
+
+            return {
+                "enriched_response": enriched_response
+            }
+
+        except Exception as e:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Failed to enrich aesthetics: {str(e)}",
+                e
+            )
