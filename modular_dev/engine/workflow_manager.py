@@ -632,7 +632,7 @@ class WorkflowManager:
             try:
                 import sys
                 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
-                from status.status_client import StatusClientWrapper
+                from status_dev.status_client import StatusClientWrapper
 
                 self.status_client = StatusClientWrapper(
                     status_port=self.status_port,
@@ -732,11 +732,13 @@ class WorkflowManager:
                     if self.state.has('_jump_back_step_id'):
                         target_step_id = self.state.get('_jump_back_step_id')
                         target_module_index = self.state.get('_jump_back_module_index')
-                        self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}")
+                        target_module_name = self.state.get('_jump_back_target_module_name')
+                        self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}, target_module_name={target_module_name}")
 
                         # Clear the flags
                         self.state.delete('_jump_back_step_id')
                         self.state.delete('_jump_back_module_index')
+                        self.state.delete('_jump_back_target_module_name')
 
                         # Find the target step index
                         target_step_index = None
@@ -753,12 +755,27 @@ class WorkflowManager:
                         self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
 
                         # Clear retry history for modules in target step and onwards
+                        # EXCEPTION: Don't clear modules that come AFTER the target module in the same step
+                        # This allows conversation history to persist when jumping back within a step
                         modules_to_clear = []
+                        # target_module_name was already retrieved from state above
+                        found_target = False
+
                         for step_idx in range(target_step_index, len(steps)):
                             step = steps[step_idx]
                             for module_config in step.get('modules', []):
                                 module_id = module_config.get('module_id')
                                 module_name = module_config.get('name')
+                                current_module_key = module_name or module_id
+
+                                # If this is the target step and we haven't found the target module yet
+                                if step_idx == target_step_index and target_module_name:
+                                    if current_module_key == target_module_name:
+                                        found_target = True
+                                    # Don't clear modules that come after the target in the same step
+                                    if not found_target:
+                                        continue
+
                                 # Retry history is keyed by module name if available, otherwise module_id
                                 if module_name:
                                     modules_to_clear.append(module_name)
@@ -1021,9 +1038,10 @@ class WorkflowManager:
                     self.context.logger.info("")
 
                     # Set a flag to restart from specific point
-                    self.context.logger.debug(f"Setting jump_back flags: target_step_id={target_step_id}, target_module_index={target_module_index}")
+                    self.context.logger.debug(f"Setting jump_back flags: target_step_id={target_step_id}, target_module_index={target_module_index}, target_module_name={module_target}")
                     self.state.set('_jump_back_step_id', target_step_id)
                     self.state.set('_jump_back_module_index', target_module_index)
+                    self.state.set('_jump_back_target_module_name', module_target)
                     self.context.logger.debug(f"Jump_back flags set. State has flag: {self.state.has('_jump_back_step_id')}")
 
                     # Exit current step to trigger restart

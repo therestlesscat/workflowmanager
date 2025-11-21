@@ -280,6 +280,12 @@ class StatusClientWrapper:
         if self.connected:
             self.client.disconnect(reason="completed")
 
+    def disconnect(self, reason: str = "completed"):
+        """Disconnect from status server"""
+        if self.connected:
+            self.client.disconnect(reason=reason)
+            self.connected = False
+
     def set_duration(self, duration: int):
         """Set video duration"""
         self.client.send_update(duration=duration)
@@ -304,19 +310,23 @@ class StatusClientWrapper:
         """Set motion strength"""
         self.client.send_update(motion_strength=strength)
 
-    def set_aesthetic(self, title: str, description: str = None):
+    def set_aesthetic(self, title: str, description: str = None, emotional_summary: str = None):
         """Set selected aesthetic concept"""
-        self.client.send_update(
-            aesthetic_title=title,
-            aesthetic_description=description
-        )
+        updates = {"aesthetic_title": title}
+        if description is not None:
+            updates["aesthetic_description"] = description
+        if emotional_summary is not None:
+            updates["aesthetic_emotional_summary"] = emotional_summary
+        self.client.send_update(**updates)
 
-    def set_idea(self, title: str, visual: str = None):
+    def set_idea(self, title: str, visual: str = None, emotional_summary: str = None):
         """Set selected idea"""
-        self.client.send_update(
-            idea_title=title,
-            idea_visual=visual
-        )
+        updates = {"idea_title": title}
+        if visual is not None:
+            updates["idea_visual"] = visual
+        if emotional_summary is not None:
+            updates["idea_emotional_summary"] = emotional_summary
+        self.client.send_update(**updates)
 
     def set_current_step(self, step_id: str, step_name: str):
         """Set current workflow step"""
@@ -325,13 +335,36 @@ class StatusClientWrapper:
             current_step_name=step_name
         )
 
-    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int):
-        """Add token usage from an API call"""
-        self.client.send_update(
-            total_prompt_tokens=prompt_tokens,
-            total_completion_tokens=completion_tokens,
-            total_tokens=total_tokens
-        )
+    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int,
+                   cumulative_prompt: int = None, cumulative_completion: int = None, cumulative_total: int = None):
+        """
+        Add token usage from an API call
+
+        Args:
+            prompt_tokens: Tokens from this call (prompt)
+            completion_tokens: Tokens from this call (completion)
+            total_tokens: Total tokens from this call
+            cumulative_prompt: Cumulative prompt tokens (optional, defaults to prompt_tokens)
+            cumulative_completion: Cumulative completion tokens (optional, defaults to completion_tokens)
+            cumulative_total: Cumulative total tokens (optional, defaults to total_tokens)
+        """
+        updates = {
+            "last_call_prompt_tokens": prompt_tokens,
+            "last_call_completion_tokens": completion_tokens,
+            "last_call_tokens": total_tokens,
+        }
+
+        # Use cumulative values if provided, otherwise use per-call values
+        if cumulative_prompt is not None:
+            updates["total_prompt_tokens"] = cumulative_prompt
+            updates["total_completion_tokens"] = cumulative_completion
+            updates["total_tokens"] = cumulative_total
+        else:
+            updates["total_prompt_tokens"] = prompt_tokens
+            updates["total_completion_tokens"] = completion_tokens
+            updates["total_tokens"] = total_tokens
+
+        self.client.send_update(**updates)
 
     def load_state(self, state_data: Dict[str, Any]):
         """Load status display state from workflow resume data"""

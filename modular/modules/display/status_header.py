@@ -26,6 +26,16 @@ class StatusHeaderModule(Module):
         - success: True if action completed
     """
 
+    @staticmethod
+    def _safe_str(s: Any) -> str:
+        """Convert to string and encode safely for console output"""
+        if s is None:
+            return ""
+        try:
+            return str(s).encode('ascii', errors='replace').decode('ascii')
+        except:
+            return str(s)
+
     @property
     def module_id(self) -> str:
         return "display.status_header"
@@ -64,6 +74,12 @@ class StatusHeaderModule(Module):
                 description="Aesthetic concept description"
             ),
             ModuleInput(
+                name="aesthetic_emotional_summary",
+                type="string",
+                required=False,
+                description="Aesthetic emotional summary"
+            ),
+            ModuleInput(
                 name="idea_title",
                 type="string",
                 required=False,
@@ -74,6 +90,12 @@ class StatusHeaderModule(Module):
                 type="string",
                 required=False,
                 description="Idea visual description"
+            ),
+            ModuleInput(
+                name="idea_emotional_summary",
+                type="string",
+                required=False,
+                description="Idea emotional summary"
             ),
             ModuleInput(
                 name="step_id",
@@ -152,53 +174,65 @@ class StatusHeaderModule(Module):
             elif action == "set_tones":
                 tones = self.get_input_value(inputs, 'tones')
                 if tones:
-                    display.set_tones(tones)
-                    context.logger.debug(f"Status display: set tones to {tones}")
+                    # Sanitize list of tones
+                    safe_tones = [self._safe_str(t) for t in tones] if isinstance(tones, list) else tones
+                    display.set_tones(safe_tones)
+                    context.logger.debug(f"Status display: set tones to {self._safe_str(tones)}")
 
             elif action == "set_theme":
                 theme = self.get_input_value(inputs, 'theme')
                 if theme:
-                    display.set_theme(theme)
-                    context.logger.debug(f"Status display: set theme to {theme}")
+                    display.set_theme(self._safe_str(theme))
+                    context.logger.debug(f"Status display: set theme to {self._safe_str(theme)}")
 
             elif action == "set_brightness":
                 brightness = self.get_input_value(inputs, 'brightness')
                 if brightness:
-                    display.set_brightness(brightness)
-                    context.logger.debug(f"Status display: set brightness to {brightness}")
+                    display.set_brightness(self._safe_str(brightness))
+                    context.logger.debug(f"Status display: set brightness to {self._safe_str(brightness)}")
 
             elif action == "set_visual_style":
                 visual_style = self.get_input_value(inputs, 'visual_style')
                 if visual_style:
-                    display.set_visual_style(visual_style)
-                    context.logger.debug(f"Status display: set visual style to {visual_style}")
+                    display.set_visual_style(self._safe_str(visual_style))
+                    context.logger.debug(f"Status display: set visual style to {self._safe_str(visual_style)}")
 
             elif action == "set_motion_strength":
                 motion_strength = self.get_input_value(inputs, 'motion_strength')
                 if motion_strength:
-                    display.set_motion_strength(motion_strength)
-                    context.logger.debug(f"Status display: set motion strength to {motion_strength}")
+                    display.set_motion_strength(self._safe_str(motion_strength))
+                    context.logger.debug(f"Status display: set motion strength to {self._safe_str(motion_strength)}")
 
             elif action == "set_aesthetic":
                 title = self.get_input_value(inputs, 'aesthetic_title')
                 description = self.get_input_value(inputs, 'aesthetic_description')
+                emotional_summary = self.get_input_value(inputs, 'aesthetic_emotional_summary')
                 if title:
-                    display.set_aesthetic(title, description)
-                    context.logger.debug(f"Status display: set aesthetic to {title}")
+                    display.set_aesthetic(
+                        self._safe_str(title),
+                        self._safe_str(description) if description else None,
+                        self._safe_str(emotional_summary) if emotional_summary else None
+                    )
+                    context.logger.debug(f"Status display: set aesthetic to {self._safe_str(title)}")
 
             elif action == "set_idea":
                 title = self.get_input_value(inputs, 'idea_title')
                 visual = self.get_input_value(inputs, 'idea_visual')
+                emotional_summary = self.get_input_value(inputs, 'idea_emotional_summary')
                 if title:
-                    display.set_idea(title, visual)
-                    context.logger.debug(f"Status display: set idea to {title}")
+                    display.set_idea(
+                        self._safe_str(title),
+                        self._safe_str(visual) if visual else None,
+                        self._safe_str(emotional_summary) if emotional_summary else None
+                    )
+                    context.logger.debug(f"Status display: set idea to {self._safe_str(title)}")
 
             elif action == "set_step":
                 step_id = self.get_input_value(inputs, 'step_id')
                 step_name = self.get_input_value(inputs, 'step_name')
                 if step_id and step_name:
-                    display.set_current_step(step_id, step_name)
-                    context.logger.debug(f"Status display: set step to {step_name}")
+                    display.set_current_step(self._safe_str(step_id), self._safe_str(step_name))
+                    context.logger.debug(f"Status display: set step to {self._safe_str(step_name)}")
 
             elif action == "load_state":
                 state_data = self.get_input_value(inputs, 'state_data')
@@ -218,8 +252,10 @@ class StatusHeaderModule(Module):
         except ModuleExecutionError:
             raise
         except Exception as e:
+            # Use safe string conversion to avoid Unicode encoding errors
+            error_msg = self._safe_str(str(e)) if hasattr(e, '__str__') else repr(e)
             raise ModuleExecutionError(
                 self.module_id,
-                f"Failed to update status display: {str(e)}",
+                f"Failed to update status display: {error_msg}",
                 e
             )

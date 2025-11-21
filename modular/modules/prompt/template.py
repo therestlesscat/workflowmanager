@@ -87,6 +87,11 @@ class TemplateModule(Module):
                 else:
                     missing.append(var_name)
 
+            # Post-process to handle duplicate suffix appending
+            # Pattern: text followed by space and then the same text (e.g., "hello 🌸🦋 🌸🦋")
+            # This handles cases where LLM might already include suffixes that we append
+            rendered = self._deduplicate_suffixes(rendered)
+
             # Warn about missing variables
             if missing:
                 context.logger.warning(
@@ -110,3 +115,32 @@ class TemplateModule(Module):
                 f"Failed to render template: {str(e)}",
                 e
             )
+
+    def _deduplicate_suffixes(self, text: str) -> str:
+        """
+        Remove duplicate suffixes from text.
+
+        Detects patterns where a line ends with "content suffix suffix"
+        and removes the duplicate suffix.
+
+        Example: "Hello world 🌸🦋 🌸🦋" -> "Hello world 🌸🦋"
+
+        This is generic and works for any duplicate suffix, not just emojis.
+        """
+        lines = text.split('\n')
+        deduplicated = []
+
+        for line in lines:
+            # Check if line has duplicate suffix
+            # Split by last space and check if the parts before and after are similar
+            parts = line.rsplit(' ', 1)
+            if len(parts) == 2:
+                before, after = parts
+                # Check if 'before' ends with 'after'
+                if before.endswith(' ' + after):
+                    # Remove the duplicate suffix
+                    line = before
+
+            deduplicated.append(line)
+
+        return '\n'.join(deduplicated)

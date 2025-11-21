@@ -373,7 +373,7 @@ class SaveGeneratedAestheticsModule(Module):
         try:
             history_file = inputs['history_file']
             aesthetics = inputs['aesthetics']
-            all_history = inputs['all_history']
+            passed_history = inputs['all_history']  # Renamed - we'll reload from disk instead
             api_key = self.get_input_value(inputs, 'api_key')
 
             # Initialize OpenAI client
@@ -388,6 +388,13 @@ class SaveGeneratedAestheticsModule(Module):
                 )
 
             client = OpenAI(api_key=api_key)
+
+            # IMPORTANT: Reload history from disk to get latest state
+            # Don't use passed_history as it may be stale from previous retry attempts
+            with open(history_file, 'r', encoding='utf-8') as f:
+                all_history = json.load(f)
+
+            context.logger.debug(f"Reloaded history from disk: {len(all_history.get('aesthetics', []))} aesthetics")
 
             # Generate embeddings for all aesthetics and ideas in batch
             # Returns: [(aesthetic_emb, [idea1_emb, idea2_emb, idea3_emb]), ...]
@@ -971,9 +978,6 @@ class EnrichAestheticsWithDuplicateInfo(Module):
                     context.logger.debug(
                         f"Enriched '{title}' with duplicate info → '{dup_data['similar_to']}'"
                     )
-                else:
-                    # Not a duplicate
-                    aesthetic['duplicate_detected'] = False
 
             # Update the response with enriched aesthetics
             enriched_response['aesthetic_concepts'] = aesthetics

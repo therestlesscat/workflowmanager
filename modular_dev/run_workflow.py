@@ -71,8 +71,8 @@ def main():
                        help="Enable Rich TUI mode (sticky status panel with perfect text selection). Overrides --tui if both specified.")
     parser.add_argument("--pt", action="store_true",
                        help="Enable prompt_toolkit mode (split panes with queue-based threading). Overrides --tui and --rich if specified.")
-    parser.add_argument("--status-port", type=int, default=None,
-                       help="Port of centralized status server (optional). If provided, workflow will send status updates to external status server.")
+    parser.add_argument("--status-port", type=int, default=29877,
+                       help="Port of centralized status server (default: 29877 for status_dev). If provided, workflow will send status updates to external status server.")
 
     args = parser.parse_args()
 

@@ -694,161 +694,178 @@ class WorkflowManager:
         steps = self.workflow.get('steps', [])
         total_steps = len(steps)
 
-        for step_index, step_config_orig in enumerate(steps):
-            step_id = step_config_orig.get('step_id', 'unknown')
-            step_number = step_index + 1  # 1-based numbering
+        try:
+            for step_index, step_config_orig in enumerate(steps):
+                step_id = step_config_orig.get('step_id', 'unknown')
+                step_number = step_index + 1  # 1-based numbering
 
-            # Apply template replacement to the entire step config
-            step_config = self._replace_step_templates(
-                step_config_orig,
-                step_number,
-                step_id,
-                total_steps
-            )
+                # Apply template replacement to the entire step config
+                step_config = self._replace_step_templates(
+                    step_config_orig,
+                    step_number,
+                    step_id,
+                    total_steps
+                )
 
-            step_name = step_config.get('name', step_id)
+                step_name = step_config.get('name', step_id)
 
-            # Skip completed steps if resuming
-            if resume_from_index is not None and step_index < resume_from_index:
-                self.context.logger.info(f"Skipping completed step: {step_id}")
-                continue
+                # Skip completed steps if resuming
+                if resume_from_index is not None and step_index < resume_from_index:
+                    self.context.logger.info(f"Skipping completed step: {step_id}")
+                    continue
 
-            # Note: Current step display is now handled by workflow JSON's explicit set_step calls
-            # This avoids duplicate banner prints
+                # Note: Current step display is now handled by workflow JSON's explicit set_step calls
+                # This avoids duplicate banner prints
 
-            success = self._execute_step(step_config)
-            if not success:
-                # Check if this is a jump_back request (not a failure)
-                self.context.logger.debug(f"Step returned False. Checking for jump_back flag: {self.state.has('_jump_back_step_id')}")
-                if self.state.has('_jump_back_step_id'):
-                    target_step_id = self.state.get('_jump_back_step_id')
-                    target_module_index = self.state.get('_jump_back_module_index')
-                    self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}")
+                success = self._execute_step(step_config)
+                if not success:
+                    # Check if this is a jump_back request (not a failure)
+                    self.context.logger.debug(f"Step returned False. Checking for jump_back flag: {self.state.has('_jump_back_step_id')}")
+                    if self.state.has('_jump_back_step_id'):
+                        target_step_id = self.state.get('_jump_back_step_id')
+                        target_module_index = self.state.get('_jump_back_module_index')
+                        self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}")
 
-                    # Clear the flags
-                    self.state.delete('_jump_back_step_id')
-                    self.state.delete('_jump_back_module_index')
+                        # Clear the flags
+                        self.state.delete('_jump_back_step_id')
+                        self.state.delete('_jump_back_module_index')
 
-                    # Find the target step index
-                    target_step_index = None
-                    for idx, step in enumerate(steps):
-                        if step.get('step_id') == target_step_id:
-                            target_step_index = idx
-                            break
+                        # Find the target step index
+                        target_step_index = None
+                        for idx, step in enumerate(steps):
+                            if step.get('step_id') == target_step_id:
+                                target_step_index = idx
+                                break
 
-                    if target_step_index is None:
-                        self.context.logger.error(f"Target step '{target_step_id}' not found")
-                        return False
+                        if target_step_index is None:
+                            self.context.logger.error(f"Target step '{target_step_id}' not found")
+                            return False
 
-                    # Clear state from target point onwards
-                    self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
+                        # Clear state from target point onwards
+                        self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
 
-                    # Clear retry history for modules in target step and onwards
-                    modules_to_clear = []
-                    for step_idx in range(target_step_index, len(steps)):
-                        step = steps[step_idx]
-                        for module_config in step.get('modules', []):
-                            module_id = module_config.get('module_id')
-                            module_name = module_config.get('name')
-                            # Retry history is keyed by module name if available, otherwise module_id
-                            if module_name:
-                                modules_to_clear.append(module_name)
-                            elif module_id:
-                                modules_to_clear.append(module_id)
+                        # Clear retry history for modules in target step and onwards
+                        modules_to_clear = []
+                        for step_idx in range(target_step_index, len(steps)):
+                            step = steps[step_idx]
+                            for module_config in step.get('modules', []):
+                                module_id = module_config.get('module_id')
+                                module_name = module_config.get('name')
+                                # Retry history is keyed by module name if available, otherwise module_id
+                                if module_name:
+                                    modules_to_clear.append(module_name)
+                                elif module_id:
+                                    modules_to_clear.append(module_id)
 
-                    # Clear retry history for these modules
-                    cleared_count = 0
-                    for module_key in modules_to_clear:
-                        if module_key in self.retry_manager.history:
-                            del self.retry_manager.history[module_key]
-                            cleared_count += 1
+                        # Clear retry history for these modules
+                        cleared_count = 0
+                        for module_key in modules_to_clear:
+                            if module_key in self.retry_manager.history:
+                                del self.retry_manager.history[module_key]
+                                cleared_count += 1
 
-                    if cleared_count > 0:
-                        self.context.logger.info(f"Cleared retry history for {cleared_count} modules from {target_step_id} onwards")
+                        if cleared_count > 0:
+                            self.context.logger.info(f"Cleared retry history for {cleared_count} modules from {target_step_id} onwards")
 
-                    # Restart from target step with special module index
-                    # Apply template replacement for jump back target
-                    target_step_number = target_step_index + 1
-                    step_config_orig = steps[target_step_index]
-                    step_config = self._replace_step_templates(
-                        step_config_orig,
-                        target_step_number,
-                        target_step_id,
-                        total_steps
-                    )
-                    step_config['_start_from_module_index'] = target_module_index
+                        # Restart from target step with special module index
+                        # Apply template replacement for jump back target
+                        target_step_number = target_step_index + 1
+                        step_config_orig = steps[target_step_index]
+                        step_config = self._replace_step_templates(
+                            step_config_orig,
+                            target_step_number,
+                            target_step_id,
+                            total_steps
+                        )
+                        step_config['_start_from_module_index'] = target_module_index
 
-                    try:
-                        success = self._execute_step(step_config)
-                    except Exception as e:
-                        self.context.logger.error(f"Error during jump back execution: {e}")
-                        import traceback
-                        self.context.logger.error(traceback.format_exc())
-                        success = False
+                        try:
+                            success = self._execute_step(step_config)
+                        except Exception as e:
+                            self.context.logger.error(f"Error during jump back execution: {e}")
+                            import traceback
+                            self.context.logger.error(traceback.format_exc())
+                            success = False
 
-                    # Remove the special flag
-                    if '_start_from_module_index' in step_config:
-                        del step_config['_start_from_module_index']
+                        # Remove the special flag
+                        if '_start_from_module_index' in step_config:
+                            del step_config['_start_from_module_index']
 
-                    if not success:
-                        # Check for nested jump back request
-                        if self.state.has('_jump_back_step_id'):
-                            # Nested jump back - restart the whole workflow
-                            self.context.logger.info("Nested jump back detected, restarting workflow...")
-                            return self.run()
-
-                        self.context.logger.error(f"\n{'='*80}")
-                        self.context.logger.error(f"Workflow failed after jump back to {target_step_id}, module {target_module_index}")
-                        self.context.logger.error(f"{'='*80}\n")
-                        return False
-
-                    # Save state after jump back
-                    self._save_workflow_state(target_step_index, target_step_id)
-
-                    # Continue from the step after the target
-                    for next_step_index in range(target_step_index + 1, len(steps)):
-                        next_step_config = steps[next_step_index]
-                        next_step_id = next_step_config.get('step_id', 'unknown')
-
-                        success = self._execute_step(next_step_config)
                         if not success:
-                            # Check again for nested jump backs
+                            # Check for nested jump back request
                             if self.state.has('_jump_back_step_id'):
-                                # Recursive jump back - restart the whole process
+                                # Nested jump back - restart the whole workflow
+                                self.context.logger.info("Nested jump back detected, restarting workflow...")
                                 return self.run()
 
                             self.context.logger.error(f"\n{'='*80}")
-                            self.context.logger.error("Workflow failed")
+                            self.context.logger.error(f"Workflow failed after jump back to {target_step_id}, module {target_module_index}")
                             self.context.logger.error(f"{'='*80}\n")
                             return False
 
-                        self._save_workflow_state(next_step_index, next_step_id)
+                        # Save state after jump back
+                        self._save_workflow_state(target_step_index, target_step_id)
 
-                    # All steps completed
-                    self.context.logger.info(f"\n{'='*80}")
-                    self.context.logger.info("Workflow completed successfully!")
-                    self.context.logger.info(f"{'='*80}\n")
-                    return True
-                else:
-                    self.context.logger.error(f"\n{'='*80}")
-                    self.context.logger.error("Workflow failed")
-                    self.context.logger.error(f"{'='*80}\n")
+                        # Continue from the step after the target
+                        for next_step_index in range(target_step_index + 1, len(steps)):
+                            next_step_config = steps[next_step_index]
+                            next_step_id = next_step_config.get('step_id', 'unknown')
 
-                    # Note: Don't stop TextualRouter here - let run_workflow.py handle it
-                    return False
+                            success = self._execute_step(next_step_config)
+                            if not success:
+                                # Check again for nested jump backs
+                                if self.state.has('_jump_back_step_id'):
+                                    # Recursive jump back - restart the whole process
+                                    return self.run()
 
-            # Save workflow state after successful step completion
-            self._save_workflow_state(step_index, step_id)
+                                self.context.logger.error(f"\n{'='*80}")
+                                self.context.logger.error("Workflow failed")
+                                self.context.logger.error(f"{'='*80}\n")
+                                return False
 
-        self.context.logger.info(f"\n{'='*80}")
-        self.context.logger.info("Workflow completed successfully!")
-        self.context.logger.info(f"{'='*80}\n")
+                            self._save_workflow_state(next_step_index, next_step_id)
 
-        # Note: TextualRouter will be stopped by run_workflow.py
-        # Note: workflow_resume.json is preserved for manual cleanup
-        # Delete it manually if you want a fresh start
+                        # All steps completed
+                        self.context.logger.info(f"\n{'='*80}")
+                        self.context.logger.info("Workflow completed successfully!")
+                        self.context.logger.info(f"{'='*80}\n")
+                        return True
+                    else:
+                        self.context.logger.error(f"\n{'='*80}")
+                        self.context.logger.error("Workflow failed")
+                        self.context.logger.error(f"{'='*80}\n")
 
-        return True
+                        # Note: Don't stop TextualRouter here - let run_workflow.py handle it
+                        return False
+
+                # Save workflow state after successful step completion
+                self._save_workflow_state(step_index, step_id)
+
+            self.context.logger.info(f"\n{'='*80}")
+            self.context.logger.info("Workflow completed successfully!")
+            self.context.logger.info(f"{'='*80}\n")
+
+            # Note: TextualRouter will be stopped by run_workflow.py
+            # Note: workflow_resume.json is preserved for manual cleanup
+            # Delete it manually if you want a fresh start
+
+            return True
+
+        except KeyboardInterrupt:
+            self.context.logger.info(f"\n{'='*80}")
+            self.context.logger.info("Workflow cancelled by user (Ctrl+C)")
+            self.context.logger.info(f"{'='*80}\n")
+            self.context.logger.info("Progress has been saved. You can resume later with:")
+            self.context.logger.info(f"  python modular/run_workflow.py --workflow-template <path> --project-folder {self.project_folder}")
+
+            # Disconnect from status server with cancelled reason
+            if self.status_client:
+                try:
+                    self.status_client.client.disconnect(reason="cancelled")
+                except Exception:
+                    pass
+
+            return False
 
     def _resolve_module_index(self, step_id: str, module_target) -> Optional[int]:
         """
@@ -1331,13 +1348,20 @@ class WorkflowManager:
                         messages.append({"role": "user", "content": user_content})
 
                         # Get the response from this attempt
-                        response = None
-                        for key, value in attempt_outputs.items():
-                            if 'response' in key.lower():
-                                response = value
-                                break
+                        # Prefer response_text (string) for assistant messages to avoid dict content
+                        response = attempt_outputs.get('response_text')
+                        if not response:
+                            # Fallback to response field for backward compatibility
+                            for key, value in attempt_outputs.items():
+                                if 'response' in key.lower():
+                                    response = value
+                                    break
 
                         if response:
+                            # Ensure response is a string for OpenAI API
+                            if isinstance(response, dict):
+                                import json
+                                response = json.dumps(response, ensure_ascii=False)
                             messages.append({"role": "assistant", "content": response})
 
                     # Add the new user message with feedback (if any)

@@ -22,7 +22,6 @@ Analyze the chosen region ({{placement}}) of the image:
 
 ### Construction Rules
 
-- Text color should avoid pure white (#FFFFFF) on bright ROI; prefer soft neutrals (e.g., #F7F6ED)
 - Stroke provides edge separation before shadow; use neutral or complimentary-neutral (charcoal, deep brown/blue-gray)
 - Shadow must always be darker than both text and stroke; adjust opacity primarily (not brightness)
 - On busy backgrounds, increase stroke thickness or raise shadow opacity by 5-10%; only then adjust text tone
@@ -70,15 +69,6 @@ Analyze the chosen region ({{placement}}) of the image:
 - **Size**: 0-2px for spread (helps shadow blend naturally)
 - **Blur**: 4-8px for soft shadows (higher blur for softer, more natural shadows)
 - Remember: ALL 5 parameters work together to create depth and enhance text readability
-
-### Best Practices
-
-- Use off-white text against bright ROI to prevent blooming (e.g., F7F6ED)
-- Prefer charcoal strokes (1E2633 / 3A2B1A) for clean separation
-- Ensure font is LIGHTER and stroke is DARKER with clear brightness contrast
-- Keep shadow opacity between 40-70% (never 0%), adjust angle to match scene lighting
-- All color and shadow choices must enhance the image and text, not detract from them
-- Test legibility on a paused frame to ensure overlay survives motion
 
 ### Output Requirements
 

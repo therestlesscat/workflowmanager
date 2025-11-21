@@ -58,8 +58,12 @@ Output:
 ```
 Status server started on port 9876
 Ping interval: 10s, Timeout after 3 missed pings
-Press Ctrl+C to stop
+Type 'help' for available commands
+
+> _
 ```
+
+The server is now running and waiting for commands and workflow connections.
 
 ### 2. Run Workflows with Status Port
 
@@ -167,7 +171,7 @@ Reasons: `"completed"`, `"failed"`, `"cancelled"`
 - **[red]⚠ CRASHED[/red]** - No ping received for 30+ seconds
 - **[blue]✓ COMPLETED[/blue]** - Workflow finished successfully
 
-Crashed projects remain visible in the status panel until manually cleared (future feature).
+Crashed and completed projects remain visible in the status panel until manually cleared using commands.
 
 ## Files
 
@@ -229,11 +233,58 @@ Status server not available on port 9876
 → Network latency or server overload causing ping timeouts. Increase `ping_interval_seconds` in config.
 
 **Server shows old completed projects:**
-→ Future feature: Clear completed/crashed projects with keyboard shortcut 'c'.
+→ Use commands to clear: `clear completed`, `clear crashed`, or `clear all`
+
+## Commands
+
+The status server includes a command interface for managing displayed projects:
+
+### Available Commands
+
+Type commands at the `>` prompt while the status server is running:
+
+- **`help`** - Display all available commands
+- **`clear completed`** - Remove all completed projects from display
+- **`clear crashed`** - Remove all crashed projects from display
+- **`clear all`** - Remove all completed AND crashed projects
+- **`remove <id|#>`** - Remove project by ID (first 8 chars) OR position number
+- **`list`** - Show table of all projects with IDs and states
+
+### Examples
+
+```bash
+# Clear all completed projects
+> clear completed
+✓ Cleared 3 completed project(s)
+
+# Remove specific project by ID
+> remove 68b274a9
+✓ Removed project 68b274a9
+
+# Remove project by position number (shown as #1, #2, etc. in panel titles)
+> remove 1
+✓ Removed project #1 (abc12345)
+
+# List all projects with their IDs
+> list
+┌──────────┬─────────────┬──────────┐
+│ ID       │ Folder      │ State    │
+├──────────┼─────────────┼──────────┤
+│ 68b274a9 │ D:\test7    │ active   │
+│ abc12345 │ D:\project2 │ completed│
+└──────────┴─────────────┴──────────┘
+
+# See all available commands
+> help
+```
+
+**Note:**
+- Each project panel shows a position number (`#1`, `#2`, etc.) and ID prefix for easy reference
+- You can remove by either: `remove 1` (position) or `remove 68b274a9` (ID prefix)
+- The `>` prompt appears below the status display - type commands there
 
 ## Planned Enhancements
 
-- [ ] Keyboard shortcuts to clear completed/crashed projects
 - [ ] Scrollable view for 50+ projects
 - [ ] Per-project log tail viewer
 - [ ] Filter by status (active/crashed/completed)

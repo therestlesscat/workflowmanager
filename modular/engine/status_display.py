@@ -11,6 +11,15 @@ from typing import Optional, Dict, Any, Callable
 import threading
 
 
+def _safe_print(msg: str):
+    """Print message safely, handling Unicode encoding issues on Windows"""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        # Fall back to ASCII-safe printing
+        print(msg.encode('ascii', errors='replace').decode('ascii'))
+
+
 class StatusDisplay:
     """
     Status state container with change notification.
@@ -34,8 +43,10 @@ class StatusDisplay:
         self.motion_strength = None
         self.aesthetic_title = None
         self.aesthetic_description = None
+        self.aesthetic_emotional_summary = None
         self.idea_title = None
         self.idea_visual = None
+        self.idea_emotional_summary = None
         self.current_step = None
         self.current_step_name = None
 
@@ -75,7 +86,7 @@ class StatusDisplay:
         """
         with self.lock:
             self._status_client_forwarder = status_client
-            print(f"[DEBUG] StatusDisplay: Registered status client forwarder: {status_client}")
+            _safe_print(f"[DEBUG] StatusDisplay: Registered status client forwarder: {status_client}")
 
     def _notify_change(self):
         """Notify callback of state change"""
@@ -103,10 +114,10 @@ class StatusDisplay:
         with self.lock:
             self.duration = duration
             if self._status_client_forwarder:
-                print(f"[DEBUG] StatusDisplay.set_duration: Forwarding duration={duration} to status client")
+                _safe_print(f"[DEBUG] StatusDisplay.set_duration: Forwarding duration={duration} to status client")
                 self._status_client_forwarder.set_duration(duration)
             else:
-                print(f"[DEBUG] StatusDisplay.set_duration: No forwarder registered, duration={duration}")
+                _safe_print(f"[DEBUG] StatusDisplay.set_duration: No forwarder registered, duration={duration}")
         self._notify_change()
 
     def set_tones(self, tones: list):
@@ -149,22 +160,24 @@ class StatusDisplay:
                 self._status_client_forwarder.set_motion_strength(strength)
         self._notify_change()
 
-    def set_aesthetic(self, title: str, description: str = None):
+    def set_aesthetic(self, title: str, description: str = None, emotional_summary: str = None):
         """Set selected aesthetic concept"""
         with self.lock:
             self.aesthetic_title = title
             self.aesthetic_description = description
+            self.aesthetic_emotional_summary = emotional_summary
             if self._status_client_forwarder:
-                self._status_client_forwarder.set_aesthetic(title, description)
+                self._status_client_forwarder.set_aesthetic(title, description, emotional_summary)
         self._notify_change()
 
-    def set_idea(self, title: str, visual: str = None):
+    def set_idea(self, title: str, visual: str = None, emotional_summary: str = None):
         """Set selected idea"""
         with self.lock:
             self.idea_title = title
             self.idea_visual = visual
+            self.idea_emotional_summary = emotional_summary
             if self._status_client_forwarder:
-                self._status_client_forwarder.set_idea(title, visual)
+                self._status_client_forwarder.set_idea(title, visual, emotional_summary)
         self._notify_change()
 
     def set_current_step(self, step_id: str, step_name: str):
@@ -186,7 +199,11 @@ class StatusDisplay:
             self.total_completion_tokens += completion_tokens
             self.total_tokens += total_tokens
             if self._status_client_forwarder:
-                self._status_client_forwarder.add_tokens(prompt_tokens, completion_tokens, total_tokens)
+                # Send both per-call and cumulative totals
+                self._status_client_forwarder.add_tokens(
+                    prompt_tokens, completion_tokens, total_tokens,
+                    self.total_prompt_tokens, self.total_completion_tokens, self.total_tokens
+                )
         # Notify to update the display
         self._notify_change()
 
@@ -209,6 +226,15 @@ class StatusDisplay:
             self.total_tokens = 0
         self._notify_change()
 
+    def disconnect(self, reason: str = "completed"):
+        """Disconnect from status server (if connected)"""
+        with self.lock:
+            if self._status_client_forwarder:
+                try:
+                    self._status_client_forwarder.disconnect(reason=reason)
+                except Exception as e:
+                    _safe_print(f"[DEBUG] Error disconnecting status client: {e}")
+
     def load_state(self, state_data: Dict[str, Any]):
         """Load status display state from workflow resume data"""
         if not isinstance(state_data, dict):
@@ -224,8 +250,10 @@ class StatusDisplay:
             self.motion_strength = state_data.get('motion_strength')
             self.aesthetic_title = state_data.get('aesthetic_title')
             self.aesthetic_description = state_data.get('aesthetic_description')
+            self.aesthetic_emotional_summary = state_data.get('aesthetic_emotional_summary')
             self.idea_title = state_data.get('idea_title')
             self.idea_visual = state_data.get('idea_visual')
+            self.idea_emotional_summary = state_data.get('idea_emotional_summary')
             self.total_prompt_tokens = state_data.get('total_prompt_tokens', 0)
             self.total_completion_tokens = state_data.get('total_completion_tokens', 0)
             self.total_tokens = state_data.get('total_tokens', 0)
@@ -245,8 +273,10 @@ class StatusDisplay:
                 'motion_strength': self.motion_strength,
                 'aesthetic_title': self.aesthetic_title,
                 'aesthetic_description': self.aesthetic_description,
+                'aesthetic_emotional_summary': self.aesthetic_emotional_summary,
                 'idea_title': self.idea_title,
                 'idea_visual': self.idea_visual,
+                'idea_emotional_summary': self.idea_emotional_summary,
                 'total_prompt_tokens': self.total_prompt_tokens,
                 'total_completion_tokens': self.total_completion_tokens,
                 'total_tokens': self.total_tokens

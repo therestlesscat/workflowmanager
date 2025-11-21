@@ -56,12 +56,17 @@ class ProjectState:
     motion_strength: Optional[str] = None
     aesthetic_title: Optional[str] = None
     aesthetic_description: Optional[str] = None
+    aesthetic_emotional_summary: Optional[str] = None
     idea_title: Optional[str] = None
     idea_visual: Optional[str] = None
+    idea_emotional_summary: Optional[str] = None
     current_step: Optional[str] = None
     current_step_name: Optional[str] = None
 
     # Token tracking
+    last_call_prompt_tokens: int = 0
+    last_call_completion_tokens: int = 0
+    last_call_tokens: int = 0
     session_prompt_tokens: int = 0
     session_completion_tokens: int = 0
     session_tokens: int = 0
@@ -100,6 +105,14 @@ class StatusServer:
 
         # Track which projects to show (for clearing)
         self.hidden_projects = set()
+
+        # Command message for display
+        self.command_message = ""
+        self.command_message_lock = threading.Lock()
+
+        # Input lock - prevents UI updates while user is typing
+        self.input_lock = threading.Lock()
+        self.waiting_for_input = False
 
         # Debug log file
         self.debug_log = open(os.path.join(os.path.dirname(__file__), 'status_server_debug.log'), 'w')
@@ -327,7 +340,7 @@ class StatusServer:
 
             time.sleep(self.ping_interval)
 
-    def _build_project_panel(self, project: ProjectState) -> Panel:
+    def _build_project_panel(self, project: ProjectState, position: int = None) -> Panel:
         """Build Rich panel for a single project"""
         table = Table.grid(padding=(0, 1))
         table.add_column(justify="left")
@@ -375,11 +388,19 @@ class StatusServer:
 
         # Aesthetic
         if project.aesthetic_title:
-            table.add_row(f"[cyan]Aesthetic:[/cyan] {self._truncate(project.aesthetic_title, 60)}")
+            table.add_row(f"[cyan]Aesthetic:[/cyan] {project.aesthetic_title}")
+            if project.aesthetic_description:
+                table.add_row(f"  [dim]Description:[/dim] {project.aesthetic_description}")
+            if project.aesthetic_emotional_summary:
+                table.add_row(f"  [dim]Emotional:[/dim] {project.aesthetic_emotional_summary}")
 
         # Idea
         if project.idea_title:
-            table.add_row(f"[cyan]Idea:[/cyan] {self._truncate(project.idea_title, 60)}")
+            table.add_row(f"[cyan]Idea:[/cyan] {project.idea_title}")
+            if project.idea_visual:
+                table.add_row(f"  [dim]Visual:[/dim] {project.idea_visual}")
+            if project.idea_emotional_summary:
+                table.add_row(f"  [dim]Emotional:[/dim] {project.idea_emotional_summary}")
 
         # Current step
         if project.current_step_name:
@@ -387,8 +408,19 @@ class StatusServer:
 
         # Tokens
         if project.total_tokens > 0:
+            # Last API call tokens
+            if project.last_call_tokens > 0:
+                last_call_text = (
+                    f"[cyan]Last Call:[/cyan] "
+                    f"{project.last_call_prompt_tokens:,} prompt | "
+                    f"{project.last_call_completion_tokens:,} completion | "
+                    f"{project.last_call_tokens:,} total"
+                )
+                table.add_row(last_call_text)
+
+            # Total tokens
             token_text = (
-                f"[cyan]Tokens:[/cyan] "
+                f"[cyan]Total Tokens:[/cyan] "
                 f"{project.total_prompt_tokens:,} prompt | "
                 f"{project.total_completion_tokens:,} completion | "
                 f"[bold]{project.total_tokens:,}[/bold] total"
@@ -413,9 +445,15 @@ class StatusServer:
         else:
             border_style = "yellow"
 
+        # Include project ID prefix and position number in title for easy reference
+        if position:
+            title = f"[bold]#{position}[/bold] [bold]{project.workflow_name}[/bold] [dim]({project.project_id[:8]})[/dim]"
+        else:
+            title = f"[bold]{project.workflow_name}[/bold] [dim]({project.project_id[:8]})[/dim]"
+
         return Panel(
             table,
-            title=f"[bold]{project.workflow_name}[/bold]",
+            title=title,
             border_style=border_style,
             padding=(0, 1)
         )
@@ -425,6 +463,194 @@ class StatusServer:
         if not text or len(text) <= max_len:
             return text or ""
         return text[:max_len-3] + "..."
+
+    def _set_command_message(self, message: str, duration: float = 3.0):
+        """Set command feedback message (auto-clears after duration)"""
+        with self.command_message_lock:
+            self.command_message = message
+
+        # Clear message after duration
+        def clear_message():
+            time.sleep(duration)
+            with self.command_message_lock:
+                self.command_message = ""
+
+        threading.Thread(target=clear_message, daemon=True).start()
+
+    def _handle_command(self, command: str):
+        """Handle user command"""
+        command = command.strip().lower()
+
+        if not command:
+            return
+
+        # Parse command
+        parts = command.split()
+        cmd = parts[0]
+
+        if cmd == "help":
+            self._command_help()
+        elif cmd == "clear":
+            if len(parts) < 2:
+                self._set_command_message("Usage: clear [completed|crashed|all]")
+            else:
+                self._command_clear(parts[1])
+        elif cmd == "remove":
+            if len(parts) < 2:
+                self._set_command_message("Usage: remove <project_id>")
+            else:
+                self._command_remove(parts[1])
+        elif cmd == "list":
+            self._command_list()
+        else:
+            self._set_command_message(f"Unknown command: {cmd}. Type 'help' for available commands.")
+
+    def _command_help(self):
+        """Show help message"""
+        help_text = (
+            "Available commands:\n"
+            "  help                - Show this help\n"
+            "  clear completed     - Remove all completed projects\n"
+            "  clear crashed       - Remove all crashed projects\n"
+            "  clear all           - Remove all completed and crashed projects\n"
+            "  remove <id|#>       - Remove project by ID (first 8 chars) or position number\n"
+            "                        Example: remove 68b274a9  OR  remove 1\n"
+            "  list                - List all project IDs"
+        )
+        # Print to console (below the Live display)
+        self.console.print(Panel(help_text, title="Help", border_style="cyan"))
+
+    def _command_clear(self, target: str):
+        """Clear projects by state"""
+        removed_count = 0
+
+        with self.projects_lock:
+            if target == "completed":
+                for project_id, project in list(self.projects.items()):
+                    if project.state == "completed":
+                        self.hidden_projects.add(project_id)
+                        removed_count += 1
+                self._set_command_message(f"Cleared {removed_count} completed project(s)")
+
+            elif target == "crashed":
+                for project_id, project in list(self.projects.items()):
+                    if project.state == "crashed":
+                        self.hidden_projects.add(project_id)
+                        removed_count += 1
+                self._set_command_message(f"Cleared {removed_count} crashed project(s)")
+
+            elif target == "all":
+                for project_id, project in list(self.projects.items()):
+                    if project.state in ("completed", "crashed"):
+                        self.hidden_projects.add(project_id)
+                        removed_count += 1
+                self._set_command_message(f"Cleared {removed_count} project(s)")
+
+            else:
+                self._set_command_message(f"Unknown target: {target}. Use: completed, crashed, or all")
+
+    def _command_remove(self, identifier: str):
+        """Remove specific project by ID prefix or position number"""
+        with self.projects_lock:
+            # Check if identifier is a number (position)
+            if identifier.isdigit():
+                position = int(identifier)
+                visible_projects = [
+                    p for p in self.projects.values()
+                    if p.project_id not in self.hidden_projects
+                ]
+
+                if position < 1 or position > len(visible_projects):
+                    self._set_command_message(f"Invalid position {position}. Use 1-{len(visible_projects)}")
+                    return
+
+                # Get project at this position (1-indexed)
+                project = visible_projects[position - 1]
+                self.hidden_projects.add(project.project_id)
+                self._set_command_message(f"Removed project #{position} ({project.project_id[:8]})")
+            else:
+                # Find matching project by ID prefix
+                matches = [
+                    pid for pid in self.projects.keys()
+                    if pid.startswith(identifier)
+                ]
+
+                if len(matches) == 0:
+                    self._set_command_message(f"No project found with ID starting with '{identifier}'")
+                elif len(matches) > 1:
+                    self._set_command_message(f"Ambiguous ID '{identifier}' matches {len(matches)} projects")
+                else:
+                    project_id = matches[0]
+                    self.hidden_projects.add(project_id)
+                    self._set_command_message(f"Removed project {project_id[:8]}")
+
+    def _command_list(self):
+        """List all project IDs"""
+        with self.projects_lock:
+            if not self.projects:
+                self.console.print("[dim]No projects[/dim]")
+                return
+
+            table = Table(title="Projects")
+            table.add_column("ID", style="cyan")
+            table.add_column("Folder", style="green")
+            table.add_column("State", style="yellow")
+
+            for project in self.projects.values():
+                hidden = " (hidden)" if project.project_id in self.hidden_projects else ""
+                table.add_row(
+                    project.project_id[:8],
+                    project.project_folder,
+                    project.state + hidden
+                )
+
+            self.console.print(table)
+
+    def _read_commands(self):
+        """Main thread reads commands using standard input()"""
+        import sys
+
+        while self.running:
+            try:
+                # Mark that we're waiting for input (prevents UI updates)
+                with self.input_lock:
+                    self.waiting_for_input = True
+
+                # Position cursor at bottom line before reading input
+                # This prevents scrolling when typing
+                try:
+                    import shutil
+                    term_height = shutil.get_terminal_size().lines
+                    # Move cursor to bottom line
+                    sys.stdout.write(f'\033[{term_height};1H')  # Row=term_height, Col=1
+                    sys.stdout.write('\033[K')  # Clear the line
+                    sys.stdout.write('\033[33;1m>\033[0m ')  # Yellow bold prompt
+                    sys.stdout.flush()
+                except:
+                    pass
+
+                # Use standard input() - UI updates are paused while typing
+                command = input()
+
+                # Mark that we're done with input
+                with self.input_lock:
+                    self.waiting_for_input = False
+
+                if command.strip():
+                    self._handle_command(command.strip())
+
+            except EOFError:
+                # stdin closed
+                break
+            except KeyboardInterrupt:
+                # Ctrl+C to stop
+                self.running = False
+                break
+            except Exception as e:
+                # Don't crash on errors
+                with self.input_lock:
+                    self.waiting_for_input = False
+                self._set_command_message(f"Error: {e}")
 
     def _build_ui(self) -> Layout:
         """Build the complete UI"""
@@ -436,26 +662,62 @@ class StatusServer:
                 if p.project_id not in self.hidden_projects
             ]
 
+        # Build header with command instructions
+        header_text = Text()
+        header_text.append("Status Server", style="bold cyan")
+        header_text.append(" | Commands: ", style="dim")
+        header_text.append("help", style="yellow")
+        header_text.append(", ", style="dim")
+        header_text.append("clear completed", style="yellow")
+        header_text.append(", ", style="dim")
+        header_text.append("clear crashed", style="yellow")
+        header_text.append(", ", style="dim")
+        header_text.append("remove <id|#>", style="yellow")
+
+        with self.command_message_lock:
+            if self.command_message:
+                header_text.append(f"\n{self.command_message}", style="green bold")
+
+        header_panel = Panel(header_text, border_style="cyan", padding=(0, 1))
+
+        # Build footer with input prompt reminder
+        footer_text = Text()
+        footer_text.append("Type commands below (↓) at the ", style="dim")
+        footer_text.append("> ", style="bold yellow")
+        footer_text.append("prompt", style="dim")
+        footer_panel = Panel(footer_text, border_style="dim", padding=(0, 1))
+
         if not visible_projects:
             # No projects
             empty_panel = Panel(
                 "[dim]No active projects\n\nWaiting for workflow connections...[/dim]",
-                title="[bold]Status Server[/bold]",
+                title="[bold]Projects[/bold]",
                 border_style="blue"
             )
-            layout.update(empty_panel)
+            layout.split_column(
+                Layout(header_panel, size=4),
+                Layout(empty_panel),
+                Layout(footer_panel, size=3)
+            )
         else:
             # Build panels for each project
             panels = []
-            for project in visible_projects:
-                panels.append(self._build_project_panel(project))
+            for idx, project in enumerate(visible_projects, 1):
+                panels.append(self._build_project_panel(project, idx))
 
-            # Create vertical layout
+            # Create layout with header and projects
+            projects_layout = Layout()
             if len(panels) == 1:
-                layout.update(panels[0])
+                projects_layout.update(panels[0])
             else:
                 # Split into sections
-                layout.split_column(*[Layout(p, size=None) for p in panels])
+                projects_layout.split_column(*[Layout(p, size=None) for p in panels])
+
+            layout.split_column(
+                Layout(header_panel, size=4),
+                projects_layout,
+                Layout(footer_panel, size=3)
+            )
 
         return layout
 
@@ -480,6 +742,83 @@ class StatusServer:
                 if self.running:
                     print(f"Error accepting connection: {e}", file=sys.stderr)
 
+    def _ui_update_loop(self):
+        """Background thread to update display periodically"""
+        last_ui = None
+        first_run = True
+
+        while self.running:
+            # On first run, display immediately. Otherwise wait 1 second
+            if not first_run:
+                time.sleep(1.0)
+            first_run = False
+
+            try:
+                # Don't update if user is typing
+                with self.input_lock:
+                    if self.waiting_for_input:
+                        continue
+
+                current_ui = self._build_ui()
+
+                # Only update if UI has changed to reduce flicker
+                # Convert to string for comparison
+                current_str = str(current_ui)
+                if current_str != last_ui:
+                    import sys
+
+                    # Get terminal height
+                    try:
+                        import shutil
+                        term_height = shutil.get_terminal_size().lines
+                        # Reserve bottom 2 lines for input
+                        max_lines = term_height - 2
+                    except:
+                        term_height = 40
+                        max_lines = 38
+
+                    # Save cursor position
+                    sys.stdout.write('\033[s')
+
+                    # Set scrolling region to exclude bottom 2 lines
+                    sys.stdout.write(f'\033[1;{max_lines}r')
+
+                    # Move cursor to top-left and clear screen from there
+                    sys.stdout.write('\033[H')  # Move cursor to home (0,0)
+                    sys.stdout.write('\033[J')  # Clear from cursor to end of screen
+                    sys.stdout.flush()
+
+                    # Print the UI using a temporary console to capture output
+                    from io import StringIO
+                    from rich.console import Console as TempConsole
+
+                    temp_output = StringIO()
+                    temp_console = TempConsole(file=temp_output, force_terminal=True, width=self.console.width)
+                    temp_console.print(current_ui)
+
+                    # Get the rendered output and limit lines
+                    output_lines = temp_output.getvalue().split('\n')
+                    if len(output_lines) > max_lines:
+                        output_lines = output_lines[:max_lines]
+
+                    # Print the limited output directly
+                    sys.stdout.write('\n'.join(output_lines))
+
+                    # Reset scrolling region to full screen
+                    sys.stdout.write(f'\033[1;{term_height}r')
+
+                    # Position cursor at bottom line for input prompt
+                    sys.stdout.write(f'\033[{term_height};1H')  # Move to bottom line
+                    sys.stdout.write('\033[K')  # Clear the line
+                    sys.stdout.write('\033[33;1m>\033[0m ')  # Yellow bold prompt
+                    sys.stdout.flush()
+
+                    last_ui = current_str
+
+            except Exception as e:
+                # Handle any display errors gracefully
+                pass
+
     def run(self):
         """Start the status server"""
         # Create server socket
@@ -494,7 +833,7 @@ class StatusServer:
 
             print(f"Status server started on port {self.port}")
             print(f"Ping interval: {self.ping_interval}s, Timeout after {self.ping_timeout_count} missed pings")
-            print("Press Ctrl+C to stop\n")
+            print("Type 'help' for available commands\n")
 
             # Start heartbeat monitoring thread
             monitor_thread = threading.Thread(target=self._monitor_heartbeats, daemon=True)
@@ -504,14 +843,15 @@ class StatusServer:
             accept_thread = threading.Thread(target=self._accept_connections, daemon=True)
             accept_thread.start()
 
-            # Start Live display
-            with Live(self._build_ui(), console=self.console, refresh_per_second=2) as live:
-                self.live = live
+            # Start UI update thread
+            ui_thread = threading.Thread(target=self._ui_update_loop, daemon=True)
+            ui_thread.start()
 
-                # Update UI loop
-                while self.running:
-                    time.sleep(0.5)
-                    live.update(self._build_ui())
+            # Give UI thread time to start and show initial display
+            time.sleep(1.5)
+
+            # Main thread reads commands from stdin
+            self._read_commands()
 
         except KeyboardInterrupt:
             print("\nShutting down...")

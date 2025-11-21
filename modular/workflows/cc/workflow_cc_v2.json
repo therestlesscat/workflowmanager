@@ -243,7 +243,10 @@
                 "content": "$state.aesthetic_concepts_prompt"
               }
             ],
-            "output_schema": "$state.aesthetic_concepts_schema"
+            "output_schema": "$state.aesthetic_concepts_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "aesthetic_concepts_response"
@@ -326,7 +329,10 @@
                 "content": "$state.scene_expansion_prompt"
               }
             ],
-            "output_schema": "$state.scene_expansion_schema"
+            "output_schema": "$state.scene_expansion_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "scene_summary"
@@ -438,7 +444,10 @@
                 "content": "$state.image_prompts_generation_prompt"
               }
             ],
-            "output_schema": "$state.image_prompts_schema"
+            "output_schema": "$state.image_prompts_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "generated_prompts"
@@ -603,7 +612,10 @@
               }
             ],
             "image_path": "$state.image_path",
-            "output_schema": "$state.image_analysis_schema"
+            "output_schema": "$state.image_analysis_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "image_analysis"
@@ -679,7 +691,10 @@
                 "content": "$state.motion_prompts_generation_prompt"
               }
             ],
-            "output_schema": "$state.motion_prompts_schema"
+            "output_schema": "$state.motion_prompts_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "motion_prompts"
@@ -847,7 +862,10 @@
                 "content": "$state.text_generation_prompt"
               }
             ],
-            "output_schema": "$state.text_generation_schema"
+            "output_schema": "$state.text_generation_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "text_options_response"
@@ -963,7 +981,10 @@
                 "content": "$state.captions_generation_prompt"
               }
             ],
-            "output_schema": "$state.captions_schema"
+            "output_schema": "$state.captions_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "captions_response"
@@ -1075,7 +1096,10 @@
                 "content": "$state.music_generation_prompt"
               }
             ],
-            "output_schema": "$state.music_prompts_schema"
+            "output_schema": "$state.music_prompts_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "music_prompts"
@@ -1187,7 +1211,10 @@
               }
             ],
             "image_path": "$state.image_path",
-            "output_schema": "$state.color_palettes_schema"
+            "output_schema": "$state.color_palettes_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            }
           },
           "outputs_to_state": {
             "response": "color_palettes"

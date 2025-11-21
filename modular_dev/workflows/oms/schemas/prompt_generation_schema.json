@@ -21,6 +21,15 @@
         },
         "MIDJOURNEY_B": {
           "type": "string"
+        },
+        "STABLE_DIFFUSION_A": {
+          "type": "string"
+        },
+        "STABLE_DIFFUSION_B": {
+          "type": "string"
+        },
+        "STABLE_DIFFUSION_C": {
+          "type": "string"
         }
       },
       "required": [
@@ -29,7 +38,10 @@
         "PHOENIX_1_0_A",
         "LEONARDO_ANIME_XL_A",
         "MIDJOURNEY_A",
-        "MIDJOURNEY_B"
+        "MIDJOURNEY_B",
+        "STABLE_DIFFUSION_A",
+        "STABLE_DIFFUSION_B",
+        "STABLE_DIFFUSION_C"
       ],
       "additionalProperties": false
     }

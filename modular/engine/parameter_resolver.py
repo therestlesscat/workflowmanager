@@ -90,8 +90,8 @@ class ParameterResolver:
         Returns:
             Resolved value (pure reference returns any type, embedded returns string)
         """
-        # Pattern to match $scope.path references
-        pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.]+)'
+        # Pattern to match $scope.path references (including array projection syntax like [*])
+        pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.\[\]\*]+)'
 
         # Check if this is a pure reference (entire string is just $scope.path)
         match = re.fullmatch(pattern, value)
@@ -205,9 +205,12 @@ class ParameterResolver:
         """
         Navigate a dot-separated path through nested dictionaries/lists
 
+        Supports array projection syntax: selected_options[*].label
+        This will extract 'label' from each element in the 'selected_options' array
+
         Args:
             obj: Object to navigate
-            path: Dot-separated path (e.g., 'user.address.city')
+            path: Dot-separated path (e.g., 'user.address.city' or 'items[*].name')
 
         Returns:
             Value at path, or None if path doesn't exist
@@ -219,14 +222,59 @@ class ParameterResolver:
         current = obj
 
         for part in parts:
-            if isinstance(current, dict):
-                current = current.get(part)
-            elif isinstance(current, list):
-                try:
-                    index = int(part)
-                    current = current[index]
-                except (ValueError, IndexError):
+            # Check for numeric array indexing: field[0], field[1], etc.
+            numeric_index_match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[(\d+)\]$', part)
+            if numeric_index_match:
+                field_name = numeric_index_match.group(1)
+                index = int(numeric_index_match.group(2))
+
+                # Navigate to the array field
+                if isinstance(current, dict):
+                    current = current.get(field_name)
+                    if isinstance(current, list) and 0 <= index < len(current):
+                        current = current[index]
+                    else:
+                        return None
+                else:
                     return None
+                continue
+
+            # Check for array projection syntax: field[*]
+            if '[*]' in part:
+                # Extract field name before [*]
+                field_name = part.replace('[*]', '')
+
+                # Navigate to the array field
+                if isinstance(current, dict) and field_name:
+                    current = current.get(field_name)
+                elif not field_name:
+                    # Just [*] without field name - current is already the array
+                    pass
+                else:
+                    return None
+
+                # Mark that we need to project - continue processing with array
+                if not isinstance(current, list):
+                    return None
+                # Array projection is handled - current remains the array
+                # The next part in the path will be applied to each element
+                continue
+
+            # Check if we're in array projection mode (current is a list from previous [*])
+            if isinstance(current, list):
+                # Apply this part to each element in the array
+                projected = []
+                for item in current:
+                    if isinstance(item, dict):
+                        value = item.get(part)
+                        if value is not None:
+                            projected.append(value)
+                    else:
+                        # Can't navigate into non-dict items
+                        pass
+                current = projected
+            elif isinstance(current, dict):
+                current = current.get(part)
             else:
                 return None
 

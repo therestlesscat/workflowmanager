@@ -1,0 +1,19 @@
+=== Status Server Debug Log Started at 2025-11-19 21:46:43.397294 ===
+Loaded 9 projects from D:\openai\status\projects_state.json
+[DEBUG] Reconnected existing project a0982b53: unnamed (folder: D:\OMS\2025-11-20\oms2)
+[DEBUG] Historical tokens: 90704
+[DEBUG] Reconnected existing project 3b58cf54: unnamed (folder: D:\openai\test8)
+[DEBUG] Historical tokens: 95687
+[DEBUG] Reconnected existing project 3b58cf54: unnamed (folder: D:\openai\test8)
+[DEBUG] Historical tokens: 121215
+[DEBUG] Reconnected existing project 3b58cf54: unnamed (folder: D:\openai\test8)
+[DEBUG] Historical tokens: 140258
+[DEBUG] Reconnected existing project 3b58cf54: unnamed (folder: D:\openai\test8)
+[DEBUG] Historical tokens: 146491
+[DEBUG] Registered new project 106874a6: unnamed (folder: D:\OMS\2025-11-20\oms3)
+[DEBUG] Registered new project 0dc11099: unnamed (folder: D:\openai\test9)
+[DEBUG] Reconnected existing project 0dc11099: unnamed (folder: D:\openai\test9)
+[DEBUG] Historical tokens: 0
+[DEBUG] Registered new project ce0fdd78: unnamed (folder: D:\OMS\2025-11-20\oms4)
+[DEBUG] Reconnected existing project ce0fdd78: unnamed (folder: D:\OMS\2025-11-20\oms4)
+[DEBUG] Historical tokens: 215633

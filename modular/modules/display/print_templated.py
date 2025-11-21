@@ -311,4 +311,38 @@ class PrintTemplatedModule(Module):
 
             return match.group(0)  # Return original if not found
 
-        return re.sub(r'\{\{([^}]+)\}\}', replacer, template)
+        rendered = re.sub(r'\{\{([^}]+)\}\}', replacer, template)
+
+        # Deduplicate suffixes to handle cases where content already includes appended values
+        rendered = self._deduplicate_suffixes(rendered)
+
+        return rendered
+
+    def _deduplicate_suffixes(self, text: str) -> str:
+        """
+        Remove duplicate suffixes from text.
+
+        Detects patterns where a line ends with "content suffix suffix"
+        and removes the duplicate suffix.
+
+        Example: "Hello world 🌸🦋 🌸🦋" -> "Hello world 🌸🦋"
+
+        This is generic and works for any duplicate suffix, not just emojis.
+        """
+        lines = text.split('\n')
+        deduplicated = []
+
+        for line in lines:
+            # Check if line has duplicate suffix
+            # Split by last space and check if the parts before and after are similar
+            parts = line.rsplit(' ', 1)
+            if len(parts) == 2:
+                before, after = parts
+                # Check if 'before' ends with 'after'
+                if before.endswith(' ' + after):
+                    # Remove the duplicate suffix
+                    line = before
+
+            deduplicated.append(line)
+
+        return '\n'.join(deduplicated)

@@ -5,9 +5,6 @@ You are generating emotional overlay text for a lofi/anime aesthetic video. Gene
 CORE RULES:
 • Overlay texts must NOT describe or restate the scene visually
 • Instead evoke emotion, introspection, or abstract meaning that complements the scene
-• Each text set must have exactly 6 paragraphs:
-  - 3 ADDRESSED to viewer (using 'you', second person)
-  - 3 NON-ADDRESSED (introspective/abstract, NO 'you' or second person)
 • Each sentence must appear on its own line for pacing
 • No exclamation marks, avoid rhetorical questions
 • Use plain verbs: feel, breathe, move, begin, notice
@@ -28,19 +25,6 @@ VOICE OPTIONS:
 • NON-ADDRESSED: Introspective statements without 'you' (e.g., 'Stillness holds its own strength')
 • Never use third-person narrative ('he', 'she', 'they') unless metaphorical
 
-TONE IMAGERY ALIGNMENT:
-• Gentle/Mindful → light, stillness, breath, warmth
-• Resilient/Courageous → steps, sunrise, forward, steady
-• Hopeful/Optimistic → open sky, new light, renewal
-• Creative/Inspired → flow, color, motion, becoming
-• Acceptance/Peaceful → settle, rest, continue, whole
-
-CONSTRUCTION GUIDE (for each paragraph):
-• Sentence 1: Observation or grounding (anchors emotion)
-• Sentence 2: Realization or invitation (opens perspective)
-• Sentence 3 (if 3+ sentences): Insight or progression
-• Sentence 4 (if 4 sentences): Closure or deeper reflection
-
 COMMON ERRORS TO AVOID:
 • Missing tone imagery → Re-add light/breath/motion metaphor
 • Too wordy → Split into shorter sentences
@@ -49,13 +33,50 @@ COMMON ERRORS TO AVOID:
 
 Based on the following project details, generate three complete text sets:
 
-Sentences per paragraph: {{sentences_per_paragraph}}
-Tone: {{tone_selection}}
-Theme: {{theme_selection}}
-Clarifiers: {{clarifiers}}
+- Sentences per paragraph: {{sentences_per_paragraph}}
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers 
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+- Aesthetic
+-- Title: {{aesthetic_title}}
+-- Visual description: {{aesthetic_description}}
+-- Emotional summary: {{aesthetic_emotional_summary}}
+- Idea
+-- Title: {{idea_title}}
+-- Visual description: {{idea_visual_description}}
+-- Emotional summary: {{idea_emotional_summary}}
+-- Camera framing: {{idea_camera_framing}}
+-- Lighting pallete: {{idea_lighting_pallete}}
+-- Motion emphasis: {{idea_motion_emphasis}}
 
-Selected Idea: {{selected_idea_title}}
-Scene Summary: {{scene_summary_text}}
+Image and motion plan,
+
+- Environment: {{summary_environment_type}}
+- Camera: {{summary_camera_framing}}
+- Lighting: {{summary_light_direction}}
+- Color Tone: {{summary_emotional_color_tone}}
+- Objects: {{summary_object_placement}}
+- Contrast: {{summary_visual_contrast}}
+- Motion Anchors:
+-- Layer 1: 
+--- Element: {{summary_layer1_element}}
+--- Motion: {{summary_layer1_motion}}
+--- Speed: {{summary_layer1_speed}}
+-- Layer 2: 
+--- Element: {{summary_layer2_element}}
+--- Motion: {{summary_layer2_motion}}
+--- Speed: {{summary_layer2_speed}}
+-- Layer 3: 
+--- Element: {{summary_layer3_element}}
+--- Motion: {{summary_layer3_motion}}
+--- Speed: {{summary_layer3_speed}}
+-- Layer 4: 
+--- Element: {{summary_layer4_element}}
+--- Motion: {{summary_layer4_motion}}
+--- Speed: {{summary_layer4_speed}}
 
 Generate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:
 1. Match the tone and theme emotional direction

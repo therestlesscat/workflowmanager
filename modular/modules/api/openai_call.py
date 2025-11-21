@@ -9,6 +9,7 @@ import re
 import time
 import threading
 import base64
+from datetime import datetime
 from typing import Dict, Any, List
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
 
@@ -93,6 +94,13 @@ class OpenAICallModule(Module):
                 required=False,
                 default=None,
                 description="JSON schema for expected output structure (optional)"
+            ),
+            ModuleInput(
+                name="metadata",
+                type="object",
+                required=False,
+                default=None,
+                description="Optional metadata (e.g., step_id for organizing API call logs)"
             )
         ]
 
@@ -135,6 +143,7 @@ class OpenAICallModule(Module):
             image_path = self.get_input_value(inputs, 'image_path')
             image_url = self.get_input_value(inputs, 'image_url')
             output_schema = self.get_input_value(inputs, 'output_schema')
+            metadata = self.get_input_value(inputs, 'metadata')
 
             # Merge ai_config: start with global, apply module override
             global_ai_config = context.services.get('ai_config', {})
@@ -154,6 +163,18 @@ class OpenAICallModule(Module):
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
             reasoning_effort = merged_config.get('reasoning_effort')
+
+            # Extract timeout - can be a number or object with connect/read
+            timeout_config = merged_config.get('timeout')
+            if timeout_config is None:
+                # Default timeout if not specified
+                timeout = 600.0
+            elif isinstance(timeout_config, dict):
+                # Timeout is an object with connect/read - use as-is
+                timeout = timeout_config
+            else:
+                # Timeout is a simple number
+                timeout = timeout_config
 
             # Get API endpoint from config (defaults to 'completions')
             api_endpoint = merged_config.get('api_endpoint', 'completions')
@@ -175,7 +196,10 @@ class OpenAICallModule(Module):
                         None
                     )
 
-            client = OpenAI(api_key=api_key)
+            # Initialize client
+            client = OpenAI(
+                api_key=api_key
+            )
 
             # Build messages array from input (accepts string or array)
             if isinstance(input_data, list):
@@ -331,6 +355,10 @@ class OpenAICallModule(Module):
             sanitized_params = self._sanitize_for_logging(request_params)
             context.logger.debug(f"Request body: {json.dumps(sanitized_params, indent=2)}")
 
+            # Save request to file
+            self._save_request(context, api_endpoint, model, temperature, max_tokens,
+                             request_params, output_schema, metadata)
+
             # Start timer - update temp status line for single-line timer
             start_time = time.time()
             timer_running = threading.Event()
@@ -349,10 +377,19 @@ class OpenAICallModule(Module):
 
             try:
                 # Make API call based on endpoint
+                # The timeout in the client makes this interruptible by Ctrl+C
                 if api_endpoint == 'responses':
                     response = client.responses.create(**request_params)
                 else:
                     response = client.chat.completions.create(**request_params)
+            except KeyboardInterrupt:
+                # User pressed Ctrl+C - stop timer and re-raise
+                # timer_running.clear()
+                # timer_thread.join(timeout=0.5)
+                # if context.router:
+                #     context.router.clear_temp_status()
+                # context.logger.info("\nAPI call cancelled by user")
+                raise  # Re-raise to propagate up to workflow_manager
             finally:
                 # Stop timer
                 timer_running.clear()
@@ -429,6 +466,9 @@ class OpenAICallModule(Module):
             # Strip markdown code fences if present
             cleaned_response = self._strip_markdown_fences(response_text)
 
+            # Save response to file
+            self._save_response(context, response)
+
             # Get usage info
             if api_endpoint == 'responses':
                 # Responses API may have different usage structure
@@ -475,8 +515,19 @@ class OpenAICallModule(Module):
                 f"Total: {OpenAICallModule.total_tokens}"
             )
 
+            # Parse JSON response if output_schema was provided
+            parsed_response = cleaned_response
+            if output_schema:
+                try:
+                    parsed_response = json.loads(cleaned_response)
+                except json.JSONDecodeError:
+                    # If parsing fails, keep as string
+                    context.logger.warning("Failed to parse JSON response, returning as string")
+                    parsed_response = cleaned_response
+
             return {
-                "response": cleaned_response,
+                "response": parsed_response,
+                "response_text": cleaned_response,  # Keep original string for retries
                 "model": response.model,
                 "usage": usage
             }
@@ -606,6 +657,223 @@ class OpenAICallModule(Module):
 
         _sanitize_recursive(sanitized)
         return sanitized
+
+    def _save_content_to_file(self, call_dir: str, content: Any, prefix: str, index: int) -> dict:
+        """
+        Save content to file and return reference dict.
+
+        Args:
+            call_dir: Directory to save file in
+            content: Content to save (string, dict, or list)
+            prefix: File prefix (e.g., 'request_content', 'response_content')
+            index: Content index number
+
+        Returns:
+            Dict with $ref and type keys
+        """
+        # Check if content is JSON
+        is_json = False
+        parsed_json = None
+
+        if isinstance(content, str):
+            try:
+                parsed_json = json.loads(content)
+                is_json = True
+            except (json.JSONDecodeError, ValueError):
+                is_json = False
+        elif isinstance(content, (dict, list)):
+            is_json = True
+            parsed_json = content
+
+        # Save based on content type
+        if is_json:
+            # Save as JSON with proper formatting
+            filename = f'{prefix}_{index}.json'
+            content_file = os.path.join(call_dir, filename)
+            with open(content_file, 'w', encoding='utf-8') as f:
+                json.dump(parsed_json, f, indent=2)
+
+            return {
+                "$ref": filename,
+                "type": "json"
+            }
+        else:
+            # Save as text
+            filename = f'{prefix}_{index}.txt'
+            content_file = os.path.join(call_dir, filename)
+            with open(content_file, 'w', encoding='utf-8') as f:
+                f.write(content)
+
+            return {
+                "$ref": filename,
+                "type": "text"
+            }
+
+    def _extract_request_content_completions(self, messages: list, call_dir: str) -> int:
+        """
+        Extract content from /completions messages and save to files.
+        Modifies messages in-place to replace content with refs.
+
+        Returns:
+            Number of content items extracted
+        """
+        content_index = 0
+
+        for msg in messages:
+            content = msg.get('content')
+
+            if isinstance(content, str):
+                # Simple string content
+                msg['content'] = self._save_content_to_file(
+                    call_dir, content, 'request_content', content_index
+                )
+                content_index += 1
+
+            elif isinstance(content, list):
+                # Multipart content - extract text parts only
+                for part in content:
+                    if isinstance(part, dict) and part.get('type') == 'text':
+                        text_content = part.get('text', '')
+                        part['text'] = self._save_content_to_file(
+                            call_dir, text_content, 'request_content', content_index
+                        )
+                        content_index += 1
+
+        return content_index
+
+    def _extract_request_content_responses(self, input_messages: list, call_dir: str) -> int:
+        """
+        Extract content from /responses input and save to files.
+        Modifies input_messages in-place to replace content with refs.
+
+        Returns:
+            Number of content items extracted
+        """
+        content_index = 0
+
+        for msg in input_messages:
+            content = msg.get('content', [])
+            for part in content:
+                if isinstance(part, dict) and part.get('type') in ['input_text', 'output_text']:
+                    text_content = part.get('text', '')
+                    part['text'] = self._save_content_to_file(
+                        call_dir, text_content, 'request_content', content_index
+                    )
+                    content_index += 1
+
+        return content_index
+
+    def _extract_response_content(self, output_list: list, call_dir: str) -> int:
+        """
+        Extract content from /responses output and save to files.
+        Modifies output_list in-place to replace content with refs.
+
+        Returns:
+            Number of content items extracted
+        """
+        content_index = 0
+
+        if output_list and isinstance(output_list, list):
+            # Get the last output message
+            last_output = output_list[-1]
+            if 'content' in last_output and isinstance(last_output['content'], list):
+                # Process each content item
+                for content_item in last_output['content']:
+                    if isinstance(content_item, dict) and 'text' in content_item:
+                        text_content = content_item['text']
+                        content_item['text'] = self._save_content_to_file(
+                            call_dir, text_content, 'response_content', content_index
+                        )
+                        content_index += 1
+
+        return content_index
+
+    def _save_request(self, context, api_endpoint: str, model: str, temperature, max_tokens,
+                      request_params: Dict[str, Any], output_schema, metadata: Dict[str, Any]):
+        """Save API request to file"""
+        try:
+            # Get project folder (must exist - no fallback)
+            project_folder = context.services['project_folder']
+
+            # Extract step_id from metadata
+            step_id = metadata.get('step_id', 'unknown') if metadata else 'unknown'
+
+            # Create timestamped directory
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            call_dir_name = f"{step_id}_call_{timestamp}"
+            call_dir = os.path.join(project_folder, 'ws', 'api_calls', call_dir_name)
+            os.makedirs(call_dir, exist_ok=True)
+
+            # Store for _save_response() to use
+            self._current_call_dir = call_dir
+            self._current_api_endpoint = api_endpoint
+
+            # Make a copy of request_params to modify
+            import copy
+            request_dict = copy.deepcopy(request_params)
+
+            # Extract content to separate files based on endpoint
+            if api_endpoint == 'completions':
+                messages = request_dict.get('messages', [])
+                self._extract_request_content_completions(messages, call_dir)
+            else:  # responses
+                input_messages = request_dict.get('input', [])
+                self._extract_request_content_responses(input_messages, call_dir)
+
+            # Write request.json
+            request_file = os.path.join(call_dir, 'request.json')
+            with open(request_file, 'w', encoding='utf-8') as f:
+                json.dump(request_dict, f, indent=2)
+
+            # Save schema.json if applicable (only for /responses with output_schema)
+            if api_endpoint == 'responses' and output_schema:
+                schema_file = os.path.join(call_dir, 'schema.json')
+                with open(schema_file, 'w', encoding='utf-8') as f:
+                    json.dump(output_schema, f, indent=2)
+
+            context.logger.debug(f"Saved API request to {call_dir}")
+
+        except KeyError as e:
+            context.logger.debug(f"Failed to save API request - missing required service: {e}")
+            raise
+        except Exception as e:
+            context.logger.debug(f"Failed to save API request: {e}")
+
+    def _save_response(self, context, response):
+        """Save API response to file"""
+        try:
+            # Use the same directory that was created in _save_request()
+            if not hasattr(self, '_current_call_dir'):
+                context.logger.debug("Cannot save response - no call directory set")
+                return
+
+            call_dir = self._current_call_dir
+            api_endpoint = getattr(self, '_current_api_endpoint', 'completions')
+
+            # Convert response to dict
+            try:
+                response_dict = response.model_dump()  # Pydantic v2
+            except AttributeError:
+                try:
+                    response_dict = response.dict()  # Pydantic v1
+                except AttributeError:
+                    # Fallback to converting to dict manually
+                    response_dict = {"error": "Could not serialize response object"}
+
+            # For /responses endpoint, extract content to separate files
+            if api_endpoint == 'responses' and 'output' in response_dict:
+                output_list = response_dict['output']
+                self._extract_response_content(output_list, call_dir)
+
+            # Write response.json
+            response_file = os.path.join(call_dir, 'response.json')
+            with open(response_file, 'w', encoding='utf-8') as f:
+                json.dump(response_dict, f, indent=2)
+
+            context.logger.debug(f"Saved API response to {call_dir}")
+
+        except Exception as e:
+            context.logger.debug(f"Failed to save API response: {e}")
 
     def _encode_image(self, image_path: str, context) -> str:
         """Encode image file to base64 string"""

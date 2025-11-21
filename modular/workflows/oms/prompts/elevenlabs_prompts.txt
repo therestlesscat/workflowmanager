@@ -2,14 +2,58 @@ STEP 6 — ELEVENLABS PROMPT GENERATION (BOTH VERSIONS)
 
 You are generating TWO different ElevenLabs prompts for the same video.
 
-{{elevenlabs_refinement_feedback}}
+Generate TWO ElevenLabs prompts for this video:
+
+Selected Music Option: {{selected_option_name}}
+Option Description: {{selected_option_description}}
+Audio Duration: {{audio_duration}}s
+
+Project Context:
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers 
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+- Aesthetic
+-- Title: {{aesthetic_title}}
+-- Visual description: {{aesthetic_description}}
+-- Emotional summary: {{aesthetic_emotional_summary}}
+- Idea
+-- Title: {{idea_title}}
+-- Visual description: {{idea_visual_description}}
+-- Emotional summary: {{idea_emotional_summary}}
+-- Camera framing: {{idea_camera_framing}}
+-- Lighting pallete: {{idea_lighting_pallete}}
+-- Motion emphasis: {{idea_motion_emphasis}}
+
+Image and motion plan,
+
+- Environment: {{summary_environment_type}}
+- Camera: {{summary_camera_framing}}
+- Lighting: {{summary_light_direction}}
+- Color Tone: {{summary_emotional_color_tone}}
+- Objects: {{summary_object_placement}}
+- Contrast: {{summary_visual_contrast}}
+- Motion Anchors:
+-- Layer 1: 
+--- Element: {{summary_layer1_element}}
+--- Motion: {{summary_layer1_motion}}
+--- Speed: {{summary_layer1_speed}}
+-- Layer 2: 
+--- Element: {{summary_layer2_element}}
+--- Motion: {{summary_layer2_motion}}
+--- Speed: {{summary_layer2_speed}}
+-- Layer 3: 
+--- Element: {{summary_layer3_element}}
+--- Motion: {{summary_layer3_motion}}
+--- Speed: {{summary_layer3_speed}}
+-- Layer 4: 
+--- Element: {{summary_layer4_element}}
+--- Motion: {{summary_layer4_motion}}
+--- Speed: {{summary_layer4_speed}}
 
 === PROMPT 1: TECHNICAL VERSION ===
-
-DURATION SCALING RULES:
-• 15s video → 20s audio (Two-phase: Intro → Resolution)
-• 30s video → 40s audio (Three-phase: Intro → Bloom → Resolution)
-• 60s video → 60s audio (Four-phase: Intro → Bloom → Lift → Fade)
 
 STRUCTURE BLUEPRINT:
 | Section | Time Range | Emotional Purpose | Audio Treatment |
@@ -28,14 +72,76 @@ SOUND DESIGN REQUIREMENTS:
 • Seamless loop integrity
 • Gentle fade ending
 
-TECHNICAL PROMPT TEMPLATE:
-Create a {{audio_duration}}-second instrumental track titled "{{track_title}}" for an anime/lofi cinematic short about {{tone_selection}} and {{theme_selection}}.
-Use {{main_instrument}} supported by {{secondary_layer}}.
-Tempo: 60-80 BPM with humanized timing.
-The track should feel {{emotion_keywords}}, matching {{visual_motion_reference}}.
-Structure: {{structure_based_on_duration}}.
-Keep register between A2-E4; add soft room reverb and analog texture (−35 LUFS).
-No vocals or percussion. End with a gentle fade aligned with motion loop.
+TEMPLATE
+
+```
+[GENRE / STYLE]
+A [primary genre] + [secondary influence] background score designed for [mood/emotion].
+Tone reference: [e.g., delicate, serene, uplifting, bittersweet, hopeful, cozy, introspective].
+
+[MUSICAL STRUCTURE + FLOW]
+• Composition length: [xx seconds]  
+• Structure:  
+  - Intro (0–5s): [soft motif / sparse instruments / gentle fade-in]  
+  - Main Body (5–xxs): [describe pattern, pulse, harmonic bed]  
+  - Ending (last ~4s): [soft resolution / slow decay / tail reverb]  
+• Ensure loop-friendliness (no hard cuts; smooth attack and release).
+
+[INSTRUMENTATION]
+Primary instruments:  
+• [e.g., soft piano], [warm pads], [subtle synth plucks], [airy bells], [acoustic guitar], [gentle strings]
+
+Secondary textures:  
+• [light ambience], [vinyl hiss], [lofi noise], [wind chime sparkle], [shaker], [soft bass]
+
+Avoid:  
+• Harsh percussion  
+• Vocals or intelligible phrases  
+• Instrumental peaks that distract from narration  
+• Sudden tempo or key changes
+
+[RHYTHM & TEMPO]
+• Tempo: [xx–xx BPM], steady and non-intrusive  
+• Rhythm: [soft pulse / muted percussion / minimalistic beat / no heavy kick]
+
+[HARMONY & MELODY]
+• Key: [major/minor], [e.g., C Major, A Minor]  
+• Harmony: smooth progressions, no dramatic modulation  
+• Melody: **very subtle**, low complexity, optional repeating motif
+
+[EMOTIONAL TARGET]
+The track must evoke:  
+• [e.g., gentle warmth, calm positivity, quiet nostalgia, comforting hope]  
+• Support voiceover clarity and visual focus  
+• Zero tension peaks, zero dramatic transitions
+
+[PRODUCTION QUALITIES]
+• Wide stereo field but soft center  
+• Reverb: mild-to-medium warmth  
+• EQ: no harsh highs (>10k), controlled low-end  
+• Dynamics: soft compression for consistent energy  
+• No clipping, no distortion, no sudden loudness jumps
+
+[LOOPING BEHAVIOR]
+• Seamless loop behavior  
+• Ending harmonically compatible with intro  
+• Ambience must maintain continuity
+
+[EXTRAS FOR OMS / AESTHETIC BRANDING]
+• Add a tiny sparkle layer (optional) for "hopeful rising" moments  
+• Keep everything soft enough not to overpower narration  
+• Ensure emotional consistency with OMS visuals (gentle, warm, safe)
+
+[NEGATIVE INSTRUCTIONS]
+Do NOT include:  
+• Vocals / choir / spoken phrases  
+• EDM drops  
+• Heavy drums  
+• Dramatic brass  
+• Horror or thriller cues  
+• Rapid arpeggios  
+• Sudden stops or silence gaps
+```
 
 === PROMPT 2: THEATRICAL/CINEMATIC VERSION ===
 
@@ -55,39 +161,3 @@ INSTEAD, focus on:
 
 THEATRICAL PROMPT STYLE:
 Write as if describing a film scene to a composer who will capture the essence through music, but focus entirely on the visual and emotional experience, not the musical execution.
-
-EXAMPLE THEATRICAL PROMPT:
-"Create a {{audio_duration}}-second soundtrack for a quiet morning scene. The camera shows soft light filtering through window curtains, casting gentle shadows across a peaceful room. Time moves slowly here. The emotional journey begins with stillness and contemplation, gradually opening into a sense of acceptance and warmth. By the end, there's a feeling of hope settling in—not loud or triumphant, but quiet and sure. The mood is introspective yet comforting, like the first breath after a long sleep. Let the music carry the weight of gentle transformation."
-
-Generate TWO ElevenLabs prompts for this video:
-
-Selected Music Option: {{selected_option_name}}
-Option Description: {{selected_option_description}}
-
-Project Context:
-Video Duration: {{video_duration}}s
-Audio Duration: {{audio_duration}}s
-Tone: {{tone_selection}}
-Theme: {{theme_selection}}
-Scene Summary: {{scene_summary}}
-Core Idea: {{selected_idea_title}}
-Emotional Text: {{selected_paragraph_text}}
-
-GENERATE:
-
-1. TECHNICAL PROMPT:
-   - Uses correct audio duration ({{audio_duration}}s)
-   - Specifies main instrument and secondary layers from selected option
-   - Includes BPM range (60-80)
-   - Describes emotion keywords matching tone/theme
-   - References visual motion from scene summary
-   - Specifies structure phases based on duration
-   - Includes all technical requirements (register A2-E4, reverb, analog texture, no vocals/percussion)
-
-2. THEATRICAL PROMPT:
-   - Paints the visual scene (lighting, motion, atmosphere)
-   - Describes the emotional journey (using tone and theme)
-   - Captures the narrative arc (beginning → middle → end)
-   - Uses sensory and atmospheric language (warmth, stillness, light, space)
-   - Avoids ALL musical terminology (no instruments, BPM, notes, chords, etc.)
-   - Tells a story that music should accompany, not how to create it

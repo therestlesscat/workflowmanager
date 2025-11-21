@@ -213,3 +213,132 @@ IMPORTANT LIMITATIONS:
 • DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
 • Every element must be self-contained - no cross-references
 • End with: --niji 6 --ar 2:3 --style raw --q 2
+7. STABLE_DIFFUSION_A — Technical Structured Prompt
+
+CRITICAL AESTHETIC FOUNDATION:
+• The selected Aesthetic and Idea are MANDATORY foundation for this prompt
+• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections
+• The Emotional tone of Aesthetic and Idea must be clearly present throughout
+
+STABLE DIFFUSION BEHAVIOR NOTES:
+• Stable Diffusion prioritizes token order (early tokens = strongest)
+• SD responds best to clear descriptive text (subject → medium → style → lighting → composition → details)
+• SD does NOT understand hierarchical roles like MJ; avoid overstructuring
+• Too many headings confuses SD — keep structure descriptive, not literal syntax
+
+USE STRUCTURED LAYERED PROMPT TEMPLATE:
+
+Art Style:
+"[aesthetic], [medium or rendering approach], [visual qualities]"
+Example: "anime/ghibli/lofi aesthetic, soft painterly gradients, clean cel shading, gentle atmospheric bloom"
+
+MANDATE:
+Describe only mandatory inclusions for SD:
+"Include the [primary object] and [secondary object] fully visible in the same frame. Keep [critical detail] accurate. Maintain [shape/surface] without distortion or reinterpretation."
+
+TECHNICAL STRUCTURED DESCRIPTION (SD-Compatible):
+Write as layered descriptive paragraphs (NOT rigid blocks).
+
+Primary Subject:
+"Primary subject: [describe physical form, materials, microtextures, edges], with [detailing] reacting to [lighting]. The subject sits at [depth position], clearly separated from background elements."
+
+Secondary Elements:
+"Secondary objects: [materials, texture, size], positioned relative to the primary subject. Maintain readable shapes, stable proportions, and consistent spatial alignment."
+
+Environment:
+"Environment: describe ground texture, mid-ground forms, and distant background silhouettes. Use layered atmospheric depth, haze, soft particles, and color fading to convey distance."
+
+Composition & Framing:
+"Composition: [camera distance], [height], [focal-length style], [aspect ratio]. Position subjects intentionally; maintain clear silhouettes; frame with soft foreground elements; ensure stable depth layering."
+
+Lighting & Atmosphere:
+"Lighting: base light around ~[Kelvin], directional key from [angle]. Add soft bounce/backfill, delicate specular highlights, mild volumetric haze for depth, and subtle color transitions across surfaces."
+
+Color Palette:
+"[Primary colors] contrasted with [accent colors]. Material-dependent color shifts and soft atmospheric grading support the emotional tone."
+
+Motion / Technical Notes (optional):
+"Soft drift for particles or atmospheric motes. Keep structural objects stable. Reinforce consistent textures to reduce flicker for sequential processing."
+
+FOR THIS VARIANT (A - Technical Structured):
+• Emotionally aligned with selected aesthetic tone
+• Clear technical descriptions optimized for SD's token-order processing
+• Layered descriptive paragraphs (not rigid template blocks)
+• Include all motion anchors from animation plan
+• Grounded in the selected aesthetic concept's visual style
+
+IMPORTANT LIMITATIONS:
+• DO NOT include --steps or --sampler parameters (these are set separately)
+• Every element must be self-contained - no cross-references
+• Write in natural descriptive paragraphs, not literal section headers
+
+8. STABLE_DIFFUSION_B — Full Cinematic / Theatrical Description
+
+CRITICAL AESTHETIC FOUNDATION:
+• Begin by grounding the description in the selected Aesthetic and Idea
+• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description
+• Reference the aesthetic's key visual elements explicitly in the description
+
+STABLE DIFFUSION BEHAVIOR NOTES:
+• Stable Diffusion prioritizes token order (early tokens = strongest)
+• SD responds best to clear descriptive text flowing naturally
+• Write as pure descriptive prose, not structured sections
+
+FORMAT: Write as flowing cinematic description (PURE PROMPT - NO STRUCTURE)
+• Full cinematic narrative that paints the complete picture
+• Rich, immersive prose that describes the scene as if directing a film
+• Natural flowing language optimized for SD's token-order processing
+
+CONTENT TO INCLUDE (in natural flowing prose):
+• Start with subject and aesthetic style integrated together
+• Complete scene setting and environment with layered atmospheric depth
+• Materials with subtle texture and clarity (foreground crisp, mid-ground structured, background soft gradients)
+• Silhouettes remain well-defined for all major shapes
+• Lighting flows gently with controlled gradients, soft highlights, diffused shadows, natural falloff
+• Color relationships harmonious (primary hues balanced with selective accent colors)
+• Ambient haze, faint particles, or volumetric softness for depth
+• Motion elements as described in Motion Anchors
+• Unified cinematic mood — clarity of form, stability of shape, absence of distortion
+• Emotional atmosphere aligned with aesthetic concept
+
+FOR THIS VARIANT (B - Full Cinematic):
+• Pure descriptive prose optimized for SD's processing
+• Layered atmospheric depth with clear foreground/mid-ground/background separation
+• Cohesive, atmospheric, and grounded in the selected aesthetic
+• Include all motion anchors from animation plan
+
+IMPORTANT LIMITATIONS:
+• DO NOT include --steps or --sampler parameters (these are set separately)
+• Every element must be self-contained - no cross-references
+• Write as continuous flowing prose, not structured sections
+
+9. STABLE_DIFFUSION_C — Negative Prompt
+
+CRITICAL CONTEXT:
+• Based on the image description, aesthetic, and style requirements
+• This negative prompt applies to BOTH STABLE_DIFFUSION_A and STABLE_DIFFUSION_B
+• Negative prompts heavily influence SD output
+
+FORMAT: Comma-separated list of forbidden elements
+• Pure keyword/phrase list (NOT sentences)
+• Do NOT use "no" or sentence-like structure
+• List things to avoid that would break the style or motion rules
+
+CONTENT TO INCLUDE (as comma-separated keywords):
+• Elements that contradict the selected aesthetic style
+• Visual qualities that oppose the chosen tone and atmosphere
+• Technical artifacts or distortions to avoid
+• Composition issues that break the intended framing
+• Lighting problems that contradict the mood
+• Color issues that clash with the palette
+• Motion elements that violate the animation plan
+• Any photoreal elements if anime style is required
+• Harsh digital effects if soft painterly quality is needed
+
+EXAMPLE FORMAT:
+"photorealistic skin texture, harsh shadows, oversaturated colors, motion blur, lens flare, chromatic aberration, noise, grain, distorted proportions, cropped subjects, cluttered composition"
+
+IMPORTANT LIMITATIONS:
+• Write ONLY as comma-separated keywords/phrases
+• NO sentence structure or explanations
+• NO "no" or "without" or "avoid" - pure keyword list
