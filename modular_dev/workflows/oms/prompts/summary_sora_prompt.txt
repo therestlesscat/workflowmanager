@@ -1,0 +1,17 @@
+SORA 2A Prompt:
+{{sora2}}
+
+SORA 1A Prompt:
+{{sora1}}
+
+Phoenix 1.0 Prompt:
+{{phoenix}}
+
+Leonardo Anime XL Prompt:
+{{leonardo}}
+
+Midjourney A (Cinematic):
+{{mj_a}}
+
+Midjourney B (Stability):
+{{mj_b}}

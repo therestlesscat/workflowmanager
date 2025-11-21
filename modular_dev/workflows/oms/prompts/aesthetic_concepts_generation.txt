@@ -1,0 +1,25 @@
+Generate 7 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.
+
+⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+Of the 7 aesthetic concepts, you MUST generate:
+• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)
+• The remaining 5 concepts must simply be everything else — any concepts that do NOT fall into the above mystical category.
+
+This 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.
+
+Given following selected  Generate 7 distinct aesthetic concepts.
+
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+
+⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER
+
+The following list of aesthetics are prohibited from being included in the response.
+
+{{exclusion_list}}
+
+For each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.

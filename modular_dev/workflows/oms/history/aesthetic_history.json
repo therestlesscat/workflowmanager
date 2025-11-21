@@ -1,0 +1,544 @@
+{
+  "aesthetics": [
+    {
+      "id": "bb7fbf39-4a65-4728-99c1-294e317b4a28",
+      "title": "Sunrise Rooftop Resolve",
+      "description": "An anime-style city rooftop at bright morning, where a lone student stands against a strong crosswind, jacket and hair whipping as sunlight cuts through drifting clouds. The world below is small and distant; up here, the wind and light feel like allies pushing them toward a courageous choice.",
+      "emotional_summary": "Quiet determination at the edge of fear, the calm before a brave leap into the unknown.",
+      "ideas": [
+        {
+          "title": "First Step to the Edge",
+          "visual_description": "A stylized Ghibli-esque cityscape in soft focus below, with the foreground dominated by the rooftop ledge. The protagonist’s sneakers inch toward the edge, laces fluttering vigorously in the wind. Loose notebook pages and a scarf whip past, tracing subtle arcs that echo the directional sunlight streaming in from the right. The sky is a luminous gradient from warm gold near the horizon to pale blue overhead, with elongated, fast-moving clouds indicating momentum.",
+          "emotional_summary": "The tension of hesitation turning into resolve, captured in a single, suspended moment before action.",
+          "camera_framing": "Low-angle, close-up on the character’s feet and the ledge, with a shallow depth of field blurring the distant city and emphasizing the step forward.",
+          "lighting_palette": "Bright morning golds and soft whites as key light from the right, cool urban blues and greys in the background; gentle bloom on highlights for a dreamy, ethereal feel.",
+          "motion_emphasis": "Strong directional wind affecting clothing, paper, and hair; clouds sliding steadily across the sky; subtle camera sway to suggest height and vulnerability.",
+          "loopability": true
+        },
+        {
+          "title": "Facing Into the Wind",
+          "visual_description": "The character stands near the center of the rooftop, facing the oncoming wind and distant sun. Their blazer, hair, and tie stream backward as if the world is pushing against them while they lean slightly forward. Antennas, safety railings, and a fluttering school banner create layered motion as the wind pulls everything in one visible direction across the frame.",
+          "emotional_summary": "The moment of choosing to face pressure head-on, feeling both small and incredibly brave.",
+          "camera_framing": "Medium shot from chest up, camera placed slightly below eye level to give a heroic, rising perspective; background cityline occupies the lower third of the frame while sky dominates the rest.",
+          "lighting_palette": "High-key, bright morning light with soft, warm highlights on the character’s face; cooler shadows under the chin and behind rooftop structures, with pastel sky tones.",
+          "motion_emphasis": "Pronounced, consistent wind pushing elements left-to-right; slight hair and fabric flutter cycles; occasional bird silhouettes cutting through the sky to reinforce directionality.",
+          "loopability": true
+        },
+        {
+          "title": "Leap of Intention",
+          "visual_description": "Just as the character begins to run across the rooftop, we see only their legs and the blur of their shadow stretching across sunlit concrete. Wind-tossed dust motes and small debris streak past with purpose, as if the whole environment accelerates with them. Faint lens flares catch on the edge of the frame whenever their feet strike a particularly bright patch of sun.",
+          "emotional_summary": "Fear transforming into kinetic courage, captured through motion instead of expression.",
+          "camera_framing": "Tracking side-on shot at knee level, following the legs as they run from left to right across the frame, keeping the character’s stride as the central rhythm.",
+          "lighting_palette": "Strong directional sunlight casting long, crisp shadows; warm beige rooftop tones contrasted with cool blue-grey city in the distance, softened by atmospheric haze.",
+          "motion_emphasis": "Rhythmic running motion, flowing jacket hem entering and leaving frame, clear parallax shift of rooftop elements; wind and light flares timed to footsteps to amplify momentum.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "3a46214f-6bd7-44eb-a5f8-93d35869de77",
+      "title": "Wind Through the Courageous Forest",
+      "description": "A lush anime forest in bright morning light, where shafts of sun slice between towering trees, and the wind pushes leaves, grass, and fabric into a unified forward sweep. A traveler presses on along a narrow path, guided by the directional flow of the environment itself.",
+      "emotional_summary": "Gentle yet unstoppable persistence, like walking with the support of the world around you.",
+      "ideas": [
+        {
+          "title": "Path of Swaying Grass",
+          "visual_description": "A narrow dirt trail cuts through knee-high, dew-sparkling grass. Each blade bends dramatically in the same direction as a persistent breeze flows along the path. The traveler’s cloak is pulled backward, echoing the grass’s motion, while distant tree trunks create vertical contrast against the horizontal sweep of the wind.",
+          "emotional_summary": "The feeling that every step forward is affirmed by the environment, as if nature quietly cheers you on.",
+          "camera_framing": "Wide shot from behind the traveler at waist height, capturing their silhouette against the bright path ahead and the vivid ocean of moving grass.",
+          "lighting_palette": "Bright, cool-warm balance with golden white sunlight on the path and pale green reflections in the foliage; soft atmospheric light filtering in from the horizon.",
+          "motion_emphasis": "Continuous, flowing wind motion in grass and cloak; occasional bursts of stronger gusts that bend taller plants further; tiny pollen particles streaming along the wind’s path.",
+          "loopability": true
+        },
+        {
+          "title": "Branches That Point Ahead",
+          "visual_description": "High above, interlaced branches form a natural tunnel that frames the route forward. Sunbeams angle diagonally through the canopy, shimmering with dust motes. Leaves and small twigs shake and pivot as the wind pulls them in the same direction the traveler is heading, subtly forming arrows out of light and foliage.",
+          "emotional_summary": "Guidance discovered in subtle signs, creating confidence in an uncertain journey.",
+          "camera_framing": "Upward-tilted medium-wide shot from the traveler’s shoulder height, focusing on the canopy and the symbolic directionality of branches and beams of light.",
+          "lighting_palette": "Soft, bright beams of white-gold sunlight; gentle, desaturated emerald greens; slight bloom where light pierces the leaves, giving everything a dreamlike softness.",
+          "motion_emphasis": "Pronounced fluttering of leaves, gentle rocking of branches, light rays breathing with shifting foliage; faint drifting of particles along the light paths.",
+          "loopability": true
+        },
+        {
+          "title": "Crossing the Sunlit Creek",
+          "visual_description": "A shallow forest creek sparkles as it flows briskly from left to right under a fallen log bridge. The traveler, mid-step on the log, steadies themselves as wind ripples their cloak and the surface of the water simultaneously. Floating leaves and petals ride the stream, their motion matching the direction of the light beams slanting across the water.",
+          "emotional_summary": "A small, precarious trial that becomes a quiet triumph with help from the flow of nature.",
+          "camera_framing": "Three-quarter view from the side, slightly above the waterline, emphasizing the log, the traveler’s cautious step, and the shimmering current beneath.",
+          "lighting_palette": "Bright, crystalline highlights on water; pale turquoise reflections; warm sunlit browns on the log and soft forest greens around the creek banks.",
+          "motion_emphasis": "Water surface ripples moving decisively in one direction, petal and leaf drift, wind pulling the cloak and rustling creekside plants; subtle camera drift mirroring the stream flow.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "c7f743ef-fd2b-4f2d-84e8-c35e7e8474c2",
+      "title": "Station Platform of Small Braveries",
+      "description": "A quiet countryside train platform rendered in a soft anime style, bathed in clear morning light and swept by a directional breeze. A character stands ready to board a train that will change their life, small suitcase in hand as posters, leaves, and sunlight all move forward with them.",
+      "emotional_summary": "Tender, everyday courage—choosing change on an otherwise ordinary morning.",
+      "ideas": [
+        {
+          "title": "Suitcase Handle Grip",
+          "visual_description": "The camera focuses on the character’s hand tightening around a well-worn suitcase handle. A breeze tugs at their sleeve and wristwatch strap while a line of paper advertisements along the platform fence flaps energetically in unison behind. Dust motes flicker in the warm sunlight pooling near their shoes.",
+          "emotional_summary": "That quiet internal affirmation—“I’m really doing this”—in a single tightened grip.",
+          "camera_framing": "Close-up of the hand and suitcase handle from a low side angle, with the platform texture and flapping posters slightly blurred in the background.",
+          "lighting_palette": "Bright but gentle golden morning light with soft specular highlights on metal fixtures; light cream and soft pastel tones on posters.",
+          "motion_emphasis": "Pronounced flapping and snapping of paper ads, sleeve fabric pulled by the wind, occasional sliding shadow of a passing cloud changing the light slightly.",
+          "loopability": true
+        },
+        {
+          "title": "Train Approaching Through the Glow",
+          "visual_description": "Far down the tracks, a train silhouette emerges from a haze of bright light, shimmering with heat and morning glare. Tall grasses beside the tracks sway toward the oncoming train; overhead wires hum in the wind. The character is a small figure to the side, hair blowing across their face as they watch the light grow.",
+          "emotional_summary": "Anticipation mixed with anxiety as the future literally arrives out of the brightness.",
+          "camera_framing": "Wide shot down the tracks with strong perspective lines; the character framed on one side in the lower third, train lights as a glowing vanishing point in the distance.",
+          "lighting_palette": "High-exposure white-gold toward the horizon, gradually shifting to pale blue above; softened contrast due to slight haze, with dark rails cutting through the brightness.",
+          "motion_emphasis": "Approaching train lights subtly enlarging; grasses swaying with consistent directional wind; soft shimmer of heat distortion over the tracks.",
+          "loopability": true
+        },
+        {
+          "title": "Step Across the Threshold",
+          "visual_description": "The train doors are open, and we see only the doorway, the platform edge, and one foot stepping from solid ground onto the train’s interior. A gust of wind blows from behind, sending a small flurry of petals and ticket stubs forward into the train, as if ushering the character on board.",
+          "emotional_summary": "A gentle but definitive crossing from the known to the unknown, supported by invisible forces.",
+          "camera_framing": "Medium close-up at ankle height, centered on the gap between platform and train; background is softly blurred interior seats and sunlit windows.",
+          "lighting_palette": "Warm exterior sunlight spilling into the cooler-toned train interior; soft, creamy highlights on the platform edge and metallic door frame.",
+          "motion_emphasis": "Wind-driven motion of petals and paper into the train; subtle sway of the hanging strap handles inside; the stepping foot repeating smoothly for an endless threshold moment.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "3bf68c9f-40ec-4d2c-89a3-6ee521473fd0",
+      "title": "Riverside Training Ground",
+      "description": "A sunlit embankment beside a gently rushing river in anime style, where a young martial artist repeatedly practices forms against a steady breeze. The landscape’s motion—grass, water, and light—mirrors the rhythm of their movements, turning practice into a quiet act of courage.",
+      "emotional_summary": "Patient, disciplined bravery built in solitude, one imperfect repetition at a time.",
+      "ideas": [
+        {
+          "title": "Stance Against the Current",
+          "visual_description": "The character stands in a wide stance on the grassy bank, feet planted as the wind pulls at their training clothes and the river races along in the background. Patches of sun flicker across the water’s surface like moving scales as ripples travel in one strong direction. Fallen petals slide past on the current, giving the whole scene a sense of continual forward motion.",
+          "emotional_summary": "Finding inner stillness while everything around you races forward.",
+          "camera_framing": "Three-quarter medium shot from slightly below the character’s waist level, framing both their stance and the moving river beyond.",
+          "lighting_palette": "Bright, cool blue-greens in the water; warm, yellow-tinted sunlight on skin and fabric; soft bloom where light reflects sharply off the river’s surface.",
+          "motion_emphasis": "Water streaming rapidly from left to right, grass tips bent by the wind, clothing snapping and relaxing with each gust; subtle breathing motion in the character’s chest.",
+          "loopability": true
+        },
+        {
+          "title": "Punch Through the Morning Light",
+          "visual_description": "In a single, focused motion, the character thrusts a punch directly toward the bright rising sun. Their sleeve trails slightly behind, caught by the wind. Dust motes and tiny flower petals stream past the extended fist, illuminated dramatically against the backlight. The river’s glittering bokeh forms a halo around the silhouette of their arm.",
+          "emotional_summary": "Channeling doubt into focused action, turning uncertainty into a direct, powerful motion.",
+          "camera_framing": "Close-up focused on the extended fist in the foreground, with a strong backlit bokeh of the river and sun beyond; shallow depth of field keeps attention on the hand.",
+          "lighting_palette": "Strong backlight with overexposed highlights around the knuckles; gentle gradients of pale blue and gold in the background; soft rim light outlining the arm and shoulder.",
+          "motion_emphasis": "Exaggerated follow-through of fabric and petals rushing past; slight camera push-in synchronized with the punch; flare of light subtly expanding and contracting.",
+          "loopability": true
+        },
+        {
+          "title": "Shadow Forms on the Grass",
+          "visual_description": "The camera focuses on the character’s elongated shadow performing a kata across rippling grass. The actual figure is only partially visible at the top of the frame. Blades of grass bend under the gusts, creating a living screen onto which the shifting shadow moves with purposeful fluidity.",
+          "emotional_summary": "Seeing your growth not in your reflection, but in the shapes your efforts cast on the world around you.",
+          "camera_framing": "Top-down, slightly angled shot capturing a large patch of grass with the shadow stretching diagonally; the real character is cropped to emphasize the silhouette.",
+          "lighting_palette": "Even, bright sunlight from a high angle creating clear, dark shadows; grass rendered in layered, painterly greens with gentle tonal shifts.",
+          "motion_emphasis": "Grass swaying in waves under the wind, the shadow’s limbs flowing through a repeated sequence of forms, occasional leaves or petals skimming across the ground.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "5fb0e013-6ca9-4071-9e15-a183fffe6ed0",
+      "title": "Courage in the Classroom Breeze",
+      "description": "A sun-drenched anime classroom with wide-open windows, curtains billowing under a crisp morning wind. A student gathers the nerve to stand up and speak, while the environment—pages, dust motes, and light—all move in a clear, supportive direction around them.",
+      "emotional_summary": "Vulnerability made brave in a seemingly ordinary space, where small actions feel huge.",
+      "ideas": [
+        {
+          "title": "Rising From the Desk",
+          "visual_description": "Desks and chairs form neat rows under a wash of bright, angled sunlight. The camera tracks the moment a student’s chair scrapes back and they stand. Their classmates are softly blurred shapes as curtains swell inward and notebooks rustle under a firm gust, pages flipping forward toward the standing figure.",
+          "emotional_summary": "The instant of decision where you move from silence to visibility, fragile but resolute.",
+          "camera_framing": "Medium shot from the aisle, aligned with desk height, following the vertical rise of the student; depth of field keeps focus on their motion while others fade into softness.",
+          "lighting_palette": "High-key, pale gold sunlight entering from the side; chalk-dust haze caught in the beams; desaturated wood tones and pastel-colored notebooks.",
+          "motion_emphasis": "Curtains breathing dramatically with the wind, loose papers sliding and lifting toward the student, slight camera tilt upward following their stand.",
+          "loopability": true
+        },
+        {
+          "title": "Words Into the Light",
+          "visual_description": "The student’s face is in three-quarter profile, eyes glancing toward the window as they speak. Their hair and collar are gently tugged by the wind, which also sends chalk dust swirling off the blackboard, drifting toward the open sky. The sunlight highlights the moisture in their eyes and the faint tremble of their lips as they push through their nerves.",
+          "emotional_summary": "Speaking through fear, with the sense that your voice is being carried outward instead of collapsing inward.",
+          "camera_framing": "Close-up focusing on their face and upper shoulders, with the bright window and a sliver of sky occupying the background edge of the frame.",
+          "lighting_palette": "Soft but bright rim light outlining their features from the window side; cool interior shadows balanced by warm highlights on their skin and hair.",
+          "motion_emphasis": "Subtle yet steady wind in hair and collar, chalk dust drifting in a clear direction toward the window, curtains undulating softly in the periphery.",
+          "loopability": true
+        },
+        {
+          "title": "Empty Classroom After Courage",
+          "visual_description": "The classroom now empty, chairs askew and notebooks still open. A single window curtain flutters dramatically inward. On one desk, a confession letter or speech sheet is pinned down by a pencil, while loose corners flutter in a rhythmic cycle. The sunlight shifts slightly as clouds move past, casting moving patterns across the desks.",
+          "emotional_summary": "A lingering sense of relief and quiet triumph, as if the room remembers what happened there.",
+          "camera_framing": "Static medium-wide shot from the back of the classroom looking toward the sunlight windows, capturing rows of empty desks and the focal desk with the flapping paper.",
+          "lighting_palette": "Bright daylight with moving bands of light and shadow; warm golden accents on desk surfaces, cool bluish tones in shadowed corners.",
+          "motion_emphasis": "Curtain billowing with a pronounced cycle, paper edges lifting and falling, subtle shifting of light patches as if time is gently flowing forward.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "01664850-70dd-4cff-b94e-8c71df6d71e8",
+      "title": "Sky-Tethered Island of Dawn Vows",
+      "description": "A floating island garden suspended high above an endless sea of clouds, rendered in a soft Ghibli-inspired style. A courageous traveler makes a vow at the island’s edge as bright morning light streams horizontally across an open sky, and powerful winds drive cloud rivers below.",
+      "emotional_summary": "Sacred, solitary courage in a place where the sky itself feels like a witness to your promise.",
+      "ideas": [
+        {
+          "title": "Vow at the Edge of the Sky",
+          "visual_description": "The traveler stands at the grassy island cliff, a simple sword or staff planted into the soil beside them. Beyond, vast cloud formations stream quickly across the horizon, pulled by a strong directional current. Ribbons tied to a nearby stone marker whip out straight, pointing toward a distant, sunlit destination hidden behind bright haze.",
+          "emotional_summary": "Choosing a path impossibly larger than yourself, yet feeling unwavering because the world seems to affirm it.",
+          "camera_framing": "Wide, low-angle shot from behind the traveler, with their silhouette and the cliff edge in the foreground and the vast motion of clouds and light dominating the frame.",
+          "lighting_palette": "Brilliant white-gold sun from the side, cool pale blues and soft violets in distant clouds, lush green grass rim-lit and slightly overexposed at the edges.",
+          "motion_emphasis": "Fast directional motion of cloud layers, strong wind in grass and ribbons, gentle but noticeable sway of the traveler’s cloak or hair.",
+          "loopability": true
+        },
+        {
+          "title": "Floating Garden Pathway",
+          "visual_description": "A stone path lined with wind-chimes and small, glowing lanterns winds across the floating island. As gusts of wind surge through, the chimes sway and ring softly (implied), and lantern tassels stream in the same direction. Flower petals detach and are carried over the island’s edge, dissolving into the bright clouds below.",
+          "emotional_summary": "Feeling guided and protected as you walk forward into a daunting but beautiful unknown.",
+          "camera_framing": "Lateral tracking shot along the path at waist height, following the motion of petals and tassels as they all move in a unified direction.",
+          "lighting_palette": "Soft, bright morning tones with hints of iridescent color in the lantern glass; pastel blues and creams for sky and clouds, vibrant but gentle florals along the path.",
+          "motion_emphasis": "Pronounced wind affecting every hanging object, petals streaming off the cliff, clouds below subtly scrolling to emphasize height and direction.",
+          "loopability": true
+        },
+        {
+          "title": "Bridge of Light Between Isles",
+          "visual_description": "Two small sky-islands float opposite each other, and between them stretches a semi-transparent bridge of light, formed by dense, angled sunbeams and sparkling dust. The traveler steps out onto this luminous path, with their cape flaring dramatically backward in the high-altitude wind. Far beneath, cloud layers surge like an airborne ocean.",
+          "emotional_summary": "Trusting an intangible path, stepping onto something that exists only because you believe and move forward.",
+          "camera_framing": "Three-quarter perspective from slightly above and behind the traveler, looking along the length of the light bridge toward the destination island.",
+          "lighting_palette": "Intense, radiant whites and warm yellows for the light bridge; cool sky blues around it; delicate prismatic glints in the dust particles suspended in the air.",
+          "motion_emphasis": "Continuous scroll of cloud masses below, wind pushing cape and loose clothing, light particles drifting along the direction of travel like miniature shooting stars.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "4b5c6458-c0f3-423f-ada6-18d81c694e49",
+      "title": "Shrine of the Morning Wind Fox",
+      "description": "A hidden mountain shrine to a wind spirit, perched high above a sunlit valley. Ethereal fox-like wisps of energy chase the gusts around stone torii gates and fluttering cloth talismans, as a pilgrim braves the climb to ask for courage.",
+      "emotional_summary": "Humble bravery in the presence of something ancient and benevolent, where fear is met by gentle, playful power.",
+      "ideas": [
+        {
+          "title": "Stone Steps Through the Clouds",
+          "visual_description": "A long staircase carved into the mountainside leads upward, with each step partially veiled by low, fast-moving morning clouds. Paper charms tied to the handrail dance and snap in the wind, pointing up toward a faintly glowing torii gate at the summit. Translucent fox-shaped wisps occasionally dart past, leaving spirals in the mist.",
+          "emotional_summary": "The daunting ascent toward a promise, each step an act of faith supported by unseen guardians.",
+          "camera_framing": "Upward-facing shot from low on the steps, using a long lens to compress the staircase and emphasize its steepness, with the torii small but radiant at the top.",
+          "lighting_palette": "Bright, diffused light in the mist with subtle golden edges; cool greys of stone contrasted with warm reds of distant gates and soft pastel blues in the sky patches.",
+          "motion_emphasis": "Clouds and mist scrolling upward along the steps, talismans whipping in a clear direction, fox wisps weaving playfully through the air.",
+          "loopability": true
+        },
+        {
+          "title": "Fox Spirit in the Gate Wind",
+          "visual_description": "Under the main torii gate, a semi-transparent fox spirit materializes from swirling gusts, its tail splitting into flowing ribbons of light. These luminous tails wrap around prayer bells and wind chimes, making them sway and ring. The pilgrim kneels at the gate, hair and clothing flowing toward the fox, as if gravity itself tilts toward the spirit.",
+          "emotional_summary": "Overwhelming awe softening into trust, feeling gently guided by something wiser and kinder than you.",
+          "camera_framing": "Medium shot from the side, showing both the kneeling pilgrim and fox spirit under the gate, with the valley dropping away in the background.",
+          "lighting_palette": "Backlit with strong morning light creating a halo around the torii; fox rendered in pale cyan and silver light, slightly translucent; warm reds and browns in shrine wood.",
+          "motion_emphasis": "Tails and ribbons of light constantly shifting in the breeze, bells and chimes swinging, valley clouds drifting far below to enhance depth.",
+          "loopability": true
+        },
+        {
+          "title": "Prayer Flags in the Sky Current",
+          "visual_description": "Long ropes of colorful prayer flags extend from the shrine out over the open air, flapping wildly in a powerful mountain wind. Tiny fox-shaped motes of light perch briefly on the flags before being blown onward. The valley below is a vast tapestry of forests and rivers, washed in brilliant morning glow.",
+          "emotional_summary": "Releasing your fears into the wind, watching them carried far beyond your own horizon.",
+          "camera_framing": "Dynamic side view, close on the line of flags as they recede into the distance toward the valley, using depth-of-field to keep the foremost flags sharp and the rest dreamy.",
+          "lighting_palette": "Vibrant, saturated flag colors contrasted with luminous sky blues and white-gold valley light; soft bloom on the brightest areas for an ethereal feel.",
+          "motion_emphasis": "Pronounced, rhythmic snapping and waving of flags, light motes streaming along the same path, slow scrolling of the valley landscape below to suggest great height and openness.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T18:46:53.873771",
+      "selected_at": null
+    },
+    {
+      "id": "7481f213-00a2-4e7f-aa01-5eea545fddf2",
+      "title": "Tatami Room of Quiet Breaths",
+      "description": "A small, lived‑in Japanese tatami room rendered in grounded anime realism. Soft daylight filters through shoji screens, tinting the space with a gentle, neutral warmth. A floor cushion, a low table with an open notebook, a clay cup of tea steaming faintly, and a single potted plant by the window form a humble meditation corner. The outside world exists only as vague, blurred silhouettes of passing clouds and tree branches behind the paper screen, keeping the focus inward. Textures—woven tatami, paper grain, ceramic glaze—are detailed yet calm, emphasizing tactile stillness. The color palette is muted wood, off‑white, and soft green, maintaining tonal harmony and visual serenity.",
+      "emotional_summary": "A safe, private pocket of stillness where breathing slows and thoughts settle into a gentle, ordered calm.",
+      "ideas": [
+        {
+          "title": "Steam and Sun Across Tatami",
+          "visual_description": "A static angle facing the low table and tea cup from floor level. The shoji screens occupy most of the background, diffusing a soft midday glow. Faint steam curls from the cup in delicate strands that rise, thin out, and begin again. Light shifts subtly as thin clouds pass outside, barely altering the overall neutrality. A neatly folded zabuton cushion sits in the foreground, inviting but untouched.",
+          "emotional_summary": "The almost‑motionless scene centers on the tiny rhythm of steam, echoing the viewer’s calm, steady breathing.",
+          "camera_framing": "Low, eye‑level floor shot composed with the tea cup on the right third and shoji panels filling the background for balance.",
+          "lighting_palette": "Balanced, neutral daylight filtered through white shoji, soft beige and gentle wood tones with minimal contrast.",
+          "motion_emphasis": "Subtle, slow steam drift and nearly imperceptible changes in window glow as clouds move outside.",
+          "loopability": true
+        },
+        {
+          "title": "Notebook of Gentle Intentions",
+          "visual_description": "Top‑down view of an open notebook on the low table, pen resting across the center fold. The edges of a ceramic tea cup and a small plate with a single wagashi sweet frame the shot. Dust motes float lazily in a shaft of softened light, moving just enough to suggest time passing, yet the pages and objects remain perfectly still.",
+          "emotional_summary": "A moment of pre‑action contemplation, quietly holding the possibility of reflection and intention without pressure to begin.",
+          "camera_framing": "Overhead, centered composition with the notebook as the primary focus and other objects creating a calm border.",
+          "lighting_palette": "Soft, midtone whites and light browns, a pale pastel accent from the wagashi, all gently diffused for low contrast.",
+          "motion_emphasis": "Barely noticeable drifting dust motes and a faint shimmer on the tea surface, avoiding any strong directional motion.",
+          "loopability": true
+        },
+        {
+          "title": "Shoji Silhouette Breathing",
+          "visual_description": "Profile view of the shoji wall with the potted plant’s silhouette visible through the paper. The plant’s leaves sway faintly, suggesting a mild breeze outside. Close to the screen, the subtle shadow of the window frame creates gentle vertical rhythm. Inside the room, a corner of the tatami and a folded meditation blanket are visible in the lower frame, undisturbed.",
+          "emotional_summary": "The outside world brushes lightly against a sheltered interior, reassuring the viewer that they are held and undisturbed within.",
+          "camera_framing": "Side‑on medium shot, shoji filling most of the frame with a sliver of interior floor visible for grounding.",
+          "lighting_palette": "Neutral daylight with a slight warm tint on the paper screens, soft greenish tones hinted through the plant silhouette.",
+          "motion_emphasis": "Slow, minimal leaf shadows passing across the shoji, like a quiet breath along the wall.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "58480ba7-2652-4c15-8884-6e402945a973",
+      "title": "Courtyard Pond of Still Reflections",
+      "description": "An inner courtyard garden inspired by traditional Japanese and Chinese architecture, presented in a grounded anime style. A shallow rectangular pond reflects muted stone, dark wooden beams, and a pale sky, its surface almost mirror‑smooth. Fallen leaves and a few koi drift lazily beneath the water’s surface. Moss‑covered stones, a bamboo water spout, and low shrubs frame the pond, all rendered with subtle textural detail but soft contrast. The enclosed space creates a sense of gentle separation from the world, ideal for slow, meditative observation.",
+      "emotional_summary": "A contemplative, enclosed oasis where the smallest ripples feel meaningful and time gently stretches out.",
+      "ideas": [
+        {
+          "title": "Koi Beneath Clouded Glass",
+          "visual_description": "Close shot of the pond surface, filling the frame. Soft, blurred reflections of wooden beams and pale sky overlay the gentle movement of orange and white koi beneath the water. Occasional tiny rings appear where a fish breaks the surface just enough to disturb the reflection, then vanish as the water smooths again.",
+          "emotional_summary": "Watching patterns of movement emerge and dissolve fosters a sense of gentle impermanence and mental unclenching.",
+          "camera_framing": "Tight overhead angle focused on the water, with beams and partial courtyard edges abstracted into soft lines in reflection.",
+          "lighting_palette": "Balanced, slightly cool neutral tones of stone and water; koi provide quiet, desaturated color accents without harsh contrast.",
+          "motion_emphasis": "Slow, gliding koi movements and faint, sporadic ripples gently altering the reflections.",
+          "loopability": true
+        },
+        {
+          "title": "Bamboo Drip, Timeless Echo",
+          "visual_description": "Medium shot of a bamboo water spout extending over the pond’s edge. A tiny stream of water gathers at the tip, forming a droplet that falls into the pond at a slow, steady rhythm. Each drop creates a subtle expanding ring that fades before the next forms. Moss on the stone rim is richly textured yet softly lit.",
+          "emotional_summary": "The steady rhythm of droplets becomes an external metronome for breathing—stable, reliable, and soothing.",
+          "camera_framing": "Side‑on, three‑quarter angle capturing the bamboo spout on the upper third and the water surface below for ring patterns.",
+          "lighting_palette": "Neutral gray‑green stones and moss, muted bamboo tones, with diffuse daylight keeping everything soft and even.",
+          "motion_emphasis": "Repetitive, gentle droplet falls and circular ripples; motion is simple, predictable, and steady.",
+          "loopability": true
+        },
+        {
+          "title": "Sheltered Walkway Over Water",
+          "visual_description": "A view from the covered wooden corridor looking down toward the pond. The corridor railings lead the eye into the distance where a simple stone lantern sits by the water’s edge. A faint breeze moves a hanging paper charm at the corridor’s corner, barely swaying it back and forth while the pond below remains mostly calm.",
+          "emotional_summary": "The quiet architecture frames a feeling of sheltered perspective, like observing thoughts from a stable vantage point.",
+          "camera_framing": "Eye‑level shot along the corridor, using the receding beams and railing as leading lines toward the pond and lantern.",
+          "lighting_palette": "Soft browns and grays in low contrast, the water reflecting a neutral sky for a cohesive, harmonious tonality.",
+          "motion_emphasis": "Slow sway of the paper charm and almost imperceptible shifting of reflections on the water’s surface.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "18385386-6e74-499f-8013-66f362657661",
+      "title": "Rain‑Washed Apartment Window",
+      "description": "A modest urban apartment seen from the inside, focusing on a large window overlooking a blurred, distant city. Gentle rain streaks the glass in slow, thin rivulets. Inside, a simple plant on the windowsill, a folded blanket, and a closed laptop create a subtle narrative of intentional pause. Colors remain subdued—soft grays, washed greens, muted browns—while reflections in the glass mingle inside and outside worlds. The realistic detail of rain on glass and faint city lights grounds the scene without breaking its meditative stillness.",
+      "emotional_summary": "A quiet, introspective cocoon above the city, where the rain’s patterns mirror a mind gradually coming to rest.",
+      "ideas": [
+        {
+          "title": "Tracing Raindrops with the Eyes",
+          "visual_description": "Extreme close‑up of the windowpane, filling the frame. Individual raindrops merge and slowly slide downward, leaving clear trails. Beyond the glass, the city is a soft bokeh of neutral shapes and dim colors, barely recognizable. Occasional passing headlights smear into diffuse streaks, keeping background motion subdued and abstract.",
+          "emotional_summary": "Following each droplet’s path invites gentle focus, encouraging calm and present‑moment attention.",
+          "camera_framing": "Macro‑style framing of the glass surface, with the outside world fully blurred into soft color patches.",
+          "lighting_palette": "Cool, overcast neutrals with a hint of warmth from distant indoor lights, all kept in narrow dynamic range.",
+          "motion_emphasis": "Slow downward drift of water trails, occasional subtle twinkling changes in background bokeh as distant cars move.",
+          "loopability": true
+        },
+        {
+          "title": "Window Sill Sanctuary",
+          "visual_description": "Medium shot from inside, showing the windowsill with a small plant, a ceramic incense holder with a faint thread of smoke, and a folded blanket in the corner of the frame. Outside, blurred buildings and softly glowing windows imply a light rain continuing. The smoke and rain both move gently, in different but harmonizing rhythms.",
+          "emotional_summary": "A humble everyday corner becomes a deliberate refuge, emphasizing comfort in simplicity and routine pauses.",
+          "camera_framing": "Eye‑level composition with the sill at mid‑frame, plant on one side and smoke drifting slowly upward near center.",
+          "lighting_palette": "Soft, gray daylight filtered through rain, lightly warming on interior objects for a balanced neutral feel.",
+          "motion_emphasis": "Thin incense smoke spirals upward while raindrops slide down and distant light reflections flicker subtly.",
+          "loopability": true
+        },
+        {
+          "title": "Evening Haze Over the City",
+          "visual_description": "Slightly wider shot pulling back to include the window frame and a portion of the room—a low table with a closed laptop and a mug. The cityscape outside is dim, overcast twilight, building outlines softened by the rain. Reflections of the room’s objects overlay the outside view, merging inner and outer scenes into a calm, layered tableau.",
+          "emotional_summary": "The blending of interior and exterior hints that inner calm can exist even amid a larger, busy world.",
+          "camera_framing": "Medium‑wide interior shot centered on the window, with room elements forming a quiet frame along the bottom and sides.",
+          "lighting_palette": "Cool blue‑gray twilight with gentle, warm interior highlights; contrast remains low for a tranquil, unified tone.",
+          "motion_emphasis": "Consistent soft rainfall, slight change in outside light level over time, and faint shimmer from distant traffic reflections.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "334f9a2a-f96a-4b5c-b5a4-50f7887a0dbd",
+      "title": "Library Nook of Slow Pages",
+      "description": "A secluded reading nook tucked into the corner of a small library, rendered in detailed yet calm anime style. Tall wooden shelves, filled with muted‑toned book spines, form a protective wall. A single armchair and a small side table with a warm lamp create a dedicated meditation and reading space. Light from a high window blends with the lamplight to produce balanced neutrality—no glare, no deep shadows. Dust motes drift slowly, and one open book rests on the chair, its pages barely lifting with the faintest air current.",
+      "emotional_summary": "An oasis of quiet knowledge and slow time, where stillness invites gentle reflection rather than demanding it.",
+      "ideas": [
+        {
+          "title": "Lamplight Over Resting Words",
+          "visual_description": "Close‑up of the open book on the armchair. The lamp sits just beyond the edge of the frame, casting a soft circle of light. The page edges flutter subtly every so often as if brushed by an unseen, delicate breeze. The text remains just out of legible focus, keeping attention on texture and form instead of content.",
+          "emotional_summary": "The unread words symbolize ideas waiting patiently, removing pressure and allowing contemplative comfort.",
+          "camera_framing": "Tight, slightly angled shot focusing on the center of the open book, with the chair fabric forming a calm background.",
+          "lighting_palette": "Warm‑neutral lamplight blended with a hint of cool ambient fill for gentle, harmonious tones.",
+          "motion_emphasis": "Minimal, intermittent page edge movement and soft shifting of dust motes crossing the light’s path.",
+          "loopability": true
+        },
+        {
+          "title": "Aisle of Gentle Silence",
+          "visual_description": "Long view down a short shelf aisle leading toward the reading nook at the far end. The lamp’s glow spills softly into the aisle, creating a mild gradient from darker shelves to a welcoming brightness. No people are present; only the slow drift of dust and a faint, almost imperceptible sway of a hanging directory sign.",
+          "emotional_summary": "The perspective invites the viewer inward, suggesting a slow approach to calm and mental quietude.",
+          "camera_framing": "Eye‑level, centered down the aisle with converging lines of shelves guiding the gaze toward the glowing nook.",
+          "lighting_palette": "Soft browns of wood and desaturated book spines, gentle warm light in the distance, all kept within a low‑contrast range.",
+          "motion_emphasis": "Subtle dust motion and occasional tiny sway of the hanging sign, with no other movements to break the stillness.",
+          "loopability": true
+        },
+        {
+          "title": "Window Above the Stacks",
+          "visual_description": "Upward‑tilted view emphasizing the high window above the shelves. The window shows a pale, overcast sky with slow‑moving, soft clouds. Light spills down onto the top edges of books, making a gentle gradient from brighter upper shelves to darker lower ones, yet still within a calm tonal balance.",
+          "emotional_summary": "Looking up through books toward open sky suggests quiet expansion of thought without urgency or overwhelm.",
+          "camera_framing": "Low angle from near the floor, capturing the tops of shelves and the window near the top of the frame.",
+          "lighting_palette": "Neutral daylight from outside merging with subdued interior tones; whites and browns kept soft and cohesive.",
+          "motion_emphasis": "Very slow cloud movement outside, creating nearly imperceptible shifts in light on the shelves.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "56d66d16-e013-4aca-be9c-cba1b22a83fb",
+      "title": "Coastal Cliff Path at Resting Tide",
+      "description": "A quiet, grounded coastal scene viewed from a grassy cliff path overlooking a calm sea. The water below undulates in broad, slow breaths, gently lapping against rocks. Wild grasses and small flowers flank the worn path, swaying only slightly in a light breeze. The horizon is soft and slightly hazy, with balanced, neutral daylight that neither dazzles nor dulls. The setting feels like a place where one has walked to pause, breathe with the sea, and let thoughts ebb and flow with the tide.",
+      "emotional_summary": "A broad, open calm that encourages expansive, unhurried breathing and a sense of spacious mental clarity.",
+      "ideas": [
+        {
+          "title": "Grass, Cliff, and Gentle Sea",
+          "visual_description": "Medium‑wide shot along the cliff edge, with the path on one side and the sea stretching out below. The grasses in the foreground move in gentle, asynchronous waves, while the ocean surface shimmers softly with slow, wide ripples. Distant rocks break the water into subtle, repeating patterns.",
+          "emotional_summary": "The synced yet distinct rhythms of grass and sea echo layered breathing—body and mind moving together but not identical.",
+          "camera_framing": "Slightly elevated, three‑quarter view capturing both path and water, with horizon placed high for emphasis on earth and sea.",
+          "lighting_palette": "Balanced neutrals—muted greens, soft grays, and gentle blue‑gray water under a lightly overcast sky.",
+          "motion_emphasis": "Slow sway of grasses and broad ocean undulations; nothing abrupt or directional, just continuous gentle motion.",
+          "loopability": true
+        },
+        {
+          "title": "Footsteps Paused at the Edge",
+          "visual_description": "Closer shot focusing on the end of the path where it nears the cliff, showing only the ground—compact soil, scattered pebbles, and short grass. No feet are visible, keeping the scene character‑neutral. Small petals occasionally loosen from nearby flowers and drift briefly before dropping out of frame. Below, a blurred, softly moving ocean is visible just beyond the cliff lip.",
+          "emotional_summary": "The paused path suggests a chosen moment of stillness, reflecting on the journey without needing to move forward yet.",
+          "camera_framing": "Low, ground‑level angle looking outward toward the drop, with the path in focus and the sea slightly defocused beyond.",
+          "lighting_palette": "Soft daylight on earth tones and muted greens, the sea rendered in gently desaturated blue‑gray for tonal harmony.",
+          "motion_emphasis": "Very small petal drifts and low‑frequency motion of the distant water, keeping movement subtle and secondary.",
+          "loopability": true
+        },
+        {
+          "title": "Horizons in Soft Haze",
+          "visual_description": "Wide shot focused on the horizon where the sea meets a lightly clouded sky. The cliff edge and grasses occupy only the lower strip of the frame, acting as a grounded anchor. Clouds move slowly, horizontally, while the ocean beneath them maintains a calm, repeating texture.",
+          "emotional_summary": "The expansive view invites mental spaciousness, giving thoughts room to soften and disperse into the distance.",
+          "camera_framing": "Wide, static composition with the horizon slightly above center, offering equal weight to sea and sky.",
+          "lighting_palette": "Muted, harmonious grays and blues with only gentle variation in brightness; no sharp sun or dark shadows.",
+          "motion_emphasis": "Gradual, near‑imperceptible cloud drift and subtle ocean shimmer, providing a very low‑intensity visual rhythm.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "402fb762-0925-4d1f-981f-fc3956c60d53",
+      "title": "Floating Garden Monastery",
+      "description": "(OTHERWORLDLY / MYSTICAL) A serene monastery complex built on interconnected stone platforms suspended above a vast, softly glowing sky sea. In a Ghibli‑inspired mystical realism, the floating terraces are covered in quiet gardens: moss paths, bonsai‑like trees, still ponds, and stone benches. The sky below and above is the same gentle gradient of muted blues and pale golds, blurring the notion of up and down. Ethereal paper lanterns hang from wooden beams, their warm light neutralized by the ambient glow so overall contrast remains soft. The atmosphere is thinly misty, with distant silhouettes of other floating gardens barely visible, drifting at a glacial pace.",
+      "emotional_summary": "A weightless sanctuary between heavens, where gravity on the mind seems to dissolve and meditation feels effortless.",
+      "ideas": [
+        {
+          "title": "Pond Over Endless Sky",
+          "visual_description": "Medium shot of a small rectangular pond set flush with the stone platform edge, so that its far side appears to merge directly into the glowing sky below. Lilies rest on the perfectly still surface, reflecting both the nearby trees and the infinite sky. The only motion is a slow‑moving ring spreading outward from a single droplet that falls at irregular but gentle intervals from an unseen source.",
+          "emotional_summary": "The delicate ripples reaching outward across water and into apparent infinity evoke subtle, expansive calm.",
+          "camera_framing": "Eye‑level, straight‑on shot framing the pond so its far edge aligns visually with the transition into open sky.",
+          "lighting_palette": "Balanced, cool‑warm blend of pale blues and soft golds, with slightly warmer stone tones; no harsh highlights.",
+          "motion_emphasis": "Tiny, occasional ripples on the pond and almost nonexistent drift of distant sky‑cloud textures.",
+          "loopability": true
+        },
+        {
+          "title": "Lanterns Suspended in Quiet Air",
+          "visual_description": "Upward‑angled view of a wooden beam with several paper lanterns hanging from it, swaying almost imperceptibly. Below them, the vast sky sea is softly blurred. The lanterns emit a muted inner glow that gently pulses with the ambient light, never overpowering the scene. Wisps of cloudlike mist slowly pass between them and the distant void.",
+          "emotional_summary": "The softly glowing lanterns act like steady inner awareness, gently luminous against a limitless backdrop of quiet.",
+          "camera_framing": "Low angle focusing on the lanterns in the upper frame, with the vast open sky sea filling the negative space beneath.",
+          "lighting_palette": "Warm‑neutral lantern light diffused heavily, set against a soft gradient of pale blue and cream sky tones.",
+          "motion_emphasis": "Subtle sway of lanterns and slowly drifting mist layers; motion is smooth, cyclical, and unhurried.",
+          "loopability": true
+        },
+        {
+          "title": "Moss Path to Nowhere and Everywhere",
+          "visual_description": "Long view down a moss‑covered stone path that stretches across several floating platforms, fading into mist before any end is visible. Low stone lanterns line the edges, unlit yet gently illuminated by the ambient glow. Tiny petals occasionally fall from a nearby dwarf tree and drift lazily off the side into the sky below.",
+          "emotional_summary": "The path suggests a journey without destination, encouraging the viewer to rest in the act of simply being on the way.",
+          "camera_framing": "Eye‑level shot centered on the path, using soft atmospheric perspective to let it taper into hazy light.",
+          "lighting_palette": "Muted greens of moss and stone grays bathed in neutral, diffuse sky glow, with minimal color and brightness contrast.",
+          "motion_emphasis": "Petals drifting slowly and the barest hint of platform drift relative to distant sky structures.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    },
+    {
+      "id": "ae70eee2-a84d-417b-9b76-b6ecaed1c1a7",
+      "title": "Moonlit Forest of Breathing Spirits",
+      "description": "(OTHERWORLDLY / MYSTICAL) A tranquil, slightly otherworldly forest under an oversized, softly glowing moon. The trees are realistic in form but their leaves carry a faint bioluminescent sheen, shimmering gently as if in sync with slow breaths. Small, translucent spirit orbs float near the forest floor, casting minimal, cool‑toned light that merges with the moonlight rather than contrasting sharply. A narrow stream winds through, its surface reflecting distorted moonlight and occasional passing spirits. The palette leans toward balanced cool neutrals with soft teal and desaturated indigo accents, keeping contrast low and soothing despite the mystical setting.",
+      "emotional_summary": "A protective, enchanted woodland where the boundary between breath, light, and life feels delicate and harmonious.",
+      "ideas": [
+        {
+          "title": "Spirits Over the Stream",
+          "visual_description": "Medium shot of the narrow stream with smooth stones along its banks. Several faintly glowing orbs drift slowly just above the water, their reflections stretching and compressing as they pass. Leaves overhead form a gentle canopy, their luminescent edges barely rippling in a nonexistent breeze, as if moved by the spirits’ passing alone.",
+          "emotional_summary": "The synchronized drift of spirits and reflections offers a soothing, almost hypnotic rhythm that quiets inner noise.",
+          "camera_framing": "Slightly elevated side view capturing both the stream surface and a section of the bank with overhanging branches.",
+          "lighting_palette": "Cool moonlit tones—soft blues and grays—with low‑intensity cyan glows from the orbs, all blended for tonal harmony.",
+          "motion_emphasis": "Slow horizontal drift of spirit orbs and subtle distortions on their reflections; stream surface moves in gentle, consistent flows.",
+          "loopability": true
+        },
+        {
+          "title": "Clearing Under the Oversized Moon",
+          "visual_description": "Wide shot of a small clearing where the trees part to reveal the large, diffused moon occupying much of the sky. The ground is covered in soft moss and scattered stones, with a single flat rock at the center suggesting a meditation seat. Faint spirit lights hover at a respectful distance around the clearing’s edge, like quiet guardians.",
+          "emotional_summary": "The scene embodies a feeling of being gently held by the environment, safe to be completely still and open.",
+          "camera_framing": "Centered, low‑angle wide shot that captures the stone in the foreground and the huge moon framed by treetops above.",
+          "lighting_palette": "Balanced cool‑neutral palette; moonlight is bright enough to define forms but diffused to avoid hard shadows.",
+          "motion_emphasis": "Very slow leaf shimmer along the canopy edges and almost unnoticeable pulsing of the spirit lights’ intensity.",
+          "loopability": true
+        },
+        {
+          "title": "Root Bridge of Silent Crossing",
+          "visual_description": "Side view of a natural bridge formed by intertwined tree roots curving over the stream. Spirit orbs move languidly under and occasionally through the roots, their glow softly illuminating the wood texture. Water trickles quietly beneath, with only small, consistent ripples where it meets stones.",
+          "emotional_summary": "The gentle crossing suggests transitions that are calm, supported, and free from urgency or danger.",
+          "camera_framing": "Medium shot aligned with the root bridge occupying the central band of the frame, stream below and dark forest depth behind.",
+          "lighting_palette": "Dim, cool grays and browns with subtle teal highlights where orbs pass; contrast remains muted and even.",
+          "motion_emphasis": "Slow, even float of spirits and consistent, low‑intensity water motion for a predictable, soothing pattern.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-20T20:44:03.556930",
+      "selected_at": null
+    }
+  ],
+  "config": {
+    "selected_exclusion_days": 10,
+    "generated_exclusion_days": 5,
+    "max_entries": 100,
+    "similarity_threshold_title": 0.85,
+    "similarity_threshold_description": 0.6,
+    "similarity_threshold_emotion": 0.6
+  }
+}
