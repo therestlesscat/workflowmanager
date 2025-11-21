@@ -50,15 +50,20 @@ class StatusDisplay:
         self.current_step = None
         self.current_step_name = None
 
-        # Token tracking - per session
+        # Token tracking - per session (backwards compat)
         self.session_prompt_tokens = 0
         self.session_completion_tokens = 0
         self.session_tokens = 0
 
-        # Token tracking - total (across all sessions/resumes)
+        # Token tracking - total (across all sessions/resumes) (backwards compat)
         self.total_prompt_tokens = 0
         self.total_completion_tokens = 0
         self.total_tokens = 0
+
+        # NEW: Per-model token tracking
+        self.last_call_tokens = {"total": 0, "by_model": []}
+        self.session_tokens_by_model = {"total": 0, "by_model": []}
+        self.total_tokens_by_model = {"total": 0, "by_model": []}
 
         # Change notification callback
         self._on_change_callback: Optional[Callable[[], None]] = None
@@ -189,23 +194,67 @@ class StatusDisplay:
                 self._status_client_forwarder.set_current_step(step_id, step_name)
         self._notify_change()
 
-    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int):
-        """Add token usage from an API call"""
+    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int, model: str = "unknown"):
+        """Add token usage from an API call with per-model tracking"""
+        _safe_print(f"[DEBUG] add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, model={model}, forwarder={self._status_client_forwarder}")
         with self.lock:
+            # Backwards compat: Update simple counters
             self.session_prompt_tokens += prompt_tokens
             self.session_completion_tokens += completion_tokens
             self.session_tokens += total_tokens
             self.total_prompt_tokens += prompt_tokens
             self.total_completion_tokens += completion_tokens
             self.total_tokens += total_tokens
+
+            # NEW: Update last call tokens
+            self.last_call_tokens = {
+                "total": total_tokens,
+                "by_model": [{
+                    "model": model,
+                    "prompt": prompt_tokens,
+                    "completion": completion_tokens,
+                    "total": total_tokens
+                }]
+            }
+
+            # NEW: Update session tokens by model
+            self._add_to_token_dict(self.session_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens)
+
+            # NEW: Update total tokens by model
+            self._add_to_token_dict(self.total_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens)
+
             if self._status_client_forwarder:
-                # Send both per-call and cumulative totals
+                # Send new format to status client
                 self._status_client_forwarder.add_tokens(
-                    prompt_tokens, completion_tokens, total_tokens,
-                    self.total_prompt_tokens, self.total_completion_tokens, self.total_tokens
+                    self.last_call_tokens,
+                    self.session_tokens_by_model,
+                    self.total_tokens_by_model
                 )
         # Notify to update the display
         self._notify_change()
+
+    def _add_to_token_dict(self, token_dict: dict, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int):
+        """Helper to add tokens to a by-model dictionary"""
+        # Find existing model entry or create new
+        found = False
+        for entry in token_dict["by_model"]:
+            if entry["model"] == model:
+                entry["prompt"] += prompt_tokens
+                entry["completion"] += completion_tokens
+                entry["total"] += total_tokens
+                found = True
+                break
+
+        if not found:
+            token_dict["by_model"].append({
+                "model": model,
+                "prompt": prompt_tokens,
+                "completion": completion_tokens,
+                "total": total_tokens
+            })
+
+        # Update total
+        token_dict["total"] = sum(e["total"] for e in token_dict["by_model"])
 
     def reset_session_tokens(self):
         """Reset session token counters (keeps total)"""

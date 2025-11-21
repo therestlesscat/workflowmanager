@@ -155,23 +155,21 @@ class SelectFromStructuredModule(Module):
                 # Display parent header (only on first child of each parent)
                 if child_idx == 0:
                     context.logger.info(f"Parent Item {parent_idx + 1}:")
-                    # Display parent fields (skip fields that don't exist or are empty)
+                    # Display parent fields
                     for field_name in parent_display_fields:
-                        if field_name in parent and parent[field_name]:
-                            value = parent[field_name]
-                            # Format field name nicely
-                            display_name = field_name.replace('_', ' ').title()
-                            context.logger.info(f"  {display_name}: {value}")
+                        value = parent.get(field_name, '')
+                        # Format field name nicely
+                        display_name = field_name.replace('_', ' ').title()
+                        context.logger.info(f"  {display_name}: {value}")
                     context.logger.info("")
 
                 # Display child
                 context.logger.info(f"  {i}.")
                 for field_name in child_display_fields:
-                    if field_name in child and child[field_name]:
-                        value = child[field_name]
-                        # Format field name nicely
-                        display_name = field_name.replace('_', ' ').title()
-                        context.logger.info(f"     {display_name}: {value}")
+                    value = child.get(field_name, '')
+                    # Format field name nicely
+                    display_name = field_name.replace('_', ' ').title()
+                    context.logger.info(f"     {display_name}: {value}")
                 context.logger.info("")
 
             context.logger.info("=" * 80)

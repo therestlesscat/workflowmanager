@@ -491,13 +491,23 @@ class OpenAICallModule(Module):
             OpenAICallModule.total_tokens += usage["total_tokens"]
 
             # Update status display with token usage
+            context.logger.debug(f"About to update status display: model={model}")
             try:
                 from engine.status_display import get_status_display
+                context.logger.debug("Imported get_status_display")
                 display = get_status_display()
-                display.add_tokens(usage["prompt_tokens"], usage["completion_tokens"], usage["total_tokens"])
-            except Exception:
-                # Silently fail if status display is not available
-                pass
+                context.logger.debug(f"Got display instance: {display}")
+                pt = usage["prompt_tokens"]
+                ct = usage["completion_tokens"]
+                tt = usage["total_tokens"]
+                context.logger.debug(f"Calling display.add_tokens(prompt={pt}, completion={ct}, total={tt}, model={model})")
+                display.add_tokens(pt, ct, tt, model)
+                context.logger.debug("add_tokens call completed")
+            except Exception as e:
+                # Log error for debugging
+                context.logger.debug(f"Failed to update status display with tokens: {e}")
+                import traceback
+                context.logger.debug(traceback.format_exc())
 
             context.logger.debug("=== OpenAI API Response ===")
             context.logger.debug(f"Response body: {cleaned_response[:500]}{'...' if len(cleaned_response) > 500 else ''}")
@@ -529,7 +539,14 @@ class OpenAICallModule(Module):
                 "response": parsed_response,
                 "response_text": cleaned_response,  # Keep original string for retries
                 "model": response.model,
-                "usage": usage
+                "usage": usage,
+                "token_usage": usage["total_tokens"],  # Backwards compatibility
+                "token_usage_detailed": {
+                    "model_used": model,  # Use requested model name (normalized)
+                    "prompt_tokens": usage["prompt_tokens"],
+                    "completion_tokens": usage["completion_tokens"],
+                    "total_tokens": usage["total_tokens"]
+                }
             }
 
         except Exception as e:

@@ -477,34 +477,32 @@ class WorkflowManager:
             self.context.logger.info(f"Completed at: {timestamp}")
             self.context.logger.info("")
             self.context.logger.info("All steps have been completed.")
+            self.context.logger.info("Type 'fresh' to start over (this will overwrite the resume file), or press Ctrl+C to exit: ")
 
-            # Loop until valid input
-            while True:
-                self.context.logger.info("Type 'f' to start FRESH, or press Ctrl+C to exit: ")
+            try:
+                user_input = self._get_input("> ").lower()
+                self.context.logger.info("")
 
-                try:
-                    user_input = self._get_input("> ").lower().strip()
+                if user_input == 'fresh':
+                    self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                    # Clear retry history when starting fresh
+                    self.retry_manager.history.clear()
+                    # Clean up workspace files (keep logs)
+                    self._cleanup_workspace_files()
                     self.context.logger.info("")
-
-                    if user_input == 'f':
-                        self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
-                        # Clear retry history when starting fresh
-                        self.retry_manager.history.clear()
-                        # Clean up workspace files (keep logs)
-                        self._cleanup_workspace_files()
-                        self.context.logger.info("")
-                        return None
-                    else:
-                        self.context.logger.info("Invalid input. Please type 'f' for fresh, or press Ctrl+C to exit.")
-                        self.context.logger.info("")
-                        continue
-
-                except (KeyboardInterrupt, EOFError):
-                    self.context.logger.info("")
-                    self.context.logger.info("Exiting.")
+                    return None
+                else:
+                    self.context.logger.info("Workflow already complete. Exiting.")
                     self.context.logger.info("")
                     import sys
                     sys.exit(0)
+
+            except (KeyboardInterrupt, EOFError):
+                self.context.logger.info("")
+                self.context.logger.info("Exiting.")
+                self.context.logger.info("")
+                import sys
+                sys.exit(0)
 
         next_step_id = steps[next_step_index].get('step_id', 'unknown')
 
@@ -516,66 +514,60 @@ class WorkflowManager:
         self.context.logger.info(f"Saved at: {timestamp}")
         self.context.logger.info(f"Next step would be: {next_step_id}")
         self.context.logger.info("")
+        self.context.logger.info("Would you like to resume from where you left off?")
+        self.context.logger.info("Press Enter to RESUME, or type 'fresh' to start over: ")
 
-        # Loop until valid input
-        while True:
-            self.context.logger.info("Type 'r' to RESUME, 'f' to start FRESH: ")
+        try:
+            user_input = self._get_input("> ").lower()
+            self.context.logger.info("")
 
-            try:
-                user_input = self._get_input("> ").lower().strip()
-                self.context.logger.info("")
-
-                if user_input == 'f':
-                    self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
-                    # Clear retry history when starting fresh
-                    self.retry_manager.history.clear()
-                    # Clean up workspace files (keep logs)
-                    self._cleanup_workspace_files()
-                    self.context.logger.info("")
-                    return None
-                elif user_input == 'r':
-                    # Store the full saved state for status display to use
-                    self._loaded_state = saved_state
-
-                    # Restore state - support both old flat format and new grouped format
-                    state_by_step = saved_state.get('state_by_step', {})
-                    if state_by_step:
-                        # New grouped format
-                        total_vars = 0
-                        for step_id_key, step_vars in state_by_step.items():
-                            for key, value in step_vars.items():
-                                self.state.set(key, value)
-                                self.state.state_step_mapping[key] = step_id_key
-                                total_vars += 1
-                        self.context.logger.info(f"Resuming from step: {next_step_id}")
-                        self.context.logger.info(f"Restored {total_vars} state variables from {len(state_by_step)} steps")
-                    else:
-                        # Old flat format (backward compatibility)
-                        state_data = saved_state.get('state', {})
-                        for key, value in state_data.items():
-                            self.state.set(key, value)
-                        self.context.logger.info(f"Resuming from step: {next_step_id}")
-                        self.context.logger.info(f"Restored {len(state_data)} state variables")
-
-                    # Restore retry history if available
-                    retry_history = saved_state.get('retry_history', {})
-                    if retry_history:
-                        self.retry_manager.history = retry_history
-                        total_attempts = sum(len(attempts) for attempts in retry_history.values())
-                        self.context.logger.info(f"Restored retry history: {len(retry_history)} modules, {total_attempts} total attempts")
-
-                    self.context.logger.info("")
-                    return next_step_index
-                else:
-                    self.context.logger.info("Invalid input. Please type 'r' to resume or 'f' for fresh.")
-                    self.context.logger.info("")
-                    continue
-
-            except (KeyboardInterrupt, EOFError):
-                self.context.logger.info("")
-                self.context.logger.info("Starting fresh workflow")
+            if user_input == 'fresh':
+                self.context.logger.info("Starting fresh workflow (saved state will be overwritten)")
+                # Clear retry history when starting fresh
+                self.retry_manager.history.clear()
+                # Clean up workspace files (keep logs)
+                self._cleanup_workspace_files()
                 self.context.logger.info("")
                 return None
+            else:
+                # Store the full saved state for status display to use
+                self._loaded_state = saved_state
+
+                # Restore state - support both old flat format and new grouped format
+                state_by_step = saved_state.get('state_by_step', {})
+                if state_by_step:
+                    # New grouped format
+                    total_vars = 0
+                    for step_id_key, step_vars in state_by_step.items():
+                        for key, value in step_vars.items():
+                            self.state.set(key, value)
+                            self.state.state_step_mapping[key] = step_id_key
+                            total_vars += 1
+                    self.context.logger.info(f"Resuming from step: {next_step_id}")
+                    self.context.logger.info(f"Restored {total_vars} state variables from {len(state_by_step)} steps")
+                else:
+                    # Old flat format (backward compatibility)
+                    state_data = saved_state.get('state', {})
+                    for key, value in state_data.items():
+                        self.state.set(key, value)
+                    self.context.logger.info(f"Resuming from step: {next_step_id}")
+                    self.context.logger.info(f"Restored {len(state_data)} state variables")
+
+                # Restore retry history if available
+                retry_history = saved_state.get('retry_history', {})
+                if retry_history:
+                    self.retry_manager.history = retry_history
+                    total_attempts = sum(len(attempts) for attempts in retry_history.values())
+                    self.context.logger.info(f"Restored retry history: {len(retry_history)} modules, {total_attempts} total attempts")
+
+                self.context.logger.info("")
+                return next_step_index
+
+        except (KeyboardInterrupt, EOFError):
+            self.context.logger.info("")
+            self.context.logger.info("Starting fresh workflow")
+            self.context.logger.info("")
+            return None
 
     def _replace_step_templates(self, value: Any, step_number: int, step_id: str, total_steps: int) -> Any:
         """
@@ -632,7 +624,7 @@ class WorkflowManager:
             try:
                 import sys
                 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
-                from status_dev.status_client import StatusClientWrapper
+                from status.status_client import StatusClientWrapper
 
                 self.status_client = StatusClientWrapper(
                     status_port=self.status_port,
@@ -732,13 +724,11 @@ class WorkflowManager:
                     if self.state.has('_jump_back_step_id'):
                         target_step_id = self.state.get('_jump_back_step_id')
                         target_module_index = self.state.get('_jump_back_module_index')
-                        target_module_name = self.state.get('_jump_back_target_module_name')
-                        self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}, target_module_name={target_module_name}")
+                        self.context.logger.debug(f"Jump back detected: target_step_id={target_step_id}, target_module_index={target_module_index}")
 
                         # Clear the flags
                         self.state.delete('_jump_back_step_id')
                         self.state.delete('_jump_back_module_index')
-                        self.state.delete('_jump_back_target_module_name')
 
                         # Find the target step index
                         target_step_index = None
@@ -755,27 +745,12 @@ class WorkflowManager:
                         self.context.logger.info(f"Clearing state from {target_step_id} onwards...")
 
                         # Clear retry history for modules in target step and onwards
-                        # EXCEPTION: Don't clear modules that come AFTER the target module in the same step
-                        # This allows conversation history to persist when jumping back within a step
                         modules_to_clear = []
-                        # target_module_name was already retrieved from state above
-                        found_target = False
-
                         for step_idx in range(target_step_index, len(steps)):
                             step = steps[step_idx]
                             for module_config in step.get('modules', []):
                                 module_id = module_config.get('module_id')
                                 module_name = module_config.get('name')
-                                current_module_key = module_name or module_id
-
-                                # If this is the target step and we haven't found the target module yet
-                                if step_idx == target_step_index and target_module_name:
-                                    if current_module_key == target_module_name:
-                                        found_target = True
-                                    # Don't clear modules that come after the target in the same step
-                                    if not found_target:
-                                        continue
-
                                 # Retry history is keyed by module name if available, otherwise module_id
                                 if module_name:
                                     modules_to_clear.append(module_name)
@@ -1038,10 +1013,9 @@ class WorkflowManager:
                     self.context.logger.info("")
 
                     # Set a flag to restart from specific point
-                    self.context.logger.debug(f"Setting jump_back flags: target_step_id={target_step_id}, target_module_index={target_module_index}, target_module_name={module_target}")
+                    self.context.logger.debug(f"Setting jump_back flags: target_step_id={target_step_id}, target_module_index={target_module_index}")
                     self.state.set('_jump_back_step_id', target_step_id)
                     self.state.set('_jump_back_module_index', target_module_index)
-                    self.state.set('_jump_back_target_module_name', module_target)
                     self.context.logger.debug(f"Jump_back flags set. State has flag: {self.state.has('_jump_back_step_id')}")
 
                     # Exit current step to trigger restart
