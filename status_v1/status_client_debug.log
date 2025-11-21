@@ -2388,984 +2388,180 @@ port=29876, project_folder=D:\OMS\2025-11-20\oms3, workflow_name=unnamed
 [2025-11-20 10:38:06.274231] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 464, 'last_call_completion_tokens': 4441, 'last_call_tokens': 4905, 'total_prompt_tokens': 464, 'total_completion_tokens': 4441, 'total_tokens': 4905}
 [2025-11-20 10:38:06.274231] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 464, "last_call_completion_tokens": 4441, "last_call_tokens": 4905, "total_prompt_tokens": 464, "total_completion_tokens": 4441, "total_tokens": 4905}}
 [2025-11-20 10:38:06.274231] send_update: Message sent successfully
+[2025-11-20 11:05:04.796323] send_update called: connected=True, project_id=106874a6, updates={'aesthetic_title': 'Riverside Revision Bench', 'aesthetic_description': 'A quiet concrete bench by a slow city canal. Tree shadows slide across a worn spiral notebook; calm water mirrors a muted sky. Subtle page corners lift with the breeze; pencil marks feel deliberate. The scene sits in a realistic, grounded anime/lofi look with clean lines and soft grain.', 'aesthetic_emotional_summary': 'Measured calm and gently earned clarity; the river?s steady flow mirrors incremental self-growth.'}
+[2025-11-20 11:05:04.796323] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"aesthetic_title": "Riverside Revision Bench", "aesthetic_description": "A quiet concrete bench by a slow city canal. Tree shadows slide across a worn spiral notebook; calm water mirrors a muted sky. Subtle page corners lift with the breeze; pencil marks feel deliberate. The scene sits in a realistic, grounded anime/lofi look with clean lines and soft grain.", "aesthetic_emotional_summary": "Measured calm and gently earned clarity; the river?s steady flow mirrors incremental self-growth."}}
+[2025-11-20 11:05:04.796323] send_update: Message sent successfully
+[2025-11-20 11:05:04.796323] send_update called: connected=True, project_id=106874a6, updates={'idea_title': 'Skimming Leaves', 'idea_visual': 'Top-down on the canal surface near the bench; two small leaves drift through a mirrored patch of overcast sky and the student?s faint silhouette.', 'idea_emotional_summary': 'Self seen in passing?gentle recognition without judgment.'}
+[2025-11-20 11:05:04.796323] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"idea_title": "Skimming Leaves", "idea_visual": "Top-down on the canal surface near the bench; two small leaves drift through a mirrored patch of overcast sky and the student?s faint silhouette.", "idea_emotional_summary": "Self seen in passing?gentle recognition without judgment."}}
+[2025-11-20 11:05:04.796323] send_update: Message sent successfully
+[2025-11-20 11:06:22.838650] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 1976, 'last_call_completion_tokens': 2806, 'last_call_tokens': 4782, 'total_prompt_tokens': 2440, 'total_completion_tokens': 7247, 'total_tokens': 9687}
+[2025-11-20 11:06:22.839730] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 1976, "last_call_completion_tokens": 2806, "last_call_tokens": 4782, "total_prompt_tokens": 2440, "total_completion_tokens": 7247, "total_tokens": 9687}}
+[2025-11-20 11:06:22.839730] send_update: Message sent successfully
+[2025-11-20 11:06:22.846520] send_update called: connected=True, project_id=106874a6, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
+[2025-11-20 11:06:22.846520] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
+[2025-11-20 11:06:22.846520] send_update: Message sent successfully
+[2025-11-20 11:07:43.360540] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 3332, 'last_call_completion_tokens': 4490, 'last_call_tokens': 7822, 'total_prompt_tokens': 5772, 'total_completion_tokens': 11737, 'total_tokens': 17509}
+[2025-11-20 11:07:43.360540] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 3332, "last_call_completion_tokens": 4490, "last_call_tokens": 7822, "total_prompt_tokens": 5772, "total_completion_tokens": 11737, "total_tokens": 17509}}
+[2025-11-20 11:07:43.360540] send_update: Message sent successfully
+[2025-11-20 11:36:42.018466] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 5854, 'last_call_completion_tokens': 5997, 'last_call_tokens': 11851, 'total_prompt_tokens': 11626, 'total_completion_tokens': 17734, 'total_tokens': 29360}
+[2025-11-20 11:36:42.018466] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 5854, "last_call_completion_tokens": 5997, "last_call_tokens": 11851, "total_prompt_tokens": 11626, "total_completion_tokens": 17734, "total_tokens": 29360}}
+[2025-11-20 11:36:42.019490] send_update: Message sent successfully
+[2025-11-20 11:48:06.021789] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 8601, 'last_call_completion_tokens': 4557, 'last_call_tokens': 13158, 'total_prompt_tokens': 20227, 'total_completion_tokens': 22291, 'total_tokens': 42518}
+[2025-11-20 11:48:06.021789] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 8601, "last_call_completion_tokens": 4557, "last_call_tokens": 13158, "total_prompt_tokens": 20227, "total_completion_tokens": 22291, "total_tokens": 42518}}
+[2025-11-20 11:48:06.022297] send_update: Message sent successfully
+[2025-11-20 11:55:01.857438] send_update called: connected=True, project_id=106874a6, updates={'current_step': 'video_prompt_generation', 'current_step_name': 'Step 3: Image ? Video Prompt Generation'}
+[2025-11-20 11:55:01.857438] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"current_step": "video_prompt_generation", "current_step_name": "Step 3: Image ? Video Prompt Generation"}}
+[2025-11-20 11:55:01.857438] send_update: Message sent successfully
+[2025-11-20 11:57:16.059360] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 4235, 'last_call_completion_tokens': 4853, 'last_call_tokens': 9088, 'total_prompt_tokens': 24462, 'total_completion_tokens': 27144, 'total_tokens': 51606}
+[2025-11-20 11:57:16.059360] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 4235, "last_call_completion_tokens": 4853, "last_call_tokens": 9088, "total_prompt_tokens": 24462, "total_completion_tokens": 27144, "total_tokens": 51606}}
+[2025-11-20 11:57:16.059360] send_update: Message sent successfully
+[2025-11-20 12:13:49.377646] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 3462, 'last_call_completion_tokens': 4865, 'last_call_tokens': 8327, 'total_prompt_tokens': 27924, 'total_completion_tokens': 32009, 'total_tokens': 59933}
+[2025-11-20 12:13:49.377646] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 3462, "last_call_completion_tokens": 4865, "last_call_tokens": 8327, "total_prompt_tokens": 27924, "total_completion_tokens": 32009, "total_tokens": 59933}}
+[2025-11-20 12:13:49.377646] send_update: Message sent successfully
+[2025-11-20 12:14:19.965374] send_update called: connected=True, project_id=106874a6, updates={'current_step': 'video_prompt_generation', 'current_step_name': 'Step {step_number}: Image ? Video Prompt Generation'}
+[2025-11-20 12:14:19.965374] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"current_step": "video_prompt_generation", "current_step_name": "Step {step_number}: Image ? Video Prompt Generation"}}
+[2025-11-20 12:14:19.965374] send_update: Message sent successfully
+[2025-11-20 12:16:25.082802] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 4235, 'last_call_completion_tokens': 3719, 'last_call_tokens': 7954, 'total_prompt_tokens': 32159, 'total_completion_tokens': 35728, 'total_tokens': 67887}
+[2025-11-20 12:16:25.082802] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 4235, "last_call_completion_tokens": 3719, "last_call_tokens": 7954, "total_prompt_tokens": 32159, "total_completion_tokens": 35728, "total_tokens": 67887}}
+[2025-11-20 12:16:25.082802] send_update: Message sent successfully
+[2025-11-20 12:18:22.874329] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 10134, 'last_call_completion_tokens': 2573, 'last_call_tokens': 12707, 'total_prompt_tokens': 42293, 'total_completion_tokens': 38301, 'total_tokens': 80594}
+[2025-11-20 12:18:22.874329] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 10134, "last_call_completion_tokens": 2573, "last_call_tokens": 12707, "total_prompt_tokens": 42293, "total_completion_tokens": 38301, "total_tokens": 80594}}
+[2025-11-20 12:18:22.874329] send_update: Message sent successfully
+[2025-11-20 12:30:33.866483] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 1831, 'last_call_completion_tokens': 6896, 'last_call_tokens': 8727, 'total_prompt_tokens': 44124, 'total_completion_tokens': 45197, 'total_tokens': 89321}
+[2025-11-20 12:30:33.866483] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 1831, "last_call_completion_tokens": 6896, "last_call_tokens": 8727, "total_prompt_tokens": 44124, "total_completion_tokens": 45197, "total_tokens": 89321}}
+[2025-11-20 12:30:33.866483] send_update: Message sent successfully
+[2025-11-20 12:49:07.119133] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 1874, 'last_call_completion_tokens': 13422, 'last_call_tokens': 15296, 'total_prompt_tokens': 45998, 'total_completion_tokens': 58619, 'total_tokens': 104617}
+[2025-11-20 12:49:07.119133] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 1874, "last_call_completion_tokens": 13422, "last_call_tokens": 15296, "total_prompt_tokens": 45998, "total_completion_tokens": 58619, "total_tokens": 104617}}
+[2025-11-20 12:49:07.119133] send_update: Message sent successfully
+[2025-11-20 12:53:28.686382] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 2344, 'last_call_completion_tokens': 4882, 'last_call_tokens': 7226, 'total_prompt_tokens': 48342, 'total_completion_tokens': 63501, 'total_tokens': 111843}
+[2025-11-20 12:53:28.686382] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 2344, "last_call_completion_tokens": 4882, "last_call_tokens": 7226, "total_prompt_tokens": 48342, "total_completion_tokens": 63501, "total_tokens": 111843}}
+[2025-11-20 12:53:28.686382] send_update: Message sent successfully
+[2025-11-20 12:57:13.695194] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 1848, 'last_call_completion_tokens': 2117, 'last_call_tokens': 3965, 'total_prompt_tokens': 50190, 'total_completion_tokens': 65618, 'total_tokens': 115808}
+[2025-11-20 12:57:13.695194] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 1848, "last_call_completion_tokens": 2117, "last_call_tokens": 3965, "total_prompt_tokens": 50190, "total_completion_tokens": 65618, "total_tokens": 115808}}
+[2025-11-20 12:57:13.695194] send_update: Message sent successfully
+[2025-11-20 12:59:28.297570] send_update called: connected=True, project_id=106874a6, updates={'last_call_prompt_tokens': 2413, 'last_call_completion_tokens': 4707, 'last_call_tokens': 7120, 'total_prompt_tokens': 52603, 'total_completion_tokens': 70325, 'total_tokens': 122928}
+[2025-11-20 12:59:28.297570] send_update: Sending message: {"type": "update", "project_id": "106874a6", "updates": {"last_call_prompt_tokens": 2413, "last_call_completion_tokens": 4707, "last_call_tokens": 7120, "total_prompt_tokens": 52603, "total_completion_tokens": 70325, "total_tokens": 122928}}
+[2025-11-20 12:59:28.297570] send_update: Message sent successfully
 
-=== Status Client Created at 2025-11-20 11:41:53.920168 ===
-port=29876, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 11:41:53.928306] send_update called: connected=True, project_id=0dc11099, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 11:41:53.928306] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 11:41:53.928306] send_update: Message sent successfully
-[2025-11-20 11:41:54.896396] send_update called: connected=True, project_id=0dc11099, updates={'duration': 15}
-[2025-11-20 11:41:54.896396] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"duration": 15}}
-[2025-11-20 11:41:54.896396] send_update: Message sent successfully
-[2025-11-20 11:41:55.199831] send_update called: connected=True, project_id=0dc11099, updates={'tones': ['Gratitude']}
-[2025-11-20 11:41:55.199831] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 11:41:55.199831] send_update: Message sent successfully
-[2025-11-20 11:41:55.524497] send_update called: connected=True, project_id=0dc11099, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 11:41:55.524497] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 11:41:55.524497] send_update: Message sent successfully
-[2025-11-20 11:41:55.874544] send_update called: connected=True, project_id=0dc11099, updates={'brightness': 'Bright Morning'}
-[2025-11-20 11:41:55.874544] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 11:41:55.874544] send_update: Message sent successfully
-[2025-11-20 11:41:57.113303] send_update called: connected=True, project_id=0dc11099, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 11:41:57.113303] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 11:41:57.113303] send_update: Message sent successfully
-[2025-11-20 11:41:57.795559] send_update called: connected=True, project_id=0dc11099, updates={'motion_strength': 'Subtle'}
-[2025-11-20 11:41:57.795559] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 11:41:57.795559] send_update: Message sent successfully
-[2025-11-20 11:43:09.903030] send_update called: connected=True, project_id=0dc11099, updates={'last_call_tokens': {'total': 6211, 'by_model': [{'model': 'gpt-4o', 'prompt': 3383, 'completion': 2828, 'total': 6211}]}, 'session_tokens': {'total': 6211, 'by_model': [{'model': 'gpt-4o', 'prompt': 3383, 'completion': 2828, 'total': 6211}]}, 'total_tokens': {'total': 6211, 'by_model': [{'model': 'gpt-4o', 'prompt': 3383, 'completion': 2828, 'total': 6211}]}}
-[2025-11-20 11:43:09.903030] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"last_call_tokens": {"total": 6211, "by_model": [{"model": "gpt-4o", "prompt": 3383, "completion": 2828, "total": 6211}]}, "session_tokens": {"total": 6211, "by_model": [{"model": "gpt-4o", "prompt": 3383, "completion": 2828, "total": 6211}]}, "total_tokens": {"total": 6211, "by_model": [{"model": "gpt-4o", "prompt": 3383, "completion": 2828, "total": 6211}]}}}
-[2025-11-20 11:43:09.903030] send_update: Message sent successfully
+=== Status Client Created at 2025-11-20 13:13:16.211530 ===
+port=29876, project_folder=D:\OMS\2025-11-20\oms4, workflow_name=unnamed
+[2025-11-20 13:13:16.231979] send_update called: connected=True, project_id=ce0fdd78, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
+[2025-11-20 13:13:16.231979] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
+[2025-11-20 13:13:16.231979] send_update: Message sent successfully
+[2025-11-20 13:13:17.964392] send_update called: connected=True, project_id=ce0fdd78, updates={'duration': 60}
+[2025-11-20 13:13:17.964392] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"duration": 60}}
+[2025-11-20 13:13:17.964392] send_update: Message sent successfully
+[2025-11-20 13:13:41.390449] send_update called: connected=True, project_id=ce0fdd78, updates={'tones': ['Momentum', 'Achievement']}
+[2025-11-20 13:13:41.390449] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"tones": ["Momentum", "Achievement"]}}
+[2025-11-20 13:13:41.390449] send_update: Message sent successfully
+[2025-11-20 13:14:28.482830] send_update called: connected=True, project_id=ce0fdd78, updates={'theme': 'Courage / Action'}
+[2025-11-20 13:14:28.482830] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"theme": "Courage / Action"}}
+[2025-11-20 13:14:28.482830] send_update: Message sent successfully
+[2025-11-20 13:14:30.539508] send_update called: connected=True, project_id=ce0fdd78, updates={'brightness': 'Bright Morning'}
+[2025-11-20 13:14:30.539508] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"brightness": "Bright Morning"}}
+[2025-11-20 13:14:30.539508] send_update: Message sent successfully
+[2025-11-20 13:14:33.805921] send_update called: connected=True, project_id=ce0fdd78, updates={'visual_style': 'Stylized Ethereal'}
+[2025-11-20 13:14:33.805921] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"visual_style": "Stylized Ethereal"}}
+[2025-11-20 13:14:33.805921] send_update: Message sent successfully
+[2025-11-20 13:14:35.719754] send_update called: connected=True, project_id=ce0fdd78, updates={'motion_strength': 'Pronounced'}
+[2025-11-20 13:14:35.719754] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"motion_strength": "Pronounced"}}
+[2025-11-20 13:14:35.719754] send_update: Message sent successfully
+[2025-11-20 13:16:51.975022] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 474, 'last_call_completion_tokens': 4718, 'last_call_tokens': 5192, 'total_prompt_tokens': 474, 'total_completion_tokens': 4718, 'total_tokens': 5192}
+[2025-11-20 13:16:51.975022] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 474, "last_call_completion_tokens": 4718, "last_call_tokens": 5192, "total_prompt_tokens": 474, "total_completion_tokens": 4718, "total_tokens": 5192}}
+[2025-11-20 13:16:51.975022] send_update: Message sent successfully
+[2025-11-20 13:20:33.556971] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 3498, 'last_call_completion_tokens': 5829, 'last_call_tokens': 9327, 'total_prompt_tokens': 3972, 'total_completion_tokens': 10547, 'total_tokens': 14519}
+[2025-11-20 13:20:33.556971] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 3498, "last_call_completion_tokens": 5829, "last_call_tokens": 9327, "total_prompt_tokens": 3972, "total_completion_tokens": 10547, "total_tokens": 14519}}
+[2025-11-20 13:20:33.556971] send_update: Message sent successfully
+[2025-11-20 13:22:11.483889] send_update called: connected=True, project_id=ce0fdd78, updates={'aesthetic_title': 'Sun-Baked Stairway Cascade', 'aesthetic_description': 'A terraced hillside town with sunlit stone steps, terracotta roofs, and whitewashed walls. Morning breeze funnels through alleyways, tossing petals from balcony planters. Crisp architectural lines meet soft, dreamy color transitions as light advances down the steps like a measured tide.', 'aesthetic_emotional_summary': 'Ascending calm?the courage to take the next step, turning climb into cadence.'}
+[2025-11-20 13:22:11.483889] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"aesthetic_title": "Sun-Baked Stairway Cascade", "aesthetic_description": "A terraced hillside town with sunlit stone steps, terracotta roofs, and whitewashed walls. Morning breeze funnels through alleyways, tossing petals from balcony planters. Crisp architectural lines meet soft, dreamy color transitions as light advances down the steps like a measured tide.", "aesthetic_emotional_summary": "Ascending calm?the courage to take the next step, turning climb into cadence."}}
+[2025-11-20 13:22:11.483889] send_update: Message sent successfully
+[2025-11-20 13:22:11.484892] send_update called: connected=True, project_id=ce0fdd78, updates={'idea_title': 'Upstep Rhythm', 'idea_visual': 'A determined ascent up an endless stair run; petals tumble past in counterflow while sun bands crawl down stucco and handrails.', 'idea_emotional_summary': 'Effort aligned with place?the stairs become a metronome for progress.'}
+[2025-11-20 13:22:11.484892] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"idea_title": "Upstep Rhythm", "idea_visual": "A determined ascent up an endless stair run; petals tumble past in counterflow while sun bands crawl down stucco and handrails.", "idea_emotional_summary": "Effort aligned with place?the stairs become a metronome for progress."}}
+[2025-11-20 13:22:11.484892] send_update: Message sent successfully
+[2025-11-20 13:24:02.770190] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 2006, 'last_call_completion_tokens': 3852, 'last_call_tokens': 5858, 'total_prompt_tokens': 5978, 'total_completion_tokens': 14399, 'total_tokens': 20377}
+[2025-11-20 13:24:02.770190] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 2006, "last_call_completion_tokens": 3852, "last_call_tokens": 5858, "total_prompt_tokens": 5978, "total_completion_tokens": 14399, "total_tokens": 20377}}
+[2025-11-20 13:24:02.771352] send_update: Message sent successfully
+[2025-11-20 13:24:02.778049] send_update called: connected=True, project_id=ce0fdd78, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
+[2025-11-20 13:24:02.778980] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
+[2025-11-20 13:24:02.778980] send_update: Message sent successfully
+[2025-11-20 13:26:50.760869] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 3386, 'last_call_completion_tokens': 5002, 'last_call_tokens': 8388, 'total_prompt_tokens': 9364, 'total_completion_tokens': 19401, 'total_tokens': 28765}
+[2025-11-20 13:26:50.760869] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 3386, "last_call_completion_tokens": 5002, "last_call_tokens": 8388, "total_prompt_tokens": 9364, "total_completion_tokens": 19401, "total_tokens": 28765}}
+[2025-11-20 13:26:50.760869] send_update: Message sent successfully
+[2025-11-20 13:33:51.899255] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 9408, 'last_call_completion_tokens': 4208, 'last_call_tokens': 13616, 'total_prompt_tokens': 18772, 'total_completion_tokens': 23609, 'total_tokens': 42381}
+[2025-11-20 13:33:51.899255] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 9408, "last_call_completion_tokens": 4208, "last_call_tokens": 13616, "total_prompt_tokens": 18772, "total_completion_tokens": 23609, "total_tokens": 42381}}
+[2025-11-20 13:33:51.899255] send_update: Message sent successfully
+[2025-11-20 13:39:34.088055] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 12266, 'last_call_completion_tokens': 4104, 'last_call_tokens': 16370, 'total_prompt_tokens': 31038, 'total_completion_tokens': 27713, 'total_tokens': 58751}
+[2025-11-20 13:39:34.088055] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 12266, "last_call_completion_tokens": 4104, "last_call_tokens": 16370, "total_prompt_tokens": 31038, "total_completion_tokens": 27713, "total_tokens": 58751}}
+[2025-11-20 13:39:34.088055] send_update: Message sent successfully
+[2025-11-20 13:43:30.629447] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 15102, 'last_call_completion_tokens': 3893, 'last_call_tokens': 18995, 'total_prompt_tokens': 46140, 'total_completion_tokens': 31606, 'total_tokens': 77746}
+[2025-11-20 13:43:30.629447] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 15102, "last_call_completion_tokens": 3893, "last_call_tokens": 18995, "total_prompt_tokens": 46140, "total_completion_tokens": 31606, "total_tokens": 77746}}
+[2025-11-20 13:43:30.629447] send_update: Message sent successfully
+[2025-11-20 14:01:10.400615] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 17860, 'last_call_completion_tokens': 3899, 'last_call_tokens': 21759, 'total_prompt_tokens': 64000, 'total_completion_tokens': 35505, 'total_tokens': 99505}
+[2025-11-20 14:01:10.400615] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 17860, "last_call_completion_tokens": 3899, "last_call_tokens": 21759, "total_prompt_tokens": 64000, "total_completion_tokens": 35505, "total_tokens": 99505}}
+[2025-11-20 14:01:10.400615] send_update: Message sent successfully
+[2025-11-20 14:08:06.324214] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 20652, 'last_call_completion_tokens': 4542, 'last_call_tokens': 25194, 'total_prompt_tokens': 84652, 'total_completion_tokens': 40047, 'total_tokens': 124699}
+[2025-11-20 14:08:06.324214] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 20652, "last_call_completion_tokens": 4542, "last_call_tokens": 25194, "total_prompt_tokens": 84652, "total_completion_tokens": 40047, "total_tokens": 124699}}
+[2025-11-20 14:08:06.324214] send_update: Message sent successfully
+[2025-11-20 14:20:22.630088] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 23318, 'last_call_completion_tokens': 4026, 'last_call_tokens': 27344, 'total_prompt_tokens': 107970, 'total_completion_tokens': 44073, 'total_tokens': 152043}
+[2025-11-20 14:20:22.630088] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 23318, "last_call_completion_tokens": 4026, "last_call_tokens": 27344, "total_prompt_tokens": 107970, "total_completion_tokens": 44073, "total_tokens": 152043}}
+[2025-11-20 14:20:22.631424] send_update: Message sent successfully
+[2025-11-20 14:31:46.969218] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 512, 'last_call_completion_tokens': 5183, 'last_call_tokens': 5695, 'total_prompt_tokens': 108482, 'total_completion_tokens': 49256, 'total_tokens': 157738}
+[2025-11-20 14:31:46.969218] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 512, "last_call_completion_tokens": 5183, "last_call_tokens": 5695, "total_prompt_tokens": 108482, "total_completion_tokens": 49256, "total_tokens": 157738}}
+[2025-11-20 14:31:46.969218] send_update: Message sent successfully
+[2025-11-20 14:32:51.921131] send_update called: connected=True, project_id=ce0fdd78, updates={'aesthetic_title': 'Aerolith Causeway at First Light', 'aesthetic_description': 'Otherworldly sky-road of floating stone tiles threading through bright morning clouds. Translucent wind-streamers arc between slabs; the horizon gleams with soft-bloom highlights. Stylized-ethereal color fades, yet crisp glints on stone edges add an architectural tone.', 'aesthetic_emotional_summary': 'Exhilaration and resolve?each step into open sky affirms courage and momentum toward an earned horizon.'}
+[2025-11-20 14:32:51.921131] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"aesthetic_title": "Aerolith Causeway at First Light", "aesthetic_description": "Otherworldly sky-road of floating stone tiles threading through bright morning clouds. Translucent wind-streamers arc between slabs; the horizon gleams with soft-bloom highlights. Stylized-ethereal color fades, yet crisp glints on stone edges add an architectural tone.", "aesthetic_emotional_summary": "Exhilaration and resolve?each step into open sky affirms courage and momentum toward an earned horizon."}}
+[2025-11-20 14:32:51.921131] send_update: Message sent successfully
+[2025-11-20 14:32:51.922137] send_update called: connected=True, project_id=ce0fdd78, updates={'idea_title': 'Headwind Sprint', 'idea_visual': 'A lone figure dashes across staggered stones as wind-ribbons whip forward, cloud fields sliding beneath. Cumulus cast soft shadows over textured basalt.', 'idea_emotional_summary': 'Leaning into resistance, bravery becomes motion.'}
+[2025-11-20 14:32:51.922137] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"idea_title": "Headwind Sprint", "idea_visual": "A lone figure dashes across staggered stones as wind-ribbons whip forward, cloud fields sliding beneath. Cumulus cast soft shadows over textured basalt.", "idea_emotional_summary": "Leaning into resistance, bravery becomes motion."}}
+[2025-11-20 14:32:51.922137] send_update: Message sent successfully
+[2025-11-20 14:34:30.868225] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 2003, 'last_call_completion_tokens': 3453, 'last_call_tokens': 5456, 'total_prompt_tokens': 110485, 'total_completion_tokens': 52709, 'total_tokens': 163194}
+[2025-11-20 14:34:30.868225] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 2003, "last_call_completion_tokens": 3453, "last_call_tokens": 5456, "total_prompt_tokens": 110485, "total_completion_tokens": 52709, "total_tokens": 163194}}
+[2025-11-20 14:34:30.868730] send_update: Message sent successfully
+[2025-11-20 14:34:30.876237] send_update called: connected=True, project_id=ce0fdd78, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step {step_number}: Text-to-Image Prompt Generation'}
+[2025-11-20 14:34:30.876237] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"current_step": "prompt_generation", "current_step_name": "Step {step_number}: Text-to-Image Prompt Generation"}}
+[2025-11-20 14:34:30.876237] send_update: Message sent successfully
+[2025-11-20 14:37:38.414869] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 3461, 'last_call_completion_tokens': 5043, 'last_call_tokens': 8504, 'total_prompt_tokens': 113946, 'total_completion_tokens': 57752, 'total_tokens': 171698}
+[2025-11-20 14:37:38.414869] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 3461, "last_call_completion_tokens": 5043, "last_call_tokens": 8504, "total_prompt_tokens": 113946, "total_completion_tokens": 57752, "total_tokens": 171698}}
+[2025-11-20 14:37:38.414869] send_update: Message sent successfully
+[2025-11-20 14:50:20.365263] send_update called: connected=True, project_id=ce0fdd78, updates={'current_step': 'video_prompt_generation', 'current_step_name': 'Step {step_number}: Image ? Video Prompt Generation'}
+[2025-11-20 14:50:20.365263] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"current_step": "video_prompt_generation", "current_step_name": "Step {step_number}: Image ? Video Prompt Generation"}}
+[2025-11-20 14:50:20.365263] send_update: Message sent successfully
+[2025-11-20 14:52:49.342475] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 4364, 'last_call_completion_tokens': 4685, 'last_call_tokens': 9049, 'total_prompt_tokens': 118310, 'total_completion_tokens': 62437, 'total_tokens': 180747}
+[2025-11-20 14:52:49.342475] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 4364, "last_call_completion_tokens": 4685, "last_call_tokens": 9049, "total_prompt_tokens": 118310, "total_completion_tokens": 62437, "total_tokens": 180747}}
+[2025-11-20 14:52:49.342475] send_update: Message sent successfully
+[2025-11-20 15:03:29.732946] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 7498, 'last_call_completion_tokens': 2691, 'last_call_tokens': 10189, 'total_prompt_tokens': 125808, 'total_completion_tokens': 65128, 'total_tokens': 190936}
+[2025-11-20 15:03:29.732946] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 7498, "last_call_completion_tokens": 2691, "last_call_tokens": 10189, "total_prompt_tokens": 125808, "total_completion_tokens": 65128, "total_tokens": 190936}}
+[2025-11-20 15:03:29.732946] send_update: Message sent successfully
+[2025-11-20 15:20:41.341078] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 9196, 'last_call_completion_tokens': 2030, 'last_call_tokens': 11226, 'total_prompt_tokens': 135004, 'total_completion_tokens': 67158, 'total_tokens': 202162}
+[2025-11-20 15:20:41.341078] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 9196, "last_call_completion_tokens": 2030, "last_call_tokens": 11226, "total_prompt_tokens": 135004, "total_completion_tokens": 67158, "total_tokens": 202162}}
+[2025-11-20 15:20:41.342080] send_update: Message sent successfully
+[2025-11-20 15:25:22.571091] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 10917, 'last_call_completion_tokens': 2554, 'last_call_tokens': 13471, 'total_prompt_tokens': 145921, 'total_completion_tokens': 69712, 'total_tokens': 215633}
+[2025-11-20 15:25:22.571091] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 10917, "last_call_completion_tokens": 2554, "last_call_tokens": 13471, "total_prompt_tokens": 145921, "total_completion_tokens": 69712, "total_tokens": 215633}}
+[2025-11-20 15:25:22.571091] send_update: Message sent successfully
 
-=== Status Client Created at 2025-11-20 11:45:01.056594 ===
-port=29876, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 11:45:01.063652] send_update called: connected=True, project_id=0dc11099, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 11:45:01.063652] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 11:45:01.063652] send_update: Message sent successfully
-[2025-11-20 11:45:03.462581] send_update called: connected=True, project_id=0dc11099, updates={'duration': 15}
-[2025-11-20 11:45:03.462581] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"duration": 15}}
-[2025-11-20 11:45:03.462581] send_update: Message sent successfully
-[2025-11-20 11:45:03.889862] send_update called: connected=True, project_id=0dc11099, updates={'tones': ['Gratitude']}
-[2025-11-20 11:45:03.889862] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 11:45:03.889862] send_update: Message sent successfully
-[2025-11-20 11:45:04.296337] send_update called: connected=True, project_id=0dc11099, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 11:45:04.296337] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 11:45:04.296337] send_update: Message sent successfully
-[2025-11-20 11:45:04.719939] send_update called: connected=True, project_id=0dc11099, updates={'brightness': 'Bright Morning'}
-[2025-11-20 11:45:04.719939] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 11:45:04.719939] send_update: Message sent successfully
-[2025-11-20 11:45:05.141409] send_update called: connected=True, project_id=0dc11099, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 11:45:05.141409] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 11:45:05.141409] send_update: Message sent successfully
-[2025-11-20 11:45:05.559277] send_update called: connected=True, project_id=0dc11099, updates={'motion_strength': 'Subtle'}
-[2025-11-20 11:45:05.559277] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 11:45:05.560446] send_update: Message sent successfully
-[2025-11-20 11:46:19.780180] send_update called: connected=True, project_id=0dc11099, updates={'last_call_tokens': {'total': 6498, 'by_model': [{'model': 'gpt-4o', 'prompt': 3399, 'completion': 3099, 'total': 6498}]}, 'session_tokens': {'total': 6498, 'by_model': [{'model': 'gpt-4o', 'prompt': 3399, 'completion': 3099, 'total': 6498}]}, 'total_tokens': {'total': 6498, 'by_model': [{'model': 'gpt-4o', 'prompt': 3399, 'completion': 3099, 'total': 6498}]}}
-[2025-11-20 11:46:19.780180] send_update: Sending message: {"type": "update", "project_id": "0dc11099", "updates": {"last_call_tokens": {"total": 6498, "by_model": [{"model": "gpt-4o", "prompt": 3399, "completion": 3099, "total": 6498}]}, "session_tokens": {"total": 6498, "by_model": [{"model": "gpt-4o", "prompt": 3399, "completion": 3099, "total": 6498}]}, "total_tokens": {"total": 6498, "by_model": [{"model": "gpt-4o", "prompt": 3399, "completion": 3099, "total": 6498}]}}}
-[2025-11-20 11:46:19.781685] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 11:56:27.569531 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 11:56:27.600726] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 11:56:27.601725] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 11:56:27.601725] send_update: Message sent successfully
-[2025-11-20 11:56:28.888490] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 11:56:28.888490] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 11:56:28.888490] send_update: Message sent successfully
-[2025-11-20 11:56:29.383397] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 11:56:29.383397] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 11:56:29.383397] send_update: Message sent successfully
-[2025-11-20 11:56:29.877968] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 11:56:29.877968] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 11:56:29.877968] send_update: Message sent successfully
-[2025-11-20 11:56:30.341656] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 11:56:30.341656] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 11:56:30.341656] send_update: Message sent successfully
-[2025-11-20 11:56:30.800008] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 11:56:30.800008] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 11:56:30.800008] send_update: Message sent successfully
-[2025-11-20 11:56:31.248510] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 11:56:31.248510] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 11:56:31.248510] send_update: Message sent successfully
-[2025-11-20 11:57:31.883330] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens': {'total': 6130, 'by_model': [{'model': 'gpt-4o', 'prompt': 3446, 'completion': 2684, 'total': 6130}]}, 'session_tokens': {'total': 6130, 'by_model': [{'model': 'gpt-4o', 'prompt': 3446, 'completion': 2684, 'total': 6130}]}, 'total_tokens': {'total': 6130, 'by_model': [{'model': 'gpt-4o', 'prompt': 3446, 'completion': 2684, 'total': 6130}]}}
-[2025-11-20 11:57:31.883330] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens": {"total": 6130, "by_model": [{"model": "gpt-4o", "prompt": 3446, "completion": 2684, "total": 6130}]}, "session_tokens": {"total": 6130, "by_model": [{"model": "gpt-4o", "prompt": 3446, "completion": 2684, "total": 6130}]}, "total_tokens": {"total": 6130, "by_model": [{"model": "gpt-4o", "prompt": 3446, "completion": 2684, "total": 6130}]}}}
-[2025-11-20 11:57:31.883330] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:13:10.159878 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:13:10.167469] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:13:10.167469] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:13:10.167469] send_update: Message sent successfully
-[2025-11-20 12:13:11.758139] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:13:11.758139] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:13:11.758139] send_update: Message sent successfully
-[2025-11-20 12:13:12.075850] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:13:12.075850] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:13:12.075850] send_update: Message sent successfully
-[2025-11-20 12:13:12.398951] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:13:12.398951] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:13:12.398951] send_update: Message sent successfully
-[2025-11-20 12:13:12.714462] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:13:12.714462] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:13:12.714462] send_update: Message sent successfully
-[2025-11-20 12:13:13.377632] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:13:13.377632] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:13:13.377632] send_update: Message sent successfully
-[2025-11-20 12:13:14.046244] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:13:14.046244] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:13:14.046244] send_update: Message sent successfully
-[2025-11-20 12:14:39.597495] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens': {'total': 6230, 'by_model': [{'model': 'gpt-4o', 'prompt': 3466, 'completion': 2764, 'total': 6230}]}, 'session_tokens': {'total': 6230, 'by_model': [{'model': 'gpt-4o', 'prompt': 3466, 'completion': 2764, 'total': 6230}]}, 'total_tokens': {'total': 6230, 'by_model': [{'model': 'gpt-4o', 'prompt': 3466, 'completion': 2764, 'total': 6230}]}}
-[2025-11-20 12:14:39.597495] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens": {"total": 6230, "by_model": [{"model": "gpt-4o", "prompt": 3466, "completion": 2764, "total": 6230}]}, "session_tokens": {"total": 6230, "by_model": [{"model": "gpt-4o", "prompt": 3466, "completion": 2764, "total": 6230}]}, "total_tokens": {"total": 6230, "by_model": [{"model": "gpt-4o", "prompt": 3466, "completion": 2764, "total": 6230}]}}}
-[2025-11-20 12:14:39.597495] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:20:28.270646 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:20:28.276658] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:20:28.276658] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:20:28.276658] send_update: Message sent successfully
-[2025-11-20 12:20:29.039406] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:20:29.039406] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:20:29.040869] send_update: Message sent successfully
-[2025-11-20 12:20:29.395522] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:20:29.395522] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:20:29.396524] send_update: Message sent successfully
-[2025-11-20 12:20:29.785387] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:20:29.785387] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:20:29.785387] send_update: Message sent successfully
-[2025-11-20 12:20:30.155436] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:20:30.155436] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:20:30.155436] send_update: Message sent successfully
-[2025-11-20 12:20:30.705578] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:20:30.705578] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:20:30.705578] send_update: Message sent successfully
-[2025-11-20 12:20:31.425568] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:20:31.425568] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:20:31.425568] send_update: Message sent successfully
-[2025-11-20 12:21:35.896610] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6276, 'by_model': [{'model': 'gpt-4o', 'prompt': 3483, 'completion': 2793, 'total': 6276}]}, 'session_tokens_detailed': {'total': 6276, 'by_model': [{'model': 'gpt-4o', 'prompt': 3483, 'completion': 2793, 'total': 6276}]}, 'total_tokens_detailed': {'total': 6276, 'by_model': [{'model': 'gpt-4o', 'prompt': 3483, 'completion': 2793, 'total': 6276}]}}
-[2025-11-20 12:21:35.896610] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6276, "by_model": [{"model": "gpt-4o", "prompt": 3483, "completion": 2793, "total": 6276}]}, "session_tokens_detailed": {"total": 6276, "by_model": [{"model": "gpt-4o", "prompt": 3483, "completion": 2793, "total": 6276}]}, "total_tokens_detailed": {"total": 6276, "by_model": [{"model": "gpt-4o", "prompt": 3483, "completion": 2793, "total": 6276}]}}}
-[2025-11-20 12:21:35.896610] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:27:04.303014 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:27:04.309417] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:27:04.309417] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:27:04.309417] send_update: Message sent successfully
-[2025-11-20 12:27:08.244162] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:27:08.244162] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:27:08.244162] send_update: Message sent successfully
-[2025-11-20 12:27:08.529151] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:27:08.529151] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:27:08.529151] send_update: Message sent successfully
-[2025-11-20 12:27:08.841592] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:27:08.841592] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:27:08.841592] send_update: Message sent successfully
-[2025-11-20 12:27:09.122701] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:27:09.122701] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:27:09.122701] send_update: Message sent successfully
-[2025-11-20 12:27:09.551118] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:27:09.551118] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:27:09.551118] send_update: Message sent successfully
-[2025-11-20 12:27:10.058579] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:27:10.058579] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:27:10.058579] send_update: Message sent successfully
-[2025-11-20 12:28:29.333256] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6127, 'by_model': [{'model': 'gpt-4o', 'prompt': 3463, 'completion': 2664, 'total': 6127}]}, 'session_tokens_detailed': {'total': 6127, 'by_model': [{'model': 'gpt-4o', 'prompt': 3463, 'completion': 2664, 'total': 6127}]}, 'total_tokens_detailed': {'total': 6127, 'by_model': [{'model': 'gpt-4o', 'prompt': 3463, 'completion': 2664, 'total': 6127}]}}
-[2025-11-20 12:28:29.333256] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6127, "by_model": [{"model": "gpt-4o", "prompt": 3463, "completion": 2664, "total": 6127}]}, "session_tokens_detailed": {"total": 6127, "by_model": [{"model": "gpt-4o", "prompt": 3463, "completion": 2664, "total": 6127}]}, "total_tokens_detailed": {"total": 6127, "by_model": [{"model": "gpt-4o", "prompt": 3463, "completion": 2664, "total": 6127}]}}}
-[2025-11-20 12:28:29.333256] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:32:46.406597 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:32:46.412498] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:32:46.412498] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:32:46.412498] send_update: Message sent successfully
-[2025-11-20 12:32:51.213826] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:32:51.213826] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:32:51.214848] send_update: Message sent successfully
-[2025-11-20 12:32:51.440765] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:32:51.440765] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:32:51.441784] send_update: Message sent successfully
-[2025-11-20 12:32:51.651473] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:32:51.651473] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:32:51.651473] send_update: Message sent successfully
-[2025-11-20 12:32:51.887161] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:32:51.887161] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:32:51.887161] send_update: Message sent successfully
-[2025-11-20 12:32:52.079359] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:32:52.079359] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:32:52.079359] send_update: Message sent successfully
-[2025-11-20 12:32:52.715093] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:32:52.715093] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:32:52.716599] send_update: Message sent successfully
-[2025-11-20 12:34:32.100473] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6249, 'by_model': [{'model': 'gpt-4o', 'prompt': 3425, 'completion': 2824, 'total': 6249}]}, 'session_tokens_detailed': {'total': 6249, 'by_model': [{'model': 'gpt-4o', 'prompt': 3425, 'completion': 2824, 'total': 6249}]}, 'total_tokens_detailed': {'total': 6249, 'by_model': [{'model': 'gpt-4o', 'prompt': 3425, 'completion': 2824, 'total': 6249}]}}
-[2025-11-20 12:34:32.101474] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6249, "by_model": [{"model": "gpt-4o", "prompt": 3425, "completion": 2824, "total": 6249}]}, "session_tokens_detailed": {"total": 6249, "by_model": [{"model": "gpt-4o", "prompt": 3425, "completion": 2824, "total": 6249}]}, "total_tokens_detailed": {"total": 6249, "by_model": [{"model": "gpt-4o", "prompt": 3425, "completion": 2824, "total": 6249}]}}}
-[2025-11-20 12:34:32.101474] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:53:58.745435 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:53:58.755010] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:53:58.755010] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:53:58.755010] send_update: Message sent successfully
-[2025-11-20 12:53:59.523189] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:53:59.523189] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:53:59.523189] send_update: Message sent successfully
-[2025-11-20 12:53:59.771527] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:53:59.771527] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:53:59.771527] send_update: Message sent successfully
-[2025-11-20 12:54:00.012518] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:54:00.012518] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:54:00.012518] send_update: Message sent successfully
-[2025-11-20 12:54:00.268353] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:54:00.268353] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:54:00.268353] send_update: Message sent successfully
-[2025-11-20 12:54:00.729946] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:54:00.729946] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:54:00.729946] send_update: Message sent successfully
-[2025-11-20 12:54:01.252288] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:54:01.252288] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:54:01.252288] send_update: Message sent successfully
-[2025-11-20 12:55:16.240417] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6185, 'by_model': [{'model': 'gpt-4o', 'prompt': 3432, 'completion': 2753, 'total': 6185}]}, 'session_tokens_detailed': {'total': 6185, 'by_model': [{'model': 'gpt-4o', 'prompt': 3432, 'completion': 2753, 'total': 6185}]}, 'total_tokens_detailed': {'total': 6185, 'by_model': [{'model': 'gpt-4o', 'prompt': 3432, 'completion': 2753, 'total': 6185}]}}
-[2025-11-20 12:55:16.240417] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6185, "by_model": [{"model": "gpt-4o", "prompt": 3432, "completion": 2753, "total": 6185}]}, "session_tokens_detailed": {"total": 6185, "by_model": [{"model": "gpt-4o", "prompt": 3432, "completion": 2753, "total": 6185}]}, "total_tokens_detailed": {"total": 6185, "by_model": [{"model": "gpt-4o", "prompt": 3432, "completion": 2753, "total": 6185}]}}}
-[2025-11-20 12:55:16.241460] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 12:59:11.143363 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 12:59:11.158463] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 12:59:11.158463] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 12:59:11.159465] send_update: Message sent successfully
-[2025-11-20 12:59:11.851514] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 12:59:11.851514] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 12:59:11.851514] send_update: Message sent successfully
-[2025-11-20 12:59:12.199030] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 12:59:12.199030] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 12:59:12.199030] send_update: Message sent successfully
-[2025-11-20 12:59:12.529985] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 12:59:12.529985] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 12:59:12.529985] send_update: Message sent successfully
-[2025-11-20 12:59:12.864559] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 12:59:12.864559] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 12:59:12.864559] send_update: Message sent successfully
-[2025-11-20 12:59:13.538028] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 12:59:13.538028] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 12:59:13.538028] send_update: Message sent successfully
-[2025-11-20 12:59:14.206337] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 12:59:14.206337] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 12:59:14.206337] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:02:27.178421 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:02:27.188327] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:02:27.188327] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:02:27.188327] send_update: Message sent successfully
-[2025-11-20 13:02:27.833376] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 13:02:27.833376] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 13:02:27.834555] send_update: Message sent successfully
-[2025-11-20 13:02:28.161727] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 13:02:28.161727] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:02:28.163203] send_update: Message sent successfully
-[2025-11-20 13:02:28.503439] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:02:28.503439] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:02:28.503439] send_update: Message sent successfully
-[2025-11-20 13:02:28.818222] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:02:28.818222] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:02:28.818222] send_update: Message sent successfully
-[2025-11-20 13:02:29.550544] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:02:29.550544] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:02:29.550544] send_update: Message sent successfully
-[2025-11-20 13:02:30.136645] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:02:30.136645] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:02:30.136645] send_update: Message sent successfully
-[2025-11-20 13:03:33.431500] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6362, 'by_model': [{'model': 'gpt-4o', 'prompt': 3457, 'completion': 2905, 'total': 6362}]}, 'session_tokens_detailed': {'total': 6362, 'by_model': [{'model': 'gpt-4o', 'prompt': 3457, 'completion': 2905, 'total': 6362}]}, 'total_tokens_detailed': {'total': 6362, 'by_model': [{'model': 'gpt-4o', 'prompt': 3457, 'completion': 2905, 'total': 6362}]}}
-[2025-11-20 13:03:33.431500] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6362, "by_model": [{"model": "gpt-4o", "prompt": 3457, "completion": 2905, "total": 6362}]}, "session_tokens_detailed": {"total": 6362, "by_model": [{"model": "gpt-4o", "prompt": 3457, "completion": 2905, "total": 6362}]}, "total_tokens_detailed": {"total": 6362, "by_model": [{"model": "gpt-4o", "prompt": 3457, "completion": 2905, "total": 6362}]}}}
-[2025-11-20 13:03:33.431500] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:05:12.359541 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:05:12.365659] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:05:12.365659] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:05:12.365659] send_update: Message sent successfully
-[2025-11-20 13:05:13.708608] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 13:05:13.708608] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 13:05:13.708608] send_update: Message sent successfully
-[2025-11-20 13:05:14.051764] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 13:05:14.052775] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:05:14.052775] send_update: Message sent successfully
-[2025-11-20 13:05:14.374230] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:05:14.374230] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:05:14.374230] send_update: Message sent successfully
-[2025-11-20 13:05:14.719098] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:05:14.719098] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:05:14.720100] send_update: Message sent successfully
-[2025-11-20 13:05:15.261437] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:05:15.261437] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:05:15.261437] send_update: Message sent successfully
-[2025-11-20 13:05:15.829166] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:05:15.829166] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:05:15.829166] send_update: Message sent successfully
-[2025-11-20 13:06:18.011392] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6333, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2862, 'total': 6333}]}, 'session_tokens_detailed': {'total': 6333, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2862, 'total': 6333}]}, 'total_tokens_detailed': {'total': 6333, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2862, 'total': 6333}]}}
-[2025-11-20 13:06:18.011392] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6333, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2862, "total": 6333}]}, "session_tokens_detailed": {"total": 6333, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2862, "total": 6333}]}, "total_tokens_detailed": {"total": 6333, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2862, "total": 6333}]}}}
-[2025-11-20 13:06:18.011392] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:06:36.758768 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:06:36.810505] send_update called: connected=True, project_id=7353b89f, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:06:36.810505] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:06:36.810505] send_update: Message sent successfully
-[2025-11-20 13:06:38.019769] send_update called: connected=True, project_id=7353b89f, updates={'duration': 15}
-[2025-11-20 13:06:38.019769] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"duration": 15}}
-[2025-11-20 13:06:38.019769] send_update: Message sent successfully
-[2025-11-20 13:06:38.465630] send_update called: connected=True, project_id=7353b89f, updates={'tones': ['Gratitude']}
-[2025-11-20 13:06:38.465630] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:06:38.465630] send_update: Message sent successfully
-[2025-11-20 13:06:38.817254] send_update called: connected=True, project_id=7353b89f, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:06:38.817254] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:06:38.817254] send_update: Message sent successfully
-[2025-11-20 13:06:39.162916] send_update called: connected=True, project_id=7353b89f, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:06:39.162916] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:06:39.162916] send_update: Message sent successfully
-[2025-11-20 13:06:39.485253] send_update called: connected=True, project_id=7353b89f, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:06:39.485253] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:06:39.485253] send_update: Message sent successfully
-[2025-11-20 13:06:39.831516] send_update called: connected=True, project_id=7353b89f, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:06:39.831516] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:06:39.831516] send_update: Message sent successfully
-[2025-11-20 13:08:00.027804] send_update called: connected=True, project_id=7353b89f, updates={'last_call_tokens_detailed': {'total': 6198, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2727, 'total': 6198}]}, 'session_tokens_detailed': {'total': 6198, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2727, 'total': 6198}]}, 'total_tokens_detailed': {'total': 6198, 'by_model': [{'model': 'gpt-4o', 'prompt': 3471, 'completion': 2727, 'total': 6198}]}}
-[2025-11-20 13:08:00.027804] send_update: Sending message: {"type": "update", "project_id": "7353b89f", "updates": {"last_call_tokens_detailed": {"total": 6198, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2727, "total": 6198}]}, "session_tokens_detailed": {"total": 6198, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2727, "total": 6198}]}, "total_tokens_detailed": {"total": 6198, "by_model": [{"model": "gpt-4o", "prompt": 3471, "completion": 2727, "total": 6198}]}}}
-[2025-11-20 13:08:00.027804] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:11:46.377397 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:11:46.383663] send_update called: connected=True, project_id=375ce923, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:11:46.383663] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:11:46.384663] send_update: Message sent successfully
-[2025-11-20 13:11:47.487568] send_update called: connected=True, project_id=375ce923, updates={'duration': 15}
-[2025-11-20 13:11:47.487568] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"duration": 15}}
-[2025-11-20 13:11:47.487568] send_update: Message sent successfully
-[2025-11-20 13:11:47.800583] send_update called: connected=True, project_id=375ce923, updates={'tones': ['Gratitude']}
-[2025-11-20 13:11:47.800583] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:11:47.800583] send_update: Message sent successfully
-[2025-11-20 13:11:48.117374] send_update called: connected=True, project_id=375ce923, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:11:48.117374] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:11:48.117374] send_update: Message sent successfully
-[2025-11-20 13:11:48.446403] send_update called: connected=True, project_id=375ce923, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:11:48.446403] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:11:48.446403] send_update: Message sent successfully
-[2025-11-20 13:11:48.767219] send_update called: connected=True, project_id=375ce923, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:11:48.767219] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:11:48.767219] send_update: Message sent successfully
-[2025-11-20 13:11:49.082175] send_update called: connected=True, project_id=375ce923, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:11:49.082175] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:11:49.083177] send_update: Message sent successfully
-[2025-11-20 13:12:28.453318] send_update called: connected=True, project_id=375ce923, updates={'last_call_tokens_detailed': {'total': 6266, 'by_model': [{'model': 'gpt-4o', 'prompt': 3468, 'completion': 2798, 'total': 6266}]}, 'session_tokens_detailed': {'total': 6266, 'by_model': [{'model': 'gpt-4o', 'prompt': 3468, 'completion': 2798, 'total': 6266}]}, 'total_tokens_detailed': {'total': 6266, 'by_model': [{'model': 'gpt-4o', 'prompt': 3468, 'completion': 2798, 'total': 6266}]}}
-[2025-11-20 13:12:28.453318] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"last_call_tokens_detailed": {"total": 6266, "by_model": [{"model": "gpt-4o", "prompt": 3468, "completion": 2798, "total": 6266}]}, "session_tokens_detailed": {"total": 6266, "by_model": [{"model": "gpt-4o", "prompt": 3468, "completion": 2798, "total": 6266}]}, "total_tokens_detailed": {"total": 6266, "by_model": [{"model": "gpt-4o", "prompt": 3468, "completion": 2798, "total": 6266}]}}}
-[2025-11-20 13:12:28.453318] send_update: Message sent successfully
-[2025-11-20 13:12:29.358338] send_update called: connected=True, project_id=375ce923, updates={'aesthetic_title': 'Mystical Aurora Glade', 'aesthetic_description': 'A hidden glade surrounded by ancient trees, where shimmering auroras dance in the sky, casting a mystical glow on the landscape.', 'aesthetic_emotional_summary': 'A sense of wonder and tranquility as one beholds the magical dance of lights.'}
-[2025-11-20 13:12:29.358338] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"aesthetic_title": "Mystical Aurora Glade", "aesthetic_description": "A hidden glade surrounded by ancient trees, where shimmering auroras dance in the sky, casting a mystical glow on the landscape.", "aesthetic_emotional_summary": "A sense of wonder and tranquility as one beholds the magical dance of lights."}}
-[2025-11-20 13:12:29.358338] send_update: Message sent successfully
-[2025-11-20 13:12:29.358338] send_update called: connected=True, project_id=375ce923, updates={'idea_title': 'Aurora Dance', 'idea_visual': 'The sky above the glade is alive with vibrant auroras swirling and cascading in waves.', 'idea_emotional_summary': 'Awe-inspiring and serene, evoking a deep appreciation for the beauty of nature.'}
-[2025-11-20 13:12:29.358338] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"idea_title": "Aurora Dance", "idea_visual": "The sky above the glade is alive with vibrant auroras swirling and cascading in waves.", "idea_emotional_summary": "Awe-inspiring and serene, evoking a deep appreciation for the beauty of nature."}}
-[2025-11-20 13:12:29.359401] send_update: Message sent successfully
-[2025-11-20 13:12:54.208400] send_update called: connected=True, project_id=375ce923, updates={'last_call_tokens_detailed': {'total': 3094, 'by_model': [{'model': 'gpt-4o', 'prompt': 2191, 'completion': 903, 'total': 3094}]}, 'session_tokens_detailed': {'total': 9360, 'by_model': [{'model': 'gpt-4o', 'prompt': 5659, 'completion': 3701, 'total': 9360}]}, 'total_tokens_detailed': {'total': 9360, 'by_model': [{'model': 'gpt-4o', 'prompt': 5659, 'completion': 3701, 'total': 9360}]}}
-[2025-11-20 13:12:54.208400] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"last_call_tokens_detailed": {"total": 3094, "by_model": [{"model": "gpt-4o", "prompt": 2191, "completion": 903, "total": 3094}]}, "session_tokens_detailed": {"total": 9360, "by_model": [{"model": "gpt-4o", "prompt": 5659, "completion": 3701, "total": 9360}]}, "total_tokens_detailed": {"total": 9360, "by_model": [{"model": "gpt-4o", "prompt": 5659, "completion": 3701, "total": 9360}]}}}
-[2025-11-20 13:12:54.208400] send_update: Message sent successfully
-[2025-11-20 13:12:54.249619] send_update called: connected=True, project_id=375ce923, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 13:12:54.249619] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 13:12:54.249619] send_update: Message sent successfully
-[2025-11-20 13:13:19.623186] send_update called: connected=True, project_id=375ce923, updates={'last_call_tokens_detailed': {'total': 4420, 'by_model': [{'model': 'gpt-4o', 'prompt': 3347, 'completion': 1073, 'total': 4420}]}, 'session_tokens_detailed': {'total': 13780, 'by_model': [{'model': 'gpt-4o', 'prompt': 9006, 'completion': 4774, 'total': 13780}]}, 'total_tokens_detailed': {'total': 13780, 'by_model': [{'model': 'gpt-4o', 'prompt': 9006, 'completion': 4774, 'total': 13780}]}}
-[2025-11-20 13:13:19.623186] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"last_call_tokens_detailed": {"total": 4420, "by_model": [{"model": "gpt-4o", "prompt": 3347, "completion": 1073, "total": 4420}]}, "session_tokens_detailed": {"total": 13780, "by_model": [{"model": "gpt-4o", "prompt": 9006, "completion": 4774, "total": 13780}]}, "total_tokens_detailed": {"total": 13780, "by_model": [{"model": "gpt-4o", "prompt": 9006, "completion": 4774, "total": 13780}]}}}
-[2025-11-20 13:13:19.624413] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:15:28.949952 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:15:28.974902] send_update called: connected=True, project_id=375ce923, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:15:28.974902] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:15:28.974902] send_update: Message sent successfully
-[2025-11-20 13:15:29.600473] send_update called: connected=True, project_id=375ce923, updates={'duration': 15}
-[2025-11-20 13:15:29.600473] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"duration": 15}}
-[2025-11-20 13:15:29.600473] send_update: Message sent successfully
-[2025-11-20 13:15:29.886278] send_update called: connected=True, project_id=375ce923, updates={'tones': ['Gratitude']}
-[2025-11-20 13:15:29.886278] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:15:29.887279] send_update: Message sent successfully
-[2025-11-20 13:15:30.186241] send_update called: connected=True, project_id=375ce923, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:15:30.186241] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:15:30.186241] send_update: Message sent successfully
-[2025-11-20 13:15:30.458821] send_update called: connected=True, project_id=375ce923, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:15:30.458821] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:15:30.458821] send_update: Message sent successfully
-[2025-11-20 13:15:30.745273] send_update called: connected=True, project_id=375ce923, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:15:30.745273] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:15:30.745273] send_update: Message sent successfully
-[2025-11-20 13:15:31.300667] send_update called: connected=True, project_id=375ce923, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:15:31.300667] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:15:31.300667] send_update: Message sent successfully
-[2025-11-20 13:16:19.898975] send_update called: connected=True, project_id=375ce923, updates={'last_call_tokens_detailed': {'total': 6047, 'by_model': [{'model': 'gpt-4o', 'prompt': 3492, 'completion': 2555, 'total': 6047}]}, 'session_tokens_detailed': {'total': 6047, 'by_model': [{'model': 'gpt-4o', 'prompt': 3492, 'completion': 2555, 'total': 6047}]}, 'total_tokens_detailed': {'total': 6047, 'by_model': [{'model': 'gpt-4o', 'prompt': 3492, 'completion': 2555, 'total': 6047}]}}
-[2025-11-20 13:16:19.898975] send_update: Sending message: {"type": "update", "project_id": "375ce923", "updates": {"last_call_tokens_detailed": {"total": 6047, "by_model": [{"model": "gpt-4o", "prompt": 3492, "completion": 2555, "total": 6047}]}, "session_tokens_detailed": {"total": 6047, "by_model": [{"model": "gpt-4o", "prompt": 3492, "completion": 2555, "total": 6047}]}, "total_tokens_detailed": {"total": 6047, "by_model": [{"model": "gpt-4o", "prompt": 3492, "completion": 2555, "total": 6047}]}}}
-[2025-11-20 13:16:19.898975] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:20:21.045661 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:20:21.053019] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:20:21.053019] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:20:21.053019] send_update: Message sent successfully
-[2025-11-20 13:20:21.832484] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 13:20:21.832484] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 13:20:21.832484] send_update: Message sent successfully
-[2025-11-20 13:20:22.173784] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 13:20:22.173784] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:20:22.173784] send_update: Message sent successfully
-[2025-11-20 13:20:22.516085] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:20:22.516085] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:20:22.516085] send_update: Message sent successfully
-[2025-11-20 13:20:22.863340] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:20:22.863340] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:20:22.863340] send_update: Message sent successfully
-[2025-11-20 13:20:23.510792] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:20:23.510792] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:20:23.510792] send_update: Message sent successfully
-[2025-11-20 13:20:24.169265] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:20:24.169265] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:20:24.169265] send_update: Message sent successfully
-[2025-11-20 13:21:43.125610] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6424, 'by_model': [{'model': 'gpt-4o', 'prompt': 3493, 'completion': 2931, 'total': 6424}]}, 'session_tokens_detailed': {'total': 6424, 'by_model': [{'model': 'gpt-4o', 'prompt': 3493, 'completion': 2931, 'total': 6424}]}, 'total_tokens_detailed': {'total': 6424, 'by_model': [{'model': 'gpt-4o', 'prompt': 3493, 'completion': 2931, 'total': 6424}]}}
-[2025-11-20 13:21:43.125610] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6424, "by_model": [{"model": "gpt-4o", "prompt": 3493, "completion": 2931, "total": 6424}]}, "session_tokens_detailed": {"total": 6424, "by_model": [{"model": "gpt-4o", "prompt": 3493, "completion": 2931, "total": 6424}]}, "total_tokens_detailed": {"total": 6424, "by_model": [{"model": "gpt-4o", "prompt": 3493, "completion": 2931, "total": 6424}]}}}
-[2025-11-20 13:21:43.125610] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:38:03.832208 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:38:03.839881] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:38:03.839881] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:38:03.839881] send_update: Message sent successfully
-[2025-11-20 13:38:04.437316] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 13:38:04.437316] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 13:38:04.437316] send_update: Message sent successfully
-[2025-11-20 13:38:04.697953] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 13:38:04.697953] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:38:04.697953] send_update: Message sent successfully
-[2025-11-20 13:38:04.921688] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:38:04.921688] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:38:04.921688] send_update: Message sent successfully
-[2025-11-20 13:38:05.146981] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:38:05.146981] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:38:05.146981] send_update: Message sent successfully
-[2025-11-20 13:38:05.567042] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:38:05.567042] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:38:05.568044] send_update: Message sent successfully
-[2025-11-20 13:38:06.153478] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:38:06.153478] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:38:06.153478] send_update: Message sent successfully
-[2025-11-20 13:39:14.338747] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6325, 'by_model': [{'model': 'gpt-4o', 'prompt': 3499, 'completion': 2826, 'total': 6325}]}, 'session_tokens_detailed': {'total': 6325, 'by_model': [{'model': 'gpt-4o', 'prompt': 3499, 'completion': 2826, 'total': 6325}]}, 'total_tokens_detailed': {'total': 6325, 'by_model': [{'model': 'gpt-4o', 'prompt': 3499, 'completion': 2826, 'total': 6325}]}}
-[2025-11-20 13:39:14.338747] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6325, "by_model": [{"model": "gpt-4o", "prompt": 3499, "completion": 2826, "total": 6325}]}, "session_tokens_detailed": {"total": 6325, "by_model": [{"model": "gpt-4o", "prompt": 3499, "completion": 2826, "total": 6325}]}, "total_tokens_detailed": {"total": 6325, "by_model": [{"model": "gpt-4o", "prompt": 3499, "completion": 2826, "total": 6325}]}}}
-[2025-11-20 13:39:14.338747] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:43:31.507165 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:43:31.515308] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:43:31.515308] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:43:31.515308] send_update: Message sent successfully
-[2025-11-20 13:43:32.015103] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 13:43:32.015103] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 13:43:32.015103] send_update: Message sent successfully
-[2025-11-20 13:43:32.311717] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 13:43:32.311717] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:43:32.311717] send_update: Message sent successfully
-[2025-11-20 13:43:32.621059] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:43:32.621059] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:43:32.622060] send_update: Message sent successfully
-[2025-11-20 13:43:32.893116] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:43:32.893116] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:43:32.893116] send_update: Message sent successfully
-[2025-11-20 13:43:33.181008] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:43:33.181008] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:43:33.181008] send_update: Message sent successfully
-[2025-11-20 13:43:33.840405] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:43:33.840405] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:43:33.840405] send_update: Message sent successfully
-[2025-11-20 13:44:39.901446] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6159, 'by_model': [{'model': 'gpt-4o', 'prompt': 3486, 'completion': 2673, 'total': 6159}]}, 'session_tokens_detailed': {'total': 6159, 'by_model': [{'model': 'gpt-4o', 'prompt': 3486, 'completion': 2673, 'total': 6159}]}, 'total_tokens_detailed': {'total': 6159, 'by_model': [{'model': 'gpt-4o', 'prompt': 3486, 'completion': 2673, 'total': 6159}]}}
-[2025-11-20 13:44:39.901446] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6159, "by_model": [{"model": "gpt-4o", "prompt": 3486, "completion": 2673, "total": 6159}]}, "session_tokens_detailed": {"total": 6159, "by_model": [{"model": "gpt-4o", "prompt": 3486, "completion": 2673, "total": 6159}]}, "total_tokens_detailed": {"total": 6159, "by_model": [{"model": "gpt-4o", "prompt": 3486, "completion": 2673, "total": 6159}]}}}
-[2025-11-20 13:44:39.901446] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 13:54:56.242117 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 13:54:56.251245] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 13:54:56.251245] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 13:54:56.251245] send_update: Message sent successfully
-[2025-11-20 13:54:57.014045] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 13:54:57.014045] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 13:54:57.014045] send_update: Message sent successfully
-[2025-11-20 13:54:57.341447] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 13:54:57.341447] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 13:54:57.341447] send_update: Message sent successfully
-[2025-11-20 13:54:57.660400] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 13:54:57.660400] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 13:54:57.660400] send_update: Message sent successfully
-[2025-11-20 13:54:57.992032] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 13:54:57.992032] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 13:54:57.992032] send_update: Message sent successfully
-[2025-11-20 13:54:58.438855] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 13:54:58.438855] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 13:54:58.438855] send_update: Message sent successfully
-[2025-11-20 13:54:58.964687] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 13:54:58.964687] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 13:54:58.964687] send_update: Message sent successfully
-[2025-11-20 13:55:59.032013] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6309, 'by_model': [{'model': 'gpt-4o', 'prompt': 3504, 'completion': 2805, 'total': 6309}]}, 'session_tokens_detailed': {'total': 6309, 'by_model': [{'model': 'gpt-4o', 'prompt': 3504, 'completion': 2805, 'total': 6309}]}, 'total_tokens_detailed': {'total': 6309, 'by_model': [{'model': 'gpt-4o', 'prompt': 3504, 'completion': 2805, 'total': 6309}]}}
-[2025-11-20 13:55:59.032013] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6309, "by_model": [{"model": "gpt-4o", "prompt": 3504, "completion": 2805, "total": 6309}]}, "session_tokens_detailed": {"total": 6309, "by_model": [{"model": "gpt-4o", "prompt": 3504, "completion": 2805, "total": 6309}]}, "total_tokens_detailed": {"total": 6309, "by_model": [{"model": "gpt-4o", "prompt": 3504, "completion": 2805, "total": 6309}]}}}
-[2025-11-20 13:55:59.032013] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:00:39.771166 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:00:39.779714] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:00:39.779714] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:00:39.779714] send_update: Message sent successfully
-[2025-11-20 14:00:42.498176] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:00:42.498176] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:00:42.499250] send_update: Message sent successfully
-[2025-11-20 14:00:42.798197] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:00:42.798197] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:00:42.798702] send_update: Message sent successfully
-[2025-11-20 14:00:43.072044] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:00:43.072044] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:00:43.072044] send_update: Message sent successfully
-[2025-11-20 14:00:43.350297] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:00:43.350297] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:00:43.350297] send_update: Message sent successfully
-[2025-11-20 14:00:43.875454] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:00:43.875454] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:00:43.875454] send_update: Message sent successfully
-[2025-11-20 14:00:44.340937] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:00:44.340937] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:00:44.340937] send_update: Message sent successfully
-[2025-11-20 14:01:24.364367] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6184, 'by_model': [{'model': 'gpt-4o', 'prompt': 3520, 'completion': 2664, 'total': 6184}]}, 'session_tokens_detailed': {'total': 6184, 'by_model': [{'model': 'gpt-4o', 'prompt': 3520, 'completion': 2664, 'total': 6184}]}, 'total_tokens_detailed': {'total': 6184, 'by_model': [{'model': 'gpt-4o', 'prompt': 3520, 'completion': 2664, 'total': 6184}]}}
-[2025-11-20 14:01:24.364367] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6184, "by_model": [{"model": "gpt-4o", "prompt": 3520, "completion": 2664, "total": 6184}]}, "session_tokens_detailed": {"total": 6184, "by_model": [{"model": "gpt-4o", "prompt": 3520, "completion": 2664, "total": 6184}]}, "total_tokens_detailed": {"total": 6184, "by_model": [{"model": "gpt-4o", "prompt": 3520, "completion": 2664, "total": 6184}]}}}
-[2025-11-20 14:01:24.364367] send_update: Message sent successfully
-[2025-11-20 14:03:32.814881] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 9355, 'by_model': [{'model': 'gpt-4o', 'prompt': 6596, 'completion': 2759, 'total': 9355}]}, 'session_tokens_detailed': {'total': 15539, 'by_model': [{'model': 'gpt-4o', 'prompt': 10116, 'completion': 5423, 'total': 15539}]}, 'total_tokens_detailed': {'total': 15539, 'by_model': [{'model': 'gpt-4o', 'prompt': 10116, 'completion': 5423, 'total': 15539}]}}
-[2025-11-20 14:03:32.814881] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 9355, "by_model": [{"model": "gpt-4o", "prompt": 6596, "completion": 2759, "total": 9355}]}, "session_tokens_detailed": {"total": 15539, "by_model": [{"model": "gpt-4o", "prompt": 10116, "completion": 5423, "total": 15539}]}, "total_tokens_detailed": {"total": 15539, "by_model": [{"model": "gpt-4o", "prompt": 10116, "completion": 5423, "total": 15539}]}}}
-[2025-11-20 14:03:32.814881] send_update: Message sent successfully
-[2025-11-20 14:07:52.127204] send_update called: connected=True, project_id=1431c9ef, updates={'aesthetic_title': 'Mystical Twilight Garden', 'aesthetic_description': 'A magical garden bathed in the soft twilight glow, where bioluminescent plants and gentle fireflies light up the scene.', 'aesthetic_emotional_summary': 'A serene and enchanting atmosphere that invites introspection and a sense of wonder.'}
-[2025-11-20 14:07:52.127204] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"aesthetic_title": "Mystical Twilight Garden", "aesthetic_description": "A magical garden bathed in the soft twilight glow, where bioluminescent plants and gentle fireflies light up the scene.", "aesthetic_emotional_summary": "A serene and enchanting atmosphere that invites introspection and a sense of wonder."}}
-[2025-11-20 14:07:52.127204] send_update: Message sent successfully
-[2025-11-20 14:07:52.127204] send_update called: connected=True, project_id=1431c9ef, updates={'idea_title': 'Firefly Dance', 'idea_visual': 'Fireflies flit among glowing plants, creating a twinkling tapestry of light.', 'idea_emotional_summary': 'Captures the magic and tranquility of a starlit garden.'}
-[2025-11-20 14:07:52.127204] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"idea_title": "Firefly Dance", "idea_visual": "Fireflies flit among glowing plants, creating a twinkling tapestry of light.", "idea_emotional_summary": "Captures the magic and tranquility of a starlit garden."}}
-[2025-11-20 14:07:52.127204] send_update: Message sent successfully
-[2025-11-20 14:08:23.458464] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 3068, 'by_model': [{'model': 'gpt-4o', 'prompt': 2177, 'completion': 891, 'total': 3068}]}, 'session_tokens_detailed': {'total': 18607, 'by_model': [{'model': 'gpt-4o', 'prompt': 12293, 'completion': 6314, 'total': 18607}]}, 'total_tokens_detailed': {'total': 18607, 'by_model': [{'model': 'gpt-4o', 'prompt': 12293, 'completion': 6314, 'total': 18607}]}}
-[2025-11-20 14:08:23.459465] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 3068, "by_model": [{"model": "gpt-4o", "prompt": 2177, "completion": 891, "total": 3068}]}, "session_tokens_detailed": {"total": 18607, "by_model": [{"model": "gpt-4o", "prompt": 12293, "completion": 6314, "total": 18607}]}, "total_tokens_detailed": {"total": 18607, "by_model": [{"model": "gpt-4o", "prompt": 12293, "completion": 6314, "total": 18607}]}}}
-[2025-11-20 14:08:23.459465] send_update: Message sent successfully
-[2025-11-20 14:08:23.509649] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 14:08:23.509649] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 14:08:23.509649] send_update: Message sent successfully
-[2025-11-20 14:08:55.456971] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 4279, 'by_model': [{'model': 'gpt-4o', 'prompt': 3323, 'completion': 956, 'total': 4279}]}, 'session_tokens_detailed': {'total': 22886, 'by_model': [{'model': 'gpt-4o', 'prompt': 15616, 'completion': 7270, 'total': 22886}]}, 'total_tokens_detailed': {'total': 22886, 'by_model': [{'model': 'gpt-4o', 'prompt': 15616, 'completion': 7270, 'total': 22886}]}}
-[2025-11-20 14:08:55.456971] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 4279, "by_model": [{"model": "gpt-4o", "prompt": 3323, "completion": 956, "total": 4279}]}, "session_tokens_detailed": {"total": 22886, "by_model": [{"model": "gpt-4o", "prompt": 15616, "completion": 7270, "total": 22886}]}, "total_tokens_detailed": {"total": 22886, "by_model": [{"model": "gpt-4o", "prompt": 15616, "completion": 7270, "total": 22886}]}}}
-[2025-11-20 14:08:55.456971] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:09:59.307810 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:09:59.314192] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:09:59.314192] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:09:59.314192] send_update: Message sent successfully
-[2025-11-20 14:10:00.794023] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:10:00.794023] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:10:00.794023] send_update: Message sent successfully
-[2025-11-20 14:10:01.194677] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:10:01.194677] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:10:01.194677] send_update: Message sent successfully
-[2025-11-20 14:10:01.597990] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:10:01.597990] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:10:01.597990] send_update: Message sent successfully
-[2025-11-20 14:10:02.020996] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:10:02.020996] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:10:02.020996] send_update: Message sent successfully
-[2025-11-20 14:10:02.482977] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:10:02.482977] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:10:02.482977] send_update: Message sent successfully
-[2025-11-20 14:10:02.925544] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:10:02.925544] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:10:02.925544] send_update: Message sent successfully
-[2025-11-20 14:11:15.340454] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6258, 'by_model': [{'model': 'gpt-4o', 'prompt': 3541, 'completion': 2717, 'total': 6258}]}, 'session_tokens_detailed': {'total': 6258, 'by_model': [{'model': 'gpt-4o', 'prompt': 3541, 'completion': 2717, 'total': 6258}]}, 'total_tokens_detailed': {'total': 6258, 'by_model': [{'model': 'gpt-4o', 'prompt': 3541, 'completion': 2717, 'total': 6258}]}}
-[2025-11-20 14:11:15.340454] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6258, "by_model": [{"model": "gpt-4o", "prompt": 3541, "completion": 2717, "total": 6258}]}, "session_tokens_detailed": {"total": 6258, "by_model": [{"model": "gpt-4o", "prompt": 3541, "completion": 2717, "total": 6258}]}, "total_tokens_detailed": {"total": 6258, "by_model": [{"model": "gpt-4o", "prompt": 3541, "completion": 2717, "total": 6258}]}}}
-[2025-11-20 14:11:15.340454] send_update: Message sent successfully
-[2025-11-20 14:11:16.443977] send_update called: connected=True, project_id=1431c9ef, updates={'aesthetic_title': 'Ethereal Morning Dew', 'aesthetic_description': 'In a hidden corner of the world, morning dew glistens like diamonds on ethereal leaves, casting a surreal glow.', 'aesthetic_emotional_summary': 'A sense of mystical serenity and wonder permeates the scene.'}
-[2025-11-20 14:11:16.443977] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"aesthetic_title": "Ethereal Morning Dew", "aesthetic_description": "In a hidden corner of the world, morning dew glistens like diamonds on ethereal leaves, casting a surreal glow.", "aesthetic_emotional_summary": "A sense of mystical serenity and wonder permeates the scene."}}
-[2025-11-20 14:11:16.443977] send_update: Message sent successfully
-[2025-11-20 14:11:16.444981] send_update called: connected=True, project_id=1431c9ef, updates={'idea_title': 'Dewy Leaf Symphony', 'idea_visual': 'Close-up of dew-laden leaves shimmering under soft morning light.', 'idea_emotional_summary': "Captures the delicate beauty and tranquility found in nature's small wonders."}
-[2025-11-20 14:11:16.444981] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"idea_title": "Dewy Leaf Symphony", "idea_visual": "Close-up of dew-laden leaves shimmering under soft morning light.", "idea_emotional_summary": "Captures the delicate beauty and tranquility found in nature's small wonders."}}
-[2025-11-20 14:11:16.444981] send_update: Message sent successfully
-[2025-11-20 14:11:38.547208] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 3003, 'by_model': [{'model': 'gpt-4o', 'prompt': 2165, 'completion': 838, 'total': 3003}]}, 'session_tokens_detailed': {'total': 9261, 'by_model': [{'model': 'gpt-4o', 'prompt': 5706, 'completion': 3555, 'total': 9261}]}, 'total_tokens_detailed': {'total': 9261, 'by_model': [{'model': 'gpt-4o', 'prompt': 5706, 'completion': 3555, 'total': 9261}]}}
-[2025-11-20 14:11:38.547208] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 3003, "by_model": [{"model": "gpt-4o", "prompt": 2165, "completion": 838, "total": 3003}]}, "session_tokens_detailed": {"total": 9261, "by_model": [{"model": "gpt-4o", "prompt": 5706, "completion": 3555, "total": 9261}]}, "total_tokens_detailed": {"total": 9261, "by_model": [{"model": "gpt-4o", "prompt": 5706, "completion": 3555, "total": 9261}]}}}
-[2025-11-20 14:11:38.547208] send_update: Message sent successfully
-[2025-11-20 14:11:38.590017] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 14:11:38.590017] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 14:11:38.591025] send_update: Message sent successfully
-[2025-11-20 14:12:05.869906] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 4380, 'by_model': [{'model': 'gpt-4o', 'prompt': 3256, 'completion': 1124, 'total': 4380}]}, 'session_tokens_detailed': {'total': 13641, 'by_model': [{'model': 'gpt-4o', 'prompt': 8962, 'completion': 4679, 'total': 13641}]}, 'total_tokens_detailed': {'total': 13641, 'by_model': [{'model': 'gpt-4o', 'prompt': 8962, 'completion': 4679, 'total': 13641}]}}
-[2025-11-20 14:12:05.869906] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 4380, "by_model": [{"model": "gpt-4o", "prompt": 3256, "completion": 1124, "total": 4380}]}, "session_tokens_detailed": {"total": 13641, "by_model": [{"model": "gpt-4o", "prompt": 8962, "completion": 4679, "total": 13641}]}, "total_tokens_detailed": {"total": 13641, "by_model": [{"model": "gpt-4o", "prompt": 8962, "completion": 4679, "total": 13641}]}}}
-[2025-11-20 14:12:05.871233] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:16:54.478015 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:16:54.501409] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:16:54.501409] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:16:54.501409] send_update: Message sent successfully
-[2025-11-20 14:16:55.796269] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:16:55.796269] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:16:55.796269] send_update: Message sent successfully
-[2025-11-20 14:16:56.121241] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:16:56.122244] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:16:56.122244] send_update: Message sent successfully
-[2025-11-20 14:16:56.387139] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:16:56.387139] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:16:56.387139] send_update: Message sent successfully
-[2025-11-20 14:16:56.919008] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:16:56.919008] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:16:56.919008] send_update: Message sent successfully
-[2025-11-20 14:16:57.360452] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:16:57.360452] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:16:57.360452] send_update: Message sent successfully
-[2025-11-20 14:16:57.893219] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:16:57.893219] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:16:57.893219] send_update: Message sent successfully
-[2025-11-20 14:18:11.452924] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6295, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2753, 'total': 6295}]}, 'session_tokens_detailed': {'total': 6295, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2753, 'total': 6295}]}, 'total_tokens_detailed': {'total': 6295, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2753, 'total': 6295}]}}
-[2025-11-20 14:18:11.452924] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6295, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2753, "total": 6295}]}, "session_tokens_detailed": {"total": 6295, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2753, "total": 6295}]}, "total_tokens_detailed": {"total": 6295, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2753, "total": 6295}]}}}
-[2025-11-20 14:18:11.452924] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:19:02.031512 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:19:02.040401] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:19:02.040401] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:19:02.040401] send_update: Message sent successfully
-[2025-11-20 14:19:02.878869] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:19:02.878869] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:19:02.878869] send_update: Message sent successfully
-[2025-11-20 14:19:03.154022] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:19:03.154022] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:19:03.154022] send_update: Message sent successfully
-[2025-11-20 14:19:03.425771] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:19:03.425771] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:19:03.425771] send_update: Message sent successfully
-[2025-11-20 14:19:03.719448] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:19:03.719448] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:19:03.719448] send_update: Message sent successfully
-[2025-11-20 14:19:04.054784] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:19:04.055786] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:19:04.055786] send_update: Message sent successfully
-[2025-11-20 14:19:04.640506] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:19:04.640506] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:19:04.640506] send_update: Message sent successfully
-[2025-11-20 14:20:13.432146] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6209, 'by_model': [{'model': 'gpt-4o', 'prompt': 3534, 'completion': 2675, 'total': 6209}]}, 'session_tokens_detailed': {'total': 6209, 'by_model': [{'model': 'gpt-4o', 'prompt': 3534, 'completion': 2675, 'total': 6209}]}, 'total_tokens_detailed': {'total': 6209, 'by_model': [{'model': 'gpt-4o', 'prompt': 3534, 'completion': 2675, 'total': 6209}]}}
-[2025-11-20 14:20:13.432146] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6209, "by_model": [{"model": "gpt-4o", "prompt": 3534, "completion": 2675, "total": 6209}]}, "session_tokens_detailed": {"total": 6209, "by_model": [{"model": "gpt-4o", "prompt": 3534, "completion": 2675, "total": 6209}]}, "total_tokens_detailed": {"total": 6209, "by_model": [{"model": "gpt-4o", "prompt": 3534, "completion": 2675, "total": 6209}]}}}
-[2025-11-20 14:20:13.432146] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:22:25.428427 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:22:25.435528] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:22:25.435528] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:22:25.435528] send_update: Message sent successfully
-[2025-11-20 14:22:26.206008] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:22:26.206008] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:22:26.207007] send_update: Message sent successfully
-[2025-11-20 14:22:26.599178] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:22:26.599178] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:22:26.599178] send_update: Message sent successfully
-[2025-11-20 14:22:27.025339] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:22:27.025339] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:22:27.025339] send_update: Message sent successfully
-[2025-11-20 14:22:27.460439] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:22:27.460439] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:22:27.460439] send_update: Message sent successfully
-[2025-11-20 14:22:28.139166] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:22:28.139166] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:22:28.139166] send_update: Message sent successfully
-[2025-11-20 14:22:28.711951] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:22:28.711951] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:22:28.711951] send_update: Message sent successfully
-[2025-11-20 14:23:40.835730] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6616, 'by_model': [{'model': 'gpt-4o', 'prompt': 3558, 'completion': 3058, 'total': 6616}]}, 'session_tokens_detailed': {'total': 6616, 'by_model': [{'model': 'gpt-4o', 'prompt': 3558, 'completion': 3058, 'total': 6616}]}, 'total_tokens_detailed': {'total': 6616, 'by_model': [{'model': 'gpt-4o', 'prompt': 3558, 'completion': 3058, 'total': 6616}]}}
-[2025-11-20 14:23:40.835730] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6616, "by_model": [{"model": "gpt-4o", "prompt": 3558, "completion": 3058, "total": 6616}]}, "session_tokens_detailed": {"total": 6616, "by_model": [{"model": "gpt-4o", "prompt": 3558, "completion": 3058, "total": 6616}]}, "total_tokens_detailed": {"total": 6616, "by_model": [{"model": "gpt-4o", "prompt": 3558, "completion": 3058, "total": 6616}]}}}
-[2025-11-20 14:23:40.835730] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:26:55.121510 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:26:55.129179] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:26:55.129179] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:26:55.129179] send_update: Message sent successfully
-[2025-11-20 14:26:56.164400] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:26:56.164400] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:26:56.164400] send_update: Message sent successfully
-[2025-11-20 14:26:56.669711] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:26:56.669711] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:26:56.669711] send_update: Message sent successfully
-[2025-11-20 14:26:57.169123] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:26:57.169123] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:26:57.169123] send_update: Message sent successfully
-[2025-11-20 14:26:57.671300] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:26:57.671300] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:26:57.671300] send_update: Message sent successfully
-[2025-11-20 14:26:58.180372] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:26:58.180372] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:26:58.180372] send_update: Message sent successfully
-[2025-11-20 14:26:58.884710] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:26:58.884710] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:26:58.884710] send_update: Message sent successfully
-[2025-11-20 14:27:55.083336] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6356, 'by_model': [{'model': 'gpt-4o', 'prompt': 3589, 'completion': 2767, 'total': 6356}]}, 'session_tokens_detailed': {'total': 6356, 'by_model': [{'model': 'gpt-4o', 'prompt': 3589, 'completion': 2767, 'total': 6356}]}, 'total_tokens_detailed': {'total': 6356, 'by_model': [{'model': 'gpt-4o', 'prompt': 3589, 'completion': 2767, 'total': 6356}]}}
-[2025-11-20 14:27:55.083336] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6356, "by_model": [{"model": "gpt-4o", "prompt": 3589, "completion": 2767, "total": 6356}]}, "session_tokens_detailed": {"total": 6356, "by_model": [{"model": "gpt-4o", "prompt": 3589, "completion": 2767, "total": 6356}]}, "total_tokens_detailed": {"total": 6356, "by_model": [{"model": "gpt-4o", "prompt": 3589, "completion": 2767, "total": 6356}]}}}
-[2025-11-20 14:27:55.083336] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:28:11.409885 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:28:11.435413] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:28:11.435413] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:28:11.435413] send_update: Message sent successfully
-[2025-11-20 14:28:13.851072] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:28:13.851072] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:28:13.851072] send_update: Message sent successfully
-[2025-11-20 14:28:14.383200] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:28:14.383200] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:28:14.383200] send_update: Message sent successfully
-[2025-11-20 14:28:14.931874] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:28:14.931874] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:28:14.932878] send_update: Message sent successfully
-[2025-11-20 14:28:15.455045] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:28:15.455045] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:28:15.455045] send_update: Message sent successfully
-[2025-11-20 14:28:15.969678] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:28:15.969678] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:28:15.969678] send_update: Message sent successfully
-[2025-11-20 14:28:16.491942] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:28:16.491942] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:28:16.491942] send_update: Message sent successfully
-[2025-11-20 14:29:16.512532] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6244, 'by_model': [{'model': 'gpt-4o', 'prompt': 3588, 'completion': 2656, 'total': 6244}]}, 'session_tokens_detailed': {'total': 6244, 'by_model': [{'model': 'gpt-4o', 'prompt': 3588, 'completion': 2656, 'total': 6244}]}, 'total_tokens_detailed': {'total': 6244, 'by_model': [{'model': 'gpt-4o', 'prompt': 3588, 'completion': 2656, 'total': 6244}]}}
-[2025-11-20 14:29:16.512532] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6244, "by_model": [{"model": "gpt-4o", "prompt": 3588, "completion": 2656, "total": 6244}]}, "session_tokens_detailed": {"total": 6244, "by_model": [{"model": "gpt-4o", "prompt": 3588, "completion": 2656, "total": 6244}]}, "total_tokens_detailed": {"total": 6244, "by_model": [{"model": "gpt-4o", "prompt": 3588, "completion": 2656, "total": 6244}]}}}
-[2025-11-20 14:29:16.512532] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:29:49.264453 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:29:49.281898] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:29:49.281898] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:29:49.281898] send_update: Message sent successfully
-[2025-11-20 14:29:50.903223] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:29:50.903223] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:29:50.903223] send_update: Message sent successfully
-[2025-11-20 14:29:51.775813] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:29:51.775813] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:29:51.775813] send_update: Message sent successfully
-[2025-11-20 14:29:52.243419] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:29:52.243419] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:29:52.243419] send_update: Message sent successfully
-[2025-11-20 14:29:52.677338] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:29:52.677846] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:29:52.677846] send_update: Message sent successfully
-[2025-11-20 14:29:53.374606] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:29:53.374606] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:29:53.374606] send_update: Message sent successfully
-[2025-11-20 14:29:54.198753] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:29:54.198753] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:29:54.198753] send_update: Message sent successfully
-[2025-11-20 14:30:53.752008] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6278, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2682, 'total': 6278}]}, 'session_tokens_detailed': {'total': 6278, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2682, 'total': 6278}]}, 'total_tokens_detailed': {'total': 6278, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2682, 'total': 6278}]}}
-[2025-11-20 14:30:53.752008] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6278, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2682, "total": 6278}]}, "session_tokens_detailed": {"total": 6278, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2682, "total": 6278}]}, "total_tokens_detailed": {"total": 6278, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2682, "total": 6278}]}}}
-[2025-11-20 14:30:53.752008] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:33:48.367088 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:33:48.374535] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:33:48.374535] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:33:48.374535] send_update: Message sent successfully
-[2025-11-20 14:33:49.372822] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:33:49.372822] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:33:49.372822] send_update: Message sent successfully
-[2025-11-20 14:33:49.816288] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:33:49.816288] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:33:49.816288] send_update: Message sent successfully
-[2025-11-20 14:33:50.210823] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:33:50.210823] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:33:50.210823] send_update: Message sent successfully
-[2025-11-20 14:33:50.600511] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:33:50.600511] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:33:50.601515] send_update: Message sent successfully
-[2025-11-20 14:33:51.007918] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:33:51.007918] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:33:51.007918] send_update: Message sent successfully
-[2025-11-20 14:33:51.413751] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:33:51.413751] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:33:51.413751] send_update: Message sent successfully
-[2025-11-20 14:34:47.767290] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6192, 'by_model': [{'model': 'gpt-4o', 'prompt': 3572, 'completion': 2620, 'total': 6192}]}, 'session_tokens_detailed': {'total': 6192, 'by_model': [{'model': 'gpt-4o', 'prompt': 3572, 'completion': 2620, 'total': 6192}]}, 'total_tokens_detailed': {'total': 6192, 'by_model': [{'model': 'gpt-4o', 'prompt': 3572, 'completion': 2620, 'total': 6192}]}}
-[2025-11-20 14:34:47.767290] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6192, "by_model": [{"model": "gpt-4o", "prompt": 3572, "completion": 2620, "total": 6192}]}, "session_tokens_detailed": {"total": 6192, "by_model": [{"model": "gpt-4o", "prompt": 3572, "completion": 2620, "total": 6192}]}, "total_tokens_detailed": {"total": 6192, "by_model": [{"model": "gpt-4o", "prompt": 3572, "completion": 2620, "total": 6192}]}}}
-[2025-11-20 14:34:47.767797] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:35:48.466066 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:35:48.472621] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:35:48.472621] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:35:48.472621] send_update: Message sent successfully
-[2025-11-20 14:35:49.172334] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:35:49.172334] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:35:49.172334] send_update: Message sent successfully
-[2025-11-20 14:35:49.494345] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:35:49.494345] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:35:49.494345] send_update: Message sent successfully
-[2025-11-20 14:35:49.814397] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:35:49.814397] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:35:49.814397] send_update: Message sent successfully
-[2025-11-20 14:35:50.137273] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:35:50.137273] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:35:50.137273] send_update: Message sent successfully
-[2025-11-20 14:35:50.742676] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:35:50.743677] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:35:50.743677] send_update: Message sent successfully
-[2025-11-20 14:35:51.341493] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:35:51.341493] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:35:51.341493] send_update: Message sent successfully
-[2025-11-20 14:36:45.857405] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6364, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2822, 'total': 6364}]}, 'session_tokens_detailed': {'total': 6364, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2822, 'total': 6364}]}, 'total_tokens_detailed': {'total': 6364, 'by_model': [{'model': 'gpt-4o', 'prompt': 3542, 'completion': 2822, 'total': 6364}]}}
-[2025-11-20 14:36:45.857405] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6364, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2822, "total": 6364}]}, "session_tokens_detailed": {"total": 6364, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2822, "total": 6364}]}, "total_tokens_detailed": {"total": 6364, "by_model": [{"model": "gpt-4o", "prompt": 3542, "completion": 2822, "total": 6364}]}}}
-[2025-11-20 14:36:45.857405] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:38:16.332395 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:38:16.339565] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:38:16.339565] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:38:16.339565] send_update: Message sent successfully
-[2025-11-20 14:38:18.741691] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:38:18.741691] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:38:18.741691] send_update: Message sent successfully
-[2025-11-20 14:38:19.047684] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:38:19.047684] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:38:19.047684] send_update: Message sent successfully
-[2025-11-20 14:38:19.356269] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:38:19.356269] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:38:19.356269] send_update: Message sent successfully
-[2025-11-20 14:38:19.691824] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:38:19.691824] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:38:19.691824] send_update: Message sent successfully
-[2025-11-20 14:38:20.001178] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:38:20.001178] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:38:20.001178] send_update: Message sent successfully
-[2025-11-20 14:38:20.654800] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:38:20.654800] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:38:20.654800] send_update: Message sent successfully
-[2025-11-20 14:39:20.887750] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6235, 'by_model': [{'model': 'gpt-4o', 'prompt': 3545, 'completion': 2690, 'total': 6235}]}, 'session_tokens_detailed': {'total': 6235, 'by_model': [{'model': 'gpt-4o', 'prompt': 3545, 'completion': 2690, 'total': 6235}]}, 'total_tokens_detailed': {'total': 6235, 'by_model': [{'model': 'gpt-4o', 'prompt': 3545, 'completion': 2690, 'total': 6235}]}}
-[2025-11-20 14:39:20.887750] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6235, "by_model": [{"model": "gpt-4o", "prompt": 3545, "completion": 2690, "total": 6235}]}, "session_tokens_detailed": {"total": 6235, "by_model": [{"model": "gpt-4o", "prompt": 3545, "completion": 2690, "total": 6235}]}, "total_tokens_detailed": {"total": 6235, "by_model": [{"model": "gpt-4o", "prompt": 3545, "completion": 2690, "total": 6235}]}}}
-[2025-11-20 14:39:20.887750] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 14:49:25.375220 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 14:49:25.382811] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 14:49:25.382811] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 14:49:25.382811] send_update: Message sent successfully
-[2025-11-20 14:49:26.740946] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 14:49:26.740946] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 14:49:26.742001] send_update: Message sent successfully
-[2025-11-20 14:49:27.038325] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 14:49:27.038325] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 14:49:27.038325] send_update: Message sent successfully
-[2025-11-20 14:49:27.335825] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 14:49:27.335825] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 14:49:27.335825] send_update: Message sent successfully
-[2025-11-20 14:49:27.622162] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 14:49:27.622162] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 14:49:27.622162] send_update: Message sent successfully
-[2025-11-20 14:49:27.914126] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 14:49:27.914126] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 14:49:27.914126] send_update: Message sent successfully
-[2025-11-20 14:49:28.216785] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 14:49:28.216785] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 14:49:28.216785] send_update: Message sent successfully
-[2025-11-20 14:49:57.057415] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6361, 'by_model': [{'model': 'gpt-4o', 'prompt': 3525, 'completion': 2836, 'total': 6361}]}, 'session_tokens_detailed': {'total': 6361, 'by_model': [{'model': 'gpt-4o', 'prompt': 3525, 'completion': 2836, 'total': 6361}]}, 'total_tokens_detailed': {'total': 6361, 'by_model': [{'model': 'gpt-4o', 'prompt': 3525, 'completion': 2836, 'total': 6361}]}}
-[2025-11-20 14:49:57.057415] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6361, "by_model": [{"model": "gpt-4o", "prompt": 3525, "completion": 2836, "total": 6361}]}, "session_tokens_detailed": {"total": 6361, "by_model": [{"model": "gpt-4o", "prompt": 3525, "completion": 2836, "total": 6361}]}, "total_tokens_detailed": {"total": 6361, "by_model": [{"model": "gpt-4o", "prompt": 3525, "completion": 2836, "total": 6361}]}}}
-[2025-11-20 14:49:57.057415] send_update: Message sent successfully
-[2025-11-20 14:50:35.136730] send_update called: connected=True, project_id=1431c9ef, updates={'aesthetic_title': 'Mystical Misty Enclave', 'aesthetic_description': 'A hidden sanctuary where ethereal mist envelops ancient trees and soft beams of golden light filter through the canopy, creating a dreamlike atmosphere.', 'aesthetic_emotional_summary': 'A sense of mystical awe and tranquil reflection.'}
-[2025-11-20 14:50:35.136730] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"aesthetic_title": "Mystical Misty Enclave", "aesthetic_description": "A hidden sanctuary where ethereal mist envelops ancient trees and soft beams of golden light filter through the canopy, creating a dreamlike atmosphere.", "aesthetic_emotional_summary": "A sense of mystical awe and tranquil reflection."}}
-[2025-11-20 14:50:35.136730] send_update: Message sent successfully
-[2025-11-20 14:50:35.136730] send_update called: connected=True, project_id=1431c9ef, updates={'idea_title': 'Whispering Mist', 'idea_visual': 'Gentle mist rolls through towering trees, forming an enchanting scene where sunlight peeks through, creating a play of light and shadow.', 'idea_emotional_summary': "A serene and mystical experience of nature's beauty."}
-[2025-11-20 14:50:35.136730] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"idea_title": "Whispering Mist", "idea_visual": "Gentle mist rolls through towering trees, forming an enchanting scene where sunlight peeks through, creating a play of light and shadow.", "idea_emotional_summary": "A serene and mystical experience of nature's beauty."}}
-[2025-11-20 14:50:35.136730] send_update: Message sent successfully
-[2025-11-20 14:50:53.313513] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 3104, 'by_model': [{'model': 'gpt-4o', 'prompt': 2179, 'completion': 925, 'total': 3104}]}, 'session_tokens_detailed': {'total': 9465, 'by_model': [{'model': 'gpt-4o', 'prompt': 5704, 'completion': 3761, 'total': 9465}]}, 'total_tokens_detailed': {'total': 9465, 'by_model': [{'model': 'gpt-4o', 'prompt': 5704, 'completion': 3761, 'total': 9465}]}}
-[2025-11-20 14:50:53.313513] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 3104, "by_model": [{"model": "gpt-4o", "prompt": 2179, "completion": 925, "total": 3104}]}, "session_tokens_detailed": {"total": 9465, "by_model": [{"model": "gpt-4o", "prompt": 5704, "completion": 3761, "total": 9465}]}, "total_tokens_detailed": {"total": 9465, "by_model": [{"model": "gpt-4o", "prompt": 5704, "completion": 3761, "total": 9465}]}}}
-[2025-11-20 14:50:53.314536] send_update: Message sent successfully
-[2025-11-20 14:50:53.356209] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 14:50:53.356209] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 14:50:53.356209] send_update: Message sent successfully
-[2025-11-20 14:51:20.501018] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 4426, 'by_model': [{'model': 'gpt-4o', 'prompt': 3356, 'completion': 1070, 'total': 4426}]}, 'session_tokens_detailed': {'total': 13891, 'by_model': [{'model': 'gpt-4o', 'prompt': 9060, 'completion': 4831, 'total': 13891}]}, 'total_tokens_detailed': {'total': 13891, 'by_model': [{'model': 'gpt-4o', 'prompt': 9060, 'completion': 4831, 'total': 13891}]}}
-[2025-11-20 14:51:20.501018] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 4426, "by_model": [{"model": "gpt-4o", "prompt": 3356, "completion": 1070, "total": 4426}]}, "session_tokens_detailed": {"total": 13891, "by_model": [{"model": "gpt-4o", "prompt": 9060, "completion": 4831, "total": 13891}]}, "total_tokens_detailed": {"total": 13891, "by_model": [{"model": "gpt-4o", "prompt": 9060, "completion": 4831, "total": 13891}]}}}
-[2025-11-20 14:51:20.502019] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 15:04:19.365293 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 15:04:19.372869] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 15:04:19.372869] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 15:04:19.373979] send_update: Message sent successfully
-[2025-11-20 15:04:20.184439] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 15:04:20.184439] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 15:04:20.184439] send_update: Message sent successfully
-[2025-11-20 15:04:20.451839] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 15:04:20.451839] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 15:04:20.451839] send_update: Message sent successfully
-[2025-11-20 15:04:20.739892] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 15:04:20.739892] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 15:04:20.740892] send_update: Message sent successfully
-[2025-11-20 15:04:21.018401] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 15:04:21.018401] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 15:04:21.018401] send_update: Message sent successfully
-[2025-11-20 15:04:21.340932] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 15:04:21.340932] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 15:04:21.340932] send_update: Message sent successfully
-[2025-11-20 15:04:21.865728] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 15:04:21.865728] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 15:04:21.865728] send_update: Message sent successfully
-[2025-11-20 15:04:55.990961] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6444, 'by_model': [{'model': 'gpt-4o', 'prompt': 3576, 'completion': 2868, 'total': 6444}]}, 'session_tokens_detailed': {'total': 6444, 'by_model': [{'model': 'gpt-4o', 'prompt': 3576, 'completion': 2868, 'total': 6444}]}, 'total_tokens_detailed': {'total': 6444, 'by_model': [{'model': 'gpt-4o', 'prompt': 3576, 'completion': 2868, 'total': 6444}]}}
-[2025-11-20 15:04:55.990961] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6444, "by_model": [{"model": "gpt-4o", "prompt": 3576, "completion": 2868, "total": 6444}]}, "session_tokens_detailed": {"total": 6444, "by_model": [{"model": "gpt-4o", "prompt": 3576, "completion": 2868, "total": 6444}]}, "total_tokens_detailed": {"total": 6444, "by_model": [{"model": "gpt-4o", "prompt": 3576, "completion": 2868, "total": 6444}]}}}
-[2025-11-20 15:04:55.990961] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 15:22:39.596096 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 15:22:39.603493] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 15:22:39.603493] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 15:22:39.603493] send_update: Message sent successfully
-[2025-11-20 15:22:40.742795] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 15:22:40.742795] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 15:22:40.742795] send_update: Message sent successfully
-[2025-11-20 15:22:41.037449] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 15:22:41.037449] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 15:22:41.038452] send_update: Message sent successfully
-[2025-11-20 15:22:41.348378] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 15:22:41.348378] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 15:22:41.348378] send_update: Message sent successfully
-[2025-11-20 15:22:41.633731] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 15:22:41.633731] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 15:22:41.633731] send_update: Message sent successfully
-[2025-11-20 15:22:42.083713] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 15:22:42.083713] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 15:22:42.083713] send_update: Message sent successfully
-[2025-11-20 15:22:42.623713] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 15:22:42.623713] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 15:22:42.623713] send_update: Message sent successfully
-[2025-11-20 15:23:40.504359] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6404, 'by_model': [{'model': 'gpt-4o', 'prompt': 3567, 'completion': 2837, 'total': 6404}]}, 'session_tokens_detailed': {'total': 6404, 'by_model': [{'model': 'gpt-4o', 'prompt': 3567, 'completion': 2837, 'total': 6404}]}, 'total_tokens_detailed': {'total': 6404, 'by_model': [{'model': 'gpt-4o', 'prompt': 3567, 'completion': 2837, 'total': 6404}]}}
-[2025-11-20 15:23:40.504359] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6404, "by_model": [{"model": "gpt-4o", "prompt": 3567, "completion": 2837, "total": 6404}]}, "session_tokens_detailed": {"total": 6404, "by_model": [{"model": "gpt-4o", "prompt": 3567, "completion": 2837, "total": 6404}]}, "total_tokens_detailed": {"total": 6404, "by_model": [{"model": "gpt-4o", "prompt": 3567, "completion": 2837, "total": 6404}]}}}
-[2025-11-20 15:23:40.504359] send_update: Message sent successfully
-[2025-11-20 15:23:43.847932] send_update called: connected=True, project_id=1431c9ef, updates={'aesthetic_title': 'Mystical Sunrise in the Enchanted Forest', 'aesthetic_description': 'An ethereal forest where the morning sun filters through ancient trees, casting a magical golden glow and illuminating a carpet of mystical flowers.', 'aesthetic_emotional_summary': 'A sense of awe and tranquility as the forest awakens with magical light.'}
-[2025-11-20 15:23:43.847932] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"aesthetic_title": "Mystical Sunrise in the Enchanted Forest", "aesthetic_description": "An ethereal forest where the morning sun filters through ancient trees, casting a magical golden glow and illuminating a carpet of mystical flowers.", "aesthetic_emotional_summary": "A sense of awe and tranquility as the forest awakens with magical light."}}
-[2025-11-20 15:23:43.848955] send_update: Message sent successfully
-[2025-11-20 15:23:43.848955] send_update called: connected=True, project_id=1431c9ef, updates={'idea_title': 'Golden Canopy Glow', 'idea_visual': 'The camera gazes upward at the treetops, where rays of golden morning light break through the leaves, creating a shimmering canopy.', 'idea_emotional_summary': "A feeling of being enveloped in nature's gentle embrace and wonder."}
-[2025-11-20 15:23:43.848955] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"idea_title": "Golden Canopy Glow", "idea_visual": "The camera gazes upward at the treetops, where rays of golden morning light break through the leaves, creating a shimmering canopy.", "idea_emotional_summary": "A feeling of being enveloped in nature's gentle embrace and wonder."}}
-[2025-11-20 15:23:43.848955] send_update: Message sent successfully
-[2025-11-20 15:24:01.601980] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 3039, 'by_model': [{'model': 'gpt-4o', 'prompt': 2193, 'completion': 846, 'total': 3039}]}, 'session_tokens_detailed': {'total': 9443, 'by_model': [{'model': 'gpt-4o', 'prompt': 5760, 'completion': 3683, 'total': 9443}]}, 'total_tokens_detailed': {'total': 9443, 'by_model': [{'model': 'gpt-4o', 'prompt': 5760, 'completion': 3683, 'total': 9443}]}}
-[2025-11-20 15:24:01.601980] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 3039, "by_model": [{"model": "gpt-4o", "prompt": 2193, "completion": 846, "total": 3039}]}, "session_tokens_detailed": {"total": 9443, "by_model": [{"model": "gpt-4o", "prompt": 5760, "completion": 3683, "total": 9443}]}, "total_tokens_detailed": {"total": 9443, "by_model": [{"model": "gpt-4o", "prompt": 5760, "completion": 3683, "total": 9443}]}}}
-[2025-11-20 15:24:01.602973] send_update: Message sent successfully
-[2025-11-20 15:24:01.645108] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 15:24:01.645108] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 15:24:01.645108] send_update: Message sent successfully
-[2025-11-20 15:24:22.293012] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 4287, 'by_model': [{'model': 'gpt-4o', 'prompt': 3289, 'completion': 998, 'total': 4287}]}, 'session_tokens_detailed': {'total': 13730, 'by_model': [{'model': 'gpt-4o', 'prompt': 9049, 'completion': 4681, 'total': 13730}]}, 'total_tokens_detailed': {'total': 13730, 'by_model': [{'model': 'gpt-4o', 'prompt': 9049, 'completion': 4681, 'total': 13730}]}}
-[2025-11-20 15:24:22.293012] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 4287, "by_model": [{"model": "gpt-4o", "prompt": 3289, "completion": 998, "total": 4287}]}, "session_tokens_detailed": {"total": 13730, "by_model": [{"model": "gpt-4o", "prompt": 9049, "completion": 4681, "total": 13730}]}, "total_tokens_detailed": {"total": 13730, "by_model": [{"model": "gpt-4o", "prompt": 9049, "completion": 4681, "total": 13730}]}}}
-[2025-11-20 15:24:22.293012] send_update: Message sent successfully
-
-=== Status Client Created at 2025-11-20 15:35:50.556901 ===
-port=29877, project_folder=D:\openai\test9, workflow_name=unnamed
-[2025-11-20 15:35:50.588334] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
-[2025-11-20 15:35:50.588334] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
-[2025-11-20 15:35:50.588334] send_update: Message sent successfully
-[2025-11-20 15:35:51.434946] send_update called: connected=True, project_id=1431c9ef, updates={'duration': 15}
-[2025-11-20 15:35:51.434946] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"duration": 15}}
-[2025-11-20 15:35:51.434946] send_update: Message sent successfully
-[2025-11-20 15:35:51.949449] send_update called: connected=True, project_id=1431c9ef, updates={'tones': ['Gratitude']}
-[2025-11-20 15:35:51.949449] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"tones": ["Gratitude"]}}
-[2025-11-20 15:35:51.949449] send_update: Message sent successfully
-[2025-11-20 15:35:52.261618] send_update called: connected=True, project_id=1431c9ef, updates={'theme': 'Mindfulness / Meditation'}
-[2025-11-20 15:35:52.261618] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"theme": "Mindfulness / Meditation"}}
-[2025-11-20 15:35:52.261618] send_update: Message sent successfully
-[2025-11-20 15:35:52.521971] send_update called: connected=True, project_id=1431c9ef, updates={'brightness': 'Bright Morning'}
-[2025-11-20 15:35:52.521971] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"brightness": "Bright Morning"}}
-[2025-11-20 15:35:52.521971] send_update: Message sent successfully
-[2025-11-20 15:35:53.240909] send_update called: connected=True, project_id=1431c9ef, updates={'visual_style': 'Realistic Grounded'}
-[2025-11-20 15:35:53.240909] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"visual_style": "Realistic Grounded"}}
-[2025-11-20 15:35:53.240909] send_update: Message sent successfully
-[2025-11-20 15:35:53.782531] send_update called: connected=True, project_id=1431c9ef, updates={'motion_strength': 'Subtle'}
-[2025-11-20 15:35:53.782531] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"motion_strength": "Subtle"}}
-[2025-11-20 15:35:53.782531] send_update: Message sent successfully
-[2025-11-20 15:37:06.144731] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6550, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2954, 'total': 6550}]}, 'session_tokens_detailed': {'total': 6550, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2954, 'total': 6550}]}, 'total_tokens_detailed': {'total': 6550, 'by_model': [{'model': 'gpt-4o', 'prompt': 3596, 'completion': 2954, 'total': 6550}]}}
-[2025-11-20 15:37:06.144731] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6550, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2954, "total": 6550}]}, "session_tokens_detailed": {"total": 6550, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2954, "total": 6550}]}, "total_tokens_detailed": {"total": 6550, "by_model": [{"model": "gpt-4o", "prompt": 3596, "completion": 2954, "total": 6550}]}}}
-[2025-11-20 15:37:06.144731] send_update: Message sent successfully
-[2025-11-20 15:53:05.728715] send_update called: connected=True, project_id=1431c9ef, updates={'aesthetic_title': 'Mystical Moonlit Glade', 'aesthetic_description': 'A dreamlike glade where moonlight filters through ancient trees, illuminating a carpet of shimmering flowers with a mystical glow.', 'aesthetic_emotional_summary': 'The scene evokes a sense of wonder and tranquility, inviting viewers to immerse themselves in the ethereal beauty of this enchanted place.'}
-[2025-11-20 15:53:05.728715] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"aesthetic_title": "Mystical Moonlit Glade", "aesthetic_description": "A dreamlike glade where moonlight filters through ancient trees, illuminating a carpet of shimmering flowers with a mystical glow.", "aesthetic_emotional_summary": "The scene evokes a sense of wonder and tranquility, inviting viewers to immerse themselves in the ethereal beauty of this enchanted place."}}
-[2025-11-20 15:53:05.728715] send_update: Message sent successfully
-[2025-11-20 15:53:05.728715] send_update called: connected=True, project_id=1431c9ef, updates={'idea_title': 'Whispering Moonbeams', 'idea_visual': 'Moonbeams dance softly across the petals of ethereal flowers, casting gentle shadows that sway with a subtle breeze.', 'idea_emotional_summary': 'A feeling of peaceful magic, as if nature itself is whispering secrets under the moonlight.'}
-[2025-11-20 15:53:05.728715] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"idea_title": "Whispering Moonbeams", "idea_visual": "Moonbeams dance softly across the petals of ethereal flowers, casting gentle shadows that sway with a subtle breeze.", "idea_emotional_summary": "A feeling of peaceful magic, as if nature itself is whispering secrets under the moonlight."}}
-[2025-11-20 15:53:05.729722] send_update: Message sent successfully
-[2025-11-20 15:53:32.240530] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 3008, 'by_model': [{'model': 'gpt-4o', 'prompt': 2209, 'completion': 799, 'total': 3008}]}, 'session_tokens_detailed': {'total': 9558, 'by_model': [{'model': 'gpt-4o', 'prompt': 5805, 'completion': 3753, 'total': 9558}]}, 'total_tokens_detailed': {'total': 9558, 'by_model': [{'model': 'gpt-4o', 'prompt': 5805, 'completion': 3753, 'total': 9558}]}}
-[2025-11-20 15:53:32.240530] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 3008, "by_model": [{"model": "gpt-4o", "prompt": 2209, "completion": 799, "total": 3008}]}, "session_tokens_detailed": {"total": 9558, "by_model": [{"model": "gpt-4o", "prompt": 5805, "completion": 3753, "total": 9558}]}, "total_tokens_detailed": {"total": 9558, "by_model": [{"model": "gpt-4o", "prompt": 5805, "completion": 3753, "total": 9558}]}}}
-[2025-11-20 15:53:32.240530] send_update: Message sent successfully
-[2025-11-20 15:53:32.286403] send_update called: connected=True, project_id=1431c9ef, updates={'current_step': 'prompt_generation', 'current_step_name': 'Step 2: Text-to-Image Prompt Generation'}
-[2025-11-20 15:53:32.286403] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"current_step": "prompt_generation", "current_step_name": "Step 2: Text-to-Image Prompt Generation"}}
-[2025-11-20 15:53:32.286403] send_update: Message sent successfully
-[2025-11-20 15:54:10.509580] send_update called: connected=True, project_id=1431c9ef, updates={'last_call_tokens_detailed': {'total': 6148, 'by_model': [{'model': 'gpt-4o', 'prompt': 4689, 'completion': 1459, 'total': 6148}]}, 'session_tokens_detailed': {'total': 15706, 'by_model': [{'model': 'gpt-4o', 'prompt': 10494, 'completion': 5212, 'total': 15706}]}, 'total_tokens_detailed': {'total': 15706, 'by_model': [{'model': 'gpt-4o', 'prompt': 10494, 'completion': 5212, 'total': 15706}]}}
-[2025-11-20 15:54:10.509580] send_update: Sending message: {"type": "update", "project_id": "1431c9ef", "updates": {"last_call_tokens_detailed": {"total": 6148, "by_model": [{"model": "gpt-4o", "prompt": 4689, "completion": 1459, "total": 6148}]}, "session_tokens_detailed": {"total": 15706, "by_model": [{"model": "gpt-4o", "prompt": 10494, "completion": 5212, "total": 15706}]}, "total_tokens_detailed": {"total": 15706, "by_model": [{"model": "gpt-4o", "prompt": 10494, "completion": 5212, "total": 15706}]}}}
-[2025-11-20 15:54:10.509580] send_update: Message sent successfully
+=== Status Client Created at 2025-11-20 15:52:09.407116 ===
+port=29876, project_folder=D:\OMS\2025-11-20\oms4, workflow_name=unnamed
+[2025-11-20 15:52:09.421178] send_update called: connected=True, project_id=ce0fdd78, updates={'current_step': 'user_input', 'current_step_name': 'Step 1: User Input & Concept Generation'}
+[2025-11-20 15:52:09.421178] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"current_step": "user_input", "current_step_name": "Step 1: User Input & Concept Generation"}}
+[2025-11-20 15:52:09.422180] send_update: Message sent successfully
+[2025-11-20 15:52:12.607386] send_update called: connected=True, project_id=ce0fdd78, updates={'duration': 60}
+[2025-11-20 15:52:12.607386] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"duration": 60}}
+[2025-11-20 15:52:12.607386] send_update: Message sent successfully
+[2025-11-20 15:52:24.844974] send_update called: connected=True, project_id=ce0fdd78, updates={'tones': ['Focused']}
+[2025-11-20 15:52:24.844974] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"tones": ["Focused"]}}
+[2025-11-20 15:52:24.845975] send_update: Message sent successfully
+[2025-11-20 15:52:29.716354] send_update called: connected=True, project_id=ce0fdd78, updates={'theme': 'Creativity / Expression'}
+[2025-11-20 15:52:29.716354] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"theme": "Creativity / Expression"}}
+[2025-11-20 15:52:29.716354] send_update: Message sent successfully
+[2025-11-20 15:52:53.665873] send_update called: connected=True, project_id=ce0fdd78, updates={'brightness': 'Balanced Neutral'}
+[2025-11-20 15:52:53.665873] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"brightness": "Balanced Neutral"}}
+[2025-11-20 15:52:53.665873] send_update: Message sent successfully
+[2025-11-20 15:52:56.881309] send_update called: connected=True, project_id=ce0fdd78, updates={'visual_style': 'Realistic Grounded'}
+[2025-11-20 15:52:56.881309] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"visual_style": "Realistic Grounded"}}
+[2025-11-20 15:52:56.881309] send_update: Message sent successfully
+[2025-11-20 15:52:59.808357] send_update called: connected=True, project_id=ce0fdd78, updates={'motion_strength': 'Subtle'}
+[2025-11-20 15:52:59.808357] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"motion_strength": "Subtle"}}
+[2025-11-20 15:52:59.808357] send_update: Message sent successfully
+[2025-11-20 15:54:32.397329] send_update called: connected=True, project_id=ce0fdd78, updates={'last_call_prompt_tokens': 460, 'last_call_completion_tokens': 4723, 'last_call_tokens': 5183, 'total_prompt_tokens': 146381, 'total_completion_tokens': 74435, 'total_tokens': 220816}
+[2025-11-20 15:54:32.397329] send_update: Sending message: {"type": "update", "project_id": "ce0fdd78", "updates": {"last_call_prompt_tokens": 460, "last_call_completion_tokens": 4723, "last_call_tokens": 5183, "total_prompt_tokens": 146381, "total_completion_tokens": 74435, "total_tokens": 220816}}
+[2025-11-20 15:54:32.397329] send_update: Message sent successfully

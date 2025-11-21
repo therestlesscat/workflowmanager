@@ -1,6 +1,120 @@
 {
-  "port": 29876,
+  "port": 29877,
   "ping_interval_seconds": 10,
   "ping_timeout_count": 3,
-  "max_projects": 50
+  "max_projects": 50,
+  "token_cost_per_1k": 0.001,
+  "number_format": "",
+  "token_cost": [
+    {
+      "model": "gpt-5.1",
+      "prompt": {
+        "cost": 1.25,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 10,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-5",
+      "prompt": {
+        "cost": 1.25,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 10,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-5-mini",
+      "prompt": {
+        "cost": 0.25,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 2,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-5-nano",
+      "prompt": {
+        "cost": 0.05,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 0.4,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-4.1",
+      "prompt": {
+        "cost": 2,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 8,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "prompt": {
+        "cost": 0.4,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 1.6,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-4.1-nano",
+      "prompt": {
+        "cost": 0.1,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 0.4,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-4o",
+      "prompt": {
+        "cost": 2.5,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 10,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "gpt-4o-mini",
+      "prompt": {
+        "cost": 0.15,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 0.6,
+        "token_count": 1000000
+      }
+    },
+    {
+      "model": "unknown",
+      "prompt": {
+        "cost": 1.25,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 10,
+        "token_count": 1000000
+      }
+    }
+  ]
 }

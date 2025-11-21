@@ -335,34 +335,20 @@ class StatusClientWrapper:
             current_step_name=step_name
         )
 
-    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int,
-                   cumulative_prompt: int = None, cumulative_completion: int = None, cumulative_total: int = None):
+    def add_tokens(self, last_call_tokens: dict, session_tokens: dict, total_tokens: dict):
         """
-        Add token usage from an API call
+        Add token usage from an API call with per-model tracking
 
         Args:
-            prompt_tokens: Tokens from this call (prompt)
-            completion_tokens: Tokens from this call (completion)
-            total_tokens: Total tokens from this call
-            cumulative_prompt: Cumulative prompt tokens (optional, defaults to prompt_tokens)
-            cumulative_completion: Cumulative completion tokens (optional, defaults to completion_tokens)
-            cumulative_total: Cumulative total tokens (optional, defaults to total_tokens)
+            last_call_tokens: {"total": int, "by_model": [{"model": str, "prompt": int, "completion": int, "total": int}]}
+            session_tokens: {"total": int, "by_model": [...]}
+            total_tokens: {"total": int, "by_model": [...]}
         """
         updates = {
-            "last_call_prompt_tokens": prompt_tokens,
-            "last_call_completion_tokens": completion_tokens,
-            "last_call_tokens": total_tokens,
+            "last_call_tokens_detailed": last_call_tokens,
+            "session_tokens_detailed": session_tokens,
+            "total_tokens_detailed": total_tokens,
         }
-
-        # Use cumulative values if provided, otherwise use per-call values
-        if cumulative_prompt is not None:
-            updates["total_prompt_tokens"] = cumulative_prompt
-            updates["total_completion_tokens"] = cumulative_completion
-            updates["total_tokens"] = cumulative_total
-        else:
-            updates["total_prompt_tokens"] = prompt_tokens
-            updates["total_completion_tokens"] = completion_tokens
-            updates["total_tokens"] = total_tokens
 
         self.client.send_update(**updates)
 

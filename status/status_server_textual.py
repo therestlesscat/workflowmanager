@@ -72,6 +72,13 @@ class ProjectState:
     total_completion_tokens: int = 0
     total_tokens: int = 0
 
+
+    # NEW: Per-model token tracking
+    last_call_tokens_detailed: Optional[dict] = None  # {"total": int, "by_model": [...]}
+    session_tokens_detailed: Optional[dict] = None
+    total_tokens_detailed: Optional[dict] = None
+    historical_tokens_detailed: Optional[dict] = None  # Persisted baseline
+    tmp_historical_tokens_detailed: Optional[dict] = None  # Continuously updated for persistence
     # Historical tokens (baseline from previous runs)
     historical_prompt_tokens: int = 0
     historical_completion_tokens: int = 0
@@ -120,6 +127,51 @@ class ProjectWidget(Static):
         self.project = project
         self.position = position
         self.update_content()
+
+    def _calculate_cost(self, model: str, prompt_tokens: int, completion_tokens: int) -> dict:
+        """Calculate cost for given model and tokens"""
+        # Load config
+        config_path = os.path.join(os.path.dirname(__file__), 'status_config.json')
+        try:
+            import json
+            with open(config_path, 'r') as f:
+                config = json.load(f)
+        except:
+            return {'prompt_cost': 0, 'completion_cost': 0, 'total_cost': 0}
+        
+        token_costs = config.get('token_cost', [])
+        
+        # Find model in config
+        for entry in token_costs:
+            if entry['model'] == model:
+                prompt_cost_per_token = entry['prompt']['cost'] / entry['prompt']['token_count']
+                completion_cost_per_token = entry['completion']['cost'] / entry['completion']['token_count']
+                
+                prompt_cost = prompt_tokens * prompt_cost_per_token
+                completion_cost = completion_tokens * completion_cost_per_token
+                
+                return {
+                    'prompt_cost': prompt_cost,
+                    'completion_cost': completion_cost,
+                    'total_cost': prompt_cost + completion_cost
+                }
+        
+        # Fallback to unknown model
+        for entry in token_costs:
+            if entry['model'] == 'unknown':
+                prompt_cost_per_token = entry['prompt']['cost'] / entry['prompt']['token_count']
+                completion_cost_per_token = entry['completion']['cost'] / entry['completion']['token_count']
+                
+                prompt_cost = prompt_tokens * prompt_cost_per_token
+                completion_cost = completion_tokens * completion_cost_per_token
+                
+                return {
+                    'prompt_cost': prompt_cost,
+                    'completion_cost': completion_cost,
+                    'total_cost': prompt_cost + completion_cost
+                }
+        
+        return {'prompt_cost': 0, 'completion_cost': 0, 'total_cost': 0}
 
     @staticmethod
     def _format_elapsed_time(seconds: int) -> str:
@@ -198,41 +250,81 @@ class ProjectWidget(Static):
         if project.current_step_name:
             lines.append(f"[yellow]Current:[/yellow] {project.current_step_name}")
 
-        # Tokens
-        # Calculate display total (historical + session)
-        display_total = project.historical_total_tokens + project.session_tokens
-
-        if display_total > 0:
-            # Last API call tokens (if exists)
-            if project.last_call_tokens > 0:
-                last_call_text = (
-                    f"[cyan]Last Call:[/cyan] "
-                    f"{project.last_call_prompt_tokens:,} prompt | "
-                    f"{project.last_call_completion_tokens:,} completion | "
-                    f"{project.last_call_tokens:,} total"
-                )
-                lines.append(last_call_text)
-
-            # Session tokens (current run, if exists)
-            if project.session_tokens > 0:
-                session_text = (
-                    f"[cyan]Session:[/cyan] "
-                    f"{project.session_prompt_tokens:,} prompt | "
-                    f"{project.session_completion_tokens:,} completion | "
-                    f"{project.session_tokens:,} total"
-                )
-                lines.append(session_text)
-
-            # Total tokens (historical + session)
-            total_prompt = project.historical_prompt_tokens + project.session_prompt_tokens
-            total_completion = project.historical_completion_tokens + project.session_completion_tokens
-            total_text = (
-                f"[cyan]Total:[/cyan] "
-                f"{total_prompt:,} prompt | "
-                f"{total_completion:,} completion | "
-                f"[bold]{display_total:,}[/bold] total"
-            )
-            lines.append(total_text)
+        # Tokens - check for detailed format first
+        if project.total_tokens_detailed and project.total_tokens_detailed.get('by_model'):
+            # Per-model format with costs
+            if project.last_call_tokens_detailed and project.last_call_tokens_detailed.get('total', 0) > 0:
+                parts = []
+                for e in project.last_call_tokens_detailed['by_model']:
+                    model = e['model']
+                    prompt = e.get('prompt', 0)
+                    completion = e.get('completion', 0)
+                    total = e.get('total', 0)
+                    cost = self._calculate_cost(model, prompt, completion)
+                    parts.append(f"{model}: prompt={prompt:,} (${cost['prompt_cost']:.10f}), completion={completion:,} (${cost['completion_cost']:.10f}), total={total:,} (${cost['total_cost']:.10f})")
+                lines.append(f"[cyan]Last Call:[/cyan] {' | '.join(parts)}")
+            
+            if project.session_tokens_detailed and project.session_tokens_detailed.get('total', 0) > 0:
+                parts = []
+                for e in project.session_tokens_detailed['by_model']:
+                    model = e['model']
+                    prompt = e.get('prompt', 0)
+                    completion = e.get('completion', 0)
+                    total = e.get('total', 0)
+                    cost = self._calculate_cost(model, prompt, completion)
+                    parts.append(f"{model}: prompt={prompt:,} (${cost['prompt_cost']:.10f}), completion={completion:,} (${cost['completion_cost']:.10f}), total={total:,} (${cost['total_cost']:.10f})")
+                lines.append(f"[cyan]Session:[/cyan] {' | '.join(parts)}")
+            
+            # Total = historical + session (combined)
+            if project.total_tokens_detailed.get('total', 0) > 0 or project.historical_tokens_detailed:
+                # Combine historical and session by model
+                combined = {}
+                
+                # Add historical tokens
+                if project.historical_tokens_detailed and project.historical_tokens_detailed.get('by_model'):
+                    for e in project.historical_tokens_detailed['by_model']:
+                        model = e['model']
+                        combined[model] = {
+                            'prompt': e.get('prompt', 0),
+                            'completion': e.get('completion', 0),
+                            'total': e.get('total', 0)
+                        }
+                
+                # Add session tokens
+                if project.session_tokens_detailed and project.session_tokens_detailed.get('by_model'):
+                    for e in project.session_tokens_detailed['by_model']:
+                        model = e['model']
+                        if model in combined:
+                            combined[model]['prompt'] += e.get('prompt', 0)
+                            combined[model]['completion'] += e.get('completion', 0)
+                            combined[model]['total'] += e.get('total', 0)
+                        else:
+                            combined[model] = {
+                                'prompt': e.get('prompt', 0),
+                                'completion': e.get('completion', 0),
+                                'total': e.get('total', 0)
+                            }
+                
+                if combined:
+                    parts = []
+                    for model, tokens in combined.items():
+                        prompt = tokens['prompt']
+                        completion = tokens['completion']
+                        total = tokens['total']
+                        cost = self._calculate_cost(model, prompt, completion)
+                        parts.append(f"{model}: prompt={prompt:,} (${cost['prompt_cost']:.10f}), completion={completion:,} (${cost['completion_cost']:.10f}), total={total:,} (${cost['total_cost']:.10f})")
+                    lines.append(f"[cyan]Total:[/cyan] {' | '.join(parts)}")
+        else:
+            # OLD format fallback
+            display_total = project.historical_total_tokens + project.session_tokens
+            if display_total > 0:
+                if project.last_call_tokens > 0:
+                    lines.append(f"[cyan]Last Call:[/cyan] {project.last_call_prompt_tokens:,} prompt | {project.last_call_completion_tokens:,} completion | {project.last_call_tokens:,} total")
+                if project.session_tokens > 0:
+                    lines.append(f"[cyan]Session:[/cyan] {project.session_prompt_tokens:,} prompt | {project.session_completion_tokens:,} completion | {project.session_tokens:,} total")
+                total_prompt = project.historical_prompt_tokens + project.session_prompt_tokens
+                total_completion = project.historical_completion_tokens + project.session_completion_tokens
+                lines.append(f"[cyan]Total:[/cyan] {total_prompt:,} prompt | {total_completion:,} completion | [bold]{display_total:,}[/bold] total")
 
         # Elapsed time
         if project.state == "active":
@@ -464,6 +556,10 @@ class StatusServerApp(App):
                 project.tmp_historical_completion_tokens = proj_dict.get('tmp_historical_completion_tokens', 0)
                 project.tmp_historical_total_tokens = proj_dict.get('tmp_historical_total_tokens', 0)
 
+                # Promote tmp_historical_tokens_detailed to historical (like old tokens do)
+                project.historical_tokens_detailed = proj_dict.get('tmp_historical_tokens_detailed')
+                project.tmp_historical_tokens_detailed = proj_dict.get('tmp_historical_tokens_detailed')
+                
                 # Reset session tokens (workflow not running)
                 project.session_prompt_tokens = 0
                 project.session_completion_tokens = 0
@@ -515,6 +611,7 @@ class StatusServerApp(App):
                         'tmp_historical_prompt_tokens': project.tmp_historical_prompt_tokens,
                         'tmp_historical_completion_tokens': project.tmp_historical_completion_tokens,
                         'tmp_historical_total_tokens': project.tmp_historical_total_tokens,
+                        'tmp_historical_tokens_detailed': project.tmp_historical_tokens_detailed,
                         'state': project.state,
                         'started_at': project.started_at,
                         'ended_at': project.ended_at,
@@ -834,6 +931,9 @@ class StatusServerApp(App):
             existing_project.historical_prompt_tokens = existing_project.tmp_historical_prompt_tokens
             existing_project.historical_completion_tokens = existing_project.tmp_historical_completion_tokens
             existing_project.historical_total_tokens = existing_project.tmp_historical_total_tokens
+            
+            # Promote detailed tokens too
+            existing_project.historical_tokens_detailed = existing_project.tmp_historical_tokens_detailed
 
             # Don't reset tmp_historical - it will be overwritten on next token update anyway
 
@@ -844,6 +944,11 @@ class StatusServerApp(App):
             existing_project.last_call_prompt_tokens = 0
             existing_project.last_call_completion_tokens = 0
             existing_project.last_call_tokens = 0
+            
+            # Reset detailed session tokens too
+            existing_project.session_tokens_detailed = None
+            existing_project.last_call_tokens_detailed = None
+            existing_project.total_tokens_detailed = None
 
             self.debug_log.write(f"[DEBUG] Reconnected existing project {project_id}: {workflow_name} (folder: {project_folder})\n")
             self.debug_log.write(f"[DEBUG] Historical tokens: {existing_project.historical_total_tokens}\n")
@@ -903,7 +1008,8 @@ class StatusServerApp(App):
                     setattr(project, key, value)
 
                     # Check if this is a token field update
-                    if key in ['total_prompt_tokens', 'total_completion_tokens', 'total_tokens']:
+                    if key in ['total_prompt_tokens', 'total_completion_tokens', 'total_tokens', 
+                              'last_call_tokens_detailed', 'session_tokens_detailed', 'total_tokens_detailed']:
                         token_update = True
 
             # If we received token updates, update session and tmp_historical
@@ -917,6 +1023,55 @@ class StatusServerApp(App):
                 project.tmp_historical_prompt_tokens = project.historical_prompt_tokens + project.session_prompt_tokens
                 project.tmp_historical_completion_tokens = project.historical_completion_tokens + project.session_completion_tokens
                 project.tmp_historical_total_tokens = project.historical_total_tokens + project.session_tokens
+
+                # Update tmp_historical_tokens_detailed (detailed token tracking)
+                if updates.get('total_tokens_detailed'):
+                    # total_tokens_detailed from client = session cumulative
+                    # tmp_historical = historical + session (like old token system)
+                    combined = {}
+                    
+                    # Start with historical
+                    if project.historical_tokens_detailed and project.historical_tokens_detailed.get('by_model'):
+                        for e in project.historical_tokens_detailed['by_model']:
+                            model = e['model']
+                            combined[model] = {
+                                'prompt': e.get('prompt', 0),
+                                'completion': e.get('completion', 0),
+                                'total': e.get('total', 0)
+                            }
+                    
+                    # Add incoming total_tokens_detailed (which is the session cumulative)
+                    incoming = updates.get('total_tokens_detailed')
+                    if incoming and incoming.get('by_model'):
+                        for e in incoming['by_model']:
+                            model = e['model']
+                            if model in combined:
+                                combined[model]['prompt'] += e.get('prompt', 0)
+                                combined[model]['completion'] += e.get('completion', 0)
+                                combined[model]['total'] += e.get('total', 0)
+                            else:
+                                combined[model] = {
+                                    'prompt': e.get('prompt', 0),
+                                    'completion': e.get('completion', 0),
+                                    'total': e.get('total', 0)
+                                }
+                    
+                    # Build tmp_historical_tokens_detailed
+                    by_model_list = []
+                    total_sum = 0
+                    for model, tokens in combined.items():
+                        by_model_list.append({
+                            'model': model,
+                            'prompt': tokens['prompt'],
+                            'completion': tokens['completion'],
+                            'total': tokens['total']
+                        })
+                        total_sum += tokens['total']
+                    
+                    project.tmp_historical_tokens_detailed = {
+                        'total': total_sum,
+                        'by_model': by_model_list
+                    }
 
                 # Calculate display totals
                 project.total_prompt_tokens = project.historical_prompt_tokens + project.session_prompt_tokens

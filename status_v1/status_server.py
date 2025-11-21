@@ -63,7 +63,7 @@ class ProjectState:
     current_step: Optional[str] = None
     current_step_name: Optional[str] = None
 
-    # Token tracking (backwards compatibility - old format)
+    # Token tracking
     last_call_prompt_tokens: int = 0
     last_call_completion_tokens: int = 0
     last_call_tokens: int = 0
@@ -73,11 +73,6 @@ class ProjectState:
     total_prompt_tokens: int = 0
     total_completion_tokens: int = 0
     total_tokens: int = 0
-
-    # NEW: Per-model token tracking
-    last_call_tokens_detailed: Optional[dict] = None  # {"total": int, "by_model": [...]}
-    session_tokens_detailed: Optional[dict] = None
-    total_tokens_detailed: Optional[dict] = None
 
     # Heartbeat tracking
     last_ping: float = field(default_factory=time.time)
@@ -145,72 +140,6 @@ class StatusServer:
         """Generate unique project ID"""
         return str(uuid.uuid4())[:8]
 
-    def _calculate_cost(self, model: str, prompt_tokens: int, completion_tokens: int) -> dict:
-        """Calculate cost for given model and tokens"""
-        token_costs = self.config.get('token_cost', [])
-
-        # Find model in config
-        for entry in token_costs:
-            if entry['model'] == model:
-                prompt_cost_per_token = entry['prompt']['cost'] / entry['prompt']['token_count']
-                completion_cost_per_token = entry['completion']['cost'] / entry['completion']['token_count']
-
-                prompt_cost = prompt_tokens * prompt_cost_per_token
-                completion_cost = completion_tokens * completion_cost_per_token
-
-                return {
-                    'prompt_cost': prompt_cost,
-                    'completion_cost': completion_cost,
-                    'total_cost': prompt_cost + completion_cost
-                }
-
-        # Fallback to old method if model not found
-        total_tokens = prompt_tokens + completion_tokens
-        cost_per_1k = self.config.get('token_cost_per_1k', 0.001)
-        total_cost = (total_tokens / 1000) * cost_per_1k
-
-        # Estimate split
-        prompt_ratio = prompt_tokens / total_tokens if total_tokens > 0 else 0.5
-        return {
-            'prompt_cost': total_cost * prompt_ratio,
-            'completion_cost': total_cost * (1 - prompt_ratio),
-            'total_cost': total_cost
-        }
-
-    def _format_token_line(self, token_dict: dict, token_type: str) -> str:
-        """
-        Format token line: type[model1: tokens ($cost), model2: tokens ($cost)]
-
-        Args:
-            token_dict: {"total": int, "by_model": [{"model": str, "prompt": int, "completion": int, "total": int}]}
-            token_type: "prompt" | "completion" | "total"
-
-        Returns:
-            Formatted string like "prompt[gpt-4o: 1000 ($0.0025), gpt-4o-mini: 500 ($0.00008)]"
-        """
-        if not token_dict or not token_dict.get('by_model'):
-            return f"{token_type}[0 ($0.00)]"
-
-        parts = []
-        for entry in token_dict['by_model']:
-            model = entry['model']
-
-            if token_type == "prompt":
-                tokens = entry.get('prompt', 0)
-                cost = self._calculate_cost(model, tokens, 0)['prompt_cost']
-            elif token_type == "completion":
-                tokens = entry.get('completion', 0)
-                cost = self._calculate_cost(model, 0, tokens)['completion_cost']
-            else:  # total
-                tokens = entry.get('total', 0)
-                prompt_tokens = entry.get('prompt', 0)
-                completion_tokens = entry.get('completion', 0)
-                cost = self._calculate_cost(model, prompt_tokens, completion_tokens)['total_cost']
-
-            parts.append(f"{model}: {tokens:,} (${cost:.6f})")
-
-        return f"{token_type}[{', '.join(parts)}]"
-
     def _handle_client(self, client_socket: socket.socket, addr):
         """Handle a single client connection"""
         buffer = ""
@@ -222,13 +151,7 @@ class StatusServer:
         try:
             while self.running:
                 # Read data from client
-                self.debug_log.write(f"[{datetime.now()}] _handle_client: Calling recv()...
-")
-                self.debug_log.flush()
                 data = client_socket.recv(4096)
-                self.debug_log.write(f"[{datetime.now()}] _handle_client: recv() returned {len(data) if data else 0} bytes
-")
-                self.debug_log.flush()
                 if not data:
                     self.debug_log.write(f"[{datetime.now()}] _handle_client: No data received, connection closed\n")
                     self.debug_log.flush()
@@ -483,32 +406,8 @@ class StatusServer:
         if project.current_step_name:
             table.add_row(f"[yellow]Current:[/yellow] {project.current_step_name}")
 
-        # Tokens - use new format if available, fallback to old
-        if project.total_tokens_detailed and project.total_tokens_detailed.get('by_model'):
-            # NEW FORMAT: Per-model breakdown
-            # Last Call
-            if project.last_call_tokens_detailed and project.last_call_tokens_detailed.get('total', 0) > 0:
-                prompt_line = self._format_token_line(project.last_call_tokens_detailed, "prompt")
-                completion_line = self._format_token_line(project.last_call_tokens_detailed, "completion")
-                total_line = self._format_token_line(project.last_call_tokens_detailed, "total")
-                table.add_row(f"[cyan]Last Call:[/cyan] {prompt_line} {completion_line} {total_line}")
-
-            # Session
-            if project.session_tokens_detailed and project.session_tokens_detailed.get('total', 0) > 0:
-                prompt_line = self._format_token_line(project.session_tokens_detailed, "prompt")
-                completion_line = self._format_token_line(project.session_tokens_detailed, "completion")
-                total_line = self._format_token_line(project.session_tokens_detailed, "total")
-                table.add_row(f"[cyan]Session:[/cyan] {prompt_line} {completion_line} {total_line}")
-
-            # Total
-            if project.total_tokens_detailed.get('total', 0) > 0:
-                prompt_line = self._format_token_line(project.total_tokens_detailed, "prompt")
-                completion_line = self._format_token_line(project.total_tokens_detailed, "completion")
-                total_line = self._format_token_line(project.total_tokens_detailed, "total")
-                table.add_row(f"[cyan]Total:[/cyan] {prompt_line} {completion_line} {total_line}")
-
-        elif project.total_tokens > 0:
-            # OLD FORMAT: Backwards compatibility
+        # Tokens
+        if project.total_tokens > 0:
             # Last API call tokens
             if project.last_call_tokens > 0:
                 last_call_text = (
