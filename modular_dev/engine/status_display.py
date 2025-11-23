@@ -91,7 +91,7 @@ class StatusDisplay:
         """
         with self.lock:
             self._status_client_forwarder = status_client
-            _safe_print(f"[DEBUG] StatusDisplay: Registered status client forwarder: {status_client}")
+            _safe_print(f"StatusDisplay: Registered status client forwarder: {status_client}")
 
     def _notify_change(self):
         """Notify callback of state change"""
@@ -119,10 +119,10 @@ class StatusDisplay:
         with self.lock:
             self.duration = duration
             if self._status_client_forwarder:
-                _safe_print(f"[DEBUG] StatusDisplay.set_duration: Forwarding duration={duration} to status client")
+                _safe_print(f"StatusDisplay.set_duration: Forwarding duration={duration} to status client")
                 self._status_client_forwarder.set_duration(duration)
             else:
-                _safe_print(f"[DEBUG] StatusDisplay.set_duration: No forwarder registered, duration={duration}")
+                _safe_print(f"StatusDisplay.set_duration: No forwarder registered, duration={duration}")
         self._notify_change()
 
     def set_tones(self, tones: list):
@@ -194,9 +194,9 @@ class StatusDisplay:
                 self._status_client_forwarder.set_current_step(step_id, step_name)
         self._notify_change()
 
-    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int, model: str = "unknown"):
+    def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int, model: str = "unknown", cached_tokens: int = 0):
         """Add token usage from an API call with per-model tracking"""
-        _safe_print(f"[DEBUG] add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, model={model}, forwarder={self._status_client_forwarder}")
+        _safe_print(f"add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, cached={cached_tokens}, model={model}, forwarder={self._status_client_forwarder}")
         with self.lock:
             # Backwards compat: Update simple counters
             self.session_prompt_tokens += prompt_tokens
@@ -213,15 +213,16 @@ class StatusDisplay:
                     "model": model,
                     "prompt": prompt_tokens,
                     "completion": completion_tokens,
-                    "total": total_tokens
+                    "total": total_tokens,
+                    "cached": cached_tokens
                 }]
             }
 
             # NEW: Update session tokens by model
-            self._add_to_token_dict(self.session_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens)
+            self._add_to_token_dict(self.session_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens, cached_tokens)
 
             # NEW: Update total tokens by model
-            self._add_to_token_dict(self.total_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens)
+            self._add_to_token_dict(self.total_tokens_by_model, model, prompt_tokens, completion_tokens, total_tokens, cached_tokens)
 
             if self._status_client_forwarder:
                 # Send new format to status client
@@ -233,7 +234,7 @@ class StatusDisplay:
         # Notify to update the display
         self._notify_change()
 
-    def _add_to_token_dict(self, token_dict: dict, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int):
+    def _add_to_token_dict(self, token_dict: dict, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int, cached_tokens: int = 0):
         """Helper to add tokens to a by-model dictionary"""
         # Find existing model entry or create new
         found = False
@@ -242,6 +243,7 @@ class StatusDisplay:
                 entry["prompt"] += prompt_tokens
                 entry["completion"] += completion_tokens
                 entry["total"] += total_tokens
+                entry["cached"] = entry.get("cached", 0) + cached_tokens
                 found = True
                 break
 
@@ -250,7 +252,8 @@ class StatusDisplay:
                 "model": model,
                 "prompt": prompt_tokens,
                 "completion": completion_tokens,
-                "total": total_tokens
+                "total": total_tokens,
+                "cached": cached_tokens
             })
 
         # Update total
@@ -282,7 +285,7 @@ class StatusDisplay:
                 try:
                     self._status_client_forwarder.disconnect(reason=reason)
                 except Exception as e:
-                    _safe_print(f"[DEBUG] Error disconnecting status client: {e}")
+                    _safe_print(f"Error disconnecting status client: {e}")
 
     def load_state(self, state_data: Dict[str, Any]):
         """Load status display state from workflow resume data"""

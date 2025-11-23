@@ -1,0 +1,14 @@
+{
+  "provider": "openai",
+  "model": "gpt-5-mini",
+  "api_key_file": "d:\\openai\\OPENAI_API_KEY.txt",
+  "max_completion_tokens": 32768,
+  "api_endpoint": "responses",
+  "timeout": {
+    "connect": 30,
+    "read": 600
+  },
+  "response_format": {
+    "type": "json_object"
+  }
+}

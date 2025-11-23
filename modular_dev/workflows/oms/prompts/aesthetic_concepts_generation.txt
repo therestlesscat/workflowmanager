@@ -15,6 +15,7 @@ Given following selected  Generate 7 distinct aesthetic concepts.
 -- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
 -- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
 -- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+{{user_direction_section}}
 
 ⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER
 

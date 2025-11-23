@@ -1,8 +1,14 @@
 GENERATE VIDEO ANIMATION PROMPTS
 
-You are generating video prompts for Motion 2.0 and Midjourney Animate based on the provided image.
+============================================================
+⚠️ CRITICAL REQUIREMENT (MUST BE STRICTLY FOLLOWED):
 
-CRITICAL: First analyze the provided image carefully, then generate prompts based on what you see.
+- First analyze the provided image carefully, then generate prompts based on what you see.
+- All MOTION 2.0 PROMPTS prompts must be < 1500 characters. When you follow this rule, do not overdo it, try to get much information as possible while staying under limit.
+
+============================================================
+
+You are generating video prompts for Motion 2.0 and Midjourney Animate based on the provided image.
 
 GLOBAL RULES:
 • All prompts describe 5-second looping clips with seamless continuity
@@ -82,6 +88,13 @@ IMPORTANT:
 • Adapt the motion layers to match the actual visible elements, keeping their roles and hierarchy consistent with the original motion plan (primary light band, shadows, air/steam, particles or similar environmental motion).
 
 === MOTION 2.0 PROMPTS ===
+
+============================================================
+⚠️ CRITICAL REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+
+- All MOTION 2.0 PROMPTS prompts must be < 1500 characters. When you follow this rule, do not overdo it, try to get much information as possible while staying under limit.
+
+============================================================
 
 MOTION 2.0 PROMPT GENERATION RULES:
 
@@ -168,6 +181,7 @@ VARIANT B - STRUCTURED TEMPLATE:
 NEGATIVE PROMPT GENERATION:
 • Generate a dynamic list of prohibited elements based on the scene
 • Must include these categories: human motion (breathing, blinking, posture changes), camera motion (zoom, pan, tilt, parallax, focus shift), geometry distortion, lighting flicker, chaotic or exaggerated motion
+• Do NOT include any negative prompt element in summarized format (ex: camera zoom, pan, dolly or parallax), instead add them in full format (ex: camera zoom, camera pan, camera dolly, camera parallax)
 • Format as a comma-separated prohibition-only list without "no" prefixes
 • Append as: --no [element1], [element2], [element3]...
 • DO NOT use a hardcoded list - adapt to the specific scene content

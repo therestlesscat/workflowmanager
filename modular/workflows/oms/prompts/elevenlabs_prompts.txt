@@ -72,6 +72,13 @@ SOUND DESIGN REQUIREMENTS:
 • Seamless loop integrity
 • Gentle fade ending
 
+============================================================
+⚠️ CRITICAL REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+
+- All prompts generated from below templates must be < 4000 characters. When you follow this rule, do not overdo it, try to get much information as possible while staying under limit.
+
+============================================================
+
 TEMPLATE
 
 ```

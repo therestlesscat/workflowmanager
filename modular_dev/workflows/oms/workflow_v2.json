@@ -406,6 +406,34 @@
         {
           "module_id": "display.print_separator",
           "inputs": {
+            "char": "-",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
+            "allow_empty": true
+          },
+          "outputs_to_state": {
+            "value": "user_direction"
+          }
+        },
+        {
+          "module_id": "transform.conditional_text",
+          "inputs": {
+            "condition_value": "$state.user_direction",
+            "text_if_not_empty": "- User Direction: $state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+            "text_if_empty": ""
+          },
+          "outputs_to_state": {
+            "result": "user_direction_section"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
             "char": "=",
             "length": 60
           }
@@ -436,7 +464,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/aesthetic_concepts_generation.txt",
+              "$ref": "prompts/aesthetic_concepts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -450,7 +478,8 @@
               "visual_style_description": "$state.visual_style.description",
               "motion_strength": "$state.motion_strength.label",
               "motion_strength_description": "$state.motion_strength.description",
-              "exclusion_list": "$state.exclusion_list"
+              "exclusion_list": "$state.exclusion_list",
+              "user_direction_section": "$state.user_direction_section"
             },
             "output_schema": {
               "$ref": "schemas/aesthetic_concepts_schema.json",
@@ -458,7 +487,7 @@
             }
           },
           "outputs_to_state": {
-            "rendered": "aesthetic_concepts_prompt",
+            "rendered": "aesthetic_concepts_user_content",
             "output_schema": "aesthetic_concepts_schema"
           },
           "name": "aesthetic_concepts_prompt_template"
@@ -467,16 +496,16 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "input": [
-              {
-                "role": "user",
-                "content": "$state.aesthetic_concepts_prompt"
-              }
-            ],
+            "input": "$state.aesthetic_concepts_user_content",
             "output_schema": "$state.aesthetic_concepts_schema",
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": {
+              "$ref": "prompts/aesthetic_concepts_generation_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
           },
           "outputs_to_state": {
             "response": "aesthetic_concepts_response"
@@ -598,7 +627,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/scene_expansion.txt",
+              "$ref": "prompts/scene_expansion_user.txt",
               "type": "text"
             },
             "variables": {
@@ -620,7 +649,8 @@
               "idea_emotional_summary": "$state.selected_idea.emotional_summary",
               "idea_camera_framing": "$state.selected_idea.camera_framing",
               "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis"
+              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
+              "user_direction_section": "$state.user_direction_section_scene"
             },
             "output_schema": {
               "$ref": "schemas/scene_expansion_schema.json",
@@ -628,7 +658,7 @@
             }
           },
           "outputs_to_state": {
-            "rendered": "scene_expansion_prompt",
+            "rendered": "scene_expansion_user_content",
             "output_schema": "scene_expansion_schema"
           }
         },
@@ -636,16 +666,16 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "input": [
-              {
-                "role": "user",
-                "content": "$state.scene_expansion_prompt"
-              }
-            ],
+            "input": "$state.scene_expansion_user_content",
             "output_schema": "$state.scene_expansion_schema",
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": {
+              "$ref": "prompts/scene_expansion_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
           },
           "outputs_to_state": {
             "response": "scene_summary"
@@ -711,7 +741,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/image_prompts_generation.txt",
+              "$ref": "prompts/image_prompts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -760,7 +790,7 @@
             }
           },
           "outputs_to_state": {
-            "rendered": "prompt_generation_prompt",
+            "rendered": "image_prompts_user_content",
             "output_schema": "prompt_generation_schema"
           }
         },
@@ -768,16 +798,16 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "input": [
-              {
-                "role": "user",
-                "content": "$state.prompt_generation_prompt"
-              }
-            ],
+            "input": "$state.image_prompts_user_content",
             "output_schema": "$state.prompt_generation_schema",
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": {
+              "$ref": "prompts/image_prompts_generation_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
           },
           "outputs_to_state": {
             "response": "generated_prompts"
@@ -859,7 +889,7 @@
     },
     {
       "step_id": "video_prompt_generation",
-      "name": "Step {step_number}: Image \u2192 Video Generation",
+      "name": "Step {step_number}: Image → Video Generation",
       "description": "Analyze generated image and create Motion 2.0 and Midjourney Animate prompts for video generation",
       "modules": [
         {
@@ -872,7 +902,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 3: Image \u2192 Video Prompt Generation"
+            "text": "Step 3: Image → Video Prompt Generation"
           }
         },
         {
@@ -886,7 +916,7 @@
           "inputs": {
             "action": "set_step",
             "step_id": "video_prompt_generation",
-            "step_name": "Step {step_number}: Image \u2192 Video Prompt Generation"
+            "step_name": "Step {step_number}: Image → Video Prompt Generation"
           }
         },
         {
@@ -941,7 +971,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/video_animation_prompts.txt",
+              "$ref": "prompts/video_animation_prompts_user.txt",
               "type": "text"
             },
             "variables": {
@@ -989,7 +1019,7 @@
             }
           },
           "outputs_to_state": {
-            "rendered": "video_prompt_generation_prompt",
+            "rendered": "video_prompts_user_content",
             "output_schema": "video_schema_generation_schema"
           }
         },
@@ -999,17 +1029,17 @@
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "input": [
-              {
-                "role": "user",
-                "content": "$state.video_prompt_generation_prompt"
-              }
-            ],
+            "input": "$state.video_prompts_user_content",
             "image_path": "$state.image_path",
             "output_schema": "$state.video_schema_generation_schema",
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": {
+              "$ref": "prompts/video_animation_prompts_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
           },
           "outputs_to_state": {
             "response": "video_prompts"
@@ -1184,7 +1214,7 @@
           "inputs": {
             "data": "$state.text_sets_response",
             "items_path": "",
-            "prefix_template": "\n================================================================================\n\ud83d\udcdd GENERATED NARRATIVE PARAGRAPHS\n================================================================================\n",
+            "prefix_template": "\n================================================================================\n📝 GENERATED NARRATIVE PARAGRAPHS\n================================================================================\n",
             "item_template": "",
             "suffix_template": ""
           }
@@ -1195,7 +1225,7 @@
             "data": "$state.text_sets_response",
             "items_path": "text_sets[*].paragraphs",
             "prefix_template": "",
-            "item_template": "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  [{{index}}] {{type|pad:15}} - From {{parent.set_id|pad:10}}\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    {{sentences|join_lines}}",
+            "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{type|pad:15}} - From {{parent.set_id|pad:10}}\n────────────────────────────────────────────────────────────────────────────────\n    {{sentences|join_lines}}",
             "suffix_template": "",
             "item_separator": "\n\n"
           }
@@ -1341,7 +1371,7 @@
           "inputs": {
             "data": "$state.titles_descriptions_response",
             "items_path": "",
-            "prefix_template": "\n================================================================================\n\ud83d\udcdd GENERATED TITLES (10)\n================================================================================\n",
+            "prefix_template": "\n================================================================================\n📝 GENERATED TITLES (10)\n================================================================================\n",
             "item_template": "",
             "suffix_template": ""
           }
@@ -1362,7 +1392,7 @@
           "inputs": {
             "data": "$state.titles_descriptions_response",
             "items_path": "",
-            "prefix_template": "\n================================================================================\n\ud83d\udcdd GENERATED DESCRIPTIONS (15)\n================================================================================\n",
+            "prefix_template": "\n================================================================================\n📝 GENERATED DESCRIPTIONS (15)\n================================================================================\n",
             "item_template": "",
             "suffix_template": ""
           }
@@ -1373,7 +1403,7 @@
             "data": "$state.titles_descriptions_response",
             "items_path": "descriptions",
             "prefix_template": "",
-            "item_template": "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  [{{index}}] {{text}}{{emojis}}",
+            "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{text}}{{emojis}}",
             "suffix_template": "",
             "item_separator": "\n\n"
           }
@@ -1400,7 +1430,7 @@
     {
       "step_id": "text_colors",
       "name": "Step {step_number}: Generate Text Overlay Color Combinations",
-      "description": "Analyze image and generate 15 color combinations (3 themes \u00d7 5 options) for text overlay",
+      "description": "Analyze image and generate 15 color combinations (3 themes × 5 options) for text overlay",
       "modules": [
         {
           "module_id": "display.print_separator",
@@ -1508,8 +1538,8 @@
           "inputs": {
             "data": "$state.text_color_combinations",
             "items_path": "themes[*].options",
-            "prefix_template": "### {{theme_name}}\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#     Font                                Text                 Stroke               Shadow               Shadow Details              \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-            "item_template": "{{index|pad:5}}{{font_name|pad:35}}{{text_color|ansi_swatch}} {{text_color|pad:17}}{{stroke_color|ansi_swatch}} {{stroke_color|pad:17}}{{shadow_color|ansi_swatch}} {{shadow_color|pad:17}}{{shadow_opacity|int}}% \u2220{{shadow_angle|int}}\u00b0 {{shadow_distance|int}}px {{shadow_size|int}}px {{shadow_blur|int}}px",
+            "prefix_template": "### {{theme_name}}\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n#     Font                                Text                 Stroke               Shadow               Shadow Details              \n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+            "item_template": "{{index|pad:5}}{{font_name|pad:35}}{{text_color|ansi_swatch}} {{text_color|pad:17}}{{stroke_color|ansi_swatch}} {{stroke_color|pad:17}}{{shadow_color|ansi_swatch}} {{shadow_color|pad:17}}{{shadow_opacity|int}}% ∠{{shadow_angle|int}}° {{shadow_distance|int}}px {{shadow_size|int}}px {{shadow_blur|int}}px",
             "suffix_template": "",
             "item_separator": ""
           }
@@ -1708,7 +1738,7 @@
           "inputs": {
             "data": {},
             "items_path": "",
-            "prefix_template": "\n================================================================================\n\ud83c\udfb5 MUSIC OPTIONS (Select 1)\n================================================================================\n\nBASE OPTIONS (1-5):\n",
+            "prefix_template": "\n================================================================================\n🎵 MUSIC OPTIONS (Select 1)\n================================================================================\n\nBASE OPTIONS (1-5):\n",
             "item_template": "",
             "suffix_template": ""
           },
@@ -1753,7 +1783,7 @@
           "inputs": {
             "data": {},
             "items_path": "",
-            "prefix_template": "\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nDYNAMIC PROJECT OPTIONS (6-10):\n",
+            "prefix_template": "\n────────────────────────────────────────────────────────────────────────────────\n\nDYNAMIC PROJECT OPTIONS (6-10):\n",
             "item_template": "",
             "suffix_template": ""
           }
@@ -1893,7 +1923,7 @@
           "inputs": {
             "data": "$state.elevenlabs_prompts_response",
             "items_path": "",
-            "prefix_template": "\n================================================================================\n\ud83c\udfbc ELEVENLABS PROMPTS\n================================================================================\n\nTrack Title: {{track_title}}\n\n--- TECHNICAL PROMPT ---\n{{elevenlabs_prompt_technical}}\n\n--- THEATRICAL PROMPT ---\n{{elevenlabs_prompt_theatrical}}\n",
+            "prefix_template": "\n================================================================================\n🎼 ELEVENLABS PROMPTS\n================================================================================\n\nTrack Title: {{track_title}}\n\n--- TECHNICAL PROMPT ---\n{{elevenlabs_prompt_technical}}\n\n--- THEATRICAL PROMPT ---\n{{elevenlabs_prompt_theatrical}}\n",
             "item_template": "",
             "suffix_template": ""
           }
@@ -2290,7 +2320,7 @@
         {
           "module_id": "display.print_section",
           "inputs": {
-            "text": "\u2713 Workflow summary exported to workflow_summary.txt"
+            "text": "✓ Workflow summary exported to workflow_summary.txt"
           }
         },
         {

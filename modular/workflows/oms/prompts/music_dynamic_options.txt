@@ -21,6 +21,7 @@ MUSICAL PHILOSOPHY:
 OUTPUT REQUIREMENTS:
 • Generate exactly 5 unique music options
 • Each option must have: name (2-3 words), description (concise, mentions core instrument + texture + emotional feel)
+• Description of the option must be in layman terms, person without musical knowledge must be able to idea of given option.
 • Names should be evocative and match the project's emotional arc
 • Descriptions should be brief (1 sentence, ~10-20 words)
 • Options must be musically distinct from each other

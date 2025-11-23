@@ -150,7 +150,7 @@ N+3) Motion/technical notes
 - Anti-flicker intent via [technical approaches]
 - [Geometry/spatial locks for stability]
 
---niji 6 --ar 2:3 --style raw --q 2
+--niji 6 --ar 2:3 --style raw --q 2 --stylize 300
 
 CHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):
 • Identity & build: character type, physique, demeanor
@@ -212,7 +212,7 @@ FOR THIS VARIANT (B - Neutral / Stability-Optimized):
 IMPORTANT LIMITATIONS:
 • DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
 • Every element must be self-contained - no cross-references
-• End with: --niji 6 --ar 2:3 --style raw --q 2
+• End with: --niji 6 --ar 2:3 --style raw --q 2 --stylize 300
 7. STABLE_DIFFUSION_A — Technical Structured Prompt
 
 CRITICAL AESTHETIC FOUNDATION:

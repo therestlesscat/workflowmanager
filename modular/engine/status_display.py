@@ -91,7 +91,7 @@ class StatusDisplay:
         """
         with self.lock:
             self._status_client_forwarder = status_client
-            _safe_print(f"[DEBUG] StatusDisplay: Registered status client forwarder: {status_client}")
+            _safe_print(f"StatusDisplay: Registered status client forwarder: {status_client}")
 
     def _notify_change(self):
         """Notify callback of state change"""
@@ -119,10 +119,10 @@ class StatusDisplay:
         with self.lock:
             self.duration = duration
             if self._status_client_forwarder:
-                _safe_print(f"[DEBUG] StatusDisplay.set_duration: Forwarding duration={duration} to status client")
+                _safe_print(f"StatusDisplay.set_duration: Forwarding duration={duration} to status client")
                 self._status_client_forwarder.set_duration(duration)
             else:
-                _safe_print(f"[DEBUG] StatusDisplay.set_duration: No forwarder registered, duration={duration}")
+                _safe_print(f"StatusDisplay.set_duration: No forwarder registered, duration={duration}")
         self._notify_change()
 
     def set_tones(self, tones: list):
@@ -196,7 +196,7 @@ class StatusDisplay:
 
     def add_tokens(self, prompt_tokens: int, completion_tokens: int, total_tokens: int, model: str = "unknown"):
         """Add token usage from an API call with per-model tracking"""
-        _safe_print(f"[DEBUG] add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, model={model}, forwarder={self._status_client_forwarder}")
+        _safe_print(f"add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, model={model}, forwarder={self._status_client_forwarder}")
         with self.lock:
             # Backwards compat: Update simple counters
             self.session_prompt_tokens += prompt_tokens
@@ -282,7 +282,7 @@ class StatusDisplay:
                 try:
                     self._status_client_forwarder.disconnect(reason=reason)
                 except Exception as e:
-                    _safe_print(f"[DEBUG] Error disconnecting status client: {e}")
+                    _safe_print(f"Error disconnecting status client: {e}")
 
     def load_state(self, state_data: Dict[str, Any]):
         """Load status display state from workflow resume data"""

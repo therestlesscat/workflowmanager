@@ -1,7 +1,185 @@
 {
   "projects": {
-    "1431c9ef": {
-      "project_folder": "D:\\openai\\test9",
+    "4b28fef9": {
+      "project_folder": "D:\\OMS\\2025-11-20\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Peaceful"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Rain-Soft Balcony Nook",
+      "aesthetic_description": "A narrow apartment balcony in lofi-anime style, tucked between city buildings on a gentle rainy day. A woven mat, a floor cushion, and a small wooden crate repurposed as a table create a cozy meditation corner. Potted herbs line the rail, leaves beaded with raindrops. Beyond, the city is softened into pastel blocks and silhouettes. Thin streams of rain slide down the glass door, distorting the view; a single wind chime sways lazily but almost never rings.",
+      "aesthetic_emotional_summary": "Sheltered tenderness?being cradled in a small, personal space while the world softens and quiets outside.",
+      "idea_title": "City Beyond the Veil",
+      "idea_visual": "The view focuses on the outside: an abstracted cityscape seen through a curtain of rain and reflected in the wet balcony floor. Occasional shapes of passing umbrellas or distant trains are reduced to soft, moving blotches of color.",
+      "idea_emotional_summary": "Transforms urban activity into a slow, impressionistic wash, easing overstimulation into manageable blur.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 192126,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 141113,
+            "completion": 51013,
+            "total": 192126
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763691463.9169168,
+      "ended_at": 1763692584.7860181,
+      "last_updated": 1763868881.1477447
+    },
+    "e9350833": {
+      "project_folder": "D:\\OMS\\2025-11-21\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Courageous"
+      ],
+      "theme": "Courage / Action",
+      "brightness": "Bright Morning",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunrise Rooftop Resolve",
+      "aesthetic_description": "An anime-style city rooftop at bright morning, where a lone student stands against a strong crosswind, jacket and hair whipping as sunlight cuts through drifting clouds. The world below is small and distant; up here, the wind and light feel like allies pushing them toward a courageous choice.",
+      "aesthetic_emotional_summary": "Quiet determination at the edge of fear, the calm before a brave leap into the unknown.",
+      "idea_title": "First Step to the Edge",
+      "idea_visual": "A stylized Ghibli-esque cityscape in soft focus below, with the foreground dominated by the rooftop ledge. The protagonist\u2019s sneakers inch toward the edge, laces fluttering vigorously in the wind. Loose notebook pages and a scarf whip past, tracing subtle arcs that echo the directional sunlight streaming in from the right. The sky is a luminous gradient from warm gold near the horizon to pale blue overhead, with elongated, fast-moving clouds indicating momentum.",
+      "idea_emotional_summary": "The tension of hesitation turning into resolve, captured in a single, suspended moment before action.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 92243,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 55057,
+            "completion": 37186,
+            "total": 92243
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763694988.2610815,
+      "ended_at": 1763700025.638504,
+      "last_updated": 1763868881.1477447
+    },
+    "61d60e39": {
+      "project_folder": "D:\\OMS\\2025-11-21\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Serenity"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Moonlit Forest of Breathing Spirits",
+      "aesthetic_description": "(OTHERWORLDLY / MYSTICAL) A tranquil, slightly otherworldly forest under an oversized, softly glowing moon. The trees are realistic in form but their leaves carry a faint bioluminescent sheen, shimmering gently as if in sync with slow breaths. Small, translucent spirit orbs float near the forest floor, casting minimal, cool?toned light that merges with the moonlight rather than contrasting sharply. A narrow stream winds through, its surface reflecting distorted moonlight and occasional passing spirits. The palette leans toward balanced cool neutrals with soft teal and desaturated indigo accents, keeping contrast low and soothing despite the mystical setting.",
+      "aesthetic_emotional_summary": "A protective, enchanted woodland where the boundary between breath, light, and life feels delicate and harmonious.",
+      "idea_title": "Spirits Over the Stream",
+      "idea_visual": "Medium shot of the narrow stream with smooth stones along its banks. Several faintly glowing orbs drift slowly just above the water, their reflections stretching and compressing as they pass. Leaves overhead form a gentle canopy, their luminescent edges barely rippling in a nonexistent breeze, as if moved by the spirits? passing alone.",
+      "idea_emotional_summary": "The synchronized drift of spirits and reflections offers a soothing, almost hypnotic rhythm that quiets inner noise.",
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 139073,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 86042,
+            "completion": 53031,
+            "total": 139073
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763705278.2616203,
+      "ended_at": 1763707096.0744374,
+      "last_updated": 1763868881.1477447
+    },
+    "a75a3dae": {
+      "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
+      "workflow_name": "unnamed",
+      "duration": null,
+      "tones": [],
+      "theme": null,
+      "brightness": null,
+      "visual_style": null,
+      "motion_strength": null,
+      "aesthetic_title": null,
+      "aesthetic_description": null,
+      "aesthetic_emotional_summary": null,
+      "idea_title": null,
+      "idea_visual": null,
+      "idea_emotional_summary": null,
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": null,
+      "state": "crashed",
+      "started_at": 1763702258.1421125,
+      "ended_at": null,
+      "last_updated": 1763868881.1477447
+    },
+    "09d7be89": {
+      "project_folder": "D:\\OMS\\2025-11-21\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Gentle Growth"
+      ],
+      "theme": "Motivation / Discipline",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Rain-Patter Courtyard of Quiet Starts",
+      "aesthetic_description": "A small, enclosed concrete-and-stone courtyard between modest apartment buildings, softened by planters and a single young tree. A light rain falls in a steady rhythm, pooling gently in shallow depressions. The space feels contained yet open to the sky, inviting a calm reset before the day fully begins. Subtle reflections and ripples echo the idea of building discipline through small, repeated motions.",
+      "aesthetic_emotional_summary": "A steady, soothing nudge toward beginning again?motivation as the soft insistence of rain, encouraging you to show up quietly, drop by drop.",
+      "idea_title": "Puddle Metronome by the Stair Landing",
+      "idea_visual": "At the base of a short concrete stair, a shallow puddle reflects a slice of the buildings and the courtyard tree. Raindrops hit at a nearly even rhythm, creating overlapping circles that expand and fade. A simple digital watch lies safely on the dry step just above, its display quietly glowing.",
+      "idea_emotional_summary": "Letting external rhythms support your inner timing?motivation as finding a natural metronome to keep you going.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 237744,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 137730,
+            "completion": 100014,
+            "total": 237744
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763756985.0878425,
+      "ended_at": 1763762189.189697,
+      "last_updated": 1763868881.1477447
+    },
+    "63dcaee0": {
+      "project_folder": "D:\\openai\\test10",
       "workflow_name": "unnamed",
       "duration": 15,
       "tones": [
@@ -11,32 +189,419 @@
       "brightness": "Bright Morning",
       "visual_style": "Realistic Grounded",
       "motion_strength": "Subtle",
-      "aesthetic_title": "Mystical Moonlit Glade",
-      "aesthetic_description": "A dreamlike glade where moonlight filters through ancient trees, illuminating a carpet of shimmering flowers with a mystical glow.",
-      "aesthetic_emotional_summary": "The scene evokes a sense of wonder and tranquility, inviting viewers to immerse themselves in the ethereal beauty of this enchanted place.",
-      "idea_title": "Whispering Moonbeams",
-      "idea_visual": "Moonbeams dance softly across the petals of ethereal flowers, casting gentle shadows that sway with a subtle breeze.",
-      "idea_emotional_summary": "A feeling of peaceful magic, as if nature itself is whispering secrets under the moonlight.",
+      "aesthetic_title": "Mystical Glade of Light",
+      "aesthetic_description": "A hidden forest glade where soft, ethereal light beams down, illuminating a tranquil pool surrounded by ancient trees.",
+      "aesthetic_emotional_summary": "A magical sense of wonder and tranquility, fostering deep reflection and gratitude.",
+      "idea_title": "Glade Light",
+      "idea_visual": "Sunbeams pierce through the tree canopy, creating an ethereal glow that bathes the glade.",
+      "idea_emotional_summary": "A feeling of awe and gratitude for nature's beauty.",
       "current_step": "prompt_generation",
       "current_step_name": "Step 2: Text-to-Image Prompt Generation",
       "tmp_historical_prompt_tokens": 0,
       "tmp_historical_completion_tokens": 0,
       "tmp_historical_total_tokens": 0,
       "tmp_historical_tokens_detailed": {
-        "total": 62370,
+        "total": 22561,
         "by_model": [
           {
             "model": "gpt-4o",
-            "prompt": 39266,
-            "completion": 23104,
-            "total": 62370
+            "prompt": 14419,
+            "completion": 8142,
+            "total": 22561
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763752835.6857893,
+      "ended_at": 1763844096.0415437,
+      "last_updated": 1763868881.1477447
+    },
+    "fb72bf8f": {
+      "project_folder": "D:\\OMS\\2025-11-21\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Hopeful"
+      ],
+      "theme": "Positivity / Optimism",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Morning Streetfront Caf? of First Light",
+      "aesthetic_description": "A small, realistic corner caf? with wide glass windows facing an early-morning street. Metal chairs and wooden tables line the sidewalk, still mostly empty. Sunlight pours in on a low angle, streaking across tabletops and catching on the espresso machine inside. Condensation beads on the window where the warm interior meets the cool morning air. The scene feels grounded, quiet, and gently optimistic?like the day is just beginning to unfold.",
+      "aesthetic_emotional_summary": "Soft readiness: the feeling that a calm, well-made coffee can help you meet whatever comes next with a lighter heart.",
+      "idea_title": "Steam Trails at the Front Counter",
+      "idea_visual": "Inside the caf?, the camera rests near the end of the wooden counter. A barista?s hands place a freshly made latte down; steam rises in delicate ribbons, catching the slanting sunlight from the front windows. Behind it, glass jars of beans and pastries sit in soft focus.",
+      "idea_emotional_summary": "A small, reliable ritual of care before the day?s challenges begin.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 289420,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 175658,
+            "completion": 113762,
+            "total": 289420
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763766770.987988,
+      "ended_at": 1763770117.202834,
+      "last_updated": 1763868881.1477447
+    },
+    "e621d39b": {
+      "project_folder": "D:\\OMS\\2025-11-22\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Letting Go"
+      ],
+      "theme": "Healing / Letting Go",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Quiet Shoreline of Disappearing Footprints",
+      "aesthetic_description": "A calm, almost windless beach in the late afternoon. Small, regular waves reach up to touch lines of footprints, gradually smoothing them away. A soft cross-breeze carries fine sand grains in delicate swirls. The scene is realistic and grounded?detailed sand texture, foam patterns, and sky?but carries a lofi stillness that invites reflective breathing and emotional release.",
+      "aesthetic_emotional_summary": "Gentle acceptance that everything leaves a mark and everything eventually fades, leaving space for new steps.",
+      "idea_title": "Grains in the Crosswind",
+      "idea_visual": "A close look at a small ridge of dry sand, where tiny gusts send individual grains sliding and hopping over each other, smoothing miniature peaks into a flat surface again.",
+      "idea_emotional_summary": "The micro-moments of emotional adjustment that, over time, reshape you into someone softer with yourself.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 79310,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 55724,
+            "completion": 23586,
+            "total": 79310
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763770137.1157224,
+      "ended_at": 1763777177.5529974,
+      "last_updated": 1763868881.1477447
+    },
+    "f48f58eb": {
+      "project_folder": "D:\\OMS\\2025-11-22\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Empowered"
+      ],
+      "theme": "Courage / Action",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Windlit Sports Court Between High-Rises",
+      "aesthetic_description": "A small rooftop-style sports court is nestled between tall city apartment blocks, open to the bright morning sky. Painted lines, a single hoop, and chain-link fencing create a clear, geometric space where wind and light move freely. Laundry lines overhead sway, and early sunlight cuts through gaps in the buildings to form sharp, directional shafts across the court?s surface. It?s a realistic, grounded setting where a solitary figure practices, using the confined space as an arena of personal courage and action.",
+      "aesthetic_emotional_summary": "Claiming a small, imperfect space as your own arena and choosing to show up with full effort, even when no one is watching.",
+      "idea_title": "Quiet Reset at the Free-Throw Line",
+      "idea_visual": "The character stands alone at the free-throw line, ball tucked under one arm, looking up at the backboard. Shadows of overhead wires create a loose grid across the court. In the distance between two buildings, a strip of bright river or sea reflects the sun, hinting at a larger world beyond the concrete walls.",
+      "idea_emotional_summary": "Taking a still, steady breath between exertions and remembering why you?re trying at all.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 201761,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 159219,
+            "completion": 42542,
+            "total": 201761
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763777198.871374,
+      "ended_at": 1763786054.579955,
+      "last_updated": 1763868881.1477447
+    },
+    "8d72de78": {
+      "project_folder": "D:\\OMS\\2025-11-22\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Visionary"
+      ],
+      "theme": "Purpose / Meaning",
+      "brightness": "Bright Morning",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunlit Observatory of Quiet Alignments",
+      "aesthetic_description": "An anime-style hilltop observatory at bright morning, overlooking a hazy city below. Dust motes drift through shafts of light cutting across old telescopes, chalked constellations, and stacks of star charts. The space feels both scientific and spiritual\u2014a place where the vastness of the sky meets the smallness of handwritten notes, inviting reflection on one\u2019s trajectory and purpose.",
+      "aesthetic_emotional_summary": "Calm, contemplative awe?standing between the intimacy of one desk and the infinity of the sky, feeling your life beginning to line up with a larger pattern.",
+      "idea_title": "Window Ring of the Waking Sky",
+      "idea_visual": "A circular opening in the observatory dome frames the morning sky, faint moon still visible. Tiny notes and polaroids are taped around the inner rim\u2014personal wishes and equations side by side. A hand adjusts the lens of a small side telescope that swings smoothly, tracking a distant flock of birds crossing the framed sky.",
+      "idea_emotional_summary": "Feeling your private questions and hopes suspended in the same space as the expanding, indifferent sky?and sensing connection instead of insignificance.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 52682,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 33655,
+            "completion": 19027,
+            "total": 52682
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763790971.115854,
+      "ended_at": 1763796793.9560843,
+      "last_updated": 1763868881.1477447
+    },
+    "69e484f8": {
+      "project_folder": "D:\\OMS\\2025-11-22\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Inspired"
+      ],
+      "theme": "Creativity / Expression",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Glass-Front Corner Music Room at Day?s First Rehearsal",
+      "aesthetic_description": "In a neighborhood community center, a glass-front music room sits at a street corner, its double doors propped open to let in the morning breeze. Sheet music stands, a modest upright piano, and scattered instrument cases share the bright wooden floor. A single musician has arrived early, using the quiet to experiment with new melodies while pedestrians begin their day just outside. Reflections merge the interior?s focused practice with the active sidewalk world beyond.",
+      "aesthetic_emotional_summary": "A gently thrilling sense that private exploration and public life can coexist in the same sunlit space?your early experiments quietly mingling with the city?s first movements.",
+      "idea_title": "Metronome and Traffic Lights",
+      "idea_visual": "Inside the room, a wooden metronome clicks atop the piano, its pendulum swinging steadily. Through the window behind it, we see a traffic light at the intersection cycling through green, yellow, and red. As the metronome ticks, the musician?s unseen playing continues off-frame, and the timing of the traffic light occasionally aligns with measure endings, creating satisfying accidental sync moments.",
+      "idea_emotional_summary": "A grounded sense of rhythm connecting personal timing with the city?s systems, making practice feel woven into daily structure.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 278299,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 194012,
+            "completion": 84287,
+            "total": 278299
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763843178.4046922,
+      "ended_at": 1763848516.5192041,
+      "last_updated": 1763868881.1477447
+    },
+    "2591af7f": {
+      "project_folder": "D:\\openai\\test\\test11",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Gratitude"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Dawn-Forged Garden of Quiet Guardians",
+      "aesthetic_description": "(OTHERWORLDLY / MYSTICAL) An intimate, walled garden where stone statues of small guardian creatures?foxes, birds, and dragons?sit among bright morning foliage. Though the architecture and plant life are rendered with grounded realism, the guardians occasionally emit the faintest golden aura, visible only in the way dust motes and pollen swirl around them in unnatural, slow spirals. A single stone path winds through moss and stepping stones to a low altar with a bowl of fresh fruit and tea as offerings. Morning light is high and warm, cutting through a thin, ever-present mist that clings just above the ground, giving the whole garden a gentle otherworldly shimmer while remaining tactile and believable.",
+      "aesthetic_emotional_summary": "A sense of profound gratitude for unseen protectors and the quiet blessings that shape an ordinary day from behind the scenes.",
+      "idea_title": "Path Through Watching Eyes",
+      "idea_visual": "Camera placed just above ground level, looking down the stone path as it winds through the garden. On either side, guardian statues appear partially in frame?an ear here, a wing there?never fully centered, giving the impression of being gently, kindly observed. Mist clings close to the stones, catching the sun in bright streaks.",
+      "idea_emotional_summary": "Feeling companioned rather than alone?grateful for the sense of being quietly looked after.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 105585,
+        "by_model": [
+          {
+            "model": "gpt-5-mini",
+            "prompt": 8731,
+            "completion": 10952,
+            "total": 19683
+          },
+          {
+            "model": "gpt-5.1",
+            "prompt": 57711,
+            "completion": 28191,
+            "total": 85902
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763845079.7127626,
+      "ended_at": 1763846794.5825782,
+      "last_updated": 1763868881.1477447
+    },
+    "951a1368": {
+      "project_folder": "D:\\OMS\\2025-11-23\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Mindful"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Morning Zendo in a Neighborhood Temple",
+      "aesthetic_description": "A modest, realistic meditation hall tucked inside a residential district. Sliding doors are open to a small gravel courtyard, and sunlight filters in across simple cushions and wooden beams. The scene is grounded and quiet, with soft sounds implied?distant traffic, rustling leaves, and the slow exhale of a shared breath.",
+      "aesthetic_emotional_summary": "Communal calm and shared silence in an accessible, everyday sacred space.",
+      "idea_title": "Aligned Cushions in Slanting Light",
+      "idea_visual": "Row of dark meditation cushions and low wooden benches seen in perspective. Sunlight pours through the side shoji screens at a strong angle, casting repeating rectangular highlights on polished wood flooring and the backs of cushions. The far end of the hall is softly shadowed, with a small bell barely visible.",
+      "idea_emotional_summary": "A sense of order and quiet readiness, like a room holding its breath with everyone inside it.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 61627,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 38379,
+            "completion": 23248,
+            "total": 61627
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763848619.3789952,
+      "ended_at": null,
+      "last_updated": 1763868881.1477447
+    },
+    "e180577e": {
+      "project_folder": "D:\\OMS\\2025-11-23\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Thriving"
+      ],
+      "theme": "Balance / Harmony",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "OTHERWORLDLY ? Equinox Terrace Between Twin Waterfalls",
+      "aesthetic_description": "A vast stone terrace floats in an open, celestial gorge, flanked on both sides by towering, parallel waterfalls descending from mist-hidden heights. The terrace is engraved with concentric circular patterns that seem to glow faintly in response to the water?s movement. Above, the sky is a gentle gradient of teal and pale gold, with drifting, slow-moving clouds. The anime/Ghibli-inspired realism grounds the scene with detailed stone textures, believable water physics, and subtle light scattering through mist, creating an ethereal yet tangible environment of perfect bilateral harmony.",
+      "aesthetic_emotional_summary": "A hushed, expansive sense of thriving?like standing inside the living diagram of balance, where every element is in steady, resonant motion.",
+      "idea_title": "Axis of Falling Light",
+      "idea_visual": "The camera is aligned exactly with the terrace?s central line. On both sides, the waterfalls are perfect mirrors of each other, forming vast, luminous curtains. The terrace?s carved rings lead the eye to a narrow stream flowing straight toward the edge, where water spills into the gorge in a calmer, focused cascade.",
+      "idea_emotional_summary": "Feeling yourself at the still center of great forces, gently channeled rather than overwhelming.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 80126,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 55222,
+            "completion": 24904,
+            "total": 80126
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763855227.2510211,
+      "ended_at": 1763859980.3385444,
+      "last_updated": 1763868881.1477447
+    },
+    "400ad95f": {
+      "project_folder": "D:\\OMS\\2025-11-23\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Self-Compassion",
+        "Gentle Growth"
+      ],
+      "theme": "Self-Growth / Learning",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "OTHERWORLDLY ? Steps Beside the Luminous Root Pool",
+      "aesthetic_description": "A quiet, mystical grove where colossal tree roots arch over a shallow, glassy pool emitting a soft, pastel glow. Stone steps wind gently along the water?s contour, partially encircled by the curving roots. At intervals, small crystalline sprouts emerge from cracks in the steps, pulsing faintly as if in time with a hidden heartbeat. The environment is earthly in structure but otherworldly in light: leaf canopies overhead are translucent, letting through filtered hues of teal and peach, bathing everything in gentle color gradients.",
+      "aesthetic_emotional_summary": "An enchanted, secluded pathway where each step feels acknowledged by the living world, reassuring you that slow progress is still sacred.",
+      "idea_title": "Resting on the Root Arch",
+      "idea_visual": "A thick, curved root forms an organic bench above the luminous pool. A figure sits or reclines there, only partially visible, legs dangling over the side. Beneath them, the pool?s surface throws gentle, undulating light patterns onto the underside of the root and the nearby steps. Leaves overhead create a loose lattice of soft shadows.",
+      "idea_emotional_summary": "Being held in a living embrace that expects nothing from you except to be there, breathing at your own pace.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 86636,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 52980,
+            "completion": 33656,
+            "total": 86636
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763861331.6044223,
+      "ended_at": 1763865460.4380279,
+      "last_updated": 1763868881.1477447
+    },
+    "26eea0a6": {
+      "project_folder": "D:\\OMS\\2025-11-23\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Optimistic"
+      ],
+      "theme": "Positivity / Optimism",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "OTHERWORLDLY ? Wind-Terraced Field Above the Quiet Valley",
+      "aesthetic_description": "High above an ordinary valley town lies a gently sloping field divided into natural terraces of shimmering grass. Each terrace responds to the breeze with slightly different timing and color, as if tuned to different emotions being released below. Faint translucid currents of air glide across the terraces, visible like soft ribbons of light that lift seeds and pollen upward instead of letting them fall. The valley town below is realistic and grounded, but this field itself is a subtle, mystical overlay between earth and sky.",
+      "aesthetic_emotional_summary": "A spacious, luminous vantage point where accumulated heaviness from many lives is slowly, kindly combed out by the wind and carried into the open sky.",
+      "idea_title": "Overlooking Stone with Valley Breath",
+      "idea_visual": "A smooth, flat stone outcrop juts over the terraces. On its surface, faint etched patterns catch the light. Air flows upward past the stone in slow visible currents, carrying faint, translucent wisps that seem to rise from the valley below, then thinning into the clear air.",
+      "idea_emotional_summary": "Witnessing many small, private releases from afar?a compassionate distance that still honors what is being let go.",
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 113232,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 70710,
+            "completion": 42522,
+            "total": 113232
           }
         ]
       },
       "state": "active",
-      "started_at": 1763681750.5856328,
+      "started_at": 1763868817.777199,
       "ended_at": null,
-      "last_updated": 1763682850.5095804
+      "last_updated": 1763868881.1477447
     }
   }
 }

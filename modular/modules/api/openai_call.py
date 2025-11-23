@@ -140,8 +140,13 @@ class OpenAICallModule(Module):
             input_data = self.get_input_value(inputs, 'input')
             system = self.get_input_value(inputs, 'system')
             api_key = self.get_input_value(inputs, 'api_key')
-            image_path = self.get_input_value(inputs, 'image_path')
-            image_url = self.get_input_value(inputs, 'image_url')
+            # Only get image_path/image_url if explicitly in module inputs (not from global state)
+            image_path = inputs.get('image_path') if 'image_path' in inputs else None
+            if image_path is not None:
+                image_path = self.get_input_value(inputs, 'image_path')
+            image_url = inputs.get('image_url') if 'image_url' in inputs else None
+            if image_url is not None:
+                image_url = self.get_input_value(inputs, 'image_url')
             output_schema = self.get_input_value(inputs, 'output_schema')
             metadata = self.get_input_value(inputs, 'metadata')
 
@@ -477,6 +482,13 @@ class OpenAICallModule(Module):
                     "completion_tokens": getattr(response.usage, 'output_tokens', 0) if hasattr(response, 'usage') else 0,
                     "total_tokens": getattr(response.usage, 'total_tokens', 0) if hasattr(response, 'usage') else 0
                 }
+
+                # Extract cached token details if available (for prompt caching)
+                if hasattr(response, 'usage') and hasattr(response.usage, 'input_tokens_details'):
+                    details = response.usage.input_tokens_details
+                    usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
+                else:
+                    usage["cached_tokens"] = 0
             else:
                 # Chat completions format
                 usage = {
@@ -514,13 +526,11 @@ class OpenAICallModule(Module):
             context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
 
             # Log token usage as info with totals
-            context.logger.info(
-                f"Token usage - Prompt: {usage['prompt_tokens']}, "
+            context.logger.debug(f"Token usage - Prompt: {usage['prompt_tokens']}, "
                 f"Completion: {usage['completion_tokens']}, "
                 f"Total: {usage['total_tokens']}"
             )
-            context.logger.info(
-                f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
+            context.logger.debug(f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
                 f"Completion: {OpenAICallModule.total_completion_tokens}, "
                 f"Total: {OpenAICallModule.total_tokens}"
             )
@@ -610,10 +620,10 @@ class OpenAICallModule(Module):
                         image_url_data = item.get("image_url", {})
                         url = image_url_data.get("url", "") if isinstance(image_url_data, dict) else image_url_data
 
-                        # For responses API, images use input_image or output_image
+                        # For responses API, images use input_image or output_image with image_url format
                         converted_content.append({
                             "type": image_type,
-                            "source": {"type": "url", "url": url}
+                            "image_url": url
                         })
                     else:
                         # Unknown type, preserve as-is

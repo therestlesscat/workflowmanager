@@ -101,6 +101,20 @@ class OpenAICallModule(Module):
                 required=False,
                 default=None,
                 description="Optional metadata (e.g., step_id for organizing API call logs)"
+            ),
+            ModuleInput(
+                name="cache_system_message",
+                type="boolean",
+                required=False,
+                default=False,
+                description="Enable prompt caching for system message (24h cache retention for gpt-5)"
+            ),
+            ModuleInput(
+                name="cache_user_prefix",
+                type="boolean",
+                required=False,
+                default=False,
+                description="Enable prompt caching for first user message content (24h cache retention for gpt-5)"
             )
         ]
 
@@ -149,6 +163,9 @@ class OpenAICallModule(Module):
                 image_url = self.get_input_value(inputs, 'image_url')
             output_schema = self.get_input_value(inputs, 'output_schema')
             metadata = self.get_input_value(inputs, 'metadata')
+            cache_system_message = self.get_input_value(inputs, 'cache_system_message')
+            cache_user_prefix = self.get_input_value(inputs, 'cache_user_prefix')
+
 
             # Merge ai_config: start with global, apply module override
             global_ai_config = context.services.get('ai_config', {})
@@ -295,12 +312,21 @@ class OpenAICallModule(Module):
             # Build request parameters based on API endpoint
             if api_endpoint == 'responses':
                 # Responses API format
-                converted_input = self._convert_messages_to_responses_input(api_messages)
+                converted_input = self._convert_messages_to_responses_input(
+                    api_messages,
+                    cache_system=cache_system_message,
+                    cache_first_user=cache_user_prefix
+                )
 
                 request_params = {
                     "model": model,
                     "input": converted_input
                 }
+
+                # Add 24h cache retention if caching is enabled
+                if cache_system_message or cache_user_prefix:
+                    request_params["prompt_cache_retention"] = "24h"
+                    context.logger.debug("Enabled 24h prompt caching")
 
                 # Handle output_schema for /responses endpoint using text.format
                 if output_schema:
@@ -482,6 +508,13 @@ class OpenAICallModule(Module):
                     "completion_tokens": getattr(response.usage, 'output_tokens', 0) if hasattr(response, 'usage') else 0,
                     "total_tokens": getattr(response.usage, 'total_tokens', 0) if hasattr(response, 'usage') else 0
                 }
+
+                # Extract cached token details if available (for prompt caching)
+                if hasattr(response, 'usage') and hasattr(response.usage, 'input_tokens_details'):
+                    details = response.usage.input_tokens_details
+                    usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
+                else:
+                    usage["cached_tokens"] = 0
             else:
                 # Chat completions format
                 usage = {
@@ -489,6 +522,13 @@ class OpenAICallModule(Module):
                     "completion_tokens": response.usage.completion_tokens,
                     "total_tokens": response.usage.total_tokens
                 }
+
+                # Extract cached token details if available (for prompt caching)
+                if hasattr(response.usage, 'prompt_tokens_details'):
+                    details = response.usage.prompt_tokens_details
+                    usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
+                else:
+                    usage["cached_tokens"] = 0
 
             # Update total token usage
             OpenAICallModule.total_prompt_tokens += usage["prompt_tokens"]
@@ -505,8 +545,9 @@ class OpenAICallModule(Module):
                 pt = usage["prompt_tokens"]
                 ct = usage["completion_tokens"]
                 tt = usage["total_tokens"]
-                context.logger.debug(f"Calling display.add_tokens(prompt={pt}, completion={ct}, total={tt}, model={model})")
-                display.add_tokens(pt, ct, tt, model)
+                cached = usage.get("cached_tokens", 0)
+                context.logger.debug(f"Calling display.add_tokens(prompt={pt}, completion={ct}, total={tt}, cached={cached}, model={model})")
+                display.add_tokens(pt, ct, tt, model, cached)
                 context.logger.debug("add_tokens call completed")
             except Exception as e:
                 # Log error for debugging
@@ -519,13 +560,13 @@ class OpenAICallModule(Module):
             context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
 
             # Log token usage as info with totals
-            context.logger.info(
-                f"Token usage - Prompt: {usage['prompt_tokens']}, "
+            cached_tokens = usage.get("cached_tokens", 0)
+            context.logger.debug(f"Token usage - Prompt: {usage['prompt_tokens']}, "
                 f"Completion: {usage['completion_tokens']}, "
                 f"Total: {usage['total_tokens']}"
+                f"{f', Cached: {cached_tokens}' if cached_tokens > 0 else ''}"
             )
-            context.logger.info(
-                f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
+            context.logger.debug(f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
                 f"Completion: {OpenAICallModule.total_completion_tokens}, "
                 f"Total: {OpenAICallModule.total_tokens}"
             )
@@ -550,7 +591,8 @@ class OpenAICallModule(Module):
                     "model_used": model,  # Use requested model name (normalized)
                     "prompt_tokens": usage["prompt_tokens"],
                     "completion_tokens": usage["completion_tokens"],
-                    "total_tokens": usage["total_tokens"]
+                    "total_tokens": usage["total_tokens"],
+                    "cached_tokens": usage.get("cached_tokens", 0)
                 }
             }
 
@@ -561,7 +603,7 @@ class OpenAICallModule(Module):
                 e
             )
 
-    def _convert_messages_to_responses_input(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _convert_messages_to_responses_input(self, messages: List[Dict[str, Any]], cache_system: bool = False, cache_first_user: bool = False) -> List[Dict[str, Any]]:
         """
         Convert chat completions messages format to responses API input format
 
@@ -575,11 +617,14 @@ class OpenAICallModule(Module):
 
         Args:
             messages: List of messages in chat completions format
+            cache_system: Enable caching for system/developer message
+            cache_first_user: Enable caching for first user message
 
         Returns:
             List of messages in responses API format
         """
         converted = []
+        user_message_count = 0
 
         for msg in messages:
             role = msg["role"]
@@ -606,10 +651,16 @@ class OpenAICallModule(Module):
 
                     if item_type == "text":
                         # Text content
-                        converted_content.append({
+                        text_item = {
                             "type": text_type,
                             "text": item.get("text", "")
-                        })
+                        }
+
+                        # Add cache control if this is a cacheable message
+                        if (role == "developer" and cache_system) or (role == "user" and user_message_count == 0 and cache_first_user):
+                            text_item["cache_control"] = {"type": "ephemeral"}
+
+                        converted_content.append(text_item)
                     elif item_type == "image_url":
                         # Image content
                         image_url_data = item.get("image_url", {})
@@ -631,6 +682,10 @@ class OpenAICallModule(Module):
                 "role": role,
                 "content": converted_content
             })
+
+            # Track user messages for cache marking
+            if role == "user":
+                user_message_count += 1
 
         return converted
 
