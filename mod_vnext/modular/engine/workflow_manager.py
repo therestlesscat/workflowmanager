@@ -632,7 +632,7 @@ class WorkflowManager:
             try:
                 import sys
                 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
-                from status_dev.status_client import StatusClientWrapper
+                from status.status_client import StatusClientWrapper
 
                 self.status_client = StatusClientWrapper(
                     status_port=self.status_port,
