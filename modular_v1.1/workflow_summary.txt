@@ -1,0 +1,82 @@
+================================================================================
+WORKFLOW SUMMARY
+================================================================================
+
+=== PROJECT CONFIGURATION ===
+
+Video Duration: 15s
+Audio Duration: 20s
+
+Tone: Gratitude - Warm light, golden hue, gentle composition
+Theme: Mindfulness / Meditation - Steady rhythm, ambient breathing motion
+Brightness: Bright Morning - Higher exposure, active light motion
+Visual Style: Realistic Grounded - Photographic stability, detail clarity
+Motion Strength: Subtle - Small air/light movement
+
+=== SELECTED AESTHETIC CONCEPT ===
+
+Concept: Celestial Garden
+A dreamlike garden suspended among the stars, filled with ethereal plants and glowing cosmic entities.
+
+Emotional Summary: A feeling of awe and gratitude for the universe's boundless beauty.
+
+=== SELECTED IDEA ===
+
+Title: Nebulae Whispers
+Visual: Swirling nebulae gently shifting and transforming, creating a tapestry of light and color.
+Emotion: A sense of awe and tranquility as you witness the universe's artistic expression.
+
+=== TEXT PROMPTS ===
+
+Scene Summary:
+{
+  "scene_summary": {
+    "visual_scene_plan": {
+      "environment_type": "Celestial Garden, featuring expansive cosmic vistas",
+      "camera_framing": "Medium shot capturing the swirling patterns at the heart of the nebulae",
+      "light_direction": "Omnidirectional soft glow emanating from within the nebulae",
+      "emotional_color_tone": "Rich, vibrant cosmic hues like deep purples, bright blues, and soft pinks",
+      "object_placement": "Layers of nebulae arranged in a tapestry-like fashion with varying depths",
+      "visual_contrast": "Soft gradients between light and dark areas to enhance the ethereal quality"
+    },
+    "animation_plan": [
+      {"layer": 1, "element": "Primary Light", "motion": "Subtle pulsation mimicking a heartbeat", "speed": "Slow"},
+      {"layer": 2, "element": "Secondary Air", "motion": "Gentle undulating motion", "speed": "Moderate"},
+      {"layer": 3, "element": "Shadow", "motion": "Soft, drifting motion in response to light shifts", "speed": "Slow"},
+      {"layer": 4, "element": "Particle Layer", "motion": "Delicate swirling and scattering of stardust particles", "speed": "Variable"}
+    ]
+  }
+}
+
+Image-to-Video Prompt:
+None
+
+=== TEXT OVERLAY ===
+
+Color Combination: None
+Colors: None
+
+Narrative Text:
+['Let yourself drift with the cosmic flow.', 'Feel gratitude in the warmth it brings.']
+
+=== TITLES & DESCRIPTIONS ===
+
+Title: None
+Description: None
+
+=== MUSIC ===
+
+Selected Option: Minimal Strings of Hope
+Description: Light cello and violin blend, gradual emotional rise.
+
+Track Title: None
+
+ElevenLabs Prompt (Technical):
+None
+
+ElevenLabs Prompt (Theatrical):
+None
+
+================================================================================
+END OF WORKFLOW SUMMARY
+================================================================================
