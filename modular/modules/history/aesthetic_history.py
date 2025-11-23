@@ -113,8 +113,11 @@ class LoadAestheticHistoryModule(Module):
             max_exclusion_items = self.get_input_value(inputs, 'max_exclusion_items')
             exclusion_item_template = self.get_input_value(inputs, 'exclusion_item_template')
 
+            # Load global config for aesthetic history (per-model settings)
+            global_config = self._load_global_config(context)
+
             # Load or initialize history
-            history_data = self._load_history(history_file, context)
+            history_data = self._load_history(history_file, context, global_config)
 
             # Get recent aesthetics within windows
             recent_aesthetics = self._get_recent_aesthetics(
@@ -171,21 +174,72 @@ class LoadAestheticHistoryModule(Module):
                 e
             )
 
-    def _load_history(self, history_file: str, context) -> Dict[str, Any]:
+    def _load_global_config(self, context) -> Dict[str, Any]:
+        """
+        Load aesthetic history config from modular/config.json
+        Selects appropriate config based on current AI model
+        """
+        # Path to global config file
+        config_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+            'config.json'
+        )
+
+        # Load config file
+        if not os.path.exists(config_path):
+            context.logger.warning(f"Global config not found: {config_path}, using defaults")
+            return self._get_default_config()
+
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                global_config = json.load(f)
+        except Exception as e:
+            context.logger.warning(f"Failed to load global config: {e}, using defaults")
+            return self._get_default_config()
+
+        # Get aesthetic history config section
+        aesthetic_config = global_config.get('aesthetic_history', {})
+        if not aesthetic_config:
+            context.logger.warning("No 'aesthetic_history' section in config, using defaults")
+            return self._get_default_config()
+
+        # Determine current AI model from services
+        ai_config = context.services.get('ai_config', {})
+        current_model = ai_config.get('model', 'default')
+
+        # Get model-specific config, fall back to default
+        model_config = aesthetic_config.get(current_model)
+        if model_config:
+            context.logger.info(f"Using aesthetic history config for model: {current_model}")
+            return model_config
+        else:
+            default_config = aesthetic_config.get('default')
+            if default_config:
+                context.logger.info(f"No config for model '{current_model}', using default config")
+                return default_config
+            else:
+                context.logger.warning("No 'default' config found, using hardcoded defaults")
+                return self._get_default_config()
+
+    def _get_default_config(self) -> Dict[str, Any]:
+        """Get hardcoded default config as fallback"""
+        return {
+            "selected_exclusion_days": 10,
+            "generated_exclusion_days": 5,
+            "max_entries": 100,
+            "similarity_threshold_title": 0.85,
+            "similarity_threshold_description": 0.6,
+            "similarity_threshold_emotion": 0.6
+        }
+
+    def _load_history(self, history_file: str, context, global_config: Dict[str, Any]) -> Dict[str, Any]:
         """Load history from JSON file or create new"""
         if not os.path.exists(history_file):
             context.logger.info(f"History file not found, creating new: {history_file}")
             os.makedirs(os.path.dirname(history_file), exist_ok=True)
             history_data = {
                 "aesthetics": [],
-                "config": {
-                    "selected_exclusion_days": 10,
-                    "generated_exclusion_days": 5,
-                    "max_entries": 100,
-                    "similarity_threshold_title": 0.85,
-                    "similarity_threshold_description": 0.6,
-                    "similarity_threshold_emotion": 0.6
-                }
+                "config": global_config  # Use global config from modular/config.json
             }
             with open(history_file, 'w', encoding='utf-8') as f:
                 json.dump(history_data, f, indent=2, ensure_ascii=False)
@@ -193,6 +247,10 @@ class LoadAestheticHistoryModule(Module):
 
         with open(history_file, 'r', encoding='utf-8') as f:
             history_data = json.load(f)
+
+        # Override config from file with global config
+        history_data['config'] = global_config
+        context.logger.debug("Overrode history file config with global config from modular/config.json")
 
         return history_data
 

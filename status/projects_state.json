@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -483,10 +483,10 @@
           }
         ]
       },
-      "state": "completed",
+      "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -521,10 +521,86 @@
           }
         ]
       },
-      "state": "active",
+      "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1763868807.7024593
+      "last_updated": 1763930734.5756454
+    },
+    "5fbc5f19": {
+      "project_folder": "D:\\OMS\\2025-11-23\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Achievement"
+      ],
+      "theme": "Purpose / Meaning",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Morning Architecture Studio of Quiet Resolve",
+      "aesthetic_description": "An upper-floor architecture studio flooded with bright, directional morning light that carves the room into planes of white and shadow. Photographic detail captures parallel drafting tables, foam models, and rolled tracing paper lined along a long, industrial window. One table is clearly active: a set of plans taped down, mechanical pencils neatly aligned, a metal scale rule catching a sharp glint, and a ceramic mug leaving a faint ring. The rest of the room recedes into ordered blur\u2014shelves of models, pinned sketches, and tall plan cabinets. The atmosphere is one of disciplined creativity: purpose expressed through measured lines and precise edges, each shaft of light acting like a spotlight on the act of making.",
+      "aesthetic_emotional_summary": "A focused, professional calm where achievement means slowly giving form to what once only existed in the imagination.",
+      "idea_title": "Single Desk Frontier",
+      "idea_visual": "A single drafting table near the window becomes the scene\u2019s anchor. The camera captures its entire surface: open sketchbook with concept scribbles, a pinned inspiration photo, a partially assembled cardboard massing model, and a phone with a muted notification light. Outside the glass, cranes and unfinished buildings appear as a bokeh backdrop. The table\u2019s edge and the window frame align into strong linear compositional anchors that echo the city\u2019s grid.",
+      "idea_emotional_summary": "Standing at the frontier where ideas cross into the built world?quietly determined and ready.",
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 149021,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 93454,
+            "completion": 55567,
+            "total": 149021
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763880831.996871,
+      "ended_at": 1763881986.9456573,
+      "last_updated": 1763930734.5756454
+    },
+    "d0f18e86": {
+      "project_folder": "D:\\OMS\\2025-11-24\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Soulful"
+      ],
+      "theme": "Awakening Insight",
+      "brightness": "Low Light Calm",
+      "visual_style": "Moody Atmospheric",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Twilight Bus Stop Shelter of Silent Decisions",
+      "aesthetic_description": "On a quiet side street at blue hour, a small glass-walled bus shelter holds a single bench and dim ceiling light. The sky is a deep ultramarine, with the last gradient of sunset fading near the horizon. Streetlights have just turned on, their reflections stretching across wet asphalt. Inside the shelter, a backpack, folded umbrella, and open notebook sit beside each other, resting in a muted pool of sodium-orange light. Passing cars leave long, soft streaks of red and white in the background, but the shelter itself feels unmoved, like a little observatory where someone weighs choices and comes gently to terms with the next chapter.",
+      "aesthetic_emotional_summary": "A tender waiting space where anxiety softens into acceptance, and acceptance refines into quiet resolve.",
+      "idea_title": "Street Horizon in Pause",
+      "idea_visual": "From inside the shelter, the view looks outward: the street extends into a darkening distance, lined with streetlights and occasional shop signs. Cars are infrequent; when they appear, they glide through frame like quiet comets. The shelter frame silhouettes the edges, forming a visual proscenium for the outside world.",
+      "idea_emotional_summary": "A sense of life continuing, but at a bearable pace?time enough to breathe, choose, and step forward when ready.",
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 25501,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 16409,
+            "completion": 9092,
+            "total": 25501
+          }
+        ]
+      },
+      "state": "active",
+      "started_at": 1763929828.8071098,
+      "ended_at": null,
+      "last_updated": 1763930734.5756454
     }
   }
 }

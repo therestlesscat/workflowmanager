@@ -6,5 +6,53 @@
       "fast_scroll_threshold_ms": 200,
       "max_scrollback_lines": 10000
     }
+  },
+  "aesthetic_history": {
+    "default": {
+      "selected_exclusion_days": 10,
+      "generated_exclusion_days": 5,
+      "max_entries": 100,
+      "similarity_threshold_title": 0.85,
+      "similarity_threshold_description": 0,
+      "similarity_threshold_emotion": 0
+    },
+    "gpt-4o": {
+      "selected_exclusion_days": 10,
+      "generated_exclusion_days": 5,
+      "max_entries": 100,
+      "similarity_threshold_title": 0.85,
+      "similarity_threshold_description": 0.6,
+      "similarity_threshold_emotion": 0.6
+    },
+    "gpt-5.1": {
+      "selected_exclusion_days": 10,
+      "generated_exclusion_days": 5,
+      "max_entries": 100,
+      "similarity_threshold_title": 0.85,
+      "similarity_threshold_description": 0,
+      "similarity_threshold_emotion": 0
+    }
+  },
+  "prompt_caching": {
+    "default": {
+      "enabled": false,
+      "cache_system_message": false,
+      "cache_user_prefix": false
+    },
+    "gpt-4o": {
+      "enabled": false,
+      "cache_system_message": false,
+      "cache_user_prefix": false
+    },
+    "gpt-5.1": {
+      "enabled": true,
+      "cache_system_message": true,
+      "cache_user_prefix": true
+    },
+    "gpt-5-mini": {
+      "enabled": true,
+      "cache_system_message": true,
+      "cache_user_prefix": true
+    }
   }
 }

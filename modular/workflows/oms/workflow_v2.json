@@ -229,6 +229,156 @@
                 "id": 30,
                 "label": "Visionary",
                 "description": "Wide scope, ethereal distance"
+              },
+              {
+                "id": 31,
+                "label": "Nostalgic",
+                "description": "Soft haze, warm fading edges, memory-like glow"
+              },
+              {
+                "id": 32,
+                "label": "Tender",
+                "description": "Gentle close-ups, diffused warmth, delicate pacing"
+              },
+              {
+                "id": 33,
+                "label": "Bittersweet",
+                "description": "Warm-cool contrast, lingering shadows, emotional duality"
+              },
+              {
+                "id": 34,
+                "label": "Vulnerable",
+                "description": "Unshielded softness, subdued tones, exposed detail"
+              },
+              {
+                "id": 35,
+                "label": "Comforting",
+                "description": "Cozy tones, enveloping light, nurturing warmth"
+              },
+              {
+                "id": 36,
+                "label": "Longing",
+                "description": "Distant focus, airy pull, stretched perspective"
+              },
+              {
+                "id": 37,
+                "label": "Wistful",
+                "description": "Gentle drifting motion, muted sky palette"
+              },
+              {
+                "id": 38,
+                "label": "Sacred Calm",
+                "description": "Reverent quiet, soft reverberant lighting"
+              },
+              {
+                "id": 39,
+                "label": "Grounded Strength",
+                "description": "Low center framing, earthy palette, anchored presence"
+              },
+              {
+                "id": 40,
+                "label": "Soft Resilience",
+                "description": "Slow recovery light, neutral-warm bounce"
+              },
+              {
+                "id": 41,
+                "label": "Quiet Joy",
+                "description": "Subtle highlight spark, gentle uplift gestures"
+              },
+              {
+                "id": 42,
+                "label": "Warm Belonging",
+                "description": "Shared-space glow, blended edges, communal comfort"
+              },
+              {
+                "id": 43,
+                "label": "Subtle Awe",
+                "description": "Understated vastness, slow upward reveal"
+              },
+              {
+                "id": 44,
+                "label": "Reassured",
+                "description": "Consistent tone, stable horizon, soothing clarity"
+              },
+              {
+                "id": 45,
+                "label": "Soft Determination",
+                "description": "Gentle forward momentum, muted but firm palette"
+              },
+              {
+                "id": 46,
+                "label": "Uplifted",
+                "description": "Feathered glows, rising softness"
+              },
+              {
+                "id": 47,
+                "label": "Healing",
+                "description": "Color restoration, slow blending gradients"
+              },
+              {
+                "id": 48,
+                "label": "Inner Warmth",
+                "description": "Glow from within, cozy compression, warm vignetting"
+              },
+              {
+                "id": 49,
+                "label": "Gentle Courage",
+                "description": "Low contrast forward motion, calm-bold balance"
+              },
+              {
+                "id": 50,
+                "label": "Quiet Triumph",
+                "description": "Subdued celebration, small-bright accents"
+              },
+              {
+                "id": 51,
+                "label": "Soft Awakening",
+                "description": "Pre-dawn glow, gradual arrival of color"
+              },
+              {
+                "id": 52,
+                "label": "Inner Lightness",
+                "description": "Airy spacing, lifted shadows, floating feel"
+              },
+              {
+                "id": 53,
+                "label": "Soulful",
+                "description": "Deep warm tones, introspective motion"
+              },
+              {
+                "id": 54,
+                "label": "Calm Resolve",
+                "description": "Steady rhythm, long shadows, firm gentleness"
+              },
+              {
+                "id": 55,
+                "label": "Humbled",
+                "description": "Wide quiet framing, softened edges, gentle scale"
+              },
+              {
+                "id": 56,
+                "label": "Sacred Stillness",
+                "description": "Dust-floating air, warm silence, suspended time"
+              },
+              {
+                "id": 57,
+                "label": "Quiet Hope",
+                "description": "Soft rising tones, understated brightness"
+              },
+              {
+                "id": 58,
+                "label": "Glowing Calm",
+                "description": "Ambient diffused light, melt-soft shadows"
+              },
+              {
+                "id": 59,
+                "label": "Embraced",
+                "description": "Wrap-around warmth, secure framing"
+              },
+              {
+                "id": 60,
+                "label": "Inner Clarity",
+                "description": "Minimal palette, distinct silhouettes, clean definition"
               }
             ]
           },
@@ -298,6 +448,106 @@
                 "id": 10,
                 "label": "Purpose / Meaning",
                 "description": "Deep focus, layered contrast, symbolic depth"
+              },
+              {
+                "id": 11,
+                "label": "Calm Renewal",
+                "description": "Soft dawn ambience, gentle tonal reset"
+              },
+              {
+                "id": 12,
+                "label": "Inner Strength",
+                "description": "Grounded compositions, steady upward cues"
+              },
+              {
+                "id": 13,
+                "label": "Reflection / Introspection",
+                "description": "Mirrored surfaces, slow contemplative motion"
+              },
+              {
+                "id": 14,
+                "label": "Emotional Clarity",
+                "description": "Minimal clutter, clean silhouettes, balanced contrast"
+              },
+              {
+                "id": 15,
+                "label": "Peaceful Living",
+                "description": "Domestic quiet, gentle tactile elements"
+              },
+              {
+                "id": 16,
+                "label": "Overcoming Struggles",
+                "description": "Post-storm texture, resilient framing"
+              },
+              {
+                "id": 17,
+                "label": "Forgiveness / Release",
+                "description": "Soft drifting motion, disappearing highlights"
+              },
+              {
+                "id": 18,
+                "label": "Connection / Belonging",
+                "description": "Shared-spaces, intertwining light and motion"
+              },
+              {
+                "id": 19,
+                "label": "Calm Productivity",
+                "description": "Organized surfaces, precision rhythm"
+              },
+              {
+                "id": 20,
+                "label": "Hope / Forward Light",
+                "description": "Ascending brightness, subtle upward sweep"
+              },
+              {
+                "id": 21,
+                "label": "Flow State",
+                "description": "Continuous movement, uninterrupted lines"
+              },
+              {
+                "id": 22,
+                "label": "Slow Living",
+                "description": "Extended pacing, warm natural stillness"
+              },
+              {
+                "id": 23,
+                "label": "Self-Compassion / Kindness",
+                "description": "Pastel surfaces, intimate warmth"
+              },
+              {
+                "id": 24,
+                "label": "Dreaming / Imagination",
+                "description": "Soft surreal palettes, floating elements"
+              },
+              {
+                "id": 25,
+                "label": "Acceptance / Surrender",
+                "description": "Neutral flow, gentle descent of light"
+              },
+              {
+                "id": 26,
+                "label": "Awakening Insight",
+                "description": "Sudden clarity edges, spotlight-like softness"
+              },
+              {
+                "id": 27,
+                "label": "Comfort / Safety",
+                "description": "Cozy framing, protective shapes, enveloping light"
+              },
+              {
+                "id": 28,
+                "label": "Purposeful Journey",
+                "description": "Pathway imagery, distant focus points"
+              },
+              {
+                "id": 29,
+                "label": "Soft Achievement",
+                "description": "Quiet milestones, modest upward progression"
+              },
+              {
+                "id": 30,
+                "label": "Inner Peace",
+                "description": "Serene tones, high stability, resting motion"
               }
             ]
           },
@@ -333,6 +583,26 @@
                 "id": 2,
                 "label": "Balanced Neutral",
                 "description": "Soft contrast, medium exposure tone"
+              },
+              {
+                "id": 3,
+                "label": "Warm Gentle",
+                "description": "Lower mid-high exposure, warm diffusion, comforting glow"
+              },
+              {
+                "id": 4,
+                "label": "Soft Dim",
+                "description": "Lower exposure, muted highlights, calm introspective tone"
+              },
+              {
+                "id": 5,
+                "label": "Low Light Calm",
+                "description": "Minimal exposure, smooth shadows, cinematic quiet"
+              },
+              {
+                "id": 6,
+                "label": "Shadowed Serenity",
+                "description": "Very low exposure, deep tonal atmosphere, reflective mood"
               }
             ]
           },
@@ -361,6 +631,26 @@
                 "id": 2,
                 "label": "Stylized Ethereal",
                 "description": "Softer color transitions, dream-tone"
+              },
+              {
+                "id": 3,
+                "label": "Warm Cinematic",
+                "description": "Rich tones, controlled contrast, filmic depth and glow"
+              },
+              {
+                "id": 4,
+                "label": "Minimal Clean",
+                "description": "Reduced clutter, pure shapes, bright neutral surfaces"
+              },
+              {
+                "id": 5,
+                "label": "Soft Painterly",
+                "description": "Brush-like texture, blended edges, subtle color gradations"
+              },
+              {
+                "id": 6,
+                "label": "Moody Atmospheric",
+                "description": "Low-light texture, deep shadow cues, introspective mood"
               }
             ]
           },
@@ -389,6 +679,26 @@
                 "id": 2,
                 "label": "Pronounced",
                 "description": "Stronger environmental shift"
+              },
+              {
+                "id": 3,
+                "label": "Soft Flow",
+                "description": "Smooth continuous motion, mild but noticeable dynamics"
+              },
+              {
+                "id": 4,
+                "label": "Moderate",
+                "description": "Clear movement presence, visible rhythm without intensity"
+              },
+              {
+                "id": 5,
+                "label": "Pronounced",
+                "description": "Stronger environmental shift, confident motion cues"
+              },
+              {
+                "id": 6,
+                "label": "Dynamic",
+                "description": "High-energy motion, impactful environmental changes"
               }
             ]
           },
