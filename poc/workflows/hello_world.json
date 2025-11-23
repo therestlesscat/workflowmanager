@@ -1,0 +1,93 @@
+{
+  "workflow": {
+    "name": "hello_world",
+    "version": "1.0",
+    "description": "Simple workflow demonstrating modular architecture",
+    "state": {
+      "storage": "./poc_state.json"
+    }
+  },
+
+  "config": {
+    "debug": false
+  },
+
+  "steps": [
+    {
+      "step_id": "step1_get_user_info",
+      "description": "Get user's name",
+
+      "modules": [
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "What is your name?",
+            "default": "World"
+          },
+          "outputs": {
+            "value": "user_name"
+          }
+        }
+      ]
+    },
+
+    {
+      "step_id": "step2_build_greeting",
+      "description": "Build personalized greeting",
+
+      "modules": [
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": "Hello, {name}! Welcome to the modular workflow system.",
+            "variables": {
+              "name": "$state.user_name"
+            }
+          },
+          "outputs": {
+            "text": "greeting"
+          }
+        }
+      ]
+    },
+
+    {
+      "step_id": "step3_display_result",
+      "description": "Display greeting to user",
+
+      "modules": [
+        {
+          "module_id": "display.print_text",
+          "inputs": {
+            "text": "$state.greeting",
+            "header": "GENERATED GREETING"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+
+    {
+      "step_id": "step4_save_output",
+      "description": "Save result to file",
+
+      "modules": [
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "user_name": "$state.user_name",
+              "greeting": "$state.greeting",
+              "workflow": "hello_world",
+              "timestamp": "2025-01-13"
+            },
+            "file_path": "./poc/output/hello_world_result.json"
+          },
+          "outputs": {
+            "file_path": "output_file"
+          }
+        }
+      ]
+    }
+  ]
+}

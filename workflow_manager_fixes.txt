@@ -1,0 +1,203 @@
+# Fixes for workflow_manager.py
+
+## Fix 1: Add module index to debug logs (around line 143-153)
+
+FIND:
+        # Use while loop instead of for loop to support jumping back for retry
+        i = 0
+        while i < len(modules):
+            module_config = modules[i]
+            success, outputs = self._execute_module(module_config, module_outputs)
+            if not success:
+                self.context.logger.error(f"Step '{step_id}' failed at module {i+1}")
+                return False
+
+            # Merge outputs into module_outputs for next modules
+            module_outputs.update(outputs)
+
+REPLACE WITH:
+        # Use while loop instead of for loop to support jumping back for retry
+        i = 0
+        while i < len(modules):
+            module_config = modules[i]
+            module_id = module_config.get('module_id', 'unknown')
+
+            # Log module execution with index
+            self.context.logger.debug(f"[Module {i}] {module_id}")
+
+            success, outputs = self._execute_module(module_config, module_outputs)
+            if not success:
+                self.context.logger.error(f"Step '{step_id}' failed at module {i+1}")
+                return False
+
+            # Merge outputs into module_outputs for next modules
+            module_outputs.update(outputs)
+
+---
+
+## Fix 2: Add history recording and better parameter descriptions (around line 157-201)
+
+FIND (around line 157-200):
+            # Check if this module is requesting retry of a previous module
+            retry_config = module_config.get('retryable', {})
+            if retry_config.get('enabled', False) and outputs.get('retry_requested', False):
+                # This module wants to retry a previous module
+                retry_module_index = retry_config.get('retry_module_index')
+                if retry_module_index is None:
+                    self.context.logger.error("Retry requested but retry_module_index not specified")
+                    return False
+
+                # Validate retry_module_index
+                if retry_module_index < 0 or retry_module_index >= len(modules):
+                    self.context.logger.error(f"Invalid retry_module_index: {retry_module_index}")
+                    return False
+
+                target_module_config = modules[retry_module_index]
+                target_module_id = target_module_config.get('module_id')
+
+                # Get retry parameters
+                modifiable_params = retry_config.get('modifiable_params', [])
+                max_retries = retry_config.get('max_retries', 10)
+
+                # Get current attempt number from history
+                attempt_number = len(self.retry_manager.history.get(target_module_id, [])) + 1
+
+                if attempt_number > max_retries:
+                    self.context.logger.warning(f"Maximum retries ({max_retries}) reached")
+                    return False
+
+                # Show retry options
+                self.context.logger.info("")
+                self.context.logger.info("=" * 80)
+                self.context.logger.info(f"Retry requested for module: {target_module_id}")
+                self.context.logger.info(f"Attempt #{attempt_number}")
+
+                # Display history if not first attempt
+                if attempt_number > 1:
+                    self.retry_manager._display_history(target_module_id, modifiable_params)
+
+                self.context.logger.info("")
+                self.context.logger.info("Select parameters to modify:")
+                self.context.logger.info("")
+
+                for idx, param in enumerate(modifiable_params, 1):
+                    self.context.logger.info(f"  {idx}. {param}")
+                self.context.logger.info(f"  {len(modifiable_params) + 1}. Done (proceed with retry)")
+                self.context.logger.info("")
+
+REPLACE WITH:
+            # Check if this module is requesting retry of a previous module
+            retry_config = module_config.get('retryable', {})
+            if retry_config.get('enabled', False) and outputs.get('retry_requested', False):
+                # This module wants to retry a previous module
+                retry_module_index = retry_config.get('retry_module_index')
+                if retry_module_index is None:
+                    self.context.logger.error("Retry requested but retry_module_index not specified")
+                    return False
+
+                # Validate retry_module_index
+                if retry_module_index < 0 or retry_module_index >= len(modules):
+                    self.context.logger.error(f"Invalid retry_module_index: {retry_module_index}")
+                    return False
+
+                target_module_config = modules[retry_module_index]
+                target_module_id = target_module_config.get('module_id')
+
+                # Get retry parameters
+                modifiable_params = retry_config.get('modifiable_params', [])
+                max_retries = retry_config.get('max_retries', 10)
+
+                # Record the attempt that just happened (before asking for retry)
+                # Get the inputs and outputs from the most recent execution
+                target_inputs = target_module_config.get('inputs', {})
+                resolved_target_inputs = self.resolver.resolve(target_inputs, module_outputs)
+                
+                # Find the target module's outputs in module_outputs
+                # We need to get the response from the API call
+                target_outputs = {}
+                for key, value in module_outputs.items():
+                    if key.startswith(target_module_id) or 'response' in key:
+                        target_outputs[key] = value
+                
+                # Get current attempt number BEFORE recording
+                attempt_number = len(self.retry_manager.history.get(target_module_id, [])) + 1
+                
+                # Record this attempt
+                self.retry_manager.record_attempt(target_module_id, attempt_number, resolved_target_inputs, target_outputs)
+
+                if attempt_number >= max_retries:
+                    self.context.logger.warning(f"Maximum retries ({max_retries}) reached")
+                    return False
+
+                # Show retry options
+                self.context.logger.info("")
+                self.context.logger.info("=" * 80)
+                self.context.logger.info(f"Retry requested for [Module {retry_module_index}] {target_module_id}")
+                self.context.logger.info(f"Attempt #{attempt_number}")
+
+                # Display history if not first attempt
+                if attempt_number > 1:
+                    self.retry_manager._display_history(target_module_id, modifiable_params)
+
+                self.context.logger.info("")
+                self.context.logger.info("Modify parameters for regeneration:")
+                self.context.logger.info("")
+
+                # Parameter descriptions
+                param_descriptions = {
+                    'temperature': 'AI creativity (0.0=focused, 2.0=creative)',
+                    'prompt': 'The full prompt text',
+                    'model': 'AI model to use',
+                    'max_tokens': 'Maximum response length'
+                }
+
+                for idx, param in enumerate(modifiable_params, 1):
+                    desc = param_descriptions.get(param, '')
+                    if desc:
+                        self.context.logger.info(f"  {idx}. {param} - {desc}")
+                    else:
+                        self.context.logger.info(f"  {idx}. {param}")
+                self.context.logger.info(f"  {len(modifiable_params) + 1}. Done (proceed with retry)")
+                self.context.logger.info("")
+
+
+---
+
+## Summary of Changes
+
+### Fix 1: Module Index in Logs
+- Adds `[Module {index}]` prefix to debug logs
+- Makes it easy to reference modules by index instead of typing full IDs
+- Example: `[Module 11] api.openai`
+
+### Fix 2: History Recording & Parameter Descriptions
+- **Records attempt** before showing retry UI (this was missing!)
+- Adds helpful descriptions for parameters:
+  - `temperature - AI creativity (0.0=focused, 2.0=creative)`
+  - `prompt - The full prompt text`
+  - `model - AI model to use`
+  - `max_tokens - Maximum response length`
+- Shows module index in retry message: `Retry requested for [Module 11] api.openai`
+- Changed "Select parameters" to "Modify parameters for regeneration"
+
+### Why History Wasn't Working
+The old `_execute_module` method had `record_attempt()` calls, but when we simplified it to remove the old retry logic, we accidentally removed ALL history recording. Now it records the attempt right when user requests retry, before showing the modification UI.
+
+### What Gets Recorded
+- **Inputs**: All parameters used (temperature, prompt, model, etc.)
+- **Outputs**: The API response that was generated
+- This history is then:
+  1. Displayed on 2nd+ attempts so user can see what was tried
+  2. Available for future enhancements (e.g., adding to prompt)
+
+### Note About Prompt Context
+Currently when you retry, the prompt stays the same unless you manually modify it. The history is tracked but NOT automatically added to the prompt. 
+
+If you want the AI to know about previous attempts, you would need to either:
+1. Manually modify the prompt to mention what you didn't like
+2. Or we could add a feature to automatically append history to the prompt (future enhancement)
+
+The current design lets you:
+- Keep same prompt, just adjust temperature (AI randomness)
+- Or modify the prompt to guide the AI differently
+

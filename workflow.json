@@ -1,0 +1,1828 @@
+{
+    "name": "OMS workflow",
+    "durations": [
+        {
+            "value": 15,
+            "sentences_per_paragraph": 2
+        },
+        {
+            "value": 30,
+            "sentences_per_paragraph": 3
+        },
+        {
+            "value": 60,
+            "sentences_per_paragraph": 4
+        }
+    ],
+    "steps": [
+        {
+            "step_id": "step1",
+            "execution": [
+                {
+                    "goal": "Define user input parameters and their supported values.",
+                    "type": "user_input",
+                    "user_input_parameters": {
+                        "tone_selection": {
+                            "is_multiple": true,
+                            "options": [
+                                {
+                                    "id": 1,
+                                    "label": "Gratitude",
+                                    "description": "Warm light, golden hue, gentle composition"
+                                },
+                                {
+                                    "id": 2,
+                                    "label": "Peaceful",
+                                    "description": "Soft lighting, low motion, harmony through stillness"
+                                },
+                                {
+                                    "id": 3,
+                                    "label": "Centered",
+                                    "description": "Balanced framing, clear symmetry, calm rhythm"
+                                },
+                                {
+                                    "id": 4,
+                                    "label": "Mindful",
+                                    "description": "Subtle atmosphere, presence in details"
+                                },
+                                {
+                                    "id": 5,
+                                    "label": "Letting Go",
+                                    "description": "Air movement, emotional release through motion"
+                                },
+                                {
+                                    "id": 6,
+                                    "label": "Acceptance",
+                                    "description": "Muted tones, consistent lighting, grounded calm"
+                                },
+                                {
+                                    "id": 7,
+                                    "label": "Clarity",
+                                    "description": "Defined focus, minimal clutter, bright tone"
+                                },
+                                {
+                                    "id": 8,
+                                    "label": "Gentle Growth",
+                                    "description": "Gradual increase in light and color energy"
+                                },
+                                {
+                                    "id": 9,
+                                    "label": "Self-Compassion",
+                                    "description": "Pastel palette, tactile warmth"
+                                },
+                                {
+                                    "id": 10,
+                                    "label": "Renewal",
+                                    "description": "Sunrise tone, upward perspective"
+                                },
+                                {
+                                    "id": 11,
+                                    "label": "Serenity",
+                                    "description": "Low contrast, tonal harmony"
+                                },
+                                {
+                                    "id": 12,
+                                    "label": "Reflection",
+                                    "description": "Water, mirrors, quiet duality"
+                                },
+                                {
+                                    "id": 13,
+                                    "label": "Balance",
+                                    "description": "Visual symmetry, ambient motion equilibrium"
+                                },
+                                {
+                                    "id": 14,
+                                    "label": "Stillness",
+                                    "description": "Static subject, moving environment"
+                                },
+                                {
+                                    "id": 15,
+                                    "label": "Presence",
+                                    "description": "Breathing rhythm, focused light"
+                                },
+                                {
+                                    "id": 16,
+                                    "label": "Empowered",
+                                    "description": "Bright sunlight, confident warmth"
+                                },
+                                {
+                                    "id": 17,
+                                    "label": "Focused",
+                                    "description": "Subject isolation, narrow composition"
+                                },
+                                {
+                                    "id": 18,
+                                    "label": "Resilient",
+                                    "description": "Post-storm tone, warm-cool balance"
+                                },
+                                {
+                                    "id": 19,
+                                    "label": "Inspired",
+                                    "description": "Motion with intention, early-day energy"
+                                },
+                                {
+                                    "id": 20,
+                                    "label": "Confident",
+                                    "description": "Clean geometry, upward composition"
+                                },
+                                {
+                                    "id": 21,
+                                    "label": "Courageous",
+                                    "description": "Directional light, subtle wind motion"
+                                },
+                                {
+                                    "id": 22,
+                                    "label": "Driven",
+                                    "description": "Linear perspective, steady brightness"
+                                },
+                                {
+                                    "id": 23,
+                                    "label": "Hopeful",
+                                    "description": "Sun-touched whites, ascending feel"
+                                },
+                                {
+                                    "id": 24,
+                                    "label": "Energetic",
+                                    "description": "Vivid palette, kinetic framing"
+                                },
+                                {
+                                    "id": 25,
+                                    "label": "Optimistic",
+                                    "description": "Open space, airy brightness"
+                                },
+                                {
+                                    "id": 26,
+                                    "label": "Creative",
+                                    "description": "Playful framing, mixed tones"
+                                },
+                                {
+                                    "id": 27,
+                                    "label": "Thriving",
+                                    "description": "Expanding color field, high harmony"
+                                },
+                                {
+                                    "id": 28,
+                                    "label": "Momentum",
+                                    "description": "Continuous visual flow"
+                                },
+                                {
+                                    "id": 29,
+                                    "label": "Achievement",
+                                    "description": "Crisp highlights, architectural tone"
+                                },
+                                {
+                                    "id": 30,
+                                    "label": "Visionary",
+                                    "description": "Wide scope, ethereal distance"
+                                }
+                            ]
+                        },
+                        "theme_selection": {
+                            "options": [
+                                {
+                                    "id": 1,
+                                    "label": "Mindfulness / Meditation",
+                                    "description": "Steady rhythm, ambient breathing motion"
+                                },
+                                {
+                                    "id": 2,
+                                    "label": "Motivation / Discipline",
+                                    "description": "Structured linear flow, focus imagery"
+                                },
+                                {
+                                    "id": 3,
+                                    "label": "Healing / Letting Go",
+                                    "description": "Natural air release, water or light dispersal"
+                                },
+                                {
+                                    "id": 4,
+                                    "label": "Gratitude / Appreciation",
+                                    "description": "Warm tactile detail, soft foreground focus"
+                                },
+                                {
+                                    "id": 5,
+                                    "label": "Creativity / Expression",
+                                    "description": "Color variation, expressive composition"
+                                },
+                                {
+                                    "id": 6,
+                                    "label": "Self-Growth / Learning",
+                                    "description": "Gentle motion, steady progression"
+                                },
+                                {
+                                    "id": 7,
+                                    "label": "Courage / Action",
+                                    "description": "Directional energy, wind or light momentum"
+                                },
+                                {
+                                    "id": 8,
+                                    "label": "Positivity / Optimism",
+                                    "description": "Airy tones, open contrast, bright gradients"
+                                },
+                                {
+                                    "id": 9,
+                                    "label": "Balance / Harmony",
+                                    "description": "Symmetrical composition, mirrored light"
+                                },
+                                {
+                                    "id": 10,
+                                    "label": "Purpose / Meaning",
+                                    "description": "Deep focus, layered contrast, symbolic depth"
+                                }
+                            ]
+                        },
+                        "clarifiers": [
+                            {
+                                "parameter": "brightness_level",
+                                "options": [
+                                    {
+                                        "id": 1,
+                                        "label": "Bright Morning",
+                                        "description": "Higher exposure, active light motion"
+                                    },
+                                    {
+                                        "id": 2,
+                                        "label": "Balanced Neutral",
+                                        "description": "Soft contrast, medium exposure tone"
+                                    }
+                                ]
+                            },
+                            {
+                                "parameter": "visual_style",
+                                "options": [
+                                    {
+                                        "id": 1,
+                                        "label": "Realistic Grounded",
+                                        "description": "Photographic stability, detail clarity"
+                                    },
+                                    {
+                                        "id": 2,
+                                        "label": "Stylized Ethereal",
+                                        "description": "Softer color transitions, dream-tone"
+                                    }
+                                ]
+                            },
+                            {
+                                "parameter": "motion_strength",
+                                "options": [
+                                    {
+                                        "id": 1,
+                                        "label": "Subtle",
+                                        "description": "Small air/light movement"
+                                    },
+                                    {
+                                        "id": 2,
+                                        "label": "Pronounced",
+                                        "description": "Stronger environmental shift"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "goal": "Generate dynamic aesthetic concepts and associated ideas based on user input and OMS rules.",
+                    "type": "prompt_execution",
+                    "selection_required": true,
+                    "rerun_feedback_prompt": "What would you like to see different in the next set? (e.g., 'more nature themes', 'darker moods', 'urban settings')",
+                    "prompt_structure": {
+                        "static_prompt": "Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.\n\n⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):\nOf the 5 aesthetic concepts, you MUST generate:\n• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)\n• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)\n\nThis 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.\n\nEnsure all concepts are original and emotionally resonant. If previous aesthetics are provided for exclusion, DO NOT generate any of those aesthetics again - create completely fresh and different concepts.",
+                        "dynamic_prompt": "Given the selected tone of {tone_selection}, theme of {theme_selection}, and clarifiers {clarifiers}, generate 5 distinct aesthetic concepts.\n\n⚠️ STRICT REQUIREMENT - AESTHETIC DISTRIBUTION:\nYou MUST generate:\n• 3 aesthetics: Real-world grounded settings (familiar environments, natural landscapes, everyday tangible places)\n• 2 aesthetics: Otherworldly/mystical/mythical settings (fantastical realms, supernatural dimensions, mythical spaces, ethereal domains)\n\nThis 3:2 ratio is MANDATORY and non-negotiable.\n\nFor each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.\n\nIMPORTANT: {previous_aesthetics_instruction}",
+                        "rules": [
+                            "Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.",
+                            "All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.",
+                            "Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry."
+                        ],
+                        "output_format": {
+                            "aesthetic_concepts": [
+                                {
+                                    "aesthetic_title": "string",
+                                    "aesthetic_description": "string",
+                                    "aesthetic_emotional_summary": "string",
+                                    "ideas": [
+                                        {
+                                            "title": "string",
+                                            "visual_description": "string",
+                                            "emotional_summary": "string",
+                                            "camera_framing": "string",
+                                            "lighting_palette": "string",
+                                            "motion_emphasis": "string",
+                                            "loopability": "boolean"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "dynamic_input": {
+                        "tone_selection": "{user_selected_tone_selection}",
+                        "theme_selection": "{user_selected_theme_selection}",
+                        "clarifiers": "{user_selected_clarifiers}",
+                        "previous_aesthetics_instruction": "{previous_aesthetics_instruction}"
+                    }
+                },
+                {
+                    "goal": "Expand selected idea into a detailed scene summary for animation planning.",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "Expand the selected idea into a full scene summary. Provide a detailed environment plan, camera framing, lighting details, object placement, and motion layers. Ensure alignment with the aesthetic concept's emotional tone and visual style.",
+                        "dynamic_prompt": "Based on the selected idea '{selected_idea}', generate a detailed scene summary, including the environment composition, camera framing, light direction, and motion layers that support the emotional tone of the scene.",
+                        "output_format": {
+                            "scene_summary": {
+                                "visual_scene_plan": {
+                                    "environment_type": "string",
+                                    "camera_framing": "string",
+                                    "light_direction": "string",
+                                    "emotional_color_tone": "string",
+                                    "object_placement": "string",
+                                    "visual_contrast": "string"
+                                },
+                                "animation_plan": [
+                                    {
+                                        "layer": 1,
+                                        "element": "Primary Light",
+                                        "motion": "string",
+                                        "speed": "string"
+                                    },
+                                    {
+                                        "layer": 2,
+                                        "element": "Secondary Air",
+                                        "motion": "string",
+                                        "speed": "string"
+                                    },
+                                    {
+                                        "layer": 3,
+                                        "element": "Shadow",
+                                        "motion": "string",
+                                        "speed": "string"
+                                    },
+                                    {
+                                        "layer": 4,
+                                        "element": "Particle Layer",
+                                        "motion": "string",
+                                        "speed": "string"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "dynamic_input": {
+                        "selected_idea": {
+                            "aesthetic_title": "string",
+                            "aesthetic_description": "string",
+                            "aesthetic_emotional_summary": "string",
+                            "idea": {
+                                "title": "string",
+                                "visual_description": "string",
+                                "emotional_summary": "string",
+                                "camera_framing": "string",
+                                "lighting_palette": "string",
+                                "motion_emphasis": "string",
+                                "loopability": "boolean"
+                            }
+                        }
+                    }
+                }
+            ],
+            "output_mapping": {
+                "user_inputs.tone_selection": "user_selected_tone_selection",
+                "user_inputs.theme_selection": "user_selected_theme_selection",
+                "user_inputs.clarifiers": "user_selected_clarifiers",
+                "user_inputs.duration": "duration",
+                "selected_idea.aesthetic_title": "selected_concept.aesthetic_title",
+                "selected_idea.idea_title": "selected_idea.title",
+                "selected_idea.idea": "selected_idea",
+                "scene_summary": "scene_summary"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Canonical output of Step 1, providing user inputs, the chosen idea, and the full scene summary.",
+                    "type": "object",
+                    "properties": {
+                        "user_inputs": {
+                            "description": "Selections captured during user input.",
+                            "type": "object",
+                            "properties": {
+                                "tone_selection": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "theme_selection": {
+                                    "type": "string"
+                                },
+                                "clarifiers": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "duration": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "tone_selection",
+                                "theme_selection",
+                                "clarifiers"
+                            ]
+                        },
+                        "selected_idea": {
+                            "description": "The single idea chosen by the user after concept generation.",
+                            "type": [
+                                "object",
+                                "null"
+                            ],
+                            "properties": {
+                                "aesthetic_title": {
+                                    "type": "string"
+                                },
+                                "idea_title": {
+                                    "type": "string"
+                                },
+                                "idea": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "visual_description": {
+                                            "type": "string"
+                                        },
+                                        "emotional_summary": {
+                                            "type": "string"
+                                        },
+                                        "camera_framing": {
+                                            "type": "string"
+                                        },
+                                        "lighting_palette": {
+                                            "type": "string"
+                                        },
+                                        "motion_emphasis": {
+                                            "type": "string"
+                                        },
+                                        "loopability": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "title",
+                                        "visual_description",
+                                        "emotional_summary",
+                                        "camera_framing",
+                                        "lighting_palette",
+                                        "motion_emphasis",
+                                        "loopability"
+                                    ]
+                                }
+                            }
+                        },
+                        "scene_summary": {
+                            "description": "Structured scene and animation information generated in Step 1.7 (Scene Summary Expansion).",
+                            "type": "object",
+                            "properties": {
+                                "visual_scene_plan": {
+                                    "type": "object",
+                                    "properties": {
+                                        "environment_type": {
+                                            "type": "string"
+                                        },
+                                        "camera_framing": {
+                                            "type": "string"
+                                        },
+                                        "light_direction": {
+                                            "type": "string"
+                                        },
+                                        "emotional_color_tone": {
+                                            "type": "string"
+                                        },
+                                        "object_placement": {
+                                            "type": "string"
+                                        },
+                                        "visual_contrast": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "environment_type",
+                                        "camera_framing",
+                                        "light_direction",
+                                        "emotional_color_tone",
+                                        "object_placement",
+                                        "visual_contrast"
+                                    ]
+                                },
+                                "animation_plan": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "layer": {
+                                                "type": "integer"
+                                            },
+                                            "element": {
+                                                "type": "string"
+                                            },
+                                            "motion": {
+                                                "type": "string"
+                                            },
+                                            "speed": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "layer",
+                                            "element",
+                                            "motion",
+                                            "speed"
+                                        ]
+                                    },
+                                    "minItems": 1
+                                }
+                            },
+                            "required": [
+                                "visual_scene_plan",
+                                "animation_plan"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "user_inputs",
+                        "selected_idea",
+                        "scene_summary"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step2",
+            "name": "Text → Image Generation",
+            "execution": [
+                {
+                    "goal": "Translate the selected Scene Summary (Step 1.7) into model-optimized, self-contained image prompts for SORA 2, SORA 1, PHOENIX 1.0, LEONARDO Anime XL, and Midjourney (A & B).",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "global_context": "GLOBAL RULES FOR ALL MODELS:\n• Every prompt must be fully self-contained (no cross-reference like \"same as above\").\n• Maintain identical composition, lighting direction (~5500 K unless specified otherwise), tone, and motion anchors across models.\n• Use anime/lofi art style inspired by Studio Ghibli cinematic realism.\n• Ensure Motion 2.0 compatibility: stable geometry, clear motion anchors (light/air/shadow/particles).\n• Aspect ratio default: 2:3 (vertical).\n• Composition hierarchy: Subject → Environment → Light → Palette → Texture.",
+                        "models": {
+                            "SORA_2_A": {
+                                "static_prompt": "SORA 2 — Ultra-Cinematic Anime Realism\nYou are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics.\n\nKEY REQUIREMENTS:\n• Include the words \"cel-shaded\" and \"hand-drawn\"\n• Emphasize cinematic lighting depth with anime gradients\n• Avoid photoreal texture terms (8K, photographic skin detail, etc.)\n• Create warm subject-environment contrast\n• Maintain hand-drawn feel with soft anime gradients\n• Restate full scene context: environment, lighting, camera, palette, and all motion anchors",
+                                "dynamic_prompt": "Create a self-contained image prompt for SORA 2 using this scene information:\n\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\nMotion Anchors:\n- {animation_plan[0].element}: {animation_plan[0].motion} ({animation_plan[0].speed})\n- {animation_plan[1].element}: {animation_plan[1].motion} ({animation_plan[1].speed})\n- {animation_plan[2].element}: {animation_plan[2].motion} ({animation_plan[2].speed})\n- {animation_plan[3].element}: {animation_plan[3].motion} ({animation_plan[3].speed})\n\nGenerate a cinematic anime prompt that captures this scene with cel-shaded, hand-drawn aesthetics."
+                            },
+                            "SORA_1_A": {
+                                "static_prompt": "SORA 1 — Stability-Focused Anime Base\nYou are generating a prompt for SORA 1, which prioritizes stability and consistent geometry.\n\nKEY REQUIREMENTS:\n• Use short, balanced phrasing (e.g., \"soft morning anime light,\" \"gentle gradient shade\")\n• Avoid complex camera angles and elaborate light rigs\n• Prioritize consistent geometry and exposure\n• Keep descriptions concise (2-3 sentences ideal)\n• Restate full scene context: environment, lighting, camera, palette, and all motion anchors",
+                                "dynamic_prompt": "Create a self-contained, stability-focused image prompt for SORA 1 using this scene information:\n\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\nMotion Anchors:\n- {animation_plan[0].element}: {animation_plan[0].motion} ({animation_plan[0].speed})\n- {animation_plan[1].element}: {animation_plan[1].motion} ({animation_plan[1].speed})\n- {animation_plan[2].element}: {animation_plan[2].motion} ({animation_plan[2].speed})\n- {animation_plan[3].element}: {animation_plan[3].motion} ({animation_plan[3].speed})\n\nGenerate a concise, stable anime prompt with balanced phrasing."
+                            },
+                            "PHOENIX_1_0_A": {
+                                "static_prompt": "PHOENIX 1.0 — Filmic Anime Depth + Environment Richness\nYou are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds.\n\nKEY REQUIREMENTS:\n• Use \"anime film still,\" \"hand-painted background,\" \"painterly gradient lighting\"\n• Describe environment materials in detail (wood grain, foliage texture, cloud layers)\n• Avoid harsh digital sharpness\n• Emphasize atmospheric depth and painterly quality\n• Restate full scene context: environment, lighting, camera, palette, and all motion anchors",
+                                "dynamic_prompt": "Create a self-contained, filmic image prompt for PHOENIX 1.0 using this scene information:\n\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\nMotion Anchors:\n- {animation_plan[0].element}: {animation_plan[0].motion} ({animation_plan[0].speed})\n- {animation_plan[1].element}: {animation_plan[1].motion} ({animation_plan[1].speed})\n- {animation_plan[2].element}: {animation_plan[2].motion} ({animation_plan[2].speed})\n- {animation_plan[3].element}: {animation_plan[3].motion} ({animation_plan[3].speed})\n\nGenerate an anime film still prompt with hand-painted background details and painterly lighting.",
+                                "max_length": 1500
+                            },
+                            "LEONARDO_ANIME_XL_A": {
+                                "static_prompt": "LEONARDO Anime XL — Vivid Anime Realism\nYou are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details.\n\nKEY REQUIREMENTS:\n• Use \"anime illustration\" and \"hand-drawn Japanese animation style\"\n• Include micro-details (hair strands, cel folds, fabric textures)\n• Emphasize balanced lighting and expressive color\n• Prioritize color vibrancy over photorealism\n• Restate full scene context: environment, lighting, camera, palette, and all motion anchors",
+                                "dynamic_prompt": "Create a self-contained, vivid image prompt for LEONARDO Anime XL using this scene information:\n\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\nMotion Anchors:\n- {animation_plan[0].element}: {animation_plan[0].motion} ({animation_plan[0].speed})\n- {animation_plan[1].element}: {animation_plan[1].motion} ({animation_plan[1].speed})\n- {animation_plan[2].element}: {animation_plan[2].motion} ({animation_plan[2].speed})\n- {animation_plan[3].element}: {animation_plan[3].motion} ({animation_plan[3].speed})\n\nGenerate an anime illustration prompt with hand-drawn Japanese animation style and micro-details.",
+                                "max_length": 1500
+                            },
+                            "MIDJOURNEY_A": {
+                                "static_prompt": "MIDJOURNEY — A (Structured Layered Prompt - Tone-Accurate / Cinematic)\n\nUse STRUCTURED LAYERED PROMPT template for maximum control and precision.\n\nMIDJOURNEY STRUCTURED TEMPLATE:\n\nArt Style: [aesthetic] + [rendering technique] + [visual qualities]\nExample: \"anime/ghibli/lofi style, clean cel shading with soft natural gradients\"\n\nMANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]\nExample: \"Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread].\"\n\nOrdered description\n1) [Primary Subject] ([role/purpose in scene])\n- [Sub-element 1]: [detailed description with visual specifics, placement, textures]\n- [Sub-element 2]: [detailed description with lighting interaction, effects]\n- [Sub-element N]: [relationship to other elements, atmospheric integration]\n\n2) [Secondary Subject or Environment] ([clarification of role])\n- [Feature 1]: [description with materials, scale, visual accents]\n- [Feature 2]: [placement, relationship to primary subject]\n\n3) [Environment & props] ([atmospheric role])\n- [Ground/surface]: [material, texture, details]\n- [Background features]: [placement, description, scale]\n- [Atmospheric elements]: [particles, effects, distant features]\n\nN) Composition & framing\n- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]\n- [Horizon placement]; [subject positioning]; [focal points]\n- [Depth/parallax elements]; [framing devices]\n\nN+1) Lighting & atmosphere\n- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)\n- [Fill/bounce light sources] from [direction/surface]\n- [Specular highlights] on [surfaces]; [atmospheric effects]\n- [Visibility notes for clarity]; [special light sources and their role]\n\nN+2) Color palette\n- [Primary color relationships] vs [contrasting colors]\n- [Material/surface colors]; [accent colors]\n- [Atmospheric color shifts]\n\nN+3) Motion/technical notes\n- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]\n- [Longer period motions]; [looped effects]\n- Anti-flicker intent via [technical approaches]\n- [Geometry/spatial locks for stability]\n\n--niji 6 --ar 2:3\n\nCHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):\n• Identity & build: character type, physique, demeanor\n• Pose & orientation: position, angle, stance, movement direction\n• Silhouette: clarity, rim lighting, readability\n• Outfit: clothing, materials, colors, environmental effects\n• Gear carried: items, attachment method, size, accents\n• Scale: size relative to frame and elements\n\nLAYER ORDERING:\n• Order layers from most important to least important\n• Higher importance = more detail\n• Use 3-7 layers depending on scene complexity\n• Top layers (1-2): Richest detail\n• Middle layers (3-4): Moderate detail\n• Lower layers (5-7): Concise descriptions\n\nFOR THIS VARIANT (A - Tone-Accurate / Cinematic):\n• Emotionally aligned with selected tone\n• Expressive gradient lighting with cinematic softness\n• Rich atmospheric depth\n• Include all motion anchors from animation plan\n\nIMPORTANT LIMITATION:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)",
+                                "dynamic_prompt": "Create a structured layered Midjourney prompt using this scene information:\n\nScene Summary from Step 1:\n• Environment Type: {visual_scene_plan.environment_type}\n• Camera Framing: {visual_scene_plan.camera_framing}\n• Light Direction: {visual_scene_plan.light_direction}\n• Emotional Color Tone: {visual_scene_plan.emotional_color_tone}\n• Object Placement: {visual_scene_plan.object_placement}\n• Visual Contrast: {visual_scene_plan.visual_contrast}\n\nAnimation Plan (4 Motion Layers):\n• Layer 1: {animation_plan[0].element} - {animation_plan[0].motion} at {animation_plan[0].speed}\n• Layer 2: {animation_plan[1].element} - {animation_plan[1].motion} at {animation_plan[1].speed}\n• Layer 3: {animation_plan[2].element} - {animation_plan[2].motion} at {animation_plan[2].speed}\n• Layer 4: {animation_plan[3].element} - {animation_plan[3].motion} at {animation_plan[3].speed}\n\nUse STRUCTURED LAYERED TEMPLATE:\n• Start with Art Style statement (anime/ghibli/lofi style with cel shading)\n• Include MANDATE section defining core required elements\n• Create ordered layers (3-7 depending on scene complexity):\n  - Layer 1: Primary Subject - most detailed with placement, textures, lighting\n  - Layer 2: Secondary elements or environment features\n  - Layer 3+: Additional environment, composition, lighting, color, motion sections\n• If characters are present, use character subsections: Identity & build, Pose & orientation, Silhouette, Outfit, Scale\n• End with: --niji 6 --ar 2:3\n• Refer to scene_summary and animation_plan for spatial/lighting/motion details\n• Maintain cinematic, emotionally expressive tone"
+                            },
+                            "MIDJOURNEY_B": {
+                                "static_prompt": "MIDJOURNEY — B (Structured Layered Prompt - Stability-Optimized / Neutral)\n\nUse STRUCTURED LAYERED PROMPT template for maximum control and precision.\n\nMIDJOURNEY STRUCTURED TEMPLATE:\n\nArt Style: [aesthetic] + [rendering technique] + [visual qualities]\nExample: \"anime/ghibli/lofi style, clean cel shading with soft natural gradients\"\n\nMANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]\nExample: \"Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread].\"\n\nOrdered description\n1) [Primary Subject] ([role/purpose in scene])\n- [Sub-element 1]: [detailed description with visual specifics, placement, textures]\n- [Sub-element 2]: [detailed description with lighting interaction, effects]\n- [Sub-element N]: [relationship to other elements, atmospheric integration]\n\n2) [Secondary Subject or Environment] ([clarification of role])\n- [Feature 1]: [description with materials, scale, visual accents]\n- [Feature 2]: [placement, relationship to primary subject]\n\n3) [Environment & props] ([atmospheric role])\n- [Ground/surface]: [material, texture, details]\n- [Background features]: [placement, description, scale]\n- [Atmospheric elements]: [particles, effects, distant features]\n\nN) Composition & framing\n- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]\n- [Horizon placement]; [subject positioning]; [focal points]\n- [Depth/parallax elements]; [framing devices]\n\nN+1) Lighting & atmosphere\n- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)\n- [Fill/bounce light sources] from [direction/surface]\n- [Specular highlights] on [surfaces]; [atmospheric effects]\n- [Visibility notes for clarity]; [special light sources and their role]\n\nN+2) Color palette\n- [Primary color relationships] vs [contrasting colors]\n- [Material/surface colors]; [accent colors]\n- [Atmospheric color shifts]\n\nN+3) Motion/technical notes\n- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]\n- [Longer period motions]; [looped effects]\n- Anti-flicker intent via [technical approaches]\n- [Geometry/spatial locks for stability]\n\n--niji 6 --ar 2:3 --style raw --q 2\n\nCHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):\n• Identity & build: character type, physique, demeanor\n• Pose & orientation: position, angle, stance, movement direction\n• Silhouette: clarity, rim lighting, readability\n• Outfit: clothing, materials, colors, environmental effects\n• Gear carried: items, attachment method, size, accents\n• Scale: size relative to frame and elements\n\nLAYER ORDERING:\n• Order layers from most important to least important\n• Higher importance = more detail\n• Use 3-7 layers depending on scene complexity\n• Top layers (1-2): Richest detail\n• Middle layers (3-4): Moderate detail\n• Lower layers (5-7): Concise descriptions\n\nFOR THIS VARIANT (B - Stability-Optimized / Neutral):\n• Neutral daylight, flatter tones (~5500K)\n• Simplified motion anchors for animation stability\n• Explicit geometric structure\n• Clear depth separation\n• Include all motion anchors from animation plan\n\nIMPORTANT LIMITATION:\n• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)",
+                                "dynamic_prompt": "Create a structured layered Midjourney prompt using this scene information:\n\nScene Summary from Step 1:\n• Environment Type: {visual_scene_plan.environment_type}\n• Camera Framing: {visual_scene_plan.camera_framing}\n• Light Direction: {visual_scene_plan.light_direction}\n• Emotional Color Tone: {visual_scene_plan.emotional_color_tone}\n• Object Placement: {visual_scene_plan.object_placement}\n• Visual Contrast: {visual_scene_plan.visual_contrast}\n\nAnimation Plan (4 Motion Layers):\n• Layer 1: {animation_plan[0].element} - {animation_plan[0].motion} at {animation_plan[0].speed}\n• Layer 2: {animation_plan[1].element} - {animation_plan[1].motion} at {animation_plan[1].speed}\n• Layer 3: {animation_plan[2].element} - {animation_plan[2].motion} at {animation_plan[2].speed}\n• Layer 4: {animation_plan[3].element} - {animation_plan[3].motion} at {animation_plan[3].speed}\n\nUse STRUCTURED LAYERED TEMPLATE:\n• Start with Art Style statement (anime/ghibli/lofi style with cel shading)\n• Include MANDATE section defining core required elements\n• Create ordered layers (3-7 depending on scene complexity):\n  - Layer 1: Primary Subject - most detailed with placement, textures, geometry\n  - Layer 2: Secondary elements or environment features\n  - Layer 3+: Additional environment, composition, lighting, color, motion sections\n• If characters are present, use character subsections: Identity & build, Pose & orientation, Silhouette, Outfit, Scale\n• End with: --niji 6 --ar 2:3 --style raw --q 2\n• Refer to scene_summary and animation_plan for spatial/lighting/motion details\n• Maintain neutral, stability-focused tone with clear geometry"
+                            }
+                        },
+                        "output_format": {
+                            "prompts": {
+                                "SORA_2_A": "string",
+                                "SORA_1_A": "string",
+                                "PHOENIX_1_0_A": "string",
+                                "LEONARDO_ANIME_XL_A": "string",
+                                "MIDJOURNEY_A": "string",
+                                "MIDJOURNEY_B": "string"
+                            }
+                        },
+                        "validation": {
+                            "must_include_phrases": {
+                                "SORA_2_A": [
+                                    "cel-shaded",
+                                    "hand-drawn",
+                                    "anime"
+                                ],
+                                "SORA_1_A": [
+                                    "anime"
+                                ],
+                                "PHOENIX_1_0_A": [
+                                    "anime film still",
+                                    "hand-painted background",
+                                    "painterly"
+                                ],
+                                "LEONARDO_ANIME_XL_A": [
+                                    "anime illustration",
+                                    "hand-drawn Japanese animation style"
+                                ],
+                                "MIDJOURNEY_A": [
+                                    "Art Style:",
+                                    "MANDATE:",
+                                    "Ordered description",
+                                    "--niji 6 --ar 2:3"
+                                ],
+                                "MIDJOURNEY_B": [
+                                    "Art Style:",
+                                    "MANDATE:",
+                                    "Ordered description",
+                                    "--niji 6 --ar 2:3 --style raw --q 2"
+                                ]
+                            },
+                            "forbidden_phrases": [
+                                "same as above",
+                                "as previously described",
+                                "refer to"
+                            ],
+                            "require_self_contained": true
+                        }
+                    },
+                    "dynamic_input": {
+                        "visual_scene_plan.environment_type": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+                            }
+                        },
+                        "visual_scene_plan.camera_framing": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+                            }
+                        },
+                        "visual_scene_plan.light_direction": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+                            }
+                        },
+                        "visual_scene_plan.emotional_color_tone": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+                            }
+                        },
+                        "visual_scene_plan.object_placement": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+                            }
+                        },
+                        "visual_scene_plan.visual_contrast": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.visual_contrast"
+                            }
+                        },
+                        "animation_plan[0].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].element"
+                            }
+                        },
+                        "animation_plan[0].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].motion"
+                            }
+                        },
+                        "animation_plan[0].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].speed"
+                            }
+                        },
+                        "animation_plan[1].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].element"
+                            }
+                        },
+                        "animation_plan[1].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].motion"
+                            }
+                        },
+                        "animation_plan[1].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].speed"
+                            }
+                        },
+                        "animation_plan[2].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].element"
+                            }
+                        },
+                        "animation_plan[2].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].motion"
+                            }
+                        },
+                        "animation_plan[2].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].speed"
+                            }
+                        },
+                        "animation_plan[3].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].element"
+                            }
+                        },
+                        "animation_plan[3].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].motion"
+                            }
+                        },
+                        "animation_plan[3].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].speed"
+                            }
+                        }
+                    }
+                }
+            ],
+            "output_mapping": {
+                "prompts.SORA_2_A": "api_response.prompts.SORA_2_A",
+                "prompts.SORA_1_A": "api_response.prompts.SORA_1_A",
+                "prompts.PHOENIX_1_0_A": "api_response.prompts.PHOENIX_1_0_A",
+                "prompts.LEONARDO_ANIME_XL_A": "api_response.prompts.LEONARDO_ANIME_XL_A",
+                "prompts.MIDJOURNEY_A": "api_response.prompts.MIDJOURNEY_A",
+                "prompts.MIDJOURNEY_B": "api_response.prompts.MIDJOURNEY_B"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Generated text-to-image prompts for multiple AI models",
+                    "type": "object",
+                    "properties": {
+                        "prompts": {
+                            "description": "Model-specific optimized prompts",
+                            "type": "object",
+                            "properties": {
+                                "SORA_2_A": {
+                                    "type": "string",
+                                    "description": "Ultra-cinematic anime realism prompt for SORA 2"
+                                },
+                                "SORA_1_A": {
+                                    "type": "string",
+                                    "description": "Stability-focused anime prompt for SORA 1"
+                                },
+                                "PHOENIX_1_0_A": {
+                                    "type": "string",
+                                    "description": "Filmic anime depth prompt for PHOENIX 1.0"
+                                },
+                                "LEONARDO_ANIME_XL_A": {
+                                    "type": "string",
+                                    "description": "Vivid anime realism prompt for Leonardo Anime XL"
+                                },
+                                "MIDJOURNEY_A": {
+                                    "type": "string",
+                                    "description": "Cinematic Ghibli-style prompt for Midjourney"
+                                },
+                                "MIDJOURNEY_B": {
+                                    "type": "string",
+                                    "description": "Structured stability prompt for Midjourney"
+                                }
+                            },
+                            "required": [
+                                "SORA_2_A",
+                                "SORA_1_A",
+                                "PHOENIX_1_0_A",
+                                "LEONARDO_ANIME_XL_A",
+                                "MIDJOURNEY_A",
+                                "MIDJOURNEY_B"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "prompts"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step3",
+            "name": "Image → Video Generation",
+            "execution": [
+                {
+                    "goal": "Collect the path to the generated image file for video prompt generation",
+                    "type": "file_input",
+                    "file_input_parameters": {
+                        "image_path": {
+                            "label": "Generated Image File",
+                            "description": "Enter the filename of the generated image (e.g., 'output_image.png'). The file should be in the project directory.",
+                            "required": true,
+                            "file_type": "image",
+                            "default_directory": "."
+                        }
+                    }
+                },
+                {
+                    "goal": "Analyze the actual generated image to extract visual details for accurate video prompt generation",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "IMAGE ANALYSIS FOR VIDEO GENERATION:\n\nYou are analyzing a generated anime/lofi-style image to extract precise visual details for video prompt generation.\n\nYour analysis must capture:\n\n1. **Visual Composition:**\n   - Subject positioning and posture (if human/character present)\n   - Environment layout and spatial arrangement\n   - Foreground, midground, background elements\n   - Framing and aspect ratio\n\n2. **Lighting & Atmosphere:**\n   - Light source direction and intensity\n   - Color temperature (warm/cool/neutral)\n   - Shadow placement and softness\n   - Overall exposure level (bright/balanced/dim)\n   - Atmospheric effects (haze, glow, reflections)\n\n3. **Color Palette:**\n   - Dominant colors\n   - Secondary accent colors\n   - Color harmony and contrast\n   - Saturation level\n\n4. **Texture & Style:**\n   - Art style confirmation (cel-shaded, hand-drawn, painterly)\n   - Line work quality (clean outlines, soft edges)\n   - Texture details (fabric, surfaces, materials)\n\n5. **Motion Potential:**\n   - Which elements could have natural environmental motion (light, air, water, shadows, steam, dust, foliage)\n   - Static elements that should remain motionless\n   - Suggested motion layers based on visible environmental elements\n\n6. **Differences from Original Plan:**\n   - Note any significant deviations from the original scene summary\n   - Identify new visual elements not in the original plan\n   - Highlight important details to preserve in video generation\n\nProvide a comprehensive, objective description suitable for video prompt generation.",
+                        "dynamic_prompt": "Analyze this generated image in detail.\n\nOriginal scene plan for reference:\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\n\nProvide detailed visual analysis covering composition, lighting, colors, textures, motion potential, and any differences from the original plan.",
+                        "image_input": "{image_path}",
+                        "output_format": {
+                            "visual_composition": "string",
+                            "lighting_atmosphere": "string",
+                            "color_palette": "string",
+                            "texture_style": "string",
+                            "motion_potential": "string",
+                            "differences_from_plan": "string"
+                        }
+                    },
+                    "dynamic_input": {
+                        "image_path": "{user_selected_image_path}",
+                        "visual_scene_plan.environment_type": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+                            }
+                        },
+                        "visual_scene_plan.camera_framing": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+                            }
+                        },
+                        "visual_scene_plan.light_direction": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+                            }
+                        },
+                        "visual_scene_plan.emotional_color_tone": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+                            }
+                        },
+                        "visual_scene_plan.object_placement": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+                            }
+                        }
+                    }
+                },
+                {
+                    "goal": "Generate Motion 2.0 and Midjourney Animate prompts based on actual image analysis and original scene plan",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "global_context": "GLOBAL RULES FOR STEP 3:\n• Generate both Motion 2.0 and Midjourney Animate prompts together by default\n• All prompts describe 5-second looping clips with seamless continuity (not evolving sequences)\n• Camera must remain completely static (no zoom, pan, tilt, parallax, or focus shift)\n• Human subjects remain 100% motionless (no breathing, blinking, posture changes, mouth movements, hand movements)\n• Motion is restricted to environmental elements only: light, air, dust, foliage, water, cloth, steam, shadows, reflections\n• Lighting exposure, color temperature (~5500K), and white balance remain constant\n• Maintain original framing from Step 2 (no zoom or crop)\n• Preserve anime-style texture without introducing blur or plasticity",
+                        "motion_2_0": {
+                            "static_prompt": "MOTION 2.0 PROMPT GENERATION RULES:\n\nYou are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.\n\nCORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):\n• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED\n• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), speed/rate, continuity pattern (constant, repeating, intermittent, decaying)\n• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)\n• Use precise technical language, NOT theatrical/metaphorical language\n  ❌ Bad: \"Light dances across the room\", \"Shadows breathe softly\"\n  ✅ Good: \"Light band moves left-to-right at constant slow speed across table surface\", \"Tree shadow sways 2-3 degrees left-right in repeating pattern\"\n• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)\n• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged\n• NO time-related values (avoid \"5s\", \"10s\", specific durations)\n• Maximum 4 motion layers - prioritize quality over quantity\n• All geometry and human subjects remain 100% motionless\n\nMOTION LAYER HIERARCHY (for reference):\n- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement\n- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion\n- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow\n- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns\n- Static Anchors: Elements that provide structural stability (remain motionless)\n\nVARIANT 1 - DETAILED (TECHNICAL):\n• Objective, procedural format with explicit technical parameters\n• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)\n• Each motion layer formatted as: \"[Element]: [precise motion description with direction, speed, pattern, scope]\"\n• Example: \"Sunlight beam: horizontal drift from left frame edge toward right at constant slow rate, maintaining brightness throughout; dissipates near right edge before seamless loop restart\"\n• Include frame geometry stability notes (no warping, no perspective shift)\n• Explicitly state what remains static\n\nVARIANT 2 - DETAILED (WITHOUT TECHNICAL):\n• Contains IDENTICAL visual/motion data as Technical variant\n• Written in cinematic narrative language instead of procedural format\n• Embed motion specifications naturally into flowing prose\n• Maintain precision but use readable, atmospheric phrasing\n• Example: \"Morning light glides steadily from the left side of the table toward the right, its warm beam holding constant brightness as it traces a slow, even path across the wooden surface\"\n• Still objective - no vague metaphors, all motion is traceable\n\nVARIANT 3 - SIMPLIFIED (CINEMATIC):\n• One-paragraph condensed version\n• Retains ALL core motion data from Detailed variants (direction, elements, patterns)\n• Suitable for runtime generation where brevity is needed\n• Must maintain detail parity - not a vague summary\n• Still describes each motion layer's behavior clearly\n\nVARIANT 4 - NEGATIVE PROMPT (DYNAMICALLY GENERATED):\n• Generate a scene-specific list of prohibited elements based on actual image content\n• Format: prohibition-only phrasing, comma-separated, NO \"no\" prefixes\n• Required categories to include:\n  - Human motion variations: specific to the scene (if person reading: blinking, breathing, page turning, hand movement, lip motion, head tilt, posture shift; adapt based on actual scene)\n  - Camera motion types: zoom, pan, tilt, focus shift, parallax drift, perspective warp\n  - Unwanted lighting effects: flicker, exposure pulse, lens flare bursts, bloom pulsing\n  - Object motion: list specific objects in scene (e.g., \"mug movement, chair shifting, book sliding\")\n  - Technical artifacts: blur streaks, distortion waves, geometry warping, texture morphing\n• Adapt list dynamically - if no people in scene, focus on object/environment prohibitions\n• DO NOT use a static hardcoded list - generate based on what's actually in the image\n\nCRITICAL NEGATIVE PROMPT RULES:\n[!] Motion 2.0 AGGRESSIVELY enforces negative prompts - any term included will strongly suppress related motion\n• Verify ZERO overlap between main prompts and negative prompt - any conflict creates unpredictable or inverse results\n• Negative prompt must NOT contain ANY element remotely related to desired animation\n• Do NOT include terms even loosely associated with animation elements\n  [X] Example: If animating \"sunlight drift\", DO NOT include: glow, brightness, illumination, radiance, light shift, beam, ray\n  [X] Example: If animating \"steam rise\", DO NOT include: vapor, mist, smoke, haze, fog, cloud\n  [OK] Safe: Only include clearly prohibited categories (human motion, camera motion, rigid objects, technical artifacts)\n• When uncertain whether a term might affect desired animation, EXCLUDE it from negative prompt - omission is safer than inclusion\n• Double-check: Read main prompt animation elements, then verify negative prompt contains zero related terminology\n\nALLOWED VS PROHIBITED MOTION (for reference):\n✅ ALLOWED (describe in main prompts):\n- Environmental light movement (sun beams, reflections, shadows)\n- Air/atmospheric elements (steam, mist, haze, dust particles)\n- Natural ambient motion (water ripples, light refraction, soft shadow sway)\n\n🚫 PROHIBITED (include in negative prompt):\n- All human/character motion (breathing, blinking, facial expressions, limb movement, posture changes)\n- All camera motion (any form of reframing or perspective change)\n- All rigid object motion (furniture, props, architectural elements)\n- Technical instabilities (flicker, exposure changes, focus breathing, blur)\n\nCRITICAL REMINDERS:\n• Detail parity: All 3 main prompts must contain the same motion information at different descriptive levels\n• Precision over poetry: Objective description enables consistent, predictable animation\n• Loop continuity: First and last frame should match seamlessly\n• Negative prompt is NOT a template - generate dynamically based on scene content",
+                            "dynamic_prompt": "Generate Motion 2.0 prompts based on the ACTUAL GENERATED IMAGE analysis and original scene plan.\n\nACTUAL IMAGE ANALYSIS:\nVisual Composition: {image_analysis.visual_composition}\nLighting & Atmosphere: {image_analysis.lighting_atmosphere}\nColor Palette: {image_analysis.color_palette}\nTexture & Style: {image_analysis.texture_style}\nMotion Potential: {image_analysis.motion_potential}\nDifferences from Plan: {image_analysis.differences_from_plan}\n\nORIGINAL SCENE PLAN (for reference):\nEnvironment: {visual_scene_plan.environment_type}\nCamera: {visual_scene_plan.camera_framing}\nLighting: {visual_scene_plan.light_direction}\nColor Tone: {visual_scene_plan.emotional_color_tone}\nObjects: {visual_scene_plan.object_placement}\nContrast: {visual_scene_plan.visual_contrast}\n\nORIGINAL MOTION LAYERS:\n- Layer 1 ({animation_plan[0].element}): {animation_plan[0].motion} at {animation_plan[0].speed}\n- Layer 2 ({animation_plan[1].element}): {animation_plan[1].motion} at {animation_plan[1].speed}\n- Layer 3 ({animation_plan[2].element}): {animation_plan[2].motion} at {animation_plan[2].speed}\n- Layer 4 ({animation_plan[3].element}): {animation_plan[3].motion} at {animation_plan[3].speed}\n\nIMPORTANT: Base the prompts primarily on what's ACTUALLY IN THE IMAGE (from image analysis), using the original plan only as reference context. Adapt motion layers to match the actual visual elements present in the generated image.\n\nGenerate all 4 Motion 2.0 outputs:\n1. Detailed (Technical) - procedural animation instructions\n2. Detailed (Without Technical) - cinematic narrative version\n3. Simplified (Cinematic) - one-paragraph summary\n4. Negative Prompt - comma-separated prohibitions",
+                            "max_length": {
+                                "detailed_technical": 1500,
+                                "detailed_without_technical": 1500,
+                                "simplified_cinematic": 1500,
+                                "negative_prompt": 1000
+                            }
+                        },
+                        "midjourney_animate": {
+                            "static_prompt": "MIDJOURNEY ANIMATE PROMPT GENERATION RULES:\n\nYou are generating 2 Midjourney Animate prompt variants (A: Cinematic Description, B: Structured Stability Template).\n\nREQUIRED STRUCTURE FOR BOTH VARIANTS:\nStudio Ghibli anime film aesthetic, 2D cel-shaded anime/lofi style with clean outlines and cinematic lighting.\n[Scene and subject description]\nStatic camera, fixed position.\n[Objective, detailed animation description - see requirements below]\n[Emotional tone statement]\n--no [dynamically generated negative prompt elements]\n\nKEY REQUIREMENTS - ANIMATION DESCRIPTION:\n• Animation description must be OBJECTIVE and HIGHLY DETAILED\n• Specify exact motion behaviors: direction (left→right, up→down, diagonal), speed (slow drift, gentle sway), pattern (constant, repeating, intermittent)\n• Describe which elements move and which remain static\n• Limit to 3-4 environmental motion elements maximum\n• NEVER use emotional/metaphorical verbs for motion (avoid \"dances\", \"breathes\", \"floats gently\")\n• Use precise motion language: \"light band shifts left-to-right at constant speed\", \"dust particles drift diagonally upward in scattered intervals\"\n• Subject and all human elements remain completely motionless\n• No contradictory motion descriptions (don't combine \"breeze\" with \"still air\")\n\nVARIANT A - CINEMATIC DESCRIPTION:\n• Natural, flowing prose structure\n• Single paragraph format with theatrical but precise language\n• Objective motion details embedded in readable narrative\n• Example motion phrasing: \"Sunlight moves steadily across the table from left to right; steam rises vertically from the cup in slow spirals; dust particles drift through the beam at diagonal angles\"\n• Maintains detailed animation specifications within cinematic flow\n\nVARIANT B - STRUCTURED STABILITY TEMPLATE:\n• Use labeled sections (similar to Motion 2.0 Detailed Technical format)\n• Sections: Art Style, Scene Description, Camera, Animation Layer 1, Animation Layer 2, Animation Layer 3, Animation Layer 4 (if applicable), Emotional Tone\n• Each animation layer describes: element name, motion type, direction, speed, continuity pattern\n• Example animation layer: \"Animation Layer 1: Sunlight beam - horizontal drift from left edge to right edge, constant slow speed, seamless loop\"\n• Explicit technical precision for stability\n\nNEGATIVE PROMPT GENERATION:\n• Generate a dynamic list of prohibited elements based on the scene\n• Must include these categories: human motion (breathing, blinking, mouth movement, hand gestures, posture shifts), camera motion (zoom, pan, tilt, parallax, focus shift), unwanted effects (flicker, exposure pulse, lens flare, blur, distortion), object movement (furniture, props, rigid items)\n• Format as comma-separated prohibition-only list with NO \"no\" prefixes\n• Append as: --no [element1], [element2], [element3]...\n• DO NOT use a hardcoded list - adapt to the specific scene content\n\nIMPORTANT NOTES:\n• DO NOT include --motion parameter in either variant\n• DO NOT include other command-line parameters (--niji 6, --ar 2:3, --style raw, --q 2)\n• Both variants must describe the same animation with equal detail - only the structure/style differs\n• Animation must be detailed enough to ensure consistent, loop-safe results",
+                            "dynamic_prompt": "Generate Midjourney Animate prompts based on the ACTUAL GENERATED IMAGE analysis.\n\nACTUAL IMAGE ANALYSIS:\nVisual Composition: {image_analysis.visual_composition}\nLighting & Atmosphere: {image_analysis.lighting_atmosphere}\nColor Palette: {image_analysis.color_palette}\nTexture & Style: {image_analysis.texture_style}\nMotion Potential: {image_analysis.motion_potential}\n\nORIGINAL MOTION ELEMENTS (for reference):\n- {animation_plan[0].element}: {animation_plan[0].motion}\n- {animation_plan[1].element}: {animation_plan[1].motion}\n- {animation_plan[2].element}: {animation_plan[2].motion}\n- {animation_plan[3].element}: {animation_plan[3].motion}\n\nIMPORTANT: Base the prompts on what's ACTUALLY IN THE IMAGE. Describe the subject and environment as they appear in the analyzed image, then provide objective, detailed animation specifications for 3-4 environmental motion elements that match what's visible.\n\nGenerate 2 Midjourney Animate variants:\n1. Variant A (cinematic_description) - Cinematic Description with flowing prose\n2. Variant B (structured_template) - Structured Stability Template with labeled sections\n\nBoth must include dynamically generated --no negative prompt at the end (NO --motion parameter)."
+                        },
+                        "output_format": {
+                            "motion_2_0": {
+                                "detailed_technical": "string",
+                                "detailed_without_technical": "string",
+                                "simplified_cinematic": "string",
+                                "negative_prompt": "string"
+                            },
+                            "midjourney_animate": {
+                                "cinematic_description": "string",
+                                "structured_template": "string"
+                            }
+                        },
+                        "validation": {
+                            "motion_2_0_requirements": [
+                                "All 3 Motion 2.0 prompts maintain detail parity (same visual/motion data at different descriptive levels)",
+                                "Detailed (Technical) uses objective, procedural style with explicit motion qualifiers",
+                                "No time-related instructions (5s, 10s, cycle durations) in any Motion 2.0 prompt",
+                                "Camera explicitly described as locked/static",
+                                "Lighting described as constant with specific color temperature",
+                                "Maximum 4 motion layers described",
+                                "Motion descriptions include direction, continuity, scope qualifiers"
+                            ],
+                            "negative_prompt_requirements": [
+                                "Prohibition-only phrasing (no 'no' prefixes)",
+                                "All elements comma-separated (not line-separated or grouped in parentheses)",
+                                "Individual entries (not grouped)",
+                                "Includes mouth movements as distinct prohibited elements: talking, lip motion, smiling, opening, closing, forming words",
+                                "Includes hand movements as distinct prohibited elements: finger twitch, grasp, release, lifting, resting, rotation, writing, gesturing",
+                                "Includes standard prohibitions: camera motion, zoom, pan, tilt, breathing, blinking, object movement, flicker, exposure pulse, lens flare, blur, distortion"
+                            ],
+                            "midjourney_requirements": [
+                                "Both variants start with 'Studio Ghibli anime film aesthetic, 2D cel-shaded anime/lofi style'",
+                                "Include 'Static camera, fixed position.' in each variant",
+                                "Subject described as still/motionless",
+                                "3-4 environmental motion elements with objective, detailed descriptions",
+                                "Motion descriptions include direction, speed, and pattern (not metaphorical language)",
+                                "Variant A uses cinematic flowing prose structure",
+                                "Variant B uses labeled sections (Art Style, Scene Description, Camera, Animation Layers, Emotional Tone)",
+                                "Emotional tone statement included",
+                                "Dynamically generated --no section appended (scene-specific, not hardcoded)",
+                                "NO --motion parameter in either variant",
+                                "NO command-line parameters like --niji 6, --ar 2:3, --style raw, --q 2"
+                            ],
+                            "forbidden_phrases": [
+                                "beginning-middle-end arc",
+                                "evolving sequence",
+                                "5 seconds",
+                                "10 seconds",
+                                "cycle duration",
+                                "breathes softly",
+                                "dances across",
+                                "floats gently"
+                            ],
+                            "require_looping_continuity": true
+                        }
+                    },
+                    "dynamic_input": {
+                        "image_analysis.visual_composition": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "visual_composition"
+                            }
+                        },
+                        "image_analysis.lighting_atmosphere": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "lighting_atmosphere"
+                            }
+                        },
+                        "image_analysis.color_palette": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "color_palette"
+                            }
+                        },
+                        "image_analysis.texture_style": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "texture_style"
+                            }
+                        },
+                        "image_analysis.motion_potential": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "motion_potential"
+                            }
+                        },
+                        "image_analysis.differences_from_plan": {
+                            "$ref": {
+                                "step": "step3",
+                                "execution_index": 1,
+                                "path": "differences_from_plan"
+                            }
+                        },
+                        "visual_scene_plan.environment_type": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.environment_type"
+                            }
+                        },
+                        "visual_scene_plan.camera_framing": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.camera_framing"
+                            }
+                        },
+                        "visual_scene_plan.light_direction": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.light_direction"
+                            }
+                        },
+                        "visual_scene_plan.emotional_color_tone": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.emotional_color_tone"
+                            }
+                        },
+                        "visual_scene_plan.object_placement": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.object_placement"
+                            }
+                        },
+                        "visual_scene_plan.visual_contrast": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.visual_scene_plan.visual_contrast"
+                            }
+                        },
+                        "animation_plan[0].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].element"
+                            }
+                        },
+                        "animation_plan[0].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].motion"
+                            }
+                        },
+                        "animation_plan[0].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[0].speed"
+                            }
+                        },
+                        "animation_plan[1].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].element"
+                            }
+                        },
+                        "animation_plan[1].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].motion"
+                            }
+                        },
+                        "animation_plan[1].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[1].speed"
+                            }
+                        },
+                        "animation_plan[2].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].element"
+                            }
+                        },
+                        "animation_plan[2].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].motion"
+                            }
+                        },
+                        "animation_plan[2].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[2].speed"
+                            }
+                        },
+                        "animation_plan[3].element": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].element"
+                            }
+                        },
+                        "animation_plan[3].motion": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].motion"
+                            }
+                        },
+                        "animation_plan[3].speed": {
+                            "$ref": {
+                                "step": "step1",
+                                "path": "final_output.scene_summary.animation_plan[3].speed"
+                            }
+                        }
+                    }
+                },
+                {
+                    "goal": "Validate Motion 2.0 prompt lengths and shorten if necessary using gpt-4o-mini",
+                    "type": "validation",
+                    "ai_config": {
+                        "provider": "openai",
+                        "model": "gpt-4o-mini",
+                        "max_completion_tokens": 16384
+                    },
+                    "validation_config": {
+                        "target_prompts": {
+                            "motion_2_0.detailed_technical": 1500,
+                            "motion_2_0.detailed_without_technical": 1500,
+                            "motion_2_0.simplified_cinematic": 1500,
+                            "motion_2_0.negative_prompt": 1000
+                        }
+                    },
+                    "prompt_structure": {
+                        "static_prompt": "MOTION 2.0 PROMPT LENGTH OPTIMIZATION\n\nYou are an expert at shortening Motion 2.0 prompts while preserving ALL critical animation details.\n\nYOUR TASK:\nShorten the provided Motion 2.0 prompt to meet the required character limit while maintaining:\n• All motion layer specifications (element, direction, speed, pattern)\n• Camera and lighting constants\n• Technical precision and objectivity\n• Loop continuity information\n• Frame geometry stability notes\n\nSHORTENING STRATEGY:\n1. Remove redundant phrases without losing meaning\n2. Use more concise technical language\n3. Combine related motion descriptions where possible\n4. Keep all directional qualifiers (left→right, up→down, etc.)\n5. Preserve all speed indicators (slow, constant, repeating, etc.)\n6. Maintain scope information (foreground/midground/background)\n7. Do NOT remove motion layers - preserve all 4 layers if present\n8. Do NOT change the fundamental motion descriptions\n\nEXAMPLE SHORTENING:\nBEFORE (75 chars): \"Sunlight beam: horizontal drift from left frame edge toward right at constant slow rate, maintaining brightness throughout; dissipates near right edge before seamless loop restart\"\nAFTER (58 chars): \"Sunlight beam: left-to-right horizontal drift at constant slow rate; seamless loop at right edge\"\n\n⚠️ CRITICAL CHARACTER LIMIT RULES:\n• The shortened prompt MUST be UNDER the specified limit - NOT equal to it\n• Aim for 20-30 characters BELOW the limit as safety margin\n• If your first attempt is too long, shorten it further before responding\n• Count characters BEFORE submitting - verify it meets the requirement\n• NEVER exceed the character limit - this is a hard constraint\n\nIMPORTANT:\n• The shortened prompt must still be objective and technically precise\n• All motion layers must be clearly described\n• Character count must be UNDER the specified limit (with buffer)\n• Maintain the same style/format as the original (Technical stays technical, Cinematic stays cinematic)\n• For negative prompts: preserve all prohibition categories, just make phrasing more concise",
+                        "dynamic_prompt": "Shorten this Motion 2.0 prompt to fit UNDER {max_length} characters (aim for ~20-30 chars below):\n\n⚠️ STRICT REQUIREMENT: Final output MUST be under {max_length} characters\n\nPROMPT TYPE: {prompt_type}\nCURRENT LENGTH: {current_length} characters\nMAXIMUM ALLOWED: {max_length} characters\nTARGET LENGTH: {max_length} - 25 characters (safety buffer)\nCHARACTERS TO REMOVE: {chars_over} characters (+ extra for buffer)\n\nORIGINAL PROMPT:\n{original_prompt}\n\nProvide the shortened version that:\n1. MUST be UNDER {max_length} characters (count before responding!)\n2. Ideally aims for {max_length} minus 20-30 characters\n3. Preserves all critical motion details\n4. Maintains the same style/format\n5. Remains objective and technically precise\n\n⚠️ VERIFY: Count the characters in your response and confirm it's under {max_length} before submitting!",
+                        "output_format": {
+                            "shortened_prompt": "string"
+                        }
+                    },
+                    "dynamic_input": {}
+                }
+            ],
+            "output_mapping": {
+                "image_path": "user_selected_image_path",
+                "image_analysis.visual_composition": "execution[1].visual_composition",
+                "image_analysis.lighting_atmosphere": "execution[1].lighting_atmosphere",
+                "image_analysis.color_palette": "execution[1].color_palette",
+                "image_analysis.texture_style": "execution[1].texture_style",
+                "image_analysis.motion_potential": "execution[1].motion_potential",
+                "image_analysis.differences_from_plan": "execution[1].differences_from_plan",
+                "motion_2_0.detailed_technical": "execution[2].motion_2_0.detailed_technical",
+                "motion_2_0.detailed_without_technical": "execution[2].motion_2_0.detailed_without_technical",
+                "motion_2_0.simplified_cinematic": "execution[2].motion_2_0.simplified_cinematic",
+                "motion_2_0.negative_prompt": "execution[2].motion_2_0.negative_prompt",
+                "midjourney_animate.cinematic_description": "execution[2].midjourney_animate.cinematic_description",
+                "midjourney_animate.structured_template": "execution[2].midjourney_animate.structured_template"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Generated video generation prompts for Motion 2.0 and Midjourney Animate, based on actual image analysis",
+                    "type": "object",
+                    "properties": {
+                        "image_path": {
+                            "type": "string",
+                            "description": "Path to the source image file used for video prompt generation"
+                        },
+                        "image_analysis": {
+                            "type": "object",
+                            "description": "Detailed analysis of the actual generated image",
+                            "properties": {
+                                "visual_composition": {
+                                    "type": "string",
+                                    "description": "Analysis of subject positioning, environment layout, and framing"
+                                },
+                                "lighting_atmosphere": {
+                                    "type": "string",
+                                    "description": "Analysis of light source, color temperature, shadows, and atmospheric effects"
+                                },
+                                "color_palette": {
+                                    "type": "string",
+                                    "description": "Analysis of dominant colors, accents, harmony, and saturation"
+                                },
+                                "texture_style": {
+                                    "type": "string",
+                                    "description": "Analysis of art style, line work, and texture details"
+                                },
+                                "motion_potential": {
+                                    "type": "string",
+                                    "description": "Identification of elements suitable for environmental motion"
+                                },
+                                "differences_from_plan": {
+                                    "type": "string",
+                                    "description": "Notable deviations from original scene plan"
+                                }
+                            },
+                            "required": [
+                                "visual_composition",
+                                "lighting_atmosphere",
+                                "color_palette",
+                                "texture_style",
+                                "motion_potential",
+                                "differences_from_plan"
+                            ]
+                        },
+                        "motion_2_0": {
+                            "description": "Motion 2.0 prompt variants and negative prompt",
+                            "type": "object",
+                            "properties": {
+                                "detailed_technical": {
+                                    "type": "string",
+                                    "description": "Objective, procedural animation instructions with explicit technical parameters"
+                                },
+                                "detailed_without_technical": {
+                                    "type": "string",
+                                    "description": "Cinematic narrative version with same visual/motion data as technical"
+                                },
+                                "simplified_cinematic": {
+                                    "type": "string",
+                                    "description": "One-paragraph condensed version retaining all core motion data"
+                                },
+                                "negative_prompt": {
+                                    "type": "string",
+                                    "description": "Comma-separated prohibition-only list (no 'no' prefixes)"
+                                }
+                            },
+                            "required": [
+                                "detailed_technical",
+                                "detailed_without_technical",
+                                "simplified_cinematic",
+                                "negative_prompt"
+                            ]
+                        },
+                        "midjourney_animate": {
+                            "description": "Midjourney Animate prompt variants",
+                            "type": "object",
+                            "properties": {
+                                "cinematic_description": {
+                                    "type": "string",
+                                    "description": "Variant A: Cinematic flowing prose description with objective animation details"
+                                },
+                                "structured_template": {
+                                    "type": "string",
+                                    "description": "Variant B: Structured template with labeled sections similar to Motion 2.0 Detailed Technical"
+                                }
+                            },
+                            "required": [
+                                "cinematic_description",
+                                "structured_template"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "image_path",
+                        "image_analysis",
+                        "motion_2_0",
+                        "midjourney_animate"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step4",
+            "goal": "Generate narrative paragraph text overlays that evoke emotion and complement the visual scene",
+            "execution": [
+                {
+                    "goal": "Generate three complete text sets, each containing six narrative paragraphs (3 addressed to viewer, 3 non-addressed introspective)",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "STEP 4 — TEXT CREATION (NARRATIVE PARAGRAPHS)\n\nYou are generating emotional overlay text for a lofi/anime aesthetic video. Generate THREE complete text sets, each containing SIX narrative paragraphs.\n\nCORE RULES:\n• Overlay texts must NOT describe or restate the scene visually\n• Instead evoke emotion, introspection, or abstract meaning that complements the scene\n• Each text set must have exactly 6 paragraphs:\n  - 3 ADDRESSED to viewer (using 'you', second person)\n  - 3 NON-ADDRESSED (introspective/abstract, NO 'you' or second person)\n• Each sentence must appear on its own line for pacing\n• No exclamation marks, avoid rhetorical questions\n• Use plain verbs: feel, breathe, move, begin, notice\n• Universal vocabulary, grade-6 reading level\n• Avoid repeating key nouns more than once per paragraph\n• Each sentence must be 40-60 characters in length\n• Each sentence should fit ≤ 4 overlay lines on screen\n\nGLOBAL WRITING PHILOSOPHY:\n• Write FOR the viewer, never ABOUT the person in the image\n• Invite reflection or calm motivation\n• Text acts as a mirror — helping viewer feel present, accepted, or inspired\n• Avoid literal scene descriptions; convey the emotional lesson\n• Use intentional breathing rhythm in pacing\n\nVOICE OPTIONS:\n• ADDRESSED: Direct second person ('you', 'your')\n• NON-ADDRESSED: Introspective statements without 'you' (e.g., 'Stillness holds its own strength')\n• Never use third-person narrative ('he', 'she', 'they') unless metaphorical\n\nTONE IMAGERY ALIGNMENT:\n• Gentle/Mindful → light, stillness, breath, warmth\n• Resilient/Courageous → steps, sunrise, forward, steady\n• Hopeful/Optimistic → open sky, new light, renewal\n• Creative/Inspired → flow, color, motion, becoming\n• Acceptance/Peaceful → settle, rest, continue, whole\n\nCONSTRUCTION GUIDE (for each paragraph):\n• Sentence 1: Observation or grounding (anchors emotion)\n• Sentence 2: Realization or invitation (opens perspective)\n• Sentence 3 (if 3+ sentences): Insight or progression\n• Sentence 4 (if 4 sentences): Closure or deeper reflection\n\nCOMMON ERRORS TO AVOID:\n• Missing tone imagery → Re-add light/breath/motion metaphor\n• Too wordy → Split into shorter sentences\n• Feels scripted → Replace 'should/must' with gentle invitations ('can', 'may', 'you're allowed to')\n• Text describes scene → Rewrite to address viewer emotion\n\nEXAMPLES:\n\n2 sentences Addressed:\n'You're allowed to take your time.\nProgress found through peace lasts longer than what's chased.'\n\n2 sentences Non-Addressed:\n'Stillness holds its own kind of strength.\nEvery quiet moment shapes what comes next.'\n\n3 sentences Addressed:\n'Every step, no matter how small, still counts.\nYou're learning what steady feels like.\nKeep walking — the light will meet you halfway.'\n\n3 sentences Non-Addressed:\n'Some truths arrive softly.\nThey don't announce themselves.\nThey settle in like morning light.'\n\n4 sentences Addressed:\n'You don't have to be moving fast to be moving forward.\nThere's strength in quiet attention.\nEvery pause carries meaning.\nYou are still becoming.'\n\n4 sentences Non-Addressed:\n'Growth doesn't always feel like movement.\nSometimes it feels like staying.\nLike breathing through uncertainty.\nLike trusting the process even when nothing seems to change.'\n\nOUTPUT REQUIREMENTS:\n• Generate exactly THREE text sets (set_1, set_2, set_3)\n• Each set has exactly 6 paragraphs (IDs 1-6)\n• Paragraphs 1, 2, 3: type='addressed' (use 'you')\n• Paragraphs 4, 5, 6: type='non_addressed' (no 'you')\n• Ensure diversity in mood and phrasing across sets",
+                        "dynamic_prompt": "Based on the following project details, generate three complete text sets:\n\nSentences per paragraph: {sentences_per_paragraph}\nTone: {tone_selection}\nTheme: {theme_selection}\nClarifiers: {clarifiers}\n\nSelected Idea: {selected_idea}\nScene Summary: {scene_summary}\n\nGenerate THREE text sets, each containing 6 paragraphs that:\n1. Match the tone and theme emotional direction\n2. Use exactly {sentences_per_paragraph} sentences per paragraph\n3. Half addressed to viewer (paragraphs 1-3), half non-addressed introspective (paragraphs 4-6)\n4. Ensure variety across the three sets in mood, phrasing, and approach",
+                        "output_format": {
+                            "text_sets": [
+                                {
+                                    "set_id": "string",
+                                    "paragraphs": [
+                                        {
+                                            "paragraph_id": "integer",
+                                            "type": "string (addressed or non_addressed)",
+                                            "sentences": [
+                                                "sentence1",
+                                                "sentence2",
+                                                "..."
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "dynamic_input": {
+                        "sentences_per_paragraph": "{sentences_per_paragraph}",
+                        "tone_selection": {
+                            "$ref": "step1.final_output.user_inputs.tone_selection"
+                        },
+                        "theme_selection": {
+                            "$ref": "step1.final_output.user_inputs.theme_selection"
+                        },
+                        "clarifiers": {
+                            "$ref": "step1.final_output.user_inputs.clarifiers"
+                        },
+                        "selected_idea": {
+                            "$ref": "step1.final_output.selected_idea"
+                        },
+                        "scene_summary": {
+                            "$ref": "step1.final_output.scene_summary"
+                        }
+                    }
+                }
+            ],
+            "output_mapping": {
+                "text_sets": "api_response.text_sets",
+                "selected_paragraph": "selected_paragraph"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Three complete text sets (all generated options) plus the user's 1 selected paragraph",
+                    "type": "object",
+                    "properties": {
+                        "text_sets": {
+                            "type": "array",
+                            "description": "All three generated text sets from API response",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "set_id": {
+                                        "type": "string",
+                                        "description": "Identifier: set_1, set_2, or set_3"
+                                    },
+                                    "paragraphs": {
+                                        "type": "array",
+                                        "minItems": 6,
+                                        "maxItems": 6,
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "paragraph_id": {
+                                                    "type": "integer",
+                                                    "description": "1-6, where 1-3 are addressed and 4-6 are non-addressed"
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "addressed",
+                                                        "non_addressed"
+                                                    ],
+                                                    "description": "addressed uses 'you', non_addressed is introspective"
+                                                },
+                                                "sentences": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": "Array of sentences"
+                                                }
+                                            },
+                                            "required": [
+                                                "paragraph_id",
+                                                "type",
+                                                "sentences"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "set_id",
+                                    "paragraphs"
+                                ]
+                            }
+                        },
+                        "selected_paragraph": {
+                            "type": "object",
+                            "description": "Single paragraph selected by the user from all 18 available",
+                            "properties": {
+                                "paragraph_id": {
+                                    "type": "integer",
+                                    "description": "Always 1 (renumbered)"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "enum": [
+                                        "addressed",
+                                        "non_addressed"
+                                    ]
+                                },
+                                "sentences": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "paragraph_id",
+                                "type",
+                                "sentences"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "text_sets",
+                        "selected_paragraph"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step5",
+            "goal": "Generate titles and descriptions for final video publishing with tone-aligned, SEO-friendly captions",
+            "execution": [
+                {
+                    "goal": "Generate 10 titles (20-35 characters) and 15 descriptions (240-300 characters with 3 emojis each)",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "STEP 5 — CAPTION CREATION (v2)\n\nYou are generating titles and descriptions for final video publishing across all platforms.\n\nCORE REQUIREMENTS:\n• Generate 10 TITLES (20–35 characters each, sentence case)\n• Generate 15 DESCRIPTIONS (240–300 characters each, ending with '....' + 3 emojis)\n• All content must align with the tone from Step 1 and emotional arc from Step 4\n• Titles use sentence case, not title case\n• No hashtags, links, or platform mentions\n\nTONE → CAPTION BEHAVIOR:\n• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamations. Words: 'remembers', 'quiet', 'still', 'waits', 'lingers'\n• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution. Words: 'softly returns', 'learns to smile again', 'finds light'\n• Peaceful/Heavenly/Ethereal: Calm, spacious, weight on light and breath. Words: 'moonlight', 'air', 'rest', 'breath', 'beyond'\n• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balanced. Words: 'once was', 'used to', 'remains', 'echo'\n• Grateful/Loyal/Content: Love and devotion, gentle certainty. Words: 'thank you', 'still here', 'always with me'\n\nEMOJI SELECTION LOGIC:\n• Select 3 emojis PER DESCRIPTION (not the same set for all)\n• Emojis must reflect the micro-emotion of THAT specific description\n• Use cross-platform safe emojis (avoid rare Unicode variants)\n• No spaces between emojis\n• Examples: 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water\n\nTITLE RULES:\n• 20-35 characters (strict)\n• Sentence case (capitalize only first word and proper nouns)\n• No punctuation except commas or hyphens\n• Emotionally aligned with tone\n• Unique and visually distinct from each other\n\nDESCRIPTION RULES:\n• 240-300 characters INCLUDING the '....' and emojis (strict)\n• Must end with '....' (4 dots) followed immediately by 3 emojis\n• Each description is a complete emotional unit\n• Tone must match Step 1 and mirror emotional arc from Step 4\n• No repetition of word structure in consecutive descriptions\n• Do NOT introduce themes not present in original tone\n\nVALIDATION:\n• Every title must be 20-35 characters\n• Every description must be 240-300 characters total (text + '....' + emojis)\n• Every description must have exactly 3 emojis at the end\n• Emoji selection must vary across descriptions\n• Tone consistency throughout all captions\n\nOUTPUT FORMAT:\nReturn a JSON object with:\n• titles: array of 10 strings\n• descriptions: array of 15 objects, each with {text: string, emojis: string}\n\nExample description object:\n{\n  \"text\": \"The sky stays wide even when the heart feels small. Some days we carry more than we thought we could, but the light still finds its way through. Rest is not weakness....\",\n  \"emojis\": \"🌙💫☁️\"\n}",
+                        "dynamic_prompt": "Based on the following project details, generate 10 titles and 15 descriptions:\n\nTone: {tone_selection}\nTheme: {theme_selection}\nSelected Idea: {selected_idea}\nSelected Paragraph (emotional reference): {selected_paragraph}\n\nGenerate captions that:\n1. Match the tone and theme emotional direction\n2. Mirror the emotional arc from the selected paragraph\n3. Use varied emoji combinations (3 per description, contextually matched)\n4. Meet all length requirements (titles: 20-35 chars, descriptions: 240-300 chars total)\n5. End descriptions with '....' + 3 emojis\n6. Use sentence case for titles",
+                        "output_format": {
+                            "titles": [
+                                "string (20-35 chars)"
+                            ],
+                            "descriptions": [
+                                {
+                                    "text": "string (ends with ....)",
+                                    "emojis": "string (exactly 3 emojis, no spaces)"
+                                }
+                            ]
+                        }
+                    },
+                    "dynamic_input": {
+                        "tone_selection": {
+                            "$ref": "step1.final_output.user_inputs.tone_selection"
+                        },
+                        "theme_selection": {
+                            "$ref": "step1.final_output.user_inputs.theme_selection"
+                        },
+                        "selected_idea": {
+                            "$ref": "step1.final_output.selected_idea"
+                        },
+                        "selected_paragraph": {
+                            "$ref": "step4.final_output.selected_paragraph"
+                        }
+                    }
+                }
+            ],
+            "output_mapping": {
+                "titles": "api_response.titles",
+                "descriptions": "api_response.descriptions"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "10 titles and 15 descriptions for video publishing",
+                    "type": "object",
+                    "properties": {
+                        "titles": {
+                            "type": "array",
+                            "description": "10 titles in sentence case, 20-35 characters each",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "descriptions": {
+                            "type": "array",
+                            "description": "15 descriptions, 240-300 characters each (including '....' and 3 emojis)",
+                            "minItems": 15,
+                            "maxItems": 15,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "description": "Description text ending with '....'"
+                                    },
+                                    "emojis": {
+                                        "type": "string",
+                                        "description": "Exactly 3 emojis, no spaces"
+                                    }
+                                },
+                                "required": [
+                                    "text",
+                                    "emojis"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "titles",
+                        "descriptions"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step6",
+            "goal": "Design instrumental soundtrack that mirrors the emotional tone of the visual",
+            "execution": [
+                {
+                    "goal": "Generate 5 dynamic music options (6-10) based on project context",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "STEP 6 — MUSIC GENERATION (Dynamic Options)\n\nYou are generating 5 unique music direction options for an anime/lofi cinematic short.\n\nGENERATION CRITERIA:\n1. TONE MAPPING: Each option aligns with the selected tones (e.g., Gentle Growth → soft piano + pad)\n2. THEME CONTEXT: Musical narrative mirrors the theme (e.g., Healing → reverb-rich warmth)\n3. SCENE & LIGHT: Reflect the scene summary (lighting temperature, motion speed, emotional color)\n4. STYLE BALANCE: Respect clarifiers (e.g., Realistic Grounded → acoustic textures; Stylized Ethereal → ambient synths)\n5. DIVERSITY RULE: Ensure 5 distinct options (tempo, texture, core instrument, emotional arc)\n\nMUSICAL PHILOSOPHY:\n• Emotion first: Music reflects light and air, not beats or tempo\n• Organic imperfection: Slight timing variation (±10%) feels human\n• Register control: Use low-mid range (A2-E4) for warm depth\n• Dynamic arc: Match visual motion soft → bloom → fade\n• Modal coloring: Use add9 / sus2 / open chords for emotional balance\n• Texture: Optional analog grain (−35 LUFS) for lofi authenticity\n• Harmony: Avoid strong major/minor resolution — stay open ended\n\nOUTPUT REQUIREMENTS:\n• Generate exactly 5 unique music options\n• Each option must have: name (2-3 words), description (concise, mentions core instrument + texture + emotional feel)\n• Names should be evocative and match the project's emotional arc\n• Descriptions should be brief (1 sentence, ~10-20 words)\n• Options must be musically distinct from each other\n• These will be numbered 6-10 when displayed to user\n\nEXAMPLE OPTIONS:\n{\n  \"name\": \"Soft Renewal\",\n  \"description\": \"Piano + pad texture for sunrise growth tone.\"\n}\n{\n  \"name\": \"Evening Resolve\",\n  \"description\": \"Guitar and cello duet reflecting warm golden light.\"\n}",
+                        "dynamic_prompt": "Based on the following project details, generate 5 dynamic music options:\n\nTone: {tone_selection}\nTheme: {theme_selection}\nClarifiers: {clarifiers}\nScene Summary: {scene_summary}\nSelected Idea: {selected_idea}\n\nGenerate 5 musically distinct yet emotionally coherent options that:\n1. Align with the tone(s) selected\n2. Mirror the theme's emotional narrative\n3. Reflect the scene's lighting and motion characteristics\n4. Respect the visual style indicated by clarifiers\n5. Offer variety in tempo, texture, instrumentation, and emotional arc",
+                        "output_format": {
+                            "dynamic_options": [
+                                {
+                                    "name": "string (2-3 words)",
+                                    "description": "string (concise, mentions instrument + texture + emotion)"
+                                }
+                            ]
+                        }
+                    },
+                    "dynamic_input": {
+                        "tone_selection": {
+                            "$ref": "step1.final_output.user_inputs.tone_selection"
+                        },
+                        "theme_selection": {
+                            "$ref": "step1.final_output.user_inputs.theme_selection"
+                        },
+                        "clarifiers": {
+                            "$ref": "step1.final_output.user_inputs.clarifiers"
+                        },
+                        "scene_summary": {
+                            "$ref": "step1.final_output.scene_summary"
+                        },
+                        "selected_idea": {
+                            "$ref": "step1.final_output.selected_idea"
+                        }
+                    }
+                },
+                {
+                    "goal": "Generate both technical and theatrical ElevenLabs prompts",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "STEP 6 — ELEVENLABS PROMPT GENERATION (BOTH VERSIONS)\n\nYou are generating TWO different ElevenLabs prompts for the same video.\n\n=== PROMPT 1: TECHNICAL VERSION ===\n\nDURATION SCALING RULES:\n• 15s video → 20s audio (Two-phase: Intro → Resolution)\n• 30s video → 40s audio (Three-phase: Intro → Bloom → Resolution)\n• 60s video → 60s audio (Four-phase: Intro → Bloom → Lift → Fade)\n\nSTRUCTURE BLUEPRINT:\n| Section | Time Range | Emotional Purpose | Audio Treatment |\n| Intro | 0-5s | Grounding | Soft attack; establish key and tone |\n| Bloom | 6-18s | Growth | Add harmonic layer / chord motion |\n| Lift | 19-40s (60s only) | Peak emotion | Slight expansion, no beat increase |\n| Resolution | Final phase | Closure | Slow fade / reverb decay |\n\nSOUND DESIGN REQUIREMENTS:\n• Register: A2-E4 (low-mid range for warm depth)\n• Tempo: 60-80 BPM with humanized timing\n• Loudness: ~−12 LUFS integrated\n• Reverb: Soft room tail only (no metallic plates)\n• Texture: Optional analog grain at −35 LUFS\n• No vocals or percussion\n• Seamless loop integrity\n• Gentle fade ending\n\nTECHNICAL PROMPT TEMPLATE:\nCreate a {duration}-second instrumental track titled \"{track_title}\" for an anime/lofi cinematic short about {tone/theme}.\nUse {main_instrument} supported by {secondary_layer/pad}.\nTempo: {BPM_range} (60-80 BPM).\nThe track should feel {emotion_keywords}, matching {visual_motion_reference}.\nStructure: {structure_based_on_duration}.\nKeep register between A2-E4; add soft room reverb and analog texture (−35 LUFS).\nNo vocals or percussion. End with a gentle fade aligned with motion loop.\n\n=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===\n\nIMPORTANT RULES:\n• DO NOT mention instruments (piano, guitar, strings, etc.)\n• DO NOT mention BPM, tempo, or musical notes\n• DO NOT mention technical audio terms (reverb, LUFS, register, etc.)\n• DO NOT use musical terminology (chords, harmony, melody, etc.)\n\nINSTEAD, focus on:\n• What the viewer SEES (visual scene, lighting, motion, atmosphere)\n• What the viewer FEELS (emotional journey, mood progression)\n• The NARRATIVE arc (beginning → middle → end)\n• Sensory descriptions (warmth, softness, movement, stillness)\n• Emotional pacing (gentle opening → emotional bloom → peaceful resolution)\n• Atmospheric qualities (air, light, space, time)\n\nTHEATRICAL PROMPT STYLE:\nWrite as if describing a film scene to a composer who will capture the essence through music, but focus entirely on the visual and emotional experience, not the musical execution.\n\nEXAMPLE THEATRICAL PROMPT:\n\"Create a {duration}-second soundtrack for a quiet morning scene. The camera shows soft light filtering through window curtains, casting gentle shadows across a peaceful room. Time moves slowly here. The emotional journey begins with stillness and contemplation, gradually opening into a sense of acceptance and warmth. By the end, there's a feeling of hope settling in—not loud or triumphant, but quiet and sure. The mood is introspective yet comforting, like the first breath after a long sleep. Let the music carry the weight of gentle transformation.\"\n\nOUTPUT:\nGenerate both prompts following their respective guidelines.",
+                        "dynamic_prompt": "Generate TWO ElevenLabs prompts for this video:\n\nSelected Music Option: {selected_option_name}\nOption Description: {selected_option_description}\n\nProject Context:\nDuration: {duration}s (audio: {audio_duration}s)\nTone: {tone_selection}\nTheme: {theme_selection}\nScene Summary: {scene_summary}\nCore Idea: {selected_idea}\nEmotional Text: {selected_paragraph_text}\n\nGENERATE:\n\n1. TECHNICAL PROMPT:\n   - Uses correct audio duration ({audio_duration}s)\n   - Specifies main instrument and secondary layers from selected option\n   - Includes BPM range (60-80)\n   - Describes emotion keywords matching tone/theme\n   - References visual motion from scene summary\n   - Specifies structure phases based on duration\n   - Includes all technical requirements (register A2-E4, reverb, analog texture, no vocals/percussion)\n\n2. THEATRICAL PROMPT:\n   - Paints the visual scene (lighting, motion, atmosphere)\n   - Describes the emotional journey (using tone and theme)\n   - Captures the narrative arc (beginning → middle → end)\n   - Uses sensory and atmospheric language (warmth, stillness, light, space)\n   - Avoids ALL musical terminology (no instruments, BPM, notes, chords, etc.)\n   - Tells a story that music should accompany, not how to create it",
+                        "output_format": {
+                            "track_title": "string (2-4 words, matches selected option mood)",
+                            "elevenlabs_prompt_technical": "string (technical prompt with instruments/BPM)",
+                            "elevenlabs_prompt_theatrical": "string (theatrical description, no musical technicalities)"
+                        }
+                    },
+                    "dynamic_input": {
+                        "selected_option_name": "{selected_option_name}",
+                        "selected_option_description": "{selected_option_description}",
+                        "duration": {
+                            "$ref": "step1.final_output.user_inputs.duration"
+                        },
+                        "audio_duration": "{audio_duration}",
+                        "tone_selection": {
+                            "$ref": "step1.final_output.user_inputs.tone_selection"
+                        },
+                        "theme_selection": {
+                            "$ref": "step1.final_output.user_inputs.theme_selection"
+                        },
+                        "scene_summary": {
+                            "$ref": "step1.final_output.scene_summary"
+                        },
+                        "selected_idea": {
+                            "$ref": "step1.final_output.selected_idea"
+                        },
+                        "selected_paragraph_text": "{selected_paragraph_text}"
+                    }
+                }
+            ],
+            "output_mapping": {
+                "dynamic_options": "execution[0].dynamic_options",
+                "selected_option_number": "selected_option_number",
+                "selected_option_name": "selected_option_name",
+                "selected_option_description": "selected_option_description",
+                "track_title": "execution[1].track_title",
+                "elevenlabs_prompt_technical": "execution[1].elevenlabs_prompt_technical",
+                "elevenlabs_prompt_theatrical": "execution[1].elevenlabs_prompt_theatrical"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Music direction options and ElevenLabs prompt for soundtrack generation",
+                    "type": "object",
+                    "properties": {
+                        "dynamic_options": {
+                            "type": "array",
+                            "description": "5 dynamically generated music options (6-10)",
+                            "minItems": 5,
+                            "maxItems": 5,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "description"
+                                ]
+                            }
+                        },
+                        "selected_option_number": {
+                            "type": "integer",
+                            "description": "User's selection (1-10)"
+                        },
+                        "selected_option_name": {
+                            "type": "string",
+                            "description": "Name of selected music option"
+                        },
+                        "selected_option_description": {
+                            "type": "string",
+                            "description": "Description of selected music option"
+                        },
+                        "track_title": {
+                            "type": "string",
+                            "description": "Generated track title for ElevenLabs"
+                        },
+                        "elevenlabs_prompt_technical": {
+                            "type": "string",
+                            "description": "Technical ElevenLabs prompt with instruments, BPM, etc."
+                        },
+                        "elevenlabs_prompt_theatrical": {
+                            "type": "string",
+                            "description": "Theatrical/cinematic ElevenLabs prompt without musical technicalities"
+                        }
+                    },
+                    "required": [
+                        "dynamic_options",
+                        "selected_option_number",
+                        "selected_option_name",
+                        "selected_option_description",
+                        "track_title",
+                        "elevenlabs_prompt_technical",
+                        "elevenlabs_prompt_theatrical"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step7",
+            "goal": "Generate text overlay color combinations (font, stroke, shadow) optimized for the selected image region",
+            "execution": [
+                {
+                    "goal": "Analyze image region and generate 15 color combinations (3 themes × 5 options) for text overlay",
+                    "type": "prompt_execution",
+                    "prompt_structure": {
+                        "static_prompt": "STEP 7 — FONT · STROKE · SHADOW COLOR GENERATION\n\n### Rules\n\n- Before generating any Font · Stroke · Shadow palettes, automatically analyze the uploaded image for its dominant colors, mid-tones, and highlights.\n- Generate color combinations that harmonize directly with the analyzed image, ensuring visual balance with its tone and lighting (e.g., lighter text over dark regions, warmer tones over cool regions).\n- Every palette will be custom and image-derived, not based on static preset themes.\n- **CRITICAL**: All color values (font, stroke, shadow) and shadow parameters MUST add value and complement the image and text. Every choice must be intentional and enhance readability and visual appeal.\n\n### Placement & Region Analysis\n\nAnalyze the chosen region (top, middle, or bottom) of the image:\n- Luminance: mean, median, contrast headroom\n- Hue distribution: avoid choosing text colors that match the dominant ROI hue\n- Texture complexity: if busy (foliage, shelves, tiles), increase stroke contrast and shadow subtlety\n- Aim for minimum WCAG-like small-text contrast ≈ 4.5:1 whenever possible\n\n**Heuristics:**\n- Bright ROI → slightly darker text with high-contrast stroke, shadow used sparingly\n- Dark ROI → light text is okay, but keep off-whites to avoid bloom; build separation with stroke first\n- Mid-tone ROI → test light text with dark stroke, then dark text with light stroke; pick the cleaner read\n\n### Construction Rules\n\n- Text color should avoid pure white (#FFFFFF) on bright ROI; prefer soft neutrals (e.g., #F7F6ED)\n- Stroke provides edge separation before shadow; use neutral or complimentary-neutral (charcoal, deep brown/blue-gray)\n- Shadow must always be darker than both text and stroke; adjust opacity primarily (not brightness)\n- On busy backgrounds, increase stroke thickness or raise shadow opacity by 5-10%; only then adjust text tone\n- Keep text colors mostly neutral; let the scene carry chroma\n\n### ⚠️ CRITICAL COLOR CONTRAST REQUIREMENTS\n\n**Font vs Stroke Brightness:**\n- Font color MUST be noticeably LIGHTER than stroke color\n- Stroke color MUST be noticeably DARKER than font color\n- There MUST be clearly visible contrast between font and stroke colors\n- Avoid selecting font and stroke colors with similar brightness levels - this creates ugly, unreadable text\n- Example GOOD pairing: Font #F7F6ED (light) with Stroke #1E2633 (dark)\n- Example BAD pairing: Font #C0C0C0 (medium-light) with Stroke #A0A0A0 (medium-light) ❌\n\n**Shadow Selection Process:**\n1. FIRST select font color (lighter)\n2. THEN select stroke color (darker, high contrast with font)\n3. ONLY AFTER font and stroke are selected, proceed to select shadow color and parameters\n\n**Shadow Visibility Requirements:**\n- Shadow opacity MUST be between 40-70% (NEVER 0% - this makes shadow invisible!)\n- Shadow color should be darker than both font and stroke colors\n- ALL 5 shadow parameters (opacity, angle, distance, size, blur) must be carefully selected to ADD VALUE to the text overlay\n- Shadow must enhance depth and readability, not be a placeholder with zero opacity\n- Each shadow parameter must complement the image lighting and text placement\n- Test mentally: \"Does this shadow help the text stand out and look professional?\" If unsure, increase opacity to 50%+\n\n### Theme Naming\n\n- Names should describe intent, not fixed palettes; e.g., \"Contrast Anchor\", \"Warm Harmony\", \"Cool Clarity\"\n- Themes must be scene-aware (generated from the analyzed ROI)\n\n### Font Selection\n\n- Choose readable, appropriate fonts for each option\n- Mix of sans-serif and serif options\n- Consider readability for video overlay text\n\n### Shadow Parameters (MUST be visible and add value)\n\n- **Opacity: 40-70%** (NEVER 0% - shadow must be visible! Adjust based on background complexity)\n- **Angle**: Match scene lighting direction (typically 135° for natural top-left light, analyze image to determine)\n- **Distance**: 2-4px for subtle depth (consider background busyness - increase for complex backgrounds)\n- **Size**: 0-2px for spread (helps shadow blend naturally)\n- **Blur**: 4-8px for soft shadows (higher blur for softer, more natural shadows)\n- Remember: ALL 5 parameters work together to create depth and enhance text readability\n\n### Best Practices\n\n- Use off-white text against bright ROI to prevent blooming (e.g., F7F6ED)\n- Prefer charcoal strokes (1E2633 / 3A2B1A) for clean separation  \n- Ensure font is LIGHTER and stroke is DARKER with clear brightness contrast\n- Keep shadow opacity between 40-70% (never 0%), adjust angle to match scene lighting\n- All color and shadow choices must enhance the image and text, not detract from them\n- Test legibility on a paused frame to ensure overlay survives motion\n\n### Output Requirements\n\n- Generate exactly 3 themes\n- Each theme must have exactly 5 options\n- Total: 15 color combinations\n- Each combination includes: font_name, text_color, stroke_color, shadow_color, shadow_opacity, shadow_angle, shadow_distance, shadow_size, shadow_blur",
+                        "dynamic_prompt": "Analyze the provided image and generate 15 color combinations for text overlay.\n\nText Placement Region: {placement}\nProject Context:\n- Theme: {theme_selection}\n- Tone: {tone_selection}\n- Scene Summary: {scene_summary}\n\nBased on the image analysis of the {placement} region, generate 3 distinct themes with 5 options each. Ensure colors harmonize with the image's lighting and composition in the specified region.",
+                        "image_input": "{image_path}",
+                        "output_format": {
+                            "themes": [
+                                {
+                                    "theme_name": "string",
+                                    "options": [
+                                        {
+                                            "font_name": "string",
+                                            "text_color": "string",
+                                            "stroke_color": "string",
+                                            "shadow_color": "string",
+                                            "shadow_opacity": "number",
+                                            "shadow_angle": "number",
+                                            "shadow_distance": "number",
+                                            "shadow_size": "number",
+                                            "shadow_blur": "number"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "dynamic_input": {
+                        "placement": "{placement}",
+                        "image_path": {
+                            "$ref": "step3.final_output.image_path"
+                        },
+                        "theme_selection": {
+                            "$ref": "step1.final_output.user_inputs.theme_selection"
+                        },
+                        "tone_selection": {
+                            "$ref": "step1.final_output.user_inputs.tone_selection"
+                        },
+                        "scene_summary": {
+                            "$ref": "step1.final_output.scene_summary"
+                        }
+                    }
+                }
+            ],
+            "output_mapping": {
+                "themes": "execution[0].themes",
+                "placement": "placement",
+                "selected_combo_number": "selected_combo_number",
+                "selected_theme_name": "selected_theme_name",
+                "selected_option": "selected_option"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Text overlay color combinations optimized for image",
+                    "type": "object",
+                    "properties": {
+                        "themes": {
+                            "type": "array",
+                            "description": "3 theme variations with 5 options each",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "theme_name": {
+                                        "type": "string"
+                                    },
+                                    "options": {
+                                        "type": "array",
+                                        "minItems": 5,
+                                        "maxItems": 5,
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "font_name": {
+                                                    "type": "string"
+                                                },
+                                                "text_color": {
+                                                    "type": "string"
+                                                },
+                                                "stroke_color": {
+                                                    "type": "string"
+                                                },
+                                                "shadow_color": {
+                                                    "type": "string"
+                                                },
+                                                "shadow_opacity": {
+                                                    "type": "number"
+                                                },
+                                                "shadow_angle": {
+                                                    "type": "number"
+                                                },
+                                                "shadow_distance": {
+                                                    "type": "number"
+                                                },
+                                                "shadow_size": {
+                                                    "type": "number"
+                                                },
+                                                "shadow_blur": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "font_name",
+                                                "text_color",
+                                                "stroke_color",
+                                                "shadow_color",
+                                                "shadow_opacity",
+                                                "shadow_angle",
+                                                "shadow_distance",
+                                                "shadow_size",
+                                                "shadow_blur"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "theme_name",
+                                    "options"
+                                ]
+                            }
+                        },
+                        "placement": {
+                            "type": "string",
+                            "description": "Selected text placement region (top/middle/bottom)"
+                        },
+                        "selected_combo_number": {
+                            "type": "integer",
+                            "description": "User's selected combination (1-15)"
+                        },
+                        "selected_theme_name": {
+                            "type": "string",
+                            "description": "Name of selected theme"
+                        },
+                        "selected_option": {
+                            "type": "object",
+                            "description": "Full details of selected color combination"
+                        }
+                    },
+                    "required": [
+                        "themes",
+                        "placement",
+                        "selected_combo_number",
+                        "selected_theme_name",
+                        "selected_option"
+                    ]
+                }
+            }
+        },
+        {
+            "step_id": "step8",
+            "goal": "Generate comprehensive workflow summary and export to text file",
+            "execution": [
+                {
+                    "goal": "Compile all workflow results into a single UTF-8 text summary file",
+                    "type": "file_export",
+                    "export_parameters": {
+                        "filename": "workflow_summary.txt",
+                        "format": "txt",
+                        "encoding": "utf-8",
+                        "line_ending": "LF",
+                        "save_location": "project_folder"
+                    }
+                }
+            ],
+            "output_mapping": {
+                "summary_file": "summary_file",
+                "exported": "exported"
+            },
+            "output_contract": {
+                "final_output": {
+                    "description": "Workflow summary exported to text file",
+                    "type": "object",
+                    "properties": {
+                        "summary_file": {
+                            "type": "string",
+                            "description": "Path to the exported summary file"
+                        },
+                        "exported": {
+                            "type": "boolean",
+                            "description": "Whether export was successful"
+                        }
+                    },
+                    "required": [
+                        "summary_file",
+                        "exported"
+                    ]
+                }
+            }
+        }
+    ]
+}
