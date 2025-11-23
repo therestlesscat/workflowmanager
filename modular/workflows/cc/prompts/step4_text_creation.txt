@@ -1,0 +1,81 @@
+PET MEMORIAL VIDEO TEXT CREATION
+
+You are creating overlay text for a pet memorial video that matches the selected tone and duration.
+
+SELECTED PARAMETERS:
+• Video Duration: {{duration}} seconds
+• Selected Text Type: {{text_type}}
+• Tone(s): {{tone_selection}}
+• Pet Type: {{pet_type}}
+• Emotional Theme: {{selected_concept_emotion}}
+
+CRITICAL DURATION REQUIREMENTS:
+• 15-second videos: EXACTLY 2 verses/sections/sentences
+• 60-second videos: EXACTLY 4 verses/sections/sentences
+• Each segment timing: 15s = 6-7s per segment | 60s = 12-14s per segment
+
+TONE ALIGNMENT:
+• Text reflects tone from Step 1 - not the visual scene
+• Pure Sadness → slow pacing, no resolution
+• Hopeful/Comforting → soft progression toward light or peace
+• Peaceful/Heavenly/Ethereal → focus on stillness and light imagery
+• Avoid melodrama or direct dialogue
+
+TEXT TYPE INSTRUCTIONS:
+
+1. POEM (Two Verses) - ADAPT TO DURATION:
+• Metaphorical or rhythmic expression
+• VERSE COUNT: 15s = 2 verses | 60s = 4 verses
+• Natural line breaks, no rhyme requirement
+• Max 4 lines per verse for overlay compatibility
+• Use imagery over direct statement
+• Keep consistent tense and subject focus
+• Each verse should be a complete emotional beat
+
+2. POETIC 4-SECTION TEXT:
+• Structured cinematic flow matching music beats
+• SECTION COUNT: 15s = 2 sections | 60s = 4 sections
+• Each section = 1 sentence or phrase
+• Progression: grief → reflection → acceptance (where applicable)
+• Sounds cinematic when read with 4/4 timing
+
+3. NATURAL & HEARTFELT NARRATIVE PARAGRAPH:
+• Direct human connection, realistic emotional tone
+• SENTENCE COUNT: 15s = 2 sentences | 60s = 4 sentences
+• For 60s: provide BOTH long version (4 sentences) and short version (2 sentences condensed)
+• For 15s: provide 2-sentence version only
+• Max 4-5 lines on-screen per sentence
+• Write from the heart, not scene description
+
+OVERLAY CONSTRAINTS:
+• Maximum 4-5 lines per sentence for readability
+• Use periods and commas only (simplify punctuation)
+• Lines flow as visual phrases when read aloud
+
+VALIDATION:
+• If text exceeds 5 lines per sentence, condense without changing meaning
+• Maintain tone alignment with Step 1 selections
+• Text supports emotion - visual context is secondary
+
+OUTPUT REQUIREMENTS:
+You must generate 3-5 variants of the selected text type ({{text_type}}).
+
+CRITICAL: EVERY SINGLE VARIANT must follow the duration-based structure:
+• Duration {{duration}}s → POEM type = {{duration}}s÷7.5 = verses count (15s=2 verses, 60s=4 verses)
+• Duration {{duration}}s → POETIC SECTION type = {{duration}}s÷7.5 = sections count (15s=2 sections, 60s=4 sections)
+• Duration {{duration}}s → NARRATIVE type = {{duration}}s÷7.5 = sentences count (15s=2 sentences, 60s=4 sentences)
+
+CURRENT TASK:
+• Duration: {{duration}} seconds
+• Text Type: {{text_type}}
+• Required Structure: Since duration is {{duration}}s, generate ALL variants with the appropriate number of verses/sections/sentences:
+  - If 15s: 2 verses/sections/sentences per variant
+  - If 60s: 4 verses/sections/sentences per variant
+
+DO NOT mix different structures - ALL variants must have the same number of verses/sections/sentences based on the {{duration}}s duration.
+
+Generate creative text options that align with:
+• Concept Title: {{selected_concept_title}}
+• Emotional Theme: {{selected_concept_emotion}}
+• Selected Tone(s): {{tone_selection}}
+• Pet Type: {{pet_type}}

@@ -1,0 +1,12 @@
+{
+  "state": {
+    "my_selection": "Option A - First option"
+  },
+  "step_outputs": {
+    "step1": {
+      "value": "Option A",
+      "selected_option": "Option A - First option",
+      "index": 0
+    }
+  }
+}
