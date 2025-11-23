@@ -1,652 +1,6 @@
 {
   "aesthetics": [
     {
-      "id": "56d66d16-e013-4aca-be9c-cba1b22a83fb",
-      "title": "Coastal Cliff Path at Resting Tide",
-      "description": "A quiet, grounded coastal scene viewed from a grassy cliff path overlooking a calm sea. The water below undulates in broad, slow breaths, gently lapping against rocks. Wild grasses and small flowers flank the worn path, swaying only slightly in a light breeze. The horizon is soft and slightly hazy, with balanced, neutral daylight that neither dazzles nor dulls. The setting feels like a place where one has walked to pause, breathe with the sea, and let thoughts ebb and flow with the tide.",
-      "emotional_summary": "A broad, open calm that encourages expansive, unhurried breathing and a sense of spacious mental clarity.",
-      "ideas": [
-        {
-          "title": "Grass, Cliff, and Gentle Sea",
-          "visual_description": "Medium‑wide shot along the cliff edge, with the path on one side and the sea stretching out below. The grasses in the foreground move in gentle, asynchronous waves, while the ocean surface shimmers softly with slow, wide ripples. Distant rocks break the water into subtle, repeating patterns.",
-          "emotional_summary": "The synced yet distinct rhythms of grass and sea echo layered breathing—body and mind moving together but not identical.",
-          "camera_framing": "Slightly elevated, three‑quarter view capturing both path and water, with horizon placed high for emphasis on earth and sea.",
-          "lighting_palette": "Balanced neutrals—muted greens, soft grays, and gentle blue‑gray water under a lightly overcast sky.",
-          "motion_emphasis": "Slow sway of grasses and broad ocean undulations; nothing abrupt or directional, just continuous gentle motion.",
-          "loopability": true
-        },
-        {
-          "title": "Footsteps Paused at the Edge",
-          "visual_description": "Closer shot focusing on the end of the path where it nears the cliff, showing only the ground—compact soil, scattered pebbles, and short grass. No feet are visible, keeping the scene character‑neutral. Small petals occasionally loosen from nearby flowers and drift briefly before dropping out of frame. Below, a blurred, softly moving ocean is visible just beyond the cliff lip.",
-          "emotional_summary": "The paused path suggests a chosen moment of stillness, reflecting on the journey without needing to move forward yet.",
-          "camera_framing": "Low, ground‑level angle looking outward toward the drop, with the path in focus and the sea slightly defocused beyond.",
-          "lighting_palette": "Soft daylight on earth tones and muted greens, the sea rendered in gently desaturated blue‑gray for tonal harmony.",
-          "motion_emphasis": "Very small petal drifts and low‑frequency motion of the distant water, keeping movement subtle and secondary.",
-          "loopability": true
-        },
-        {
-          "title": "Horizons in Soft Haze",
-          "visual_description": "Wide shot focused on the horizon where the sea meets a lightly clouded sky. The cliff edge and grasses occupy only the lower strip of the frame, acting as a grounded anchor. Clouds move slowly, horizontally, while the ocean beneath them maintains a calm, repeating texture.",
-          "emotional_summary": "The expansive view invites mental spaciousness, giving thoughts room to soften and disperse into the distance.",
-          "camera_framing": "Wide, static composition with the horizon slightly above center, offering equal weight to sea and sky.",
-          "lighting_palette": "Muted, harmonious grays and blues with only gentle variation in brightness; no sharp sun or dark shadows.",
-          "motion_emphasis": "Gradual, near‑imperceptible cloud drift and subtle ocean shimmer, providing a very low‑intensity visual rhythm.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-20T20:44:03.556930",
-      "selected_at": null
-    },
-    {
-      "id": "ae70eee2-a84d-417b-9b76-b6ecaed1c1a7",
-      "title": "Moonlit Forest of Breathing Spirits",
-      "description": "(OTHERWORLDLY / MYSTICAL) A tranquil, slightly otherworldly forest under an oversized, softly glowing moon. The trees are realistic in form but their leaves carry a faint bioluminescent sheen, shimmering gently as if in sync with slow breaths. Small, translucent spirit orbs float near the forest floor, casting minimal, cool‑toned light that merges with the moonlight rather than contrasting sharply. A narrow stream winds through, its surface reflecting distorted moonlight and occasional passing spirits. The palette leans toward balanced cool neutrals with soft teal and desaturated indigo accents, keeping contrast low and soothing despite the mystical setting.",
-      "emotional_summary": "A protective, enchanted woodland where the boundary between breath, light, and life feels delicate and harmonious.",
-      "ideas": [
-        {
-          "title": "Spirits Over the Stream",
-          "visual_description": "Medium shot of the narrow stream with smooth stones along its banks. Several faintly glowing orbs drift slowly just above the water, their reflections stretching and compressing as they pass. Leaves overhead form a gentle canopy, their luminescent edges barely rippling in a nonexistent breeze, as if moved by the spirits’ passing alone.",
-          "emotional_summary": "The synchronized drift of spirits and reflections offers a soothing, almost hypnotic rhythm that quiets inner noise.",
-          "camera_framing": "Slightly elevated side view capturing both the stream surface and a section of the bank with overhanging branches.",
-          "lighting_palette": "Cool moonlit tones—soft blues and grays—with low‑intensity cyan glows from the orbs, all blended for tonal harmony.",
-          "motion_emphasis": "Slow horizontal drift of spirit orbs and subtle distortions on their reflections; stream surface moves in gentle, consistent flows.",
-          "loopability": true
-        },
-        {
-          "title": "Clearing Under the Oversized Moon",
-          "visual_description": "Wide shot of a small clearing where the trees part to reveal the large, diffused moon occupying much of the sky. The ground is covered in soft moss and scattered stones, with a single flat rock at the center suggesting a meditation seat. Faint spirit lights hover at a respectful distance around the clearing’s edge, like quiet guardians.",
-          "emotional_summary": "The scene embodies a feeling of being gently held by the environment, safe to be completely still and open.",
-          "camera_framing": "Centered, low‑angle wide shot that captures the stone in the foreground and the huge moon framed by treetops above.",
-          "lighting_palette": "Balanced cool‑neutral palette; moonlight is bright enough to define forms but diffused to avoid hard shadows.",
-          "motion_emphasis": "Very slow leaf shimmer along the canopy edges and almost unnoticeable pulsing of the spirit lights’ intensity.",
-          "loopability": true
-        },
-        {
-          "title": "Root Bridge of Silent Crossing",
-          "visual_description": "Side view of a natural bridge formed by intertwined tree roots curving over the stream. Spirit orbs move languidly under and occasionally through the roots, their glow softly illuminating the wood texture. Water trickles quietly beneath, with only small, consistent ripples where it meets stones.",
-          "emotional_summary": "The gentle crossing suggests transitions that are calm, supported, and free from urgency or danger.",
-          "camera_framing": "Medium shot aligned with the root bridge occupying the central band of the frame, stream below and dark forest depth behind.",
-          "lighting_palette": "Dim, cool grays and browns with subtle teal highlights where orbs pass; contrast remains muted and even.",
-          "motion_emphasis": "Slow, even float of spirits and consistent, low‑intensity water motion for a predictable, soothing pattern.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-20T20:44:03.556930",
-      "selected_at": null
-    },
-    {
-      "id": "402fb762-0925-4d1f-981f-fc3956c60d53",
-      "title": "Floating Garden Monastery",
-      "description": "(OTHERWORLDLY / MYSTICAL) A serene monastery complex built on interconnected stone platforms suspended above a vast, softly glowing sky sea. In a Ghibli‑inspired mystical realism, the floating terraces are covered in quiet gardens: moss paths, bonsai‑like trees, still ponds, and stone benches. The sky below and above is the same gentle gradient of muted blues and pale golds, blurring the notion of up and down. Ethereal paper lanterns hang from wooden beams, their warm light neutralized by the ambient glow so overall contrast remains soft. The atmosphere is thinly misty, with distant silhouettes of other floating gardens barely visible, drifting at a glacial pace.",
-      "emotional_summary": "A weightless sanctuary between heavens, where gravity on the mind seems to dissolve and meditation feels effortless.",
-      "ideas": [
-        {
-          "title": "Pond Over Endless Sky",
-          "visual_description": "Medium shot of a small rectangular pond set flush with the stone platform edge, so that its far side appears to merge directly into the glowing sky below. Lilies rest on the perfectly still surface, reflecting both the nearby trees and the infinite sky. The only motion is a slow‑moving ring spreading outward from a single droplet that falls at irregular but gentle intervals from an unseen source.",
-          "emotional_summary": "The delicate ripples reaching outward across water and into apparent infinity evoke subtle, expansive calm.",
-          "camera_framing": "Eye‑level, straight‑on shot framing the pond so its far edge aligns visually with the transition into open sky.",
-          "lighting_palette": "Balanced, cool‑warm blend of pale blues and soft golds, with slightly warmer stone tones; no harsh highlights.",
-          "motion_emphasis": "Tiny, occasional ripples on the pond and almost nonexistent drift of distant sky‑cloud textures.",
-          "loopability": true
-        },
-        {
-          "title": "Lanterns Suspended in Quiet Air",
-          "visual_description": "Upward‑angled view of a wooden beam with several paper lanterns hanging from it, swaying almost imperceptibly. Below them, the vast sky sea is softly blurred. The lanterns emit a muted inner glow that gently pulses with the ambient light, never overpowering the scene. Wisps of cloudlike mist slowly pass between them and the distant void.",
-          "emotional_summary": "The softly glowing lanterns act like steady inner awareness, gently luminous against a limitless backdrop of quiet.",
-          "camera_framing": "Low angle focusing on the lanterns in the upper frame, with the vast open sky sea filling the negative space beneath.",
-          "lighting_palette": "Warm‑neutral lantern light diffused heavily, set against a soft gradient of pale blue and cream sky tones.",
-          "motion_emphasis": "Subtle sway of lanterns and slowly drifting mist layers; motion is smooth, cyclical, and unhurried.",
-          "loopability": true
-        },
-        {
-          "title": "Moss Path to Nowhere and Everywhere",
-          "visual_description": "Long view down a moss‑covered stone path that stretches across several floating platforms, fading into mist before any end is visible. Low stone lanterns line the edges, unlit yet gently illuminated by the ambient glow. Tiny petals occasionally fall from a nearby dwarf tree and drift lazily off the side into the sky below.",
-          "emotional_summary": "The path suggests a journey without destination, encouraging the viewer to rest in the act of simply being on the way.",
-          "camera_framing": "Eye‑level shot centered on the path, using soft atmospheric perspective to let it taper into hazy light.",
-          "lighting_palette": "Muted greens of moss and stone grays bathed in neutral, diffuse sky glow, with minimal color and brightness contrast.",
-          "motion_emphasis": "Petals drifting slowly and the barest hint of platform drift relative to distant sky structures.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "4bf365c0-f845-4c60-b3a1-fd689a40cb39",
-      "title": "Sunlit Meditation Garden",
-      "description": "A tranquil garden bathed in warm, golden morning light, with a small pond and blooming flowers. A stone pathway meanders through, inviting peaceful contemplation.",
-      "emotional_summary": "A sense of gratitude and peace emanates from the serene environment, encouraging mindfulness and reflection.",
-      "ideas": [
-        {
-          "title": "Golden Pond Reflection",
-          "visual_description": "The camera captures the sunlight reflecting off a calm pond, surrounded by vibrant flowers and gentle foliage.",
-          "emotional_summary": "A moment of peaceful introspection and appreciation for nature's beauty.",
-          "camera_framing": "Medium shot focusing on the pond's surface.",
-          "lighting_palette": "Warm golden hues with soft highlights.",
-          "motion_emphasis": "Soft ripples on the water and gentle flower movement.",
-          "loopability": true
-        },
-        {
-          "title": "Pathway to Reflection",
-          "visual_description": "A stone path meandering through the garden, dappled with sunlight filtering through the leaves.",
-          "emotional_summary": "A journey of introspection and gratitude as one walks through nature.",
-          "camera_framing": "Wide shot capturing the breadth of the garden and path.",
-          "lighting_palette": "Bright with dappled sunlight.",
-          "motion_emphasis": "Subtle leaf and shadow movement.",
-          "loopability": true
-        },
-        {
-          "title": "Blossoms of Serenity",
-          "visual_description": "Close-up of blooming flowers swaying gently in the breeze, illuminated by warm morning light.",
-          "emotional_summary": "A moment of quiet beauty and appreciation for the present.",
-          "camera_framing": "Close-up with a shallow depth of field.",
-          "lighting_palette": "Bright with warm highlights.",
-          "motion_emphasis": "Gentle swaying of flowers.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "b1422465-5f52-418d-a8e9-844c4432e8d9",
-      "title": "Morning Tea Ritual",
-      "description": "A cozy kitchen nook where warm morning light streams through a window, highlighting a steaming cup of tea and a simple breakfast setting.",
-      "emotional_summary": "A sense of gratitude for life's simple pleasures, encouraging mindfulness at the start of the day.",
-      "ideas": [
-        {
-          "title": "Sunlit Steam",
-          "visual_description": "Close-up of a steaming cup of tea, with sunlight streaming through a nearby window.",
-          "emotional_summary": "A moment of comfort and warmth, inviting a mindful start to the day.",
-          "camera_framing": "Close-up focusing on the steam and cup.",
-          "lighting_palette": "Warm and golden with strong highlights.",
-          "motion_emphasis": "Gentle steam movement.",
-          "loopability": true
-        },
-        {
-          "title": "Table of Tranquility",
-          "visual_description": "A small wooden table set with a simple breakfast, bathed in soft morning light.",
-          "emotional_summary": "A quiet appreciation for the nourishment and peace of a mindful morning.",
-          "camera_framing": "Medium shot capturing the table setting.",
-          "lighting_palette": "Bright with soft golden tones.",
-          "motion_emphasis": "Subtle light shifts as the sun rises.",
-          "loopability": true
-        },
-        {
-          "title": "Morning Light Dance",
-          "visual_description": "Light dances through a window, casting gentle patterns on the kitchen floor.",
-          "emotional_summary": "A moment of calm and reflection as the day begins.",
-          "camera_framing": "Wide shot including the window and floor.",
-          "lighting_palette": "Bright with high contrast light patterns.",
-          "motion_emphasis": "Gentle shifting of light patterns.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "7037d2f2-c19b-4b98-95fe-ed142eb26ae0",
-      "title": "Forest Clearing Meditation",
-      "description": "A secluded forest clearing where dappled sunlight filters through the canopy, creating a serene and inviting space for meditation.",
-      "emotional_summary": "A deep sense of calm and connection with nature, fostering gratitude and mindfulness.",
-      "ideas": [
-        {
-          "title": "Sunlit Canopy",
-          "visual_description": "Sunlight filters through the leaves, casting a mosaic of light on the forest floor.",
-          "emotional_summary": "A feeling of serenity and gratitude for the natural world.",
-          "camera_framing": "Wide shot capturing the play of light and shadows.",
-          "lighting_palette": "Bright with vibrant greens and golden highlights.",
-          "motion_emphasis": "Subtle leaf movement and shifting light.",
-          "loopability": true
-        },
-        {
-          "title": "Quiet Reflection",
-          "visual_description": "A lone figure sits cross-legged in the clearing, surrounded by the sounds and sights of the forest.",
-          "emotional_summary": "A moment of introspection and gratitude for solitude.",
-          "camera_framing": "Medium shot focusing on the figure and surrounding nature.",
-          "lighting_palette": "Bright with natural greens and soft shadows.",
-          "motion_emphasis": "Gentle breeze through leaves.",
-          "loopability": true
-        },
-        {
-          "title": "Breath of the Forest",
-          "visual_description": "The camera pulls back to reveal the entire clearing, with sunlight dancing across the forest canopy.",
-          "emotional_summary": "A sense of unity with nature and appreciation for its beauty.",
-          "camera_framing": "Wide shot encompassing the clearing and canopy.",
-          "lighting_palette": "Bright, vibrant greens with dynamic light patterns.",
-          "motion_emphasis": "Subtle shifts in light and foliage.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "13abda3c-00af-475c-a179-e718adb4bac9",
-      "title": "Sunrise Rooftop Resolve",
-      "description": "An anime-style city rooftop at bright morning, where a lone student stands against a strong crosswind, jacket and hair whipping as sunlight cuts through drifting clouds.",
-      "emotional_summary": "A moment of courage and introspection as the student embraces a new day with gratitude.",
-      "ideas": [
-        {
-          "title": "Rooftop Wind",
-          "visual_description": "The student stands on the rooftop, their silhouette outlined by the rising sun.",
-          "emotional_summary": "A powerful feeling of readiness and courage, embraced by the morning light.",
-          "camera_framing": "Wide shot capturing the rooftop and cityscape.",
-          "lighting_palette": "Bright morning light with dramatic highlights.",
-          "motion_emphasis": "Strong wind movement through hair and clothing.",
-          "loopability": true
-        },
-        {
-          "title": "City Below",
-          "visual_description": "The camera looks down from the rooftop at the awakening city below.",
-          "emotional_summary": "A sense of vast opportunity and gratitude for the new day.",
-          "camera_framing": "Medium shot looking down at the city.",
-          "lighting_palette": "Bright with long shadows and warm tones.",
-          "motion_emphasis": "Subtle cloud movement across the sky.",
-          "loopability": true
-        },
-        {
-          "title": "Sunlit Resolve",
-          "visual_description": "The student gazes upward, the sun illuminating their determined expression.",
-          "emotional_summary": "A personal moment of resolve and readiness to face the day.",
-          "camera_framing": "Close-up focusing on the student's face.",
-          "lighting_palette": "Bright golden light with soft shadows.",
-          "motion_emphasis": "Gentle breeze moving hair.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "ccca23f7-4d99-4673-ad85-3f4b088735b8",
-      "title": "Otherworldly Oasis of Tranquility",
-      "description": "A mystical, floating garden where ethereal plants glow softly under a perpetual dawn sky, creating a serene environment for introspection and gratitude.",
-      "emotional_summary": "A surreal sense of peace and wonder in a fantastical setting that encourages deep reflection and gratitude.",
-      "ideas": [
-        {
-          "title": "Ethereal Glow",
-          "visual_description": "Gently glowing plants sway in the light breeze, their luminescence casting soft reflections on a nearby pond.",
-          "emotional_summary": "A feeling of awe and serenity in a place of otherworldly beauty.",
-          "camera_framing": "Medium shot focusing on the glowing plants and pond.",
-          "lighting_palette": "Soft pastel hues with gentle glow.",
-          "motion_emphasis": "Gentle sway of plants and reflections.",
-          "loopability": true
-        },
-        {
-          "title": "Floating Pathway",
-          "visual_description": "A stone path winds through the garden, suspended above the clouds with a soft horizon.",
-          "emotional_summary": "A journey of introspection and calm in a surreal environment.",
-          "camera_framing": "Wide shot capturing the path and surrounding garden.",
-          "lighting_palette": "Soft with warm highlights and pastel tones.",
-          "motion_emphasis": "Subtle cloud movement below.",
-          "loopability": true
-        },
-        {
-          "title": "Dawn's Embrace",
-          "visual_description": "The sky is a perpetual dawn, casting a soft, diffused glow over the entire garden.",
-          "emotional_summary": "A peaceful moment of gratitude and connection to the mystical landscape.",
-          "camera_framing": "Wide shot focusing on the sky and garden.",
-          "lighting_palette": "Soft dawn hues with gentle gradients.",
-          "motion_emphasis": "Subtle light shifts and plant movements.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "b4fb002d-b2cd-4852-80db-502bab135e23",
-      "title": "Moonlit Forest of Breathing Spirits",
-      "description": "A tranquil, slightly otherworldly forest under an oversized, softly glowing moon. The trees are realistic in form but their leaves carry a faint bioluminescent sheen, shimmering gently as if in sync with slow breaths.",
-      "emotional_summary": "A mystical sense of calm and connection with the spiritual world, fostering gratitude and reflection.",
-      "ideas": [
-        {
-          "title": "Bioluminescent Leaves",
-          "visual_description": "The camera focuses on the shimmering leaves, gently moving in the breeze.",
-          "emotional_summary": "A sense of wonder and peace in a magical forest.",
-          "camera_framing": "Close-up of the leaves against the moonlight.",
-          "lighting_palette": "Cool tones with soft bioluminescent glows.",
-          "motion_emphasis": "Gentle leaf shimmer and movement.",
-          "loopability": true
-        },
-        {
-          "title": "Spirit Stream",
-          "visual_description": "A narrow stream winds through the forest, reflecting the moonlight and passing spirits.",
-          "emotional_summary": "A tranquil moment of reflection and connection with the mystical.",
-          "camera_framing": "Medium shot focusing on the stream and its reflections.",
-          "lighting_palette": "Cool with silver and blue tones.",
-          "motion_emphasis": "Soft water movement and spirit glows.",
-          "loopability": true
-        },
-        {
-          "title": "Moonlit Canopy",
-          "visual_description": "The oversized moon illuminates the forest canopy, casting gentle patterns on the forest floor.",
-          "emotional_summary": "A serene and calming presence enveloping the forest.",
-          "camera_framing": "Wide shot capturing the canopy and moon.",
-          "lighting_palette": "Cool moonlit tones with subtle highlights.",
-          "motion_emphasis": "Soft light shifts and canopy movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "a39dc4df-a740-456b-8ab1-558fbaa3c454",
-      "title": "Floating Garden Monastery",
-      "description": "A serene monastery complex built on interconnected stone platforms suspended above a vast, softly glowing sky sea.",
-      "emotional_summary": "A mystical sense of peace and introspective tranquility, offering a space for deep reflection and gratitude.",
-      "ideas": [
-        {
-          "title": "Sky Sea Reflection",
-          "visual_description": "The camera captures the reflection of the sky sea on the monastery's stone platforms.",
-          "emotional_summary": "A feeling of serene balance and harmony in a mystical landscape.",
-          "camera_framing": "Wide shot focusing on the reflection.",
-          "lighting_palette": "Soft blues and golds with gentle glow.",
-          "motion_emphasis": "Subtle movement of reflections and mist.",
-          "loopability": true
-        },
-        {
-          "title": "Lantern Light",
-          "visual_description": "Ethereal paper lanterns sway gently from wooden beams, their warm light blending with the ambient glow.",
-          "emotional_summary": "A sense of warmth and peace in the tranquil setting.",
-          "camera_framing": "Medium shot focusing on the lanterns.",
-          "lighting_palette": "Warm with soft ambient glow.",
-          "motion_emphasis": "Gentle lantern sway.",
-          "loopability": true
-        },
-        {
-          "title": "Moss Pathway",
-          "visual_description": "A moss-covered path winds through the garden, inviting quiet exploration and reflection.",
-          "emotional_summary": "A meditative journey through a mystical realm.",
-          "camera_framing": "Medium shot capturing the path and garden.",
-          "lighting_palette": "Soft greens and golds with balanced light.",
-          "motion_emphasis": "Subtle moss movement and light shifts.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:22:28.242205",
-      "selected_at": null
-    },
-    {
-      "id": "4f1f64a4-68ee-41a6-9a42-9f6687afdf69",
-      "title": "Golden Meadow Awakening",
-      "description": "A sunlit meadow at dawn, where wildflowers stretch towards the sky, bathed in warm, golden light. Dewdrops glisten on the grass, creating a serene and inviting atmosphere.",
-      "emotional_summary": "A scene of peaceful gratitude as nature awakens, inspiring mindfulness and connection.",
-      "ideas": [
-        {
-          "title": "Dewdrop Symphony",
-          "visual_description": "Close-up of dewdrops on blades of grass, sparkling in the early sunlight.",
-          "emotional_summary": "A moment of quiet appreciation for nature's small wonders.",
-          "camera_framing": "Close-up with a shallow depth of field.",
-          "lighting_palette": "Warm golden hues with bright highlights.",
-          "motion_emphasis": "Subtle glistening of dewdrops.",
-          "loopability": true
-        },
-        {
-          "title": "Meadow Stretch",
-          "visual_description": "Wildflowers sway gently in the breeze, reaching towards the warm morning sun.",
-          "emotional_summary": "A feeling of renewal and gratitude for the day's potential.",
-          "camera_framing": "Wide shot capturing the breadth of the meadow.",
-          "lighting_palette": "Bright with golden and green tones.",
-          "motion_emphasis": "Gentle swaying of flowers.",
-          "loopability": true
-        },
-        {
-          "title": "Sunrise Embrace",
-          "visual_description": "The sun rises over the horizon, casting long shadows and a golden glow across the meadow.",
-          "emotional_summary": "A sense of hope and gratitude for the new day.",
-          "camera_framing": "Wide shot focusing on the horizon and sky.",
-          "lighting_palette": "Warm with golden highlights.",
-          "motion_emphasis": "Subtle sun movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "05206dbe-afcf-4e32-888a-160c1db490f0",
-      "title": "Tranquil Harbor Morning",
-      "description": "A peaceful harbor scene at sunrise, where gently bobbing boats reflect the calm water and the sky’s warm hues.",
-      "emotional_summary": "A serene environment that fosters tranquility and gratitude for the simple beauty of a quiet morning.",
-      "ideas": [
-        {
-          "title": "Boat Reflections",
-          "visual_description": "Boats gently bob on the water, their reflections creating a mirrored dance.",
-          "emotional_summary": "A calming moment of balance and harmony.",
-          "camera_framing": "Medium shot focusing on the boats and their reflections.",
-          "lighting_palette": "Warm pastels with soft reflections.",
-          "motion_emphasis": "Gentle bobbing of boats.",
-          "loopability": true
-        },
-        {
-          "title": "Harbor Glow",
-          "visual_description": "The sunrise casts a warm glow over the entire harbor, illuminating the scene with soft light.",
-          "emotional_summary": "A moment of awe and gratitude for the day's gentle start.",
-          "camera_framing": "Wide shot capturing the harbor and sky.",
-          "lighting_palette": "Golden and pink hues with soft shadows.",
-          "motion_emphasis": "Subtle light movement.",
-          "loopability": true
-        },
-        {
-          "title": "Quiet Waters",
-          "visual_description": "The camera focuses on the calm water, capturing the subtle ripples as they catch the morning light.",
-          "emotional_summary": "A peaceful moment of reflection and gratitude.",
-          "camera_framing": "Close-up of the water's surface.",
-          "lighting_palette": "Warm with shimmering highlights.",
-          "motion_emphasis": "Gentle ripple movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "4cffd115-89db-4ef9-ba65-b96920aefad5",
-      "title": "Morning Orchard Serenity",
-      "description": "An orchard bathed in the soft light of dawn, where fruit trees stand with branches heavy with fruit, surrounded by a gentle breeze.",
-      "emotional_summary": "A scene of abundance and gratitude, inviting mindfulness and appreciation for nature's gifts.",
-      "ideas": [
-        {
-          "title": "Fruitful Boughs",
-          "visual_description": "Close-up of fruit-laden branches swaying gently in the morning breeze.",
-          "emotional_summary": "A feeling of gratitude for nature's bounty.",
-          "camera_framing": "Close-up with a focus on the fruit and leaves.",
-          "lighting_palette": "Warm with soft highlights.",
-          "motion_emphasis": "Gentle sway of branches.",
-          "loopability": true
-        },
-        {
-          "title": "Orchard Light",
-          "visual_description": "Sunlight filters through the trees, casting dappled shadows on the ground.",
-          "emotional_summary": "A peaceful moment of connection with nature.",
-          "camera_framing": "Medium shot capturing the interplay of light and shadow.",
-          "lighting_palette": "Warm golden tones with green accents.",
-          "motion_emphasis": "Subtle light shifts.",
-          "loopability": true
-        },
-        {
-          "title": "Path of Plenty",
-          "visual_description": "A path winds through the orchard, inviting exploration and contemplation.",
-          "emotional_summary": "A journey of gratitude and introspection.",
-          "camera_framing": "Wide shot capturing the path and surrounding trees.",
-          "lighting_palette": "Bright with warm highlights.",
-          "motion_emphasis": "Gentle leaf and branch movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "7ffa9a8e-b339-4a1d-8b25-ccc4afc6c7e6",
-      "title": "Mystical Glade of Light",
-      "description": "A hidden forest glade where soft, ethereal light beams down, illuminating a tranquil pool surrounded by ancient trees.",
-      "emotional_summary": "A magical sense of wonder and tranquility, fostering deep reflection and gratitude.",
-      "ideas": [
-        {
-          "title": "Ethereal Pool",
-          "visual_description": "The pool's surface reflects the dappled light and surrounding trees, creating a shimmering, dreamlike effect.",
-          "emotional_summary": "A moment of peace and wonder in a hidden sanctuary.",
-          "camera_framing": "Medium shot focusing on the pool and its reflections.",
-          "lighting_palette": "Soft, cool tones with gentle highlights.",
-          "motion_emphasis": "Subtle ripples and light play.",
-          "loopability": true
-        },
-        {
-          "title": "Glade Light",
-          "visual_description": "Sunbeams pierce through the tree canopy, creating an ethereal glow that bathes the glade.",
-          "emotional_summary": "A feeling of awe and gratitude for nature's beauty.",
-          "camera_framing": "Wide shot capturing the glade and light.",
-          "lighting_palette": "Cool with soft, ethereal highlights.",
-          "motion_emphasis": "Gentle sway of light beams.",
-          "loopability": true
-        },
-        {
-          "title": "Ancient Guardians",
-          "visual_description": "The ancient trees stand as silent guardians of the glade, their leaves rustling softly in the breeze.",
-          "emotional_summary": "A sense of timelessness and connection to the earth.",
-          "camera_framing": "Medium shot focusing on the trees.",
-          "lighting_palette": "Soft greens and cool tones.",
-          "motion_emphasis": "Subtle leaf movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "2b8606b9-9261-4332-8be7-3360e85309a0",
-      "title": "Ethereal Cloud Garden",
-      "description": "A garden nestled among the clouds, where delicate flowers float and sway in the gentle breeze, under a sky of soft pastels.",
-      "emotional_summary": "A whimsical and tranquil scene that evokes a sense of peace and gratitude for life's fleeting beauty.",
-      "ideas": [
-        {
-          "title": "Floating Blooms",
-          "visual_description": "Delicate flowers appear to float above the clouds, their petals softly shimmering in the light.",
-          "emotional_summary": "A moment of wonder and appreciation for beauty in the unexpected.",
-          "camera_framing": "Close-up with a focus on the flowers.",
-          "lighting_palette": "Soft pastels with gentle light.",
-          "motion_emphasis": "Gentle sway of petals.",
-          "loopability": true
-        },
-        {
-          "title": "Cloud Pathway",
-          "visual_description": "A path made of clouds winds through the garden, inviting exploration and reflection.",
-          "emotional_summary": "A whimsical journey of peace and introspection.",
-          "camera_framing": "Wide shot capturing the cloud path and garden.",
-          "lighting_palette": "Soft blues and pinks.",
-          "motion_emphasis": "Subtle cloud movement.",
-          "loopability": true
-        },
-        {
-          "title": "Skyward Glance",
-          "visual_description": "The camera pans upward to reveal the expansive sky, painted in gentle pastel hues.",
-          "emotional_summary": "A feeling of freedom and gratitude for the vastness of the world.",
-          "camera_framing": "Wide shot focusing on the sky.",
-          "lighting_palette": "Soft pastels with a gentle glow.",
-          "motion_emphasis": "Soft sky transitions.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "c29bfc62-d60e-4e6c-bb5a-c8dd805e79ab",
-      "title": "Enchanted Waterfall Haven",
-      "description": "A hidden waterfall in a mystical forest, where the water cascades gently into a crystal-clear pool surrounded by lush greenery.",
-      "emotional_summary": "A scene of enchanting beauty and tranquility, inspiring deep peace and gratitude.",
-      "ideas": [
-        {
-          "title": "Waterfall Cascade",
-          "visual_description": "The waterfall's gentle flow creates a soothing sound, with mist rising from the pool below.",
-          "emotional_summary": "A calming presence that invites peaceful reflection.",
-          "camera_framing": "Medium shot focusing on the waterfall.",
-          "lighting_palette": "Cool blues and greens with soft highlights.",
-          "motion_emphasis": "Gentle water flow and mist.",
-          "loopability": true
-        },
-        {
-          "title": "Mossy Haven",
-          "visual_description": "Lush moss carpets the rocks surrounding the pool, adding to the enchanted atmosphere.",
-          "emotional_summary": "A feeling of connection and gratitude for nature's embrace.",
-          "camera_framing": "Close-up of the moss and rocks.",
-          "lighting_palette": "Soft greens with cool tones.",
-          "motion_emphasis": "Subtle water droplets on moss.",
-          "loopability": true
-        },
-        {
-          "title": "Mystic Pool",
-          "visual_description": "The pool reflects the surrounding forest and sky, creating a tranquil mirror effect.",
-          "emotional_summary": "A serene moment of reflection and peace.",
-          "camera_framing": "Wide shot capturing the pool and reflections.",
-          "lighting_palette": "Cool tones with gentle reflections.",
-          "motion_emphasis": "Soft ripple movement.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
-      "id": "b3a0ee61-880e-4cc6-9425-2d8aac661573",
-      "title": "Celestial Garden of Dreams",
-      "description": "A garden on a floating island under a starlit sky, where celestial flowers glow softly and the air carries a gentle, ethereal breeze.",
-      "emotional_summary": "A dreamlike scene that evokes wonder and gratitude, inspiring a deeper connection to the universe.",
-      "ideas": [
-        {
-          "title": "Starlit Blossoms",
-          "visual_description": "Celestial flowers emit a soft glow, mirroring the stars above.",
-          "emotional_summary": "A magical feeling of unity with the cosmos.",
-          "camera_framing": "Close-up of the glowing flowers.",
-          "lighting_palette": "Soft blues and whites with gentle glows.",
-          "motion_emphasis": "Subtle petal shimmer.",
-          "loopability": true
-        },
-        {
-          "title": "Island Horizon",
-          "visual_description": "The edge of the floating island reveals a vast starry sky and distant nebulae.",
-          "emotional_summary": "A sense of awe and gratitude for the universe's vastness.",
-          "camera_framing": "Wide shot capturing the horizon and sky.",
-          "lighting_palette": "Deep blues with bright star highlights.",
-          "motion_emphasis": "Soft twinkling of stars.",
-          "loopability": true
-        },
-        {
-          "title": "Ethereal Breeze",
-          "visual_description": "A gentle breeze carries petals and leaves, creating a dance of light and shadow.",
-          "emotional_summary": "A tranquil moment of peace and introspection.",
-          "camera_framing": "Medium shot focusing on the breeze's effects.",
-          "lighting_palette": "Soft with ethereal highlights.",
-          "motion_emphasis": "Gentle movement of petals and leaves.",
-          "loopability": true
-        }
-      ],
-      "status": "generated",
-      "generated_at": "2025-11-21T11:24:01.862451",
-      "selected_at": null
-    },
-    {
       "id": "fb7f901b-900b-4e7f-97a7-1f902187b0c2",
       "title": "Sunlit Tatami Corner",
       "description": "A small, lived-in tatami alcove in bright morning light. Shoji screens diffuse warm golden rays across woven straw, a low wooden table, a steaming cup of tea, and a single potted plant. The scene is grounded and photographic, showing tactile surface detail—paper grain, ceramic glaze, wood grain—while keeping composition calm and uncluttered. Motion is minimal: breathing-paced steam, an occasional dust mote, and the faint sway of the plant’s leaves.",
@@ -3799,14 +3153,652 @@
       "status": "generated",
       "generated_at": "2025-11-22T19:29:01.701665",
       "selected_at": null
+    },
+    {
+      "id": "d18dcf5b-25cf-43b3-87a4-05fc4c800d4f",
+      "title": "Hilltop Campus Steps of First Light",
+      "description": "A university hilltop where concrete steps rise between terraced lawns, catching the very first hard lines of morning sun. Grounded, photographic realism lingers on hairline cracks in the steps, chalk ghosts of old equations, and metal railings rubbed bright where countless hands have passed. At the top landing, a single backpack, closed laptop, and slim planner rest beside a stainless bottle, all sitting just inside a blinding strip of light. Below, the campus quadrangle and buildings fall into a soft, hazy blur, turning the steps themselves into the stage for a quiet but determined beginning. The atmosphere is bright and brisk; the strong, angled light creates crisp highlights and deep, graphic shadows that feel like architectural blueprints for the day. As the sun climbs, shadow lines retreat down each riser, visibly measuring the progress from intention to action.",
+      "emotional_summary": "A clear, upward-looking sense of earned potential—every step feels like a concrete, achievable move toward purpose.",
+      "ideas": [
+        {
+          "title": "Blueprint of the Day",
+          "visual_description": "Close framing on the top two steps and landing, where the planner is open to a page titled with a small, handwritten mantra. Fine detail captures the embossed cover, frayed elastic, and ink sheen in the ruled lines. The rail casts a strong, diagonal shadow that cuts across page and concrete, turning the composition into intersecting lines of intention and structure. In the background, the campus dissolves into bokeh geometry: rectangles of windows, soft silhouettes of trees, and a distant flag flicking in the light.",
+          "emotional_summary": "The focus narrows onto the design of a purposeful day—calm, deliberate, and ready to be lived with intention.",
+          "camera_framing": "Medium close-up from slightly above, looking down along the steps so the planner and rail shadow dominate the frame while the campus recesses into depth.",
+          "lighting_palette": "High-exposure golden-white sunlight on the upper landing; hard, cool-edged shadows on mid-gray concrete; soft, desaturated greens and brick reds blurred in the distance.",
+          "motion_emphasis": "Time registered through light: the rail shadow slides steadily across the planner and step edges; pages lift and fall a few millimeters in a rhythmic breeze; distant flags and treetops move in small, repeating arcs.",
+          "loopability": true
+        },
+        {
+          "title": "Ascent of Focus",
+          "visual_description": "A wider view of the entire stair run, from low on the slope looking up. The repeated steps form strong horizontal bands while the railings cut clean diagonals, creating an architectural rhythm. Scattered student figures appear only as soft silhouettes near the top edge, barely moving, so the emphasis remains on the stairs as a path. Dew still glints on the grass margins, and small, crisp details—like a pencil fallen halfway up—anchor the foreground.",
+          "emotional_summary": "Purpose as a climb: the sense that progress is structured, stepwise, and already unfolding in the light.",
+          "camera_framing": "Low, upward-angled long shot with a slight telephoto compression to emphasize parallel lines and the climb.",
+          "lighting_palette": "Bright, directional morning light with high contrast: white-gold highlights on step edges, darker blue-gray shadow planes, saturated emerald grass bands along the sides.",
+          "motion_emphasis": "Shadows shorten down the steps in a visible, smooth gradient; a light breeze combs the grass in slow waves; distant silhouettes at the top occasionally shift weight or adjust bags without breaking the calm.",
+          "loopability": true
+        },
+        {
+          "title": "Rail of Resolve",
+          "visual_description": "The camera locks onto the handrail at mid-flight, capturing its brushed metal texture, tiny spots of rust, and occasional sticker remnants in sharp clarity. The background—descending steps and the blurred quadrangle—is a layered soft-focus depth field. A single hand briefly enters to rest on the rail, fingers tightening with a quiet inhale before releasing and exiting frame, leaving only the rail and shifting highlights again.",
+          "emotional_summary": "A small, embodied gesture of commitment—resolve made visible through touch, then quietly released.",
+          "camera_framing": "Tight side-on close-up along the rail, with a shallow depth of field that turns the world beyond into abstract light bands.",
+          "lighting_palette": "Specular gold highlights that ride along the rail’s length, cool shadowed sides, and a background gradient of soft creams, pale greens, and distant blues.",
+          "motion_emphasis": "The most pronounced motion is the sliding sun-glint that travels the rail’s curve; secondary motion is the brief entrance and exit of the hand and the slow defocus/refocus as the camera breathes with the scene.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "79010bc3-2152-4d7f-b2be-a1bef73ad158",
+      "title": "Morning Architecture Studio of Quiet Resolve",
+      "description": "An upper-floor architecture studio flooded with bright, directional morning light that carves the room into planes of white and shadow. Photographic detail captures parallel drafting tables, foam models, and rolled tracing paper lined along a long, industrial window. One table is clearly active: a set of plans taped down, mechanical pencils neatly aligned, a metal scale rule catching a sharp glint, and a ceramic mug leaving a faint ring. The rest of the room recedes into ordered blur—shelves of models, pinned sketches, and tall plan cabinets. The atmosphere is one of disciplined creativity: purpose expressed through measured lines and precise edges, each shaft of light acting like a spotlight on the act of making.",
+      "emotional_summary": "A focused, professional calm where achievement means slowly giving form to what once only existed in the imagination.",
+      "ideas": [
+        {
+          "title": "Draft of Intention",
+          "visual_description": "The camera lingers over a single sheet of translucent tracing paper pinned over a blueprint. You can see multiple layers of lines—some firm, some tentative—overlapping like the record of evolving thought. Fine-grain realism catches paper fibers, taped corners curling, and minuscule pencil shavings near the title block, where a project name hints at a meaningful community space. Outside the window, the city is blown into a soft, bright haze, making the plan itself the clearest, most real object in frame.",
+          "emotional_summary": "Planning as a deeply human, caring act—choosing to bring structures of meaning into the world.",
+          "camera_framing": "Top-down close-up on the drawing, with the lower edge of the window sill and a strip of sky forming a bright band at the top of frame.",
+          "lighting_palette": "High-exposure sunlight burning through the tracing paper, rendering overlaps in rich cyan-blue and graphite gray; warm reflections from the table surface bounce a subtle amber into the shadows.",
+          "motion_emphasis": "Light slowly migrates across the page, shifting which parts glow; a faint draft causes one corner of the tracing to flex and settle in a repeating, subtle cycle; dust motes rise in the warm air near the window.",
+          "loopability": true
+        },
+        {
+          "title": "Model Shelf Horizon",
+          "visual_description": "A long shelf filled with small, white and cardboard study models extends across the frame like a miniature skyline. Each model, from rough blocks to refined forms, is rendered in crisp detail—scored edges, hand-glued joins, a tiny penciled note on one base. Bright morning light from above and behind carves strong shadows that emphasize volumes and voids. Far beyond the glass, the real city is softened and overexposed, so the models seem almost more solid than reality.",
+          "emotional_summary": "A quiet celebration of incremental progress: each model a milestone of learning what feels true and purposeful.",
+          "camera_framing": "Side-on medium shot at shelf height, lens parallel to the models so they recede in perspective toward the window.",
+          "lighting_palette": "White-gold highlights on model roofs and edges, soft neutral grays in shadow, and a distant overexposed sky gradient from warm yellow near the horizon to pale blue above.",
+          "motion_emphasis": "Sunlight crawls slowly along the row; occasional reflections shimmer on the glass behind; barely perceptible movement of a hanging plan or pinned tracing in the blurred background marks the passing air.",
+          "loopability": true
+        },
+        {
+          "title": "Single Desk Frontier",
+          "visual_description": "A single drafting table near the window becomes the scene’s anchor. The camera captures its entire surface: open sketchbook with concept scribbles, a pinned inspiration photo, a partially assembled cardboard massing model, and a phone with a muted notification light. Outside the glass, cranes and unfinished buildings appear as a bokeh backdrop. The table’s edge and the window frame align into strong linear compositional anchors that echo the city’s grid.",
+          "emotional_summary": "Standing at the frontier where ideas cross into the built world—quietly determined and ready.",
+          "camera_framing": "Three-quarter medium shot from just above desk height, angled so the city outside forms the top third of frame and the desk dominates the bottom two-thirds.",
+          "lighting_palette": "Very bright side light washing the desk; warm, crisp highlights on tools; cooler, bluish grays deeper in the room; city beyond in soft pastel blocks.",
+          "motion_emphasis": "Shadows of the window mullions move across the desk surface and model faces; a page corner lifts and settles; a hanging plant by the window sways gently, marking time.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "ee760df5-abfb-4824-b870-cc3f940782b7",
+      "title": "Riverside Tech Path of Quiet Ambition",
+      "description": "A modern riverside tech district in bright morning, where a clean pedestrian boardwalk runs between glass offices and slow water. Grounded realism zeroes in on crisp concrete pavers, in-ground LED strips, and minimalist benches. On one bench: a slim laptop closed beside a notebook, badge lanyard, and reusable bottle—all catching hard sun along their edges. Across the river, low industrial buildings are softened into luminous blocks, while the glass façades behind the bench mirror the water in fragmented reflections. The environment feels both calm and charged: a place where ambitious projects begin in silence before the day’s noise arrives.",
+      "emotional_summary": "A composed, forward-looking calm—purpose expressed as quiet preparation on the threshold of high-tech work.",
+      "ideas": [
+        {
+          "title": "Bench of First Commit",
+          "visual_description": "The camera isolates the bench and objects, the rest of the world sliding into a layered blur of water and glass. Texture detail emphasizes brushed aluminum, woven strap fibers, and tiny scuffs on the plastic ID badge. A sharp rectangle of sun cuts half the bench into intense brightness, leaving the other half in soft shade—like a literal divide between rest and action, thought and execution.",
+          "emotional_summary": "The moment just before you ‘push to production’ on your day—intent clear, distractions tuned out.",
+          "camera_framing": "Medium close-up at bench height, slightly angled toward the river so background layers stack: bench, railing, water, opposite bank.",
+          "lighting_palette": "High-contrast golden-white light on metal and plastic; cool blue and muted teal reflections dancing in the shaded halves; the river a soft silver-gold band.",
+          "motion_emphasis": "Reflected light from the river ripples slowly across the underside of the bench and the bottle’s surface; the lanyard strap occasionally lifts a few millimeters in a mild current of air; the sun patch gradually migrates across the seat slats.",
+          "loopability": true
+        },
+        {
+          "title": "Data-Glass Reflections",
+          "visual_description": "The shot turns to the office façade behind the walkway: full-height glass capturing ghosted reflections of river, sky, and pedestrians. Through the glass you can just make out empty workstations, glowing monitors in sleep mode, and a whiteboard covered in diagrams. The reflections of flowing water overlay wireframe sketches inside, visually merging natural motion with the abstract lines of code and diagrams.",
+          "emotional_summary": "A visual metaphor for aligning human flow and digital systems—purpose framed as making complexity feel as smooth as the river.",
+          "camera_framing": "Medium-long shot facing the building, taken from an oblique angle so both reflection and interior are visible in overlapping layers.",
+          "lighting_palette": "Bright, neutral daylight with cool blues in the glass, white glints on mullions, and soft interior fluorescents heavily desaturated by reflection.",
+          "motion_emphasis": "Water ripples move as dynamic patterns across the glass; nearby trees cast slowly waving shadows; interior computer standby lights blink faintly at a calming, regular pace.",
+          "loopability": true
+        },
+        {
+          "title": "Boardwalk Horizon of Tasks",
+          "visual_description": "Looking down the length of the riverside path, repeating benches, light poles, and railing posts create a strong linear rhythm that stretches into the distance. Occasional commuters appear as backlit silhouettes, but the path in the nearest third of frame is empty except for long, crisply defined shadows and one small notebook lying near the railing, open to a clean checklist page. The river runs parallel, its surface smooth with broad, bright streaks of reflection.",
+          "emotional_summary": "Seeing your to-do list not as a burden, but as a clear, navigable path aligned with a larger flow.",
+          "camera_framing": "Low, eye-level long shot with a mild wide lens to emphasize depth and converging lines along the boardwalk and rail.",
+          "lighting_palette": "Hard, golden morning light from one side, throwing long, cool-edged shadows; the river a luminous mix of white-gold and slate; distant architecture in slightly hazy beige and gray blocks.",
+          "motion_emphasis": "Strong but graceful environmental motion: reflected light bands on the water drift downstream; parallel shadows creep across the paving; an occasional cyclist silhouette glides through the far background without breaking the composition’s stability.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "85c2ffa0-61e8-4f33-8884-2f29bc137a58",
+      "title": "Inner Courtyard Workshop of Living Craft",
+      "description": "An industrial-yet-warm inner courtyard shared by small workshops—woodworking, bicycle repair, ceramics—bathed in high, slanting morning sun. Grounded realism revels in surface detail: rough brick walls, steel-framed windows, concrete floors with sawdust halos around a workshop doorway. A central worktable holds a partially assembled wooden object—a chair or instrument—along with hand tools carefully arranged. Around the courtyard, open doors reveal layered, out-of-focus interiors with their own projects in progress. The whole space feels like a living ecosystem of making, where each craftsperson is quietly pursuing their own thread of purpose within a shared architecture.",
+      "emotional_summary": "A sense of belonging through craft—achievement measured in tangible, well-used objects and shared, wordless pride.",
+      "ideas": [
+        {
+          "title": "Grainlines of Effort",
+          "visual_description": "The camera focuses on the wooden piece on the central table: fine grain running along a curved component, pencil layout marks still faintly visible, clamp pads pressing gently at the joints. Metal tools—chisels, square, marking gauge—frame the object like a compass rose pointing inward. Sawdust catches the light in tiny, bright specks along the table edge.",
+          "emotional_summary": "The satisfaction of seeing your efforts crystallize into something tactile and enduring.",
+          "camera_framing": "Top-angled medium close-up, table filling most of the frame, with background doors and walls reduced to soft planes of color and light at the edges.",
+          "lighting_palette": "Bright, warm light on the wood surface, deep but soft-edged shadows under tools, muted reds and browns in brick and rust tones in the blurred periphery.",
+          "motion_emphasis": "Sunlight creeps across the tabletop, progressively revealing and then passing by grain details; micro-dust in the air glitters intermittently; a nearby hanging lamp cord sways imperceptibly from an earlier movement.",
+          "loopability": true
+        },
+        {
+          "title": "Doorways of Parallel Purpose",
+          "visual_description": "A wider shot takes in three open workshop doors around the courtyard. Each reveals a different craft in mid-process—hanging bicycle frames, racks of drying pots, a fabric banner in progress—though all are kept a stop or two softer than the courtyard foreground. The geometry of door frames, beams, and windows creates a layered grid that feels thoughtfully composed, like a cross-section of human focus. In the center, a single plant in a rough concrete pot breaks the rigidity with organic lines.",
+          "emotional_summary": "An affirmation that many forms of purposeful work can coexist side by side, each valid in its own way.",
+          "camera_framing": "Static wide shot from a corner vantage, capturing two perpendicular walls and the open sky rectangle above, with the central table low in the frame.",
+          "lighting_palette": "High-exposure sunlight dappling the courtyard; cool, bluish shadows under eaves; warm artificial light spilling gently from one interior door; subtle green from the central plant.",
+          "motion_emphasis": "Distinct but gentle motions in each doorway: a wheel slowly spinning on a stand, a kiln vent fan rotating, a hanging fabric panel shifting; outside, the sun patch in the courtyard gradually expands and shifts.",
+          "loopability": true
+        },
+        {
+          "title": "Toolwall Resolve",
+          "visual_description": "Inside one workshop, a pegboard wall of tools takes center stage: hammers, planes, calipers, brushes, all precisely hung. The realism is meticulous—worn handles, tiny chips in paint, measuring marks rubbed thin where fingers usually grip. A clipboard with a sketched idea and a few check marks hangs at the edge, visibly mid-process. The courtyard is glimpsed as a bright, abstract rectangle of light through a side window.",
+          "emotional_summary": "Order and readiness as a quiet, self-chosen discipline that supports deep, meaningful work.",
+          "camera_framing": "Medium close-up, straight-on, flattening the tool wall into an almost graphic composition, with the window glow as a lateral accent.",
+          "lighting_palette": "Indirect but bright morning light producing soft shadows behind tools; muted browns, steels, and soft blacks, with a warm highlight on the clipboard paper.",
+          "motion_emphasis": "Light reflections crawl slowly across metal surfaces; a paper corner on the clipboard lifts and settles with a faint breeze from the open door; distant courtyard motions (dust, shadows) are visible only as soft flickers in the window rectangle.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "baa38c61-427e-4bf2-841c-b27620d48b2b",
+      "title": "Skyline Rail of Morning Resolve",
+      "description": "On the roof level of a mid-rise office tower, a narrow observation walkway runs behind a sturdy steel-and-glass safety rail. The bright morning city stretches beyond: towers, cranes, and distant hills bathed in high-exposure gold. Grounded, photographic detail emphasizes the rail’s brushed steel top, fine scratches and weather marks, and the gridded pavers underfoot. A small, standing-height notebook and pen rest on the rail, pages occasionally flipping in the wind like a visible list of promises to oneself. The space is both exposed and contained: the rail defines a hard boundary while the view presents a layered, open future.",
+      "emotional_summary": "A poised, expansive sense of readiness—standing at the edge of what you’ll build and contribute, with the city as witness.",
+      "ideas": [
+        {
+          "title": "Edge of the Grid",
+          "visual_description": "The camera clings to the rail and its vertical balusters, turning the city below into a blurred, luminous tapestry. Raindrop spots dried from a previous day mark the glass panels; a small sticker with a motivational slogan half-peeled remains on the metal. The notebook lies open to a page divided into two columns: “Today” and “Later,” with a few items already checked. Pen lines are crisp, slightly indented into the paper surface.",
+          "emotional_summary": "Clarity in prioritization—an honest, grounded relationship between immediate action and longer-term purpose.",
+          "camera_framing": "Medium close-up along the rail’s length, with the notebook slightly off-center and the skyline occupying the upper third of the frame in soft focus.",
+          "lighting_palette": "Intense, warm white light highlighting the rail edges and paper; glass panels pick up cool blue reflections of the sky; the city beyond becomes a palette of desaturated beige, gray, and muted green blocks.",
+          "motion_emphasis": "A firm breeze pulls the notebook cover and a few pages into a steady flutter cycle; moving light reflections from passing clouds travel in broad strokes across the rail and glass; long shadows of balusters shift across the pavers.",
+          "loopability": true
+        },
+        {
+          "title": "City Layers of Intention",
+          "visual_description": "A more open frame captures the entire city panorama, the rail and a corner of the rooftop foreground forming a strong lower border. Antennas, rooftop water tanks, and construction cranes step back in receding layers toward misty hills; sunlight flashes off a few high windows in rhythmic glints. The notebook is now a small but visible element at frame right, its white pages a quiet counterpoint to the complex cityscape.",
+          "emotional_summary": "Feeling small but not insignificant—your personal list of tasks nested within the vast, ongoing story of the city.",
+          "camera_framing": "Wide shot from a slightly elevated position, camera tilted down just enough so the rooftop edge forms a clear anchor while keeping most of the frame filled with sky and buildings.",
+          "lighting_palette": "Bright, nearly white sky at the top fading to soft blue; a line of golden haze at the horizon; buildings in light gray, pale tan, and cool blue shadows, with occasional hot specular whites.",
+          "motion_emphasis": "Subtle yet continuous: faint plume from a distant stack, slow crawl of tiny vehicles on far roads, occasional glint shifts on glass; in the foreground, the notebook pages relax and flatten between gusts.",
+          "loopability": true
+        },
+        {
+          "title": "Footing of Commitment",
+          "visual_description": "Attention drops to the walkway itself—shoes placed near the notebook, laces neatly tied, soles slightly worn. The pavers reveal their texture: anti-slip scoring, tiny embedded stones, a hairline crack filled with sprouting moss. The rail’s shadow cuts a dark, stable diagonal across the ground like a drawn underline beneath the scene. The shoes face outward toward the city, still and ready.",
+          "emotional_summary": "Solid footing at the edge of big ambitions—a reminder that purpose is lived step by literal step.",
+          "camera_framing": "Low, near-ground close-up oriented toward the shoes and rail shadow, with only a thin strip of out-of-focus skyline at the top of frame.",
+          "lighting_palette": "Harsh yet clean morning sunlight on the shoes and pavers; strong cool shadows in the scoring; muted blues and whites from the sky reflected in nearby glass surfaces, just barely visible.",
+          "motion_emphasis": "Long, narrow shadow lines slide slowly across the pavers; a stray leaf tumbles along the walkway in predictable, looping arcs; the fabric of the shoe tongue shifts minutely in the breeze.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "0454f932-e236-4952-8a0a-f8f4ea91a94b",
+      "title": "Glass Lab Corridor of First Breakthrough",
+      "description": "A bright laboratory corridor connects several research rooms in a modern institute. Floor-to-ceiling glass partitions reveal glimpses of benches, sample racks, and whiteboards crowded with formulas and diagrams. The corridor itself is unexpectedly warm: pale wood benches, a potted tree at the central junction, and a wall of windows letting hard morning sunlight streak in. Near the window, a small side table holds a closed lab notebook, safety goggles, and a reusable coffee cup, all meticulously rendered with grounded detail. It’s a place between intense focus and reflection—where insight often arrives while you’re not trying to force it.",
+      "emotional_summary": "Quiet, evidence-based hope—the sense that persistent, careful work will eventually yield meaningful discoveries.",
+      "ideas": [
+        {
+          "title": "Whiteboard Crossroads",
+          "visual_description": "The camera faces a large whiteboard just inside one lab, seen through the glass partition. Marker lines form intricate networks of arrows, symbols, and graphs, some parts erased and rewritten so often that faint ghosts of previous ideas remain. A small, boxed phrase—“Why this matters”—anchors one corner, underlined twice. Reflections of corridor light and the potted tree overlay the writing, merging scientific abstraction with organic life.",
+          "emotional_summary": "A reminder that complex, technical work is ultimately tied to human and ecological well-being.",
+          "camera_framing": "Medium shot square-on to the glass and whiteboard, creating a nearly flat, poster-like composition with layered reflections.",
+          "lighting_palette": "Bright, neutral white corridor light; slightly bluish daylight reflections; colored marker lines in red, blue, and green softened by the glass; subtle warm hue from reflected wood bench.",
+          "motion_emphasis": "Reflected leaves of the potted tree sway lazily over the equations; a corridor light reflection slides gradually as the sun angle changes; condensation or cleaning streaks on the glass catch and release highlights.",
+          "loopability": true
+        },
+        {
+          "title": "Window Nook Calibration",
+          "visual_description": "At the corridor’s end, a deep window recess forms a small sitting nook with a bench and narrow ledge. A tablet with a half-finished graph, a lab notebook, and a pen lie on the ledge, while a lab coat is folded beside them. Beyond the glass, treetops and neighboring buildings glow in strong morning light, edges softened by slight overexposure. The bench’s wooden grain and slightly worn cushion surface are rendered in precise detail.",
+          "emotional_summary": "A purposeful pause to recalibrate—stepping back to see the bigger picture after long hours of detail work.",
+          "camera_framing": "Three-quarter medium shot from slightly above bench level, framing both interior ledge and exterior view in a balanced split.",
+          "lighting_palette": "Intense golden sun pouring through the window, high contrast between lit and shaded bench; corridor behind in cooler, controlled tones; outside greenery vibrant but slightly blown at the edges.",
+          "motion_emphasis": "Light pattern from the window mullions move steadily across the notebook and cushion; distant leaves outside move in gusts, but the bench area remains still; an indicator light on a nearby wall panel blinks slowly.",
+          "loopability": true
+        },
+        {
+          "title": "Sample Rack Horizon",
+          "visual_description": "Looking lengthwise down the corridor, the camera aligns with a series of glass-fronted rooms where tall sample racks and instruments stand in staggered depth. Each rack is a grid of small, neatly labeled containers or tubes, edges catching precise sparks of light. The corridor floor, polished to a soft shine, mirrors faint silhouettes of racks and the potted tree at center, blending order and organic presence.",
+          "emotional_summary": "A visual of collective effort—small, careful steps distributed across time and teams building toward something larger than any individual.",
+          "camera_framing": "Long lens shot from one end of the corridor, flattening depth slightly so repeating frames and racks form a layered pattern.",
+          "lighting_palette": "Cool white interior lights with strong, warm morning beams cutting diagonally from side windows; subtle teal reflections in equipment, neutral grays and whites dominating with accents of color from labels and caps.",
+          "motion_emphasis": "Reflections of leaves and passing clouds slide slowly along glass fronts and polished floor; a digital readout in the background increments at a calm, regular pace; the tree’s shadow on the wall thickens and thins as sun angle changes.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "147c166d-b183-4763-8c66-2042eeb69a72",
+      "title": "Auric Meridian Stair of Living Sky",
+      "description": "(OTHERWORLDLY / MYSTICAL) A stone staircase spirals gently around an open shaft that seems to rise through layers of sky rather than a building. Each landing is a small balcony of grounded realism: weathered stone, iron railings, and a simple bench with a slim journal and compass resting beside a lantern. Yet beyond the railings, instead of interior walls, soft bands of morning sky—gold, pale blue, and faint cloud rivers—flow vertically. At some levels, translucent constellations drift by at walking pace like diagrams of purpose drawn in light. Standing on any step, you can look up and see the stairs vanish into a luminous vanishing point, or down into a soft, glowing abyss. It’s a place that feels like climbing inside the concept of direction itself.",
+      "emotional_summary": "A contemplative, awe-tinged sense that one’s life path is part of a much larger, luminous structure of meaning.",
+      "ideas": [
+        {
+          "title": "Compass Landing",
+          "visual_description": "On one mid-level landing, the journal and brass compass become the focal points. The compass needle spins for a brief moment, then settles, even though there is no obvious north. Close-up detail shows tiny scratches on its lid, worn leather on the journal spine, and a faint, embossed symbol on the cover. Beyond the rail, a slow river of clouds drifts upward, reflecting golden light that paints the stone with moving gradients.",
+          "emotional_summary": "The feeling of choosing a direction with humility, knowing that guidance comes from beyond your limited vantage point.",
+          "camera_framing": "Medium close-up on the landing floor and rail, shot slightly downward; the sky shaft forms a soft, bright void beyond the rail bars.",
+          "lighting_palette": "Warm, glowing gold from the passing cloud-river, cooler blue-white ambient from the surrounding sky; stone in neutral grays kissed by shifting highlights; brass compass catching hot, white-gold points.",
+          "motion_emphasis": "Clouds outside rise in a continuous, gentle flow; light reflections roam across the compass face and journal cover; the lantern’s inner crystal pulses in a faint, breathing rhythm.",
+          "loopability": true
+        },
+        {
+          "title": "Spiral of Horizons",
+          "visual_description": "The view pulls back to reveal multiple stair turns, each landing a small shelf of lived-in details: a folded coat here, a small potted sapling there, a vessel of water further up. The spiral’s stone and railings are corporeal and heavily textured, yet the surrounding sky shifts subtly in color and density the higher it goes, hinting that each level represents a different ‘layer’ of understanding or purpose. Faint, geometric constellations trace across the sky bands, like blueprints made of starlight.",
+          "emotional_summary": "An embodied sense of progression—every ascent a quiet leveling-up in perspective and responsibility.",
+          "camera_framing": "Wide vertical shot looking along the central axis of the shaft from a lower level, so the stairs coil upward and downward into bright vanishing points.",
+          "lighting_palette": "Gradient palette: warm gold and soft peach below, moving through neutral daylight and into cooler, pale blues above; stone constant in muted gray-beige, only its highlights changing hue.",
+          "motion_emphasis": "The sky bands drift at different speeds and directions, creating subtle parallax; tiny motes of light peel off the constellations and fall slowly past; the lanterns on various landings flicker in a shared, slow cadence.",
+          "loopability": true
+        },
+        {
+          "title": "Step of Decision",
+          "visual_description": "The camera isolates a single step where a faintly luminous glyph is carved into the stone riser—half worn away by countless feet. Dust grains and small chips around the carving are sharply detailed. Beyond, in defocus, a vertical streak of bright dawn light descends like a pillar from above, intersecting the next landing. A stray page from the journal lies nearby, edges glowing softly as if imbued with recalled choices.",
+          "emotional_summary": "Recognition of pivotal moments that seemed small at the time but quietly redirected your path.",
+          "camera_framing": "Tight, low close-up on the step edge and carving, with the luminous pillar and landing occupying a soft, vertical band at the back of frame.",
+          "lighting_palette": "Focused, warm, almost white light on the glyph and page; surrounding stone bathed in cooler gray-blue; distant pillar a saturated, vertical gold gradient.",
+          "motion_emphasis": "Tiny dust motes rise when an unseen step is implied, then settle; the glow on the glyph pulses gently; the distant light pillar slowly narrows and widens as if breathing.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "f7bb2bd8-c53c-4276-b28b-bdeae3726ab0",
+      "title": "Cloud-Forge Atrium of Purposeful Mechanism",
+      "description": "(OTHERWORLDLY / MYSTICAL) A colossal yet gentle atrium floats within a bright, open sky, its floor formed by interlocking stone platforms suspended above a slowly swirling cloud sea. From the high vaults hang immense, translucent gears and ring-like orbits made of glass and pale brass, turning at glacial speeds. Each gear tooth is etched with tiny symbols and diagrams, rendered with tactile detail, while between the mechanisms float slender walkways lined with low benches, journals, and simple tools. Light pours from all directions—no single sun—casting shifting, overlapping shadows of gears and rails on stone and cloud alike. The place feels like a living model of cause and effect, where every purposeful action, no matter how small, finds its place in a larger, harmonious machinery.",
+      "emotional_summary": "A grounded awe at the interconnectedness of effort—how individual purpose contributes to a vast, quietly intelligent whole.",
+      "ideas": [
+        {
+          "title": "Bench Beneath the Gear",
+          "visual_description": "Below a massive, semi-transparent gear, a modest stone bench holds an open book of sketches and notes, a compass, and a small mechanical prototype. The gear’s slow rotation casts moving arcs of shadow and refracted light across the pages, so diagrams and marginalia alternately glow and dim. Through the translucent material, drifting clouds are visible, giving the impression that the mechanism both reveals and filters the sky.",
+          "emotional_summary": "Feeling yourself working ‘under’ greater patterns—contributing to something complex without needing to see every part of it.",
+          "camera_framing": "Medium shot at bench height, looking slightly upward so the great gear dominates the upper half of the frame, bench and objects grounding the lower.",
+          "lighting_palette": "Soft, diffused gold and white light from all sides; cool, desaturated blues in distant clouds; subtle prismatic flares in the gear edges casting pastel hints onto the bench.",
+          "motion_emphasis": "Gear rotation is very slow but constant; light bands travel across the open book; the prototype’s tiny suspended parts vibrate faintly with each invisible tick of the larger mechanism.",
+          "loopability": true
+        },
+        {
+          "title": "Orbital Walkway",
+          "visual_description": "A slender stone path curves through the atrium’s open space, railings on either side opening directly onto luminous cloud depths. Overhead, ring-like orbits studded with small, glowing nodes revolve on different planes, forming a choreography of ellipses. Along the path, evenly spaced plinths hold objects of craft and knowledge—an astrolabe, a carved wooden figure, a small plant thriving in a shallow basin—each lit by its own narrow column of light.",
+          "emotional_summary": "Walking among the orbits of countless intentions and outcomes, aware that your own steps create gentle ripples in that dance.",
+          "camera_framing": "Wide, slightly elevated tracking shot along the walkway, following its curve as rings sweep slowly above and the cloud sea churns far below.",
+          "lighting_palette": "Predominantly soft white-gold with occasional brighter beams; pale brass of orbits against a muted blue-white sky; object plinths in more saturated, warm highlights that draw the eye.",
+          "motion_emphasis": "Rings rotate at different speeds, creating intricate overlapping shadows; cloud surfaces below roll in broad, slow pulses; light columns lengthen and shorten as if synced to a vast, measured breath.",
+          "loopability": true
+        },
+        {
+          "title": "Glyph-Toothed Wheel",
+          "visual_description": "A tight focus on a section of a huge brass gear tooth, each face etched with tiny, glowing glyphs that resemble equations, stories, and maps all at once. The surface bears fine scratches and a soft patina, grounding it in physicality. As the gear turns, the glyphs drift past frame, their glow rising as they enter the main light and fading as they exit. Below, out of focus, a group of benches and small desks are arranged like quiet study stations.",
+          "emotional_summary": "The sense that every meaningful insight or story becomes part of the shared machinery that keeps the world moving.",
+          "camera_framing": "Extreme close-up gliding along the gear’s perimeter, with a shallow depth of field that keeps attention on a few teeth at a time.",
+          "lighting_palette": "Warm metallic gold tinged with faint inner luminosity for the glyphs; surrounding space cooler and more neutral, with hints of soft blue from the skies beyond.",
+          "motion_emphasis": "Steady linear motion of the gear along frame; glyph glows pulse gently as they cross a virtual meridian; soft flickers of reflected light ripple along neighboring teeth and down into the blurred atrium below.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-22T20:01:29.632331",
+      "selected_at": null
+    },
+    {
+      "id": "367c02ce-4a53-4ad9-899c-79dc62f0c9b9",
+      "title": "Subway Car Ember of Realization",
+      "description": "A nearly empty late-evening subway car becomes a cocoon for a quiet, life-altering thought. Overhead lights are dimmed to a muted amber, leaving corners to fade into velvety blues. Vinyl seats, brushed metal poles, and scratched windows are rendered in grounded anime realism—scuffs, fingerprints, route maps curling at the edges. At the center of the frame, a single seat holds an open notebook and uncapped pen, a soft pool of light resting on the page like a fragile ember of clarity. Outside, tunnels and station lights streak by as abstract ribbons of orange and teal, dissolving into painterly blur. The whole car feels like it’s drifting between versions of the self, suspended in introspective motion.",
+      "emotional_summary": "The mood is cocooned, introspective, and slightly tender—an intimate bubble where a quiet but decisive internal shift is allowed to surface and take root.",
+      "ideas": [
+        {
+          "title": "Window Reflection Moment",
+          "visual_description": "Camera lingers on the side window: the viewer sees a layered reflection of interior seats, the open notebook, and passing tunnel lights, all overlapping into a soft collage. Condensation halos the glass edge where a hand might have rested; a tiny droplet crawls downward, catching saffron and cyan streaks from passing ads. Outside, station pillars flash by as elongated smears, never resolving into detail.",
+          "emotional_summary": "A sense of seeing oneself from the outside—gently disoriented but deeply honest, like glimpsing a truer version through layered glass.",
+          "camera_framing": "Medium-close shot from slightly behind and beside the notebook seat, focusing on the window and its reflections, with the notebook softly in foreground blur.",
+          "lighting_palette": "Low, warm interior ambers and soft whites contrasted with cool, desaturated blues and teals outside; high contrast at the window edge, interior kept in gentle half-shadow.",
+          "motion_emphasis": "Slow parallax of reflections, passing rhythmic light bands from tunnel fixtures, and the almost imperceptible creep of a condensation droplet; camera moves in a quiet, lateral glide.",
+          "loopability": true
+        },
+        {
+          "title": "Notebook Spotlight Epiphany",
+          "visual_description": "The notebook lies open on cracked vinyl, its pages slightly warped. One overhead light flickers softly, then stabilizes into a warm spotlight just above the journal, while the rest of the car sinks a step darker. A pen lies diagonally on freshly written lines; ink glints where still drying. As the train passes under intermittent station lighting, a gentle band of cooler light rolls across the page, catching the pen clip and the curve of letters.",
+          "emotional_summary": "An intimate, private feeling of ‘this is the thought I’ve been orbiting for years’ finally captured in words.",
+          "camera_framing": "Tight top-down shot on the seat, notebook filling most of frame; background seats and poles appear only as blurred edges at the periphery.",
+          "lighting_palette": "Dominant warm amber pool on the notebook, with occasional soft, cooler passes of bluish station light; deep, chocolatey shadows around the seat edges.",
+          "motion_emphasis": "Very subtle flicker in the overhead light, slow rocking of the train causing minute shifts in pen and page shadows, and passing bands of station light gliding across the notebook.",
+          "loopability": true
+        },
+        {
+          "title": "End-of-Car Solitude",
+          "visual_description": "From the far end of the car, the camera looks down the central aisle: rows of empty seats recede into soft darkness, broken only by the glowing patch where the notebook rests. Advertisements above the windows hum in gentle desaturation; a single digital line map pulses faintly. Outside the windows, lights smear into horizontal strokes, framing the interior in moving brushwork.",
+          "emotional_summary": "A sense of being alone but safely held by motion itself—like the world has briefly stepped aside to let insight arrive.",
+          "camera_framing": "Long lens shot down the aisle, compressing distance so the glowing notebook seat becomes a visual anchor at the center; slight low angle for subtle reverence.",
+          "lighting_palette": "Muted car interior in tobacco browns, desaturated greens, and soft grays, punctuated by the warmer amber pool around the notebook and cooler blue-gray streaks outside.",
+          "motion_emphasis": "Gentle, rhythmic sway of hand straps, soft oscillation in the aisle reflections, and distant flicker of the route map; camera holds mostly still to emphasize the train’s breathing motion.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "d17e02a5-45f6-4890-94f5-68a9541cf0c7",
+      "title": "Rain-Lit Apartment Corner of Late Insight",
+      "description": "A small city apartment at night, lit only by a streetlamp filtering through rain-streaked glass and a desk lamp dimmed to a dusky glow. In one corner, a low table, cushion, and floor plant create a makeshift sanctuary. The table holds an open notebook, a half-finished cup of tea, and a small lamp shaded by linen, casting a soft, circular spotlight. Beyond the window, neon signage and car lights bleed into abstract bokeh through raindrops, sliding down in slow trails. The air carries a hushed, cinematic weight—this is the hour when something finally makes sense after months of quiet struggle.",
+      "emotional_summary": "A warm, contemplative solitude that feels like sinking into oneself and emerging with a calmer, truer direction.",
+      "ideas": [
+        {
+          "title": "Window Veil Contemplation",
+          "visual_description": "The camera fixes on the windowpane: raindrops gather and merge, then slowly trace paths downward. Behind them, blurry city lights in distant magentas and cyans breathe in brightness and fade. Reflected faintly on the glass, the notebook’s pale pages hover over the city glow like a second, interior skyline.",
+          "emotional_summary": "A gentle overlap of outer chaos and inner coherence—the sense that the storm outside is being rearranged into meaning within.",
+          "camera_framing": "Close shot of the window from inside, the journal visible only as an out-of-focus reflection at the lower edge of frame.",
+          "lighting_palette": "Cool, blue-gray rain tones outside contrasted with a soft, amber-orange interior; neon bokeh adds muted magenta and teal accents.",
+          "motion_emphasis": "Slow, continuous raindrop trails, breathing pulses of distant signage, and a barely perceptible camera drift inward toward the glass.",
+          "loopability": true
+        },
+        {
+          "title": "Desk Lamp Island",
+          "visual_description": "The notebook, pen, and cup form a small, glowing island amid surrounding darkness. Steam curls faintly from the tea, catching the lamp’s edge light before fading into the room’s shadow. Handwritten lines fill only the bottom half of the page, the upper portion left blank, lit like a future gradually revealing itself.",
+          "emotional_summary": "A tender sense of unfinished but hopeful clarity—insight has arrived, but there’s space left for becoming.",
+          "camera_framing": "Medium-close overhead at a slight diagonal, framing the lamp shade edge, notebook, and cup as a tight triangular composition; the rest of the table disappears into soft vignette.",
+          "lighting_palette": "Deep, honeyed amber around the notebook fading into rich sienna and eggplant shadows; reflected cooler tones from the window subtly kiss the cup’s rim and pen clip.",
+          "motion_emphasis": "Gentle, looping steam curls, tiny shimmer of light on the ink as if still drying, and an almost invisible shift in shadow edges as cars pass outside.",
+          "loopability": true
+        },
+        {
+          "title": "Corner Refuge Perspective",
+          "visual_description": "The corner is seen from across the room: faint outlines of a sofa and bookshelf fall into shadow, while the low table, cushion, and plant sit under a tender cone of light. Beyond them, the window glows dimly, rain-rendered city flickering as a soft, distant nebula.",
+          "emotional_summary": "A feeling of having carved out a small, protected interior harbor where vulnerable truths can surface safely.",
+          "camera_framing": "Wide shot from floor level, slightly off-axis, with foreground framing from a blurred chair back or doorframe to heighten intimacy.",
+          "lighting_palette": "Dominant dark charcoals and deep blues with a single amber pool; subtle green cast on the plant, and faint electric cyan bleed from the city through the window edges.",
+          "motion_emphasis": "Slow sway of the plant leaves from a barely-there draft, distant cloud-like pulses of color outside, and a tiny, steady ripple in tea surface reflections.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "1b4a8398-5c6a-40e0-a588-ceb7121b89b4",
+      "title": "Backstreet Lantern Workshop of Quiet Study",
+      "description": "Tucked behind a narrow alley, a tiny lantern workshop glows like a secret hearth in the late evening. Inside, shelves of half-finished paper lanterns, brushes, and pigment bowls are rendered with soft, tactile realism. A single low workbench near a frosted window hosts a small stack of open books, design sketches, and a notebook where reflections—not designs—are written. Overhead, a single warm lantern hangs low, its light falling in a circular gradient that leaves the ceiling lost in indigo shadow. Outside the glass, the alley’s sodium light and distant signage become diffused blurs, turning the workshop into a cocoon for slow learning and sudden understanding.",
+      "emotional_summary": "Calm, craft-filled introspection where the mind finds clarity in the patient repetition of making.",
+      "ideas": [
+        {
+          "title": "Brush and Margin Notes",
+          "visual_description": "Close on a page where design diagrams end and handwritten musings begin in the margins. A fine brush lies across the gutter, its bristles stained with vermilion. Faint droplets of diluted pigment pool on a ceramic dish nearby, trembling with each distant footstep outside. The lantern’s glow arcs across the paper, creating a gradient from warm gold to smoky brown at the edges.",
+          "emotional_summary": "The tender overlap of intellect and intuition—technical lines giving way to honest, messy thought.",
+          "camera_framing": "Tight diagonal shot across the open notebook and sketch pages, foreground anchored by the brush, background lanterns blurred into soft orbs.",
+          "lighting_palette": "Warm, candle-like amber around the writing, with cooler, inky blues encroaching from the paper’s far edge; subtle red-orange accents from pigment stains.",
+          "motion_emphasis": "Gentle quiver in pigment puddles, tiny rocking of the brush as the table subtly responds to alley vibrations, and slight shimmer of lantern light across inked lines.",
+          "loopability": true
+        },
+        {
+          "title": "Lanterns in Soft Focus",
+          "visual_description": "Rows of lanterns hang from a ceiling beam, their forms soft and rounded. Only the nearest lower edge is in focus—the hand-tied knot in the cord, a slight wrinkle in the paper. Beyond, overlapping silhouettes fade into warm, overlapping halos that gently pulse as the flame within shifts.",
+          "emotional_summary": "A sense of being surrounded by many small, steady sources of wisdom—each imperfect but luminous.",
+          "camera_framing": "Medium shot angled upward along the row of lanterns, foreground knot in crisp detail, background lanterns retreating into blur and bokeh.",
+          "lighting_palette": "Dominant warm oranges and ochres with thin lines of deep brown in cords and beams; subtle hints of cool gray-blue from the frosted window in the far background.",
+          "motion_emphasis": "Slow, nearly synchronized sway of lanterns, gentle breathing-like brightening and dimming of inner flames, and drifting dust motes crossing the light cones.",
+          "loopability": true
+        },
+        {
+          "title": "Frosted Glass Threshold",
+          "visual_description": "The frosted window shows only faint silhouettes of alley life: an umbrella passing, a bicycle pausing, distant signage pulsing. Inside, the outline of the workbench and books appears as a paler, softer block against the warm light. Occasionally, a raindrop tracks down the outside, catching light from both worlds in a tiny glowing trail.",
+          "emotional_summary": "The sense of choosing the quiet, inner room over the rushing world—of deliberate withdrawal to deepen understanding.",
+          "camera_framing": "Medium-wide, straight-on shot of the window from inside, lower frame edge catching the top of the workbench and a corner of the open notebook.",
+          "lighting_palette": "Cool, desaturated blue-gray on the outer glass with soft amber spill from inside creating a warm halo; alley lights add occasional muted red and green blurs.",
+          "motion_emphasis": "Shadow silhouettes gliding past, slow raindrop runs, and the very gentle oscillation in brightness as lantern light shifts within the room.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "913a0c53-76a7-4125-a8aa-03d1eb17deaf",
+      "title": "Canalside Attic Room of Gentle Realization",
+      "description": "Above a sleepy canal, an old wooden attic room glows in deep, low light. Sloped beams frame a small dormer window overlooking dark water and scattered reflections of distant shop signs. Inside, a futon, low desk, and stacks of worn books share the narrow space. The desk hosts an open notebook, a ceramic lamp with a soft, focused glow, and a small cassette player or old radio producing faint, lo-fi ambience. Wooden floorboards bear scratches and faded paint lines, their textures lovingly detailed. The room feels like a retreat where the slow sound of water and muffled city hum make space for subtle, life-steering realizations.",
+      "emotional_summary": "A nostalgic, sheltering quiet that invites deep reflection and soft, enduring insight.",
+      "ideas": [
+        {
+          "title": "Waterlight on the Ceiling",
+          "visual_description": "From the futon’s perspective, the camera looks up: rippling reflections from the canal dance faintly along the sloped ceiling, a pale cyan superimposed on the warm wood. Thin cracks and old nail heads catch these shifting patterns, turning aging beams into a moving map of light. The lamp’s glow adds a localized amber patch, where the water’s light softens into gentle gold.",
+          "emotional_summary": "Feeling held between currents—past and future—while suspended in a timeless, safe present.",
+          "camera_framing": "Low angle from pillow height, wide enough to show the intersection of beams and the moving light texture across them.",
+          "lighting_palette": "Deep, warm browns and umbers in the wood, overlaid by soft cyan and teal water reflections, plus a central amber glow from the lamp.",
+          "motion_emphasis": "Slow, looping ripples of light drifting across beams, nearly imperceptible shifts as boats pass below, with the camera holding quietly to let patterns breathe.",
+          "loopability": true
+        },
+        {
+          "title": "Desk Edge Focus",
+          "visual_description": "The desk’s edge—chipped and glossy from years of touch—runs along the lower third of frame. On its surface, the notebook lies open with a few simple lines written; a pencil rests across the spine. Beyond, through the dormer window, the canal appears as a deep, oil-blue strip with blurred lantern reflections trembling on its surface.",
+          "emotional_summary": "A grounded sense of ‘this is where I am, and that’s okay’—clarity as acceptance rather than dramatic change.",
+          "camera_framing": "Medium-close side shot along the desk edge, shallow depth of field: foreground wood grain crisp, notebook and window softly sharing focus, canal beyond blurred.",
+          "lighting_palette": "Soft warm amber around the notebook, cool navy and teal from the canal, intermixed along the edge where their reflections meet on the glossy wood.",
+          "motion_emphasis": "Subtle rocking of canal reflections, tiny shift in pencil shadow as the lamp’s filament hums, and slow parallax from a gentle camera drift along the desk edge.",
+          "loopability": true
+        },
+        {
+          "title": "Radio Glow and Shadows",
+          "visual_description": "The small radio’s analog dial glows a muted orange-green, its light spilling over nearby books and the corner of the notebook. Sound is unseen but implied: a cassette reel or tuner knob moves slowly. The shadows of stacked books fall diagonally across the desk and futon, their edges softened by distance from the lamp, giving geometry to the quiet.",
+          "emotional_summary": "Comfort in small, constant companions—sound, pages, and light forming a steady backdrop for inner change.",
+          "camera_framing": "Close shot on the radio and adjacent objects; composition weighted to one side with negative space of shadowed futon filling the other.",
+          "lighting_palette": "Dim amber from the desk lamp, subtle green-tinted glow from the radio dial, and enveloping indigo shadows elsewhere.",
+          "motion_emphasis": "Soft, looping rotation of a reel or tiny indicator light pulsing with sound, shadow edges breathing as the canal light shifts through the window.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "694f3f28-0cdf-4311-9759-a393e85eac44",
+      "title": "Foggy Bridge Overlook of Inner Alignment",
+      "description": "A pedestrian bridge arches over a slow city river enveloped in pre-dawn fog. Streetlamps along the rail emit small, warm halos that fade quickly into bluish mist, leaving the scene in low, cinematic light. The ground is slick from earlier rain; puddles mirror the lamps as fragmented circles of gold. At the center of the bridge, a simple wooden stool with a closed notebook and thermos sits just under a lamp, like a small altar of intention in the half-light. The distant city is erased by fog, turning the bridge itself into a suspended path between what was and what will be.",
+      "emotional_summary": "Quiet, spacious resolve—an introspective pause at the threshold of change, with no pressure to rush.",
+      "ideas": [
+        {
+          "title": "Rail and River Fade",
+          "visual_description": "The camera tracks along the metal rail, droplets clinging and occasionally sliding. The rail’s texture—scratches, chipped paint—is sharply in focus while the river below appears as a soft, dark gradient. In the distance, a single bridge lamp glows low and blurred, forming a small, quiet star in the fog.",
+          "emotional_summary": "A sense of gently moving forward, one grounded touchpoint at a time, even when the destination is obscured.",
+          "camera_framing": "Lateral tracking close-up along the rail at hand height, with the background falling into hazy softness; occasional glimpses of the notebook stool cross behind in defocus.",
+          "lighting_palette": "Cool blue-grays and muted violets for fog and river, with localized warm amber around each lamp reflection on the rail droplets.",
+          "motion_emphasis": "Slow lateral camera glide, thin droplets crawling down the rail, river surface barely rippling in heavy air; distant lamp halo dilates subtly with moisture.",
+          "loopability": true
+        },
+        {
+          "title": "Stool Under the Lamp",
+          "visual_description": "The stool, thermos, and notebook sit in a soft, circular pool of light. The notebook’s cover catches a gentle highlight, edges blurred by slight condensation. A faint column of visible breath occasionally crosses frame, hinting at someone just out of view or recently departed. Puddles around the stool show smeared reflections of lamp and rail, broken by scattered raindrop ripples.",
+          "emotional_summary": "A feeling of being on the cusp of articulating something important—a readiness steeped in calm.",
+          "camera_framing": "Medium shot from low, three-quarter angle, framing rail, lamp post, and stool in a triangle; background swallowed by fog.",
+          "lighting_palette": "Warm, honeyed core under the lamp fading into cool slate and lavender mist; subtle green-gray tones in wet concrete.",
+          "motion_emphasis": "Light mist drifting through the lamplight, tiny rings expanding in puddles, and periodic breath-cloud crossing the frame in a slow, repeating rhythm.",
+          "loopability": true
+        },
+        {
+          "title": "Fog-Soft Horizon",
+          "visual_description": "From the center of the bridge, the camera faces outward: the walkway narrows into a vanishing point swallowed by fog. Lamps recede as progressively fainter orbs; the river edges vanish completely. The notebook stool appears small in the lower third of frame, anchoring the composition like a quiet decision placed gently in the middle of uncertainty.",
+          "emotional_summary": "The spaciousness of not knowing everything yet, but feeling aligned enough to take the next step.",
+          "camera_framing": "Wide, symmetrical shot centered on the bridge’s spine, with strong leading lines drawing the eye through fog; camera remains still.",
+          "lighting_palette": "Predominantly cool, desaturated blues and grays, punctuated by a string of dim golden lamp halos; notebook and thermos pick up a single warm accent from the nearest lamp.",
+          "motion_emphasis": "Soft, continuous drift of fog moving almost imperceptibly across the frame, lamps halos subtly pulsing as moisture density shifts.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "bdf967fa-d500-4f5b-b7b3-de3006a6f171",
+      "title": "Twilight Bus Stop Shelter of Silent Decisions",
+      "description": "On a quiet side street at blue hour, a small glass-walled bus shelter holds a single bench and dim ceiling light. The sky is a deep ultramarine, with the last gradient of sunset fading near the horizon. Streetlights have just turned on, their reflections stretching across wet asphalt. Inside the shelter, a backpack, folded umbrella, and open notebook sit beside each other, resting in a muted pool of sodium-orange light. Passing cars leave long, soft streaks of red and white in the background, but the shelter itself feels unmoved, like a little observatory where someone weighs choices and comes gently to terms with the next chapter.",
+      "emotional_summary": "A tender waiting space where anxiety softens into acceptance, and acceptance refines into quiet resolve.",
+      "ideas": [
+        {
+          "title": "Glass Panel Refractions",
+          "visual_description": "The shelter’s glass panels frame the world in overlapping rectangles: reflections of the notebook and backpack overlay the street, while distant car lights smear through these layers as gentle ribbons. Raindrops speckle the glass, each one catching twin points of warm and cool light.",
+          "emotional_summary": "The layered feeling of multiple futures superimposed, all slowly resolving into a single, calmer direction.",
+          "camera_framing": "Medium shot from outside the shelter, angled so that interior and street reflections intersect; the notebook appears as both object and reflection simultanously.",
+          "lighting_palette": "Cool twilight blues and violets outside, countered by the warm orange and soft ivory of the shelter’s interior; car trails add muted crimson and white streaks.",
+          "motion_emphasis": "Slow passage of car light streaks, raindrop trails on glass, and a subtle camera push-in as reflections thicken and thin.",
+          "loopability": true
+        },
+        {
+          "title": "Bench Edge Contemplation",
+          "visual_description": "The wooden bench slat with small scratches and graffiti fills the lower part of the frame. The notebook is open, pen lying across arrested mid-sentence. A single streetlamp’s glow spills in from outside, casting a sharp edge shadow of the pen across the page. Reflected headlights briefly skim over the writing, brightening a few words before receding.",
+          "emotional_summary": "The vulnerability of pausing mid-thought, yet sensing that the unfinished line already contains the essential insight.",
+          "camera_framing": "Tight side-on shot at bench level, shallow depth of field isolating notebook and pen; background dissolves into soft light bands through the opposite glass wall.",
+          "lighting_palette": "Warm, desaturated ambers on the bench and notebook, ringed by cooler blue-gray shadows; brief injections of bright white-yellow as headlights reflect across the page.",
+          "motion_emphasis": "Subtle flicker from shelter light, slow crawl of reflected car headlights, and minor tremor in pen shadow as distant buses pass.",
+          "loopability": true
+        },
+        {
+          "title": "Street Horizon in Pause",
+          "visual_description": "From inside the shelter, the view looks outward: the street extends into a darkening distance, lined with streetlights and occasional shop signs. Cars are infrequent; when they appear, they glide through frame like quiet comets. The shelter frame silhouettes the edges, forming a visual proscenium for the outside world.",
+          "emotional_summary": "A sense of life continuing, but at a bearable pace—time enough to breathe, choose, and step forward when ready.",
+          "camera_framing": "Wide shot from the back wall of the shelter, framing the open front like a cinematic doorway; the bench and notebook occupy one lower corner as grounding foreground.",
+          "lighting_palette": "Dominant cool blues and asphalt grays outdoors punctuated by warm orbs of streetlights and storefronts; the shelter interior adds a soft amber undertone on the frame edges.",
+          "motion_emphasis": "Occasional slow car passes, shimmering reflections in road puddles, and a distant pedestrian silhouette crossing at a relaxed pace.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "648bcfcb-ad83-4f37-9cd0-c90567454a32",
+      "title": "Skyline Threshold of Quiet Switching-On",
+      "description": "On the flat roof of an older city building, just after sunset, a low parapet wall frames a view of skyscrapers slowly brightening with interior lights. The sky sits in a deep, moody indigo while windows flicker from dark to golden, as if the city itself is waking for a second, more reflective shift. The rooftop is minimally furnished: a coil of hose, a cluster of potted plants, and a single folding chair next to a crate serving as a table. On the crate, a closed notebook and warm drink glow under a small battery lantern, its circle of light feeling like a lighthouse of introspection above the city’s hum.",
+      "emotional_summary": "Slow, grounding expansion—a feeling of privately aligning your inner lights while the city around you quietly does the same.",
+      "ideas": [
+        {
+          "title": "City Grid Breathing",
+          "visual_description": "The camera faces outward over the parapet toward a dense mid-distance of offices and apartments. Windows flick on one by one in an irregular rhythm, some warm and yellow, others a cooler white. A few windows flicker off again, creating a soft, slow twinkling. Wisps of vent steam rise from nearby rooftops like soft exhalations.",
+          "emotional_summary": "A sense of shared yet unseen humanity—each light a life, each life navigating its own quiet realizations.",
+          "camera_framing": "Wide shot just clearing the parapet, with a sliver of wall and the corner of the crate in the lower frame; skyline filling the rest.",
+          "lighting_palette": "Deep indigo and navy sky, dotted with warm yellows, soft whites, and occasional muted turquoise signage; rooftop foreground in subdued charcoal with a single amber accent from the lantern glow.",
+          "motion_emphasis": "Gradual, asynchronous switching-on of windows, slow vertical drift of rooftop steam, and extremely gentle camera sway, like breathing with the cityscape.",
+          "loopability": true
+        },
+        {
+          "title": "Lantern and Notebook Focus",
+          "visual_description": "The notebook and mug sit on the crate, edges illuminated by the lantern’s intimate circle. The lantern glass shows fingerprints and faint scratches; a small moth occasionally crosses in and out of the light, casting a soft, flickering shadow over the notebook cover. Beyond them, bokeh dots from distant windows shimmer in subdued colors.",
+          "emotional_summary": "The feeling of being small but luminous—your private clarity glowing quietly amid a vast, indifferent city.",
+          "camera_framing": "Medium-close shot from slightly above crate level, with the notebook and lantern dominant; background skyline rendered as blurred specks of light along the top third.",
+          "lighting_palette": "Warm, concentrated amber around the lantern, fading quickly into deep blue-violet shadow; cool pastel bokeh in greens and soft reds beyond.",
+          "motion_emphasis": "Gentle flame-like pulse in the LED or candle lantern, occasional moth passes, and faint vibrations in the mug’s reflected city lights as rooftop air shifts.",
+          "loopability": true
+        },
+        {
+          "title": "Edge-of-Roof Stillness",
+          "visual_description": "From behind the folding chair, the camera looks over the shoulder height of where a viewer might stand or sit, toward the parapet and skyline. Potted plants frame the foreground—leaves outlined by rim light against the darker sky. The parapet’s top edge holds condensed moisture, glinting subtly in a thin line.",
+          "emotional_summary": "A suspended, quietly courageous moment: the sense of almost—but not yet—voicing a decision to oneself.",
+          "camera_framing": "Medium-wide over-the-shoulder style shot with empty chair silhouette at one side, parapet and skyline ahead; horizon placed at upper third.",
+          "lighting_palette": "Dim charcoal and greenish-black for plants and parapet, with thin silver highlights; sky and buildings in layered indigo and muted gold tones.",
+          "motion_emphasis": "Slow sway of plant leaves from city breeze, shimmering glints along parapet moisture, and a distant, hazy motion of traffic lights at ground level.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "183d313a-c7f2-45f0-92b5-99bf1a2f98ba",
+      "title": "Mist-Lit Stair of Remembered Futures (OTHERWORLDLY)",
+      "description": "A stone staircase floats in a soft, directionless twilight, neither fully dawn nor night. Each step is rendered with grounded detail—small chips, moss in crevices—yet the staircase has no visible support, rising and falling into a faint, star-dusted mist. Along the outer edge, low lanterns emit warm, breathing glows that brighten and dim in sync with an unseen rhythm. Occasionally, when one steps up or down, faint translucent afterimages of that step linger as light outlines, like echoes of paths taken or not taken. The atmosphere is still and hushed, yet charged with the gentle weight of all possible lives that might unfold from a single insight.",
+      "emotional_summary": "An intimate, mystical contemplation of choice and potential, held in a tender, almost sacred quiet.",
+      "ideas": [
+        {
+          "title": "Step of Soft Echoes",
+          "visual_description": "The camera focuses on a single step where a faint, glowing imprint of a bare foot lingers, then slowly dissolves into soft sparks that drift over the stair’s edge and fade into mist. The stone shows tiny grains, scratches, and a few fallen, luminous petals that seem to emit their own dim light. A nearby lantern’s glow casts a focused, warm halo, leaving surrounding steps to fade into blue-violet shadow.",
+          "emotional_summary": "The bittersweet awareness that every step leaves a trace, even if it’s only in memory and feeling.",
+          "camera_framing": "Tight, slightly high-angle shot on one or two steps, lantern cut off at the edge so its light source is implied but not fully seen.",
+          "lighting_palette": "Warm amber and pale gold in the central halo, surrounded by deep, muted indigo and dusky plum shadows; glimmering petals add soft pastel highlights.",
+          "motion_emphasis": "Gradual brightening and dimming of the foot imprint, slow drift of spark-like motes falling from it, and the gentle, pulsing glow of the nearby lantern.",
+          "loopability": true
+        },
+        {
+          "title": "Looking Up into Unseen Heights",
+          "visual_description": "The staircase curves gently upward into an indistinct, luminous haze. Steps become progressively more translucent with height, as if fading into pure possibility. Overhead, faint constellations arrange themselves in gentle arcs that shift almost imperceptibly, sometimes aligning exactly with the stair’s curve like a guiding diagram.",
+          "emotional_summary": "A sense of awe at how many futures branch from quiet realizations, coupled with soft acceptance that not all can be known.",
+          "camera_framing": "Low angle at staircase base, wide enough to show both the climb above and the mist-draped abyss below, with the curve of steps leading the eye upward.",
+          "lighting_palette": "Gradient from cool, ethereal blue at the top to a warmer, candlelit amber near the bottom; constellations add delicate gold and silver sparks.",
+          "motion_emphasis": "Slow swirl of mist around upper steps, near-invisible reconfiguration of star patterns, and subtle drift of small glowing fragments away from distant steps.",
+          "loopability": true
+        },
+        {
+          "title": "Lanterns Along the Void",
+          "visual_description": "Lanterns hover just beyond the outer stair edge, each tethered by impossibly thin strands of light rather than physical cords. Their interiors hold small, rotating fragments of scenes—silhouettes of people on trains, desks with notebooks, windows with rain—like tiny worlds replaying pivotal, introspective moments. The stair passes between them, forming a corridor of softly spinning memories.",
+          "emotional_summary": "The realization that insight is often born in small, ordinary scenes that later feel mythic in retrospect.",
+          "camera_framing": "Side-on tracking shot moving gently along the length of the staircase, lanterns passing in parallax with the steps occupying the lower edge of frame.",
+          "lighting_palette": "Lantern cores in warm gold and apricot, encircled by cooler twilight blues and muted violets; scene fragments inside lanterns glow in desaturated sepia tones.",
+          "motion_emphasis": "Slow rotation of inner scenes within lanterns, a faint pendulum-like drift of the lanterns themselves, and smooth lateral camera motion creating a dreamlike glide.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
+    },
+    {
+      "id": "5111c07a-a80c-48bf-9072-74e0fe692e03",
+      "title": "Ebb-Tide Library Between Waking and Dream (OTHERWORLDLY)",
+      "description": "An open-air library stands on a shallow, mirror-still tidal flat under a dim, glowing sky that suggests both dawn and dusk. Bookshelves of dark wood rise directly from the water’s surface, their reflections forming perfect doubles below. The tide moves almost imperceptibly, causing the reflections to waver in slow, breathlike patterns. At the center, a low circular platform of stone rises just above water level, with cushions and a single open book emitting a soft, inward-facing light. As thoughts crystallize, lines of script in warm gold appear above the book, then drip downward like ink into the reflected shelves, where they settle as faintly glowing titles. The space is mystical yet tactile, imbued with the calm gravity of an insight that changes how one reads their own life story.",
+      "emotional_summary": "A serene, otherworldly reverence for understanding—like watching your inner world quietly rearrange itself into a kinder order.",
+      "ideas": [
+        {
+          "title": "Reflected Stacks",
+          "visual_description": "From water level, shelves tower above and below, the lower halves inverted in the calm surface. Books show no legible titles, only slowly shifting sigils that glow faintly when seen in reflection but remain muted on the physical spines. Occasional droplets fall from unseen sources, sending soft ripples through the mirrored shelves, temporarily warping their forms before they recover.",
+          "emotional_summary": "A sensation of seeing more clearly by looking indirectly—insight arising from reflection rather than direct effort.",
+          "camera_framing": "Ultra-low shot just at water surface, mid-distance shelves creating a corridor; the horizon nearly bisects the frame, with upper shelves and their reflections mirroring each other.",
+          "lighting_palette": "Subtle gradient sky from smoky lavender to muted saffron, casting gentle mauve and bronze tones on the wood; reflective water adds a cooler gray-blue sheen.",
+          "motion_emphasis": "Slow, widening ripples from falling droplets, gentle shimmer of reflected sigils, and tiny rocking of floating dust-like particles near the surface.",
+          "loopability": true
+        },
+        {
+          "title": "Central Stone Reading Circle",
+          "visual_description": "The circular stone platform hosts a scattering of cushions and the single glowing book at its center. Stone texture is crisp—fine sand grains caught in grooves, hairline cracks etched by time. The book’s pages turn slowly without touch, each flip accompanied by a brief brightening of the ambient light. Faint, luminous text ascends in loose spirals above the pages, then curls back down into the water’s reflection, where it fuses with shelf sigils far away.",
+          "emotional_summary": "A feeling that your realizations are being respectfully filed into a gentle, cosmic record—not to judge you, but to support your future self.",
+          "camera_framing": "Medium-wide overhead at a shallow angle, capturing the entire stone circle, surrounding water, and some nearby shelves; the glowing book sits in the compositional center.",
+          "lighting_palette": "Soft inner gold from the book radiating outward into cooler lilac and slate blue tones on the water and stone; script appears as delicate, high-value lines of warm light.",
+          "motion_emphasis": "Steady, slow page turns, ascending and descending loops of glowing script, and barely noticeable rise and fall of water level lapping the stone’s edge.",
+          "loopability": true
+        },
+        {
+          "title": "Distant Shelf Silhouettes",
+          "visual_description": "Farther out on the tidal flat, shelves recede into a translucent mist, appearing as dim silhouettes. Occasionally, one shelf brightens slightly as if a new ‘volume’ has been added, a tiny golden spark sliding into place among dark spines. Overhead, faint aurora-like bands of light ebb and flow, synchronized with the soft pulse of the central book’s glow.",
+          "emotional_summary": "An expansive peace in knowing that every small piece of understanding finds its place in a larger pattern you don’t have to fully grasp.",
+          "camera_framing": "Long lens shot compressing silhouettes of multiple shelves, with the central reading circle reduced to a small luminous node at one side of the frame.",
+          "lighting_palette": "Desaturated blue-grays and charcoal for distant shelves, thin washes of pale turquoise and pink in the sky’s aurora bands, and one or two pinpoint gold sparks where new knowledge settles.",
+          "motion_emphasis": "Slow thickening and thinning of mist, gradual brightening-dimming cycles in sky bands, and sporadic but gentle glints as new sparks appear and nestle into shelves.",
+          "loopability": true
+        }
+      ],
+      "status": "generated",
+      "generated_at": "2025-11-23T12:34:08.479484",
+      "selected_at": null
     }
-  ],
-  "config": {
-    "selected_exclusion_days": 10,
-    "generated_exclusion_days": 5,
-    "max_entries": 100,
-    "similarity_threshold_title": 0.85,
-    "similarity_threshold_description": 1,
-    "similarity_threshold_emotion": 1
-  }
+  ]
 }

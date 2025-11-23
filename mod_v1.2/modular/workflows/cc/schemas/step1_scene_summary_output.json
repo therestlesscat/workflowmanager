@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "properties": {
+    "scene_summary": {
+      "type": "object",
+      "properties": {
+        "visual_scene_plan": {
+          "type": "object",
+          "properties": {
+            "environment_type": {
+              "type": "string"
+            },
+            "camera_framing": {
+              "type": "string"
+            },
+            "light_direction": {
+              "type": "string"
+            },
+            "emotional_color_tone": {
+              "type": "string"
+            },
+            "object_placement": {
+              "type": "string"
+            },
+            "visual_contrast": {
+              "type": "string"
+            }
+          },
+          "required": ["environment_type", "camera_framing", "light_direction", "emotional_color_tone", "object_placement", "visual_contrast"],
+          "additionalProperties": false
+        },
+        "animation_plan": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "layer": {
+                "type": "number"
+              },
+              "element": {
+                "type": "string"
+              },
+              "motion": {
+                "type": "string"
+              },
+              "speed": {
+                "type": "string"
+              }
+            },
+            "required": ["layer", "element", "motion", "speed"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["visual_scene_plan", "animation_plan"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["scene_summary"],
+  "additionalProperties": false
+}

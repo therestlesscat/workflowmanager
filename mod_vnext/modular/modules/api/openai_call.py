@@ -163,9 +163,6 @@ class OpenAICallModule(Module):
                 image_url = self.get_input_value(inputs, 'image_url')
             output_schema = self.get_input_value(inputs, 'output_schema')
             metadata = self.get_input_value(inputs, 'metadata')
-            cache_system_message = self.get_input_value(inputs, 'cache_system_message')
-            cache_user_prefix = self.get_input_value(inputs, 'cache_user_prefix')
-
 
             # Merge ai_config: start with global, apply module override
             global_ai_config = context.services.get('ai_config', {})
@@ -185,6 +182,29 @@ class OpenAICallModule(Module):
             max_tokens = merged_config.get('max_tokens')
             response_format = merged_config.get('response_format')
             reasoning_effort = merged_config.get('reasoning_effort')
+
+            # Load prompt caching config based on model
+            caching_config = self._load_caching_config(model, context)
+
+            # Get caching parameters: inputs override config
+            cache_system_message = inputs.get('cache_system_message')
+            if cache_system_message is None:
+                cache_system_message = caching_config.get('cache_system_message', False)
+            else:
+                cache_system_message = self.get_input_value(inputs, 'cache_system_message')
+
+            cache_user_prefix = inputs.get('cache_user_prefix')
+            if cache_user_prefix is None:
+                cache_user_prefix = caching_config.get('cache_user_prefix', False)
+            else:
+                cache_user_prefix = self.get_input_value(inputs, 'cache_user_prefix')
+
+            # Log caching configuration
+            if cache_system_message or cache_user_prefix:
+                context.logger.info(
+                    f"Prompt caching enabled for model '{model}': "
+                    f"system={cache_system_message}, user_prefix={cache_user_prefix}"
+                )
 
             # Extract timeout - can be a number or object with connect/read
             timeout_config = merged_config.get('timeout')
@@ -602,6 +622,51 @@ class OpenAICallModule(Module):
                 f"OpenAI API call failed: {str(e)}",
                 e
             )
+
+    def _load_caching_config(self, model: str, context) -> Dict[str, Any]:
+        """
+        Load prompt caching config from modular/config.json
+        Selects appropriate config based on current model
+        """
+        import os
+
+        # Path to global config file
+        config_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+            'config.json'
+        )
+
+        # Load config file
+        if not os.path.exists(config_path):
+            context.logger.debug(f"Global config not found: {config_path}, caching disabled")
+            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
+
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                global_config = json.load(f)
+        except Exception as e:
+            context.logger.warning(f"Failed to load global config: {e}, caching disabled")
+            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
+
+        # Get prompt_caching config section
+        caching_config = global_config.get('prompt_caching', {})
+        if not caching_config:
+            context.logger.debug("No 'prompt_caching' section in config, caching disabled")
+            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
+
+        # Get model-specific config, fall back to default
+        model_config = caching_config.get(model)
+        if model_config:
+            context.logger.debug(f"Using prompt caching config for model: {model}")
+            return model_config
+        else:
+            default_config = caching_config.get('default', {
+                'enabled': False,
+                'cache_system_message': False,
+                'cache_user_prefix': False
+            })
+            context.logger.debug(f"No caching config for model '{model}', using default")
+            return default_config
 
     def _convert_messages_to_responses_input(self, messages: List[Dict[str, Any]], cache_system: bool = False, cache_first_user: bool = False) -> List[Dict[str, Any]]:
         """
