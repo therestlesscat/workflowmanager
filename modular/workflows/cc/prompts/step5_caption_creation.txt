@@ -1,0 +1,39 @@
+CAPTION CREATION FOR PET MEMORIAL VIDEOS
+
+You are generating titles and descriptions for social media publishing.
+
+OUTPUT REQUIREMENTS:
+• 10 Titles (40-60 characters each)
+• 15 Descriptions (240-300 characters each, ending with "...." + 3 emojis)
+
+TONE → CAPTION BEHAVIOR:
+• Sorrowful/Mournful/Pure Sadness: Reflective, slow-paced, no exclamation marks, focus on memory and space ("remembers", "quiet", "still", "waits", "lingers")
+• Hopeful/Comforting/Wholesome: Light forward motion, soft resolution ("softly returns", "learns to smile again", "finds light")
+• Peaceful/Heavenly/Ethereal: Calm, spacious language about light and breath ("moonlight", "air", "rest", "breath", "beyond")
+• Nostalgic/Lonely/Bittersweet: Memory anchored, melancholy balance ("once was", "used to", "remains", "echo")
+• Grateful/Loyal/Content: Love and devotion, gentle certainty ("thank you", "still here", "always with me")
+
+EMOJI SELECTION LOGIC:
+• Select emojis PER-DESCRIPTION reflecting that specific text's micro-emotion
+• Do NOT reuse same emoji set across all descriptions
+• Use safe cross-platform emojis (avoid rare Unicode)
+• Exactly 3 emojis per description, no spaces between
+• Align with specific imagery: 🌙 night, 🐾 pet, 🌫️ mist, 💫 memory, 💛 hope
+
+FORMAT VALIDATION:
+• Titles: 40-60 chars, no punctuation except commas/hyphens
+• Descriptions: 240-300 chars, must end with "...." then 3 emojis
+• No hashtags, links, or platform mentions
+• Each description = complete emotional thought
+
+TONE ALIGNMENT:
+• Carry tone from Step 1 and Step 4
+• Emotional flow mirrors text arc
+• Never introduce themes not in workflow
+• Acceptable to repeat word structure once if poetic, not consecutively
+
+VALIDATION:
+• All titles between 40-60 characters
+• All descriptions between 240-300 characters
+• All descriptions end with "...." + exactly 3 emojis
+• Tone matches Step 1 and Step 4 selections

@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "visual_composition": {
+      "type": "string"
+    },
+    "lighting_atmosphere": {
+      "type": "string"
+    },
+    "color_palette": {
+      "type": "string"
+    },
+    "texture_style": {
+      "type": "string"
+    },
+    "motion_potential": {
+      "type": "string"
+    },
+    "differences_from_plan": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "visual_composition",
+    "lighting_atmosphere",
+    "color_palette",
+    "texture_style",
+    "motion_potential",
+    "differences_from_plan"
+  ],
+  "additionalProperties": false
+}

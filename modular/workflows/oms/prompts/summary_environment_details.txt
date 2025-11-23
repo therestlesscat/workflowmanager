@@ -1,0 +1,12 @@
+Environment: {{env}}
+Camera Framing: {{camera}}
+Light Direction: {{light}}
+Color Tone: {{color}}
+Object Placement: {{objects}}
+Visual Contrast: {{contrast}}
+
+Animation Layers:
+- Layer 1: {{l1_elem}} - {{l1_motion}} ({{l1_speed}})
+- Layer 2: {{l2_elem}} - {{l2_motion}} ({{l2_speed}})
+- Layer 3: {{l3_elem}} - {{l3_motion}} ({{l3_speed}})
+- Layer 4: {{l4_elem}} - {{l4_motion}} ({{l4_speed}})

@@ -1,0 +1,19 @@
+Generate 5 original and unique aesthetic concepts in anime/Ghibli/lofi style, aligning with the user-selected tone, theme, clarifiers, and OMS aesthetic rules.
+
+⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+Of the 5 aesthetic concepts, you MUST generate:
+• Exactly 3 concepts with REAL-WORLD, GROUNDED settings (everyday environments, natural landscapes, familiar places, tangible earthly locations)
+• Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)
+
+This 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.
+
+Given the selected tone of {{tone_selection}}, theme of {{theme_selection}}, and clarifiers {{clarifiers}}, generate 5 distinct aesthetic concepts.
+
+{{retry_feedback}}
+
+For each concept, provide an emotional summary, visual description, and an associated set of 3 ideas. Each idea should include a title, visual description, emotional summary, camera framing, lighting palette, motion emphasis, and loopability.
+
+RULES:
+- Generic, original, or broadly mythological beings (e.g., phoenix, dragon, forest spirit, elemental entity) are allowed if they align naturally with the selected tone and theme.
+- All human and mythical figures must be original designs within the OMS aesthetic — not recognizable, referenced, or derivative of any existing IP.
+- Inclusion must serve the emotional or symbolic narrative, never fan-art or mimicry.
