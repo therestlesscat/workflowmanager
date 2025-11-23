@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "string",
+      "description": "Test result field"
+    },
+    "count": {
+      "type": "integer",
+      "description": "Test count field"
+    }
+  },
+  "required": ["result", "count"],
+  "additionalProperties": false
+}

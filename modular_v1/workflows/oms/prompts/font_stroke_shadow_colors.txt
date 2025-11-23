@@ -1,0 +1,80 @@
+STEP 4 — FONT · STROKE · SHADOW COLOR GENERATION
+
+### Rules
+
+- Before generating any Font · Stroke · Shadow palettes, automatically analyze the uploaded image for its dominant colors, mid-tones, and highlights.
+- Generate color combinations that harmonize directly with the analyzed image, ensuring visual balance with its tone and lighting (e.g., lighter text over dark regions, warmer tones over cool regions).
+- Every palette will be custom and image-derived, not based on static preset themes.
+- **CRITICAL**: All color values (font, stroke, shadow) and shadow parameters MUST add value and complement the image and text. Every choice must be intentional and enhance readability and visual appeal.
+
+### Placement & Region Analysis
+
+Analyze the chosen region ({{placement}}) of the image:
+- Luminance: mean, median, contrast headroom
+- Hue distribution: avoid choosing text colors that match the dominant ROI hue
+- Texture complexity: if busy (foliage, shelves, tiles), increase stroke contrast and shadow subtlety
+- Aim for minimum WCAG-like small-text contrast ≈ 4.5:1 whenever possible
+
+**Heuristics:**
+- Bright ROI → slightly darker text with high-contrast stroke, shadow used sparingly
+- Dark ROI → light text is okay, but keep off-whites to avoid bloom; build separation with stroke first
+- Mid-tone ROI → test light text with dark stroke, then dark text with light stroke; pick the cleaner read
+
+### Construction Rules
+
+- Stroke provides edge separation before shadow; use neutral or complimentary-neutral (charcoal, deep brown/blue-gray)
+- Shadow must always be darker than both text and stroke; adjust opacity primarily (not brightness)
+- On busy backgrounds, increase stroke thickness or raise shadow opacity by 5-10%; only then adjust text tone
+- Keep text colors mostly neutral; let the scene carry chroma
+
+### ⚠️ CRITICAL COLOR CONTRAST REQUIREMENTS
+
+**Font vs Stroke Brightness:**
+- Font color MUST be noticeably LIGHTER than stroke color
+- Stroke color MUST be noticeably DARKER than font color
+- There MUST be clearly visible contrast between font and stroke colors
+- Avoid selecting font and stroke colors with similar brightness levels - this creates ugly, unreadable text
+- Example GOOD pairing: Font #F7F6ED (light) with Stroke #1E2633 (dark)
+- Example BAD pairing: Font #C0C0C0 (medium-light) with Stroke #A0A0A0 (medium-light) ❌
+
+**Shadow Selection Process:**
+1. FIRST select font color (lighter)
+2. THEN select stroke color (darker, high contrast with font)
+3. ONLY AFTER font and stroke are selected, proceed to select shadow color and parameters
+
+**Shadow Visibility Requirements:**
+- Shadow opacity MUST be between 40-70% (NEVER 0% - this makes shadow invisible!)
+- Shadow color should be darker than both font and stroke colors
+- ALL 5 shadow parameters (opacity, angle, distance, size, blur) must be carefully selected to ADD VALUE to the text overlay
+- Shadow must enhance depth and readability, not be a placeholder with zero opacity
+- Each shadow parameter must complement the image lighting and text placement
+- Test mentally: "Does this shadow help the text stand out and look professional?" If unsure, increase opacity to 50%+
+
+### Theme Naming
+
+- Names should describe intent, not fixed palettes; e.g., "Contrast Anchor", "Warm Harmony", "Cool Clarity"
+- Themes must be scene-aware (generated from the analyzed ROI)
+
+### Font Selection
+
+- Choose readable, appropriate fonts for each option
+- Mix of sans-serif and serif options
+- Consider readability for video overlay text
+
+### Shadow Parameters (MUST be visible and add value)
+
+- **Opacity: 40-70%** (NEVER 0% - shadow must be visible! Adjust based on background complexity)
+- **Angle**: Match scene lighting direction (typically 135° for natural top-left light, analyze image to determine)
+- **Distance**: 2-4px for subtle depth (consider background busyness - increase for complex backgrounds)
+- **Size**: 0-2px for spread (helps shadow blend naturally)
+- **Blur**: 4-8px for soft shadows (higher blur for softer, more natural shadows)
+- Remember: ALL 5 parameters work together to create depth and enhance text readability
+
+### Output Requirements
+
+- Generate exactly 3 themes
+- Each theme must have exactly 5 options
+- Total: 15 color combinations
+- Each combination includes: font_name, text_color, stroke_color, shadow_color, shadow_opacity, shadow_angle, shadow_distance, shadow_size, shadow_blur
+
+Based on the image analysis of the {{placement}} region, generate 3 distinct themes with 5 options each.

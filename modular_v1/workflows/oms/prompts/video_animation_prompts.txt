@@ -1,0 +1,185 @@
+GENERATE VIDEO ANIMATION PROMPTS
+
+You are generating video prompts for Motion 2.0 and Midjourney Animate based on the provided image.
+
+CRITICAL: First analyze the provided image carefully, then generate prompts based on what you see.
+
+GLOBAL RULES:
+• All prompts describe 5-second looping clips with seamless continuity
+• Camera must remain completely static (no zoom, pan, tilt, parallax, or focus shift)
+• Human subjects remain 100% motionless (no breathing, blinking, posture changes, mouth movements, hand movements)
+• Motion is restricted to environmental elements only: light, air, dust, foliage, water, cloth, steam, shadows, reflections
+• Lighting exposure, color temperature (~5500K), and white balance remain constant
+• Maintain original framing (no zoom or crop)
+• Preserve anime-style texture without introducing blur or plasticity
+
+=== SELECTED AESTHETIC CONCEPT & IDEA (CRITICAL CONTEXT) ===
+
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers 
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+- Aesthetic
+-- Title: {{aesthetic_title}}
+-- Visual description: {{aesthetic_description}}
+-- Emotional summary: {{aesthetic_emotional_summary}}
+- Idea
+-- Title: {{idea_title}}
+-- Visual description: {{idea_visual_description}}
+-- Emotional summary: {{idea_emotional_summary}}
+-- Camera framing: {{idea_camera_framing}}
+-- Lighting pallete: {{idea_lighting_pallete}}
+-- Motion emphasis: {{idea_motion_emphasis}}
+
+=== IMAGE ANALYSIS TASK ===
+
+1. Carefully analyze the provided image and identify:
+   - Main subject(s) (characters, animals, key objects)
+   - Environment type (room, rooftop, forest, street, etc.)
+   - Depth layers (foreground, midground, background)
+   - Lighting direction and strength (where is the key light coming from?)
+   - Color tone and contrast (warm vs cool, bright vs muted)
+   - Natural candidates for subtle motion (cloth, foliage, steam, reflections, dust, light bands)
+
+2. You MUST base your animation descriptions on what is clearly visible in the actual image.
+   - Do NOT invent new subjects, props, or large environmental changes.
+   - All motion must be applied only to elements that are already present in the image.
+
+=== EXPANDED SCENE DETAILS ===
+
+ORIGINAL SCENE PLAN (canonical reference from earlier steps):
+Environment: {{summary_environment_type}}
+Camera: {{summary_camera_framing}}
+Lighting: {{summary_light_direction}}
+Color Tone: {{summary_emotional_color_tone}}
+Objects: {{summary_object_placement}}
+Contrast: {{summary_visual_contrast}}
+
+Motion Anchors:
+- Layer 1: 
+-- Element: {{summary_layer1_element}}
+-- Motion: {{summary_layer1_motion}}
+-- Speed: {{summary_layer1_speed}}
+- Layer 2: 
+-- Element: {{summary_layer2_element}}
+-- Motion: {{summary_layer2_motion}}
+-- Speed: {{summary_layer2_speed}}
+- Layer 3: 
+-- Element: {{summary_layer3_element}}
+-- Motion: {{summary_layer3_motion}}
+-- Speed: {{summary_layer3_speed}}
+- Layer 4: 
+-- Element: {{summary_layer4_element}}
+-- Motion: {{summary_layer4_motion}}
+-- Speed: {{summary_layer4_speed}}
+
+IMPORTANT:
+• Base the prompts on what is ACTUALLY IN THE IMAGE, while using the original scene plan as a strict compositional and emotional guide.
+• Do NOT invent new subjects, props, or lighting scenarios that are not visible in the image or clearly implied by the scene plan.
+• Use the scene plan to interpret ambiguous or unclear areas (background details, light direction, depth), but never contradict the actual image.
+• Adapt the motion layers to match the actual visible elements, keeping their roles and hierarchy consistent with the original motion plan (primary light band, shadows, air/steam, particles or similar environmental motion).
+
+=== MOTION 2.0 PROMPTS ===
+
+MOTION 2.0 PROMPT GENERATION RULES:
+
+You are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.
+
+CORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):
+• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED
+• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), amplitude (small/medium/subtle), speed (very slow/slow/medium), and continuity pattern (constant, repeating, intermittent, decaying)
+• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)
+• Use precise technical language, NOT theatrical/metaphorical language
+  ❌ Bad: "Light dances across the room", "Shadows breathe softly"
+  ✅ Good: "Light band moves left-to-right at constant slow speed across floor tiles", "Tree shadow sways 2–3 degrees left-right in repeating pattern"
+• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)
+• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged
+• NO time-related values (avoid "5s", "10s", specific durations)
+• Maximum 4 motion layers - prioritize quality over quantity
+• All geometry and human subjects remain 100% motionless
+
+MOTION LAYER HIERARCHY (for reference):
+- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement
+- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion
+- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow
+- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns
+
+VARIANT 1 - DETAILED (TECHNICAL):
+• Objective, procedural format with explicit technical parameters
+• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)
+• Each motion layer must:
+  - Name the element
+  - Specify direction, amplitude, speed, continuity
+  - Reference depth (foreground/midground/background)
+  - Be compatible with the image content and original motion hierarchy
+
+VARIANT 2 - DETAILED (WITHOUT TECHNICAL LABELS):
+• Same animation plan as Variant 1 but written in more natural language
+• Keep the motion description equally detailed, but without explicit parameter-style phrasing
+• Still avoid metaphorical/theatrical language
+
+VARIANT 3 - SIMPLIFIED CINEMATIC:
+• Shorter, more cinematic description of the same animation
+• Focus on mood and rhythm while still respecting:
+  - Static camera
+  - Environmental-only motion
+  - Loop-safe continuity
+
+DYNAMIC NEGATIVE PROMPT:
+• Based on the actual image, list forbidden elements that would break the style or motion rules:
+  - Human motion (breathing, blinking, posture changes, head turning, gesturing)
+  - Camera motion (zoom, pan, tilt, parallax, focus shift)
+  - Geometry distortion (warping, melting, stretching of static objects)
+  - Lighting artifacts (flicker, extreme exposure swings, color shifts)
+• Format this as a comma-separated list of things to avoid, without using "no" or sentence-like structure (pure keyword/phrase list).
+
+=== MIDJOURNEY ANIMATE PROMPTS ===
+
+You are generating 2 Midjourney Animate prompts (same underlying animation concept as Motion 2.0 prompts):
+
+GLOBAL RULES FOR MIDJOURNEY ANIMATE:
+• MUST describe the same animation as Motion 2.0 variants (same elements, directions, and loop behavior)
+• Camera remains locked/static
+• Humans remain motionless
+• Motion is limited to environmental and light-related elements
+• No invented subjects or props beyond what exists in the image (and what is implied by the original scene plan)
+• No explicit timecodes or durations
+
+VARIANT A - CINEMATIC DESCRIPTION:
+• Natural flowing prose
+• Describe:
+  1. Static composition (who/what is where, subject placement, depth layers, focal points)
+  2. Lighting and color mood
+  3. Motion for each layer (light, shadow, air/steam, particles, cloth, reflections), matching the Motion 2.0 plan
+• End with a short clause emphasizing seamless loop and stability
+
+VARIANT B - STRUCTURED TEMPLATE:
+• More structured, labeled format (but still a single text block, not bullet labels in the final output)
+• Include:
+  - "Static composition:" description
+  - "Lighting and color:" description
+  - "Environmental motion:" description (broken down by element/layer)
+• Each animation layer describes: element name, motion type, direction, speed, continuity pattern
+• Example animation layer: "Animation Layer 1: Sunlight beam – horizontal drift from left edge to right edge, constant slow speed, seamless loop"
+• Explicit clarity and precision for stability
+
+NEGATIVE PROMPT GENERATION:
+• Generate a dynamic list of prohibited elements based on the scene
+• Must include these categories: human motion (breathing, blinking, posture changes), camera motion (zoom, pan, tilt, parallax, focus shift), geometry distortion, lighting flicker, chaotic or exaggerated motion
+• Format as a comma-separated prohibition-only list without "no" prefixes
+• Append as: --no [element1], [element2], [element3]...
+• DO NOT use a hardcoded list - adapt to the specific scene content
+
+IMPORTANT NOTES:
+• DO NOT include --motion parameter in either variant
+• DO NOT include other Midjourney command-line parameters (--niji 6, --ar 2:3, --style raw, --q 2)
+• Both variants must describe the same animation with equal detail - only the structure/style differs
+• Animation must be detailed enough to ensure consistent, loop-safe results
+
+Generate 2 Midjourney Animate variants based on the ACTUAL GENERATED IMAGE:
+1. Variant A (Cinematic Description) - Natural flowing prose
+2. Variant B (Structured Template) - Labeled sections format
+
+Both must include dynamically generated --no section. DO NOT include --motion parameter.
