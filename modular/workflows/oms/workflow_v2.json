@@ -774,7 +774,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/aesthetic_concepts/aesthetic_concepts_generation_user.txt",
+              "$ref": "prompts/1_aesthetic_concepts/aesthetic_concepts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -792,7 +792,7 @@
               "user_direction_section": "$state.user_direction_section"
             },
             "output_schema": {
-              "$ref": "schemas/aesthetic_concepts/aesthetic_concepts_schema.json",
+              "$ref": "schemas/1_aesthetic_concepts/aesthetic_concepts_schema.json",
               "type": "json"
             }
           },
@@ -812,7 +812,7 @@
               "step_id": "{step_id}"
             },
             "system": {
-              "$ref": "prompts/aesthetic_concepts/aesthetic_concepts_generation_system.txt",
+              "$ref": "prompts/1_aesthetic_concepts/aesthetic_concepts_generation_system.txt",
               "type": "text"
             },
             "cache_system_message": true
@@ -937,7 +937,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/scene_expansion/scene_expansion_user.txt",
+              "$ref": "prompts/1_scene_expansion/scene_expansion_user.txt",
               "type": "text"
             },
             "variables": {
@@ -963,7 +963,7 @@
               "user_direction_section": "$state.user_direction_section_scene"
             },
             "output_schema": {
-              "$ref": "schemas/scene_expansion/scene_expansion_schema.json",
+              "$ref": "schemas/1_scene_expansion/scene_expansion_schema.json",
               "type": "json"
             }
           },
@@ -982,7 +982,7 @@
               "step_id": "{step_id}"
             },
             "system": {
-              "$ref": "prompts/scene_expansion/scene_expansion_system.txt",
+              "$ref": "prompts/1_scene_expansion/scene_expansion_system.txt",
               "type": "text"
             },
             "cache_system_message": true
@@ -1027,8 +1027,8 @@
           ],
           "label": "Sora (2.0 & 1.0)",
           "description": "Ultra-cinematic anime realism",
-          "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
-          "schema": "schemas/image_generation/sora_schema.json"
+          "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+          "schema": "schemas/2_image_generation/sora_schema.json"
         },
         "leonardo": {
           "models": [
@@ -1037,8 +1037,8 @@
           ],
           "label": "Leonardo & Phoenix",
           "description": "Vivid anime illustrations + filmic depth",
-          "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
-          "schema": "schemas/image_generation/leonardo_schema.json"
+          "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+          "schema": "schemas/2_image_generation/leonardo_schema.json"
         },
         "midjourney": {
           "models": [
@@ -1047,8 +1047,8 @@
           ],
           "label": "Midjourney (A & B)",
           "description": "Structured layered prompts",
-          "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
-          "schema": "schemas/image_generation/midjourney_schema.json"
+          "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+          "schema": "schemas/2_image_generation/midjourney_schema.json"
         },
         "stable_diffusion": {
           "models": [
@@ -1058,8 +1058,8 @@
           ],
           "label": "Stable Diffusion (3 variants)",
           "description": "Open-source generation",
-          "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
-          "schema": "schemas/image_generation/stable_diffusion_schema.json"
+          "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+          "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
         }
       },
       "default_groups": "",
@@ -1102,8 +1102,8 @@
                 ],
                 "label": "Sora (2.0 & 1.0)",
                 "description": "Ultra-cinematic anime realism",
-                "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
-                "schema": "schemas/image_generation/sora_schema.json"
+                "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+                "schema": "schemas/2_image_generation/sora_schema.json"
               },
               "leonardo": {
                 "models": [
@@ -1112,8 +1112,8 @@
                 ],
                 "label": "Leonardo & Phoenix",
                 "description": "Vivid anime illustrations + filmic depth",
-                "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
-                "schema": "schemas/image_generation/leonardo_schema.json"
+                "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+                "schema": "schemas/2_image_generation/leonardo_schema.json"
               },
               "midjourney": {
                 "models": [
@@ -1122,8 +1122,8 @@
                 ],
                 "label": "Midjourney (A & B)",
                 "description": "Structured layered prompts",
-                "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
-                "schema": "schemas/image_generation/midjourney_schema.json"
+                "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+                "schema": "schemas/2_image_generation/midjourney_schema.json"
               },
               "stable_diffusion": {
                 "models": [
@@ -1133,8 +1133,8 @@
                 ],
                 "label": "Stable Diffusion (3 variants)",
                 "description": "Open-source generation",
-                "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
-                "schema": "schemas/image_generation/stable_diffusion_schema.json"
+                "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+                "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
               }
             },
             "default_groups": "",
@@ -1151,7 +1151,7 @@
         {
           "module_id": "prompt.build_grouped_prompt",
           "inputs": {
-            "shared_instructions_path": "prompts/image_generation/_shared_instructions.txt",
+            "shared_instructions_path": "prompts/2_image_generation/_shared_instructions.txt",
             "group_details": "$state.selected_image_group_details",
             "selected_groups": "$state.selected_image_groups"
           },
@@ -1184,7 +1184,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/image_generation/image_prompts_generation_user.txt",
+              "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -1331,8 +1331,8 @@
           ],
           "label": "Motion 2.0",
           "description": "Advanced motion synthesis (4 variants)",
-          "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
-          "schema": "schemas/video_generation/motion_2_0_schema.json"
+          "prompt_instructions": "prompts/3_video_generation/motion_2_0_instructions.txt",
+          "schema": "schemas/3_video_generation/motion_2_0_schema.json"
         },
         "midjourney_animate": {
           "models": [
@@ -1340,8 +1340,8 @@
           ],
           "label": "Midjourney Animate",
           "description": "Midjourney video generation (2 variants)",
-          "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
-          "schema": "schemas/video_generation/midjourney_animate_schema.json"
+          "prompt_instructions": "prompts/3_video_generation/midjourney_animate_instructions.txt",
+          "schema": "schemas/3_video_generation/midjourney_animate_schema.json"
         }
       },
       "default_groups": "",
@@ -1425,8 +1425,8 @@
                 ],
                 "label": "Motion 2.0",
                 "description": "Advanced motion synthesis (4 variants)",
-                "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
-                "schema": "schemas/video_generation/motion_2_0_schema.json"
+                "prompt_instructions": "prompts/3_video_generation/motion_2_0_instructions.txt",
+                "schema": "schemas/3_video_generation/motion_2_0_schema.json"
               },
               "midjourney_animate": {
                 "models": [
@@ -1434,8 +1434,8 @@
                 ],
                 "label": "Midjourney Animate",
                 "description": "Midjourney video generation (2 variants)",
-                "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
-                "schema": "schemas/video_generation/midjourney_animate_schema.json"
+                "prompt_instructions": "prompts/3_video_generation/midjourney_animate_instructions.txt",
+                "schema": "schemas/3_video_generation/midjourney_animate_schema.json"
               }
             },
             "default_groups": "",
@@ -1454,7 +1454,7 @@
         {
           "module_id": "prompt.build_grouped_prompt",
           "inputs": {
-            "shared_instructions_path": "prompts/video_generation/_shared_instructions.txt",
+            "shared_instructions_path": "prompts/3_video_generation/_shared_instructions.txt",
             "selected_groups": "$state.selected_video_groups",
             "group_details": "$state.selected_video_group_details"
           },
@@ -1484,7 +1484,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/video_generation/video_animation_prompts_user.txt",
+              "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
               "type": "text"
             },
             "variables": {
@@ -1527,7 +1527,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/video_schema/video_schema_generation_schema.json",
+              "$ref": "schemas/3_video_schema/video_schema_generation_schema.json",
               "type": "json"
             }
           },
@@ -1660,7 +1660,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/narrative/narrative_text_overlays.txt",
+              "$ref": "prompts/7_narrative/narrative_text_overlays.txt",
               "type": "text"
             },
             "variables": {
@@ -1704,7 +1704,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/text/text_generation_schema.json",
+              "$ref": "schemas/7_text/text_generation_schema.json",
               "type": "json"
             }
           },
@@ -1817,7 +1817,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/captions_titles/captions_titles_descriptions.txt",
+              "$ref": "prompts/4_captions_titles/captions_titles_descriptions.txt",
               "type": "text"
             },
             "variables": {
@@ -1861,7 +1861,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/captions_titles/titles_descriptions_schema.json",
+              "$ref": "schemas/4_captions_titles/titles_descriptions_schema.json",
               "type": "json"
             }
           },
@@ -2014,14 +2014,14 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/font_colors/font_stroke_shadow_colors.txt",
+              "$ref": "prompts/8_font_colors/font_stroke_shadow_colors.txt",
               "type": "text"
             },
             "variables": {
               "placement": "$state.text_placement.label"
             },
             "output_schema": {
-              "$ref": "schemas/captions_titles/color_combinations_schema.json",
+              "$ref": "schemas/4_captions_titles/color_combinations_schema.json",
               "type": "json"
             }
           },
@@ -2133,7 +2133,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/music/music_dynamic_options.txt",
+              "$ref": "prompts/6_music/music_dynamic_options.txt",
               "type": "text"
             },
             "variables": {
@@ -2176,7 +2176,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/music/music_options_schema.json",
+              "$ref": "schemas/6_music/music_options_schema.json",
               "type": "json"
             }
           },
@@ -2366,7 +2366,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/elevenlabs/elevenlabs_prompts.txt",
+              "$ref": "prompts/5_elevenlabs/elevenlabs_prompts.txt",
               "type": "text"
             },
             "variables": {
@@ -2413,7 +2413,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/elevenlabs/elevenlabs_schemas_schema.json",
+              "$ref": "schemas/5_elevenlabs/elevenlabs_schemas_schema.json",
               "type": "json"
             }
           },
@@ -2620,7 +2620,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summaries/summary_sora_prompt.txt",
+              "$ref": "prompts/9_summaries/summary_sora_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2640,7 +2640,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summaries/summary_motion_prompt.txt",
+              "$ref": "prompts/9_summaries/summary_motion_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2660,7 +2660,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summaries/summary_environment_details.txt",
+              "$ref": "prompts/9_summaries/summary_environment_details.txt",
               "type": "text"
             },
             "variables": {
@@ -2711,7 +2711,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summaries/summary_titles_list.txt",
+              "$ref": "prompts/9_summaries/summary_titles_list.txt",
               "type": "text"
             },
             "variables": {
@@ -2784,7 +2784,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summaries/summary_full_workflow.txt",
+              "$ref": "prompts/9_summaries/summary_full_workflow.txt",
               "type": "text"
             },
             "variables": {
