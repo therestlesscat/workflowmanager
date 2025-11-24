@@ -771,43 +771,17 @@
           "name": "load_aesthetic_history"
         },
         {
-          "module_id": "prompt.template",
+          "module_id": "api.openai",
           "inputs": {
-            "template": {
+            "ai_config": {},
+            "input": {
               "$ref": "prompts/1_aesthetic_concepts/aesthetic_concepts_generation_user.txt",
               "type": "text"
-            },
-            "variables": {
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "exclusion_list": "$state.exclusion_list",
-              "user_direction_section": "$state.user_direction_section"
             },
             "output_schema": {
               "$ref": "schemas/1_aesthetic_concepts/aesthetic_concepts_schema.json",
               "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "aesthetic_concepts_user_content",
-            "output_schema": "aesthetic_concepts_schema"
-          },
-          "name": "aesthetic_concepts_prompt_template"
-        },
-        {
-          "module_id": "api.openai",
-          "inputs": {
-            "ai_config": {},
-            "input": "$state.aesthetic_concepts_user_content",
-            "output_schema": "$state.aesthetic_concepts_schema",
+            },
             "metadata": {
               "step_id": "{step_id}"
             },
@@ -934,50 +908,17 @@
           }
         },
         {
-          "module_id": "prompt.template",
+          "module_id": "api.openai",
           "inputs": {
-            "template": {
+            "ai_config": {},
+            "input": {
               "$ref": "prompts/1_scene_expansion/scene_expansion_user.txt",
               "type": "text"
-            },
-            "variables": {
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "user_direction_section": "$state.user_direction_section_scene"
             },
             "output_schema": {
               "$ref": "schemas/1_scene_expansion/scene_expansion_schema.json",
               "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "scene_expansion_user_content",
-            "output_schema": "scene_expansion_schema"
-          }
-        },
-        {
-          "module_id": "api.openai",
-          "inputs": {
-            "ai_config": {},
-            "input": "$state.scene_expansion_user_content",
-            "output_schema": "$state.scene_expansion_schema",
+            },
             "metadata": {
               "step_id": "{step_id}"
             },
@@ -1181,62 +1122,13 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
-              "type": "text"
-            },
-            "variables": {
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed",
-              "previous_prompts": "$state._previous_prompts"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "image_prompts_user_content"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "input": "$state.image_prompts_user_content",
+            "input": {
+              "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
+              "type": "text"
+            },
             "output_schema": "$state.dynamic_image_schema",
             "metadata": {
               "step_id": "{step_id}"
@@ -1481,68 +1373,15 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
-              "type": "text"
-            },
-            "variables": {
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
-            },
-            "output_schema": {
-              "$ref": "schemas/3_video_schema/video_schema_generation_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "video_prompts_user_content",
-            "output_schema": "video_schema_generation_schema"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "input": "$state.video_prompts_user_content",
+            "input": {
+              "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
+              "type": "text"
+            },
             "image_path": "$state.image_path",
             "output_schema": "$state.dynamic_video_schema",
             "metadata": {
@@ -1657,63 +1496,6 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/7_narrative/narrative_text_overlays.txt",
-              "type": "text"
-            },
-            "variables": {
-              "sentences_per_paragraph": "$state.duration_selection.paragraph_line_count",
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
-            },
-            "output_schema": {
-              "$ref": "schemas/7_text/text_generation_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "text_generation_prompt",
-            "output_schema": "text_generation_schema"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
@@ -1724,10 +1506,16 @@
               },
               {
                 "role": "user",
-                "content": "$state.text_generation_prompt"
+                "content": {
+                  "$ref": "prompts/7_narrative/narrative_text_overlays.txt",
+                  "type": "text"
+                }
               }
             ],
-            "output_schema": "$state.text_generation_schema",
+            "output_schema": {
+              "$ref": "schemas/7_text/text_generation_schema.json",
+              "type": "json"
+            },
             "metadata": {
               "step_id": "{step_id}"
             }
@@ -1814,79 +1602,23 @@
           }
         },
         {
-          "module_id": "prompt.template",
+          "module_id": "api.openai",
           "inputs": {
-            "template": {
-              "$ref": "prompts/4_captions_titles/captions_titles_descriptions.txt",
+            "ai_config": {},
+            "input": {
+              "$ref": "prompts/4_captions_titles/captions_titles_descriptions_user.txt",
               "type": "text"
-            },
-            "variables": {
-              "sentences_per_paragraph": "$state.duration_selection.paragraph_line_count",
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
               "$ref": "schemas/4_captions_titles/titles_descriptions_schema.json",
               "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "titles_descriptions_prompt",
-            "output_schema": "titles_descriptions_schema"
-          }
-        },
-        {
-          "module_id": "api.openai",
-          "inputs": {
-            "ai_config": {},
-            "input": [
-              {
-                "role": "system",
-                "content": "You are an expert at creating engaging, emotionally resonant titles and descriptions for lofi/anime aesthetic videos. You excel at tone-matched captions with perfect emoji selection."
-              },
-              {
-                "role": "user",
-                "content": "$state.titles_descriptions_prompt"
-              }
-            ],
-            "output_schema": "$state.titles_descriptions_schema",
+            },
             "metadata": {
               "step_id": "{step_id}"
+            },
+            "system": {
+              "$ref": "prompts/4_captions_titles/captions_titles_descriptions_system.txt",
+              "type": "text"
             }
           },
           "outputs_to_state": {
@@ -2011,34 +1743,20 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/8_font_colors/font_stroke_shadow_colors.txt",
-              "type": "text"
-            },
-            "variables": {
-              "placement": "$state.text_placement.label"
-            },
-            "output_schema": {
-              "$ref": "schemas/4_captions_titles/color_combinations_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "color_combinations_prompt",
-            "output_schema": "color_combinations_schema"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "input": "$state.color_combinations_prompt",
+            "input": {
+              "$ref": "prompts/8_font_colors/font_stroke_shadow_colors.txt",
+              "type": "text"
+            },
             "image_path": "$state.image_path",
-            "output_schema": "$state.color_combinations_schema",
+            "output_schema": {
+              "$ref": "schemas/4_captions_titles/color_combinations_schema.json",
+              "type": "json"
+            },
             "metadata": {
               "step_id": "{step_id}"
             }
@@ -2130,62 +1848,6 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/6_music/music_dynamic_options.txt",
-              "type": "text"
-            },
-            "variables": {
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
-            },
-            "output_schema": {
-              "$ref": "schemas/6_music/music_options_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "music_options_prompt",
-            "output_schema": "music_options_schema"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
@@ -2196,10 +1858,16 @@
               },
               {
                 "role": "user",
-                "content": "$state.music_options_prompt"
+                "content": {
+                  "$ref": "prompts/6_music/music_dynamic_options.txt",
+                  "type": "text"
+                }
               }
             ],
-            "output_schema": "$state.music_options_schema",
+            "output_schema": {
+              "$ref": "schemas/6_music/music_options_schema.json",
+              "type": "json"
+            },
             "metadata": {
               "step_id": "{step_id}"
             }
@@ -2363,66 +2031,6 @@
           }
         },
         {
-          "module_id": "prompt.template",
-          "inputs": {
-            "template": {
-              "$ref": "prompts/5_elevenlabs/elevenlabs_prompts.txt",
-              "type": "text"
-            },
-            "variables": {
-              "elevenlabs_refinement_feedback": "$state.elevenlabs_refinement_feedback",
-              "selected_option_name": "$state.selected_music_option.name",
-              "selected_option_description": "$state.selected_music_option.description",
-              "audio_duration": "$state.duration_selection.sound_track_duration",
-              "tone_name": "$state.tone_selection[*].label",
-              "tone_description": "$state.tone_selection[*].description",
-              "theme_name": "$state.theme_selection.label",
-              "theme_description": "$state.theme_selection.description",
-              "brightness_level": "$state.brightness_level.label",
-              "brightness_level_description": "$state.brightness_level.description",
-              "visual_style": "$state.visual_style.label",
-              "visual_style_description": "$state.visual_style.description",
-              "motion_strength": "$state.motion_strength.label",
-              "motion_strength_description": "$state.motion_strength.description",
-              "aesthetic_title": "$state.selected_concept.aesthetic_title",
-              "aesthetic_description": "$state.selected_concept.aesthetic_description",
-              "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-              "idea_title": "$state.selected_idea.title",
-              "idea_visual_description": "$state.selected_idea.visual_description",
-              "idea_emotional_summary": "$state.selected_idea.emotional_summary",
-              "idea_camera_framing": "$state.selected_idea.camera_framing",
-              "idea_lighting_pallete": "$state.selected_idea.lighting_palette",
-              "idea_motion_emphasis": "$state.selected_idea.motion_emphasis",
-              "summary_environment_type": "$state.scene_summary.scene_summary.visual_scene_plan.environment_type",
-              "summary_camera_framing": "$state.scene_summary.scene_summary.visual_scene_plan.camera_framing",
-              "summary_light_direction": "$state.scene_summary.scene_summary.visual_scene_plan.light_direction",
-              "summary_emotional_color_tone": "$state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone",
-              "summary_object_placement": "$state.scene_summary.scene_summary.visual_scene_plan.object_placement",
-              "summary_visual_contrast": "$state.scene_summary.scene_summary.visual_scene_plan.visual_contrast",
-              "summary_layer1_element": "$state.scene_summary.scene_summary.animation_plan[0].element",
-              "summary_layer1_motion": "$state.scene_summary.scene_summary.animation_plan[0].motion",
-              "summary_layer1_speed": "$state.scene_summary.scene_summary.animation_plan[0].speed",
-              "summary_layer2_element": "$state.scene_summary.scene_summary.animation_plan[1].element",
-              "summary_layer2_motion": "$state.scene_summary.scene_summary.animation_plan[1].motion",
-              "summary_layer2_speed": "$state.scene_summary.scene_summary.animation_plan[1].speed",
-              "summary_layer3_element": "$state.scene_summary.scene_summary.animation_plan[2].element",
-              "summary_layer3_motion": "$state.scene_summary.scene_summary.animation_plan[2].motion",
-              "summary_layer3_speed": "$state.scene_summary.scene_summary.animation_plan[2].speed",
-              "summary_layer4_element": "$state.scene_summary.scene_summary.animation_plan[3].element",
-              "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
-              "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
-            },
-            "output_schema": {
-              "$ref": "schemas/5_elevenlabs/elevenlabs_schemas_schema.json",
-              "type": "json"
-            }
-          },
-          "outputs_to_state": {
-            "rendered": "elevenlabs_prompts_prompt",
-            "output_schema": "elevenlabs_schemas_schema"
-          }
-        },
-        {
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
@@ -2433,10 +2041,16 @@
               },
               {
                 "role": "user",
-                "content": "$state.elevenlabs_prompts_prompt"
+                "content": {
+                  "$ref": "prompts/5_elevenlabs/elevenlabs_prompts.txt",
+                  "type": "text"
+                }
               }
             ],
-            "output_schema": "$state.elevenlabs_schemas_schema",
+            "output_schema": {
+              "$ref": "schemas/5_elevenlabs/elevenlabs_schemas_schema.json",
+              "type": "json"
+            },
             "metadata": {
               "step_id": "{step_id}"
             }

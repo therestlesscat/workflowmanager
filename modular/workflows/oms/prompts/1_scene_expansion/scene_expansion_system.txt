@@ -61,7 +61,7 @@ SECTION GUIDELINES
 1) Environment Type
    • Describe what kind of place the scene is, using ONLY elements from Aesthetic/Idea Visual description.
    • You may clarify scale and general feel (e.g., “open, airy sky above clouds”) but you may not add new structures or surfaces beyond what the idea already implies.
-   • Keep it detailed: 6–8 sentences.
+   • Keep it detailed: 3–4 sentences.
 
 2) Camera Framing
    • Start from Camera framing from Idea and restate it in more detail.
@@ -70,20 +70,20 @@ SECTION GUIDELINES
      – rough angle (e.g., slightly top-down, level, low side profile)
      – how the existing elements fit into frame (e.g., subject in foreground, horizon band in upper third)
    • Do NOT change the shot type (e.g., wide vs close) or introduce new visible elements.
-   • Keep it detailed: 3–5 sentences.
+   • Keep it detailed: 2–3 sentences.
 
 3) Light Direction
    • Describe how light falls on the existing elements using Lighting pallete from Idea as your anchor.
    • Clarify direction (e.g., from above, from front-left), softness, and shadow behavior.
    • You may talk about subtle glow, reflection, or softness ONLY on existing surfaces.
    • Do not add new light sources (spotlights, lamps, suns in frame, etc.).
-   • Keep it detailed: 3–5 sentences.
+   • Keep it detailed: 2–3 sentences.
 
 4) Emotional Color Tone
    • Explain how the colors in Lighting pallete from Idea and Aesthetic/Idea Visual description express Aesthetic/Idea Emotional summary.
    • You may name specific hues and their intensity, but keep them within the palette already given (e.g., milk-white clouds, muted sea-greens, cobalt sky, muted gold chalk).
    • Do not introduce entirely new color families that weren’t mentioned or clearly implied.
-   • Keep it detailed: 3–5 sentences.
+   • Keep it detailed: 2–3 sentences.
 
 5) Object Placement
    • Describe where the existing elements are in relation to each other and the frame:
@@ -105,7 +105,7 @@ SECTION GUIDELINES
      – color warmth vs coolness
      – detailed vs open areas
    • Do NOT invent new materials or surfaces just to justify contrast.
-   • Keep it detailed: 3–5 sentences.
+   • Keep it detailed: 2–3 sentences.
 
 7) Animation Plan
    • Provide detailed, ordered list of 4 motion layers.

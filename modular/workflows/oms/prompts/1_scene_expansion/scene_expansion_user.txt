@@ -1,24 +1,24 @@
-Expand the selected idea into a richly descriptive scene summary that remains strictly faithful to the original concept. 
+Expand the selected idea into a richly descriptive scene summary that remains strictly faithful to the original concept.
 Your job is to clarify and deepen what is already there — not to invent new content.
 
-- Tone: {{tone_name}}, impact to the video: {{tone_description}}
-- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Tone: $state.tone_selection[*].label, impact to the video: $state.tone_selection[*].description
+- Theme: $state.theme_selection.label, impact to the video: $state.theme_selection.description
 - Clarifiers
--- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
--- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
--- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
-{{user_direction_section}}
+-- Brightness level: $state.brightness_level.label, impact to the video: $state.brightness_level.description
+-- Visual style: $state.visual_style.label, impact to the video: $state.visual_style.description
+-- Motion strength: $state.motion_strength.label, impact to the video: $state.motion_strength.description
+$state.user_direction_section_scene
 - Aesthetic
--- Title: {{aesthetic_title}}
--- Visual description: {{aesthetic_description}}
--- Emotional summary: {{aesthetic_emotional_summary}}
+-- Title: $state.selected_concept.aesthetic_title
+-- Visual description: $state.selected_concept.aesthetic_description
+-- Emotional summary: $state.selected_concept.aesthetic_emotional_summary
 - Idea
--- Title: {{idea_title}}
--- Visual description: {{idea_visual_description}}
--- Emotional summary: {{idea_emotional_summary}}
--- Camera framing: {{idea_camera_framing}}
--- Lighting pallete: {{idea_lighting_pallete}}
--- Motion emphasis: {{idea_motion_emphasis}}
+-- Title: $state.selected_idea.title
+-- Visual description: $state.selected_idea.visual_description
+-- Emotional summary: $state.selected_idea.emotional_summary
+-- Camera framing: $state.selected_idea.camera_framing
+-- Lighting pallete: $state.selected_idea.lighting_palette
+-- Motion emphasis: $state.selected_idea.motion_emphasis
 
 
 Please expand this concept into a detailed scene summary following the requirements in the system message.

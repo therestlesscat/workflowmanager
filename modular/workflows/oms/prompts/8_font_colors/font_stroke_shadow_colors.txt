@@ -9,7 +9,7 @@ STEP 4 — FONT · STROKE · SHADOW COLOR GENERATION
 
 ### Placement & Region Analysis
 
-Analyze the chosen region ({{placement}}) of the image:
+Analyze the chosen region ($state.text_placement) of the image:
 - Luminance: mean, median, contrast headroom
 - Hue distribution: avoid choosing text colors that match the dominant ROI hue
 - Texture complexity: if busy (foliage, shelves, tiles), increase stroke contrast and shadow subtlety
@@ -77,4 +77,4 @@ Analyze the chosen region ({{placement}}) of the image:
 - Total: 15 color combinations
 - Each combination includes: font_name, text_color, stroke_color, shadow_color, shadow_opacity, shadow_angle, shadow_distance, shadow_size, shadow_blur
 
-Based on the image analysis of the {{placement}} region, generate 3 distinct themes with 5 options each.
+Based on the image analysis of the $state.text_placement region, generate 3 distinct themes with 5 options each.
