@@ -232,133 +232,133 @@
               },
               {
                 "id": 31,
-                "label": "Nostalgic",
-                "description": "Soft haze, warm fading edges, memory-like glow"
+                "label": "Nostalgic Warmth",
+                "description": "Soft haze, memory-glow, gentle emotional depth"
               },
               {
                 "id": 32,
-                "label": "Tender",
-                "description": "Gentle close-ups, diffused warmth, delicate pacing"
+                "label": "Tender Ease",
+                "description": "Diffused warmth, delicate pacing"
               },
               {
                 "id": 33,
-                "label": "Bittersweet",
-                "description": "Warm-cool contrast, lingering shadows, emotional duality"
+                "label": "Bittersweet Light",
+                "description": "Warm-cool harmony, reflective uplift"
               },
               {
                 "id": 34,
-                "label": "Vulnerable",
-                "description": "Unshielded softness, subdued tones, exposed detail"
+                "label": "Vulnerably Open",
+                "description": "Soft emotional exposure with warm support"
               },
               {
                 "id": 35,
-                "label": "Comforting",
-                "description": "Cozy tones, enveloping light, nurturing warmth"
+                "label": "Comforted",
+                "description": "Cozy light, enveloping calm"
               },
               {
                 "id": 36,
-                "label": "Longing",
-                "description": "Distant focus, airy pull, stretched perspective"
+                "label": "Gentle Longing",
+                "description": "Soft distance, warm pull, hopeful undertone"
               },
               {
                 "id": 37,
-                "label": "Wistful",
-                "description": "Gentle drifting motion, muted sky palette"
+                "label": "Wistful Breeze",
+                "description": "Drifting motion, muted sky warmth"
               },
               {
                 "id": 38,
                 "label": "Sacred Calm",
-                "description": "Reverent quiet, soft reverberant lighting"
+                "description": "Reverent quiet, gentle radiance"
               },
               {
                 "id": 39,
                 "label": "Grounded Strength",
-                "description": "Low center framing, earthy palette, anchored presence"
+                "description": "Earthy palette, steady reassurance"
               },
               {
                 "id": 40,
                 "label": "Soft Resilience",
-                "description": "Slow recovery light, neutral-warm bounce"
+                "description": "Warm-neutral recovery, gentle lift"
               },
               {
                 "id": 41,
                 "label": "Quiet Joy",
-                "description": "Subtle highlight spark, gentle uplift gestures"
+                "description": "Subtle brightness, warm emotional spark"
               },
               {
                 "id": 42,
                 "label": "Warm Belonging",
-                "description": "Shared-space glow, blended edges, communal comfort"
+                "description": "Shared-space glow, supportive tones"
               },
               {
                 "id": 43,
                 "label": "Subtle Awe",
-                "description": "Understated vastness, slow upward reveal"
+                "description": "Understated wonder, soft uplift"
               },
               {
                 "id": 44,
                 "label": "Reassured",
-                "description": "Consistent tone, stable horizon, soothing clarity"
+                "description": "Steady tone, grounded clarity"
               },
               {
                 "id": 45,
                 "label": "Soft Determination",
-                "description": "Gentle forward momentum, muted but firm palette"
+                "description": "Calm-forward energy, warm focus"
               },
               {
                 "id": 46,
                 "label": "Uplifted",
-                "description": "Feathered glows, rising softness"
+                "description": "Feathered brightness, rising softness"
               },
               {
                 "id": 47,
-                "label": "Healing",
-                "description": "Color restoration, slow blending gradients"
+                "label": "Healing Light",
+                "description": "Restorative warmth, gradual color return"
               },
               {
                 "id": 48,
                 "label": "Inner Warmth",
-                "description": "Glow from within, cozy compression, warm vignetting"
+                "description": "Glow-from-within, comforting radiance"
               },
               {
                 "id": 49,
                 "label": "Gentle Courage",
-                "description": "Low contrast forward motion, calm-bold balance"
+                "description": "Soft-bold presence, steady motion"
               },
               {
                 "id": 50,
                 "label": "Quiet Triumph",
-                "description": "Subdued celebration, small-bright accents"
+                "description": "Subtle upward sparks, calm success"
               },
               {
                 "id": 51,
                 "label": "Soft Awakening",
-                "description": "Pre-dawn glow, gradual arrival of color"
+                "description": "Pre-dawn glow, gentle arrival"
               },
               {
                 "id": 52,
-                "label": "Inner Lightness",
-                "description": "Airy spacing, lifted shadows, floating feel"
+                "label": "Lighthearted",
+                "description": "Airy motion, playful brightness"
               },
               {
                 "id": 53,
-                "label": "Soulful",
-                "description": "Deep warm tones, introspective motion"
+                "label": "Soulful Calm",
+                "description": "Deep but warm emotional undercurrent"
               },
               {
                 "id": 54,
                 "label": "Calm Resolve",
-                "description": "Steady rhythm, long shadows, firm gentleness"
+                "description": "Steady persistence, softened contrasts"
               },
               {
                 "id": 55,
-                "label": "Humbled",
-                "description": "Wide quiet framing, softened edges, gentle scale"
+                "label": "Humbled Ease",
+                "description": "Quiet appreciation, gentle scale"
               },
               {
                 "id": 56,
                 "label": "Sacred Stillness",
-                "description": "Dust-floating air, warm silence, suspended time"
+                "description": "Suspended quietness, reverent light"
               },
               {
                 "id": 57,
@@ -368,17 +368,17 @@
               {
                 "id": 58,
                 "label": "Glowing Calm",
-                "description": "Ambient diffused light, melt-soft shadows"
+                "description": "Diffused radiance, melt-soft shadows"
               },
               {
                 "id": 59,
                 "label": "Embraced",
-                "description": "Wrap-around warmth, secure framing"
+                "description": "Protective warmth, held-in-light comfort"
               },
               {
                 "id": 60,
                 "label": "Inner Clarity",
-                "description": "Minimal palette, distinct silhouettes, clean definition"
+                "description": "Clean silhouettes, calm definition"
               }
             ]
           },
@@ -467,57 +467,57 @@
               {
                 "id": 14,
                 "label": "Emotional Clarity",
-                "description": "Minimal clutter, clean silhouettes, balanced contrast"
+                "description": "Minimal clutter, clean silhouettes"
               },
               {
                 "id": 15,
                 "label": "Peaceful Living",
-                "description": "Domestic quiet, gentle tactile elements"
+                "description": "Domestic quiet, natural simplicity"
               },
               {
                 "id": 16,
                 "label": "Overcoming Struggles",
-                "description": "Post-storm texture, resilient framing"
+                "description": "Supportive light, upward direction"
               },
               {
                 "id": 17,
                 "label": "Forgiveness / Release",
-                "description": "Soft drifting motion, disappearing highlights"
+                "description": "Soft drifting elements, dissolving tension"
               },
               {
                 "id": 18,
                 "label": "Connection / Belonging",
-                "description": "Shared-spaces, intertwining light and motion"
+                "description": "Shared glow, overlapping warmth"
               },
               {
                 "id": 19,
                 "label": "Calm Productivity",
-                "description": "Organized surfaces, precision rhythm"
+                "description": "Organized surfaces, gentle momentum"
               },
               {
                 "id": 20,
                 "label": "Hope / Forward Light",
-                "description": "Ascending brightness, subtle upward sweep"
+                "description": "Ascending brightness, optimistic cues"
               },
               {
                 "id": 21,
                 "label": "Flow State",
-                "description": "Continuous movement, uninterrupted lines"
+                "description": "Continuous motion, seamless rhythm"
               },
               {
                 "id": 22,
                 "label": "Slow Living",
-                "description": "Extended pacing, warm natural stillness"
+                "description": "Extended pacing, peaceful stillness"
               },
               {
                 "id": 23,
                 "label": "Self-Compassion / Kindness",
-                "description": "Pastel surfaces, intimate warmth"
+                "description": "Pastel surfaces, soft supportive warmth"
               },
               {
                 "id": 24,
                 "label": "Dreaming / Imagination",
-                "description": "Soft surreal palettes, floating elements"
+                "description": "Soft surrealism, floating elements"
               },
               {
                 "id": 25,
@@ -527,27 +527,27 @@
               {
                 "id": 26,
                 "label": "Awakening Insight",
-                "description": "Sudden clarity edges, spotlight-like softness"
+                "description": "Clear edges, warm revelation"
               },
               {
                 "id": 27,
                 "label": "Comfort / Safety",
-                "description": "Cozy framing, protective shapes, enveloping light"
+                "description": "Protective framing, enveloping calm"
               },
               {
                 "id": 28,
                 "label": "Purposeful Journey",
-                "description": "Pathway imagery, distant focus points"
+                "description": "Path-like imagery, forward direction"
               },
               {
                 "id": 29,
                 "label": "Soft Achievement",
-                "description": "Quiet milestones, modest upward progression"
+                "description": "Quiet milestones, warm growth"
               },
               {
                 "id": 30,
                 "label": "Inner Peace",
-                "description": "Serene tones, high stability, resting motion"
+                "description": "Serene stability, still air"
               }
             ]
           },
@@ -577,7 +577,7 @@
               {
                 "id": 1,
                 "label": "Bright Morning",
-                "description": "Higher exposure, active light motion"
+                "description": "Higher exposure, crisp highlights, active light motion"
               },
               {
                 "id": 2,
@@ -592,7 +592,7 @@
               {
                 "id": 4,
                 "label": "Soft Dim",
-                "description": "Lower exposure, muted highlights, calm introspective tone"
+                "description": "Lower exposure, muted highlights, calm introspection"
               },
               {
                 "id": 5,
@@ -602,7 +602,7 @@
               {
                 "id": 6,
                 "label": "Shadowed Serenity",
-                "description": "Very low exposure, deep tonal atmosphere, reflective mood"
+                "description": "Very low exposure, deep tonal atmosphere, reflective peace"
               }
             ]
           },
@@ -625,32 +625,32 @@
               {
                 "id": 1,
                 "label": "Realistic Grounded",
-                "description": "Photographic stability, detail clarity"
+                "description": "Photographic stability, crisp detail, natural surfaces"
               },
               {
                 "id": 2,
                 "label": "Stylized Ethereal",
-                "description": "Softer color transitions, dream-tone"
+                "description": "Soft transitions, dream-like radiance, gentle haze"
               },
               {
                 "id": 3,
                 "label": "Warm Cinematic",
-                "description": "Rich tones, controlled contrast, filmic depth and glow"
+                "description": "Rich tones, controlled contrast, filmic glow"
               },
               {
                 "id": 4,
                 "label": "Minimal Clean",
-                "description": "Reduced clutter, pure shapes, bright neutral surfaces"
+                "description": "Reduced clutter, pure shapes, bright neutrals"
               },
               {
                 "id": 5,
                 "label": "Soft Painterly",
-                "description": "Brush-like texture, blended edges, subtle color gradations"
+                "description": "Blended edges, textured softness, artistic calm"
               },
               {
                 "id": 6,
                 "label": "Moody Atmospheric",
-                "description": "Low-light texture, deep shadow cues, introspective mood"
+                "description": "Low-light texture, deep calm, introspective tone"
               }
             ]
           },
@@ -672,13 +672,13 @@
             "options": [
               {
                 "id": 1,
-                "label": "Subtle",
-                "description": "Small air/light movement"
+                "label": "Barely Moving",
+                "description": "Near-still ambience, micro air shifts, meditative calm"
               },
               {
                 "id": 2,
-                "label": "Pronounced",
-                "description": "Stronger environmental shift"
+                "label": "Subtle",
+                "description": "Small air/light movement, gentle environmental drift"
               },
               {
                 "id": 3,
@@ -688,7 +688,7 @@
               {
                 "id": 4,
                 "label": "Moderate",
-                "description": "Clear movement presence, visible rhythm without intensity"
+                "description": "Clear movement, visible rhythm without intensity"
               },
               {
                 "id": 5,
@@ -698,7 +698,7 @@
               {
                 "id": 6,
                 "label": "Dynamic",
-                "description": "High-energy motion, impactful environmental changes"
+                "description": "High-energy motion, uplifting environmental change"
               }
             ]
           },
@@ -734,7 +734,7 @@
           "module_id": "transform.conditional_text",
           "inputs": {
             "condition_value": "$state.user_direction",
-            "text_if_not_empty": "- User Direction: $state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+            "text_if_not_empty": "- User Direction: $$state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
             "text_if_empty": ""
           },
           "outputs_to_state": {
@@ -1021,28 +1021,41 @@
       "description": "Generate model-optimized image prompts for selected model groups",
       "model_groups": {
         "sora": {
-          "models": ["SORA_2_A", "SORA_1_A"],
+          "models": [
+            "SORA_2_A",
+            "SORA_1_A"
+          ],
           "label": "Sora (2.0 & 1.0)",
           "description": "Ultra-cinematic anime realism",
           "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
           "schema": "schemas/image_generation/sora_schema.json"
         },
         "leonardo": {
-          "models": ["PHOENIX_1_0_A", "LEONARDO_ANIME_XL_A"],
+          "models": [
+            "PHOENIX_1_0_A",
+            "LEONARDO_ANIME_XL_A"
+          ],
           "label": "Leonardo & Phoenix",
           "description": "Vivid anime illustrations + filmic depth",
           "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
           "schema": "schemas/image_generation/leonardo_schema.json"
         },
         "midjourney": {
-          "models": ["MIDJOURNEY_A", "MIDJOURNEY_B"],
+          "models": [
+            "MIDJOURNEY_A",
+            "MIDJOURNEY_B"
+          ],
           "label": "Midjourney (A & B)",
           "description": "Structured layered prompts",
           "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
           "schema": "schemas/image_generation/midjourney_schema.json"
         },
         "stable_diffusion": {
-          "models": ["STABLE_DIFFUSION_A", "STABLE_DIFFUSION_B", "STABLE_DIFFUSION_C"],
+          "models": [
+            "STABLE_DIFFUSION_A",
+            "STABLE_DIFFUSION_B",
+            "STABLE_DIFFUSION_C"
+          ],
           "label": "Stable Diffusion (3 variants)",
           "description": "Open-source generation",
           "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
@@ -1083,28 +1096,41 @@
           "inputs": {
             "model_groups": {
               "sora": {
-                "models": ["SORA_2_A", "SORA_1_A"],
+                "models": [
+                  "SORA_2_A",
+                  "SORA_1_A"
+                ],
                 "label": "Sora (2.0 & 1.0)",
                 "description": "Ultra-cinematic anime realism",
                 "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
                 "schema": "schemas/image_generation/sora_schema.json"
               },
               "leonardo": {
-                "models": ["PHOENIX_1_0_A", "LEONARDO_ANIME_XL_A"],
+                "models": [
+                  "PHOENIX_1_0_A",
+                  "LEONARDO_ANIME_XL_A"
+                ],
                 "label": "Leonardo & Phoenix",
                 "description": "Vivid anime illustrations + filmic depth",
                 "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
                 "schema": "schemas/image_generation/leonardo_schema.json"
               },
               "midjourney": {
-                "models": ["MIDJOURNEY_A", "MIDJOURNEY_B"],
+                "models": [
+                  "MIDJOURNEY_A",
+                  "MIDJOURNEY_B"
+                ],
                 "label": "Midjourney (A & B)",
                 "description": "Structured layered prompts",
                 "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
                 "schema": "schemas/image_generation/midjourney_schema.json"
               },
               "stable_diffusion": {
-                "models": ["STABLE_DIFFUSION_A", "STABLE_DIFFUSION_B", "STABLE_DIFFUSION_C"],
+                "models": [
+                  "STABLE_DIFFUSION_A",
+                  "STABLE_DIFFUSION_B",
+                  "STABLE_DIFFUSION_C"
+                ],
                 "label": "Stable Diffusion (3 variants)",
                 "description": "Open-source generation",
                 "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
@@ -1300,14 +1326,18 @@
       "description": "Analyze generated image and create video prompts for selected model groups",
       "model_groups": {
         "motion_2_0": {
-          "models": ["MOTION_2_0"],
+          "models": [
+            "MOTION_2_0"
+          ],
           "label": "Motion 2.0",
           "description": "Advanced motion synthesis (4 variants)",
           "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
           "schema": "schemas/video_generation/motion_2_0_schema.json"
         },
         "midjourney_animate": {
-          "models": ["MIDJOURNEY_ANIMATE"],
+          "models": [
+            "MIDJOURNEY_ANIMATE"
+          ],
           "label": "Midjourney Animate",
           "description": "Midjourney video generation (2 variants)",
           "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
@@ -1390,14 +1420,18 @@
           "inputs": {
             "model_groups": {
               "motion_2_0": {
-                "models": ["MOTION_2_0"],
+                "models": [
+                  "MOTION_2_0"
+                ],
                 "label": "Motion 2.0",
                 "description": "Advanced motion synthesis (4 variants)",
                 "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
                 "schema": "schemas/video_generation/motion_2_0_schema.json"
               },
               "midjourney_animate": {
-                "models": ["MIDJOURNEY_ANIMATE"],
+                "models": [
+                  "MIDJOURNEY_ANIMATE"
+                ],
                 "label": "Midjourney Animate",
                 "description": "Midjourney video generation (2 variants)",
                 "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
@@ -1783,7 +1817,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/aesthetic_concepts/captions_titles_descriptions.txt",
+              "$ref": "prompts/captions_titles/captions_titles_descriptions.txt",
               "type": "text"
             },
             "variables": {
@@ -1827,7 +1861,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/aesthetic_concepts/titles_descriptions_schema.json",
+              "$ref": "schemas/captions_titles/titles_descriptions_schema.json",
               "type": "json"
             }
           },
@@ -1987,7 +2021,7 @@
               "placement": "$state.text_placement.label"
             },
             "output_schema": {
-              "$ref": "schemas/aesthetic_concepts/color_combinations_schema.json",
+              "$ref": "schemas/captions_titles/color_combinations_schema.json",
               "type": "json"
             }
           },

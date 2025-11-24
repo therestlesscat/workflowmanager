@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -701,20 +701,96 @@
       "tmp_historical_completion_tokens": 0,
       "tmp_historical_total_tokens": 0,
       "tmp_historical_tokens_detailed": {
-        "total": 118577,
+        "total": 141699,
         "by_model": [
           {
             "model": "gpt-5.1",
-            "prompt": 92397,
-            "completion": 26180,
-            "total": 118577
+            "prompt": 109778,
+            "completion": 31921,
+            "total": 141699
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763950542.0910523,
+      "ended_at": 1763954971.65829,
+      "last_updated": 1763967272.5336945
+    },
+    "1cf23dfc": {
+      "project_folder": "D:\\OMS\\2025-11-24\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Inner Clarity"
+      ],
+      "theme": "Inner Peace",
+      "brightness": "Shadowed Serenity",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Dim Tram Silhouette of Quiet Composure",
+      "aesthetic_description": "Inside a nearly empty night tram, a single seated person becomes the calm center of a softly shadowed carriage. Seats, poles, and windows are rendered with grounded realism, but exposure is kept low so most of the car lives in velvety blues and grays. A small overhead light above the person is dimmed to a faint halo, sharply defining their shoulders, hands, and the gentle bow of their head, while leaving their expression understated. The outside world blurs into dark, pastel smears, placing all emotional weight on the figure\u2019s relaxed stillness.",
+      "aesthetic_emotional_summary": "Contained, traveling serenity?being quietly yourself while the world passes in soft motion.",
+      "idea_title": "Window-Facing Profile",
+      "idea_visual": "The person sits by the window, body turned slightly toward the glass, one arm resting along the top of the seat. Their profile is a clean, simple silhouette: nose, lips, and chin outlined by faint city light leaking through the window. Eyes may be softly closed or gazing downward. Outside, no distinct shapes\u2014just smeared, muted light bands sliding by, faintly reflected on their cheek and jaw.",
+      "idea_emotional_summary": "Letting the day?s weight move past you without needing to follow it anymore.",
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 153280,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 126271,
+            "completion": 27009,
+            "total": 153280
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763960143.5323617,
+      "ended_at": 1763960577.415766,
+      "last_updated": 1763967272.5336945
+    },
+    "06079f7a": {
+      "project_folder": "D:\\OMS\\2025-11-25\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Comforted"
+      ],
+      "theme": "Comfort / Safety",
+      "brightness": "Low Light Calm",
+      "visual_style": "Moody Atmospheric",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Midnight Kitchen Tea for Two",
+      "aesthetic_description": "A small, dimly lit kitchen becomes a sanctuary for late-night comfort between two people. The overhead light is off; instead, a single under-cabinet strip casts a soft, warm pool over the counter where a kettle, two mugs, and a plate of simple snacks sit. Cabinets and the far wall fall into blue-toned shadow; the tiled backsplash, steam, and ceramic details catch just enough glow to feel tactile. The two figures move gently in this pocket of light?one perched on a stool, the other standing close by?sharing quiet conversation or just companionable silence. The world has shrunk to this little island of warmth in the dark.",
+      "aesthetic_emotional_summary": "The feeling of being cared for and seen at an hour when most of the world is asleep; safety in being awake together.",
+      "idea_title": "Stool and Standing, Side by Side",
+      "idea_visual": "One person sits on a narrow kitchen stool, bare feet resting on a rung, shoulders slightly slumped but relaxed. The other leans against the counter beside them, hip touching the stool edge, one hand resting lightly on the seated person?s shoulder. The counter holds the kettle, a small open tin of tea, and crumbs from a half-eaten cookie. The rest of the kitchen fades to dark, placing their small constellation of objects and bodies in a soft pool of focus.",
+      "idea_emotional_summary": "A sense of being looked after and grounded?with one person literally holding space while the other softens into it.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 199811,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 144020,
+            "completion": 55791,
+            "total": 199811
           }
         ]
       },
       "state": "active",
-      "started_at": 1763950542.0910523,
+      "started_at": 1763962516.0525415,
       "ended_at": null,
-      "last_updated": 1763950557.9006712
+      "last_updated": 1763967272.5336945
     }
   }
 }

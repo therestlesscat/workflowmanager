@@ -5,7 +5,8 @@ Your task is to generate 7 original and unique aesthetic concepts that align wit
 ⚠️ CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED):
 Of the 7 aesthetic concepts, you MUST generate:
 • Exactly 2 concepts with OTHERWORLDLY, MYSTICAL, or MYTHICAL settings (fantastical realms, supernatural spaces, dreamlike dimensions, ethereal planes, enchanted domains)
-• The remaining 5 concepts must simply be everything else — any concepts that do NOT fall into the above mystical category.
+• Exactly 2 concepts with person in it
+• The remaining 3 concepts must simply be everything else — any concepts that do NOT fall into the above 2 categories.
 
 This 3:2 distribution is MANDATORY for every generation and must be maintained in all cases, including reruns. Do not deviate from this ratio.
 

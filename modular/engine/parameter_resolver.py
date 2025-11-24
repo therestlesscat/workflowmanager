@@ -82,6 +82,7 @@ class ParameterResolver:
         Handles two cases:
         1. Pure reference: "$state.key" -> returns the actual value (can be any type)
         2. Embedded references: "Text $state.key more text" -> returns interpolated string
+        3. Escape: "$$state.key" -> literal "$state.key" (not resolved)
 
         Args:
             value: String value to resolve
@@ -90,6 +91,10 @@ class ParameterResolver:
         Returns:
             Resolved value (pure reference returns any type, embedded returns string)
         """
+        # First, temporarily replace $$ with a placeholder to protect escaped $
+        ESCAPE_PLACEHOLDER = '\x00ESCAPED_DOLLAR\x00'
+        value = value.replace('$$', ESCAPE_PLACEHOLDER)
+
         # Pattern to match $scope.path references (including array projection syntax like [*])
         pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.\[\]\*]+)'
 
@@ -103,8 +108,8 @@ class ParameterResolver:
 
         # Check if string contains any embedded references
         if '$' not in value:
-            # No references, return as-is
-            return value
+            # No references, restore escaped $ and return
+            return value.replace(ESCAPE_PLACEHOLDER, '$')
 
         # Embedded references - perform string interpolation
         def replace_reference(match):
@@ -114,8 +119,9 @@ class ParameterResolver:
             # Convert to string for interpolation
             return str(resolved_value) if resolved_value is not None else ''
 
-        # Replace all references in the string
-        return re.sub(pattern, replace_reference, value)
+        # Replace all references in the string, then restore escaped $
+        result = re.sub(pattern, replace_reference, value)
+        return result.replace(ESCAPE_PLACEHOLDER, '$')
 
     def _resolve_reference(self, scope: str, path: str, module_outputs: Dict[str, Any]) -> Any:
         """
