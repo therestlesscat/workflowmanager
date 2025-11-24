@@ -76,12 +76,16 @@ class ConditionalTextModule(Module):
             result = text_if_empty if is_empty else text_if_not_empty
 
             # Replace $state.condition_value placeholder with actual value if not empty
-            if not is_empty and '$state.condition_value' in result:
-                result = result.replace('$state.condition_value', str(condition_value))
+            if not is_empty:
+                if '$state.condition_value' in result:
+                    context.logger.debug(f"Found placeholder '$state.condition_value' in result, replacing with: {repr(condition_value)}")
+                    result = result.replace('$state.condition_value', str(condition_value))
+                else:
+                    context.logger.warning(f"Placeholder '$state.condition_value' NOT found in result! Result preview: {repr(result[:100])}")
 
             context.logger.debug(
                 f"Conditional text: {'empty' if is_empty else 'not empty'} -> "
-                f"{len(result)} chars"
+                f"{len(result)} chars (condition_value: {repr(condition_value)})"
             )
 
             return {"result": result}

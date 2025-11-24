@@ -66,14 +66,14 @@ LAYER ORDERING RULES:
 • Order layers from most important to least important
 • Higher importance = more detail
 • Use 3-7 layers depending on scene complexity
-• Top layers (1-2): Richest detail
-• Middle layers (3-4): Moderate detail
+• Top layers (1-2): Essential visual details without redundancy
+• Middle layers (3-4): Focused descriptions of key elements
 • Lower layers (5-7): Concise descriptions
 
 FOR THIS VARIANT (A - Tone-Accurate / Cinematic):
 • Emotionally aligned with selected aesthetic tone
 • Expressive gradient lighting with cinematic softness
-• Rich atmospheric depth
+• Clear atmospheric depth elements
 • Include all motion anchors from animation plan
 • Grounded in the selected aesthetic concept's visual style
 
@@ -88,9 +88,9 @@ CRITICAL AESTHETIC FOUNDATION:
 • The aesthetic's visual style and idea's emotional tone MUST permeate the entire description
 • Reference the aesthetic's key visual elements explicitly in the description
 
-FORMAT: Write as flowing, theatrical description (NOT structured template)
-• Full cinematic narrative that paints the complete picture
-• Rich, immersive prose that describes the scene as if directing a film
+FORMAT: Write as flowing description (NOT structured template)
+• Complete visual description in efficient prose
+• Clear, detailed scene description with directorial precision
 • Natural flowing language, not bullet points or structured sections
 
 CONTENT TO INCLUDE (in natural prose):

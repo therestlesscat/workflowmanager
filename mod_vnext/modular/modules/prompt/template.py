@@ -83,6 +83,7 @@ class TemplateModule(Module):
                 if var_name in variables:
                     # Convert value to string
                     value = str(variables[var_name])
+                    context.logger.debug(f"Replacing {{{{{var_name}}}}} with value of length {len(value)}: {repr(value[:100])}")
                     rendered = rendered.replace(f"{{{{{var_name}}}}}", value)
                 else:
                     missing.append(var_name)
