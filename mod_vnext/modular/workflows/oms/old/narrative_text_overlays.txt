@@ -31,6 +31,12 @@ COMMON ERRORS TO AVOID:
 • Feels scripted → Replace 'should/must' with gentle invitations ('can', 'may', 'you're allowed to')
 • Text describes scene → Rewrite to address viewer emotion
 
+Generate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:
+1. Match the tone and theme emotional direction
+2. Use exactly $state.duration_selection.paragraph_line_count sentences per paragraph
+3. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')
+4. Ensure variety across the three sets in mood, phrasing, and approach
+
 Based on the following project details, generate three complete text sets:
 
 - Sentences per paragraph: $state.duration_selection.paragraph_line_count
@@ -77,9 +83,3 @@ Image and motion plan,
 --- Element: $state.scene_summary.scene_summary.animation_plan[3].element
 --- Motion: $state.scene_summary.scene_summary.animation_plan[3].motion
 --- Speed: $state.scene_summary.scene_summary.animation_plan[3].speed
-
-Generate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:
-1. Match the tone and theme emotional direction
-2. Use exactly $state.duration_selection.paragraph_line_count sentences per paragraph
-3. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')
-4. Ensure variety across the three sets in mood, phrasing, and approach

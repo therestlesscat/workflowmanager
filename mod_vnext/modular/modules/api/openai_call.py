@@ -250,9 +250,11 @@ class OpenAICallModule(Module):
             elif isinstance(input_data, str):
                 # Input is a string - convert to messages array
                 api_messages = []
+
+                # Process system message (can be string, dict, or array)
                 if system and not model.startswith('o1'):
-                    # Add system message (not supported in o1 models)
-                    api_messages.append({"role": "system", "content": system})
+                    system_content = self._build_system_content(system, context)
+                    api_messages.append({"role": "system", "content": system_content})
 
                 # Add user message (will add image later if needed)
                 api_messages.append({"role": "user", "content": input_data})
@@ -1035,3 +1037,98 @@ class OpenAICallModule(Module):
                 f"Failed to encode image: {str(e)}",
                 e
             )
+
+    def _build_system_content(self, system, context) -> Any:
+        """
+        Build system message content from various input formats.
+
+        Supports:
+        - String: Returns as-is
+        - Dict with $ref: Already resolved by parameter resolver, returns content
+        - Array: Combines multiple items, supporting type: text, state, image
+
+        For array format with type: "image", encodes the image and returns multipart content.
+
+        Args:
+            system: System input (string, dict, or array)
+            context: Execution context
+
+        Returns:
+            String for text-only content, or list for multipart content (with images)
+        """
+        # Simple string - return as-is
+        if isinstance(system, str):
+            return system
+
+        # Single dict (already resolved by parameter resolver)
+        if isinstance(system, dict):
+            # If it has 'content' key, extract it (for type: state format)
+            if 'content' in system:
+                return system['content']
+            return str(system)
+
+        # Array of items - process each based on type
+        if isinstance(system, list):
+            text_parts = []
+            image_parts = []
+
+            for item in system:
+                if isinstance(item, str):
+                    # Plain string
+                    text_parts.append(item)
+                elif isinstance(item, dict):
+                    item_type = item.get('type', 'text')
+
+                    if item_type == 'image':
+                        # Image type - encode and add to image_parts
+                        image_path = item.get('content', '')
+                        if image_path:
+                            # Resolve relative path
+                            if not os.path.isabs(image_path):
+                                project_folder = context.services.get('project_folder', '.')
+                                resolved_path = os.path.join(project_folder, image_path)
+                                context.logger.debug(f"Resolved system image path: {resolved_path}")
+                            else:
+                                resolved_path = image_path
+
+                            # Encode image
+                            image_data = self._encode_image(resolved_path, context)
+                            image_parts.append({
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{image_data}"
+                                }
+                            })
+                            context.logger.debug(f"Added system image from: {image_path}")
+
+                    elif item_type in ('text', 'state'):
+                        # Text or state type - get the content
+                        content = item.get('content', '')
+                        if content:
+                            text_parts.append(str(content))
+                    else:
+                        # Unknown type, try to extract content
+                        content = item.get('content', str(item))
+                        text_parts.append(str(content))
+                else:
+                    # Unknown format, convert to string
+                    text_parts.append(str(item))
+
+            # Combine text parts
+            combined_text = '\n\n'.join(text_parts)
+
+            # If we have images, return multipart content
+            if image_parts:
+                content_parts = []
+                # Add images first
+                content_parts.extend(image_parts)
+                # Add text after
+                if combined_text:
+                    content_parts.append({"type": "text", "text": combined_text})
+                return content_parts
+
+            # Text only - return as string
+            return combined_text
+
+        # Fallback
+        return str(system)

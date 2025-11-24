@@ -912,18 +912,18 @@
           "inputs": {
             "ai_config": {},
             "input": {
-              "$ref": "prompts/1_scene_expansion/scene_expansion_user.txt",
+              "$ref": "prompts/1_aesthetic_concepts/scene_expansion_user.txt",
               "type": "text"
             },
             "output_schema": {
-              "$ref": "schemas/1_scene_expansion/scene_expansion_schema.json",
+              "$ref": "schemas/1_aesthetic_concepts/scene_expansion_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
             },
             "system": {
-              "$ref": "prompts/1_scene_expansion/scene_expansion_system.txt",
+              "$ref": "prompts/1_aesthetic_concepts/scene_expansion_system.txt",
               "type": "text"
             },
             "cache_system_message": true
@@ -1125,15 +1125,27 @@
           "module_id": "api.openai",
           "inputs": {
             "ai_config": {},
-            "input": {
-              "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
-              "type": "text"
-            },
+            "input": [
+              {
+                "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
+                "type": "text"
+              }
+            ],
             "output_schema": "$state.dynamic_image_schema",
             "metadata": {
               "step_id": "{step_id}"
             },
-            "system": "$state.dynamic_image_system_prompt",
+            "system": [
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "content": "$state.dynamic_image_system_prompt",
+                "type": "state"
+              }
+            ],
             "cache_system_message": true
           },
           "outputs_to_state": {
@@ -1378,16 +1390,32 @@
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "input": {
-              "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
-              "type": "text"
-            },
-            "image_path": "$state.image_path",
+            "input": [
+              {
+                "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
+                "type": "text"
+              }
+            ],
             "output_schema": "$state.dynamic_video_schema",
             "metadata": {
               "step_id": "{step_id}"
             },
-            "system": "$state.dynamic_video_system_prompt",
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "content": "$state.dynamic_video_system_prompt",
+                "type": "state"
+              }
+            ],
             "cache_system_message": true
           },
           "outputs_to_state": {
@@ -1501,24 +1529,28 @@
             "ai_config": {},
             "input": [
               {
-                "role": "system",
-                "content": "You are an expert at generating emotional narrative text overlays for lofi/anime aesthetic videos. You excel at creating text that evokes emotion and complements visual scenes."
-              },
-              {
-                "role": "user",
-                "content": {
-                  "$ref": "prompts/7_narrative/narrative_text_overlays.txt",
-                  "type": "text"
-                }
+                "$ref": "prompts/4_narrative/narrative_text_overlays_user.txt",
+                "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/7_text/text_generation_schema.json",
+              "$ref": "schemas/4_narrative/text_generation_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/4_narrative/narrative_text_overlays_system.txt",
+                "type": "text"
+              }
+            ]
           },
           "outputs_to_state": {
             "response": "text_sets_response"
@@ -1604,22 +1636,38 @@
         {
           "module_id": "api.openai",
           "inputs": {
-            "ai_config": {},
-            "input": {
-              "$ref": "prompts/4_captions_titles/captions_titles_descriptions_user.txt",
-              "type": "text"
+            "ai_config": {
+              "api_endpoint": "completions"
             },
+            "input": [
+              {
+                "$ref": "prompts/5_captions_titles/captions_titles_descriptions_user.txt",
+                "type": "text"
+              }
+            ],
             "output_schema": {
-              "$ref": "schemas/4_captions_titles/titles_descriptions_schema.json",
+              "$ref": "schemas/5_captions_titles/titles_descriptions_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
             },
-            "system": {
-              "$ref": "prompts/4_captions_titles/captions_titles_descriptions_system.txt",
-              "type": "text"
-            }
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/5_captions_titles/captions_titles_descriptions_system.txt",
+                "type": "text"
+              }
+            ]
           },
           "outputs_to_state": {
             "response": "titles_descriptions_response"
@@ -1748,18 +1796,30 @@
             "ai_config": {
               "api_endpoint": "completions"
             },
-            "input": {
-              "$ref": "prompts/8_font_colors/font_stroke_shadow_colors.txt",
-              "type": "text"
-            },
-            "image_path": "$state.image_path",
+            "input": [
+              {
+                "$ref": "prompts/6_font_colors/font_stroke_shadow_colors_user.txt",
+                "type": "text"
+              }
+            ],
             "output_schema": {
-              "$ref": "schemas/4_captions_titles/color_combinations_schema.json",
+              "$ref": "schemas/6_font_colors/color_combinations_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/6_font_colors/font_stroke_shadow_colors_system.txt",
+                "type": "text"
+              }
+            ]
           },
           "outputs_to_state": {
             "response": "text_color_combinations"
@@ -1853,24 +1913,28 @@
             "ai_config": {},
             "input": [
               {
-                "role": "system",
-                "content": "You are an expert at creating emotional, cinematic music direction for lofi/anime aesthetic videos. You excel at matching musical choices to visual tone and emotional narrative."
-              },
-              {
-                "role": "user",
-                "content": {
-                  "$ref": "prompts/6_music/music_dynamic_options.txt",
-                  "type": "text"
-                }
+                "$ref": "prompts/7_elevenlabs/music_dynamic_options_user.txt",
+                "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/6_music/music_options_schema.json",
+              "$ref": "schemas/7_elevenlabs/music_options_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/7_elevenlabs/music_dynamic_options_system.txt",
+                "type": "text"
+              }
+            ]
           },
           "outputs_to_state": {
             "response": "music_options_response"
@@ -2036,24 +2100,28 @@
             "ai_config": {},
             "input": [
               {
-                "role": "system",
-                "content": "You are an expert at creating ElevenLabs music generation prompts. You excel at both technical specifications and theatrical descriptions that capture emotional essence."
-              },
-              {
-                "role": "user",
-                "content": {
-                  "$ref": "prompts/5_elevenlabs/elevenlabs_prompts.txt",
-                  "type": "text"
-                }
+                "$ref": "prompts/7_elevenlabs/elevenlabs_user.txt",
+                "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/5_elevenlabs/elevenlabs_schemas_schema.json",
+              "$ref": "schemas/7_elevenlabs/elevenlabs_schemas_schema.json",
               "type": "json"
             },
             "metadata": {
               "step_id": "{step_id}"
-            }
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/7_elevenlabs/elevenlabs_system.txt",
+                "type": "text"
+              }
+            ]
           },
           "outputs_to_state": {
             "response": "elevenlabs_prompts_response"
@@ -2234,7 +2302,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/9_summaries/summary_sora_prompt.txt",
+              "$ref": "prompts/8_summaries/summary_sora_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2254,7 +2322,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/9_summaries/summary_motion_prompt.txt",
+              "$ref": "prompts/8_summaries/summary_motion_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2274,7 +2342,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/9_summaries/summary_environment_details.txt",
+              "$ref": "prompts/8_summaries/summary_environment_details.txt",
               "type": "text"
             },
             "variables": {
@@ -2325,7 +2393,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/9_summaries/summary_titles_list.txt",
+              "$ref": "prompts/8_summaries/summary_titles_list.txt",
               "type": "text"
             },
             "variables": {
@@ -2398,7 +2466,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/9_summaries/summary_full_workflow.txt",
+              "$ref": "prompts/8_summaries/summary_full_workflow.txt",
               "type": "text"
             },
             "variables": {

@@ -1,0 +1,3 @@
+Use exactly $state.duration_selection.paragraph_line_count sentences per paragraph.
+
+Generate three complete text sets based on the project context provided.
