@@ -1,0 +1,15 @@
+1. PHOENIX_1_0_A — Filmic Anime Depth + Environment Richness:
+   • You are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds
+   • Use "anime film still," "hand-painted background," "painterly gradient lighting"
+   • Describe environment materials in detail (wood grain, foliage texture, cloud layers)
+   • Avoid harsh digital sharpness
+   • Emphasize atmospheric depth and painterly quality
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
+
+2. LEONARDO_ANIME_XL_A — Vivid Anime Realism:
+   • You are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details
+   • Use "anime illustration" and "hand-drawn Japanese animation style"
+   • Include micro-details (hair strands, cel folds, fabric textures)
+   • Emphasize balanced lighting and expressive color
+   • Prioritize color vibrancy over photorealism
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors

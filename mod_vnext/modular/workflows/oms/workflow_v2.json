@@ -774,7 +774,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/aesthetic_concepts_generation_user.txt",
+              "$ref": "prompts/aesthetic_concepts/aesthetic_concepts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -792,7 +792,7 @@
               "user_direction_section": "$state.user_direction_section"
             },
             "output_schema": {
-              "$ref": "schemas/aesthetic_concepts_schema.json",
+              "$ref": "schemas/aesthetic_concepts/aesthetic_concepts_schema.json",
               "type": "json"
             }
           },
@@ -812,7 +812,7 @@
               "step_id": "{step_id}"
             },
             "system": {
-              "$ref": "prompts/aesthetic_concepts_generation_system.txt",
+              "$ref": "prompts/aesthetic_concepts/aesthetic_concepts_generation_system.txt",
               "type": "text"
             },
             "cache_system_message": true
@@ -937,7 +937,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/scene_expansion_user.txt",
+              "$ref": "prompts/scene_expansion/scene_expansion_user.txt",
               "type": "text"
             },
             "variables": {
@@ -963,7 +963,7 @@
               "user_direction_section": "$state.user_direction_section_scene"
             },
             "output_schema": {
-              "$ref": "schemas/scene_expansion_schema.json",
+              "$ref": "schemas/scene_expansion/scene_expansion_schema.json",
               "type": "json"
             }
           },
@@ -982,7 +982,7 @@
               "step_id": "{step_id}"
             },
             "system": {
-              "$ref": "prompts/scene_expansion_system.txt",
+              "$ref": "prompts/scene_expansion/scene_expansion_system.txt",
               "type": "text"
             },
             "cache_system_message": true
@@ -1018,7 +1018,38 @@
     {
       "step_id": "prompt_generation",
       "name": "Step {step_number}: Text-to-Image Prompt Generation",
-      "description": "Generate model-optimized image prompts for SORA 2, SORA 1, PHOENIX 1.0, LEONARDO Anime XL, and Midjourney (A & B variants)",
+      "description": "Generate model-optimized image prompts for selected model groups",
+      "model_groups": {
+        "sora": {
+          "models": ["SORA_2_A", "SORA_1_A"],
+          "label": "Sora (2.0 & 1.0)",
+          "description": "Ultra-cinematic anime realism",
+          "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
+          "schema": "schemas/image_generation/sora_schema.json"
+        },
+        "leonardo": {
+          "models": ["PHOENIX_1_0_A", "LEONARDO_ANIME_XL_A"],
+          "label": "Leonardo & Phoenix",
+          "description": "Vivid anime illustrations + filmic depth",
+          "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
+          "schema": "schemas/image_generation/leonardo_schema.json"
+        },
+        "midjourney": {
+          "models": ["MIDJOURNEY_A", "MIDJOURNEY_B"],
+          "label": "Midjourney (A & B)",
+          "description": "Structured layered prompts",
+          "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
+          "schema": "schemas/image_generation/midjourney_schema.json"
+        },
+        "stable_diffusion": {
+          "models": ["STABLE_DIFFUSION_A", "STABLE_DIFFUSION_B", "STABLE_DIFFUSION_C"],
+          "label": "Stable Diffusion (3 variants)",
+          "description": "Open-source generation",
+          "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
+          "schema": "schemas/image_generation/stable_diffusion_schema.json"
+        }
+      },
+      "default_groups": "",
       "modules": [
         {
           "module_id": "display.print_separator",
@@ -1036,7 +1067,7 @@
         {
           "module_id": "display.print_section",
           "inputs": {
-            "text": "Generating Model-Optimized Prompts"
+            "text": "Select Model Groups for Prompt Generation"
           }
         },
         {
@@ -1048,10 +1079,86 @@
           }
         },
         {
+          "module_id": "user.select_model_groups",
+          "inputs": {
+            "model_groups": {
+              "sora": {
+                "models": ["SORA_2_A", "SORA_1_A"],
+                "label": "Sora (2.0 & 1.0)",
+                "description": "Ultra-cinematic anime realism",
+                "prompt_instructions": "prompts/image_generation/sora_instructions.txt",
+                "schema": "schemas/image_generation/sora_schema.json"
+              },
+              "leonardo": {
+                "models": ["PHOENIX_1_0_A", "LEONARDO_ANIME_XL_A"],
+                "label": "Leonardo & Phoenix",
+                "description": "Vivid anime illustrations + filmic depth",
+                "prompt_instructions": "prompts/image_generation/leonardo_instructions.txt",
+                "schema": "schemas/image_generation/leonardo_schema.json"
+              },
+              "midjourney": {
+                "models": ["MIDJOURNEY_A", "MIDJOURNEY_B"],
+                "label": "Midjourney (A & B)",
+                "description": "Structured layered prompts",
+                "prompt_instructions": "prompts/image_generation/midjourney_instructions.txt",
+                "schema": "schemas/image_generation/midjourney_schema.json"
+              },
+              "stable_diffusion": {
+                "models": ["STABLE_DIFFUSION_A", "STABLE_DIFFUSION_B", "STABLE_DIFFUSION_C"],
+                "label": "Stable Diffusion (3 variants)",
+                "description": "Open-source generation",
+                "prompt_instructions": "prompts/image_generation/stable_diffusion_instructions.txt",
+                "schema": "schemas/image_generation/stable_diffusion_schema.json"
+              }
+            },
+            "default_groups": "",
+            "previous_selection": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "selected_groups": "selected_image_groups",
+            "selected_models": "selected_image_models",
+            "group_details": "selected_image_group_details",
+            "model_count": "selected_image_model_count"
+          },
+          "name": "select_image_groups"
+        },
+        {
+          "module_id": "prompt.build_grouped_prompt",
+          "inputs": {
+            "shared_instructions_path": "prompts/image_generation/_shared_instructions.txt",
+            "group_details": "$state.selected_image_group_details",
+            "selected_groups": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "merged_prompt": "dynamic_image_system_prompt"
+          },
+          "name": "build_image_prompt"
+        },
+        {
+          "module_id": "transform.build_dynamic_schema",
+          "inputs": {
+            "group_details": "$state.selected_image_group_details",
+            "selected_groups": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "merged_schema": "dynamic_image_schema"
+          },
+          "name": "build_image_schema"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Prompts for {model_count} Models",
+            "variables": {
+              "model_count": "$state.selected_image_model_count"
+            }
+          }
+        },
+        {
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/image_prompts_generation_user.txt",
+              "$ref": "prompts/image_generation/image_prompts_generation_user.txt",
               "type": "text"
             },
             "variables": {
@@ -1093,15 +1200,10 @@
               "summary_layer4_motion": "$state.scene_summary.scene_summary.animation_plan[3].motion",
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed",
               "previous_prompts": "$state._previous_prompts"
-            },
-            "output_schema": {
-              "$ref": "schemas/prompt_generation_schema.json",
-              "type": "json"
             }
           },
           "outputs_to_state": {
-            "rendered": "image_prompts_user_content",
-            "output_schema": "prompt_generation_schema"
+            "rendered": "image_prompts_user_content"
           }
         },
         {
@@ -1109,14 +1211,11 @@
           "inputs": {
             "ai_config": {},
             "input": "$state.image_prompts_user_content",
-            "output_schema": "$state.prompt_generation_schema",
+            "output_schema": "$state.dynamic_image_schema",
             "metadata": {
               "step_id": "{step_id}"
             },
-            "system": {
-              "$ref": "prompts/image_prompts_generation_system.txt",
-              "type": "text"
-            },
+            "system": "$state.dynamic_image_system_prompt",
             "cache_system_message": true
           },
           "outputs_to_state": {
@@ -1125,28 +1224,21 @@
           "name": "generate_prompts_api"
         },
         {
+          "module_id": "transform.build_review_groups",
+          "inputs": {
+            "selected_groups": "$state.selected_image_groups",
+            "group_details": "$state.selected_image_group_details"
+          },
+          "outputs_to_state": {
+            "review_groups": "image_review_groups"
+          },
+          "name": "build_image_review_groups"
+        },
+        {
           "module_id": "user.review_grouped_prompts",
           "inputs": {
             "prompts": "$state.generated_prompts",
-            "groups": {
-              "sora": [
-                "SORA_1_A",
-                "SORA_2_A"
-              ],
-              "leonardo": [
-                "PHOENIX_1_0_A",
-                "LEONARDO_ANIME_XL_A"
-              ],
-              "midjourney": [
-                "MIDJOURNEY_A",
-                "MIDJOURNEY_B"
-              ],
-              "stable_diffusion": [
-                "STABLE_DIFFUSION_A",
-                "STABLE_DIFFUSION_B",
-                "STABLE_DIFFUSION_C"
-              ]
-            },
+            "groups": "$state.image_review_groups",
             "title": "Review Generated Text-to-Image Prompts"
           },
           "outputs_to_state": {
@@ -1166,6 +1258,11 @@
               "display_label": "Provide feedback for selected group"
             },
             "jump_back_options": {
+              "reselect_models": {
+                "description": "Go back to model group selection",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "select_image_groups"
+              },
               "restart_full": {
                 "description": "Start over - regenerate aesthetic concepts and ideas",
                 "target_step_id": "user_input",
@@ -1200,7 +1297,24 @@
     {
       "step_id": "video_prompt_generation",
       "name": "Step {step_number}: Image → Video Generation",
-      "description": "Analyze generated image and create Motion 2.0 and Midjourney Animate prompts for video generation",
+      "description": "Analyze generated image and create video prompts for selected model groups",
+      "model_groups": {
+        "motion_2_0": {
+          "models": ["MOTION_2_0"],
+          "label": "Motion 2.0",
+          "description": "Advanced motion synthesis (4 variants)",
+          "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
+          "schema": "schemas/video_generation/motion_2_0_schema.json"
+        },
+        "midjourney_animate": {
+          "models": ["MIDJOURNEY_ANIMATE"],
+          "label": "Midjourney Animate",
+          "description": "Midjourney video generation (2 variants)",
+          "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
+          "schema": "schemas/video_generation/midjourney_animate_schema.json"
+        }
+      },
+      "default_groups": "",
       "modules": [
         {
           "module_id": "display.print_separator",
@@ -1272,6 +1386,61 @@
           }
         },
         {
+          "module_id": "user.select_model_groups",
+          "inputs": {
+            "model_groups": {
+              "motion_2_0": {
+                "models": ["MOTION_2_0"],
+                "label": "Motion 2.0",
+                "description": "Advanced motion synthesis (4 variants)",
+                "prompt_instructions": "prompts/video_generation/motion_2_0_instructions.txt",
+                "schema": "schemas/video_generation/motion_2_0_schema.json"
+              },
+              "midjourney_animate": {
+                "models": ["MIDJOURNEY_ANIMATE"],
+                "label": "Midjourney Animate",
+                "description": "Midjourney video generation (2 variants)",
+                "prompt_instructions": "prompts/video_generation/midjourney_animate_instructions.txt",
+                "schema": "schemas/video_generation/midjourney_animate_schema.json"
+              }
+            },
+            "default_groups": "",
+            "prompt": "Select video model groups to generate prompts for",
+            "multi_select": true,
+            "min_selections": 1
+          },
+          "outputs_to_state": {
+            "selected_groups": "selected_video_groups",
+            "selected_models": "selected_video_models",
+            "group_details": "selected_video_group_details",
+            "model_count": "selected_video_model_count"
+          },
+          "name": "select_video_groups"
+        },
+        {
+          "module_id": "prompt.build_grouped_prompt",
+          "inputs": {
+            "shared_instructions_path": "prompts/video_generation/_shared_instructions.txt",
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "merged_prompt": "dynamic_video_system_prompt"
+          },
+          "name": "build_video_prompt"
+        },
+        {
+          "module_id": "transform.build_dynamic_schema",
+          "inputs": {
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "merged_schema": "dynamic_video_schema"
+          },
+          "name": "build_video_schema"
+        },
+        {
           "module_id": "display.print_section",
           "inputs": {
             "text": "Generating Video Prompts from Image"
@@ -1281,7 +1450,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/video_animation_prompts_user.txt",
+              "$ref": "prompts/video_generation/video_animation_prompts_user.txt",
               "type": "text"
             },
             "variables": {
@@ -1324,7 +1493,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/video_schema_generation_schema.json",
+              "$ref": "schemas/video_schema/video_schema_generation_schema.json",
               "type": "json"
             }
           },
@@ -1341,14 +1510,11 @@
             },
             "input": "$state.video_prompts_user_content",
             "image_path": "$state.image_path",
-            "output_schema": "$state.video_schema_generation_schema",
+            "output_schema": "$state.dynamic_video_schema",
             "metadata": {
               "step_id": "{step_id}"
             },
-            "system": {
-              "$ref": "prompts/video_animation_prompts_system.txt",
-              "type": "text"
-            },
+            "system": "$state.dynamic_video_system_prompt",
             "cache_system_message": true
           },
           "outputs_to_state": {
@@ -1357,9 +1523,21 @@
           "name": "generate_video_prompts_api"
         },
         {
+          "module_id": "transform.build_video_review_groups",
+          "inputs": {
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "review_groups": "video_review_groups"
+          },
+          "name": "build_video_review_groups"
+        },
+        {
           "module_id": "user.review_video_prompts",
           "inputs": {
             "prompts": "$state.video_prompts",
+            "groups": "$state.video_review_groups",
             "title": "Generated Video Prompts"
           },
           "outputs_to_state": {
@@ -1379,6 +1557,11 @@
               "display_label": "Provide feedback for selected group"
             },
             "jump_back_options": {
+              "reselect_models": {
+                "description": "Go back to model group selection",
+                "target_step_id": "video_prompt_generation",
+                "target_module_name": "select_video_groups"
+              },
               "restart_prompts": {
                 "description": "Go back to text-to-image prompts review (Step 2)",
                 "target_step_id": "prompt_generation",
@@ -1443,7 +1626,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/narrative_text_overlays.txt",
+              "$ref": "prompts/narrative/narrative_text_overlays.txt",
               "type": "text"
             },
             "variables": {
@@ -1487,7 +1670,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/text_generation_schema.json",
+              "$ref": "schemas/text/text_generation_schema.json",
               "type": "json"
             }
           },
@@ -1600,7 +1783,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/captions_titles_descriptions.txt",
+              "$ref": "prompts/aesthetic_concepts/captions_titles_descriptions.txt",
               "type": "text"
             },
             "variables": {
@@ -1644,7 +1827,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/titles_descriptions_schema.json",
+              "$ref": "schemas/aesthetic_concepts/titles_descriptions_schema.json",
               "type": "json"
             }
           },
@@ -1797,14 +1980,14 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/font_stroke_shadow_colors.txt",
+              "$ref": "prompts/font_colors/font_stroke_shadow_colors.txt",
               "type": "text"
             },
             "variables": {
               "placement": "$state.text_placement.label"
             },
             "output_schema": {
-              "$ref": "schemas/color_combinations_schema.json",
+              "$ref": "schemas/aesthetic_concepts/color_combinations_schema.json",
               "type": "json"
             }
           },
@@ -1916,7 +2099,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/music_dynamic_options.txt",
+              "$ref": "prompts/music/music_dynamic_options.txt",
               "type": "text"
             },
             "variables": {
@@ -1959,7 +2142,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/music_options_schema.json",
+              "$ref": "schemas/music/music_options_schema.json",
               "type": "json"
             }
           },
@@ -2149,7 +2332,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/elevenlabs_prompts.txt",
+              "$ref": "prompts/elevenlabs/elevenlabs_prompts.txt",
               "type": "text"
             },
             "variables": {
@@ -2196,7 +2379,7 @@
               "summary_layer4_speed": "$state.scene_summary.scene_summary.animation_plan[3].speed"
             },
             "output_schema": {
-              "$ref": "schemas/elevenlabs_schemas_schema.json",
+              "$ref": "schemas/elevenlabs/elevenlabs_schemas_schema.json",
               "type": "json"
             }
           },
@@ -2403,7 +2586,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summary_sora_prompt.txt",
+              "$ref": "prompts/summaries/summary_sora_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2423,7 +2606,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summary_motion_prompt.txt",
+              "$ref": "prompts/summaries/summary_motion_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2443,7 +2626,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summary_environment_details.txt",
+              "$ref": "prompts/summaries/summary_environment_details.txt",
               "type": "text"
             },
             "variables": {
@@ -2494,7 +2677,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summary_titles_list.txt",
+              "$ref": "prompts/summaries/summary_titles_list.txt",
               "type": "text"
             },
             "variables": {
@@ -2567,7 +2750,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/summary_full_workflow.txt",
+              "$ref": "prompts/summaries/summary_full_workflow.txt",
               "type": "text"
             },
             "variables": {

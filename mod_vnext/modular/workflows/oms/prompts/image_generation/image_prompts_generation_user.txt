@@ -1,4 +1,4 @@
-You are generating text-to-image prompts for 6 different AI models. Each prompt must be fully self-contained and optimized for its specific model.
+You are generating text-to-image prompts for provided AI models. Each prompt must be fully self-contained and optimized for its specific model.
 
 IMPORTANT: If the regeneration instructions say "KEEP UNCHANGED" for a group, you MUST return the exact previous prompts for that group without any modifications.
 

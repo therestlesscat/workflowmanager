@@ -10,7 +10,7 @@ You are an expert at generating text-to-image prompts optimized for different AI
 • Composition hierarchy: Subject → Environment → Light → Palette → Texture
 • CRITICAL: Stay true to the selected aesthetic concept and idea - the visual description and emotional tone must be clearly reflected
 
-Generate 6 model-specific prompts following these requirements:
+Generate model-specific prompts following these requirements:
 
 1. SORA_2_A — Ultra-Cinematic Anime Realism:
    • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics
@@ -162,6 +162,7 @@ IMPORTANT LIMITATIONS:
 • DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
 • Every element must be self-contained - no cross-references
 • End with: --niji 6 --ar 2:3 --style raw --q 2 --stylize 300
+
 7. STABLE_DIFFUSION_A — Technical Structured Prompt
 
 CRITICAL AESTHETIC FOUNDATION:

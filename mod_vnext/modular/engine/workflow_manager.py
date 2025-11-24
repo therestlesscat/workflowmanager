@@ -70,10 +70,15 @@ class WorkflowManager:
         self.state = StateManager(state_path)
         self.resolver = ParameterResolver(self.state, base_dir=self.workflow_dir)
         self.registry = ModuleRegistry()
+
+        # Ensure workflow_dir is in services
+        services_dict = services or {}
+        services_dict['workflow_dir'] = self.workflow_dir
+
         self.context = ExecutionContext(
             state_manager=self.state,
             parameter_resolver=self.resolver,
-            services=services or {},
+            services=services_dict,
             config=self.workflow.get('config', {})
         )
 
