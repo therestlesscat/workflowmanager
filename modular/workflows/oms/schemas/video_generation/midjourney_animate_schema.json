@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "midjourney_animate": {
+          "type": "object",
+          "properties": {
+            "cinematic_description": {
+              "type": "string"
+            },
+            "structured_template": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cinematic_description",
+            "structured_template"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["midjourney_animate"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

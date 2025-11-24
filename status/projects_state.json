@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -559,10 +559,10 @@
           }
         ]
       },
-      "state": "completed",
+      "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -581,26 +581,140 @@
       "idea_title": "Street Horizon in Pause",
       "idea_visual": "From inside the shelter, the view looks outward: the street extends into a darkening distance, lined with streetlights and occasional shop signs. Cars are infrequent; when they appear, they glide through frame like quiet comets. The shelter frame silhouettes the edges, forming a visual proscenium for the outside world.",
       "idea_emotional_summary": "A sense of life continuing, but at a bearable pace?time enough to breathe, choose, and step forward when ready.",
-      "current_step": "user_input",
-      "current_step_name": "Step 1: User Input & Concept Generation",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
       "tmp_historical_prompt_tokens": 0,
       "tmp_historical_completion_tokens": 0,
       "tmp_historical_total_tokens": 0,
       "tmp_historical_tokens_detailed": {
-        "total": 25501,
+        "total": 99678,
         "by_model": [
           {
             "model": "gpt-5.1",
-            "prompt": 16409,
-            "completion": 9092,
-            "total": 25501
+            "prompt": 67156,
+            "completion": 32522,
+            "total": 99678
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1763929828.8071098,
+      "ended_at": 1763935093.269687,
+      "last_updated": 1763950557.9006712
+    },
+    "ab9dc070": {
+      "project_folder": "D:\\OMS\\2025-11-24\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Bittersweet"
+      ],
+      "theme": "Forgiveness / Release",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Twilight Bus Window of Quiet Forgiveness",
+      "aesthetic_description": "Inside a nearly empty evening bus, the city glows in soft blurs beyond the glass, while the interior holds all the tactile details: worn fabric seats, scratched plastic backs, fogged window edges. The palette leans into bittersweet warmth against cool outside tones?amber overhead lights and red tail-light reflections sliding across deep blue upholstery. On one seat, an open text message glows on a phone screen beside a closed notebook, hinting at the aftermath of a hard conversation. The world passes by as gentle streaks of color, giving the scene the feeling of being between chapters: not where things began, not yet where they?ll land, but in the quiet space of deciding to forgive and release.",
+      "aesthetic_emotional_summary": "A tender, in-transit pause where regret softens into understanding under passing city lights.",
+      "idea_title": "Seatback Glow of Unsent Words",
+      "idea_visual": "A phone rests face-up on a bus seat, the screen casting a soft, cool rectangle of light onto the dark fabric. A drafted message is visible but unsent; next to the phone, a slim pen lies diagonally across a closed notebook with a worn cover. The opposite seatback creates a simple dark plane in the background, with faint reflection of the window?s passing lights. No one sits nearby, emphasizing the solitude of the moment.",
+      "idea_emotional_summary": "Hovering at the edge of saying more, then choosing to quietly let the rest go.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 228857,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 171465,
+            "completion": 57392,
+            "total": 228857
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763942636.0380976,
+      "ended_at": 1763947507.1778424,
+      "last_updated": 1763950557.9006712
+    },
+    "7bb5da12": {
+      "project_folder": "D:\\openai\\test\\test14",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Gratitude"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Sunlit Riverbank Breathing Seat",
+      "aesthetic_description": "A grounded, bright?morning riverbank where a single wooden seat set back from the water becomes a stable anchor for mindful gratitude. Photographic detail lingers on the bench?s weathered grain, dew?beaded grass, and small pebbles pressed into the compacted soil. The slow river reflects a high, golden sky in broad, gently shifting ribbons of light. The composition is simple and stable, with subtle air and light motion that feels like the landscape itself is quietly inhaling and exhaling.",
+      "aesthetic_emotional_summary": "Calm, thankful grounding in nature; a quiet place to feel held and supported by the morning.",
+      "idea_title": "Low Angle: Seat as Safe Anchor",
+      "idea_visual": "Camera almost at ground level, the wooden bench dominates the mid?frame while the river and opposite bank rise softly blurred behind it. Individual blades of grass catch the light around the bench legs; droplets on the seat edge sparkle. Tiny scratches and softened corners in the wood reinforce a sense of long, gentle use.",
+      "idea_emotional_summary": "Safe, rooted, and humbly grateful?like arriving at a familiar spot that has always been waiting.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 84822,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 60271,
+            "completion": 24551,
+            "total": 84822
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1763939532.5613806,
+      "ended_at": 1763940185.5957577,
+      "last_updated": 1763950557.9006712
+    },
+    "a2410b79": {
+      "project_folder": "D:\\OMS\\2025-11-24\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Healing"
+      ],
+      "theme": "Self-Compassion / Kindness",
+      "brightness": "Low Light Calm",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Cloud-Soft Bathhouse of Gentle Renewal (OTHERWORLDLY)",
+      "aesthetic_description": "A small, traditional-style bathhouse appears to float in a sky of perpetual early evening, yet its interior remains tactile and real. Wooden planks, stone basins, and folded towels are rendered with grounded detail, but the windows open not to a landscape but to slow rivers of pastel clouds drifting past. The soaking pool\u2019s surface reflects both the interior lamp\u2019s golden glow and the lavender-blue sky beyond, gently restoring warm color to the bather\u2019s world. Mist clings low over the water, catching the lamp light in soft gradients. It feels like a place where the sky itself is washing sorrow away, inviting self-compassion with every breath of steam.",
+      "aesthetic_emotional_summary": "Being held in a warm, impossible bath where even the sky is on your side.",
+      "idea_title": "Edge of the Sky-Bath",
+      "idea_visual": "Close view of the pool\u2019s wooden rim, water lapping gently against it. Beyond the rim, through an open window frame, soft pastel clouds slide by in slow, horizontal bands\u2014peach, lilac, and pale blue. A rolled towel and a simple wooden bucket rest beside the edge, catching warm lamplight.",
+      "idea_emotional_summary": "Standing right where your body meets something endlessly kind.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 118577,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 92397,
+            "completion": 26180,
+            "total": 118577
           }
         ]
       },
       "state": "active",
-      "started_at": 1763929828.8071098,
+      "started_at": 1763950542.0910523,
       "ended_at": null,
-      "last_updated": 1763930734.5756454
+      "last_updated": 1763950557.9006712
     }
   }
 }

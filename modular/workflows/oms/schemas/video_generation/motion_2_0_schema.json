@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "motion_2_0": {
+          "type": "object",
+          "properties": {
+            "detailed_technical": {
+              "type": "string"
+            },
+            "detailed_without_technical": {
+              "type": "string"
+            },
+            "simplified_cinematic": {
+              "type": "string"
+            },
+            "negative_prompt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "detailed_technical",
+            "detailed_without_technical",
+            "simplified_cinematic",
+            "negative_prompt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["motion_2_0"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

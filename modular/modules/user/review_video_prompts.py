@@ -35,6 +35,13 @@ class ReviewVideoPromptsModule(Module):
                 description="Video prompts data"
             ),
             ModuleInput(
+                name="groups",
+                type="object",
+                required=False,
+                default=None,
+                description="Group definitions (keys map to labels). If not provided, defaults to all groups."
+            ),
+            ModuleInput(
                 name="title",
                 type="string",
                 required=False,
@@ -105,11 +112,24 @@ class ReviewVideoPromptsModule(Module):
                         None
                     )
 
-            # Define groups
-            groups = {
-                'motion_2_0': 'Motion 2.0',
-                'midjourney_animate': 'Midjourney Animate'
-            }
+            # Extract prompts if nested under 'prompts' key
+            if isinstance(prompts_data, dict) and 'prompts' in prompts_data:
+                prompts = prompts_data['prompts']
+            else:
+                prompts = prompts_data
+
+            # Get groups from input or use default
+            groups_input = self.get_input_value(inputs, 'groups')
+            if groups_input:
+                # Groups provided - these are the selected groups
+                # Format: {"motion_2_0": "Motion 2.0", "midjourney_animate": "Midjourney Animate"}
+                groups = groups_input
+            else:
+                # Default to all groups if not provided
+                groups = {
+                    'motion_2_0': 'Motion 2.0',
+                    'midjourney_animate': 'Midjourney Animate'
+                }
 
             # Display prompts grouped
             group_names = []
@@ -118,7 +138,7 @@ class ReviewVideoPromptsModule(Module):
                 context.logger.info(f"\n{idx}. {group_label.upper()} PROMPTS")
                 context.logger.info("-" * 80)
 
-                group_data = prompts_data.get(group_key, {})
+                group_data = prompts.get(group_key, {})
                 if group_data:
                     for key, value in group_data.items():
                         context.logger.info(f"\n{key.replace('_', ' ').title()}:")

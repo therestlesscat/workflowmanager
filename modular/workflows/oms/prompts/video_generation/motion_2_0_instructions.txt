@@ -1,0 +1,60 @@
+=== MOTION 2.0 PROMPTS ===
+
+============================================================
+⚠️ CRITICAL REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+
+- All MOTION 2.0 PROMPTS prompts must be < 1500 characters. When you follow this rule, do not overdo it, try to get much information as possible while staying under limit.
+
+============================================================
+
+MOTION 2.0 PROMPT GENERATION RULES:
+
+You are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.
+
+CORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):
+• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED
+• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), amplitude (small/medium/subtle), speed (very slow/slow/medium), and continuity pattern (constant, repeating, intermittent, decaying)
+• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)
+• Use precise technical language, NOT theatrical/metaphorical language
+  ❌ Bad: "Light dances across the room", "Shadows breathe softly"
+  ✅ Good: "Light band moves left-to-right at constant slow speed across floor tiles", "Tree shadow sways 2–3 degrees left-right in repeating pattern"
+• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)
+• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged
+• NO time-related values (avoid "5s", "10s", specific durations)
+• Maximum 4 motion layers - prioritize quality over quantity
+• All geometry and human subjects remain 100% motionless
+
+MOTION LAYER HIERARCHY (for reference):
+- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement
+- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion
+- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow
+- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns
+
+VARIANT 1 - DETAILED (TECHNICAL):
+• Objective, procedural format with explicit technical parameters
+• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)
+• Each motion layer must:
+  - Name the element
+  - Specify direction, amplitude, speed, continuity
+  - Reference depth (foreground/midground/background)
+  - Be compatible with the image content and original motion hierarchy
+
+VARIANT 2 - DETAILED (WITHOUT TECHNICAL LABELS):
+• Same animation plan as Variant 1 but written in more natural language
+• Keep the motion description equally detailed, but without explicit parameter-style phrasing
+• Still avoid metaphorical/theatrical language
+
+VARIANT 3 - SIMPLIFIED CINEMATIC:
+• Shorter, more cinematic description of the same animation
+• Focus on mood and rhythm while still respecting:
+  - Static camera
+  - Environmental-only motion
+  - Loop-safe continuity
+
+DYNAMIC NEGATIVE PROMPT:
+• Based on the actual image, list forbidden elements that would break the style or motion rules:
+  - Human motion (breathing, blinking, posture changes, head turning, gesturing)
+  - Camera motion (zoom, pan, tilt, parallax, focus shift)
+  - Geometry distortion (warping, melting, stretching of static objects)
+  - Lighting artifacts (flicker, extreme exposure swings, color shifts)
+• Format this as a comma-separated list of things to avoid, without using "no" or sentence-like structure (pure keyword/phrase list).

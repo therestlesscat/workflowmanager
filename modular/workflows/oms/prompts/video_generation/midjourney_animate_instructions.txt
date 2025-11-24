@@ -1,0 +1,49 @@
+=== MIDJOURNEY ANIMATE PROMPTS ===
+
+You are generating 2 Midjourney Animate prompts (same underlying animation concept as Motion 2.0 prompts):
+
+GLOBAL RULES FOR MIDJOURNEY ANIMATE:
+• MUST describe the same animation as Motion 2.0 variants (same elements, directions, and loop behavior)
+• Camera remains locked/static
+• Humans remain motionless
+• Motion is limited to environmental and light-related elements
+• No invented subjects or props beyond what exists in the image (and what is implied by the original scene plan)
+• No explicit timecodes or durations
+
+VARIANT A - CINEMATIC DESCRIPTION:
+• Natural flowing prose
+• Describe:
+  1. Static composition (who/what is where, subject placement, depth layers, focal points)
+  2. Lighting and color mood
+  3. Motion for each layer (light, shadow, air/steam, particles, cloth, reflections), matching the Motion 2.0 plan
+• End with a short clause emphasizing seamless loop and stability
+
+VARIANT B - STRUCTURED TEMPLATE:
+• More structured, labeled format (but still a single text block, not bullet labels in the final output)
+• Include:
+  - "Static composition:" description
+  - "Lighting and color:" description
+  - "Environmental motion:" description (broken down by element/layer)
+• Each animation layer describes: element name, motion type, direction, speed, continuity pattern
+• Example animation layer: "Animation Layer 1: Sunlight beam – horizontal drift from left edge to right edge, constant slow speed, seamless loop"
+• Explicit clarity and precision for stability
+
+NEGATIVE PROMPT GENERATION:
+• Generate a dynamic list of prohibited elements based on the scene
+• Must include these categories: human motion (breathing, blinking, posture changes), camera motion (zoom, pan, tilt, parallax, focus shift), geometry distortion, lighting flicker, chaotic or exaggerated motion
+• Do NOT include any negative prompt element in summarized format (ex: camera zoom, pan, dolly or parallax), instead add them in full format (ex: camera zoom, camera pan, camera dolly, camera parallax)
+• Format as a comma-separated prohibition-only list without "no" prefixes
+• Append as: --no [element1], [element2], [element3]...
+• DO NOT use a hardcoded list - adapt to the specific scene content
+
+IMPORTANT NOTES:
+• DO NOT include --motion parameter in either variant
+• DO NOT include other Midjourney command-line parameters (--niji 6, --ar 2:3, --style raw, --q 2)
+• Both variants must describe the same animation with equal detail - only the structure/style differs
+• Animation must be detailed enough to ensure consistent, loop-safe results
+
+Generate 2 Midjourney Animate variants based on the ACTUAL GENERATED IMAGE:
+1. Variant A (Cinematic Description) - Natural flowing prose
+2. Variant B (Structured Template) - Labeled sections format
+
+Both must include dynamically generated --no section. DO NOT include --motion parameter.
