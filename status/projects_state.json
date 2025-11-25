@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -714,7 +714,7 @@
       "state": "completed",
       "started_at": 1763950542.0910523,
       "ended_at": 1763954971.65829,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "1cf23dfc": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms4",
@@ -752,7 +752,7 @@
       "state": "completed",
       "started_at": 1763960143.5323617,
       "ended_at": 1763960577.415766,
-      "last_updated": 1763967272.5336945
+      "last_updated": 1764030520.5403974
     },
     "06079f7a": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms1",
@@ -787,10 +787,48 @@
           }
         ]
       },
-      "state": "active",
+      "state": "completed",
       "started_at": 1763962516.0525415,
-      "ended_at": null,
-      "last_updated": 1763967272.5336945
+      "ended_at": 1763967577.0661206,
+      "last_updated": 1764030520.5403974
+    },
+    "588b767c": {
+      "project_folder": "D:\\OMS\\2025-11-25\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Bittersweet Light"
+      ],
+      "theme": "Emotional Clarity",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Hushed Neon Courtyard",
+      "aesthetic_description": "A small, sheltered urban courtyard tucked between tall apartment blocks, washed in soft neon reflections after a light rain. Puddles mirror distant billboards, plants in cracked pots soften the concrete, and laundry lines sway gently overhead. The mood is calm, modern, and slightly nostalgic?lofi city serenity without crowds or characters.",
+      "aesthetic_emotional_summary": "Quiet urban solitude, gentle melancholy, and safe, cozy detachment from the busy city around it.",
+      "idea_title": "Corner Vending Glow",
+      "idea_visual": "A lone vending machine sits tucked against a cracked wall, bathing the nearby ground and plants with a soft, artificial glow. Empty glass bottles, a bicycle with a crooked wheel, and stray leaves lie scattered nearby. A cat?s shadow occasionally darts across the illuminated patch, though the cat itself stays off?screen.",
+      "idea_emotional_summary": "A sense of late?night contemplation?small, human traces without the people, like a quiet after?hours sanctuary.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 76869,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 54273,
+            "completion": 22596,
+            "total": 76869
+          }
+        ]
+      },
+      "state": "active",
+      "started_at": 1764030505.9099607,
+      "ended_at": 1764030515.833773,
+      "last_updated": 1764030520.5403974
     }
   }
 }

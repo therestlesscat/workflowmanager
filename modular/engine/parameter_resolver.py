@@ -63,7 +63,19 @@ class ParameterResolver:
             if ref_type not in ('text', 'json'):
                 raise ValueError(f"$ref type must be 'text' or 'json', got '{ref_type}'")
 
-            return self._load_file_reference(ref_path, ref_type)
+            loaded_content = self._load_file_reference(ref_path, ref_type)
+
+            # Check if there's metadata to preserve (like cache_ttl)
+            # If so, return a dict with content and metadata
+            cache_ttl = value.get('cache_ttl')
+            if cache_ttl is not None:
+                return {
+                    'content': loaded_content,
+                    'type': ref_type,
+                    'cache_ttl': cache_ttl
+                }
+
+            return loaded_content
 
         if isinstance(value, str):
             return self._resolve_string(value, module_outputs)
@@ -318,10 +330,14 @@ class ParameterResolver:
             if not real_path.startswith(real_base):
                 raise ValueError(f"File reference '{ref_path}' points outside workflow directory")
 
-        # Check cache
+        # Check cache (cache stores raw content, needs resolution for text)
         cache_key = (full_path, ref_type)
         if cache_key in self._file_cache:
-            return self._file_cache[cache_key]
+            cached_content = self._file_cache[cache_key]
+            # For text, resolve $state references (state may have changed)
+            if ref_type == "text":
+                return self._resolve_string(cached_content, {})
+            return cached_content
 
         # Validate file exists
         if not os.path.exists(full_path):
@@ -330,7 +346,11 @@ class ParameterResolver:
         # Load based on type
         if ref_type == "text":
             with open(full_path, 'r', encoding='utf-8') as f:
-                content = f.read()
+                raw_content = f.read()
+            # Cache raw content, resolve $state references after cache lookup
+            self._file_cache[cache_key] = raw_content
+            # Resolve $state references within the loaded text
+            return self._resolve_string(raw_content, {})
         elif ref_type == "json":
             with open(full_path, 'r', encoding='utf-8') as f:
                 try:
@@ -340,9 +360,8 @@ class ParameterResolver:
                         f"Invalid JSON in referenced file '{ref_path}': {e.msg}",
                         e.doc, e.pos
                     )
+            # Cache and return
+            self._file_cache[cache_key] = content
+            return content
         else:
             raise ValueError(f"Invalid $ref type: '{ref_type}'. Must be 'text' or 'json'")
-
-        # Cache and return
-        self._file_cache[cache_key] = content
-        return content

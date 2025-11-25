@@ -7,13 +7,13 @@
         "motion_2_0": {
           "type": "object",
           "properties": {
-            "detailed_technical": {
+            "prompt_a": {
               "type": "string"
             },
-            "detailed_without_technical": {
+            "prompt_b": {
               "type": "string"
             },
-            "simplified_cinematic": {
+            "prompt_c": {
               "type": "string"
             },
             "negative_prompt": {
@@ -21,9 +21,9 @@
             }
           },
           "required": [
-            "detailed_technical",
-            "detailed_without_technical",
-            "simplified_cinematic",
+            "prompt_a",
+            "prompt_b",
+            "prompt_c",
             "negative_prompt"
           ],
           "additionalProperties": false
