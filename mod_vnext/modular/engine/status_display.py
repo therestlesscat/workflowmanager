@@ -50,17 +50,19 @@ class StatusDisplay:
         self.current_step = None
         self.current_step_name = None
 
-        # Token tracking - per session (backwards compat)
+        # Token tracking - per session
         self.session_prompt_tokens = 0
         self.session_completion_tokens = 0
         self.session_tokens = 0
+        self.session_cached_tokens = 0
 
-        # Token tracking - total (across all sessions/resumes) (backwards compat)
+        # Token tracking - total (across all sessions/resumes)
         self.total_prompt_tokens = 0
         self.total_completion_tokens = 0
         self.total_tokens = 0
+        self.total_cached_tokens = 0
 
-        # NEW: Per-model token tracking
+        # Per-model token tracking (detailed breakdown)
         self.last_call_tokens = {"total": 0, "by_model": []}
         self.session_tokens_by_model = {"total": 0, "by_model": []}
         self.total_tokens_by_model = {"total": 0, "by_model": []}
@@ -198,15 +200,17 @@ class StatusDisplay:
         """Add token usage from an API call with per-model tracking"""
         _safe_print(f"add_tokens called: prompt={prompt_tokens}, completion={completion_tokens}, total={total_tokens}, cached={cached_tokens}, model={model}, forwarder={self._status_client_forwarder}")
         with self.lock:
-            # Backwards compat: Update simple counters
+            # Update simple counters
             self.session_prompt_tokens += prompt_tokens
             self.session_completion_tokens += completion_tokens
             self.session_tokens += total_tokens
+            self.session_cached_tokens += cached_tokens
             self.total_prompt_tokens += prompt_tokens
             self.total_completion_tokens += completion_tokens
             self.total_tokens += total_tokens
+            self.total_cached_tokens += cached_tokens
 
-            # NEW: Update last call tokens
+            # Update last call tokens
             self.last_call_tokens = {
                 "total": total_tokens,
                 "by_model": [{
@@ -265,6 +269,7 @@ class StatusDisplay:
             self.session_prompt_tokens = 0
             self.session_completion_tokens = 0
             self.session_tokens = 0
+            self.session_cached_tokens = 0
         self._notify_change()
 
     def reset_all_tokens(self):
@@ -273,9 +278,11 @@ class StatusDisplay:
             self.session_prompt_tokens = 0
             self.session_completion_tokens = 0
             self.session_tokens = 0
+            self.session_cached_tokens = 0
             self.total_prompt_tokens = 0
             self.total_completion_tokens = 0
             self.total_tokens = 0
+            self.total_cached_tokens = 0
         self._notify_change()
 
     def disconnect(self, reason: str = "completed"):
@@ -309,6 +316,9 @@ class StatusDisplay:
             self.total_prompt_tokens = state_data.get('total_prompt_tokens', 0)
             self.total_completion_tokens = state_data.get('total_completion_tokens', 0)
             self.total_tokens = state_data.get('total_tokens', 0)
+            self.total_cached_tokens = state_data.get('total_cached_tokens', 0)
+            # Restore per-model token tracking
+            self.total_tokens_by_model = state_data.get('total_tokens_by_model', {"total": 0, "by_model": []})
 
         # Notify after loading all fields
         self._notify_change()
@@ -331,7 +341,9 @@ class StatusDisplay:
                 'idea_emotional_summary': self.idea_emotional_summary,
                 'total_prompt_tokens': self.total_prompt_tokens,
                 'total_completion_tokens': self.total_completion_tokens,
-                'total_tokens': self.total_tokens
+                'total_tokens': self.total_tokens,
+                'total_cached_tokens': self.total_cached_tokens,
+                'total_tokens_by_model': self.total_tokens_by_model
             }
 
 

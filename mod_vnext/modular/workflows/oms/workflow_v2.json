@@ -2326,12 +2326,12 @@
               "type": "text"
             },
             "variables": {
-              "motion_tech": "$state.video_prompts_parsed.motion_2_0.detailed_technical",
-              "motion_desc": "$state.video_prompts_parsed.motion_2_0.detailed_without_technical",
-              "motion_simple": "$state.video_prompts_parsed.motion_2_0.simplified_cinematic",
+              "motion_a": "$state.video_prompts_parsed.motion_2_0.prompt_a",
+              "motion_b": "$state.video_prompts_parsed.motion_2_0.prompt_b",
+              "motion_c": "$state.video_prompts_parsed.motion_2_0.prompt_c",
               "motion_neg": "$state.video_prompts_parsed.motion_2_0.negative_prompt",
-              "mj_cine": "$state.video_prompts_parsed.midjourney_animate.cinematic_description",
-              "mj_struct": "$state.video_prompts_parsed.midjourney_animate.structured_template"
+              "mj_a": "$state.video_prompts_parsed.midjourney_animate.prompt_a",
+              "mj_b": "$state.video_prompts_parsed.midjourney_animate.prompt_b"
             }
           },
           "outputs_to_state": {

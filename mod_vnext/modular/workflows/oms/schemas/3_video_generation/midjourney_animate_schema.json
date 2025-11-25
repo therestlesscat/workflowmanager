@@ -7,16 +7,16 @@
         "midjourney_animate": {
           "type": "object",
           "properties": {
-            "cinematic_description": {
+            "prompt_a": {
               "type": "string"
             },
-            "structured_template": {
+            "prompt_b": {
               "type": "string"
             }
           },
           "required": [
-            "cinematic_description",
-            "structured_template"
+            "prompt_a",
+            "prompt_b"
           ],
           "additionalProperties": false
         }

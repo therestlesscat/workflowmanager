@@ -1,60 +1,41 @@
-=== MOTION 2.0 PROMPTS ===
+# MOTION 2.0 OUTPUT FORMAT
 
-============================================================
-⚠️ CRITICAL REQUIREMENT (MUST BE STRICTLY FOLLOWED):
+CRITICAL: Motion 2.0 works best with SHORT, ACTION-FOCUSED prompts.
+Long detailed prompts cause flat/no animation. Keep each prompt under 200 characters.
 
-- All MOTION 2.0 PROMPTS prompts must be < 1500 characters. When you follow this rule, do not overdo it, try to get much information as possible while staying under limit.
+Generate 3 prompt variants + 1 negative prompt:
 
-============================================================
+## prompt_a (Primary - Direct Action)
+Single sentence focusing on ONE primary motion.
+Format: "[Element] [action verb] [direction/manner]"
 
-MOTION 2.0 PROMPT GENERATION RULES:
+Examples:
+- "Sunlight beams drift slowly across the floor"
+- "Steam rises gently from the cup"
+- "Leaves flutter in a soft breeze"
 
-You are generating 3 Motion 2.0 prompt variants plus a dynamically generated Negative Prompt.
+## prompt_b (Secondary - Two Elements)
+Two-element prompt with simple conjunction.
+Format: "[Element1] [action], [Element2] [action]"
 
-CORE ANIMATION REQUIREMENTS (APPLIES TO ALL VARIANTS):
-• Animation descriptions must be OBJECTIVE, PROCEDURAL, and HIGHLY DETAILED
-• Every motion must specify: element, direction (left→right, up→down, diagonal, rotational), amplitude (small/medium/subtle), speed (very slow/slow/medium), and continuity pattern (constant, repeating, intermittent, decaying)
-• Describe scope: local (small area) vs global (across frame), layer depth (foreground/midground/background)
-• Use precise technical language, NOT theatrical/metaphorical language
-  ❌ Bad: "Light dances across the room", "Shadows breathe softly"
-  ✅ Good: "Light band moves left-to-right at constant slow speed across floor tiles", "Tree shadow sways 2–3 degrees left-right in repeating pattern"
-• Camera remains completely locked/static (no movement, zoom, parallax, tilt, focus shift)
-• Lighting constants: exposure stable, color temperature constant (~5500K unless specified), white balance unchanged
-• NO time-related values (avoid "5s", "10s", specific durations)
-• Maximum 4 motion layers - prioritize quality over quantity
-• All geometry and human subjects remain 100% motionless
+Examples:
+- "Light shifts across walls, shadows sway gently"
+- "Dust particles float, curtains billow softly"
 
-MOTION LAYER HIERARCHY (for reference):
-- Layer 1: Primary Light (drift/beam slide) - establishes scene rhythm, directional movement
-- Layer 2: Shadows (sway/shift patterns) - adds ambient depth, usually repeating motion
-- Layer 3: Air/Steam (rise/curl patterns) - vertical motion layer, organic flow
-- Layer 4: Dust/Particles (drift/float) - subtle depth and texture, random patterns
+## prompt_c (Atmospheric - Mood Focus)
+Brief atmospheric description with implied motion.
+Format: "[Mood/atmosphere] with [subtle motion element]"
 
-VARIANT 1 - DETAILED (TECHNICAL):
-• Objective, procedural format with explicit technical parameters
-• Structure: Camera statement → Lighting constants → Motion Layer 1 → Motion Layer 2 → Motion Layer 3 → Motion Layer 4 (if applicable)
-• Each motion layer must:
-  - Name the element
-  - Specify direction, amplitude, speed, continuity
-  - Reference depth (foreground/midground/background)
-  - Be compatible with the image content and original motion hierarchy
+Examples:
+- "Serene morning light with drifting dust motes"
+- "Cozy interior with flickering candlelight"
 
-VARIANT 2 - DETAILED (WITHOUT TECHNICAL LABELS):
-• Same animation plan as Variant 1 but written in more natural language
-• Keep the motion description equally detailed, but without explicit parameter-style phrasing
-• Still avoid metaphorical/theatrical language
+## negative_prompt
+Comma-separated keywords (NO "no" prefix):
+- Human motion: breathing, blinking, head turning, gesturing
+- Camera motion: camera zoom, camera pan, camera tilt, camera dolly
+- Distortion: warping, melting, stretching, morphing
 
-VARIANT 3 - SIMPLIFIED CINEMATIC:
-• Shorter, more cinematic description of the same animation
-• Focus on mood and rhythm while still respecting:
-  - Static camera
-  - Environmental-only motion
-  - Loop-safe continuity
-
-DYNAMIC NEGATIVE PROMPT:
-• Based on the actual image, list forbidden elements that would break the style or motion rules:
-  - Human motion (breathing, blinking, posture changes, head turning, gesturing)
-  - Camera motion (zoom, pan, tilt, parallax, focus shift)
-  - Geometry distortion (warping, melting, stretching of static objects)
-  - Lighting artifacts (flicker, extreme exposure swings, color shifts)
-• Format this as a comma-separated list of things to avoid, without using "no" or sentence-like structure (pure keyword/phrase list).
+IMPORTANT: List each item separately.
+CORRECT: camera zoom, camera pan, camera dolly
+WRONG: camera zoom, pan, dolly

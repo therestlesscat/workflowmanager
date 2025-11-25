@@ -243,20 +243,21 @@ class OpenAICallModule(Module):
                 api_key=api_key
             )
 
-            # Build messages array from input (accepts string or array)
+            # Build messages array from input (accepts string or array of content items)
+            api_messages = []
+
+            # Process system message first (can be string, dict, or array)
+            if system and not model.startswith('o1'):
+                system_content = self._build_message_content(system, context, "system")
+                api_messages.append({"role": "system", "content": system_content})
+
+            # Process input data
             if isinstance(input_data, list):
-                # Input is already a messages array
-                api_messages = input_data.copy()
+                # Input is array of content items - combine into user message
+                user_content = self._build_message_content(input_data, context, "user")
+                api_messages.append({"role": "user", "content": user_content})
             elif isinstance(input_data, str):
-                # Input is a string - convert to messages array
-                api_messages = []
-
-                # Process system message (can be string, dict, or array)
-                if system and not model.startswith('o1'):
-                    system_content = self._build_system_content(system, context)
-                    api_messages.append({"role": "system", "content": system_content})
-
-                # Add user message (will add image later if needed)
+                # Input is a string - add as user message
                 api_messages.append({"role": "user", "content": input_data})
             else:
                 raise ModuleExecutionError(
@@ -717,19 +718,14 @@ class OpenAICallModule(Module):
                     item_type = item.get("type")
 
                     if item_type == "text":
-                        # Text content
+                        # Text content - strip cache_control (not supported in responses API)
                         text_item = {
                             "type": text_type,
                             "text": item.get("text", "")
                         }
-
-                        # Add cache control if this is a cacheable message
-                        if (role == "developer" and cache_system) or (role == "user" and user_message_count == 0 and cache_first_user):
-                            text_item["cache_control"] = {"type": "ephemeral"}
-
                         converted_content.append(text_item)
                     elif item_type == "image_url":
-                        # Image content
+                        # Image content - strip cache_control
                         image_url_data = item.get("image_url", {})
                         url = image_url_data.get("url", "") if isinstance(image_url_data, dict) else image_url_data
 
@@ -739,8 +735,12 @@ class OpenAICallModule(Module):
                             "image_url": url
                         })
                     else:
-                        # Unknown type, preserve as-is
-                        converted_content.append(item)
+                        # Unknown type, convert to text (strip any cache_control)
+                        text = item.get("text", str(item))
+                        converted_content.append({
+                            "type": text_type,
+                            "text": text
+                        })
             else:
                 # Unexpected format, wrap as text
                 converted_content = [{"type": text_type, "text": str(content)}]
@@ -1038,97 +1038,92 @@ class OpenAICallModule(Module):
                 e
             )
 
-    def _build_system_content(self, system, context) -> Any:
+    def _build_message_content(self, data, context, label: str = "message") -> Any:
         """
-        Build system message content from various input formats.
+        Build message content from various input formats.
 
         Supports:
         - String: Returns as-is
-        - Dict with $ref: Already resolved by parameter resolver, returns content
-        - Array: Combines multiple items, supporting type: text, state, image
+        - Dict: Extracts content field, preserves cache_ttl
+        - Array: Keeps items separate for proper caching, supporting type: text, state, image
 
-        For array format with type: "image", encodes the image and returns multipart content.
+        For array format, returns multipart content array to enable OpenAI prompt caching
+        on individual segments.
 
         Args:
-            system: System input (string, dict, or array)
+            data: Input data (string, dict, or array)
             context: Execution context
+            label: Label for debug logging (e.g., "system", "user")
 
         Returns:
-            String for text-only content, or list for multipart content (with images)
+            String for simple content, or list for multipart content (for caching/images)
         """
         # Simple string - return as-is
-        if isinstance(system, str):
-            return system
+        if isinstance(data, str):
+            return data
 
         # Single dict (already resolved by parameter resolver)
-        if isinstance(system, dict):
-            # If it has 'content' key, extract it (for type: state format)
-            if 'content' in system:
-                return system['content']
-            return str(system)
+        if isinstance(data, dict):
+            content = data.get('content', str(data))
+            return str(content) if isinstance(content, str) else content
 
-        # Array of items - process each based on type
-        if isinstance(system, list):
-            text_parts = []
-            image_parts = []
+        # Array of items - keep separate for caching
+        if isinstance(data, list):
+            content_parts = []
 
-            for item in system:
+            for item in data:
                 if isinstance(item, str):
-                    # Plain string
-                    text_parts.append(item)
+                    # Plain string - add as text part
+                    content_parts.append({"type": "text", "text": item})
+
                 elif isinstance(item, dict):
                     item_type = item.get('type', 'text')
 
                     if item_type == 'image':
-                        # Image type - encode and add to image_parts
+                        # Image type - encode and add
                         image_path = item.get('content', '')
                         if image_path:
                             # Resolve relative path
                             if not os.path.isabs(image_path):
                                 project_folder = context.services.get('project_folder', '.')
                                 resolved_path = os.path.join(project_folder, image_path)
-                                context.logger.debug(f"Resolved system image path: {resolved_path}")
+                                context.logger.debug(f"Resolved {label} image path: {resolved_path}")
                             else:
                                 resolved_path = image_path
 
                             # Encode image
                             image_data = self._encode_image(resolved_path, context)
-                            image_parts.append({
+                            image_part = {
                                 "type": "image_url",
                                 "image_url": {
                                     "url": f"data:image/jpeg;base64,{image_data}"
                                 }
-                            })
-                            context.logger.debug(f"Added system image from: {image_path}")
+                            }
+                            content_parts.append(image_part)
+                            context.logger.debug(f"Added {label} image from: {image_path}")
 
-                    elif item_type in ('text', 'state'):
-                        # Text or state type - get the content
+                    elif item_type in ('text', 'state', 'json'):
+                        # Text/state/json type - get the content
                         content = item.get('content', '')
                         if content:
-                            text_parts.append(str(content))
+                            content_parts.append({"type": "text", "text": str(content)})
                     else:
                         # Unknown type, try to extract content
                         content = item.get('content', str(item))
-                        text_parts.append(str(content))
+                        content_parts.append({"type": "text", "text": str(content)})
                 else:
                     # Unknown format, convert to string
-                    text_parts.append(str(item))
+                    content_parts.append({"type": "text", "text": str(item)})
 
-            # Combine text parts
-            combined_text = '\n\n'.join(text_parts)
-
-            # If we have images, return multipart content
-            if image_parts:
-                content_parts = []
-                # Add images first
-                content_parts.extend(image_parts)
-                # Add text after
-                if combined_text:
-                    content_parts.append({"type": "text", "text": combined_text})
+            # Return array if we have multiple parts or images
+            if len(content_parts) > 1 or any(p.get('type') == 'image_url' for p in content_parts):
                 return content_parts
 
-            # Text only - return as string
-            return combined_text
+            # Single text-only part without caching - return as simple string
+            if len(content_parts) == 1 and content_parts[0].get('type') == 'text':
+                return content_parts[0]['text']
+
+            return content_parts
 
         # Fallback
-        return str(system)
+        return str(data)

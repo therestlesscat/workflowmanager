@@ -1339,42 +1339,15 @@ class WorkflowManager:
                 if history or (feedback_enabled and feedback_text):
                     messages = []
 
-                    # Preserve system message if it exists in the RESOLVED original input
-                    # Use resolved_target_inputs which has state references resolved
-                    original_input = resolved_target_inputs.get('input', [])
-                    original_messages = original_input if isinstance(original_input, list) else []
-                    if original_messages:
-                        for msg in original_messages:
-                            if msg.get('role') == 'system':
-                                messages.append(msg)
-                                self.context.logger.debug(f"Preserved system message for retry")
-                                break
-
                     self.context.logger.debug(f"Building conversation history from {len(history)} previous attempts")
 
                     # Add each previous attempt as user + assistant message pair
                     for attempt in history:
-                        attempt_inputs = attempt.get('params', {})  # retry_manager stores as 'params', not 'inputs'
+                        attempt_inputs = attempt.get('params', {})
                         attempt_outputs = attempt.get('outputs', {})
 
-                        # Get the input from this attempt (string or array)
-                        user_content = '[No input found]'
-
-                        if 'input' in attempt_inputs and attempt_inputs['input']:
-                            input_data = attempt_inputs['input']
-                            if isinstance(input_data, str):
-                                user_content = input_data
-                            elif isinstance(input_data, list):
-                                # If input is an array, get the last user message
-                                self.context.logger.debug(f"Attempt has input array with {len(input_data)} messages")
-                                for msg in reversed(input_data):
-                                    self.context.logger.debug(f"  Message role: {msg.get('role')}, content length: {len(str(msg.get('content', '')))}")
-                                    if msg.get('role') == 'user':
-                                        user_content = msg.get('content', '')
-                                        self.context.logger.debug(f"  Found user message with content length: {len(user_content)}")
-                                        break
-                        else:
-                            self.context.logger.debug(f"Attempt has no input: {list(attempt_inputs.keys())}")
+                        # Extract user content from input (handles string, list, or dict formats)
+                        user_content = self._extract_text_content(attempt_inputs.get('input', ''))
 
                         messages.append({"role": "user", "content": user_content})
 
@@ -1618,3 +1591,20 @@ class WorkflowManager:
                 return None
 
         return current
+
+    def _extract_text_content(self, data) -> str:
+        """Extract text from various input formats (string, list, dict)."""
+        if not data:
+            return '[No input found]'
+        if isinstance(data, str):
+            return data
+        if isinstance(data, list):
+            parts = [self._extract_text_content(item) for item in data]
+            return '\n\n'.join(p for p in parts if p and p != '[No input found]')
+        if isinstance(data, dict):
+            # Try common text fields
+            for key in ('content', 'text'):
+                if key in data:
+                    return self._extract_text_content(data[key])
+            return str(data)
+        return str(data)
