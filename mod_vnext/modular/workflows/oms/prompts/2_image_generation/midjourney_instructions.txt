@@ -1,117 +1,74 @@
-1. MIDJOURNEY_A — Structured Layered Prompt (Tone-Accurate / Cinematic)
+# MIDJOURNEY PROMPTS (Niji 6)
 
-CRITICAL AESTHETIC FOUNDATION:
-• The selected Aesthetic and Idea are MANDATORY foundation for this prompt
-• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections
-• The Emotional tone of Aesthetic and Idea must be clearly present throughout
+No hard word limit, but keep prompts CONCISE. Every word must add value.
+Avoid: repetition, filler phrases, restating the same idea differently, unnecessary adjectives.
 
-USE STRUCTURED LAYERED PROMPT TEMPLATE:
+## LAYERED PROMPT STRUCTURE
 
-MIDJOURNEY STRUCTURED TEMPLATE FORMAT:
+Use a TWO-LAYER structure separating SUBJECT from ENVIRONMENT:
 
-Art Style: [aesthetic] + [rendering technique] + [visual qualities]
-Example: "anime/ghibli/lofi style, clean cel shading with soft natural gradients"
+### LAYER 1: PRIMARY SUBJECT (Goes First, Detailed)
+Detailed description of the main focal point of the image.
 
-MANDATE: [List core required elements that MUST appear in the frame. Specify what must not be omitted, cropped, or misread.]
-Example: "Include BOTH [primary element] AND [secondary element] in the same frame. Do not omit or crop [critical element]. Avoid [common misread]."
+**If the subject is a PERSON/CHARACTER:**
+- WHO: what they are (painter, student, traveler)
+- APPEARANCE: clothing style, colors, silhouette shape
+- BODY POSITION: posture (seated, standing, hunched, relaxed)
+- POSE/ACTION: what they're doing (holding brush to canvas, hand on easel)
+- ORIENTATION: how we see them (from behind, side profile)
+- POSITION IN FRAME: where they are (filling foreground, close to camera)
+- KEY PROPS: what they're holding (brush, umbrella, bag)
 
-Ordered description
-1) [Primary Subject] ([role/purpose in scene])
-- [Sub-element 1]: [detailed description with visual specifics, placement, textures]
-- [Sub-element 2]: [detailed description with lighting interaction, effects]
-- [Sub-element N]: [relationship to other elements, atmospheric integration]
+**If the subject is an OBJECT (vending machine, tree, window, etc.):**
+- WHAT: specific object type
+- APPEARANCE: shape, colors, materials, textures, condition (weathered, glowing, rusty)
+- DETAILS: distinctive features, labels, contents visible, parts
+- POSITION IN FRAME: where it sits (center, left of frame, filling foreground)
+- SCALE: how large it appears in the composition
+- STATE: what it's doing if applicable (glowing, humming, dripping)
 
-2) [Secondary Subject or Environment] ([clarification of role])
-- [Feature 1]: [description with materials, scale, visual accents]
-- [Feature 2]: [placement, relationship to primary subject]
+### LAYER 2: ENVIRONMENT & CONTEXT
+- Setting/location
+- Secondary objects and their relationship to subject
+- Composition/framing
+- Motion anchors (for video animation)
+- Lighting and atmosphere
+- Style + parameters
 
-3) [Environment & props] ([atmospheric role])
-- [Ground/surface]: [material, texture, details]
-- [Background features]: [placement, description, scale]
-- [Atmospheric elements]: [particles, effects, distant features]
+---
 
-N) Composition & framing
-- [Camera type/style], [height/eye-level], [focal length equivalent]; [aspect ratio]
-- [Horizon placement]; [subject positioning]; [focal points]
-- [Depth/parallax elements]; [framing devices]
+## MIDJOURNEY_A (Composition-Focused)
 
-N+1) Lighting & atmosphere
-- [Base lighting type] (~[color temp in K]) with [key light description] ([azimuth]°, [elevation]°)
-- [Fill/bounce light sources] from [direction/surface]
-- [Specular highlights] on [surfaces]; [atmospheric effects]
-- [Visibility notes for clarity]; [special light sources and their role]
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
 
-N+2) Color palette
-- [Primary color relationships] vs [contrasting colors]
-- [Material/surface colors]; [accent colors]
-- [Atmospheric color shifts]
+LAYER 2 - ENVIRONMENT:
+[Setting], [composition/framing], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
 
-N+3) Motion/technical notes
-- [Element 1 motion]: ~[timing]; [Element 2]: ~[timing]; [Element 3]: [timing]
-- [Longer period motions]; [looped effects]
-- Anti-flicker intent via [technical approaches]
-- [Geometry/spatial locks for stability]
+Example:
+"A street painter seen from behind, seated on a low stool, wearing a loose jacket and beret, back and shoulder filling the close foreground, right hand holding a brush touching the canvas surface, left hand steadying the easel edge, head slightly tilted studying their work. Large canvas on wooden easel directly ahead filling center of frame, canvas depicts a warm sunny version of the same alley, real rainy alley visible as soft blur beyond canvas edges, protective umbrella arching overhead, lamp glow shimmering on wet paint surface, raindrops sliding down umbrella edge, puddle ripples in blurred background, warm amber light on canvas contrasting cool blue rain in surroundings, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
 
---niji 6 --ar 2:3 --style raw --q 2 --stylize 300
+---
 
-CHARACTER DESCRIPTION SUBSECTIONS (when describing people/characters):
-• Identity & build: character type, physique, demeanor
-• Pose & orientation: position, angle, stance, movement direction
-• Silhouette: clarity, rim lighting, readability
-• Outfit: clothing, materials, colors, environmental effects
-• Gear carried: items, attachment method, size, accents
-• Scale: size relative to frame and elements
+## MIDJOURNEY_B (Atmosphere-Focused)
 
-LAYER ORDERING RULES:
-• Order layers from most important to least important
-• Higher importance = more detail
-• Use 3-7 layers depending on scene complexity
-• Top layers (1-2): Essential visual details without redundancy
-• Middle layers (3-4): Focused descriptions of key elements
-• Lower layers (5-7): Concise descriptions
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
 
-FOR THIS VARIANT (A - Tone-Accurate / Cinematic):
-• Emotionally aligned with selected aesthetic tone
-• Expressive gradient lighting with cinematic softness
-• Clear atmospheric depth elements
-• Include all motion anchors from animation plan
-• Grounded in the selected aesthetic concept's visual style
+LAYER 2 - ENVIRONMENT:
+[Atmosphere/mood], [setting], [composition], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
 
-IMPORTANT LIMITATIONS:
-• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
-• Every element must be self-contained - no cross-references
+Example:
+"A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
 
-2. MIDJOURNEY_B — Full Cinematic/Theatrical Description (Neutral / Stability-Optimized)
+---
 
-CRITICAL AESTHETIC FOUNDATION:
-• Begin by grounding the title and description in the selected Aesthetic and Idea
-• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description
-• Reference the aesthetic's key visual elements explicitly in the description
+## CRITICAL RULES
 
-FORMAT: Write as flowing description (NOT structured template)
-• Complete visual description in efficient prose
-• Clear, detailed scene description with directorial precision
-• Natural flowing language, not bullet points or structured sections
-
-CONTENT TO INCLUDE (in natural prose):
-• Art style foundation (anime/ghibli/lofi style, cel shading) integrated with aesthetic concept
-• Complete scene setting and environment with materials and textures
-• Primary subject(s) with full visual details (if characters: physique, pose, outfit, scale)
-• Secondary elements and background features
-• Composition and camera perspective (type, height, focal length)
-• Lighting setup with color temperature, direction, quality, and atmospheric effects
-• Color palette and atmospheric qualities
-• Material textures and surface qualities
-• Motion elements as described in Motion Anchors
-• Emotional atmosphere aligned with aesthetic concept
-
-FOR THIS VARIANT (B - Neutral / Stability-Optimized):
-• Simplified motion anchors for animation stability
-• Explicit geometric structure and clear depth separation
-• Balanced, stable composition
-• Include all motion anchors from animation plan
-
-IMPORTANT LIMITATIONS:
-• DO NOT use the --no parameter (text-to-image generation does not support negative prompts)
-• Every element must be self-contained - no cross-references
-• End with: --niji 6 --ar 2:3 --style raw --q 2 --stylize 300
+• LAYER 1 (Subject) MUST come first and be detailed - this is what MJ tends to drop
+• Include pose, orientation, position, and props for any person/character
+• LAYER 2 (Environment) provides context and anchors the subject in the scene
+• ALWAYS include "anime ghibli lofi style" before the parameters
+• ALWAYS end with: --niji 6 --ar 2:3 --style raw --stylize 300
+• NO --no parameter (not supported)
+• Use active verbs: shimmering, sliding, drifting, swaying, flickering

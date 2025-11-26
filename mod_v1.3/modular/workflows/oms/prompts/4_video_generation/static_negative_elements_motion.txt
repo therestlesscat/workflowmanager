@@ -1,0 +1,48 @@
+# STATIC NEGATIVE ELEMENTS
+# These elements should ALWAYS be blocked in negative prompts
+# Edit this file to add/remove universal blockers
+# One element per line, lines starting with # are comments
+
+# Camera movements
+camera zoom
+camera pan
+camera tilt
+camera dolly
+camera shake
+camera rotation
+parallax
+focus shift
+depth of field change
+
+# Human/character motion
+breathing
+blinking
+eye movement
+head turning
+head tilt
+nodding
+gesturing
+hand movement
+finger movement
+arm movement
+walking
+body sway
+lip movement
+facial expression change
+
+# Distortion artifacts
+warping
+melting
+stretching
+morphing
+distortion
+glitching
+flickering
+jittering
+tearing
+
+# Temporal issues
+sudden changes
+abrupt transitions
+speed changes
+time skips

@@ -1,0 +1,48 @@
+=== PROMPT STRUCTURE (ORDER MATTERS) ===
+
+Midjourney processes prompts in order - earlier words have MORE influence.
+Structure ALL prompts in this priority order:
+
+1. CRITICAL ELEMENTS (what MUST appear - subject, key objects)
+2. COMPOSITION/FRAMING (camera angle, what fills the frame, foreground/background)
+3. MOTION ANCHORS (2+ elements for video animation)
+4. LIGHTING & ATMOSPHERE
+5. STYLE TAG & PARAMETERS (last)
+
+No hard word limit, but keep prompts CONCISE. Every word must add value.
+Avoid: repetition, filler phrases, restating the same idea differently, unnecessary adjectives.
+Include: all critical elements, composition, motion anchors, lighting, style.
+
+=== CRITICAL ELEMENTS (MANDATORY) ===
+
+The PRIMARY SUBJECT and KEY OBJECTS from the Idea MUST appear prominently.
+If Idea says "canvas fills much of the frame" → canvas MUST be large and central.
+If Idea says "over-the-shoulder shot of painter" → painter MUST be visible in foreground.
+
+Name specific objects explicitly. Don't assume MJ will infer them.
+
+=== MOTION ANCHORS (MANDATORY) ===
+
+Motion anchors are visual elements that can be animated in the final video.
+They must be DERIVED FROM the scene described in the Aesthetic/Idea, NOT invented.
+
+How to identify motion anchors:
+1. Look at the Motion Anchors section in the project context - use those SPECIFIC elements
+2. Look at environmental elements in the scene that naturally move (water, light, air, fabric, plants)
+3. Look at the lighting setup - light sources create reflections, glows, and shimmers
+
+Every prompt MUST include 2+ motion anchors that exist in the described scene.
+Describe them with active verbs (shimmering, drifting, swaying, rippling, flickering).
+
+=== GLOBAL RULES ===
+
+• Style: anime/lofi/ghibli aesthetic with soft gradients
+• Aspect ratio: 2:3 (vertical)
+• Self-contained prompts (no cross-references)
+• Direct, factual language - no metaphors or embellishment
+
+=== REGENERATION RULES ===
+
+• If regeneration says "KEEP UNCHANGED" for a group, return exact previous prompts.
+
+Generate model-specific prompts following these requirements:

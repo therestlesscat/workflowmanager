@@ -22,3 +22,9 @@ $state.user_direction_section_scene
 
 
 Please expand this concept into a detailed scene summary following the requirements in the system message.
+
+CRITICAL REMINDERS:
+1. Subject Overview: WHO/WHAT, position in frame, pose/action, orientation, relationship to objects
+2. Subject Details: For PERSON - explicitly state FACE VISIBILITY (not visible / back of head / partial profile / etc.), visible body parts, clothing, hair, hands, silhouette. For OBJECT - visible surfaces, materials, textures, condition.
+3. Object Placement: NAME SPECIFIC OBJECTS - NO generic placeholders
+4. Animation Plan: Use SPECIFIC element names from the Idea, NOT "primary subject" or "atmospheric element"

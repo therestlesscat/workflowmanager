@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -714,7 +714,7 @@
       "state": "completed",
       "started_at": 1763950542.0910523,
       "ended_at": 1763954971.65829,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "1cf23dfc": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms4",
@@ -752,7 +752,7 @@
       "state": "completed",
       "started_at": 1763960143.5323617,
       "ended_at": 1763960577.415766,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "06079f7a": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms1",
@@ -790,7 +790,7 @@
       "state": "completed",
       "started_at": 1763962516.0525415,
       "ended_at": 1763967577.0661206,
-      "last_updated": 1764030520.5403974
+      "last_updated": 1764128373.9675212
     },
     "588b767c": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms2",
@@ -803,32 +803,210 @@
       "brightness": "Warm Gentle",
       "visual_style": "Warm Cinematic",
       "motion_strength": "Soft Flow",
-      "aesthetic_title": "Hushed Neon Courtyard",
-      "aesthetic_description": "A small, sheltered urban courtyard tucked between tall apartment blocks, washed in soft neon reflections after a light rain. Puddles mirror distant billboards, plants in cracked pots soften the concrete, and laundry lines sway gently overhead. The mood is calm, modern, and slightly nostalgic?lofi city serenity without crowds or characters.",
-      "aesthetic_emotional_summary": "Quiet urban solitude, gentle melancholy, and safe, cozy detachment from the busy city around it.",
-      "idea_title": "Corner Vending Glow",
-      "idea_visual": "A lone vending machine sits tucked against a cracked wall, bathing the nearby ground and plants with a soft, artificial glow. Empty glass bottles, a bicycle with a crooked wheel, and stray leaves lie scattered nearby. A cat?s shadow occasionally darts across the illuminated patch, though the cat itself stays off?screen.",
-      "idea_emotional_summary": "A sense of late?night contemplation?small, human traces without the people, like a quiet after?hours sanctuary.",
+      "aesthetic_title": "Rain?Softened Street Painter",
+      "aesthetic_description": "A lone street painter sits beneath a wide umbrella on a quiet, rain?glazed alley, working by the dim glow of a portable lamp. Their canvas captures the same alley but in warmer, drier tones, creating a gentle dialogue between real and imagined streetscapes.",
+      "aesthetic_emotional_summary": "Intimate solitude and hopeful creativity, turning a gray day into a quietly luminous moment.",
+      "idea_title": "Canvas Within the Alley",
+      "idea_visual": "The painter?s canvas fills much of the frame, showing an idealized version of the alley?puddles absent, bricks warmer, plants fuller. The real alley is visible as a blurred backdrop beyond the canvas edges, revealing the contrast between painted comfort and present rain.",
+      "idea_emotional_summary": "Soft longing and self?soothing?using art to gently adjust reality without rejecting it.",
       "current_step": "video_prompt_generation",
       "current_step_name": "Step 3: Image ? Video Prompt Generation",
       "tmp_historical_prompt_tokens": 0,
       "tmp_historical_completion_tokens": 0,
       "tmp_historical_total_tokens": 0,
       "tmp_historical_tokens_detailed": {
-        "total": 76869,
+        "total": 205714,
         "by_model": [
           {
             "model": "gpt-5.1",
-            "prompt": 54273,
-            "completion": 22596,
-            "total": 76869
+            "prompt": 159234,
+            "completion": 46480,
+            "total": 205714
           }
         ]
       },
+      "state": "completed",
+      "started_at": 1764041668.517668,
+      "ended_at": 1764045111.268505,
+      "last_updated": 1764128373.9675212
+    },
+    "44e1b546": {
+      "project_folder": "D:\\OMS\\2025-11-25\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Soft Determination"
+      ],
+      "theme": "Purposeful Journey",
+      "brightness": "Warm Gentle",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Aurora Rail Walk Across the High Plateau",
+      "aesthetic_description": "On a broad, elevated plateau that seems to float just below a slow, pale aurora, a single person walks along a simple rail-lined path. The ground is real and tactile\u2014short grass, thin soil, scattered stones\u2014while the sky above bends in impossible, soft bands of color: washed-out greens, pinks, and ambers flowing like liquid dawn across the firmament. The rail itself is humbly constructed\u2014wood posts and a weathered top bar\u2014guiding the walker forward toward a brighter convergence of sky-ribbons at the horizon. The world feels both everyday and mythically blessed, as if a normal morning walk has been gently promoted to something cosmic and kind.",
+      "aesthetic_emotional_summary": "An elevated calm: the sense that your ordinary, determined steps are quietly aligned with something larger and benevolent.",
+      "idea_title": "Path Under Slow Rivers of Light",
+      "idea_visual": "The camera looks slightly upward so the person and rail path occupy the lower band of the frame, while the broad sky swirls slowly above. Aurora-like sheets flow horizontally, their soft colors echoing in faint reflections on the person\u2019s hair and jacket.",
+      "idea_emotional_summary": "Feeling companioned by the sky itself, moving in sync with your own forward rhythm.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 125363,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 96464,
+            "completion": 28899,
+            "total": 125363
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764050740.1961114,
+      "ended_at": 1764055672.195026,
+      "last_updated": 1764128373.9675212
+    },
+    "895f192e": {
+      "project_folder": "D:\\OMS\\2025-11-25\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Subtle Awe"
+      ],
+      "theme": "Comfort / Safety",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Sun-Pillow Afternoon on the Living Room Floor",
+      "aesthetic_description": "A small living room turns into a safe sunlight pool where one person quietly stretches out on the floor amid cushions and soft clutter. The space feels modest and real: a low sofa, a simple rug with a bit of wear, a coffee table bearing a mug and stray notebook, and a couple of houseplants casting intricate leaf-shadows. Warm afternoon light spills through a large window, creating a rectangular patch of brightness that becomes the person?s private sanctuary. They lie partly in this sun-rectangle with a supporting pillow under their head, body framed by the rug?s edges and nearby furniture. The world outside is reduced to a hazy wash at the window; the focus is on warmth along skin, slow breathing, and the sense that the room itself is holding them gently in place.",
+      "aesthetic_emotional_summary": "Quiet homebound gratitude: the feeling of being safely cradled by a familiar room and a band of sunlight.",
+      "idea_title": "Window-Glow Backrest Pause",
+      "idea_visual": "The person has shifted to sit upright now, back resting against the side of the sofa, knees up, hands wrapped around their shins. The sun patch has moved, hugging just their shoulder and side of the face in a warm stripe, while the rest of the room has mellowed into mid-tone calm. Above them, the window frame catches strong, bright light, its edges glowing slightly as trees outside sway in a softened blur. The clutter is minimal and carefully placed: a small blanket at their hip, a book half under the sofa, a slipper tipped on its side.",
+      "idea_emotional_summary": "That slow, refreshed feeling after a quiet rest, knowing you are still safely inside your own four walls.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 65866,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 50086,
+            "completion": 15780,
+            "total": 65866
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764055806.9611452,
+      "ended_at": 1764103754.4305632,
+      "last_updated": 1764128373.9675212
+    },
+    "462a9b8e": {
+      "project_folder": "D:\\OMS\\2025-11-26\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Vulnerably Open"
+      ],
+      "theme": "Overcoming Struggles",
+      "brightness": "Low Light Calm",
+      "visual_style": "Moody Atmospheric",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Alleyway Steps with Stray Cat Company (PERSON)",
+      "aesthetic_description": "A narrow residential back alley descends in shallow concrete steps between high walls, lit only by a single wall-mounted lamp and the spill from a distant, unseen street. Plants in mismatched buckets cluster along one side; laundry lines trace overhead in silhouette. On one of the lowest steps, a person sits in a loose curl, hoodie or coat forming a soft shell around them. A scruffy stray cat lingers nearby, occasionally brushing against their ankle or settling one step below. It?s a moody urban hideaway: low light, deep shadows, muffled city sounds, and one small, breathing bond that keeps the loneliness from tipping over into despair.",
+      "aesthetic_emotional_summary": "Quiet mutual survival?you and another small, stubborn life form keeping each other company in the dark.",
+      "idea_title": "Lamp Cone Around Two Shapes",
+      "idea_visual": "The wall lamp casts a soft, triangular cone of light that just encompasses the person and the cat. Everything outside its edge falls quickly into velvety shadow. The concrete shows hairline cracks, a chipped stair corner, a single fallen leaf; the cat?s fur glows around the edges while its eyes glint briefly when it glances up.",
+      "idea_emotional_summary": "A tiny island of warmth that?s exactly big enough for you and the unexpected comfort beside you.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 3: Image ? Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 56160,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 42899,
+            "completion": 13261,
+            "total": 56160
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764104294.759406,
+      "ended_at": 1764112840.557731,
+      "last_updated": 1764128373.9675212
+    },
+    "5f78f3f1": {
+      "project_folder": "D:\\OMS\\2025-11-26\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Lighthearted"
+      ],
+      "theme": "Self-Compassion / Kindness",
+      "brightness": "Low Light Calm",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Cloud-Mug Balcony Pause (PERSON)",
+      "aesthetic_description": "On a modest apartment balcony at blue hour, a person in soft loungewear leans against the rail with a pastel mug, watching low clouds drift slowly between nearby buildings. The city below is reduced to smudged lights and softened edges; up here, the balcony feels like a small, quiet raft in a gentle sky-river. A potted plant with slightly uneven leaves and a folded blanket over a chair make the space feel lived-in but unhurried. The whole scene is painted in smooth, velvety strokes, with low light and airy motion that turn this ordinary perch into a tiny sanctuary of self-kindness between the day and night.",
+      "aesthetic_emotional_summary": "Gentle, weightless unwinding?like the world has dimmed just enough to let you be soft with yourself.",
+      "idea_title": "Blanket Over the Rail",
+      "idea_visual": "The person drapes their pastel blanket over the balcony rail and then rests their chin on folded arms atop it. The blanket\u2019s edge catches the breeze just enough to flutter like a small, friendly flag. Distant lights turn into painterly streaks along its textured weave.",
+      "idea_emotional_summary": "The sense of literally laying your defenses down and letting comfort be visible and okay.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 469062,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 439485,
+            "completion": 29577,
+            "total": 469062
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764121907.2559938,
+      "ended_at": 1764126289.4293454,
+      "last_updated": 1764128373.9675212
+    },
+    "7ab272d7": {
+      "project_folder": "D:\\OMS\\2025-11-26\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [],
+      "theme": null,
+      "brightness": null,
+      "visual_style": null,
+      "motion_strength": null,
+      "aesthetic_title": null,
+      "aesthetic_description": null,
+      "aesthetic_emotional_summary": null,
+      "idea_title": null,
+      "idea_visual": null,
+      "idea_emotional_summary": null,
+      "current_step": "user_input",
+      "current_step_name": "Step 1: User Input & Concept Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": null,
       "state": "active",
-      "started_at": 1764030505.9099607,
-      "ended_at": 1764030515.833773,
-      "last_updated": 1764030520.5403974
+      "started_at": 1764128363.1659596,
+      "ended_at": null,
+      "last_updated": 1764128373.9675212
     }
   }
 }

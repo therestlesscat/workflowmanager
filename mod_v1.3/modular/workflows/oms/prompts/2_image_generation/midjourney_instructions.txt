@@ -1,0 +1,74 @@
+# MIDJOURNEY PROMPTS (Niji 6)
+
+No hard word limit, but keep prompts CONCISE. Every word must add value.
+Avoid: repetition, filler phrases, restating the same idea differently, unnecessary adjectives.
+
+## LAYERED PROMPT STRUCTURE
+
+Use a TWO-LAYER structure separating SUBJECT from ENVIRONMENT:
+
+### LAYER 1: PRIMARY SUBJECT (Goes First, Detailed)
+Detailed description of the main focal point of the image.
+
+**If the subject is a PERSON/CHARACTER:**
+- WHO: what they are (painter, student, traveler)
+- APPEARANCE: clothing style, colors, silhouette shape
+- BODY POSITION: posture (seated, standing, hunched, relaxed)
+- POSE/ACTION: what they're doing (holding brush to canvas, hand on easel)
+- ORIENTATION: how we see them (from behind, side profile)
+- POSITION IN FRAME: where they are (filling foreground, close to camera)
+- KEY PROPS: what they're holding (brush, umbrella, bag)
+
+**If the subject is an OBJECT (vending machine, tree, window, etc.):**
+- WHAT: specific object type
+- APPEARANCE: shape, colors, materials, textures, condition (weathered, glowing, rusty)
+- DETAILS: distinctive features, labels, contents visible, parts
+- POSITION IN FRAME: where it sits (center, left of frame, filling foreground)
+- SCALE: how large it appears in the composition
+- STATE: what it's doing if applicable (glowing, humming, dripping)
+
+### LAYER 2: ENVIRONMENT & CONTEXT
+- Setting/location
+- Secondary objects and their relationship to subject
+- Composition/framing
+- Motion anchors (for video animation)
+- Lighting and atmosphere
+- Style + parameters
+
+---
+
+## MIDJOURNEY_A (Composition-Focused)
+
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
+
+LAYER 2 - ENVIRONMENT:
+[Setting], [composition/framing], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
+
+Example:
+"A street painter seen from behind, seated on a low stool, wearing a loose jacket and beret, back and shoulder filling the close foreground, right hand holding a brush touching the canvas surface, left hand steadying the easel edge, head slightly tilted studying their work. Large canvas on wooden easel directly ahead filling center of frame, canvas depicts a warm sunny version of the same alley, real rainy alley visible as soft blur beyond canvas edges, protective umbrella arching overhead, lamp glow shimmering on wet paint surface, raindrops sliding down umbrella edge, puddle ripples in blurred background, warm amber light on canvas contrasting cool blue rain in surroundings, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
+
+---
+
+## MIDJOURNEY_B (Atmosphere-Focused)
+
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
+
+LAYER 2 - ENVIRONMENT:
+[Atmosphere/mood], [setting], [composition], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
+
+Example:
+"A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
+
+---
+
+## CRITICAL RULES
+
+• LAYER 1 (Subject) MUST come first and be detailed - this is what MJ tends to drop
+• Include pose, orientation, position, and props for any person/character
+• LAYER 2 (Environment) provides context and anchors the subject in the scene
+• ALWAYS include "anime ghibli lofi style" before the parameters
+• ALWAYS end with: --niji 6 --ar 2:3 --style raw --stylize 300
+• NO --no parameter (not supported)
+• Use active verbs: shimmering, sliding, drifting, swaying, flickering

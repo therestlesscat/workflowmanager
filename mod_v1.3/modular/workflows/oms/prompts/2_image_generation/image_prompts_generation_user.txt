@@ -1,0 +1,8 @@
+Generate the text-to-image prompts now.
+
+CRITICAL REMINDERS:
+1. Use TWO-LAYER structure: LAYER 1 (Subject) first, then LAYER 2 (Environment)
+2. LAYER 1: Describe subject in detail (person OR object - use appropriate checklist from instructions)
+3. LAYER 2: Setting, secondary objects, composition, motion anchors, lighting, style + parameters
+4. Motion anchors MUST be included for video animation
+5. Every word must add value - avoid repetition and filler

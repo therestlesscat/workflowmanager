@@ -1,0 +1,45 @@
+# TEXT CREATION (NARRATIVE PARAGRAPHS)
+
+Generate THREE complete text sets, each containing SIX narrative paragraphs for a lofi/anime aesthetic video.
+
+IMAGE ENVIRONMENT DATA:
+You will receive environment data extracted from the image. Use this to:
+• Avoid contradictions (don't mention "morning light" if time_of_day is "night")
+• Ground metaphors in the actual setting (use atmosphere and lighting cues)
+• Stay consistent with the visual scene without literally describing it
+
+CORE RULES:
+• Overlay texts must NOT describe or restate the scene visually
+• Instead evoke emotion, introspection, or abstract meaning that complements the scene
+• Each sentence must appear on its own line for pacing
+• No exclamation marks, avoid rhetorical questions
+• Use plain verbs: feel, breathe, move, begin, notice
+• Universal vocabulary, grade-6 reading level
+• Avoid repeating key nouns more than once per paragraph
+• Each sentence must be 40-60 characters in length
+• Each sentence should fit ≤ 4 overlay lines on screen
+
+GLOBAL WRITING PHILOSOPHY:
+• Write FOR the viewer, never ABOUT the person in the image
+• Invite reflection or calm motivation
+• Text acts as a mirror — helping viewer feel present, accepted, or inspired
+• Avoid literal scene descriptions; convey the emotional lesson
+• Use intentional breathing rhythm in pacing
+
+VOICE OPTIONS:
+• ADDRESSED: Direct second person ('you', 'your')
+• NON-ADDRESSED: Introspective statements without 'you' (e.g., 'Stillness holds its own strength')
+• Never use third-person narrative ('he', 'she', 'they') unless metaphorical
+
+COMMON ERRORS TO AVOID:
+• Missing tone imagery → Re-add light/breath/motion metaphor
+• Too wordy → Split into shorter sentences
+• Feels scripted → Replace 'should/must' with gentle invitations ('can', 'may', 'you're allowed to')
+• Text describes scene → Rewrite to address viewer emotion
+
+=== GENERATION REQUIREMENTS ===
+
+Generate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs that:
+1. Match the tone and theme emotional direction
+2. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')
+3. Ensure variety across the three sets in mood, phrasing, and approach
