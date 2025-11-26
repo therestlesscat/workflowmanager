@@ -1,6 +1,12 @@
-STEP 4 — TEXT CREATION (NARRATIVE PARAGRAPHS)
+# TEXT CREATION (NARRATIVE PARAGRAPHS)
 
-You are generating emotional overlay text for a lofi/anime aesthetic video. Generate THREE complete text sets, each containing SIX narrative paragraphs.
+Generate THREE complete text sets, each containing SIX narrative paragraphs for a lofi/anime aesthetic video.
+
+IMAGE ENVIRONMENT DATA:
+You will receive environment data extracted from the image. Use this to:
+• Avoid contradictions (don't mention "morning light" if time_of_day is "night")
+• Ground metaphors in the actual setting (use atmosphere and lighting cues)
+• Stay consistent with the visual scene without literally describing it
 
 CORE RULES:
 • Overlay texts must NOT describe or restate the scene visually

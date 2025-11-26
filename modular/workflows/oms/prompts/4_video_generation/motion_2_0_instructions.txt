@@ -1,0 +1,59 @@
+# MOTION 2.0 OUTPUT FORMAT
+
+CRITICAL: Motion 2.0 works best with SHORT, ACTION-FOCUSED prompts.
+Long detailed prompts cause flat/no animation. Keep each prompt under 200 characters.
+
+You have been given:
+1. SELECTED MOTION ANCHORS - elements to animate
+2. ALL POTENTIAL MOTION ELEMENTS - everything in the image that could move
+3. STATIC BLOCKLIST - universal elements to always block
+
+Generate 4 prompts, each with its own negative prompt:
+
+## prompt_a (Primary - First Selected Anchor)
+Use the FIRST anchor from the selected motion anchors list.
+Format: "[Element] [action verb] [direction/manner]"
+
+Single sentence focusing on ONE element with its motion.
+
+## negative_a
+MAX 20 WORDS. Build in this order until limit reached:
+1. FIRST: Critical human motion blocks (breathing, blinking, walking, gesturing)
+2. SECOND: Camera motion blocks (zoom, pan, tilt)
+3. THIRD: If room remains, add image elements NOT used in prompt_a
+
+## prompt_b (Secondary - Two Anchors Combined)
+Combine TWO anchors from the selected motion anchors list.
+Format: "[Element 1] [motion], [Element 2] [motion]"
+
+If only 1-2 anchors were selected, use what's available.
+
+## negative_b
+MAX 20 WORDS. Same priority order as negative_a.
+
+## prompt_c (Atmospheric - Mood + Anchor)
+Atmospheric description combining scene mood with a selected anchor.
+Format: "[Mood/atmosphere] with [element and motion]"
+
+Use the overall feeling of the scene with one of the selected anchors.
+
+## negative_c
+MAX 20 WORDS. Same priority order as negative_a.
+
+## prompt_full (Complete - All Selected Anchors)
+Include ALL selected motion anchors in one comprehensive prompt.
+NO character limit for this prompt - include everything the user selected.
+Format: Describe each element and its motion in a flowing sentence or list.
+
+## negative_full
+MAX 20 WORDS. Same priority order as negative_a.
+
+## NEGATIVE PROMPT RULES
+- MAX 20 WORDS total per negative prompt
+- Comma-separated keywords (NO "no" prefix)
+- PRIORITY ORDER:
+  1. Human motion (breathing, blinking, walking, gesturing, talking)
+  2. Camera motion (zoom, pan, tilt, dolly)
+  3. Distortion (warping, morphing, melting)
+  4. Image-specific elements (only if room remains)
+- Stop adding words once you hit 20

@@ -2,8 +2,67 @@
 Select From List Module - User selects from a list of options
 """
 
-from typing import Dict, Any, List
+import os
+import json
+from datetime import datetime
+from typing import Dict, Any, List, Optional
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+
+
+def _get_time_ago(timestamp_str: str) -> str:
+    """Convert ISO timestamp to human-readable 'X ago' format"""
+    try:
+        timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
+        now = datetime.now(timestamp.tzinfo) if timestamp.tzinfo else datetime.now()
+        delta = now - timestamp
+
+        if delta.days > 30:
+            months = delta.days // 30
+            return f"{months}mo ago"
+        elif delta.days > 0:
+            return f"{delta.days}d ago"
+        elif delta.seconds > 3600:
+            hours = delta.seconds // 3600
+            return f"{hours}h ago"
+        elif delta.seconds > 60:
+            minutes = delta.seconds // 60
+            return f"{minutes}m ago"
+        else:
+            return "just now"
+    except:
+        return "unknown"
+
+
+def _load_usage_history(history_file: str) -> Dict[str, Any]:
+    """Load usage history from JSON file"""
+    if not os.path.exists(history_file):
+        return {}
+    try:
+        with open(history_file, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except:
+        return {}
+
+
+def _save_usage_history(history_file: str, history: Dict[str, Any]):
+    """Save usage history to JSON file"""
+    os.makedirs(os.path.dirname(history_file), exist_ok=True)
+    with open(history_file, 'w', encoding='utf-8') as f:
+        json.dump(history, f, indent=2, ensure_ascii=False)
+
+
+def _get_option_key(option: Any, key_format: str, is_tabular: bool) -> str:
+    """Extract key from option using format string"""
+    if is_tabular and isinstance(option, dict):
+        # Replace placeholders with actual values from option keys
+        key = key_format
+        for field in option.keys():
+            if f'{{{field}}}' in key:
+                key = key.replace(f'{{{field}}}', str(option.get(field, '')))
+        return key
+    else:
+        # For string options, the option itself is the key
+        return str(option)
 
 
 class SelectFromListModule(Module):
@@ -65,6 +124,27 @@ class SelectFromListModule(Module):
                 required=False,
                 default=False,
                 description="Whether to allow multiple selections"
+            ),
+            ModuleInput(
+                name="track_usage",
+                type="boolean",
+                required=False,
+                default=False,
+                description="Whether to track and display last usage time for options"
+            ),
+            ModuleInput(
+                name="history_key_format",
+                type="string",
+                required=False,
+                default=None,
+                description="Format string for option key (e.g., '{name}', '{id}', '{id}_{name}'). Required if track_usage is True."
+            ),
+            ModuleInput(
+                name="history_file",
+                type="string",
+                required=False,
+                default=None,
+                description="Path to usage history file. If not provided, uses workflow's history folder."
             )
         ]
 
@@ -116,6 +196,17 @@ class SelectFromListModule(Module):
             default = self.get_input_value(inputs, 'default')
             show_index = self.get_input_value(inputs, 'show_index')
             multi_select = self.get_input_value(inputs, 'multi_select')
+            track_usage = self.get_input_value(inputs, 'track_usage')
+            history_key_format = self.get_input_value(inputs, 'history_key_format')
+            history_file = self.get_input_value(inputs, 'history_file')
+
+            # Validate track_usage requirements
+            if track_usage and not history_key_format:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "history_key_format is required when track_usage is True",
+                    None
+                )
 
             # Validate options
             if not options or len(options) == 0:
@@ -132,12 +223,42 @@ class SelectFromListModule(Module):
                 'label' in options[0]
             )
 
+            # Load usage history if tracking is enabled
+            usage_history = {}
+            if track_usage:
+                # Determine history file path
+                if not history_file:
+                    # Use workflow's history folder
+                    workflow_path = getattr(context, 'workflow_path', None)
+                    if workflow_path:
+                        history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
+                    else:
+                        history_file = 'option_usage.json'
+
+                usage_history = _load_usage_history(history_file)
+
+                # Get module-specific history using step_id and module name
+                step_id = getattr(context, 'step_id', 'unknown_step')
+                module_name = getattr(context, 'current_module_name', self.module_id)
+
+                # Build history path: step_id -> module_name -> option_key -> timestamp
+                step_history = usage_history.get(step_id, {})
+                module_history = step_history.get(module_name, {})
+
             # Display prompt
             context.logger.info(f"\n{prompt}")
 
             # Display options
             display_index = 1
             for i, option in enumerate(options):
+                # Get last used time if tracking is enabled
+                last_used_str = ""
+                if track_usage:
+                    option_key = _get_option_key(option, history_key_format, is_tabular)
+                    last_used = module_history.get(option_key)
+                    if last_used:
+                        last_used_str = f" (last: {_get_time_ago(last_used)})"
+
                 if is_tabular:
                     # Format tabular data nicely
                     label = option.get('label', '')
@@ -149,22 +270,22 @@ class SelectFromListModule(Module):
 
                     if show_index:
                         if description:
-                            context.logger.info(f"  {display_index}. {label} - {description}")
+                            context.logger.info(f"  {display_index}. {label} - {description}{last_used_str}")
                         else:
-                            context.logger.info(f"  {display_index}. {label}")
+                            context.logger.info(f"  {display_index}. {label}{last_used_str}")
                         display_index += 1
                     else:
                         if description:
-                            context.logger.info(f"  - {label} - {description}")
+                            context.logger.info(f"  - {label} - {description}{last_used_str}")
                         else:
-                            context.logger.info(f"  - {label}")
+                            context.logger.info(f"  - {label}{last_used_str}")
                 else:
                     # Regular string options
                     if show_index:
-                        context.logger.info(f"  {display_index}. {option}")
+                        context.logger.info(f"  {display_index}. {option}{last_used_str}")
                         display_index += 1
                     else:
-                        context.logger.info(f"  - {option}")
+                        context.logger.info(f"  - {option}{last_used_str}")
 
             # Build mapping from display index to actual index (for hidden options)
             # This needs to be done before building the input prompt
@@ -351,6 +472,26 @@ class SelectFromListModule(Module):
                     result["jump_back_target"] = option_id
                 else:
                     result["retry_requested"] = False
+
+            # Save usage history if tracking is enabled
+            if track_usage and history_file:
+                step_id = getattr(context, 'step_id', 'unknown_step')
+                module_name = getattr(context, 'current_module_name', self.module_id)
+                now = datetime.now().isoformat()
+
+                # Update history for each selected option
+                if step_id not in usage_history:
+                    usage_history[step_id] = {}
+                if module_name not in usage_history[step_id]:
+                    usage_history[step_id][module_name] = {}
+
+                for idx in selected_indices:
+                    option = options[idx]
+                    option_key = _get_option_key(option, history_key_format, is_tabular)
+                    usage_history[step_id][module_name][option_key] = now
+
+                _save_usage_history(history_file, usage_history)
+                context.logger.debug(f"Saved usage history for {len(selected_indices)} option(s)")
 
             return result
 

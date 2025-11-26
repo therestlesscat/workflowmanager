@@ -1,1 +1,0 @@
-Generate 10 titles and 15 descriptions based on the project context provided.

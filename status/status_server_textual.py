@@ -544,13 +544,18 @@ class StatusServerApp(App):
             projects_data = data.get('projects', {})
 
             for project_id, proj_dict in projects_data.items():
+                # Restore saved state, but if it was "active", mark as "crashed" (server restarted)
+                saved_state = proj_dict.get('state', 'crashed')
+                if saved_state == 'active':
+                    saved_state = 'crashed'  # Was running when server stopped
+
                 # Create project state from saved data
                 project = ProjectState(
                     project_id=project_id,
                     project_folder=proj_dict.get('project_folder', 'Unknown'),
                     workflow_name=proj_dict.get('workflow_name', 'Unknown Workflow'),
                     connection=None,  # No active connection on startup
-                    state="crashed",  # Mark as crashed (server restarted)
+                    state=saved_state,  # Restore saved state (completed stays completed)
                     started_at=proj_dict.get('started_at', time.time()),
                     ended_at=proj_dict.get('ended_at')
                 )
@@ -584,11 +589,16 @@ class StatusServerApp(App):
                 # Promote tmp_historical_tokens_detailed to historical (like old tokens do)
                 project.historical_tokens_detailed = proj_dict.get('tmp_historical_tokens_detailed')
                 project.tmp_historical_tokens_detailed = proj_dict.get('tmp_historical_tokens_detailed')
-                
+
+                # Set total_tokens_detailed from historical so UI displays it on startup
+                if project.historical_tokens_detailed:
+                    project.total_tokens_detailed = project.historical_tokens_detailed
+
                 # Reset session tokens (workflow not running)
                 project.session_prompt_tokens = 0
                 project.session_completion_tokens = 0
                 project.session_tokens = 0
+                project.session_tokens_detailed = None
 
                 self.projects[project_id] = project
 

@@ -61,11 +61,15 @@
                 "paragraph_line_count": 4,
                 "sound_track_duration": 70
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_option": "duration_selection"
-          }
+          },
+          "name": "select_duration"
         },
         {
           "module_id": "display.status_header",
@@ -380,7 +384,10 @@
                 "label": "Inner Clarity",
                 "description": "Clean silhouettes, calm definition"
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_options": "tone_selection"
@@ -549,7 +556,10 @@
                 "label": "Inner Peace",
                 "description": "Serene stability, still air"
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_option": "theme_selection"
@@ -604,11 +614,15 @@
                 "label": "Shadowed Serenity",
                 "description": "Very low exposure, deep tonal atmosphere, reflective peace"
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_option": "brightness_level"
-          }
+          },
+          "name": "select_brightness"
         },
         {
           "module_id": "display.status_header",
@@ -652,11 +666,15 @@
                 "label": "Moody Atmospheric",
                 "description": "Low-light texture, deep calm, introspective tone"
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_option": "visual_style"
-          }
+          },
+          "name": "select_visual_style"
         },
         {
           "module_id": "display.status_header",
@@ -700,7 +718,10 @@
                 "label": "Dynamic",
                 "description": "High-energy motion, uplifting environmental change"
               }
-            ]
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
           },
           "outputs_to_state": {
             "selected_option": "motion_strength"
@@ -1137,6 +1158,11 @@
             },
             "system": [
               {
+                "$ref": "prompts/_shared/role_prompt_engineer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
                 "$ref": "prompts/_shared/project_context.txt",
                 "type": "text",
                 "cache_ttl": 10800
@@ -1225,30 +1251,9 @@
       ]
     },
     {
-      "step_id": "video_prompt_generation",
-      "name": "Step {step_number}: Image → Video Generation",
-      "description": "Analyze generated image and create video prompts for selected model groups",
-      "model_groups": {
-        "motion_2_0": {
-          "models": [
-            "MOTION_2_0"
-          ],
-          "label": "Motion 2.0",
-          "description": "Advanced motion synthesis (4 variants)",
-          "prompt_instructions": "prompts/3_video_generation/motion_2_0_instructions.txt",
-          "schema": "schemas/3_video_generation/motion_2_0_schema.json"
-        },
-        "midjourney_animate": {
-          "models": [
-            "MIDJOURNEY_ANIMATE"
-          ],
-          "label": "Midjourney Animate",
-          "description": "Midjourney video generation (2 variants)",
-          "prompt_instructions": "prompts/3_video_generation/midjourney_animate_instructions.txt",
-          "schema": "schemas/3_video_generation/midjourney_animate_schema.json"
-        }
-      },
-      "default_groups": "",
+      "step_id": "image_analysis",
+      "name": "Step {step_number}: Image Analysis",
+      "description": "Analyze generated image to extract environment details and motion elements",
       "modules": [
         {
           "module_id": "display.print_separator",
@@ -1260,7 +1265,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 3: Image → Video Prompt Generation"
+            "text": "Step 3: Image Analysis"
           }
         },
         {
@@ -1273,8 +1278,8 @@
           "module_id": "display.status_header",
           "inputs": {
             "action": "set_step",
-            "step_id": "video_prompt_generation",
-            "step_name": "Step {step_number}: Image → Video Prompt Generation"
+            "step_id": "image_analysis",
+            "step_name": "Step {step_number}: Image Analysis"
           }
         },
         {
@@ -1320,6 +1325,145 @@
           }
         },
         {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Analyzing Image..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
+            "input": [
+              {
+                "$ref": "prompts/3_image_analysis/image_analysis_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/3_image_analysis/image_analysis_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/3_image_analysis/image_analysis_system.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "image_analysis"
+          },
+          "name": "analyze_image"
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\nIMAGE ANALYSIS RESULTS\n================================================================================\n\nENVIRONMENT:\n  Setting: {{environment.setting}}\n  Time of Day: {{environment.time_of_day}}\n  Weather: {{environment.weather}}\n  Location: {{environment.location_type}}\n  Atmosphere: {{environment.atmosphere}}\n  Lighting: {{environment.lighting}}\n  Key Subjects: {{environment.key_subjects}}\n  Dominant Colors: {{environment.dominant_colors}}\n\nMOTION ELEMENTS DETECTED:\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.image_analysis.motion_elements",
+            "items_path": "detected_elements",
+            "prefix_template": "",
+            "item_template": "  {{index}}. {{element}} ({{motion_type}}) - {{location}}",
+            "suffix_template": "\n",
+            "item_separator": ""
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "file_path": "image_analysis.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "-",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "video_prompt_generation",
+      "name": "Step {step_number}: Image → Video Generation",
+      "description": "Generate video prompts for selected model groups using analyzed motion elements",
+      "model_groups": {
+        "motion_2_0": {
+          "models": [
+            "MOTION_2_0"
+          ],
+          "label": "Motion 2.0",
+          "description": "Advanced motion synthesis (4 variants)",
+          "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+          "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+        },
+        "midjourney_animate": {
+          "models": [
+            "MIDJOURNEY_ANIMATE"
+          ],
+          "label": "Midjourney Animate",
+          "description": "Midjourney video generation (2 variants)",
+          "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+          "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+        }
+      },
+      "default_groups": "",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 4: Video Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "video_prompt_generation",
+            "step_name": "Step {step_number}: Video Prompt Generation"
+          }
+        },
+        {
+          "module_id": "user.select_motion_anchors",
+          "inputs": {
+            "planned_anchors": "$state.scene_summary.scene_summary.animation_plan",
+            "detected_anchors": "$state.image_analysis.motion_elements.detected_elements",
+            "prompt": "Select which motion anchors to use for video prompts (select multiple with spaces or commas)"
+          },
+          "outputs_to_state": {
+            "selected_anchors": "selected_motion_anchors",
+            "selected_anchor_descriptions": "selected_motion_anchor_descriptions"
+          },
+          "name": "select_motion_anchors"
+        },
+        {
           "module_id": "user.select_model_groups",
           "inputs": {
             "model_groups": {
@@ -1329,8 +1473,8 @@
                 ],
                 "label": "Motion 2.0",
                 "description": "Advanced motion synthesis (4 variants)",
-                "prompt_instructions": "prompts/3_video_generation/motion_2_0_instructions.txt",
-                "schema": "schemas/3_video_generation/motion_2_0_schema.json"
+                "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+                "schema": "schemas/4_video_generation/motion_2_0_schema.json"
               },
               "midjourney_animate": {
                 "models": [
@@ -1338,8 +1482,8 @@
                 ],
                 "label": "Midjourney Animate",
                 "description": "Midjourney video generation (2 variants)",
-                "prompt_instructions": "prompts/3_video_generation/midjourney_animate_instructions.txt",
-                "schema": "schemas/3_video_generation/midjourney_animate_schema.json"
+                "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+                "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
               }
             },
             "default_groups": "",
@@ -1358,7 +1502,7 @@
         {
           "module_id": "prompt.build_grouped_prompt",
           "inputs": {
-            "shared_instructions_path": "prompts/3_video_generation/_shared_instructions.txt",
+            "shared_instructions_path": "prompts/4_video_generation/_shared_instructions.txt",
             "selected_groups": "$state.selected_video_groups",
             "group_details": "$state.selected_video_group_details"
           },
@@ -1392,7 +1536,7 @@
             },
             "input": [
               {
-                "$ref": "prompts/3_video_generation/video_animation_prompts_user.txt",
+                "$ref": "prompts/4_video_generation/video_animation_prompts_user.txt",
                 "type": "text"
               }
             ],
@@ -1402,14 +1546,38 @@
             },
             "system": [
               {
+                "$ref": "prompts/_shared/role_prompt_engineer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
                 "content": "$state.image_path",
                 "type": "image",
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/_shared/project_context.txt",
-                "type": "text",
-                "cache_ttl": 10800
+                "content": "# SELECTED MOTION ANCHORS (Use These)\nThe user has selected the following motion anchors to animate. Use ONLY these elements:\n\n$state.selected_motion_anchor_descriptions",
+                "type": "state"
+              },
+              {
+                "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n$state.image_analysis.motion_elements.all_potential_elements",
+                "type": "state"
+              },
+              {
+                "content": "# STATIC BLOCKLIST FOR MOTION 2.0\nMulti-word phrases allowed. Prioritize human motion, then camera, then distortion:",
+                "type": "text"
+              },
+              {
+                "$ref": "prompts/4_video_generation/static_negative_elements_motion.txt",
+                "type": "text"
+              },
+              {
+                "content": "# STATIC BLOCKLIST FOR MIDJOURNEY\nSINGLE WORDS ONLY. Prioritize human motion, then camera, then distortion:",
+                "type": "text"
+              },
+              {
+                "$ref": "prompts/4_video_generation/static_negative_elements_mj.txt",
+                "type": "text"
               },
               {
                 "content": "$state.dynamic_video_system_prompt",
@@ -1514,7 +1682,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 4: Narrative Text Overlays"
+            "text": "Step 5: Narrative Text Overlays"
           }
         },
         {
@@ -1529,12 +1697,12 @@
             "ai_config": {},
             "input": [
               {
-                "$ref": "prompts/4_narrative/narrative_text_overlays_user.txt",
+                "$ref": "prompts/5_narrative/narrative_text_overlays_user.txt",
                 "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/4_narrative/text_generation_schema.json",
+              "$ref": "schemas/5_narrative/text_generation_schema.json",
               "type": "json"
             },
             "metadata": {
@@ -1542,12 +1710,17 @@
             },
             "system": [
               {
+                "$ref": "prompts/_shared/role_narrative_writer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
                 "$ref": "prompts/_shared/project_context.txt",
                 "type": "text",
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/4_narrative/narrative_text_overlays_system.txt",
+                "$ref": "prompts/5_narrative/narrative_text_overlays_system.txt",
                 "type": "text"
               }
             ]
@@ -1624,7 +1797,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 5: Titles and Descriptions"
+            "text": "Step 6: Titles and Descriptions"
           }
         },
         {
@@ -1641,12 +1814,12 @@
             },
             "input": [
               {
-                "$ref": "prompts/5_captions_titles/captions_titles_descriptions_user.txt",
+                "$ref": "prompts/6_captions_titles/captions_titles_descriptions_user.txt",
                 "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/5_captions_titles/titles_descriptions_schema.json",
+              "$ref": "schemas/6_captions_titles/titles_descriptions_schema.json",
               "type": "json"
             },
             "metadata": {
@@ -1654,17 +1827,12 @@
             },
             "system": [
               {
-                "content": "$state.image_path",
-                "type": "image",
-                "cache_ttl": 10800
-              },
-              {
                 "$ref": "prompts/_shared/project_context.txt",
                 "type": "text",
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/5_captions_titles/captions_titles_descriptions_system.txt",
+                "$ref": "prompts/6_captions_titles/captions_titles_descriptions_system.txt",
                 "type": "text"
               }
             ]
@@ -1749,7 +1917,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 6: Text Overlay Color Combinations"
+            "text": "Step 7: Text Overlay Color Combinations"
           }
         },
         {
@@ -1798,12 +1966,12 @@
             },
             "input": [
               {
-                "$ref": "prompts/6_font_colors/font_stroke_shadow_colors_user.txt",
+                "$ref": "prompts/7_font_colors/font_stroke_shadow_colors_user.txt",
                 "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/6_font_colors/color_combinations_schema.json",
+              "$ref": "schemas/7_font_colors/color_combinations_schema.json",
               "type": "json"
             },
             "metadata": {
@@ -1816,7 +1984,7 @@
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/6_font_colors/font_stroke_shadow_colors_system.txt",
+                "$ref": "prompts/7_font_colors/font_stroke_shadow_colors_system.txt",
                 "type": "text"
               }
             ]
@@ -1898,7 +2066,7 @@
         {
           "module_id": "display.print_header",
           "inputs": {
-            "text": "Step 7: Music Generation"
+            "text": "Step 8: Music Generation"
           }
         },
         {
@@ -1913,12 +2081,12 @@
             "ai_config": {},
             "input": [
               {
-                "$ref": "prompts/7_elevenlabs/music_dynamic_options_user.txt",
+                "$ref": "prompts/8_elevenlabs/music_dynamic_options_user.txt",
                 "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/7_elevenlabs/music_options_schema.json",
+              "$ref": "schemas/8_elevenlabs/music_options_schema.json",
               "type": "json"
             },
             "metadata": {
@@ -1931,7 +2099,7 @@
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/7_elevenlabs/music_dynamic_options_system.txt",
+                "$ref": "prompts/8_elevenlabs/music_dynamic_options_system.txt",
                 "type": "text"
               }
             ]
@@ -2100,12 +2268,12 @@
             "ai_config": {},
             "input": [
               {
-                "$ref": "prompts/7_elevenlabs/elevenlabs_user.txt",
+                "$ref": "prompts/8_elevenlabs/elevenlabs_user.txt",
                 "type": "text"
               }
             ],
             "output_schema": {
-              "$ref": "schemas/7_elevenlabs/elevenlabs_schemas_schema.json",
+              "$ref": "schemas/8_elevenlabs/elevenlabs_schemas_schema.json",
               "type": "json"
             },
             "metadata": {
@@ -2118,7 +2286,7 @@
                 "cache_ttl": 10800
               },
               {
-                "$ref": "prompts/7_elevenlabs/elevenlabs_system.txt",
+                "$ref": "prompts/8_elevenlabs/elevenlabs_system.txt",
                 "type": "text"
               }
             ]
@@ -2302,7 +2470,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/8_summaries/summary_sora_prompt.txt",
+              "$ref": "prompts/9_summaries/summary_sora_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2322,7 +2490,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/8_summaries/summary_motion_prompt.txt",
+              "$ref": "prompts/9_summaries/summary_motion_prompt.txt",
               "type": "text"
             },
             "variables": {
@@ -2342,7 +2510,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/8_summaries/summary_environment_details.txt",
+              "$ref": "prompts/9_summaries/summary_environment_details.txt",
               "type": "text"
             },
             "variables": {
@@ -2393,7 +2561,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/8_summaries/summary_titles_list.txt",
+              "$ref": "prompts/9_summaries/summary_titles_list.txt",
               "type": "text"
             },
             "variables": {
@@ -2466,7 +2634,7 @@
           "module_id": "prompt.template",
           "inputs": {
             "template": {
-              "$ref": "prompts/8_summaries/summary_full_workflow.txt",
+              "$ref": "prompts/9_summaries/summary_full_workflow.txt",
               "type": "text"
             },
             "variables": {

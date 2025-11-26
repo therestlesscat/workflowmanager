@@ -22,6 +22,8 @@ Project Context:
 Image and motion plan,
 
 - Environment: $state.scene_summary.scene_summary.visual_scene_plan.environment_type
+- Subject Overview: $state.scene_summary.scene_summary.visual_scene_plan.subject_description
+- Subject Details: $state.scene_summary.scene_summary.visual_scene_plan.subject_details
 - Camera: $state.scene_summary.scene_summary.visual_scene_plan.camera_framing
 - Lighting: $state.scene_summary.scene_summary.visual_scene_plan.light_direction
 - Color Tone: $state.scene_summary.scene_summary.visual_scene_plan.emotional_color_tone

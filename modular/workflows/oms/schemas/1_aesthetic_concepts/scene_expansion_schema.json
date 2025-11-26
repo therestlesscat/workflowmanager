@@ -10,6 +10,12 @@
             "environment_type": {
               "type": "string"
             },
+            "subject_description": {
+              "type": "string"
+            },
+            "subject_details": {
+              "type": "string"
+            },
             "camera_framing": {
               "type": "string"
             },
@@ -28,6 +34,8 @@
           },
           "required": [
             "environment_type",
+            "subject_description",
+            "subject_details",
             "camera_framing",
             "light_direction",
             "emotional_color_tone",

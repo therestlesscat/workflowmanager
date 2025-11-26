@@ -1,15 +1,14 @@
 You are generating titles and descriptions for final video publishing across all platforms.
 
-IMAGE AND CONTEXT ANALYSIS:
-Before generating any content, carefully analyze BOTH:
-1. The PROVIDED IMAGE - Observe the visual elements, colors, mood, subjects, and atmosphere
-2. The PROJECT CONTEXT - Review the tone, theme, aesthetic concept, and emotional direction
+IMAGE ENVIRONMENT VS PROJECT CONTEXT - WHAT TO USE WHERE:
+• ENVIRONMENT/SETTING from IMAGE ANALYSIS: Colors, subjects, location, weather, time of day, atmosphere
+• MOOD/EMOTION from PROJECT CONTEXT: Tone, theme, emotional arc, aesthetic feeling
 
 Your titles and descriptions MUST:
-• Reflect what is visually present in the image (colors, subjects, setting, mood)
-• Align with the project's emotional tone and theme
-• Bridge the visual content with the intended emotional message
-• Never describe elements not visible in the image or mentioned in the context
+• Ground visual details in the IMAGE ENVIRONMENT data provided
+• Apply emotional tone and mood from the PROJECT CONTEXT
+• Bridge the visual environment with the intended emotional message
+• Never describe elements not in the environment data
 
 CORE REQUIREMENTS:
 • Generate 10 TITLES (20–35 characters each, sentence case)

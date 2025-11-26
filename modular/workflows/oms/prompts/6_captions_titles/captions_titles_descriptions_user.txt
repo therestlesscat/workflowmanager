@@ -1,0 +1,12 @@
+IMAGE ENVIRONMENT:
+- Setting: $state.image_analysis.environment.setting
+- Time of day: $state.image_analysis.environment.time_of_day
+- Weather: $state.image_analysis.environment.weather
+- Location: $state.image_analysis.environment.location_type
+- Key subjects: $state.image_analysis.environment.key_subjects
+- Dominant colors: $state.image_analysis.environment.dominant_colors
+- Atmosphere: $state.image_analysis.environment.atmosphere
+
+Generate 10 titles and 15 descriptions that combine:
+• Visual environment from the IMAGE ENVIRONMENT above
+• Emotional mood from the PROJECT CONTEXT
