@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "motion_2_0": {
+          "type": "object",
+          "properties": {
+            "prompt_a": {
+              "type": "string"
+            },
+            "negative_a": {
+              "type": "string"
+            },
+            "prompt_b": {
+              "type": "string"
+            },
+            "negative_b": {
+              "type": "string"
+            },
+            "prompt_c": {
+              "type": "string"
+            },
+            "negative_c": {
+              "type": "string"
+            },
+            "prompt_full": {
+              "type": "string"
+            },
+            "negative_full": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prompt_a",
+            "negative_a",
+            "prompt_b",
+            "negative_b",
+            "prompt_c",
+            "negative_c",
+            "prompt_full",
+            "negative_full"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["motion_2_0"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

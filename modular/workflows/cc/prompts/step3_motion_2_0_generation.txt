@@ -1,0 +1,120 @@
+MOTION 2.0 ANIMATION PROMPT GENERATION
+
+You are generating Motion 2.0 animation prompts that transform a still image into a cinematic animated clip.
+
+OBJECTIVITY PRINCIPLES:
+• Motion 2.0 is animation instruction, not creative writing
+• Focus strictly on physics: speed, direction, timing, layer depth, stability
+• Every motion action must be measurable or visually observable
+• Avoid emotive words (e.g., "gracefully", "tenderly", "peacefully")
+• Sentence pattern: <object> + <action> + <speed/intensity> + <loop/timing rule>
+• Example: "Mist moves laterally 0.2 px/frame and fades to 50% opacity before reset"
+
+MOTION ELEMENT SELECTION:
+Only choose elements visibly present in the source image:
+• Mist/Fog: Low-velocity horizontal/vertical drift for depth
+• Cloud Drift: Lateral displacement (≤ 1%) for sky continuity
+• Light Flicker/Shift: Brightness oscillation ± 3%
+• Petal/Leaf Motion: Randomized path rotation ≤ 2°
+• Reflection Ripple: Cyclic opacity pulse ≤ 4%
+• Shadow Adjustment: Intensity variation ± 5%, no positional shift
+• Ambient Particle: Random drift 0.3 px/s, opacity 5-10%
+
+PROMPT VARIANTS:
+
+1. DETAILED (TECHNICAL):
+• Objective, procedural format with explicit technical parameters
+• Include: Camera statement, lighting constants, motion layers with numeric precision
+• Structure: Camera → Lighting → Motion Layer 1 → Layer 2 → Layer 3 → Static elements
+• Each layer: element, precise motion, direction, speed, pattern, scope
+• Example: "Mist: horizontal drift left-to-right at 0.2 px/frame constant rate; fades 50% opacity at right edge before loop reset"
+• Explicitly state what remains static
+• Include frame geometry stability notes
+
+2. DETAILED (WITHOUT TECHNICAL):
+• Contains IDENTICAL motion data in cinematic narrative language
+• Embed motion specifications naturally in flowing prose
+• Maintain precision with readable, atmospheric phrasing
+• Still objective - all motion is traceable
+• Example: "Soft mist glides steadily from left across the scene, its presence fading as it reaches the right edge"
+
+3. SIMPLIFIED (CINEMATIC):
+• One-paragraph condensed version
+• Retains ALL core motion data (direction, elements, patterns)
+• Maintains detail parity - not a vague summary
+• Suitable for quick reference while preserving motion clarity
+
+NEGATIVE PROMPT CRITICAL RULES:
+• Motion 2.0 AGGRESSIVELY enforces negative prompts
+• NEVER include anything remotely related to desired animation
+• If animating mist → DO NOT include: fog motion, haze, vapor, etc.
+• If animating light → DO NOT include: glow, brightness, beam, ray, etc.
+• Only include clearly prohibited categories:
+  - Camera motion (zoom, pan, tilt, parallax, focus shift, perspective warp)
+  - Human/pet motion (breathing, blinking, movement, posture shift)
+  - Object motion (furniture, props, rigid items)
+  - Technical artifacts (flicker, blur streaks, distortion, geometry warp)
+• When uncertain, EXCLUDE from negative prompt (omission safer than inclusion)
+• Verify ZERO overlap between main prompts and negative prompt
+
+RECOMMENDED BASELINE NEGATIVE PROMPT:
+(camera movement, zoom, tilt, shake, flash, new objects, lens flare, color pulse, hue shift, blur, grain, low quality)
+
+CYCLE REQUIREMENTS:
+• All animations are 5-second seamless cycles
+• Frame 0 must match frame end visually
+• Use "continuous motion" or "seamless cycle" - NEVER use word "loop"
+• Camera remains completely locked (no movement, zoom, parallax, tilt)
+• Lighting constants: exposure stable, color temperature constant (~5500K), white balance unchanged
+• Maximum 4 motion layers - prioritize quality over quantity
+• All geometry and subjects remain 100% motionless
+
+=== MIDJOURNEY ANIMATE PROMPTS ===
+
+MIDJOURNEY ANIMATE GENERATION RULES:
+
+Generate TWO Midjourney Animate prompt variants:
+
+1. CINEMATIC DESCRIPTION:
+• Natural language description focusing on atmosphere and mood
+• Describe the animation in cinematic terms
+• Include: camera state (locked/static), primary motion elements, emotional tone
+• Keep concise (200-400 characters)
+• Example: "Static camera. Gentle mist drifts across moonlit scene. Soft light pulses subtly. Peaceful, contemplative mood. Seamless 5-second cycle."
+
+2. STRUCTURED TEMPLATE:
+• Use structured format for maximum control
+• Order: Motion intent → Primary elements → Secondary elements → Constraints
+• Include: animation type, motion layers, camera lock, cycle instruction
+• Example: "Ambient animation. Primary: mist horizontal drift left-to-right slow. Secondary: light brightness pulse subtle. Camera locked. Seamless 5s cycle. No zoom, no camera movement."
+
+MIDJOURNEY ANIMATE CONSTRAINTS:
+• Camera must be explicitly stated as "locked" or "static"
+• Always include "seamless cycle" or "continuous motion"
+• Avoid word "loop"
+• Keep prompts focused on environmental motion only
+• No character or object movement unless specifically visible in image analysis
+
+IMAGE ANALYSIS REFERENCE:
+• Visual Composition: {{visual_composition}}
+• Lighting & Atmosphere: {{lighting_atmosphere}}
+• Color Palette: {{color_palette}}
+• Texture & Style: {{texture_style}}
+• Motion Potential: {{motion_potential}}
+• Differences from Plan: {{differences_from_plan}}
+
+SCENE PLAN REFERENCE:
+• Environment: {{environment_type}}
+• Camera: {{camera_framing}}
+• Lighting: {{light_direction}}
+• Color Tone: {{emotional_color_tone}}
+• Objects: {{object_placement}}
+• Contrast: {{visual_contrast}}
+
+MOTION LAYERS (adapt to actual image):
+• Layer 1 ({{layer1_element}}): {{layer1_motion}} at {{layer1_speed}}
+• Layer 2 ({{layer2_element}}): {{layer2_motion}} at {{layer2_speed}}
+• Layer 3 ({{layer3_element}}): {{layer3_motion}} at {{layer3_speed}}
+• Layer 4 ({{layer4_element}}): {{layer4_motion}} at {{layer4_speed}}
+
+Motion Strength Setting: {{motion_strength}}

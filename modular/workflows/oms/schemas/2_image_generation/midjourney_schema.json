@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "MIDJOURNEY_A": {
+          "type": "string"
+        },
+        "MIDJOURNEY_B": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "MIDJOURNEY_A",
+        "MIDJOURNEY_B"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

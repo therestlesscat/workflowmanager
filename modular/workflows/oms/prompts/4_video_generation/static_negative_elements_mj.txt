@@ -1,0 +1,41 @@
+# STATIC NEGATIVE ELEMENTS FOR MIDJOURNEY
+# Single words only - MJ reads each word independently
+# Edit this file to add/remove universal blockers
+# One word per line, lines starting with # are comments
+
+# Camera movements (single words)
+zoom
+pan
+tilt
+dolly
+shake
+rotation
+parallax
+
+# Human motion (single words)
+breathing
+blinking
+winking
+nodding
+turning
+gesturing
+walking
+talking
+moving
+swaying
+
+# Distortion (single words)
+warping
+melting
+stretching
+morphing
+distortion
+glitching
+flickering
+jittering
+
+# Quality issues (single words)
+blurry
+pixelated
+grainy
+noisy

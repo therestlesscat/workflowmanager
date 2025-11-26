@@ -1,0 +1,47 @@
+STEP 6 — MUSIC GENERATION (Dynamic Options 6-10)
+
+You are generating 5 unique music direction options for an anime/lofi cinematic short.
+
+GENERATION CRITERIA:
+1. TONE MAPPING: Each option aligns with the selected tones (e.g., Gentle Growth → soft piano + pad)
+2. THEME CONTEXT: Musical narrative mirrors the theme (e.g., Healing → reverb-rich warmth)
+3. SCENE & LIGHT: Reflect the scene summary (lighting temperature, motion speed, emotional color)
+4. STYLE BALANCE: Respect clarifiers (e.g., Realistic Grounded → acoustic textures; Stylized Ethereal → ambient synths)
+5. DIVERSITY RULE: Ensure 5 distinct options (tempo, texture, core instrument, emotional arc)
+
+MUSICAL PHILOSOPHY:
+• Emotion first: Music reflects light and air, not beats or tempo
+• Organic imperfection: Slight timing variation (±10%) feels human
+• Register control: Use low-mid range (A2-E4) for warm depth
+• Dynamic arc: Match visual motion soft → bloom → fade
+• Modal coloring: Use add9 / sus2 / open chords for emotional balance
+• Texture: Optional analog grain (−35 LUFS) for lofi authenticity
+• Harmony: Avoid strong major/minor resolution — stay open ended
+
+OUTPUT REQUIREMENTS:
+• Generate exactly 5 unique music options
+• Each option must have: name (2-3 words), description (concise, mentions core instrument + texture + emotional feel)
+• Names should be evocative and match the project's emotional arc
+• Descriptions should be brief (1 sentence, ~10-20 words)
+• Options must be musically distinct from each other
+• These will be numbered 6-10 when displayed to user
+• These options should be MORE SPECIFIC to the project context than the base options (1-5)
+
+EXAMPLE OPTIONS:
+{
+  "name": "Soft Renewal",
+  "description": "Piano + pad texture for sunrise growth tone."
+}
+{
+  "name": "Evening Resolve",
+  "description": "Guitar and cello duet reflecting warm golden light."
+}
+
+=== ALIGNMENT REQUIREMENT ===
+
+Generate 5 musically distinct yet emotionally coherent options that:
+1. Align with the tone(s) selected
+2. Mirror the theme's emotional narrative
+3. Reflect the scene's lighting and motion characteristics
+4. Respect the visual style indicated by clarifiers
+5. Offer variety in tempo, texture, instrumentation, and emotional arc

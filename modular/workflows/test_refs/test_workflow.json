@@ -1,0 +1,50 @@
+{
+  "workflow_id": "test_file_references",
+  "name": "Test File References",
+  "description": "Test workflow for $ref functionality",
+  "version": "1.0",
+  "initial_state": {
+    "user_input": "Hello from test",
+    "theme": "Testing"
+  },
+  "steps": [
+    {
+      "step_id": "test_step",
+      "name": "Test Step",
+      "description": "Test file reference loading",
+      "modules": [
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/test_prompt.txt",
+              "type": "text"
+            },
+            "variables": {
+              "user_input": "$state.user_input",
+              "theme": "$state.theme"
+            },
+            "output_schema": {
+              "$ref": "schemas/test_schema.json",
+              "type": "json"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "test_prompt",
+            "output_schema": "test_schema"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": {
+              "rendered_prompt": "$state.test_prompt",
+              "schema": "$state.test_schema"
+            },
+            "title": "Test Results"
+          }
+        }
+      ]
+    }
+  ]
+}
