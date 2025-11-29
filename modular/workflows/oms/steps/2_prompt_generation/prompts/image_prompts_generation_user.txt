@@ -1,0 +1,20 @@
+Generate the text-to-image prompts now.
+
+MOTION ANCHORS TO INCLUDE (from animation plan - these MUST be visually prominent):
+- Layer 1: $state.scene_summary.scene_summary.animation_plan[0].element
+- Layer 2: $state.scene_summary.scene_summary.animation_plan[1].element
+- Layer 3: $state.scene_summary.scene_summary.animation_plan[2].element
+- Layer 4: $state.scene_summary.scene_summary.animation_plan[3].element
+
+CRITICAL REMINDERS:
+1. Use TWO-LAYER structure: LAYER 1 (Subject) first, then LAYER 2 (Environment)
+2. LAYER 1: Describe subject in DETAIL (person OR object - use the checklist from instructions)
+3. LAYER 2: Must be COMPREHENSIVE - include ALL of the following from project context:
+   - Location type and spatial structure (from Environment)
+   - Depth layers: foreground, midground, background (from Camera)
+   - Object placement and spatial relationships (from Objects)
+   - Motion anchors with active verbs
+   - Lighting, colors, atmosphere (from Lighting/Color Tone)
+4. For complex scenes (elevated locations, multi-level spaces): be EXPLICIT about spatial relationships
+5. Motion anchors listed above MUST appear prominently - video models need to see them to animate them
+6. COMPLETENESS over brevity - include all necessary scene information

@@ -1,0 +1,282 @@
+{
+  "tone_selection": {
+    "is_multiple": true,
+    "options": [
+      {
+        "id": 1,
+        "label": "Sorrowful",
+        "description": "Heavy emotional weight, grief still raw."
+      },
+      {
+        "id": 2,
+        "label": "Joyful",
+        "description": "Bright, active, filled with warmth and play."
+      },
+      {
+        "id": 3,
+        "label": "Spiritual",
+        "description": "Calm presence, transcendence, connection beyond physical."
+      },
+      {
+        "id": 4,
+        "label": "Comforting",
+        "description": "Soothing tone offering reassurance."
+      },
+      {
+        "id": 5,
+        "label": "Hopeful",
+        "description": "Positivity after loss, healing beginning."
+      },
+      {
+        "id": 6,
+        "label": "Nostalgic",
+        "description": "Memory-based warmth, gentle longing."
+      },
+      {
+        "id": 7,
+        "label": "Peaceful",
+        "description": "Serenity and quiet acceptance."
+      },
+      {
+        "id": 8,
+        "label": "Bittersweet",
+        "description": "Joy wrapped in sadness, love remembered."
+      },
+      {
+        "id": 9,
+        "label": "Cozy",
+        "description": "Domestic intimacy, gentle and warm space."
+      },
+      {
+        "id": 10,
+        "label": "Pure Sadness",
+        "description": "Grief without comfort; silence and absence."
+      },
+      {
+        "id": 11,
+        "label": "Hopelessness",
+        "description": "Deep sorrow, sense of finality."
+      },
+      {
+        "id": 12,
+        "label": "Mischief",
+        "description": "Playful energy, curiosity, innocence."
+      },
+      {
+        "id": 13,
+        "label": "Playful",
+        "description": "Light-hearted, joyful interaction."
+      },
+      {
+        "id": 14,
+        "label": "Curious",
+        "description": "Wondering tone, discovery and fascination."
+      },
+      {
+        "id": 15,
+        "label": "Regal",
+        "description": "Pride and poise, graceful strength."
+      },
+      {
+        "id": 16,
+        "label": "Loyal",
+        "description": "Devotion, steadfast bond."
+      },
+      {
+        "id": 17,
+        "label": "Spirited",
+        "description": "Energy, resilience, and joy of life."
+      },
+      {
+        "id": 18,
+        "label": "Grateful",
+        "description": "Appreciation and love expressed softly."
+      },
+      {
+        "id": 19,
+        "label": "Content",
+        "description": "Calm satisfaction, completeness."
+      },
+      {
+        "id": 20,
+        "label": "Proud",
+        "description": "Dignity, confidence, affection through admiration."
+      },
+      {
+        "id": 21,
+        "label": "Wholesome",
+        "description": "Innocence, kindness, moral purity."
+      },
+      {
+        "id": 22,
+        "label": "Triumphant",
+        "description": "Overcoming adversity; radiant emotion."
+      },
+      {
+        "id": 23,
+        "label": "Longing",
+        "description": "Desire, emptiness, distance."
+      },
+      {
+        "id": 24,
+        "label": "Yearning",
+        "description": "Deep emotional pull; wanting something gone."
+      },
+      {
+        "id": 25,
+        "label": "Remorseful",
+        "description": "Gentle regret; self-reflection."
+      },
+      {
+        "id": 26,
+        "label": "Lonely",
+        "description": "Solitude, quiet emptiness with calm."
+      },
+      {
+        "id": 27,
+        "label": "Mournful",
+        "description": "Sad reflection with grace."
+      },
+      {
+        "id": 28,
+        "label": "Rainbow",
+        "description": "Reunion and transcendence symbolism."
+      },
+      {
+        "id": 29,
+        "label": "Heavenly",
+        "description": "Divine light, peace beyond."
+      },
+      {
+        "id": 30,
+        "label": "Ethereal",
+        "description": "Dreamlike, floating, delicate existence."
+      }
+    ]
+  },
+  "pet_type": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Dog",
+        "description": "Loyalty, companionship, protection."
+      },
+      {
+        "id": 2,
+        "label": "Cat",
+        "description": "Independence, observation, grace."
+      },
+      {
+        "id": 3,
+        "label": "Both",
+        "description": "Dual symbolism; balance of energy and calm."
+      }
+    ]
+  },
+  "perspective": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Owner",
+        "description": "Subjective emotional viewpoint; human connection focus."
+      },
+      {
+        "id": 2,
+        "label": "Observer",
+        "description": "Cinematic neutral lens; outside viewer's empathy."
+      },
+      {
+        "id": 3,
+        "label": "Mixed",
+        "description": "Alternating between owner and environment viewpoints."
+      }
+    ]
+  },
+  "lighting_style": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Candlelight",
+        "description": "Warm interior glow; intimate tone."
+      },
+      {
+        "id": 2,
+        "label": "Overcast",
+        "description": "Gray diffused sky; soft melancholy."
+      },
+      {
+        "id": 3,
+        "label": "Afternoon",
+        "description": "Balanced natural light; nostalgic realism."
+      },
+      {
+        "id": 4,
+        "label": "Golden Hour",
+        "description": "Warm sunset hues; emotional highlight."
+      },
+      {
+        "id": 5,
+        "label": "Moonlight",
+        "description": "Silver-blue palette; loneliness and peace."
+      }
+    ]
+  },
+  "realism_style": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Realistic Cinematic",
+        "description": "Filmic depth, authentic lighting, camera realism."
+      },
+      {
+        "id": 2,
+        "label": "Painterly Soft",
+        "description": "Soft edges, romantic atmosphere, semi-stylized."
+      },
+      {
+        "id": 3,
+        "label": "Hybrid",
+        "description": "Balanced realism with artistic color and texture."
+      }
+    ]
+  },
+  "motion_strength": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Minimal",
+        "description": "Almost still; only natural light or air motion."
+      },
+      {
+        "id": 2,
+        "label": "Gentle",
+        "description": "Subtle breathing movements (mist, breeze, soft motion)."
+      },
+      {
+        "id": 3,
+        "label": "Moderate",
+        "description": "Clear movement (walking, flowing, shifting elements)."
+      }
+    ]
+  },
+  "duration": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "15 seconds",
+        "description": "Short format: 2 sentences or 2 sections. Music: 20s track."
+      },
+      {
+        "id": 2,
+        "label": "60 seconds",
+        "description": "Extended format: 4 sentences or 4 sections. Music: 60s track."
+      }
+    ]
+  }
+}

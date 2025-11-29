@@ -1,0 +1,149 @@
+{
+  "step_id": "text_colors",
+  "name": "Step {step_number}: Generate Text Overlay Color Combinations",
+  "description": "Analyze image and generate 15 color combinations (3 themes × 5 options) for text overlay",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 7: Text Overlay Color Combinations"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Text Placement Selection"
+      }
+    },
+    {
+      "module_id": "user.select_from_list",
+      "inputs": {
+        "prompt": "Select text placement region for analysis",
+        "options": [
+          {
+            "id": 1,
+            "label": "Top",
+            "description": "Analyze top third of image"
+          },
+          {
+            "id": 2,
+            "label": "Middle",
+            "description": "Analyze middle third of image"
+          },
+          {
+            "id": 3,
+            "label": "Bottom",
+            "description": "Analyze bottom third of image"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_option": "text_placement"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Analyzing Image Region"
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "$ref": "prompts/font_stroke_shadow_colors_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/color_combinations_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "content": "$state.image_path",
+            "type": "image",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/font_stroke_shadow_colors_system.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "response": "text_color_combinations"
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": {
+          "placement": "$state.text_placement"
+        },
+        "items_path": "",
+        "prefix_template": "\n================================================================================\nTEXT OVERLAY COLOR COMBINATIONS - {{placement}} REGION\n================================================================================\n",
+        "item_template": "",
+        "suffix_template": "",
+        "item_separator": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.text_color_combinations",
+        "items_path": "themes[*].options",
+        "prefix_template": "### {{theme_name}}\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n#     Font                                Text                 Stroke               Shadow               Shadow Details              \n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+        "item_template": "{{index|pad:5}}{{font_name|pad:35}}{{text_color|ansi_swatch}} {{text_color|pad:17}}{{stroke_color|ansi_swatch}} {{stroke_color|pad:17}}{{shadow_color|ansi_swatch}} {{shadow_color|pad:17}}{{shadow_opacity|int}}% ∠{{shadow_angle|int}}° {{shadow_distance|int}}px {{shadow_size|int}}px {{shadow_blur|int}}px",
+        "suffix_template": "",
+        "item_separator": ""
+      }
+    },
+    {
+      "module_id": "user.select_color_combo",
+      "inputs": {
+        "color_combinations": "$state.text_color_combinations",
+        "title": "Select Text Overlay Color Combination"
+      },
+      "outputs_to_state": {
+        "selected_combo_number": "selected_color_combo_number",
+        "selected_theme_name": "selected_color_theme_name",
+        "selected_option": "selected_color_option"
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "all_combinations": "$state.text_color_combinations",
+          "text_placement": "$state.text_placement",
+          "selected_combo_number": "$state.selected_color_combo_number",
+          "selected_theme_name": "$state.selected_color_theme_name",
+          "selected_option": "$state.selected_color_option"
+        },
+        "file_path": "text_color_combinations.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    }
+  ]
+}
