@@ -1,20 +1,13 @@
 """
-Interaction Handler - Bridges modules and UI for user interactions.
+TUI Interaction Handlers - Console-based implementations.
 
-This module provides:
-1. InteractionHandler base class - defines the interface for handling interactions
-2. CLIInteractionHandler - implements console-based interaction handling
+This module provides concrete implementations of InteractionHandler:
+1. CLIInteractionHandler - Console-based interaction rendering
+2. APIInteractionHandler - For web API mode (stores request, returns control)
 
-The workflow manager uses an InteractionHandler to:
-1. Get interaction requests from modules
-2. Render UI and collect user input
-3. Return responses to modules
-
-For API mode, a different handler would return the InteractionRequest to the caller
-instead of rendering UI directly.
+These implementations import the base class from the modular engine.
 """
 
-from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional, List
 
 # Import from modular engine
@@ -24,28 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'modular'))
 from modular.engine.module_interface import (
     InteractionType, InteractionRequest, InteractionResponse, SelectOption
 )
-
-
-class InteractionHandler(ABC):
-    """
-    Abstract base class for handling user interactions.
-
-    Subclasses implement how interactions are presented to users
-    (CLI, Web API, GUI, etc.)
-    """
-
-    @abstractmethod
-    def handle(self, request: InteractionRequest) -> InteractionResponse:
-        """
-        Handle an interaction request and return the user's response.
-
-        Args:
-            request: The interaction request from a module
-
-        Returns:
-            InteractionResponse with user's input
-        """
-        pass
+from modular.engine.interaction_handler import InteractionHandler
 
 
 class CLIInteractionHandler(InteractionHandler):
