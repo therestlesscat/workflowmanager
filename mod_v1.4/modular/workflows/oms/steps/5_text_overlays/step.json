@@ -1,0 +1,115 @@
+{
+  "step_id": "text_overlays",
+  "name": "Step {step_number}: Narrative Text Overlays",
+  "description": "Generate emotional narrative paragraph overlays that complement the visual scene",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 5: Narrative Text Overlays"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Generating emotional paragraph text overlays..."
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/narrative_text_overlays_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/text_generation_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_narrative_writer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/narrative_text_overlays_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "response": "text_sets_response"
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.text_sets_response",
+        "items_path": "",
+        "prefix_template": "\n================================================================================\n📝 GENERATED NARRATIVE PARAGRAPHS\n================================================================================\n",
+        "item_template": "",
+        "suffix_template": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.text_sets_response",
+        "items_path": "text_sets[*].paragraphs",
+        "prefix_template": "",
+        "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{type|pad:15}} - From {{parent.set_id|pad:10}}\n────────────────────────────────────────────────────────────────────────────────\n    {{sentences|join_lines}}",
+        "suffix_template": "",
+        "item_separator": "\n\n"
+      }
+    },
+    {
+      "module_id": "user.select_paragraph",
+      "inputs": {
+        "text_sets": "$state.text_sets_response"
+      },
+      "outputs_to_state": {
+        "selected_paragraph_number": "selected_paragraph_number",
+        "selected_set_id": "selected_paragraph_set_id",
+        "selected_paragraph": "selected_paragraph"
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "text_sets": "$state.text_sets_response.text_sets",
+          "selected_paragraph_number": "$state.selected_paragraph_number",
+          "selected_set_id": "$state.selected_paragraph_set_id",
+          "selected_paragraph": "$state.selected_paragraph"
+        },
+        "file_path": "narrative_text_overlays.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    }
+  ]
+}

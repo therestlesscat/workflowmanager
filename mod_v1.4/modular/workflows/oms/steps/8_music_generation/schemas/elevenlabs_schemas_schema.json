@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "track_title": {
+      "type": "string"
+    },
+    "elevenlabs_prompt_technical": {
+      "type": "string"
+    },
+    "elevenlabs_prompt_theatrical": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "track_title",
+    "elevenlabs_prompt_technical",
+    "elevenlabs_prompt_theatrical"
+  ],
+  "additionalProperties": false
+}

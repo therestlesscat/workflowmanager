@@ -85,9 +85,9 @@
       "category": "setting"
     },
     "gusty wind": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T14:34:05.261312",
-      "expires": "2025-12-02T14:34:05.261312",
+      "total_weight": 170,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -155,8 +155,8 @@
       "category": "setting"
     },
     "morning sun": {
-      "total_weight": 185,
-      "last_used": "2025-11-28T16:06:36.490750",
+      "total_weight": 275,
+      "last_used": "2025-11-28T18:35:10.918238",
       "expires": "2025-12-08T16:06:36.490750",
       "source": "selected",
       "category": "atmosphere"
@@ -281,9 +281,9 @@
       "category": "object"
     },
     "high contrast": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T14:34:05.261312",
-      "expires": "2025-12-02T14:34:05.261312",
+      "total_weight": 165,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "visual_style"
     },
@@ -295,9 +295,9 @@
       "category": "setting"
     },
     "lone figure": {
-      "total_weight": 615,
-      "last_used": "2025-11-28T16:06:36.490750",
-      "expires": "2025-12-08T16:06:36.490750",
+      "total_weight": 1080,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-08T17:24:28.682947",
       "source": "selected",
       "category": "subject_type"
     },
@@ -393,9 +393,9 @@
       "category": "setting"
     },
     "walking forward": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T14:34:05.261312",
-      "expires": "2025-12-02T14:34:05.261312",
+      "total_weight": 185,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -778,9 +778,9 @@
       "category": "object"
     },
     "forward glide": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T14:34:05.261312",
-      "expires": "2025-12-02T14:34:05.261312",
+      "total_weight": 170,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "subject_action"
     },
@@ -820,11 +820,11 @@
       "category": "atmosphere"
     },
     "wide vista": {
-      "total_weight": 80,
-      "last_used": "2025-11-27T14:34:05.261312",
-      "expires": "2025-12-02T14:34:05.261312",
+      "total_weight": 160,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
-      "category": "visual_style"
+      "category": "setting"
     },
     "canal city": {
       "total_weight": 100,
@@ -1135,8 +1135,8 @@
       "category": "atmosphere"
     },
     "soft focus": {
-      "total_weight": 155,
-      "last_used": "2025-11-27T18:52:14.978026",
+      "total_weight": 365,
+      "last_used": "2025-11-28T17:22:04.067033",
       "expires": "2025-12-07T18:52:14.978026",
       "source": "selected",
       "category": "visual_style"
@@ -1149,8 +1149,8 @@
       "category": "object"
     },
     "resting": {
-      "total_weight": 475,
-      "last_used": "2025-11-27T19:28:34.513425",
+      "total_weight": 620,
+      "last_used": "2025-11-28T17:22:04.067033",
       "expires": "2025-12-07T17:10:48.982718",
       "source": "selected",
       "category": "subject_action"
@@ -1268,9 +1268,9 @@
       "category": "object"
     },
     "gentle sway": {
-      "total_weight": 170,
-      "last_used": "2025-11-27T15:56:29.002466",
-      "expires": "2025-12-02T15:56:29.002466",
+      "total_weight": 240,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "subject_action"
     },
@@ -1387,9 +1387,9 @@
       "category": "object"
     },
     "slow descent": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T15:56:29.002466",
-      "expires": "2025-12-02T15:56:29.002466",
+      "total_weight": 165,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -1464,9 +1464,9 @@
       "category": "atmosphere"
     },
     "ambient glow": {
-      "total_weight": 160,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 240,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -1485,9 +1485,9 @@
       "category": "subject_action"
     },
     "soft glow": {
-      "total_weight": 475,
-      "last_used": "2025-11-27T22:35:34.236941",
-      "expires": "2025-12-07T17:10:48.982718",
+      "total_weight": 625,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-08T17:24:28.682947",
       "source": "selected",
       "category": "atmosphere"
     },
@@ -1933,9 +1933,9 @@
       "category": "object"
     },
     "soft lighting": {
-      "total_weight": 325,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 570,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "visual_style"
     },
@@ -2094,9 +2094,9 @@
       "category": "object"
     },
     "evening light": {
-      "total_weight": 80,
-      "last_used": "2025-11-27T16:57:35.087605",
-      "expires": "2025-12-02T16:57:35.087605",
+      "total_weight": 160,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -2381,11 +2381,11 @@
       "category": "object"
     },
     "soft haze": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T16:57:35.087605",
-      "expires": "2025-12-02T16:57:35.087605",
+      "total_weight": 375,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
-      "category": "visual_style"
+      "category": "atmosphere"
     },
     "passing clouds": {
       "total_weight": 175,
@@ -2570,9 +2570,9 @@
       "category": "subject_type"
     },
     "leaning": {
-      "total_weight": 175,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 340,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -2633,11 +2633,11 @@
       "category": "object"
     },
     "sun patch": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 170,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
-      "category": "setting"
+      "category": "atmosphere"
     },
     "floor tiles": {
       "total_weight": 70,
@@ -2654,9 +2654,9 @@
       "category": "subject_type"
     },
     "warm tones": {
-      "total_weight": 155,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 310,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "visual_style"
     },
@@ -2752,9 +2752,9 @@
       "category": "setting"
     },
     "warm glow": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 165,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -2822,9 +2822,9 @@
       "category": "setting"
     },
     "morning light": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 180,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -2878,9 +2878,9 @@
       "category": "object"
     },
     "looking up": {
-      "total_weight": 70,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 155,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -2934,9 +2934,9 @@
       "category": "object"
     },
     "reading": {
-      "total_weight": 175,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 265,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "subject_action"
     },
@@ -2969,9 +2969,9 @@
       "category": "setting"
     },
     "walking slowly": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 175,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -3137,11 +3137,11 @@
       "category": "subject_action"
     },
     "light ripples": {
-      "total_weight": 95,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 175,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
-      "category": "visual_style"
+      "category": "atmosphere"
     },
     "orchard path": {
       "total_weight": 80,
@@ -3193,9 +3193,9 @@
       "category": "object"
     },
     "lying down": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T18:48:19.900229",
-      "expires": "2025-12-02T18:48:19.900229",
+      "total_weight": 175,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "subject_action"
     },
@@ -3333,9 +3333,9 @@
       "category": "object"
     },
     "slow rotation": {
-      "total_weight": 325,
-      "last_used": "2025-11-28T16:01:55.402664",
-      "expires": "2025-12-03T16:01:55.402664",
+      "total_weight": 410,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "subject_action"
     },
@@ -3396,9 +3396,9 @@
       "category": "subject_action"
     },
     "soft breeze": {
-      "total_weight": 65,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 220,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -3424,9 +3424,9 @@
       "category": "atmosphere"
     },
     "realistic texture": {
-      "total_weight": 75,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 160,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "visual_style"
     },
@@ -3452,9 +3452,9 @@
       "category": "object"
     },
     "close-up": {
-      "total_weight": 80,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 150,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "visual_style"
     },
@@ -3648,9 +3648,9 @@
       "category": "object"
     },
     "ascent": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 170,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "subject_action"
     },
@@ -4019,9 +4019,9 @@
       "category": "visual_style"
     },
     "ridge path": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T19:28:34.513425",
-      "expires": "2025-12-02T19:28:34.513425",
+      "total_weight": 185,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "setting"
     },
@@ -4082,9 +4082,9 @@
       "category": "setting"
     },
     "indoor garden": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 175,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "setting"
     },
@@ -4229,11 +4229,11 @@
       "category": "object"
     },
     "stillness": {
-      "total_weight": 70,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 140,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
-      "category": "atmosphere"
+      "category": "visual_style"
     },
     "paired figures": {
       "total_weight": 175,
@@ -4278,10 +4278,10 @@
       "category": "object"
     },
     "subtle ripples": {
-      "total_weight": 140,
-      "last_used": "2025-11-27T22:35:34.236941",
-      "expires": "2025-12-02T22:35:34.236941",
-      "source": "generated",
+      "total_weight": 210,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
       "category": "atmosphere"
     },
     "formal garden": {
@@ -4369,9 +4369,9 @@
       "category": "setting"
     },
     "arching branches": {
-      "total_weight": 80,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 155,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
       "source": "generated",
       "category": "object"
     },
@@ -4467,11 +4467,11 @@
       "category": "object"
     },
     "light pulse": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T22:27:48.291118",
-      "expires": "2025-12-02T22:27:48.291118",
+      "total_weight": 180,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
-      "category": "subject_action"
+      "category": "atmosphere"
     },
     "circular rhythm": {
       "total_weight": 80,
@@ -5209,9 +5209,9 @@
       "category": "setting"
     },
     "floor grid": {
-      "total_weight": 90,
-      "last_used": "2025-11-27T22:35:34.236941",
-      "expires": "2025-12-02T22:35:34.236941",
+      "total_weight": 160,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
       "source": "generated",
       "category": "object"
     },
@@ -5377,11 +5377,11 @@
       "category": "visual_style"
     },
     "top-down view": {
-      "total_weight": 85,
-      "last_used": "2025-11-27T22:35:34.236941",
-      "expires": "2025-12-02T22:35:34.236941",
+      "total_weight": 165,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
-      "category": "setting"
+      "category": "visual_style"
     },
     "water mirror": {
       "total_weight": 90,
@@ -5727,9 +5727,9 @@
       "category": "subject_action"
     },
     "notebooks": {
-      "total_weight": 80,
-      "last_used": "2025-11-28T16:01:55.402664",
-      "expires": "2025-12-03T16:01:55.402664",
+      "total_weight": 155,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "object"
     },
@@ -5832,9 +5832,9 @@
       "category": "object"
     },
     "morning clarity": {
-      "total_weight": 70,
-      "last_used": "2025-11-28T16:01:55.402664",
-      "expires": "2025-12-03T16:01:55.402664",
+      "total_weight": 155,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -6182,9 +6182,9 @@
       "category": "setting"
     },
     "bright sky": {
-      "total_weight": 90,
-      "last_used": "2025-11-28T16:01:55.402664",
-      "expires": "2025-12-03T16:01:55.402664",
+      "total_weight": 160,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
       "source": "generated",
       "category": "atmosphere"
     },
@@ -6292,6 +6292,2036 @@
       "expires": "2025-12-03T16:01:55.402664",
       "source": "generated",
       "category": "atmosphere"
+    },
+    "tatami room": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "paper screens": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "golden hour": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "futon": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "paper window": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "shifting light": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "sitting": {
+      "total_weight": 340,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "subject_action"
+    },
+    "overhead glow": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "quilt folds": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "soft grain": {
+      "total_weight": 130,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "window corner": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sheer curtains": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "cozy seating": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "blanket wrap": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "filtered sun": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "rumpled pillows": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "sun streaks": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "static stillness": {
+      "total_weight": 65,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "rainy window": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "sipping": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "knit blanket": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "subtle grain": {
+      "total_weight": 65,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "hammock": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "soft foliage": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "dappled light": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "empty hammock": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "leaf shadows": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "curled posture": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "soft greenery": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "evening": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "silhouetted leaves": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "overhead light": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "cosmic whale": {
+      "total_weight": 100,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "setting"
+    },
+    "floating library": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "setting"
+    },
+    "starlit mist": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "atmosphere"
+    },
+    "warm cinematic": {
+      "total_weight": 160,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "visual_style"
+    },
+    "bookcases": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "object"
+    },
+    "cosmic drift": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:24:28.682947",
+      "expires": "2025-12-08T17:24:28.682947",
+      "source": "selected",
+      "category": "atmosphere"
+    },
+    "reading cove": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "translucent fin": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "rippling light": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "nested seating": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "glowing library": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "cosmic night": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "cinematic sweep": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "miniature forest": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "coat pocket": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "soft moss": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "golden haze": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "storybook": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "tiny house": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "fabric cliff": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "stitching": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "warm windows": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "forest path": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "pocket rim": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "light shaft": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "moss hill": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "pocket interior": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "miniature trees": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "living room fort": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "blankets": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "pillows": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "midday glow": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "napping": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "fort interior": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "pillow nest": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "soft diffusion": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "fort entrance": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "stacked books": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "glowing interior": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "homey decor": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "evening hush": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "resting figure": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_type"
+    },
+    "amber tones": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "quiet room": {
+      "total_weight": 160,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "laundry room": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "setting"
+    },
+    "folded clothes": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "warm air": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "sitting floor": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "cloth pile": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "dryer warmth": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "folding": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "towel stacks": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "gentle routine": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "finished stacks": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T17:22:04.067033",
+      "expires": "2025-12-03T17:22:04.067033",
+      "source": "generated",
+      "category": "object"
+    },
+    "campus rise": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "walking uphill": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "students": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_type"
+    },
+    "crisp highlights": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "concrete steps": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "broad steps": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "climbing": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "backpack": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "strong shadows": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "covered walkway": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "striding": {
+      "total_weight": 175,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "banners": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "perspective lines": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "raised terrace": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "studying": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "wind ripple": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "soft focus depth": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "elevated causeway": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "daylight": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "commuters": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_type"
+    },
+    "architectural lines": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "structural ribs": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "crowd flow": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "overhead arches": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "tracking shot": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "widened platform": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "pausing": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "edge view": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "junction node": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "branching paths": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "choosing direction": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "floor patterns": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "sand trail": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "research outpost": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "survey gear": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "tripod device": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "kneeling": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "sand ripples": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "trail perspective": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "low flags": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "textured siding": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "bright dunes": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "footprints": {
+      "total_weight": 180,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "wheel tracks": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "time passing": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "crystal causeway": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "otherworldly gate": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "refracted light": {
+      "total_weight": 165,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "floating motes": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "ethereal precision": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "forward walk": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "prism beams": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "floating dust": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "central vanishing": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "support lattice": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "downward view": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "luminous ground": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "radiant haze": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "gate mouth": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "shifting refraction": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "standing still": {
+      "total_weight": 240,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "subject_action"
+    },
+    "mountain facility": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "setting"
+    },
+    "operations terrace": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "setting"
+    },
+    "sunrise glow": {
+      "total_weight": 175,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "atmosphere"
+    },
+    "control consoles": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "object"
+    },
+    "sharp realism": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "visual_style"
+    },
+    "console row": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "monitoring": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "sun edge light": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "cable bundles": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "access path": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "setting"
+    },
+    "climbing walk": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "subject_action"
+    },
+    "antenna masts": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "object"
+    },
+    "morning gradient": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:38:20.456458",
+      "expires": "2025-12-08T18:38:20.456458",
+      "source": "selected",
+      "category": "atmosphere"
+    },
+    "stepped platform": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sensor cluster": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "overhead pattern": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "sun crawl": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "light rail": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sky pillars": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "glowing craft": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "ethereal haze": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "soft-real detail": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "transfer ring": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "gliding craft": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_type"
+    },
+    "rotating glyphs": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "precision motion": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "pillar corridor": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "forward travel": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "support struts": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "mist veils": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "nodal platform": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "docked craft": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "radiant core": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "bright wind": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "trail markers": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "natural realism": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "ridge bend": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "trail flag": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "upward bend": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "boot steps": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "loose gravel": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "close tracking": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "narrow edge": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "summit cairn": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "object"
+    },
+    "path crest": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "setting"
+    },
+    "racing clouds": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "silhouette shot": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T18:35:10.918238",
+      "expires": "2025-12-03T18:35:10.918238",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "central stair": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sunrise": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "soft beams": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "minimal walls": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "warm highlights": {
+      "total_weight": 65,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "lower steps": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "edge light": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "mid-landing": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "moving beams": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "clean geometry": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "top landing": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "stepping forward": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "sunlit pool": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "crisp edges": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "open courtyard": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "mirror panels": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "quiet geometry": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "panel corridor": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "fragmented image": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "bright tiles": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "tile corner": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "soft gaze": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "single panel": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "pivot bases": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "aligned path": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "glare streaks": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "raised platform": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "city hints": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "slender railings": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "edge rail": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "distant roofs": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "thin shadows": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "perimeter path": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "slow walking": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "light bands": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "minimal blocks": {
+      "total_weight": 65,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "central block": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sitting still": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "face to sun": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "floating terraces": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "morning sky": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "glass planes": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "ethereal minimalism": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "glass bridge": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "careful steps": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "below-sky": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "main terrace": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "light grids": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "hover edges": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "soft vapor": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "tiered terraces": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "vertical drift": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "clean beams": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "circular chamber": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "setting"
+    },
+    "mirror floor": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "object"
+    },
+    "zen minimalism": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "visual_style"
+    },
+    "overhead sky": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "setting"
+    },
+    "quiet glow": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "atmosphere"
+    },
+    "circular path": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "steady walking": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "subject_action"
+    },
+    "gliding reflection": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "sky aperture": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "stone tongue": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "setting"
+    },
+    "central gaze": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:36:33.308337",
+      "expires": "2025-12-08T19:36:33.308337",
+      "source": "selected",
+      "category": "subject_action"
+    },
+    "inverted chamber": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "thin boundary": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "glowing seam": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "sand plain": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "morning aurora": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "ripple patterns": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "horizonless field": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "moving ripples": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "grazing light": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "fine grains": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "soft drift": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "lone obelisk": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "refracted beams": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "static monument": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "light patterns": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "vanishing trail": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "empty field": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "slow erosion": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "long corridor": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "high windows": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "object"
+    },
+    "sunrise bands": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "minimal interior": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "soft echoes": {
+      "total_weight": 70,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "moving stripe": {
+      "total_weight": 95,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "static hall": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "sharp edges": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "end perspective": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "banded light": {
+      "total_weight": 85,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "elongated shadows": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
+    },
+    "wall niche": {
+      "total_weight": 90,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "setting"
+    },
+    "narrow beam": {
+      "total_weight": 80,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "atmosphere"
+    },
+    "textured wall": {
+      "total_weight": 75,
+      "last_used": "2025-11-28T19:34:20.985387",
+      "expires": "2025-12-03T19:34:20.985387",
+      "source": "generated",
+      "category": "visual_style"
     }
   }
 }

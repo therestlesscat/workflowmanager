@@ -1,0 +1,205 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "3.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator"
+  },
+  "compatibility_categories": {
+    "energy": {
+      "description": "Energy level and dynamism",
+      "tags": [
+        "stillness",
+        "low_energy",
+        "calm_energy",
+        "moderate_energy",
+        "high_energy",
+        "dynamic_energy"
+      ],
+      "min_tags_required": 2
+    },
+    "warmth": {
+      "description": "Emotional temperature",
+      "tags": [
+        "cool",
+        "neutral_temp",
+        "warm",
+        "very_warm"
+      ],
+      "min_tags_required": 2
+    },
+    "mood": {
+      "description": "Emotional quality",
+      "tags": [
+        "melancholic",
+        "bittersweet",
+        "tender",
+        "peaceful",
+        "hopeful",
+        "joyful"
+      ],
+      "min_tags_required": 2
+    },
+    "focus": {
+      "description": "Direction of attention",
+      "tags": [
+        "inner_focus",
+        "balanced_focus",
+        "outer_focus"
+      ],
+      "min_tags_required": 1
+    },
+    "weight": {
+      "description": "Emotional gravity",
+      "tags": [
+        "heavy",
+        "grounded",
+        "light",
+        "airy"
+      ],
+      "min_tags_required": 2
+    },
+    "tempo": {
+      "description": "Pacing and rhythm",
+      "tags": [
+        "slow",
+        "medium",
+        "fast"
+      ],
+      "min_tags_required": 1
+    }
+  },
+  "status_display_config": {
+    "mappings": [
+      {
+        "display_key": "duration",
+        "state_key": "duration_selection",
+        "extract": "video_duration"
+      },
+      {
+        "display_key": "tones",
+        "state_key": "tone_selection",
+        "extract": "selected_options[].label"
+      },
+      {
+        "display_key": "theme",
+        "state_key": "theme_selection",
+        "extract": "value",
+        "fallback": "split_before: - "
+      },
+      {
+        "display_key": "brightness",
+        "state_key": "brightness_level",
+        "extract": "value",
+        "fallback": "split_before: - "
+      },
+      {
+        "display_key": "visual_style",
+        "state_key": "visual_style",
+        "extract": "value",
+        "fallback": "split_before: - "
+      },
+      {
+        "display_key": "motion_strength",
+        "state_key": "motion_strength",
+        "extract": "value",
+        "fallback": "split_before: - "
+      },
+      {
+        "display_key": "aesthetic_title",
+        "state_key": "selected_concept",
+        "extract": "aesthetic_title"
+      },
+      {
+        "display_key": "aesthetic_description",
+        "state_key": "selected_concept",
+        "extract": "aesthetic_description"
+      },
+      {
+        "display_key": "idea_title",
+        "state_key": "selected_idea",
+        "extract": "title"
+      },
+      {
+        "display_key": "idea_visual",
+        "state_key": "selected_idea",
+        "extract": "visual_description"
+      }
+    ]
+  },
+  "config": {
+    "keyword_history": {
+      "generated_expiry_days": 5,
+      "selected_expiry_days": 10,
+      "max_selected_keywords": 30,
+      "max_generated_keywords": 50,
+      "categories": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+      "exclusion_categories": ["setting", "object"]
+    },
+    "aesthetic_history": {
+      "default": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0,
+        "similarity_threshold_emotion": 0
+      },
+      "gpt-4o": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0.6,
+        "similarity_threshold_emotion": 0.6
+      },
+      "gpt-5.1": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0,
+        "similarity_threshold_emotion": 0
+      }
+    }
+  },
+  "steps": [
+    {
+      "$ref": "steps/1_user_input/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/2_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/3_image_analysis/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/4_video_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/5_text_overlays/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/6_titles_descriptions/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/7_text_colors/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/8_music_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/9_workflow_summary/step.json",
+      "type": "json"
+    }
+  ]
+}

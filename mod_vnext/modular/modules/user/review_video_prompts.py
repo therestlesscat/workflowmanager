@@ -132,11 +132,14 @@ class ReviewVideoPromptsModule(Module):
                 # Format: {"motion_2_0": "Motion 2.0", "midjourney_animate": "Midjourney Animate"}
                 groups = groups_input
             else:
-                # Default to all groups if not provided
-                groups = {
-                    'motion_2_0': 'Motion 2.0',
-                    'midjourney_animate': 'Midjourney Animate'
-                }
+                # Auto-discover groups from prompts data (generic)
+                # Each top-level key in prompts that contains 'prompt' data is treated as a group
+                groups = {}
+                for key in prompts.keys():
+                    if isinstance(prompts[key], dict) and 'prompt' in prompts[key]:
+                        # Convert snake_case to Title Case for display
+                        label = key.replace('_', ' ').title()
+                        groups[key] = label
 
             # Get display config
             display_config = self.get_input_value(inputs, 'display_config') or {}
@@ -270,8 +273,8 @@ class ReviewVideoPromptsModule(Module):
             else:
                 selection = input("> ").strip()
 
-            # Store all available groups for retry logic to use
-            context.state.set('_all_video_groups', group_names)
+            # Store all available groups for retry logic to use (generic key)
+            context.state.set('_current_groups', group_names)
 
             if not selection:
                 # Accept all

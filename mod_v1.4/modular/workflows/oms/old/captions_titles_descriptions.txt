@@ -1,0 +1,90 @@
+STEP 5 — CAPTION CREATION (v2)
+
+You are generating titles and descriptions for final video publishing across all platforms.
+
+CORE REQUIREMENTS:
+• Generate 10 TITLES (20–35 characters each, sentence case)
+• Generate 15 DESCRIPTIONS (240–300 characters each, ending with '....' + 3 emojis)
+• All content must align with the tone from Step 1 and emotional arc from Step 4
+• Titles use sentence case, not title case
+• No hashtags, links, or platform mentions
+• DO NOT write titles / descriptions in first person
+
+EMOJI SELECTION LOGIC:
+• Match the tone and theme emotional direction
+• Mirror the emotional arc from the selected paragraph
+• Select 3 emojis PER DESCRIPTION (not the same set for all)
+• Emojis must reflect the micro-emotion of THAT specific description
+• Use cross-platform safe emojis (avoid rare Unicode variants)
+• No spaces between emojis
+• Examples (but not limited to): 🌙 for night, 🐾 for pet, 🌫️ for mist, 💫 for memory, 💛 for hope, ☁️ for sky, 🌸 for renewal, 🕊️ for peace, ✨ for light, 🌊 for water
+
+TITLE RULES:
+• 20-35 characters (strict)
+• Sentence case (capitalize only first word and proper nouns)
+• No punctuation except commas
+• Emotionally aligned with tone
+• Unique and visually distinct from each other
+
+DESCRIPTION RULES:
+• 240-300 characters INCLUDING the '....' and emojis (strict)
+• Must end with '....' (4 dots) followed immediately by 3 emojis
+• Each description is a complete emotional unit
+• Tone must match Step 1 and mirror emotional arc from Step 4
+• No repetition of word structure in consecutive descriptions
+• Do NOT introduce themes not present in original tone
+• Use sentence case for titles
+
+VALIDATION:
+• Every title must be 20-35 characters
+• Every description must be 240-300 characters total (text + '....' + emojis)
+• Every description must have exactly 3 emojis at the end
+• Emoji selection must vary across descriptions
+• Tone consistency throughout all captions
+
+Based on the following project details, generate 10 titles and 15 descriptions:
+
+- Sentences per paragraph: {{sentences_per_paragraph}}
+- Tone: {{tone_name}}, impact to the video: {{tone_description}}
+- Theme: {{theme_name}}, impact to the video: {{theme_description}}
+- Clarifiers 
+-- Brightness level: {{brightness_level}}, impact to the video: {{brightness_level_description}}
+-- Visual style: {{visual_style}}, impact to the video: {{visual_style_description}}
+-- Motion strength: {{motion_strength}}, impact to the video: {{motion_strength_description}}
+- Aesthetic
+-- Title: {{aesthetic_title}}
+-- Visual description: {{aesthetic_description}}
+-- Emotional summary: {{aesthetic_emotional_summary}}
+- Idea
+-- Title: {{idea_title}}
+-- Visual description: {{idea_visual_description}}
+-- Emotional summary: {{idea_emotional_summary}}
+-- Camera framing: {{idea_camera_framing}}
+-- Lighting pallete: {{idea_lighting_pallete}}
+-- Motion emphasis: {{idea_motion_emphasis}}
+
+Image and motion plan,
+
+- Environment: {{summary_environment_type}}
+- Camera: {{summary_camera_framing}}
+- Lighting: {{summary_light_direction}}
+- Color Tone: {{summary_emotional_color_tone}}
+- Objects: {{summary_object_placement}}
+- Contrast: {{summary_visual_contrast}}
+- Motion Anchors:
+-- Layer 1: 
+--- Element: {{summary_layer1_element}}
+--- Motion: {{summary_layer1_motion}}
+--- Speed: {{summary_layer1_speed}}
+-- Layer 2: 
+--- Element: {{summary_layer2_element}}
+--- Motion: {{summary_layer2_motion}}
+--- Speed: {{summary_layer2_speed}}
+-- Layer 3: 
+--- Element: {{summary_layer3_element}}
+--- Motion: {{summary_layer3_motion}}
+--- Speed: {{summary_layer3_speed}}
+-- Layer 4: 
+--- Element: {{summary_layer4_element}}
+--- Motion: {{summary_layer4_motion}}
+--- Speed: {{summary_layer4_speed}}

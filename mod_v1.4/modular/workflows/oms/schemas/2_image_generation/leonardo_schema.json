@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "PHOENIX_1_0_A": {
+          "type": "string"
+        },
+        "LEONARDO_ANIME_XL_A": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "PHOENIX_1_0_A",
+        "LEONARDO_ANIME_XL_A"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

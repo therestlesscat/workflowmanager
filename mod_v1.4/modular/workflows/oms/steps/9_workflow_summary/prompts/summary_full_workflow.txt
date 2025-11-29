@@ -1,0 +1,118 @@
+================================================================================
+WORKFLOW SUMMARY
+================================================================================
+
+=== PROJECT CONFIGURATION ===
+
+Video Duration: {{video_duration}}s
+Audio Duration: {{audio_duration}}s
+
+Tone: {{tone_selection}}
+Theme: {{theme_selection}}
+Brightness: {{brightness_level}}
+Visual Style: {{visual_style}}
+Motion Strength: {{motion_strength}}
+
+================================================================================
+STEP 1: USER INPUT & CONCEPT GENERATION
+================================================================================
+
+--- Selected Aesthetic Concept ---
+
+Title: {{selected_concept_title}}
+
+{{selected_concept_description}}
+
+Emotional Summary: {{selected_concept_emotional_summary}}
+
+--- Selected Idea ---
+
+Title: {{selected_idea_title}}
+
+Visual Description:
+{{selected_idea_visual}}
+
+Emotional Summary:
+{{selected_idea_emotion}}
+
+Camera Framing: {{selected_idea_framing}}
+Lighting Palette: {{selected_idea_lighting}}
+Motion Emphasis: {{selected_idea_motion}}
+
+--- Scene Summary ---
+
+{{scene_summary}}
+
+================================================================================
+STEP 2: TEXT-TO-IMAGE PROMPT GENERATION
+================================================================================
+
+{{generated_prompts}}
+
+================================================================================
+STEP 3: IMAGE-TO-VIDEO PROMPT GENERATION
+================================================================================
+
+{{video_prompts}}
+
+================================================================================
+STEP 4: TEXT OVERLAY COLOR COMBINATIONS
+================================================================================
+
+--- Selected Color Combination ---
+
+Theme: {{selected_color_theme_name}}
+Font: {{selected_color_font}}
+
+Colors:
+- Text Color: {{selected_color_text}}
+- Stroke Color: {{selected_color_stroke}}
+- Shadow Color: {{selected_color_shadow}}
+
+Shadow Settings:
+- Opacity: {{selected_color_shadow_opacity}}
+- Angle: {{selected_color_shadow_angle}}
+- Distance: {{selected_color_shadow_distance}}
+- Size: {{selected_color_shadow_size}}
+- Blur: {{selected_color_shadow_blur}}
+
+================================================================================
+STEP 5: NARRATIVE TEXT OVERLAYS
+================================================================================
+
+--- Selected Paragraph ---
+
+Type: {{selected_paragraph_type}}
+
+Text:
+{{selected_paragraph_text1}}
+{{selected_paragraph_text2}}
+
+================================================================================
+STEP 6: TITLES AND DESCRIPTIONS
+================================================================================
+
+{{titles_descriptions}}
+
+================================================================================
+STEP 7: MUSIC GENERATION
+================================================================================
+
+--- Selected Music Option ---
+
+Option: {{selected_music_name}}
+Description: {{selected_music_description}}
+
+--- Generated Track ---
+
+Track Title: {{track_title}}
+
+ElevenLabs Prompt (Technical):
+{{elevenlabs_prompt_technical}}
+
+ElevenLabs Prompt (Theatrical):
+{{elevenlabs_prompt_theatrical}}
+
+================================================================================
+END OF WORKFLOW SUMMARY
+================================================================================

@@ -1,0 +1,3644 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "2.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator"
+  },
+  "compatibility_categories": {
+    "energy": {
+      "description": "Energy level and dynamism",
+      "tags": ["stillness", "low_energy", "calm_energy", "moderate_energy", "high_energy", "dynamic_energy"],
+      "min_tags_required": 2
+    },
+    "warmth": {
+      "description": "Emotional temperature",
+      "tags": ["cool", "neutral_temp", "warm", "very_warm"],
+      "min_tags_required": 2
+    },
+    "mood": {
+      "description": "Emotional quality",
+      "tags": ["melancholic", "bittersweet", "tender", "peaceful", "hopeful", "joyful"],
+      "min_tags_required": 2
+    },
+    "focus": {
+      "description": "Direction of attention",
+      "tags": ["inner_focus", "balanced_focus", "outer_focus"],
+      "min_tags_required": 1
+    },
+    "weight": {
+      "description": "Emotional gravity",
+      "tags": ["heavy", "grounded", "light", "airy"],
+      "min_tags_required": 2
+    },
+    "tempo": {
+      "description": "Pacing and rhythm",
+      "tags": ["slow", "medium", "fast"],
+      "min_tags_required": 1
+    }
+  },
+  "steps": [
+    {
+      "step_id": "user_input",
+      "name": "Step {step_number}: Gather User Input and Generate Concepts",
+      "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
+      "modules": [
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "start"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "user_input",
+            "step_name": "Step {step_number}: User Input & Concept Generation"
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "OMS Video Generator - Configuration"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select video duration",
+            "options": [
+              {
+                "id": 1,
+                "label": "15 seconds",
+                "description": "3 sentences per paragraph, 20s soundtrack",
+                "video_duration": 15,
+                "paragraph_line_count": 3,
+                "sound_track_duration": 20
+              },
+              {
+                "id": 2,
+                "label": "30 seconds",
+                "description": "4 sentences per paragraph, 35s soundtrack",
+                "video_duration": 30,
+                "paragraph_line_count": 4,
+                "sound_track_duration": 40
+              },
+              {
+                "id": 3,
+                "label": "60 seconds",
+                "description": "4 sentences per paragraph, 65s soundtrack",
+                "video_duration": 60,
+                "paragraph_line_count": 4,
+                "sound_track_duration": 70
+              }
+            ],
+            "track_usage": false
+          },
+          "outputs_to_state": {
+            "selected_option": "duration_selection"
+          },
+          "name": "select_duration"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_duration",
+            "duration": "$state.duration_selection.video_duration"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the emotional tone(s) for your video (you can select multiple)",
+            "multi_select": true,
+            "options": [
+              {
+                "id": 1,
+                "label": "Gratitude",
+                "description": "Warm light, golden hue, gentle composition",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "tender", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 2,
+                "label": "Peaceful",
+                "description": "Soft lighting, low motion, harmony through stillness",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 100}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 3,
+                "label": "Centered",
+                "description": "Balanced framing, clear symmetry, calm rhythm",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 100}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 4,
+                "label": "Mindful",
+                "description": "Subtle atmosphere, presence in details",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 5,
+                "label": "Letting Go",
+                "description": "Air movement, emotional release through motion",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "moderate_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "cool", "value": 40}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "airy", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 6,
+                "label": "Acceptance",
+                "description": "Muted tones, consistent lighting, grounded calm",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "bittersweet", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "heavy", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 7,
+                "label": "Clarity",
+                "description": "Defined focus, minimal clutter, bright tone",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 8,
+                "label": "Gentle Growth",
+                "description": "Gradual increase in light and color energy",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "moderate_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 80}, {"tag": "airy", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 9,
+                "label": "Self-Compassion",
+                "description": "Pastel palette, tactile warmth",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 70}, {"tag": "peaceful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 10,
+                "label": "Renewal",
+                "description": "Sunrise tone, upward perspective",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 70}, {"tag": "joyful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 11,
+                "label": "Serenity",
+                "description": "Low contrast, tonal harmony",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 100}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 12,
+                "label": "Reflection",
+                "description": "Water, mirrors, quiet duality",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "cool", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 13,
+                "label": "Balance",
+                "description": "Visual symmetry, ambient motion equilibrium",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 100}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 14,
+                "label": "Stillness",
+                "description": "Static subject, moving environment",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 100}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "cool", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "melancholic", "value": 30}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "heavy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 15,
+                "label": "Presence",
+                "description": "Breathing rhythm, focused light",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "stillness", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 16,
+                "label": "Empowered",
+                "description": "Bright sunlight, confident warmth",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 17,
+                "label": "Focused",
+                "description": "Subject isolation, narrow composition",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "cool", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 70}, {"tag": "slow", "value": 30}]
+                }
+              },
+              {
+                "id": 18,
+                "label": "Resilient",
+                "description": "Post-storm tone, warm-cool balance",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "hopeful", "value": 50}, {"tag": "bittersweet", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "heavy", "value": 20}],
+                  "tempo": [{"tag": "medium", "value": 70}, {"tag": "slow", "value": 30}]
+                }
+              },
+              {
+                "id": 19,
+                "label": "Inspired",
+                "description": "Motion with intention, early-day energy",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 20,
+                "label": "Confident",
+                "description": "Clean geometry, upward composition",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 70}, {"tag": "high_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 50}, {"tag": "joyful", "value": 50}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 70}, {"tag": "fast", "value": 30}]
+                }
+              },
+              {
+                "id": 21,
+                "label": "Courageous",
+                "description": "Directional light, subtle wind motion",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 70}, {"tag": "joyful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 22,
+                "label": "Driven",
+                "description": "Linear perspective, steady brightness",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "fast", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 23,
+                "label": "Hopeful",
+                "description": "Sun-touched whites, ascending feel",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "moderate_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 100}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 24,
+                "label": "Energetic",
+                "description": "Vivid palette, kinetic framing",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 70}, {"tag": "dynamic_energy", "value": 30}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "fast", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 25,
+                "label": "Optimistic",
+                "description": "Open space, airy brightness",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "airy", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 26,
+                "label": "Creative",
+                "description": "Playful framing, mixed tones",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 50}, {"tag": "high_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 50}, {"tag": "fast", "value": 50}]
+                }
+              },
+              {
+                "id": 27,
+                "label": "Thriving",
+                "description": "Expanding color field, high harmony",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 60}, {"tag": "dynamic_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "fast", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 28,
+                "label": "Momentum",
+                "description": "Continuous visual flow",
+                "tags": {
+                  "energy": [{"tag": "dynamic_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "fast", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 29,
+                "label": "Achievement",
+                "description": "Crisp highlights, architectural tone",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "cool", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 30,
+                "label": "Visionary",
+                "description": "Wide scope, ethereal distance",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "moderate_energy", "value": 50}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "airy", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 31,
+                "label": "Nostalgic Warmth",
+                "description": "Soft haze, memory-glow, gentle emotional depth",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "bittersweet", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 32,
+                "label": "Tender Ease",
+                "description": "Diffused warmth, delicate pacing",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 70}, {"tag": "peaceful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 33,
+                "label": "Bittersweet Light",
+                "description": "Warm-cool harmony, reflective uplift",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "cool", "value": 50}],
+                  "mood": [{"tag": "bittersweet", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 34,
+                "label": "Vulnerably Open",
+                "description": "Soft emotional exposure with warm support",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "bittersweet", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 50}, {"tag": "airy", "value": 50}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 35,
+                "label": "Comforted",
+                "description": "Cozy light, enveloping calm",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 80}, {"tag": "warm", "value": 20}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 36,
+                "label": "Gentle Longing",
+                "description": "Soft distance, warm pull, hopeful undertone",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "cool", "value": 30}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 50}, {"tag": "airy", "value": 50}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 37,
+                "label": "Wistful Breeze",
+                "description": "Drifting motion, muted sky warmth",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "bittersweet", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "airy", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 38,
+                "label": "Sacred Calm",
+                "description": "Reverent quiet, gentle radiance",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 80}, {"tag": "low_energy", "value": 20}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 39,
+                "label": "Grounded Strength",
+                "description": "Earthy palette, steady reassurance",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "heavy", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 40,
+                "label": "Soft Resilience",
+                "description": "Warm-neutral recovery, gentle lift",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 50}, {"tag": "tender", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 41,
+                "label": "Quiet Joy",
+                "description": "Subtle brightness, warm emotional spark",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 80}, {"tag": "airy", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 42,
+                "label": "Warm Belonging",
+                "description": "Shared-space glow, supportive tones",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 43,
+                "label": "Subtle Awe",
+                "description": "Understated wonder, soft uplift",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "hopeful", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 44,
+                "label": "Reassured",
+                "description": "Steady tone, grounded clarity",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 45,
+                "label": "Soft Determination",
+                "description": "Calm-forward energy, warm focus",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 46,
+                "label": "Uplifted",
+                "description": "Feathered brightness, rising softness",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "airy", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 47,
+                "label": "Healing Light",
+                "description": "Restorative warmth, gradual color return",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "tender", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 48,
+                "label": "Inner Warmth",
+                "description": "Glow-from-within, comforting radiance",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 80}, {"tag": "warm", "value": 20}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 49,
+                "label": "Gentle Courage",
+                "description": "Soft-bold presence, steady motion",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "moderate_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 50}, {"tag": "outer_focus", "value": 50}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 50,
+                "label": "Quiet Triumph",
+                "description": "Subtle upward sparks, calm success",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 51,
+                "label": "Soft Awakening",
+                "description": "Pre-dawn glow, gentle arrival",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 50}, {"tag": "calm_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 52,
+                "label": "Lighthearted",
+                "description": "Airy motion, playful brightness",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "airy", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 53,
+                "label": "Soulful Calm",
+                "description": "Deep but warm emotional undercurrent",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 50}, {"tag": "low_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "bittersweet", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 54,
+                "label": "Calm Resolve",
+                "description": "Steady persistence, softened contrasts",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 55,
+                "label": "Humbled Ease",
+                "description": "Quiet appreciation, gentle scale",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "stillness", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 56,
+                "label": "Sacred Stillness",
+                "description": "Suspended quietness, reverent light",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 100}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 50}, {"tag": "heavy", "value": 50}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 57,
+                "label": "Quiet Hope",
+                "description": "Soft rising tones, understated brightness",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 70}, {"tag": "peaceful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 58,
+                "label": "Glowing Calm",
+                "description": "Diffused radiance, melt-soft shadows",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 59,
+                "label": "Embraced",
+                "description": "Protective warmth, held-in-light comfort",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 80}, {"tag": "warm", "value": 20}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 60,
+                "label": "Inner Clarity",
+                "description": "Clean silhouettes, calm definition",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              }
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
+          },
+          "outputs_to_state": {
+            "selected_options": "tone_selection"
+          },
+          "name": "select_tone"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_tones",
+            "tones": "$state.tone_selection[*].label"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select the theme for your content",
+            "show_compatibility": true,
+            "previous_selections": "$state.tone_selection",
+            "options": [
+              {
+                "id": 1,
+                "label": "Mindfulness / Meditation",
+                "description": "Steady rhythm, ambient breathing motion",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "calm_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 100}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 2,
+                "label": "Motivation / Discipline",
+                "description": "Structured linear flow, focus imagery",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 3,
+                "label": "Healing / Letting Go",
+                "description": "Natural air release, water or light dispersal",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "cool", "value": 40}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "airy", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 4,
+                "label": "Gratitude / Appreciation",
+                "description": "Warm tactile detail, soft foreground focus",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 5,
+                "label": "Creativity / Expression",
+                "description": "Color variation, expressive composition",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 6,
+                "label": "Self-Growth / Learning",
+                "description": "Gentle motion, steady progression",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 7,
+                "label": "Courage / Action",
+                "description": "Directional energy, wind or light momentum",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "fast", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 8,
+                "label": "Positivity / Optimism",
+                "description": "Airy tones, open contrast, bright gradients",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "airy", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 9,
+                "label": "Balance / Harmony",
+                "description": "Symmetrical composition, mirrored light",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 100}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 50}, {"tag": "light", "value": 50}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 10,
+                "label": "Purpose / Meaning",
+                "description": "Deep focus, layered contrast, symbolic depth",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "stillness", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "heavy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 11,
+                "label": "Calm Renewal",
+                "description": "Soft dawn ambience, gentle tonal reset",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 12,
+                "label": "Inner Strength",
+                "description": "Grounded compositions, steady upward cues",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "grounded", "value": 80}, {"tag": "heavy", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 13,
+                "label": "Reflection / Introspection",
+                "description": "Mirrored surfaces, slow contemplative motion",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 14,
+                "label": "Emotional Clarity",
+                "description": "Minimal clutter, clean silhouettes",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 15,
+                "label": "Peaceful Living",
+                "description": "Domestic quiet, natural simplicity",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 16,
+                "label": "Overcoming Struggles",
+                "description": "Supportive light, upward direction",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "bittersweet", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 17,
+                "label": "Forgiveness / Release",
+                "description": "Soft drifting elements, dissolving tension",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "cool", "value": 50}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "airy", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 18,
+                "label": "Connection / Belonging",
+                "description": "Shared glow, overlapping warmth",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 19,
+                "label": "Calm Productivity",
+                "description": "Organized surfaces, gentle momentum",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 20,
+                "label": "Hope / Forward Light",
+                "description": "Ascending brightness, optimistic cues",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 100}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 50}, {"tag": "medium", "value": 50}]
+                }
+              },
+              {
+                "id": 21,
+                "label": "Flow State",
+                "description": "Continuous motion, seamless rhythm",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "outer_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 100}]
+                }
+              },
+              {
+                "id": 22,
+                "label": "Slow Living",
+                "description": "Extended pacing, peaceful stillness",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 80}, {"tag": "tender", "value": 20}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 23,
+                "label": "Self-Compassion / Kindness",
+                "description": "Pastel surfaces, soft supportive warmth",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 70}, {"tag": "peaceful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 24,
+                "label": "Dreaming / Imagination",
+                "description": "Soft surrealism, floating elements",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 50}, {"tag": "low_energy", "value": 50}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "cool", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "airy", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 25,
+                "label": "Acceptance / Surrender",
+                "description": "Neutral flow, gentle descent of light",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "bittersweet", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 26,
+                "label": "Awakening Insight",
+                "description": "Clear edges, warm revelation",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "outer_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 27,
+                "label": "Comfort / Safety",
+                "description": "Protective framing, enveloping calm",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 80}, {"tag": "warm", "value": 20}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 28,
+                "label": "Purposeful Journey",
+                "description": "Path-like imagery, forward direction",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 70}, {"tag": "peaceful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 29,
+                "label": "Soft Achievement",
+                "description": "Quiet milestones, warm growth",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "very_warm", "value": 30}],
+                  "mood": [{"tag": "joyful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 30,
+                "label": "Inner Peace",
+                "description": "Serene stability, still air",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 80}, {"tag": "low_energy", "value": 20}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 100}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 50}, {"tag": "light", "value": 50}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              }
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
+          },
+          "outputs_to_state": {
+            "selected_option": "theme_selection"
+          },
+          "name": "select_theme"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_theme",
+            "theme": "$state.theme_selection.label"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Video Style Clarifiers"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select brightness level",
+            "show_compatibility": true,
+            "previous_selections": ["$state.tone_selection", "$state.theme_selection"],
+            "options": [
+              {
+                "id": 1,
+                "label": "Bright Morning",
+                "description": "Higher exposure, crisp highlights, active light motion",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 2,
+                "label": "Balanced Neutral",
+                "description": "Soft contrast, medium exposure tone",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 100}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 50}, {"tag": "light", "value": 50}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 3,
+                "label": "Warm Gentle",
+                "description": "Lower mid-high exposure, warm diffusion, comforting glow",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 70}, {"tag": "medium", "value": 30}]
+                }
+              },
+              {
+                "id": 4,
+                "label": "Soft Dim",
+                "description": "Lower exposure, muted highlights, calm introspection",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "stillness", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "bittersweet", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "heavy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 5,
+                "label": "Low Light Calm",
+                "description": "Minimal exposure, smooth shadows, cinematic quiet",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "melancholic", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "heavy", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 6,
+                "label": "Shadowed Serenity",
+                "description": "Very low exposure, deep tonal atmosphere, reflective peace",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 100}],
+                  "warmth": [{"tag": "cool", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "melancholic", "value": 50}, {"tag": "peaceful", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "heavy", "value": 80}, {"tag": "grounded", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              }
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
+          },
+          "outputs_to_state": {
+            "selected_option": "brightness_level"
+          },
+          "name": "select_brightness"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_brightness",
+            "brightness": "$state.brightness_level.label"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select visual style",
+            "show_compatibility": true,
+            "previous_selections": ["$state.tone_selection", "$state.theme_selection", "$state.brightness_level"],
+            "options": [
+              {
+                "id": 1,
+                "label": "Realistic Grounded",
+                "description": "Photographic stability, crisp detail, natural surfaces",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "moderate_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 70}, {"tag": "warm", "value": 30}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "hopeful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 100}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 2,
+                "label": "Stylized Ethereal",
+                "description": "Soft transitions, dream-like radiance, gentle haze",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "low_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 50}, {"tag": "cool", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "tender", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "airy", "value": 80}, {"tag": "light", "value": 20}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 3,
+                "label": "Warm Cinematic",
+                "description": "Rich tones, controlled contrast, filmic glow",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "very_warm", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "bittersweet", "value": 50}, {"tag": "tender", "value": 50}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "grounded", "value": 70}, {"tag": "light", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 4,
+                "label": "Minimal Clean",
+                "description": "Reduced clutter, pure shapes, bright neutrals",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 50}, {"tag": "neutral_temp", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "slow", "value": 40}]
+                }
+              },
+              {
+                "id": 5,
+                "label": "Soft Painterly",
+                "description": "Blended edges, textured softness, artistic calm",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 60}, {"tag": "calm_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 70}, {"tag": "neutral_temp", "value": 30}],
+                  "mood": [{"tag": "tender", "value": 60}, {"tag": "peaceful", "value": 40}],
+                  "focus": [{"tag": "inner_focus", "value": 60}, {"tag": "balanced_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 6,
+                "label": "Moody Atmospheric",
+                "description": "Low-light texture, deep calm, introspective tone",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "cool", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "melancholic", "value": 50}, {"tag": "bittersweet", "value": 50}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "heavy", "value": 70}, {"tag": "grounded", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              }
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
+          },
+          "outputs_to_state": {
+            "selected_option": "visual_style"
+          },
+          "name": "select_visual_style"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_visual_style",
+            "visual_style": "$state.visual_style.label"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select motion strength",
+            "show_compatibility": true,
+            "previous_selections": ["$state.tone_selection", "$state.theme_selection", "$state.brightness_level", "$state.visual_style"],
+            "options": [
+              {
+                "id": 1,
+                "label": "Barely Moving",
+                "description": "Near-still ambience, micro air shifts, meditative calm",
+                "tags": {
+                  "energy": [{"tag": "stillness", "value": 100}],
+                  "warmth": [{"tag": "neutral_temp", "value": 60}, {"tag": "warm", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 80}, {"tag": "tender", "value": 20}],
+                  "focus": [{"tag": "inner_focus", "value": 100}],
+                  "weight": [{"tag": "grounded", "value": 60}, {"tag": "heavy", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 2,
+                "label": "Subtle",
+                "description": "Small air/light movement, gentle environmental drift",
+                "tags": {
+                  "energy": [{"tag": "low_energy", "value": 70}, {"tag": "stillness", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 70}, {"tag": "tender", "value": 30}],
+                  "focus": [{"tag": "inner_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "slow", "value": 100}]
+                }
+              },
+              {
+                "id": 3,
+                "label": "Soft Flow",
+                "description": "Smooth continuous motion, mild but noticeable dynamics",
+                "tags": {
+                  "energy": [{"tag": "calm_energy", "value": 70}, {"tag": "low_energy", "value": 30}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "peaceful", "value": 60}, {"tag": "tender", "value": 40}],
+                  "focus": [{"tag": "balanced_focus", "value": 60}, {"tag": "inner_focus", "value": 40}],
+                  "weight": [{"tag": "light", "value": 70}, {"tag": "airy", "value": 30}],
+                  "tempo": [{"tag": "slow", "value": 60}, {"tag": "medium", "value": 40}]
+                }
+              },
+              {
+                "id": 4,
+                "label": "Moderate",
+                "description": "Clear movement, visible rhythm without intensity",
+                "tags": {
+                  "energy": [{"tag": "moderate_energy", "value": 70}, {"tag": "calm_energy", "value": 30}],
+                  "warmth": [{"tag": "neutral_temp", "value": 50}, {"tag": "warm", "value": 50}],
+                  "mood": [{"tag": "peaceful", "value": 50}, {"tag": "hopeful", "value": 50}],
+                  "focus": [{"tag": "balanced_focus", "value": 100}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "grounded", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 100}]
+                }
+              },
+              {
+                "id": 5,
+                "label": "Pronounced",
+                "description": "Stronger environmental shift, confident motion cues",
+                "tags": {
+                  "energy": [{"tag": "high_energy", "value": 60}, {"tag": "moderate_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "neutral_temp", "value": 40}],
+                  "mood": [{"tag": "hopeful", "value": 60}, {"tag": "joyful", "value": 40}],
+                  "focus": [{"tag": "outer_focus", "value": 70}, {"tag": "balanced_focus", "value": 30}],
+                  "weight": [{"tag": "light", "value": 60}, {"tag": "airy", "value": 40}],
+                  "tempo": [{"tag": "medium", "value": 60}, {"tag": "fast", "value": 40}]
+                }
+              },
+              {
+                "id": 6,
+                "label": "Dynamic",
+                "description": "High-energy motion, uplifting environmental change",
+                "tags": {
+                  "energy": [{"tag": "dynamic_energy", "value": 60}, {"tag": "high_energy", "value": 40}],
+                  "warmth": [{"tag": "warm", "value": 60}, {"tag": "very_warm", "value": 40}],
+                  "mood": [{"tag": "joyful", "value": 70}, {"tag": "hopeful", "value": 30}],
+                  "focus": [{"tag": "outer_focus", "value": 100}],
+                  "weight": [{"tag": "airy", "value": 60}, {"tag": "light", "value": 40}],
+                  "tempo": [{"tag": "fast", "value": 100}]
+                }
+              }
+            ],
+            "track_usage": true,
+            "history_key_format": "{label}",
+            "history_file": "history/option_usage.json"
+          },
+          "outputs_to_state": {
+            "selected_option": "motion_strength"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_motion_strength",
+            "motion_strength": "$state.motion_strength.label"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "-",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
+            "allow_empty": true
+          },
+          "outputs_to_state": {
+            "value": "user_direction"
+          }
+        },
+        {
+          "module_id": "transform.conditional_text",
+          "inputs": {
+            "condition_value": "$state.user_direction",
+            "text_if_not_empty": "- User Direction: $$state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+            "text_if_empty": ""
+          },
+          "outputs_to_state": {
+            "result": "user_direction_section"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Aesthetic Concepts"
+          }
+        },
+        {
+          "module_id": "history.load_keyword_history",
+          "inputs": {
+            "history_file": "workflows/oms/history/keyword_history.json",
+            "selected_expiry_days": "$config.keyword_history.selected_expiry_days",
+            "generated_expiry_days": "$config.keyword_history.generated_expiry_days",
+            "max_selected_keywords": "$config.keyword_history.max_selected_keywords",
+            "max_generated_keywords": "$config.keyword_history.max_generated_keywords",
+            "exclusion_categories": "$config.keyword_history.exclusion_categories"
+          },
+          "outputs_to_state": {
+            "keyword_exclusion_list": "keyword_exclusion_list",
+            "keyword_stats": "keyword_stats",
+            "keyword_history": "keyword_history"
+          },
+          "name": "load_keyword_history"
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": {
+              "$ref": "prompts/1_aesthetic_concepts/aesthetic_concepts_generation_user.txt",
+              "type": "text"
+            },
+            "output_schema": {
+              "$ref": "schemas/1_aesthetic_concepts/aesthetic_concepts_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": {
+              "$ref": "prompts/1_aesthetic_concepts/aesthetic_concepts_generation_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
+          },
+          "outputs_to_state": {
+            "response": "aesthetic_concepts_response"
+          },
+          "name": "aesthetic_concepts_api"
+        },
+        {
+          "module_id": "history.save_keywords_from_aesthetics",
+          "inputs": {
+            "history_file": "workflows/oms/history/keyword_history.json",
+            "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
+            "generated_expiry_days": "$config.keyword_history.generated_expiry_days"
+          },
+          "outputs_to_state": {
+            "saved_count": "keywords_saved_count"
+          }
+        },
+        {
+          "module_id": "user.select_from_structured",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "parent_array_key": "aesthetic_concepts",
+            "child_array_key": "ideas",
+            "parent_display_fields": [
+              "duplicate_warning",
+              "aesthetic_title",
+              "aesthetic_description",
+              "aesthetic_emotional_summary"
+            ],
+            "child_display_fields": [
+              "title",
+              "visual_description",
+              "emotional_summary",
+              "camera_framing",
+              "lighting_palette",
+              "motion_emphasis"
+            ],
+            "parent_summary_field": "aesthetic_quick_summary",
+            "child_summary_field": "idea_quick_summary",
+            "summary_highlight_color": "BRIGHT_CYAN",
+            "show_parent_separator": true,
+            "parent_separator_char": "-",
+            "parent_separator_length": 70,
+            "prompt": "Select an idea from the generated aesthetic concepts"
+          },
+          "outputs_to_state": {
+            "selected_parent": "selected_concept",
+            "selected_child": "selected_idea",
+            "parent_index": "selected_concept_index",
+            "child_index": "selected_idea_index"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "template_variable": "retry_feedback",
+              "display_label": "Provide guidance for regeneration"
+            },
+            "no_feedback_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response.",
+            "target_module_name": "aesthetic_concepts_api"
+          },
+          "name": "select_concept"
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_aesthetic",
+            "aesthetic_title": "$state.selected_concept.aesthetic_title",
+            "aesthetic_description": "$state.selected_concept.aesthetic_description",
+            "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_idea",
+            "idea_title": "$state.selected_idea.title",
+            "idea_visual": "$state.selected_idea.visual_description",
+            "idea_emotional_summary": "$state.selected_idea.emotional_summary"
+          }
+        },
+        {
+          "module_id": "history.update_selected_keywords",
+          "inputs": {
+            "history_file": "workflows/oms/history/keyword_history.json",
+            "aesthetic": "$state.selected_concept",
+            "idea": "$state.selected_idea",
+            "selected_expiry_days": "$config.keyword_history.selected_expiry_days"
+          },
+          "outputs_to_state": {
+            "updated_count": "keywords_updated_count"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.aesthetic_concepts_response",
+            "file_path": "aesthetic_concepts.json"
+          },
+          "comment": "Save concepts for user review. TODO: Implement proper selection UI"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Expanding Selected Idea into Scene Summary"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": {
+              "$ref": "prompts/1_aesthetic_concepts/scene_expansion_user.txt",
+              "type": "text"
+            },
+            "output_schema": {
+              "$ref": "schemas/1_aesthetic_concepts/scene_expansion_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": {
+              "$ref": "prompts/1_aesthetic_concepts/scene_expansion_system.txt",
+              "type": "text"
+            },
+            "cache_system_message": true
+          },
+          "outputs_to_state": {
+            "response": "scene_summary"
+          }
+        },
+        {
+          "module_id": "display.print_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "title": "Generated Scene Summary",
+            "pretty": true
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "file_path": "scene_summary.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 60
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "prompt_generation",
+      "name": "Step {step_number}: Text-to-Image Prompt Generation",
+      "description": "Generate model-optimized image prompts for selected model groups",
+      "model_groups": {
+        "sora": {
+          "models": [
+            "SORA_2_A",
+            "SORA_1_A"
+          ],
+          "label": "Sora (2.0 & 1.0)",
+          "description": "Ultra-cinematic anime realism",
+          "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+          "schema": "schemas/2_image_generation/sora_schema.json"
+        },
+        "leonardo": {
+          "models": [
+            "PHOENIX_1_0_A",
+            "LEONARDO_ANIME_XL_A"
+          ],
+          "label": "Leonardo & Phoenix",
+          "description": "Vivid anime illustrations + filmic depth",
+          "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+          "schema": "schemas/2_image_generation/leonardo_schema.json"
+        },
+        "midjourney": {
+          "models": [
+            "MIDJOURNEY_A",
+            "MIDJOURNEY_B",
+            "MIDJOURNEY_A_PROSE",
+            "MIDJOURNEY_B_PROSE"
+          ],
+          "label": "Midjourney (Weighted & Prose)",
+          "description": "Structured weighted + natural prose prompts",
+          "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+          "schema": "schemas/2_image_generation/midjourney_schema.json"
+        },
+        "stable_diffusion": {
+          "models": [
+            "STABLE_DIFFUSION_A",
+            "STABLE_DIFFUSION_B",
+            "STABLE_DIFFUSION_C"
+          ],
+          "label": "Stable Diffusion (3 variants)",
+          "description": "Open-source generation",
+          "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+          "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
+        }
+      },
+      "default_groups": "",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 2: Text-to-Image Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Select Model Groups for Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "prompt_generation",
+            "step_name": "Step {step_number}: Text-to-Image Prompt Generation"
+          }
+        },
+        {
+          "module_id": "user.select_model_groups",
+          "inputs": {
+            "model_groups": {
+              "sora": {
+                "models": [
+                  "SORA_2_A",
+                  "SORA_1_A"
+                ],
+                "label": "Sora (2.0 & 1.0)",
+                "description": "Ultra-cinematic anime realism",
+                "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+                "schema": "schemas/2_image_generation/sora_schema.json"
+              },
+              "leonardo": {
+                "models": [
+                  "PHOENIX_1_0_A",
+                  "LEONARDO_ANIME_XL_A"
+                ],
+                "label": "Leonardo & Phoenix",
+                "description": "Vivid anime illustrations + filmic depth",
+                "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+                "schema": "schemas/2_image_generation/leonardo_schema.json"
+              },
+              "midjourney": {
+                "models": [
+                  "MIDJOURNEY_A",
+                  "MIDJOURNEY_B",
+                  "MIDJOURNEY_A_PROSE",
+                  "MIDJOURNEY_B_PROSE"
+                ],
+                "label": "Midjourney (Weighted & Prose)",
+                "description": "Structured weighted + natural prose prompts",
+                "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+                "schema": "schemas/2_image_generation/midjourney_schema.json"
+              },
+              "stable_diffusion": {
+                "models": [
+                  "STABLE_DIFFUSION_A",
+                  "STABLE_DIFFUSION_B",
+                  "STABLE_DIFFUSION_C"
+                ],
+                "label": "Stable Diffusion (3 variants)",
+                "description": "Open-source generation",
+                "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+                "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
+              }
+            },
+            "default_groups": "",
+            "previous_selection": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "selected_groups": "selected_image_groups",
+            "selected_models": "selected_image_models",
+            "group_details": "selected_image_group_details",
+            "model_count": "selected_image_model_count"
+          },
+          "name": "select_image_groups"
+        },
+        {
+          "module_id": "prompt.build_grouped_prompt",
+          "inputs": {
+            "shared_instructions_path": "prompts/2_image_generation/_shared_instructions.txt",
+            "group_details": "$state.selected_image_group_details",
+            "selected_groups": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "merged_prompt": "dynamic_image_system_prompt"
+          },
+          "name": "build_image_prompt"
+        },
+        {
+          "module_id": "transform.build_dynamic_schema",
+          "inputs": {
+            "group_details": "$state.selected_image_group_details",
+            "selected_groups": "$state.selected_image_groups"
+          },
+          "outputs_to_state": {
+            "merged_schema": "dynamic_image_schema"
+          },
+          "name": "build_image_schema"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Prompts for {model_count} Models",
+            "variables": {
+              "model_count": "$state.selected_image_model_count"
+            }
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": [
+              {
+                "$ref": "prompts/2_image_generation/image_prompts_generation_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": "$state.dynamic_image_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/role_prompt_engineer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "content": "$state.dynamic_image_system_prompt",
+                "type": "state"
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text"
+              }
+            ],
+            "cache_system_message": true
+          },
+          "outputs_to_state": {
+            "response": "generated_prompts_raw"
+          },
+          "name": "generate_prompts_api"
+        },
+        {
+          "module_id": "prompt.assemble_weighted_prompts",
+          "inputs": {
+            "prompts_data": "$state.generated_prompts_raw",
+            "style_prefix": "Art style: anime/ghibli/lofi style, cel shading.",
+            "suffix_params": "--niji 6 --ar 2:3 --style raw --stylize 300"
+          },
+          "outputs_to_state": {
+            "assembled_prompts": "generated_prompts"
+          },
+          "name": "assemble_mj_prompts"
+        },
+        {
+          "module_id": "transform.build_review_groups",
+          "inputs": {
+            "selected_groups": "$state.selected_image_groups",
+            "group_details": "$state.selected_image_group_details"
+          },
+          "outputs_to_state": {
+            "review_groups": "image_review_groups"
+          },
+          "name": "build_image_review_groups"
+        },
+        {
+          "module_id": "user.review_grouped_prompts",
+          "inputs": {
+            "prompts": "$state.generated_prompts",
+            "groups": "$state.image_review_groups",
+            "title": "Review Generated Text-to-Image Prompts"
+          },
+          "outputs_to_state": {
+            "accepted": "prompts_accepted",
+            "retry_requested": "prompts_retry_requested",
+            "retry_groups": "prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "prompt_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "jump_back_options": {
+              "reselect_models": {
+                "description": "Go back to model group selection",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "select_image_groups"
+              },
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "user_input",
+                "target_module_name": "aesthetic_concepts_api"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              }
+            },
+            "target_module_name": "generate_prompts_api"
+          },
+          "name": "review_prompts"
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.generated_prompts",
+            "file_path": "generated_prompts.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "image_analysis",
+      "name": "Step {step_number}: Image Analysis",
+      "description": "Analyze generated image to extract environment details and motion elements",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 3: Image Analysis"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Image File Input"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "image_analysis",
+            "step_name": "Step {step_number}: Image Analysis"
+          }
+        },
+        {
+          "module_id": "user.file_input",
+          "inputs": {
+            "prompt": "Enter image file path (or 'r' for retry options)",
+            "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif"],
+            "retry_trigger_keyword": "r",
+            "retry_options": {
+              "restart_tone_theme": {
+                "description": "Go back to tone/theme selection"
+              },
+              "restart_aesthetic": {
+                "description": "Go back to previous aesthetic selection"
+              },
+              "restart_prompts": {
+                "description": "Go back to previous image prompt generation"
+              }
+            }
+          },
+          "outputs_to_state": {
+            "value": "image_path",
+            "filename": "image_filename"
+          },
+          "retryable": {
+            "enabled": true,
+            "jump_back_options": {
+              "restart_tone_theme": {
+                "description": "Go back to tone/theme selection",
+                "target_step_id": "user_input",
+                "target_module_name": "select_tone"
+              },
+              "restart_aesthetic": {
+                "description": "Go back to previous aesthetic selection",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              },
+              "restart_prompts": {
+                "description": "Go back to previous image prompt generation",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "review_prompts"
+              }
+            }
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Analyzing Image..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
+            "input": [
+              {
+                "$ref": "prompts/3_image_analysis/image_analysis_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/3_image_analysis/image_analysis_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/3_image_analysis/image_analysis_system.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "image_analysis"
+          },
+          "name": "analyze_image"
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\nIMAGE ANALYSIS RESULTS\n================================================================================\n\nENVIRONMENT:\n  Setting: {{environment.setting}}\n  Time of Day: {{environment.time_of_day}}\n  Weather: {{environment.weather}}\n  Location: {{environment.location_type}}\n  Atmosphere: {{environment.atmosphere}}\n  Lighting: {{environment.lighting}}\n  Key Subjects: {{environment.key_subjects}}\n  Dominant Colors: {{environment.dominant_colors}}\n\nMOTION ELEMENTS DETECTED:\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.image_analysis.motion_elements",
+            "items_path": "detected_elements",
+            "prefix_template": "",
+            "item_template": "  {{index}}. {{element}} ({{motion_type}}) - {{location}}",
+            "suffix_template": "\n",
+            "item_separator": ""
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.image_analysis",
+            "file_path": "image_analysis.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "-",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "video_prompt_generation",
+      "name": "Step {step_number}: Image → Video Generation",
+      "description": "Generate video prompts for selected model groups using analyzed motion elements",
+      "model_groups": {
+        "motion_2_0": {
+          "models": [
+            "MOTION_2_0"
+          ],
+          "label": "Motion 2.0",
+          "description": "Advanced motion synthesis (4 variants)",
+          "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+          "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+        },
+        "midjourney_animate": {
+          "models": [
+            "MIDJOURNEY_ANIMATE"
+          ],
+          "label": "Midjourney Animate",
+          "description": "Midjourney video generation (2 variants)",
+          "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+          "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+        }
+      },
+      "default_groups": "",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 4: Video Prompt Generation"
+          }
+        },
+        {
+          "module_id": "display.status_header",
+          "inputs": {
+            "action": "set_step",
+            "step_id": "video_prompt_generation",
+            "step_name": "Step {step_number}: Video Prompt Generation"
+          }
+        },
+        {
+          "module_id": "user.select_motion_anchors",
+          "inputs": {
+            "planned_anchors": "$state.scene_summary.scene_summary.animation_plan",
+            "detected_anchors": "$state.image_analysis.motion_elements.detected_elements",
+            "prompt": "Select which motion anchors to use for video prompts (select multiple with spaces or commas)"
+          },
+          "outputs_to_state": {
+            "selected_anchors": "selected_motion_anchors",
+            "selected_anchor_descriptions": "selected_motion_anchor_descriptions"
+          },
+          "name": "select_motion_anchors"
+        },
+        {
+          "module_id": "user.select_model_groups",
+          "inputs": {
+            "model_groups": {
+              "motion_2_0": {
+                "models": [
+                  "MOTION_2_0"
+                ],
+                "label": "Motion 2.0",
+                "description": "Advanced motion synthesis (4 variants)",
+                "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+                "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+              },
+              "midjourney_animate": {
+                "models": [
+                  "MIDJOURNEY_ANIMATE"
+                ],
+                "label": "Midjourney Animate",
+                "description": "Midjourney video generation (2 variants)",
+                "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+                "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+              }
+            },
+            "default_groups": "",
+            "prompt": "Select video model groups to generate prompts for",
+            "multi_select": true,
+            "min_selections": 1
+          },
+          "outputs_to_state": {
+            "selected_groups": "selected_video_groups",
+            "selected_models": "selected_video_models",
+            "group_details": "selected_video_group_details",
+            "model_count": "selected_video_model_count"
+          },
+          "name": "select_video_groups"
+        },
+        {
+          "module_id": "prompt.build_grouped_prompt",
+          "inputs": {
+            "shared_instructions_path": "prompts/4_video_generation/_shared_instructions.txt",
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "merged_prompt": "dynamic_video_system_prompt"
+          },
+          "name": "build_video_prompt"
+        },
+        {
+          "module_id": "transform.build_dynamic_schema",
+          "inputs": {
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "merged_schema": "dynamic_video_schema"
+          },
+          "name": "build_video_schema"
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating Video Prompts from Image"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
+            "input": [
+              {
+                "$ref": "prompts/4_video_generation/video_animation_prompts_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": "$state.dynamic_video_schema",
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/role_prompt_engineer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "content": "$state.image_path",
+                "type": "image"
+              },
+              {
+                "content": "# SELECTED MOTION ANCHORS (Use These)\nThe user has selected the following motion anchors to animate. Use ONLY these elements:\n\n$state.selected_motion_anchor_descriptions",
+                "type": "state"
+              },
+              {
+                "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n$state.image_analysis.motion_elements.all_potential_elements",
+                "type": "state"
+              },
+              {
+                "content": "$state.dynamic_video_system_prompt",
+                "type": "state"
+              }
+            ],
+            "cache_system_message": true
+          },
+          "outputs_to_state": {
+            "response": "video_prompts"
+          },
+          "name": "generate_video_prompts_api"
+        },
+        {
+          "module_id": "transform.build_video_review_groups",
+          "inputs": {
+            "selected_groups": "$state.selected_video_groups",
+            "group_details": "$state.selected_video_group_details"
+          },
+          "outputs_to_state": {
+            "review_groups": "video_review_groups"
+          },
+          "name": "build_video_review_groups"
+        },
+        {
+          "module_id": "user.review_video_prompts",
+          "inputs": {
+            "prompts": "$state.video_prompts",
+            "groups": "$state.video_review_groups",
+            "title": "Generated Video Prompts",
+            "display_config": {
+              "group_separator_char": "=",
+              "group_separator_length": 80,
+              "group_separator_color": "cyan",
+              "item_separator_char": "─",
+              "item_separator_length": 60,
+              "item_separator_color": "yellow",
+              "label_color": "green",
+              "show_length": true
+            }
+          },
+          "outputs_to_state": {
+            "accepted": "video_prompts_accepted",
+            "retry_requested": "video_prompts_retry_requested",
+            "retry_groups": "video_prompts_retry_groups"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "group_based": true,
+              "template_variable": "video_retry_feedback",
+              "display_label": "Provide feedback for selected group"
+            },
+            "jump_back_options": {
+              "reselect_models": {
+                "description": "Go back to model group selection",
+                "target_step_id": "video_prompt_generation",
+                "target_module_name": "select_video_groups"
+              },
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)",
+                "target_step_id": "prompt_generation",
+                "target_module_name": "review_prompts"
+              },
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "user_input",
+                "target_module_name": "aesthetic_concepts_api"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "user_input",
+                "target_module_name": "select_concept"
+              }
+            },
+            "target_module_name": "generate_video_prompts_api"
+          },
+          "name": "review_video_prompts"
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.video_prompts",
+            "file_path": "video_prompts.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "text_overlays",
+      "name": "Step {step_number}: Narrative Text Overlays",
+      "description": "Generate emotional narrative paragraph overlays that complement the visual scene",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 5: Narrative Text Overlays"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating emotional paragraph text overlays..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": [
+              {
+                "$ref": "prompts/5_narrative/narrative_text_overlays_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/5_narrative/text_generation_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/_shared/role_narrative_writer.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/5_narrative/narrative_text_overlays_system.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "text_sets_response"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.text_sets_response",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\n📝 GENERATED NARRATIVE PARAGRAPHS\n================================================================================\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.text_sets_response",
+            "items_path": "text_sets[*].paragraphs",
+            "prefix_template": "",
+            "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{type|pad:15}} - From {{parent.set_id|pad:10}}\n────────────────────────────────────────────────────────────────────────────────\n    {{sentences|join_lines}}",
+            "suffix_template": "",
+            "item_separator": "\n\n"
+          }
+        },
+        {
+          "module_id": "user.select_paragraph",
+          "inputs": {
+            "text_sets": "$state.text_sets_response"
+          },
+          "outputs_to_state": {
+            "selected_paragraph_number": "selected_paragraph_number",
+            "selected_set_id": "selected_paragraph_set_id",
+            "selected_paragraph": "selected_paragraph"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "text_sets": "$state.text_sets_response.text_sets",
+              "selected_paragraph_number": "$state.selected_paragraph_number",
+              "selected_set_id": "$state.selected_paragraph_set_id",
+              "selected_paragraph": "$state.selected_paragraph"
+            },
+            "file_path": "narrative_text_overlays.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "titles_descriptions",
+      "name": "Step {step_number}: Titles and Descriptions",
+      "description": "Generate publishing titles and descriptions for the video",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 6: Titles and Descriptions"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating titles and descriptions for video publishing..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
+            "input": [
+              {
+                "$ref": "prompts/6_captions_titles/captions_titles_descriptions_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/6_captions_titles/titles_descriptions_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/6_captions_titles/captions_titles_descriptions_system.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "titles_descriptions_response"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.titles_descriptions_response",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\n📝 GENERATED TITLES (10)\n================================================================================\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.titles_descriptions_response",
+            "items_path": "titles",
+            "prefix_template": "",
+            "item_template": "  {{index}}. {{.}}",
+            "suffix_template": "",
+            "item_separator": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.titles_descriptions_response",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\n📝 GENERATED DESCRIPTIONS (15)\n================================================================================\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.titles_descriptions_response",
+            "items_path": "descriptions",
+            "prefix_template": "",
+            "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{text}}{{emojis}}",
+            "suffix_template": "",
+            "item_separator": "\n\n"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "titles": "$state.titles_descriptions_response.titles",
+              "descriptions": "$state.titles_descriptions_response.descriptions"
+            },
+            "file_path": "titles_descriptions.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "text_colors",
+      "name": "Step {step_number}: Generate Text Overlay Color Combinations",
+      "description": "Analyze image and generate 15 color combinations (3 themes × 5 options) for text overlay",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 7: Text Overlay Color Combinations"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Text Placement Selection"
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Select text placement region for analysis",
+            "options": [
+              {
+                "id": 1,
+                "label": "Top",
+                "description": "Analyze top third of image"
+              },
+              {
+                "id": 2,
+                "label": "Middle",
+                "description": "Analyze middle third of image"
+              },
+              {
+                "id": 3,
+                "label": "Bottom",
+                "description": "Analyze bottom third of image"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "selected_option": "text_placement"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Analyzing Image Region"
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {
+              "api_endpoint": "completions"
+            },
+            "input": [
+              {
+                "$ref": "prompts/7_font_colors/font_stroke_shadow_colors_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/7_font_colors/color_combinations_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "content": "$state.image_path",
+                "type": "image",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/7_font_colors/font_stroke_shadow_colors_system.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "text_color_combinations"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": {
+              "placement": "$state.text_placement"
+            },
+            "items_path": "",
+            "prefix_template": "\n================================================================================\nTEXT OVERLAY COLOR COMBINATIONS - {{placement}} REGION\n================================================================================\n",
+            "item_template": "",
+            "suffix_template": "",
+            "item_separator": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.text_color_combinations",
+            "items_path": "themes[*].options",
+            "prefix_template": "### {{theme_name}}\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n#     Font                                Text                 Stroke               Shadow               Shadow Details              \n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+            "item_template": "{{index|pad:5}}{{font_name|pad:35}}{{text_color|ansi_swatch}} {{text_color|pad:17}}{{stroke_color|ansi_swatch}} {{stroke_color|pad:17}}{{shadow_color|ansi_swatch}} {{shadow_color|pad:17}}{{shadow_opacity|int}}% ∠{{shadow_angle|int}}° {{shadow_distance|int}}px {{shadow_size|int}}px {{shadow_blur|int}}px",
+            "suffix_template": "",
+            "item_separator": ""
+          }
+        },
+        {
+          "module_id": "user.select_color_combo",
+          "inputs": {
+            "color_combinations": "$state.text_color_combinations",
+            "title": "Select Text Overlay Color Combination"
+          },
+          "outputs_to_state": {
+            "selected_combo_number": "selected_color_combo_number",
+            "selected_theme_name": "selected_color_theme_name",
+            "selected_option": "selected_color_option"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "all_combinations": "$state.text_color_combinations",
+              "text_placement": "$state.text_placement",
+              "selected_combo_number": "$state.selected_color_combo_number",
+              "selected_theme_name": "$state.selected_color_theme_name",
+              "selected_option": "$state.selected_color_option"
+            },
+            "file_path": "text_color_combinations.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "music_generation",
+      "name": "Step {step_number}: Music Generation",
+      "description": "Generate music options and ElevenLabs prompts for soundtrack",
+      "modules": [
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        },
+        {
+          "module_id": "display.print_header",
+          "inputs": {
+            "text": "Step 8: Music Generation"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Loading base music options and generating dynamic options..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": [
+              {
+                "$ref": "prompts/8_elevenlabs/music_dynamic_options_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/8_elevenlabs/music_options_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/8_elevenlabs/music_dynamic_options_system.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "music_options_response"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.music_options_response",
+            "file_path": ".temp_music_options.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_music_options_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_music_options_path"
+          },
+          "outputs_to_state": {
+            "data": "music_options_parsed"
+          }
+        },
+        {
+          "module_id": "transform.concat_arrays",
+          "inputs": {
+            "arrays": [
+              [
+                {
+                  "name": "Lo-Fi Warm Horizon",
+                  "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+                },
+                {
+                  "name": "Soft Piano Glow",
+                  "description": "Felt piano resonance with slow decay and warm emotional clarity."
+                },
+                {
+                  "name": "Acoustic Gentle Brightness",
+                  "description": "Finger-picked guitar, open-air mix, hopeful calm."
+                },
+                {
+                  "name": "Ambient Reflection",
+                  "description": "Airy pads, slow harmonic movement, delicate chimes."
+                },
+                {
+                  "name": "Minimal Strings of Hope",
+                  "description": "Light cello and violin blend, gradual emotional rise."
+                }
+              ],
+              "$state.music_options_parsed.dynamic_options"
+            ]
+          },
+          "outputs_to_state": {
+            "result": "all_music_options"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": {},
+            "items_path": "",
+            "prefix_template": "\n================================================================================\n🎵 MUSIC OPTIONS (Select 1)\n================================================================================\n\nBASE OPTIONS (1-5):\n",
+            "item_template": "",
+            "suffix_template": ""
+          },
+          "name": "display_music_info"
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": {
+              "base_options": [
+                {
+                  "name": "Lo-Fi Warm Horizon",
+                  "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+                },
+                {
+                  "name": "Soft Piano Glow",
+                  "description": "Felt piano resonance with slow decay and warm emotional clarity."
+                },
+                {
+                  "name": "Acoustic Gentle Brightness",
+                  "description": "Finger-picked guitar, open-air mix, hopeful calm."
+                },
+                {
+                  "name": "Ambient Reflection",
+                  "description": "Airy pads, slow harmonic movement, delicate chimes."
+                },
+                {
+                  "name": "Minimal Strings of Hope",
+                  "description": "Light cello and violin blend, gradual emotional rise."
+                }
+              ]
+            },
+            "items_path": "base_options",
+            "prefix_template": "",
+            "item_template": "  [{{index}}] {{name}}\n      {{description}}",
+            "suffix_template": "",
+            "item_separator": "\n\n"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": {},
+            "items_path": "",
+            "prefix_template": "\n────────────────────────────────────────────────────────────────────────────────\n\nCONTEXT-ALIGNED OPTIONS (6-10):\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.music_options_parsed",
+            "items_path": "dynamic_options",
+            "prefix_template": "",
+            "item_template": "  [{{index|add:5}}] {{name}}\n      {{description}}",
+            "suffix_template": "",
+            "item_separator": "\n\n",
+            "limit": 5
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": {},
+            "items_path": "",
+            "prefix_template": "\n────────────────────────────────────────────────────────────────────────────────\n\nDIVERSE EXPLORATION OPTIONS (11-15):\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.music_options_parsed",
+            "items_path": "dynamic_options",
+            "prefix_template": "",
+            "item_template": "  [{{index|add:10}}] {{name}}\n      {{description}}",
+            "suffix_template": "",
+            "item_separator": "\n\n",
+            "offset": 5,
+            "limit": 5
+          }
+        },
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Select a music option (1-15)"
+          },
+          "outputs_to_state": {
+            "value": "selected_music_option_number_str"
+          }
+        },
+        {
+          "module_id": "transform.string_to_number",
+          "inputs": {
+            "value": "$state.selected_music_option_number_str",
+            "type": "int"
+          },
+          "outputs_to_state": {
+            "number": "selected_music_option_number"
+          }
+        },
+        {
+          "module_id": "transform.get_array_item",
+          "inputs": {
+            "array": "$state.all_music_options",
+            "index": "$state.selected_music_option_number",
+            "one_based": true
+          },
+          "outputs_to_state": {
+            "item": "selected_music_option"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating ElevenLabs prompts for selected music option..."
+          }
+        },
+        {
+          "module_id": "api.openai",
+          "inputs": {
+            "ai_config": {},
+            "input": [
+              {
+                "$ref": "prompts/8_elevenlabs/elevenlabs_user.txt",
+                "type": "text"
+              }
+            ],
+            "output_schema": {
+              "$ref": "schemas/8_elevenlabs/elevenlabs_schemas_schema.json",
+              "type": "json"
+            },
+            "metadata": {
+              "step_id": "{step_id}"
+            },
+            "system": [
+              {
+                "$ref": "prompts/8_elevenlabs/elevenlabs_system.txt",
+                "type": "text",
+                "cache_ttl": 10800
+              },
+              {
+                "$ref": "prompts/_shared/project_context.txt",
+                "type": "text"
+              }
+            ]
+          },
+          "outputs_to_state": {
+            "response": "elevenlabs_prompts_response"
+          }
+        },
+        {
+          "module_id": "display.print_templated",
+          "inputs": {
+            "data": "$state.elevenlabs_prompts_response",
+            "items_path": "",
+            "prefix_template": "\n================================================================================\n🎼 ELEVENLABS PROMPTS\n================================================================================\n\nTrack Title: {{track_title}}\n\n--- TECHNICAL PROMPT ---\n{{elevenlabs_prompt_technical}}\n\n--- THEATRICAL PROMPT ---\n{{elevenlabs_prompt_theatrical}}\n",
+            "item_template": "",
+            "suffix_template": ""
+          }
+        },
+        {
+          "module_id": "user.select_from_list",
+          "inputs": {
+            "prompt": "Review ElevenLabs prompts\n\nPress Enter to continue, or select an option:",
+            "options": [
+              {
+                "id": "continue",
+                "label": "",
+                "description": ""
+              },
+              {
+                "id": "refine",
+                "label": "Provide feedback and regenerate",
+                "description": "Regenerate prompts with your feedback"
+              },
+              {
+                "id": "restart_music",
+                "label": "Go back to music selection",
+                "description": "Reselect music option from the same 10 options"
+              }
+            ],
+            "default": 0
+          },
+          "outputs_to_state": {
+            "selected_option": "prompts_review_decision"
+          },
+          "retryable": {
+            "enabled": true,
+            "modifiable_params": [
+              "temperature"
+            ],
+            "feedback": {
+              "enabled": true,
+              "group_based": false,
+              "template_variable": "elevenlabs_refinement_feedback",
+              "display_label": "Provide feedback for prompt refinement"
+            },
+            "jump_back_options": {
+              "restart_music": {
+                "description": "Jump back to music selection in Step 7",
+                "target_step_id": "music_generation",
+                "target_module_name": "display_music_info"
+              }
+            },
+            "target_module_name": 17
+          },
+          "name": "select_music"
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": {
+              "base_options": [
+                {
+                  "name": "Lo-Fi Warm Horizon",
+                  "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+                },
+                {
+                  "name": "Soft Piano Glow",
+                  "description": "Felt piano resonance with slow decay and warm emotional clarity."
+                },
+                {
+                  "name": "Acoustic Gentle Brightness",
+                  "description": "Finger-picked guitar, open-air mix, hopeful calm."
+                },
+                {
+                  "name": "Ambient Reflection",
+                  "description": "Airy pads, slow harmonic movement, delicate chimes."
+                },
+                {
+                  "name": "Minimal Strings of Hope",
+                  "description": "Light cello and violin blend, gradual emotional rise."
+                }
+              ],
+              "dynamic_options": "$state.music_options_parsed.dynamic_options",
+              "selected_option_index": "$state.selected_music_option_index",
+              "selected_option": "$state.selected_music_option",
+              "track_title": "$state.elevenlabs_prompts_response.track_title",
+              "elevenlabs_prompt_technical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_technical",
+              "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical"
+            },
+            "file_path": "music_generation.json"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "workflow_summary",
+      "name": "Step {step_number}: Generate Workflow Summary",
+      "description": "Compile all workflow results and export to text file",
+      "modules": [
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "Generating workflow summary..."
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.generated_prompts",
+            "file_path": ".temp_gen_prompts.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_gen_prompts_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_gen_prompts_path"
+          },
+          "outputs_to_state": {
+            "data": "generated_prompts_parsed"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.video_prompts",
+            "file_path": ".temp_video_prompts.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_video_prompts_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_video_prompts_path"
+          },
+          "outputs_to_state": {
+            "data": "video_prompts_parsed"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.scene_summary",
+            "file_path": ".temp_scene.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_scene_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_scene_path"
+          },
+          "outputs_to_state": {
+            "data": "scene_summary_parsed"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/9_summaries/summary_sora_prompt.txt",
+              "type": "text"
+            },
+            "variables": {
+              "sora2": "$state.generated_prompts_parsed.SORA_2_A",
+              "sora1": "$state.generated_prompts_parsed.SORA_1_A",
+              "phoenix": "$state.generated_prompts_parsed.PHOENIX_1_0_A",
+              "leonardo": "$state.generated_prompts_parsed.LEONARDO_ANIME_XL_A",
+              "mj_a": "$state.generated_prompts_parsed.MIDJOURNEY_A",
+              "mj_b": "$state.generated_prompts_parsed.MIDJOURNEY_B",
+              "mj_a_prose": "$state.generated_prompts_parsed.MIDJOURNEY_A_PROSE",
+              "mj_b_prose": "$state.generated_prompts_parsed.MIDJOURNEY_B_PROSE"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "generated_prompts_formatted"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/9_summaries/summary_motion_prompt.txt",
+              "type": "text"
+            },
+            "variables": {
+              "motion_a": "$state.video_prompts_parsed.motion_2_0.prompt_a",
+              "motion_b": "$state.video_prompts_parsed.motion_2_0.prompt_b",
+              "motion_c": "$state.video_prompts_parsed.motion_2_0.prompt_c",
+              "motion_neg": "$state.video_prompts_parsed.motion_2_0.negative_prompt",
+              "mj_a": "$state.video_prompts_parsed.midjourney_animate.prompt_a",
+              "mj_b": "$state.video_prompts_parsed.midjourney_animate.prompt_b"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "video_prompts_formatted"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/9_summaries/summary_environment_details.txt",
+              "type": "text"
+            },
+            "variables": {
+              "env": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.environment_type",
+              "camera": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.camera_framing",
+              "light": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.light_direction",
+              "color": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.emotional_color_tone",
+              "objects": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.object_placement",
+              "contrast": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.visual_contrast",
+              "l1_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[0].element",
+              "l1_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[0].motion",
+              "l1_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[0].speed",
+              "l2_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[1].element",
+              "l2_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[1].motion",
+              "l2_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[1].speed",
+              "l3_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[2].element",
+              "l3_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[2].motion",
+              "l3_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[2].speed",
+              "l4_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[3].element",
+              "l4_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[3].motion",
+              "l4_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[3].speed"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "scene_summary_formatted"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.titles_descriptions_response",
+            "file_path": ".temp_titles.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_titles_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_titles_path"
+          },
+          "outputs_to_state": {
+            "data": "titles_descriptions_parsed"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/9_summaries/summary_titles_list.txt",
+              "type": "text"
+            },
+            "variables": {
+              "t1": "$state.titles_descriptions_parsed.titles[0]",
+              "t2": "$state.titles_descriptions_parsed.titles[1]",
+              "t3": "$state.titles_descriptions_parsed.titles[2]",
+              "t4": "$state.titles_descriptions_parsed.titles[3]",
+              "t5": "$state.titles_descriptions_parsed.titles[4]",
+              "t6": "$state.titles_descriptions_parsed.titles[5]",
+              "t7": "$state.titles_descriptions_parsed.titles[6]",
+              "t8": "$state.titles_descriptions_parsed.titles[7]",
+              "t9": "$state.titles_descriptions_parsed.titles[8]",
+              "t10": "$state.titles_descriptions_parsed.titles[9]",
+              "d1_text": "$state.titles_descriptions_parsed.descriptions[0].text",
+              "d1_emoji": "$state.titles_descriptions_parsed.descriptions[0].emojis",
+              "d2_text": "$state.titles_descriptions_parsed.descriptions[1].text",
+              "d2_emoji": "$state.titles_descriptions_parsed.descriptions[1].emojis",
+              "d3_text": "$state.titles_descriptions_parsed.descriptions[2].text",
+              "d3_emoji": "$state.titles_descriptions_parsed.descriptions[2].emojis",
+              "d4_text": "$state.titles_descriptions_parsed.descriptions[3].text",
+              "d4_emoji": "$state.titles_descriptions_parsed.descriptions[3].emojis",
+              "d5_text": "$state.titles_descriptions_parsed.descriptions[4].text",
+              "d5_emoji": "$state.titles_descriptions_parsed.descriptions[4].emojis",
+              "d6_text": "$state.titles_descriptions_parsed.descriptions[5].text",
+              "d6_emoji": "$state.titles_descriptions_parsed.descriptions[5].emojis",
+              "d7_text": "$state.titles_descriptions_parsed.descriptions[6].text",
+              "d7_emoji": "$state.titles_descriptions_parsed.descriptions[6].emojis",
+              "d8_text": "$state.titles_descriptions_parsed.descriptions[7].text",
+              "d8_emoji": "$state.titles_descriptions_parsed.descriptions[7].emojis",
+              "d9_text": "$state.titles_descriptions_parsed.descriptions[8].text",
+              "d9_emoji": "$state.titles_descriptions_parsed.descriptions[8].emojis",
+              "d10_text": "$state.titles_descriptions_parsed.descriptions[9].text",
+              "d10_emoji": "$state.titles_descriptions_parsed.descriptions[9].emojis",
+              "d11_text": "$state.titles_descriptions_parsed.descriptions[10].text",
+              "d11_emoji": "$state.titles_descriptions_parsed.descriptions[10].emojis",
+              "d12_text": "$state.titles_descriptions_parsed.descriptions[11].text",
+              "d12_emoji": "$state.titles_descriptions_parsed.descriptions[11].emojis",
+              "d13_text": "$state.titles_descriptions_parsed.descriptions[12].text",
+              "d13_emoji": "$state.titles_descriptions_parsed.descriptions[12].emojis",
+              "d14_text": "$state.titles_descriptions_parsed.descriptions[13].text",
+              "d14_emoji": "$state.titles_descriptions_parsed.descriptions[13].emojis",
+              "d15_text": "$state.titles_descriptions_parsed.descriptions[14].text",
+              "d15_emoji": "$state.titles_descriptions_parsed.descriptions[14].emojis"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "titles_descriptions_formatted"
+          }
+        },
+        {
+          "module_id": "io.save_json",
+          "inputs": {
+            "data": "$state.elevenlabs_prompts_response",
+            "file_path": ".temp_elevenlabs.json"
+          },
+          "outputs_to_state": {
+            "file_path": "temp_elevenlabs_path"
+          }
+        },
+        {
+          "module_id": "io.load_json",
+          "inputs": {
+            "file_path": "$state.temp_elevenlabs_path"
+          },
+          "outputs_to_state": {
+            "data": "elevenlabs_prompts_parsed"
+          }
+        },
+        {
+          "module_id": "prompt.template",
+          "inputs": {
+            "template": {
+              "$ref": "prompts/9_summaries/summary_full_workflow.txt",
+              "type": "text"
+            },
+            "variables": {
+              "video_duration": "$state.duration_selection.video_duration",
+              "audio_duration": "$state.duration_selection.sound_track_duration",
+              "tone_selection": "$state.tone_selection[*].label",
+              "theme_selection": "$state.theme_selection.label",
+              "brightness_level": "$state.brightness_level.label",
+              "visual_style": "$state.visual_style.label",
+              "motion_strength": "$state.motion_strength.label",
+              "selected_concept_title": "$state.selected_concept.aesthetic_title",
+              "selected_concept_description": "$state.selected_concept.aesthetic_description",
+              "selected_concept_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
+              "selected_idea_title": "$state.selected_idea.title",
+              "selected_idea_visual": "$state.selected_idea.visual_description",
+              "selected_idea_emotion": "$state.selected_idea.emotional_summary",
+              "selected_idea_framing": "$state.selected_idea.camera_framing",
+              "selected_idea_lighting": "$state.selected_idea.lighting_palette",
+              "selected_idea_motion": "$state.selected_idea.motion_emphasis",
+              "scene_summary": "$state.scene_summary_formatted",
+              "generated_prompts": "$state.generated_prompts_formatted",
+              "video_prompts": "$state.video_prompts_formatted",
+              "selected_color_theme_name": "$state.selected_color_theme_name",
+              "selected_color_font": "$state.selected_color_option.font_name",
+              "selected_color_text": "$state.selected_color_option.text_color",
+              "selected_color_stroke": "$state.selected_color_option.stroke_color",
+              "selected_color_shadow": "$state.selected_color_option.shadow_color",
+              "selected_color_shadow_opacity": "$state.selected_color_option.shadow_opacity",
+              "selected_color_shadow_angle": "$state.selected_color_option.shadow_angle",
+              "selected_color_shadow_distance": "$state.selected_color_option.shadow_distance",
+              "selected_color_shadow_size": "$state.selected_color_option.shadow_size",
+              "selected_color_shadow_blur": "$state.selected_color_option.shadow_blur",
+              "selected_paragraph_type": "$state.selected_paragraph.type",
+              "selected_paragraph_text1": "$state.selected_paragraph.sentences[0]",
+              "selected_paragraph_text2": "$state.selected_paragraph.sentences[1]",
+              "titles_descriptions": "$state.titles_descriptions_formatted",
+              "selected_music_name": "$state.selected_music_option.name",
+              "selected_music_description": "$state.selected_music_option.description",
+              "track_title": "$state.elevenlabs_prompts_parsed.track_title",
+              "elevenlabs_prompt_technical": "$state.elevenlabs_prompts_parsed.elevenlabs_prompt_technical",
+              "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_parsed.elevenlabs_prompt_theatrical"
+            }
+          },
+          "outputs_to_state": {
+            "rendered": "workflow_summary_text"
+          }
+        },
+        {
+          "module_id": "io.write_text",
+          "inputs": {
+            "content": "$state.workflow_summary_text",
+            "file_path": "workflow_summary.txt",
+            "encoding": "utf-8",
+            "save_to_project_root": true
+          },
+          "outputs_to_state": {
+            "file_path": "summary_file_path"
+          }
+        },
+        {
+          "module_id": "display.print_section",
+          "inputs": {
+            "text": "✓ Workflow summary exported to workflow_summary.txt"
+          }
+        },
+        {
+          "module_id": "display.print_separator",
+          "inputs": {
+            "char": "=",
+            "length": 80
+          }
+        }
+      ]
+    }
+  ]
+}

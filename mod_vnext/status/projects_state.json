@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -714,7 +714,7 @@
       "state": "completed",
       "started_at": 1763950542.0910523,
       "ended_at": 1763954971.65829,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "1cf23dfc": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms4",
@@ -752,7 +752,7 @@
       "state": "completed",
       "started_at": 1763960143.5323617,
       "ended_at": 1763960577.415766,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "06079f7a": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms1",
@@ -790,7 +790,7 @@
       "state": "completed",
       "started_at": 1763962516.0525415,
       "ended_at": 1763967577.0661206,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "588b767c": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms2",
@@ -828,7 +828,7 @@
       "state": "completed",
       "started_at": 1764041668.517668,
       "ended_at": 1764045111.268505,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "44e1b546": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms3",
@@ -866,7 +866,7 @@
       "state": "completed",
       "started_at": 1764050740.1961114,
       "ended_at": 1764055672.195026,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "895f192e": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms4",
@@ -904,7 +904,7 @@
       "state": "completed",
       "started_at": 1764055806.9611452,
       "ended_at": 1764103754.4305632,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "462a9b8e": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms1",
@@ -942,7 +942,7 @@
       "state": "completed",
       "started_at": 1764104294.759406,
       "ended_at": 1764112840.557731,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "5f78f3f1": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms2",
@@ -980,7 +980,7 @@
       "state": "completed",
       "started_at": 1764121907.2559938,
       "ended_at": 1764126289.4293454,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "7ab272d7": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms3",
@@ -1019,7 +1019,7 @@
       "state": "completed",
       "started_at": 1764138005.7341268,
       "ended_at": 1764184262.7582636,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "2a7e764e": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms4",
@@ -1057,7 +1057,7 @@
       "state": "completed",
       "started_at": 1764193580.6656284,
       "ended_at": 1764195885.9272704,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "0d607536": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms1",
@@ -1096,7 +1096,7 @@
       "state": "completed",
       "started_at": 1764195907.3444533,
       "ended_at": 1764200377.8148835,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "4cab29a8": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms2",
@@ -1135,7 +1135,7 @@
       "state": "completed",
       "started_at": 1764201193.7460768,
       "ended_at": 1764206931.0322847,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "fa9ab506": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms3",
@@ -1174,7 +1174,7 @@
       "state": "crashed",
       "started_at": 1764207013.0841508,
       "ended_at": null,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "f35ed402": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms4",
@@ -1213,7 +1213,7 @@
       "state": "completed",
       "started_at": 1764273517.7125745,
       "ended_at": 1764274435.509591,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "9ce02b91": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms1",
@@ -1253,7 +1253,7 @@
       "state": "completed",
       "started_at": 1764274691.247309,
       "ended_at": 1764277078.991021,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "3bf15e3c": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms2",
@@ -1293,7 +1293,7 @@
       "state": "completed",
       "started_at": 1764285684.6612964,
       "ended_at": 1764286014.681837,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "c610c2cd": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms3",
@@ -1332,7 +1332,7 @@
       "state": "completed",
       "started_at": 1764287565.9243643,
       "ended_at": 1764291173.7681766,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "cf60fa59": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms4",
@@ -1371,7 +1371,7 @@
       "state": "completed",
       "started_at": 1764291214.2000668,
       "ended_at": 1764297868.4760797,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "62ae04ed": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms1",
@@ -1410,7 +1410,7 @@
       "state": "completed",
       "started_at": 1764297887.9715757,
       "ended_at": 1764300275.7257261,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "836b7550": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms2",
@@ -1450,7 +1450,7 @@
       "state": "completed",
       "started_at": 1764305061.9933178,
       "ended_at": 1764310581.4160798,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "7d9e972a": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms3",
@@ -1490,7 +1490,7 @@
       "state": "completed",
       "started_at": 1764371179.0394955,
       "ended_at": 1764373625.9839914,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     },
     "f397fb9d": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms4",
@@ -1527,10 +1527,129 @@
           }
         ]
       },
-      "state": "active",
+      "state": "completed",
       "started_at": 1764374304.847501,
+      "ended_at": 1764378319.5339005,
+      "last_updated": 1764389625.3709567
+    },
+    "c939ff00": {
+      "project_folder": "D:\\OMS\\2025-11-30\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Embraced"
+      ],
+      "theme": "Comfort / Safety",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Whale-Back Library Dream (Otherworldly)",
+      "aesthetic_description": "In an immense, watery cosmos, a whale the size of a small island swims slowly through dark, shimmering space. Along the gentle curve of its back is an open-air library: shelves crafted from warm-toned wood, cushioned benches, and low railings formed from the whale\u2019s own smooth, glowing patterns. The sky-ocean around them is filled with floating specks of light\u2014stars and plankton-like motes\u2014that cast a dim blue-violet haze. Overhead, arches of bone-like structures create a protective frame, from which soft-glowing orbs hang like suns-in-miniature, bathing the shelves and seating in amber light. It is a moving sanctuary, surrounded by infinity but solid and safe underfoot.",
+      "aesthetic_emotional_summary": "Being protected in the heart of the impossible?cosmic-scale safety that feels like resting in the palm of a benevolent myth.",
+      "idea_title": "Reader on the Whale Spine",
+      "idea_visual": "The camera looks along the gentle ridge of the whale\u2019s back, where bookcases are built snugly against the creature\u2019s glowing skin. The person sits in a recessed alcove lined with cushions, leaning back against a shelf with books of different heights and colors. A low, whale-formed barrier curves along the edge, etched with softly glowing patterns like constellations. Beyond, the dark ocean of space-water fades into blues and purples, strewn with slow-moving light specks. Overhead orb-lights emit a mellow golden hue, giving the surroundings a warm, secure feeling in stark but harmonious contrast to the cool vastness beyond.",
+      "idea_emotional_summary": "A profound sense of smallness without fear?being tiny but perfectly safe within a huge, gentle body that carries you through wonder.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 62700,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 43242,
+            "completion": 19458,
+            "total": 62700,
+            "cached": 13824
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764382585.145971,
+      "ended_at": 1764382955.171122,
+      "last_updated": 1764389625.3709567
+    },
+    "1dd1eeb0": {
+      "project_folder": "D:\\OMS\\2025-11-30\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Achievement",
+        "Visionary"
+      ],
+      "theme": "Purposeful Journey",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunrise Data Ridge",
+      "aesthetic_description": "Built into the side of a steep rocky rise, a crisp-edged operations zone juts outward in stepped terraces and platforms, each one equipped with equipment racks, monitoring screens, and antenna clusters. The rock face is richly textured with fractured strata and embedded lichen, while the constructed surfaces?metallic decks, composite walkways, and rail-free perimeter edges slightly set back from drop-offs?bear scuff marks, cable runs, and drainage grates. Sunrise lances in from the side, igniting exposed edges with orange-gold light while leaving other areas in cool blue shadow. In the distance, layered landforms stretch away in hazy bands of color and detail, less like a scenic vista and more like a field of potential data. Staff members move methodically along access runs, plugging into consoles, adjusting antenna angles, and checking readouts.",
+      "aesthetic_emotional_summary": "The environment resonates with a sense of standing on the front edge of understanding?effortful, technical, and yet quietly awe-filled as the day?s work begins high above complex terrain.",
+      "idea_title": "Antenna Traverse",
+      "idea_visual": "A narrow, slightly inclined walkway hugs the mountain?s contour, its surface composed of gridded panels that show through to the rock below. Along the outer side, tall antenna masts rise at intervals, anchored into heavy bases; each mast is a complex lattice of struts, clamps, and dish-like elements, all rendered with acute detail. A single technician makes their way along the path, helmet or cap clipped securely, tools attached to a belt. The sky behind the masts transitions from deep pre-dawn blue at the top to warm, brightening tones near the horizon, while the first rays of sunlight catch the tips of the metal structures. Light wind causes cables attached to the masts to vibrate subtly, and small flags or tags attached to guy wires flutter irregularly.",
+      "idea_emotional_summary": "The image embodies a solitary, disciplined journey in service of connection?each step along the path contributing to a larger web of communication and insight.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 59816,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 38834,
+            "completion": 20982,
+            "total": 59816,
+            "cached": 15104
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764383516.1152008,
+      "ended_at": 1764387038.8071988,
+      "last_updated": 1764389625.3709567
+    },
+    "748e7a5e": {
+      "project_folder": "D:\\OMS\\2025-11-30\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Renewal",
+        "Reflection"
+      ],
+      "theme": "Awakening Insight",
+      "brightness": "Bright Morning",
+      "visual_style": "Minimal Clean",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Reflective Horizon Chamber",
+      "aesthetic_description": "This otherworldly interior is defined by a perfect ring of tall, smooth walls encompassing a central, shallow basin whose polished surface behaves like a near?perfect mirror. Above, a circular opening frames a slice of luminous sky, acting as the sole source of light. The walls, though plain, possess fine variations in tone and subtle vertical striations that give texture. Around the basin?s perimeter lies a narrow walkway of matte stone tiles with clear joints, broken only by slim recesses and a few low, simple plinths. As the morning progresses, sky colors shift and flow across the basin?s surface, while faint ripples introduce gentle distortions.",
+      "aesthetic_emotional_summary": "A serene threshold space between inner and outer, where contemplation feels like standing at the edge of an unknown yet welcoming depth.",
+      "idea_title": "Center of Stillness",
+      "idea_visual": "A slim extension of the walkway projects slightly over the basin, forming a small peninsula at which the subject stands. From this point, the mirrored surface captures their full silhouette, the round sky opening, and distorted echoes of the encircling walls. The stone tongue has visible seams and faint weathering marks, and the basin edge beneath it curves gracefully. A few tiny droplets fall periodically from the ceiling or wall seams, causing gentle expanding rings on the surface.",
+      "idea_emotional_summary": "A quiet confrontation with one?s depths?no drama, only an invitation to accept the mystery of what lies unseen beneath apparent clarity.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 51766,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 33271,
+            "completion": 18495,
+            "total": 51766,
+            "cached": 12672
+          }
+        ]
+      },
+      "state": "active",
+      "started_at": 1764387059.46709,
       "ended_at": null,
-      "last_updated": 1764378082.3640776
+      "last_updated": 1764389625.3709567
     }
   }
 }

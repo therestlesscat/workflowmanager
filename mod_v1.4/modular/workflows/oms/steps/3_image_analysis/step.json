@@ -1,0 +1,154 @@
+{
+  "step_id": "image_analysis",
+  "name": "Step {step_number}: Image Analysis",
+  "description": "Analyze generated image to extract environment details and motion elements",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 3: Image Analysis"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Image File Input"
+      }
+    },
+    {
+      "module_id": "display.status_header",
+      "inputs": {
+        "action": "set_step",
+        "step_id": "image_analysis",
+        "step_name": "Step {step_number}: Image Analysis"
+      }
+    },
+    {
+      "module_id": "user.file_input",
+      "inputs": {
+        "prompt": "Enter image file path (or 'r' for retry options)",
+        "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif"],
+        "retry_trigger_keyword": "r",
+        "retry_options": {
+          "restart_tone_theme": {
+            "description": "Go back to tone/theme selection"
+          },
+          "restart_aesthetic": {
+            "description": "Go back to previous aesthetic selection"
+          },
+          "restart_prompts": {
+            "description": "Go back to previous image prompt generation"
+          }
+        }
+      },
+      "outputs_to_state": {
+        "value": "image_path",
+        "filename": "image_filename"
+      },
+      "retryable": {
+        "enabled": true,
+        "jump_back_options": {
+          "restart_tone_theme": {
+            "description": "Go back to tone/theme selection",
+            "target_step_id": "user_input",
+            "target_module_name": "select_tone"
+          },
+          "restart_aesthetic": {
+            "description": "Go back to previous aesthetic selection",
+            "target_step_id": "user_input",
+            "target_module_name": "select_concept"
+          },
+          "restart_prompts": {
+            "description": "Go back to previous image prompt generation",
+            "target_step_id": "prompt_generation",
+            "target_module_name": "review_prompts"
+          }
+        }
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Analyzing Image..."
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "$ref": "prompts/image_analysis_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/image_analysis_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "content": "$state.image_path",
+            "type": "image",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/image_analysis_system.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "response": "image_analysis"
+      },
+      "name": "analyze_image"
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.image_analysis",
+        "items_path": "",
+        "prefix_template": "\n================================================================================\nIMAGE ANALYSIS RESULTS\n================================================================================\n\nENVIRONMENT:\n  Setting: {{environment.setting}}\n  Time of Day: {{environment.time_of_day}}\n  Weather: {{environment.weather}}\n  Location: {{environment.location_type}}\n  Atmosphere: {{environment.atmosphere}}\n  Lighting: {{environment.lighting}}\n  Key Subjects: {{environment.key_subjects}}\n  Dominant Colors: {{environment.dominant_colors}}\n\nMOTION ELEMENTS DETECTED:\n",
+        "item_template": "",
+        "suffix_template": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.image_analysis.motion_elements",
+        "items_path": "detected_elements",
+        "prefix_template": "",
+        "item_template": "  {{index}}. {{element}} ({{motion_type}}) - {{location}}",
+        "suffix_template": "\n",
+        "item_separator": ""
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.image_analysis",
+        "file_path": "image_analysis.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "-",
+        "length": 80
+      }
+    }
+  ]
+}
