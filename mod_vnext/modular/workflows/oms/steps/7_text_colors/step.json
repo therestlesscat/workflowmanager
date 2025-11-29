@@ -55,7 +55,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {
           "api_endpoint": "completions"
@@ -83,7 +83,8 @@
             "$ref": "prompts/font_stroke_shadow_colors_system.txt",
             "type": "text"
           }
-        ]
+        ],
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "text_color_combinations"

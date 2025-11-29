@@ -168,7 +168,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": [
@@ -196,7 +196,8 @@
             "type": "text"
           }
         ],
-        "cache_system_message": true
+        "cache_system_message": true,
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "generated_prompts_raw"

@@ -34,7 +34,13 @@
       "module_id": "user.file_input",
       "inputs": {
         "prompt": "Enter image file path (or 'r' for retry options)",
-        "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif"],
+        "extensions": [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".webp",
+          ".gif"
+        ],
         "retry_trigger_keyword": "r",
         "retry_options": {
           "restart_tone_theme": {
@@ -80,7 +86,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {
           "api_endpoint": "completions"
@@ -108,7 +114,8 @@
             "$ref": "prompts/image_analysis_system.txt",
             "type": "text"
           }
-        ]
+        ],
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "image_analysis"

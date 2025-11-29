@@ -65,14 +65,8 @@ def main():
                        help="Enable verbose logging")
     parser.add_argument("--ai-config", default="ai_config.json",
                        help="Path to AI config file (absolute or relative to project folder). Default: ai_config.json")
-    parser.add_argument("--tui", action="store_true",
-                       help="Enable TUI mode (Textual UI). Without this flag, runs in standard terminal mode.")
-    parser.add_argument("--rich", action="store_true",
-                       help="Enable Rich TUI mode (sticky status panel with perfect text selection). Overrides --tui if both specified.")
-    parser.add_argument("--pt", action="store_true",
-                       help="Enable prompt_toolkit mode (split panes with queue-based threading). Overrides --tui and --rich if specified.")
     parser.add_argument("--status-port", type=int, default=29878,
-                       help="Port of centralized status server (default: 29877 for status_dev). If provided, workflow will send status updates to external status server.")
+                       help="Port of centralized status server (default: 29878). If provided, workflow will send status updates to external status server.")
 
     args = parser.parse_args()
 
@@ -121,12 +115,6 @@ def main():
         print(f"Error loading AI config: {e}")
         sys.exit(1)
 
-    # Prepare services dictionary with AI config
-    # Priority: --pt > --rich > --tui
-    use_pt = args.pt
-    use_rich = args.rich and not use_pt
-    use_tui = args.tui and not use_rich and not use_pt
-
     # Generate timestamp for this session (will be used for logs)
     from datetime import datetime
     session_timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -137,9 +125,6 @@ def main():
         'ws_folder': ws_folder,
         'session_timestamp': session_timestamp,
         'verbose': args.verbose,
-        'use_tui': use_tui,  # Pass TUI flag to workflow
-        'use_rich': use_rich,  # Pass Rich flag to workflow
-        'use_pt': use_pt  # Pass prompt_toolkit flag to workflow
     }
 
     # Set API keys as environment variables for modules to use
@@ -148,12 +133,12 @@ def main():
     if 'anthropic_api_key' in ai_config:
         os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
 
-    # Run the workflow with TextualRouter
+    # Run the workflow
     print(f"\nLoading workflow: {workflow_path}")
     print(f"Output folder: {project_folder}")
     print(f"Workflow data folder: {ws_folder}\n")
 
-    # Set up log file for text selection/copying
+    # Set up log file
     import logging
 
     # Create logs subfolder
@@ -174,7 +159,7 @@ def main():
     root_logger = logging.getLogger()
     root_logger.addHandler(file_handler)
 
-    # Also redirect stderr to the log file to capture Textual errors
+    # Also redirect stderr to the log file to capture errors
     class TeeStderr:
         def __init__(self, file_path):
             self.terminal = sys.stderr
@@ -196,37 +181,20 @@ def main():
     print(f"All logs will be saved to: {log_file}")
     print()
 
-    # Select router based on --pt/--rich/--tui flags
-    if use_pt:
-        print("Running in prompt_toolkit mode (split panes with queue-based threading)")
-        from engine.prompt_toolkit_router import get_prompt_toolkit_router
-        router = get_prompt_toolkit_router(logs_folder=logs_folder, session_timestamp=session_timestamp)
-    elif use_rich:
-        print("Running in Rich TUI mode (sticky status panel)")
-        from engine.rich_router import get_rich_router
-        router = get_rich_router()
-    elif use_tui:
-        print("Running in TUI mode (Textual UI)")
-        from engine.textual_router import get_textual_router
-        router = get_textual_router()
-    else:
-        print("Running in standard terminal mode")
-        from engine.console_router import get_console_router
-        router = get_console_router()
+    # Get the console router
+    print("Running in standard terminal mode")
+    from engine.console_router import get_console_router
+    router = get_console_router()
 
     # Create result holder to get workflow result from thread
     result_holder = {'success': False}
 
     def workflow_callable():
-        """Workflow logic that runs in background/main thread"""
-        import time
+        """Workflow logic that runs in main thread"""
         import traceback
 
         try:
-            if use_pt or use_rich or use_tui:
-                router.write_info("Initializing workflow manager...")
-            else:
-                print("Initializing workflow manager...")
+            print("Initializing workflow manager...")
 
             manager = WorkflowManager(
                 workflow_path=workflow_path,
@@ -236,10 +204,7 @@ def main():
                 project_folder=project_folder
             )
 
-            if use_pt or use_rich or use_tui:
-                router.write_info("Starting workflow execution...")
-            else:
-                print("Starting workflow execution...")
+            print("Starting workflow execution...")
 
             success = manager.run()
             result_holder['success'] = success
@@ -247,56 +212,14 @@ def main():
             # Clean up status client connection
             manager.cleanup_status_client(success=success)
 
-            if use_rich:
-                # Rich mode: just disable at the end
-                router.disable()
-            elif use_tui:
-                # Give user time to see final state
-                time.sleep(2)
-                # Exit the TUI
-                router.app.exit()
-
         except Exception as e:
-            try:
-                if use_pt or use_rich or use_tui:
-                    router.write_error(f"Workflow error: {e}")
-                    router.write_error(traceback.format_exc())
-                    time.sleep(5)
-                    if use_pt:
-                        router.disable()
-                    elif use_rich:
-                        router.disable()
-                    else:
-                        router.app.exit()
-                else:
-                    print(f"\nWorkflow error: {e}", file=sys.stderr)
-                    print(traceback.format_exc(), file=sys.stderr)
-                result_holder['success'] = False
-            except:
-                # If router failed, print to stderr
-                print(f"\nFATAL ERROR: {e}", file=sys.stderr)
-                print(traceback.format_exc(), file=sys.stderr)
-                result_holder['success'] = False
+            print(f"\nWorkflow error: {e}", file=sys.stderr)
+            print(traceback.format_exc(), file=sys.stderr)
+            result_holder['success'] = False
 
     try:
-        if use_pt:
-            # prompt_toolkit mode: router.run() handles threading internally
-            router.enable()
-            router.run(workflow_callable)
-        elif use_rich:
-            # Rich mode: Just run workflow directly (router handles UI)
-            router.run(workflow_callable)
-        elif use_tui:
-            # Textual TUI mode: Define a wrapper that starts the router before running workflow
-            def router_and_workflow():
-                router.start()  # Wait for app to be ready and enable router
-                workflow_callable()  # Then run the actual workflow
-
-            # Run the app with the workflow
-            router.run(router_and_workflow)
-        else:
-            # Console mode: Just run the workflow directly
-            router.run(workflow_callable)
+        # Run the workflow directly
+        router.run(workflow_callable)
 
         # Check result
         if result_holder['success']:
@@ -316,16 +239,6 @@ def main():
             import traceback
             traceback.print_exc()
         sys.exit(1)
-    finally:
-        # Ensure terminal is reset properly
-        try:
-            # Reset terminal to normal mode (disable mouse tracking)
-            print("\033[?1000l", end='', flush=True)  # Disable X10 mouse tracking
-            print("\033[?1002l", end='', flush=True)  # Disable button event tracking
-            print("\033[?1003l", end='', flush=True)  # Disable any event tracking
-            print("\033[?1006l", end='', flush=True)  # Disable SGR mouse mode
-        except:
-            pass
 
 
 if __name__ == "__main__":

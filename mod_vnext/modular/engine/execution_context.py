@@ -8,15 +8,6 @@ from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 
 
-class NoInfoPrefixFormatter(logging.Formatter):
-    """Custom formatter for TUI mode - no prefixes since router methods add them"""
-
-    def format(self, record):
-        # In TUI mode, router.write_debug/warning/error already add prefixes
-        # So formatter should just return the message as-is
-        return record.getMessage()
-
-
 class ColoredConsoleFormatter(logging.Formatter):
     """Custom formatter for console mode with colors and no duplicate prefixes"""
 
@@ -83,39 +74,12 @@ class ExecutionContext:
         self.config = config or {}
 
         # Get router reference first (before creating logger)
-        # Check which mode to use (priority: pt > rich > tui > console)
-        use_pt = self.services.get('use_pt', False)
-        use_rich = self.services.get('use_rich', False)
-        use_tui = self.services.get('use_tui', False)
-
-        if use_pt:
-            # prompt_toolkit mode - get PromptToolkitRouter
-            try:
-                from engine.prompt_toolkit_router import get_prompt_toolkit_router
-                self.router = get_prompt_toolkit_router()
-            except Exception:
-                self.router = None
-        elif use_rich:
-            # Rich mode - get RichRouter
-            try:
-                from engine.rich_router import get_rich_router
-                self.router = get_rich_router()
-            except Exception:
-                self.router = None
-        elif use_tui:
-            # Textual TUI mode - get TextualRouter
-            try:
-                from engine.textual_router import get_textual_router
-                self.router = get_textual_router()
-            except Exception:
-                self.router = None
-        else:
-            # Console mode - get ConsoleRouter
-            try:
-                from engine.console_router import get_console_router
-                self.router = get_console_router()
-            except Exception:
-                self.router = None
+        # Console router is the only supported router
+        try:
+            from engine.console_router import get_console_router
+            self.router = get_console_router()
+        except Exception:
+            self.router = None
 
         # Create logger after router is set
         self.logger = logger or self._create_default_logger()
@@ -130,17 +94,8 @@ class ExecutionContext:
 
         # Only add handlers if they don't exist
         if not logger.handlers:
-            # Try to use the router from context if available
-            router = None
-            if self.router:
-                router = self.router
-            else:
-                # Try TextualRouter
-                try:
-                    from engine.textual_router import get_textual_router
-                    router = get_textual_router()
-                except:
-                    pass
+            # Use the router from context if available
+            router = self.router
 
             if router:
                 # Create custom handler that routes to the router
@@ -165,14 +120,7 @@ class ExecutionContext:
                             pass
 
                 handler = RouterLoggingHandler(router)
-                # Use colored formatter for console mode, regular for TUI/Rich/PT modes
-                use_pt = self.services.get('use_pt', False)
-                use_rich = self.services.get('use_rich', False)
-                use_tui = self.services.get('use_tui', False)
-                if use_pt or use_rich or use_tui:
-                    formatter = NoInfoPrefixFormatter()
-                else:
-                    formatter = ColoredConsoleFormatter()
+                formatter = ColoredConsoleFormatter()
                 handler.setFormatter(formatter)
                 logger.addHandler(handler)
             else:

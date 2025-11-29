@@ -23,7 +23,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": [
@@ -54,7 +54,8 @@
             "$ref": "prompts/project_context.txt",
             "type": "text"
           }
-        ]
+        ],
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "text_sets_response"

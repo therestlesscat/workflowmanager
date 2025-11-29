@@ -7046,7 +7046,7 @@
       "name": "load_keyword_history"
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": {
@@ -7064,7 +7064,8 @@
           "$ref": "prompts/aesthetic_concepts_generation_system.txt",
           "type": "text"
         },
-        "cache_system_message": true
+        "cache_system_message": true,
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "aesthetic_concepts_response"
@@ -7176,7 +7177,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": {
@@ -7194,7 +7195,8 @@
           "$ref": "prompts/scene_expansion_system.txt",
           "type": "text"
         },
-        "cache_system_message": true
+        "cache_system_message": true,
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "scene_summary"
