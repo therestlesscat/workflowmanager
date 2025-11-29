@@ -70,6 +70,20 @@ class PrintTemplatedModule(Module):
                 required=False,
                 default="parent_index",
                 description="Variable name for parent index when using nested paths"
+            ),
+            ModuleInput(
+                name="offset",
+                type="integer",
+                required=False,
+                default=0,
+                description="Number of items to skip from the beginning"
+            ),
+            ModuleInput(
+                name="limit",
+                type="integer",
+                required=False,
+                default=None,
+                description="Maximum number of items to display"
             )
         ]
 
@@ -90,6 +104,8 @@ class PrintTemplatedModule(Module):
             item_separator = self.get_input_value(inputs, 'item_separator')
             index_var = self.get_input_value(inputs, 'index_var')
             parent_index_var = self.get_input_value(inputs, 'parent_index_var')
+            offset = self.get_input_value(inputs, 'offset') or 0
+            limit = self.get_input_value(inputs, 'limit')
 
             # Parse data if string
             if isinstance(data, str):
@@ -109,6 +125,12 @@ class PrintTemplatedModule(Module):
 
             # Get items array based on path
             items = self._get_items_from_path(data, items_path)
+
+            # Apply offset and limit
+            if offset > 0:
+                items = items[offset:]
+            if limit is not None:
+                items = items[:limit]
 
             # Print each item
             for idx, item in enumerate(items, 1):

@@ -5,8 +5,33 @@ Select From List Module - User selects from a list of options
 import os
 import json
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+
+
+# ANSI color codes for compatibility highlighting
+class Colors:
+    RESET = '\033[0m'
+
+    # Compatibility colors (6 tiers)
+    COMPAT_EXCELLENT = '\033[38;5;48m'  # >95% - Teal/sea green (256-color mode)
+    COMPAT_VERY_HIGH = '\033[92m'    # 85-95% - Bright green
+    COMPAT_HIGH = '\033[96m'         # 60-85% - Cyan
+    COMPAT_MEDIUM = '\033[93m'       # 40-60% - Bright yellow
+    COMPAT_LOW = '\033[90m'          # 20-40% - Dim/gray
+    COMPAT_VERY_LOW = '\033[90m'     # <20% - Dim/gray
+
+    # Time-based colors for usage history (4 tiers)
+    TIME_RECENT = '\033[35m'         # 0-24h - Magenta (recently used, consider avoiding)
+    TIME_MODERATE = '\033[93m'       # 24-72h - Yellow (moderately recent)
+    TIME_OLD = '\033[32m'            # 72-120h - Green (good to use again)
+    TIME_VERY_OLD = '\033[92m'       # >120h - Bright green (very safe to reuse)
+
+    # Legacy aliases for backwards compatibility
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    DIM = '\033[90m'
+    CYAN = '\033[96m'
 
 
 def _get_time_ago(timestamp_str: str) -> str:
@@ -31,6 +56,36 @@ def _get_time_ago(timestamp_str: str) -> str:
             return "just now"
     except:
         return "unknown"
+
+
+def _get_time_based_color(timestamp_str: str) -> str:
+    """
+    Get color based on how recently the option was used.
+    - 0-24h: Red (recently used, should avoid)
+    - 24-72h: Yellow (moderately recent)
+    - 72-120h: Green (good to use again)
+    - >120h: Bright green (very safe to reuse)
+    - Never used: No color
+    """
+    if not timestamp_str:
+        return Colors.RESET
+
+    try:
+        timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
+        now = datetime.now(timestamp.tzinfo) if timestamp.tzinfo else datetime.now()
+        delta = now - timestamp
+        hours = delta.total_seconds() / 3600
+
+        if hours < 24:
+            return Colors.TIME_RECENT      # 0-24h - Red
+        elif hours < 72:
+            return Colors.TIME_MODERATE    # 24-72h - Yellow
+        elif hours < 120:
+            return Colors.TIME_OLD         # 72-120h - Green
+        else:
+            return Colors.TIME_VERY_OLD    # >120h - Bright green
+    except:
+        return Colors.RESET
 
 
 def _load_usage_history(history_file: str) -> Dict[str, Any]:
@@ -63,6 +118,164 @@ def _get_option_key(option: Any, key_format: str, is_tabular: bool) -> str:
     else:
         # For string options, the option itself is the key
         return str(option)
+
+
+def _calculate_tag_compatibility(source_tags: Dict[str, List[Dict]], target_tags: Dict[str, List[Dict]]) -> float:
+    """
+    Calculate compatibility score between two tag sets using AVG method.
+
+    For each category present in both source and target:
+    1. Find matching tags (same tag name in both)
+    2. Calculate match score as: min(source_value, target_value) for each matching tag
+    3. Sum all match scores for the category
+    4. Average across all categories
+
+    Returns: float between 0-100 representing compatibility percentage
+    """
+    if not source_tags or not target_tags:
+        return 0.0
+
+    category_scores = []
+
+    for category, source_tag_list in source_tags.items():
+        if category not in target_tags:
+            continue
+
+        target_tag_list = target_tags[category]
+
+        # Build lookup for target tags
+        target_lookup = {t['tag']: t['value'] for t in target_tag_list}
+
+        # Calculate match score for this category
+        category_score = 0.0
+        for source_tag in source_tag_list:
+            tag_name = source_tag['tag']
+            source_value = source_tag['value']
+
+            if tag_name in target_lookup:
+                target_value = target_lookup[tag_name]
+                # Match contribution is the minimum of the two values
+                category_score += min(source_value, target_value)
+
+        category_scores.append(category_score)
+
+    if not category_scores:
+        return 0.0
+
+    # Average across all categories
+    return sum(category_scores) / len(category_scores)
+
+
+def _flatten_selections(selections: List) -> List[Dict]:
+    """
+    Flatten a mixed list of selections (arrays and single objects) into a flat list.
+    Handles: [array_of_options, single_option, array_of_options, ...]
+    """
+    flattened = []
+    for item in selections:
+        if isinstance(item, list):
+            # Item is an array (e.g., tone_selection which is multi-select)
+            flattened.extend(item)
+        elif isinstance(item, dict):
+            # Item is a single object (e.g., theme_selection)
+            flattened.append(item)
+        # Skip None or other non-dict/list items
+    return flattened
+
+
+def _aggregate_selected_tags(selected_options: List) -> Dict[str, List[Dict]]:
+    """
+    Aggregate tags from multiple selected options.
+    For each category, combine tags by taking the max value for each unique tag.
+    Handles mixed inputs (arrays and single objects).
+    """
+    # First flatten in case we have mixed arrays and single objects
+    flat_options = _flatten_selections(selected_options)
+
+    aggregated = {}
+
+    for option in flat_options:
+        if not isinstance(option, dict) or 'tags' not in option:
+            continue
+
+        for category, tag_list in option['tags'].items():
+            if category not in aggregated:
+                aggregated[category] = {}
+
+            for tag_entry in tag_list:
+                tag_name = tag_entry['tag']
+                tag_value = tag_entry['value']
+
+                # Keep the maximum value for each tag
+                if tag_name not in aggregated[category]:
+                    aggregated[category][tag_name] = tag_value
+                else:
+                    aggregated[category][tag_name] = max(aggregated[category][tag_name], tag_value)
+
+    # Convert back to list format
+    result = {}
+    for category, tag_dict in aggregated.items():
+        result[category] = [{'tag': k, 'value': v} for k, v in tag_dict.items()]
+
+    return result
+
+
+def _get_compatibility_color(score: float, high_threshold: float = 60.0, medium_threshold: float = 40.0) -> str:
+    """
+    Get ANSI color code based on compatibility score.
+    Uses 6 tiers for more granular feedback:
+    - >95%: Excellent (bright green)
+    - 85-95%: Very high (green)
+    - 60-85%: High (yellow)
+    - 40-60%: Medium (dark yellow/orange)
+    - 20-40%: Low (light red)
+    - <20%: Very low (dim/gray)
+    """
+    if score >= 95:
+        return Colors.COMPAT_EXCELLENT
+    elif score >= 85:
+        return Colors.COMPAT_VERY_HIGH
+    elif score >= 60:
+        return Colors.COMPAT_HIGH
+    elif score >= 40:
+        return Colors.COMPAT_MEDIUM
+    elif score >= 20:
+        return Colors.COMPAT_LOW
+    else:
+        return Colors.COMPAT_VERY_LOW
+
+
+def _calculate_option_compatibilities(
+    options: List[Dict],
+    previous_selections: List[Dict],
+    high_threshold: float = 60.0,
+    medium_threshold: float = 40.0
+) -> List[Tuple[int, float, str]]:
+    """
+    Calculate compatibility scores for all options based on previous selections.
+
+    Returns: List of (option_index, score, color_code) tuples
+    """
+    if not previous_selections:
+        return [(i, 0.0, Colors.RESET) for i in range(len(options))]
+
+    # Aggregate tags from all previous selections
+    aggregated_tags = _aggregate_selected_tags(previous_selections)
+
+    if not aggregated_tags:
+        return [(i, 0.0, Colors.RESET) for i in range(len(options))]
+
+    results = []
+    for i, option in enumerate(options):
+        if not isinstance(option, dict) or 'tags' not in option:
+            results.append((i, 0.0, Colors.RESET))
+            continue
+
+        score = _calculate_tag_compatibility(aggregated_tags, option['tags'])
+        color = _get_compatibility_color(score, high_threshold, medium_threshold)
+        results.append((i, score, color))
+
+    return results
 
 
 class SelectFromListModule(Module):
@@ -145,6 +358,34 @@ class SelectFromListModule(Module):
                 required=False,
                 default=None,
                 description="Path to usage history file. If not provided, uses workflow's history folder."
+            ),
+            ModuleInput(
+                name="show_compatibility",
+                type="boolean",
+                required=False,
+                default=False,
+                description="Whether to show compatibility highlighting based on previous selections"
+            ),
+            ModuleInput(
+                name="previous_selections",
+                type="array",
+                required=False,
+                default=None,
+                description="Array of previously selected option objects with tags for compatibility calculation"
+            ),
+            ModuleInput(
+                name="compatibility_high_threshold",
+                type="number",
+                required=False,
+                default=60.0,
+                description="Score threshold for high compatibility (green). Default: 60"
+            ),
+            ModuleInput(
+                name="compatibility_medium_threshold",
+                type="number",
+                required=False,
+                default=40.0,
+                description="Score threshold for medium compatibility (yellow). Default: 40"
             )
         ]
 
@@ -199,6 +440,10 @@ class SelectFromListModule(Module):
             track_usage = self.get_input_value(inputs, 'track_usage')
             history_key_format = self.get_input_value(inputs, 'history_key_format')
             history_file = self.get_input_value(inputs, 'history_file')
+            show_compatibility = self.get_input_value(inputs, 'show_compatibility')
+            previous_selections = self.get_input_value(inputs, 'previous_selections') or []
+            compatibility_high_threshold = self.get_input_value(inputs, 'compatibility_high_threshold')
+            compatibility_medium_threshold = self.get_input_value(inputs, 'compatibility_medium_threshold')
 
             # Validate track_usage requirements
             if track_usage and not history_key_format:
@@ -245,19 +490,51 @@ class SelectFromListModule(Module):
                 step_history = usage_history.get(step_id, {})
                 module_history = step_history.get(module_name, {})
 
+            # Calculate compatibility scores if enabled
+            compatibility_map = {}  # Maps option index to (score, color)
+            if show_compatibility and previous_selections:
+                compatibility_results = _calculate_option_compatibilities(
+                    options,
+                    previous_selections,
+                    compatibility_high_threshold,
+                    compatibility_medium_threshold
+                )
+                for idx, score, color in compatibility_results:
+                    compatibility_map[idx] = (score, color)
+
             # Display prompt
             context.logger.info(f"\n{prompt}")
 
             # Display options
             display_index = 1
             for i, option in enumerate(options):
-                # Get last used time if tracking is enabled
+                # Get last used time and time-based color if tracking is enabled
                 last_used_str = ""
+                time_color = Colors.RESET
                 if track_usage:
                     option_key = _get_option_key(option, history_key_format, is_tabular)
                     last_used = module_history.get(option_key)
                     if last_used:
                         last_used_str = f" (last: {_get_time_ago(last_used)})"
+                        time_color = _get_time_based_color(last_used)
+
+                # Get compatibility color if available
+                compat_color = Colors.RESET
+                compat_suffix = ""
+                if i in compatibility_map:
+                    score, compat_color = compatibility_map[i]
+                    # Always show score suffix for compatibility mode
+                    compat_suffix = f" [{int(score)}%]"
+
+                # Determine which color to use:
+                # - If compatibility is enabled and has a score, use compat_color
+                # - Otherwise if track_usage is enabled, use time_color
+                # - Otherwise no color
+                display_color = Colors.RESET
+                if show_compatibility and i in compatibility_map:
+                    display_color = compat_color
+                elif track_usage and time_color != Colors.RESET:
+                    display_color = time_color
 
                 if is_tabular:
                     # Format tabular data nicely
@@ -270,22 +547,22 @@ class SelectFromListModule(Module):
 
                     if show_index:
                         if description:
-                            context.logger.info(f"  {display_index}. {label} - {description}{last_used_str}")
+                            context.logger.info(f"  {display_color}{display_index}. {label} - {description}{compat_suffix}{last_used_str}{Colors.RESET}")
                         else:
-                            context.logger.info(f"  {display_index}. {label}{last_used_str}")
+                            context.logger.info(f"  {display_color}{display_index}. {label}{compat_suffix}{last_used_str}{Colors.RESET}")
                         display_index += 1
                     else:
                         if description:
-                            context.logger.info(f"  - {label} - {description}{last_used_str}")
+                            context.logger.info(f"  {display_color}- {label} - {description}{compat_suffix}{last_used_str}{Colors.RESET}")
                         else:
-                            context.logger.info(f"  - {label}{last_used_str}")
+                            context.logger.info(f"  {display_color}- {label}{compat_suffix}{last_used_str}{Colors.RESET}")
                 else:
                     # Regular string options
                     if show_index:
-                        context.logger.info(f"  {display_index}. {option}{last_used_str}")
+                        context.logger.info(f"  {display_color}{display_index}. {option}{compat_suffix}{last_used_str}{Colors.RESET}")
                         display_index += 1
                     else:
-                        context.logger.info(f"  - {option}{last_used_str}")
+                        context.logger.info(f"  {display_color}- {option}{compat_suffix}{last_used_str}{Colors.RESET}")
 
             # Build mapping from display index to actual index (for hidden options)
             # This needs to be done before building the input prompt

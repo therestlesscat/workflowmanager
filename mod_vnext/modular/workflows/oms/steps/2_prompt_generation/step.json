@@ -1,0 +1,288 @@
+{
+  "step_id": "prompt_generation",
+  "name": "Step {step_number}: Text-to-Image Prompt Generation",
+  "description": "Generate model-optimized image prompts for selected model groups",
+  "model_groups": {
+    "sora": {
+      "models": [
+        "SORA_2_A",
+        "SORA_1_A"
+      ],
+      "label": "Sora (2.0 & 1.0)",
+      "description": "Ultra-cinematic anime realism",
+      "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+      "schema": "schemas/2_image_generation/sora_schema.json"
+    },
+    "leonardo": {
+      "models": [
+        "PHOENIX_1_0_A",
+        "LEONARDO_ANIME_XL_A"
+      ],
+      "label": "Leonardo & Phoenix",
+      "description": "Vivid anime illustrations + filmic depth",
+      "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+      "schema": "schemas/2_image_generation/leonardo_schema.json"
+    },
+    "midjourney": {
+      "models": [
+        "MIDJOURNEY_A",
+        "MIDJOURNEY_B",
+        "MIDJOURNEY_A_PROSE",
+        "MIDJOURNEY_B_PROSE"
+      ],
+      "label": "Midjourney (Weighted & Prose)",
+      "description": "Structured weighted + natural prose prompts",
+      "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+      "schema": "schemas/2_image_generation/midjourney_schema.json"
+    },
+    "stable_diffusion": {
+      "models": [
+        "STABLE_DIFFUSION_A",
+        "STABLE_DIFFUSION_B",
+        "STABLE_DIFFUSION_C"
+      ],
+      "label": "Stable Diffusion (3 variants)",
+      "description": "Open-source generation",
+      "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+      "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
+    }
+  },
+  "default_groups": "",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 2: Text-to-Image Prompt Generation"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Select Model Groups for Prompt Generation"
+      }
+    },
+    {
+      "module_id": "display.status_header",
+      "inputs": {
+        "action": "set_step",
+        "step_id": "prompt_generation",
+        "step_name": "Step {step_number}: Text-to-Image Prompt Generation"
+      }
+    },
+    {
+      "module_id": "user.select_model_groups",
+      "inputs": {
+        "model_groups": {
+          "sora": {
+            "models": [
+              "SORA_2_A",
+              "SORA_1_A"
+            ],
+            "label": "Sora (2.0 & 1.0)",
+            "description": "Ultra-cinematic anime realism",
+            "prompt_instructions": "prompts/2_image_generation/sora_instructions.txt",
+            "schema": "schemas/2_image_generation/sora_schema.json"
+          },
+          "leonardo": {
+            "models": [
+              "PHOENIX_1_0_A",
+              "LEONARDO_ANIME_XL_A"
+            ],
+            "label": "Leonardo & Phoenix",
+            "description": "Vivid anime illustrations + filmic depth",
+            "prompt_instructions": "prompts/2_image_generation/leonardo_instructions.txt",
+            "schema": "schemas/2_image_generation/leonardo_schema.json"
+          },
+          "midjourney": {
+            "models": [
+              "MIDJOURNEY_A",
+              "MIDJOURNEY_B",
+              "MIDJOURNEY_A_PROSE",
+              "MIDJOURNEY_B_PROSE"
+            ],
+            "label": "Midjourney (Weighted & Prose)",
+            "description": "Structured weighted + natural prose prompts",
+            "prompt_instructions": "prompts/2_image_generation/midjourney_instructions.txt",
+            "schema": "schemas/2_image_generation/midjourney_schema.json"
+          },
+          "stable_diffusion": {
+            "models": [
+              "STABLE_DIFFUSION_A",
+              "STABLE_DIFFUSION_B",
+              "STABLE_DIFFUSION_C"
+            ],
+            "label": "Stable Diffusion (3 variants)",
+            "description": "Open-source generation",
+            "prompt_instructions": "prompts/2_image_generation/stable_diffusion_instructions.txt",
+            "schema": "schemas/2_image_generation/stable_diffusion_schema.json"
+          }
+        },
+        "default_groups": "",
+        "previous_selection": "$state.selected_image_groups"
+      },
+      "outputs_to_state": {
+        "selected_groups": "selected_image_groups",
+        "selected_models": "selected_image_models",
+        "group_details": "selected_image_group_details",
+        "model_count": "selected_image_model_count"
+      },
+      "name": "select_image_groups"
+    },
+    {
+      "module_id": "prompt.build_grouped_prompt",
+      "inputs": {
+        "shared_instructions_path": "prompts/2_image_generation/_shared_instructions.txt",
+        "group_details": "$state.selected_image_group_details",
+        "selected_groups": "$state.selected_image_groups"
+      },
+      "outputs_to_state": {
+        "merged_prompt": "dynamic_image_system_prompt"
+      },
+      "name": "build_image_prompt"
+    },
+    {
+      "module_id": "transform.build_dynamic_schema",
+      "inputs": {
+        "group_details": "$state.selected_image_group_details",
+        "selected_groups": "$state.selected_image_groups"
+      },
+      "outputs_to_state": {
+        "merged_schema": "dynamic_image_schema"
+      },
+      "name": "build_image_schema"
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Generating Prompts for {model_count} Models",
+        "variables": {
+          "model_count": "$state.selected_image_model_count"
+        }
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/image_prompts_generation_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": "$state.dynamic_image_schema",
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_prompt_engineer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "content": "$state.dynamic_image_system_prompt",
+            "type": "state"
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "text"
+          }
+        ],
+        "cache_system_message": true
+      },
+      "outputs_to_state": {
+        "response": "generated_prompts_raw"
+      },
+      "name": "generate_prompts_api"
+    },
+    {
+      "module_id": "prompt.assemble_weighted_prompts",
+      "inputs": {
+        "prompts_data": "$state.generated_prompts_raw",
+        "style_prefix": "Art style: anime/ghibli/lofi style, cel shading.",
+        "suffix_params": "--niji 6 --ar 2:3 --style raw --stylize 300"
+      },
+      "outputs_to_state": {
+        "assembled_prompts": "generated_prompts"
+      },
+      "name": "assemble_mj_prompts"
+    },
+    {
+      "module_id": "transform.build_review_groups",
+      "inputs": {
+        "selected_groups": "$state.selected_image_groups",
+        "group_details": "$state.selected_image_group_details"
+      },
+      "outputs_to_state": {
+        "review_groups": "image_review_groups"
+      },
+      "name": "build_image_review_groups"
+    },
+    {
+      "module_id": "user.review_grouped_prompts",
+      "inputs": {
+        "prompts": "$state.generated_prompts",
+        "groups": "$state.image_review_groups",
+        "title": "Review Generated Text-to-Image Prompts"
+      },
+      "outputs_to_state": {
+        "accepted": "prompts_accepted",
+        "retry_requested": "prompts_retry_requested",
+        "retry_groups": "prompts_retry_groups"
+      },
+      "retryable": {
+        "enabled": true,
+        "modifiable_params": [
+          "temperature"
+        ],
+        "feedback": {
+          "enabled": true,
+          "group_based": true,
+          "template_variable": "prompt_retry_feedback",
+          "display_label": "Provide feedback for selected group"
+        },
+        "jump_back_options": {
+          "reselect_models": {
+            "description": "Go back to model group selection",
+            "target_step_id": "prompt_generation",
+            "target_module_name": "select_image_groups"
+          },
+          "restart_full": {
+            "description": "Start over - regenerate aesthetic concepts and ideas",
+            "target_step_id": "user_input",
+            "target_module_name": "aesthetic_concepts_api"
+          },
+          "restart_idea": {
+            "description": "Pick different idea from existing aesthetic concepts",
+            "target_step_id": "user_input",
+            "target_module_name": "select_concept"
+          }
+        },
+        "target_module_name": "generate_prompts_api"
+      },
+      "name": "review_prompts"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.generated_prompts",
+        "file_path": "generated_prompts.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "3.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator"
+  },
+  "compatibility_categories": {
+    "energy": {
+      "description": "Energy level and dynamism",
+      "tags": [
+        "stillness",
+        "low_energy",
+        "calm_energy",
+        "moderate_energy",
+        "high_energy",
+        "dynamic_energy"
+      ],
+      "min_tags_required": 2
+    },
+    "warmth": {
+      "description": "Emotional temperature",
+      "tags": [
+        "cool",
+        "neutral_temp",
+        "warm",
+        "very_warm"
+      ],
+      "min_tags_required": 2
+    },
+    "mood": {
+      "description": "Emotional quality",
+      "tags": [
+        "melancholic",
+        "bittersweet",
+        "tender",
+        "peaceful",
+        "hopeful",
+        "joyful"
+      ],
+      "min_tags_required": 2
+    },
+    "focus": {
+      "description": "Direction of attention",
+      "tags": [
+        "inner_focus",
+        "balanced_focus",
+        "outer_focus"
+      ],
+      "min_tags_required": 1
+    },
+    "weight": {
+      "description": "Emotional gravity",
+      "tags": [
+        "heavy",
+        "grounded",
+        "light",
+        "airy"
+      ],
+      "min_tags_required": 2
+    },
+    "tempo": {
+      "description": "Pacing and rhythm",
+      "tags": [
+        "slow",
+        "medium",
+        "fast"
+      ],
+      "min_tags_required": 1
+    }
+  },
+  "config": {},
+  "steps": [
+    {
+      "$ref": "steps/1_user_input/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/2_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/3_image_analysis/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/4_video_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/5_text_overlays/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/6_titles_descriptions/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/7_text_colors/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/8_music_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/9_workflow_summary/step.json",
+      "type": "json"
+    }
+  ]
+}

@@ -54,6 +54,13 @@ class ReviewVideoPromptsModule(Module):
                 required=False,
                 default={},
                 description="Jump back options for navigation"
+            ),
+            ModuleInput(
+                name="display_config",
+                type="object",
+                required=False,
+                default={},
+                description="Display configuration: group_separator, item_separator, colors"
             )
         ]
 
@@ -131,23 +138,108 @@ class ReviewVideoPromptsModule(Module):
                     'midjourney_animate': 'Midjourney Animate'
                 }
 
+            # Get display config
+            display_config = self.get_input_value(inputs, 'display_config') or {}
+
+            # ANSI color codes
+            COLORS = {
+                "cyan": "\033[96m",
+                "yellow": "\033[93m",
+                "green": "\033[92m",
+                "magenta": "\033[95m",
+                "blue": "\033[94m",
+                "red": "\033[91m",
+                "white": "\033[97m",
+                "reset": "\033[0m",
+                "dim": "\033[2m"
+            }
+
+            # Get config values with defaults
+            group_sep_char = display_config.get('group_separator_char', '=')
+            group_sep_len = display_config.get('group_separator_length', 80)
+            group_sep_color = display_config.get('group_separator_color', 'cyan')
+
+            item_sep_char = display_config.get('item_separator_char', '─')
+            item_sep_len = display_config.get('item_separator_length', 60)
+            item_sep_color = display_config.get('item_separator_color', 'yellow')
+
+            label_color = display_config.get('label_color', 'green')
+            show_length = display_config.get('show_length', True)
+
+            # Helper to get color code
+            def get_color(name):
+                return COLORS.get(name, '')
+
+            RESET = COLORS['reset']
+            DIM = COLORS['dim']
+
             # Display prompts grouped
             group_names = []
             for idx, (group_key, group_label) in enumerate(groups.items(), 1):
                 group_names.append(group_key)
-                context.logger.info(f"\n{idx}. {group_label.upper()} PROMPTS")
-                context.logger.info("-" * 80)
+
+                # Section header with colored separator
+                sep_color = get_color(group_sep_color)
+                context.logger.info("")
+                context.logger.info(f"{sep_color}{group_sep_char * group_sep_len}{RESET}")
+                context.logger.info(f"{sep_color}  {idx}. {group_label.upper()} PROMPTS{RESET}")
+                context.logger.info(f"{sep_color}{group_sep_char * group_sep_len}{RESET}")
 
                 group_data = prompts.get(group_key, {})
                 if group_data:
-                    for key, value in group_data.items():
-                        context.logger.info(f"\n{key.replace('_', ' ').title()}:")
-                        context.logger.info("-" * 40)
+                    # Sort keys to group prompts logically (a, b, c, full with their negatives)
+                    sorted_keys = sorted(group_data.keys(), key=lambda k: (
+                        0 if 'prompt_a' in k and 'standalone' not in k else
+                        1 if 'prompt_a_standalone' in k else
+                        2 if 'negative_a' in k else
+                        3 if 'prompt_b' in k and 'standalone' not in k else
+                        4 if 'prompt_b_standalone' in k else
+                        5 if 'negative_b' in k else
+                        6 if 'prompt_c' in k and 'standalone' not in k else
+                        7 if 'prompt_c_standalone' in k else
+                        8 if 'negative_c' in k else
+                        9 if 'prompt_full' in k else
+                        10 if 'negative_full' in k else 99
+                    ))
+
+                    current_section = None
+                    for key in sorted_keys:
+                        value = group_data[key]
+
+                        # Determine section (A, B, C, Full) and add separator when section changes
+                        if '_a' in key:
+                            section = 'A'
+                        elif '_b' in key:
+                            section = 'B'
+                        elif '_c' in key:
+                            section = 'C'
+                        elif 'full' in key:
+                            section = 'FULL'
+                        else:
+                            section = None
+
+                        if section and section != current_section:
+                            if current_section is not None:
+                                # Add separator between prompt sections
+                                item_color = get_color(item_sep_color)
+                                context.logger.info("")
+                                context.logger.info(f"{item_color}{item_sep_char * item_sep_len}{RESET}")
+                            current_section = section
+
+                        # Format the key name nicely
+                        display_key = key.replace('_', ' ').title()
+                        lbl_color = get_color(label_color)
+                        context.logger.info(f"\n{lbl_color}{display_key}:{RESET}")
+
                         # Display with line breaks for readability
                         if value:
                             for line in str(value).split('\n'):
                                 context.logger.info(line)
-                            context.logger.info(f"\n(Length: {len(str(value))} characters)")
+                            if show_length:
+                                context.logger.info(f"{DIM}(Length: {len(str(value))} characters){RESET}")
+
+                # Add visual gap after group
+                context.logger.info("")
 
             # Get jump_back_options
             jump_back_options = self.get_input_value(inputs, 'jump_back_options')

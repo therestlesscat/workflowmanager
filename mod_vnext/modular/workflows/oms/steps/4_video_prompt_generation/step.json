@@ -1,0 +1,257 @@
+{
+  "step_id": "video_prompt_generation",
+  "name": "Step {step_number}: Image → Video Generation",
+  "description": "Generate video prompts for selected model groups using analyzed motion elements",
+  "model_groups": {
+    "motion_2_0": {
+      "models": [
+        "MOTION_2_0"
+      ],
+      "label": "Motion 2.0",
+      "description": "Advanced motion synthesis (4 variants)",
+      "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+      "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+    },
+    "midjourney_animate": {
+      "models": [
+        "MIDJOURNEY_ANIMATE"
+      ],
+      "label": "Midjourney Animate",
+      "description": "Midjourney video generation (2 variants)",
+      "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+      "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+    }
+  },
+  "default_groups": "",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 4: Video Prompt Generation"
+      }
+    },
+    {
+      "module_id": "display.status_header",
+      "inputs": {
+        "action": "set_step",
+        "step_id": "video_prompt_generation",
+        "step_name": "Step {step_number}: Video Prompt Generation"
+      }
+    },
+    {
+      "module_id": "user.select_motion_anchors",
+      "inputs": {
+        "planned_anchors": "$state.scene_summary.scene_summary.animation_plan",
+        "detected_anchors": "$state.image_analysis.motion_elements.detected_elements",
+        "prompt": "Select which motion anchors to use for video prompts (select multiple with spaces or commas)"
+      },
+      "outputs_to_state": {
+        "selected_anchors": "selected_motion_anchors",
+        "selected_anchor_descriptions": "selected_motion_anchor_descriptions"
+      },
+      "name": "select_motion_anchors"
+    },
+    {
+      "module_id": "user.select_model_groups",
+      "inputs": {
+        "model_groups": {
+          "motion_2_0": {
+            "models": [
+              "MOTION_2_0"
+            ],
+            "label": "Motion 2.0",
+            "description": "Advanced motion synthesis (4 variants)",
+            "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
+            "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+          },
+          "midjourney_animate": {
+            "models": [
+              "MIDJOURNEY_ANIMATE"
+            ],
+            "label": "Midjourney Animate",
+            "description": "Midjourney video generation (2 variants)",
+            "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
+            "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+          }
+        },
+        "default_groups": "",
+        "prompt": "Select video model groups to generate prompts for",
+        "multi_select": true,
+        "min_selections": 1
+      },
+      "outputs_to_state": {
+        "selected_groups": "selected_video_groups",
+        "selected_models": "selected_video_models",
+        "group_details": "selected_video_group_details",
+        "model_count": "selected_video_model_count"
+      },
+      "name": "select_video_groups"
+    },
+    {
+      "module_id": "prompt.build_grouped_prompt",
+      "inputs": {
+        "shared_instructions_path": "prompts/4_video_generation/_shared_instructions.txt",
+        "selected_groups": "$state.selected_video_groups",
+        "group_details": "$state.selected_video_group_details"
+      },
+      "outputs_to_state": {
+        "merged_prompt": "dynamic_video_system_prompt"
+      },
+      "name": "build_video_prompt"
+    },
+    {
+      "module_id": "transform.build_dynamic_schema",
+      "inputs": {
+        "selected_groups": "$state.selected_video_groups",
+        "group_details": "$state.selected_video_group_details"
+      },
+      "outputs_to_state": {
+        "merged_schema": "dynamic_video_schema"
+      },
+      "name": "build_video_schema"
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Generating Video Prompts from Image"
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "$ref": "prompts/video_animation_prompts_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": "$state.dynamic_video_schema",
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_prompt_engineer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "content": "$state.image_path",
+            "type": "image"
+          },
+          {
+            "content": "# SELECTED MOTION ANCHORS (Use These)\nThe user has selected the following motion anchors to animate. Use ONLY these elements:\n\n$state.selected_motion_anchor_descriptions",
+            "type": "state"
+          },
+          {
+            "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n$state.image_analysis.motion_elements.all_potential_elements",
+            "type": "state"
+          },
+          {
+            "content": "$state.dynamic_video_system_prompt",
+            "type": "state"
+          }
+        ],
+        "cache_system_message": true
+      },
+      "outputs_to_state": {
+        "response": "video_prompts"
+      },
+      "name": "generate_video_prompts_api"
+    },
+    {
+      "module_id": "transform.build_video_review_groups",
+      "inputs": {
+        "selected_groups": "$state.selected_video_groups",
+        "group_details": "$state.selected_video_group_details"
+      },
+      "outputs_to_state": {
+        "review_groups": "video_review_groups"
+      },
+      "name": "build_video_review_groups"
+    },
+    {
+      "module_id": "user.review_video_prompts",
+      "inputs": {
+        "prompts": "$state.video_prompts",
+        "groups": "$state.video_review_groups",
+        "title": "Generated Video Prompts",
+        "display_config": {
+          "group_separator_char": "=",
+          "group_separator_length": 80,
+          "group_separator_color": "cyan",
+          "item_separator_char": "─",
+          "item_separator_length": 60,
+          "item_separator_color": "yellow",
+          "label_color": "green",
+          "show_length": true
+        }
+      },
+      "outputs_to_state": {
+        "accepted": "video_prompts_accepted",
+        "retry_requested": "video_prompts_retry_requested",
+        "retry_groups": "video_prompts_retry_groups"
+      },
+      "retryable": {
+        "enabled": true,
+        "modifiable_params": [
+          "temperature"
+        ],
+        "feedback": {
+          "enabled": true,
+          "group_based": true,
+          "template_variable": "video_retry_feedback",
+          "display_label": "Provide feedback for selected group"
+        },
+        "jump_back_options": {
+          "reselect_models": {
+            "description": "Go back to model group selection",
+            "target_step_id": "video_prompt_generation",
+            "target_module_name": "select_video_groups"
+          },
+          "restart_prompts": {
+            "description": "Go back to text-to-image prompts review (Step 2)",
+            "target_step_id": "prompt_generation",
+            "target_module_name": "review_prompts"
+          },
+          "restart_full": {
+            "description": "Start over - regenerate aesthetic concepts and ideas",
+            "target_step_id": "user_input",
+            "target_module_name": "aesthetic_concepts_api"
+          },
+          "restart_idea": {
+            "description": "Pick different idea from existing aesthetic concepts",
+            "target_step_id": "user_input",
+            "target_module_name": "select_concept"
+          }
+        },
+        "target_module_name": "generate_video_prompts_api"
+      },
+      "name": "review_video_prompts"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.video_prompts",
+        "file_path": "video_prompts.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    }
+  ]
+}

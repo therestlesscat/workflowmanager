@@ -10,16 +10,25 @@
             "prompt_a": {
               "type": "string"
             },
+            "prompt_a_standalone": {
+              "type": "string"
+            },
             "negative_a": {
               "type": "string"
             },
             "prompt_b": {
               "type": "string"
             },
+            "prompt_b_standalone": {
+              "type": "string"
+            },
             "negative_b": {
               "type": "string"
             },
             "prompt_c": {
+              "type": "string"
+            },
+            "prompt_c_standalone": {
               "type": "string"
             },
             "negative_c": {
@@ -34,10 +43,13 @@
           },
           "required": [
             "prompt_a",
+            "prompt_a_standalone",
             "negative_a",
             "prompt_b",
+            "prompt_b_standalone",
             "negative_b",
             "prompt_c",
+            "prompt_c_standalone",
             "negative_c",
             "prompt_full",
             "negative_full"

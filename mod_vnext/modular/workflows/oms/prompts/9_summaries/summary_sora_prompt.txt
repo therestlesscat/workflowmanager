@@ -10,8 +10,14 @@ Phoenix 1.0 Prompt:
 Leonardo Anime XL Prompt:
 {{leonardo}}
 
-Midjourney A (Cinematic):
+Midjourney A (Weighted):
 {{mj_a}}
 
-Midjourney B (Stability):
+Midjourney B (Weighted):
 {{mj_b}}
+
+Midjourney A (Prose):
+{{mj_a_prose}}
+
+Midjourney B (Prose):
+{{mj_b_prose}}

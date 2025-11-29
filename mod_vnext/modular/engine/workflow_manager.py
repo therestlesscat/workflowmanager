@@ -68,7 +68,13 @@ class WorkflowManager:
 
         # Initialize core components
         self.state = StateManager(state_path)
-        self.resolver = ParameterResolver(self.state, base_dir=self.workflow_dir)
+
+        # Load config: merge workflow-embedded config with external config.json
+        workflow_config = self.workflow.get('config', {})
+        external_config = self._load_external_config()
+        merged_config = {**external_config, **workflow_config}  # workflow config takes precedence
+
+        self.resolver = ParameterResolver(self.state, base_dir=self.workflow_dir, config=merged_config)
         self.registry = ModuleRegistry()
 
         # Ensure workflow_dir is in services
@@ -79,7 +85,7 @@ class WorkflowManager:
             state_manager=self.state,
             parameter_resolver=self.resolver,
             services=services_dict,
-            config=self.workflow.get('config', {})
+            config=merged_config
         )
 
         # Initialize retry manager
@@ -133,7 +139,124 @@ class WorkflowManager:
             raise FileNotFoundError(f"Workflow file not found: {path}")
 
         with open(path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+            workflow = json.load(f)
+
+        # Resolve step references (supports external step files)
+        return self._resolve_step_references(workflow, os.path.dirname(os.path.abspath(path)))
+
+    def _resolve_step_references(self, workflow: Dict[str, Any], workflow_dir: str) -> Dict[str, Any]:
+        """
+        Resolve $ref in steps array, loading external step files.
+
+        Supports both inline steps and external step file references:
+        - Inline: {"step_id": "...", "modules": [...]}
+        - External: {"$ref": "steps/1_user_input/step.json", "type": "json"}
+
+        Args:
+            workflow: Workflow dictionary
+            workflow_dir: Directory containing the workflow file
+
+        Returns:
+            Workflow with resolved step references
+        """
+        steps = workflow.get('steps', [])
+        resolved_steps = []
+
+        for step in steps:
+            if isinstance(step, dict) and '$ref' in step:
+                # Load step from external file
+                step_content = self._load_step_file(step['$ref'], workflow_dir)
+                resolved_steps.append(step_content)
+            else:
+                # Inline step, use as-is
+                resolved_steps.append(step)
+
+        workflow['steps'] = resolved_steps
+        return workflow
+
+    def _load_step_file(self, step_path: str, workflow_dir: str) -> Dict[str, Any]:
+        """
+        Load step file and adjust relative $ref paths.
+
+        When a step is loaded from an external file (e.g., steps/1_user_input/step.json),
+        any $ref paths within that step are relative to the step file's directory.
+        This method adjusts those paths to be relative to the workflow root directory.
+
+        Args:
+            step_path: Path to step file (relative to workflow directory)
+            workflow_dir: Directory containing the workflow file
+
+        Returns:
+            Step dictionary with adjusted $ref paths
+        """
+        full_path = os.path.join(workflow_dir, step_path)
+
+        if not os.path.exists(full_path):
+            raise FileNotFoundError(f"Step file not found: {step_path} (resolved to: {full_path})")
+
+        with open(full_path, 'r', encoding='utf-8') as f:
+            step_content = json.load(f)
+
+        # Adjust all $ref paths to be relative to workflow root
+        step_rel_dir = os.path.dirname(step_path)  # e.g., "steps/1_user_input"
+        if step_rel_dir:
+            step_content = self._adjust_ref_paths(step_content, step_rel_dir)
+
+        return step_content
+
+    def _adjust_ref_paths(self, obj: Any, prefix: str) -> Any:
+        """
+        Recursively adjust $ref paths by prepending step directory.
+
+        Converts relative paths in step files to be relative to workflow root.
+        For example, if a step at "steps/1_user_input/step.json" references
+        "prompts/foo.txt", this becomes "steps/1_user_input/prompts/foo.txt".
+
+        Args:
+            obj: Object to process (dict, list, or primitive)
+            prefix: Directory prefix to prepend (e.g., "steps/1_user_input")
+
+        Returns:
+            Object with adjusted $ref paths
+        """
+        if isinstance(obj, dict):
+            result = {}
+            for k, v in obj.items():
+                if k == '$ref' and isinstance(v, str) and not v.startswith('/') and not os.path.isabs(v):
+                    # Prepend step directory to relative path
+                    result[k] = os.path.join(prefix, v).replace('\\', '/')
+                else:
+                    result[k] = self._adjust_ref_paths(v, prefix)
+            return result
+        elif isinstance(obj, list):
+            return [self._adjust_ref_paths(item, prefix) for item in obj]
+        return obj
+
+    def _load_external_config(self) -> Dict[str, Any]:
+        """
+        Load external config.json file. Searches in order:
+        1. Workflow directory (e.g., modular/workflows/oms/config.json)
+        2. Modular root directory (e.g., modular/config.json)
+
+        Returns:
+            Config dictionary, or empty dict if file doesn't exist
+        """
+        # Search paths in priority order
+        search_paths = [
+            os.path.join(self.workflow_dir, 'config.json'),  # Workflow-specific config
+            os.path.join(self.workflow_dir, '..', '..', 'config.json'),  # modular/config.json (from workflows/oms/)
+        ]
+
+        for config_path in search_paths:
+            config_path = os.path.normpath(config_path)
+            if os.path.exists(config_path):
+                try:
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        return json.load(f)
+                except Exception:
+                    continue
+
+        return {}
 
     def _build_module_name_map(self) -> Dict[str, Dict[str, int]]:
         """
