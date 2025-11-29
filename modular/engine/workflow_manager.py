@@ -26,7 +26,11 @@ from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 from .execution_context import ExecutionContext
 from .retry_manager import RetryManager
-from .interaction_handler import InteractionHandler, CLIInteractionHandler, APIInteractionHandler
+# Import interaction handlers from tui package (outside modular)
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+from tui import InteractionHandler, CLIInteractionHandler, APIInteractionHandler
 
 
 class WorkflowManager:
