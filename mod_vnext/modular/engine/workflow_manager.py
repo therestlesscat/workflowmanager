@@ -20,12 +20,13 @@ See DESIGN_PRINCIPLES.md for full guidelines.
 import json
 import os
 from typing import Dict, Any, Optional
-from .module_interface import Module
+from .module_interface import Module, InteractionRequest, InteractionResponse
 from .module_registry import ModuleRegistry
 from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 from .execution_context import ExecutionContext
 from .retry_manager import RetryManager
+from .interaction_handler import InteractionHandler, CLIInteractionHandler, APIInteractionHandler
 
 
 class WorkflowManager:
@@ -43,7 +44,9 @@ class WorkflowManager:
         state_path: Optional[str] = None,
         services: Optional[Dict[str, Any]] = None,
         status_port: Optional[int] = None,
-        project_folder: Optional[str] = None
+        project_folder: Optional[str] = None,
+        interaction_handler: Optional[InteractionHandler] = None,
+        api_mode: bool = False
     ):
         """
         Initialize workflow manager
@@ -54,6 +57,8 @@ class WorkflowManager:
             services: Optional dictionary of services to provide to modules
             status_port: Optional port for centralized status server
             project_folder: Optional project folder path for status display
+            interaction_handler: Optional custom interaction handler (defaults to CLI)
+            api_mode: If True, use APIInteractionHandler instead of CLI
         """
         self.workflow_path = workflow_path
         self.workflow = self._load_workflow(workflow_path)
@@ -90,6 +95,19 @@ class WorkflowManager:
 
         # Initialize retry manager
         self.retry_manager = RetryManager(self.context)
+
+        # Initialize interaction handler
+        self.api_mode = api_mode
+        if interaction_handler:
+            self.interaction_handler = interaction_handler
+        elif api_mode:
+            self.interaction_handler = APIInteractionHandler()
+        else:
+            self.interaction_handler = CLIInteractionHandler(self.context)
+
+        # For API mode, track pending interaction
+        self.pending_interaction: Optional[InteractionRequest] = None
+        self.pending_module_context: Optional[Dict[str, Any]] = None
 
         # Register modules (would be auto-discovered in full implementation)
         self.registry.discover_modules()
@@ -1673,7 +1691,8 @@ class WorkflowManager:
         self,
         module_id: str,
         module_config: Dict[str, Any],
-        module_outputs: Dict[str, Any]
+        module_outputs: Dict[str, Any],
+        interaction_response: Optional[InteractionResponse] = None
     ) -> tuple[bool, Dict[str, Any]]:
         """
         Execute a module once (used by both retry and non-retry paths)
@@ -1682,6 +1701,7 @@ class WorkflowManager:
             module_id: Module identifier
             module_config: Module configuration
             module_outputs: Outputs from previous modules
+            interaction_response: Optional pre-provided response for interactive modules
 
         Returns:
             Tuple of (success, output_dict)
@@ -1706,9 +1726,43 @@ class WorkflowManager:
                 self.context.logger.error(f"Module '{module_id}' validation failed: {error_msg}")
                 return False, {}
 
-            # Execute module
+            # Execute module - check if it requires interaction
             self.context.logger.debug(f"Executing module: {module_id}")
-            outputs = module.execute(resolved_inputs, self.context)
+
+            if module.requires_interaction():
+                # Interactive module - use two-phase execution
+                if interaction_response is not None:
+                    # Response provided (API mode resume or pre-collected)
+                    outputs = module.execute_with_response(resolved_inputs, self.context, interaction_response)
+                else:
+                    # Need to collect interaction
+                    interaction_request = module.get_interaction_request(resolved_inputs, self.context)
+
+                    if interaction_request:
+                        # Use interaction handler to get response
+                        response = self.interaction_handler.handle(interaction_request)
+
+                        # Check for API mode awaiting input
+                        if self.api_mode and response.value == "__AWAITING_INPUT__":
+                            # Store context for later resume
+                            self.pending_interaction = interaction_request
+                            self.pending_module_context = {
+                                'module_id': module_id,
+                                'module_config': module_config,
+                                'module_outputs': module_outputs,
+                                'resolved_inputs': resolved_inputs
+                            }
+                            # Return special marker
+                            return True, {'__awaiting_interaction__': True}
+
+                        # Execute with collected response
+                        outputs = module.execute_with_response(resolved_inputs, self.context, response)
+                    else:
+                        # Module returned no request, use legacy execute
+                        outputs = module.execute(resolved_inputs, self.context)
+            else:
+                # Non-interactive module - direct execution
+                outputs = module.execute(resolved_inputs, self.context)
 
             # Store resolved inputs in outputs for retry history
             # Use a module-specific key that won't conflict with other modules
@@ -1730,6 +1784,128 @@ class WorkflowManager:
             self.context.logger.error(f"Module '{module_id}' execution failed: {e}")
             return False, {}
 
+
+    # =========================================================================
+    # API Mode Methods - For web API integration
+    # =========================================================================
+
+    def get_pending_interaction(self) -> Optional[Dict[str, Any]]:
+        """
+        Get the pending interaction request (API mode).
+
+        When running in API mode, interactive modules pause execution and
+        return control to the caller. This method returns the interaction
+        request that needs user input.
+
+        Returns:
+            Dictionary with interaction request data, or None if no pending interaction
+        """
+        if not self.pending_interaction:
+            return None
+
+        # Convert InteractionRequest to dict for JSON serialization
+        req = self.pending_interaction
+        return {
+            'interaction_type': req.interaction_type.value,
+            'interaction_id': req.interaction_id,
+            'title': req.title,
+            'prompt': req.prompt,
+            'description': req.description,
+            'options': [
+                {
+                    'id': opt.id,
+                    'label': opt.label,
+                    'description': opt.description,
+                    'metadata': opt.metadata
+                }
+                for opt in req.options
+            ],
+            'min_selections': req.min_selections,
+            'max_selections': req.max_selections,
+            'allow_custom': req.allow_custom,
+            'default_selection': req.default_selection,
+            'groups': req.groups,
+            'display_data': req.display_data,
+            'multiline': req.multiline,
+            'placeholder': req.placeholder,
+            'default_value': req.default_value,
+            'allow_empty': req.allow_empty,
+            'yes_label': req.yes_label,
+            'no_label': req.no_label,
+            'default_confirm': req.default_confirm,
+            'extra_options': [
+                {
+                    'id': opt.id,
+                    'label': opt.label,
+                    'description': opt.description,
+                    'metadata': opt.metadata
+                }
+                for opt in req.extra_options
+            ],
+            'context': req.context
+        }
+
+    def submit_interaction_response(self, response_data: Dict[str, Any]) -> tuple[bool, Dict[str, Any]]:
+        """
+        Submit a response to a pending interaction (API mode).
+
+        Args:
+            response_data: Dictionary containing the user's response:
+                - interaction_id: Must match pending interaction
+                - value: Response value (varies by type)
+                - selected_indices: For selection types
+                - selected_options: For selection types (list of option dicts)
+                - custom_value: For custom input
+                - cancelled: True if user cancelled
+                - retry_requested: True if retry was requested
+                - retry_groups: List of groups to retry
+                - jump_back_requested: True if jump back requested
+                - jump_back_target: Target for jump back
+
+        Returns:
+            Tuple of (success, output_dict) from module execution
+        """
+        if not self.pending_interaction or not self.pending_module_context:
+            return False, {'error': 'No pending interaction'}
+
+        # Validate interaction_id matches
+        if response_data.get('interaction_id') != self.pending_interaction.interaction_id:
+            return False, {'error': 'Interaction ID mismatch'}
+
+        # Build InteractionResponse from data
+        response = InteractionResponse(
+            interaction_id=response_data.get('interaction_id', ''),
+            value=response_data.get('value'),
+            selected_indices=response_data.get('selected_indices', []),
+            selected_options=response_data.get('selected_options', []),
+            custom_value=response_data.get('custom_value'),
+            cancelled=response_data.get('cancelled', False),
+            retry_requested=response_data.get('retry_requested', False),
+            retry_groups=response_data.get('retry_groups', []),
+            jump_back_requested=response_data.get('jump_back_requested', False),
+            jump_back_target=response_data.get('jump_back_target', '')
+        )
+
+        # Clear pending state
+        ctx = self.pending_module_context
+        self.pending_interaction = None
+        self.pending_module_context = None
+
+        # Resume module execution with response
+        return self._execute_module_once(
+            ctx['module_id'],
+            ctx['module_config'],
+            ctx['module_outputs'],
+            interaction_response=response
+        )
+
+    def has_pending_interaction(self) -> bool:
+        """Check if there's a pending interaction waiting for response."""
+        return self.pending_interaction is not None
+
+    # =========================================================================
+    # Utility Methods
+    # =========================================================================
 
     def _get_nested_value(self, obj: Dict[str, Any], path: str) -> Any:
         """
