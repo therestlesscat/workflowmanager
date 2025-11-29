@@ -8,19 +8,18 @@ It's separate from the core modular engine to allow:
 - Easier testing of core logic without UI
 
 Components:
-- InteractionHandler: Abstract base for handling user interactions
 - CLIInteractionHandler: Console-based interaction rendering
 - APIInteractionHandler: For web API mode (stores request, returns control)
+
+Note: The abstract InteractionHandler base class is in modular.engine.interaction_handler
 """
 
 from .interaction_handler import (
-    InteractionHandler,
     CLIInteractionHandler,
     APIInteractionHandler
 )
 
 __all__ = [
-    'InteractionHandler',
     'CLIInteractionHandler',
     'APIInteractionHandler'
 ]

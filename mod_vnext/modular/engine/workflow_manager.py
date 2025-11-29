@@ -26,11 +26,7 @@ from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 from .execution_context import ExecutionContext
 from .retry_manager import RetryManager
-# Import interaction handlers from tui package (outside modular)
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
-from tui import InteractionHandler, CLIInteractionHandler, APIInteractionHandler
+from .interaction_handler import InteractionHandler
 
 
 class WorkflowManager:
@@ -100,14 +96,9 @@ class WorkflowManager:
         # Initialize retry manager
         self.retry_manager = RetryManager(self.context)
 
-        # Initialize interaction handler
+        # Initialize interaction handler (must be provided or created by caller)
         self.api_mode = api_mode
-        if interaction_handler:
-            self.interaction_handler = interaction_handler
-        elif api_mode:
-            self.interaction_handler = APIInteractionHandler()
-        else:
-            self.interaction_handler = CLIInteractionHandler(self.context)
+        self.interaction_handler = interaction_handler  # Can be None if no interactive modules
 
         # For API mode, track pending interaction
         self.pending_interaction: Optional[InteractionRequest] = None
@@ -1738,8 +1729,12 @@ class WorkflowManager:
                 if interaction_response is not None:
                     # Response provided (API mode resume or pre-collected)
                     outputs = module.execute_with_response(resolved_inputs, self.context, interaction_response)
+                elif self.interaction_handler is None:
+                    # No handler provided - fall back to legacy execute()
+                    # This maintains backward compatibility with CLI mode
+                    outputs = module.execute(resolved_inputs, self.context)
                 else:
-                    # Need to collect interaction
+                    # Need to collect interaction via handler
                     interaction_request = module.get_interaction_request(resolved_inputs, self.context)
 
                     if interaction_request:
