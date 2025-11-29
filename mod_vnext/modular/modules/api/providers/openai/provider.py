@@ -547,7 +547,7 @@ class OpenAIProvider(LLMProviderBase):
     def _update_status_display(self, model: str, usage: Dict, context):
         """Update the status display with token usage."""
         try:
-            from engine.status_display import get_status_display
+            from engine.workflow_status import get_status_display
             display = get_status_display()
             display.add_tokens(
                 usage["prompt_tokens"],

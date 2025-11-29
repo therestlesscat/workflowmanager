@@ -391,7 +391,7 @@ class WorkflowManager:
             # Get status display state if available
             status_display_state = None
             try:
-                from engine.status_display import get_status_display
+                from engine.workflow_status import get_status_display
                 display = get_status_display()
                 status_display_state = display.get_state()
             except Exception:
@@ -800,7 +800,7 @@ class WorkflowManager:
                     self.context.logger.info(f"Connected to status server on port {self.status_port}")
                     print(f"[DEBUG] Connected successfully! project_id={self.status_client.client.project_id}")
                     # Register status_client with StatusDisplay so updates get forwarded
-                    from engine.status_display import get_status_display
+                    from engine.workflow_status import get_status_display
                     local_display = get_status_display()
                     print(f"[DEBUG] Registering forwarder with StatusDisplay...")
                     local_display.set_status_client_forwarder(self.status_client)
@@ -821,7 +821,7 @@ class WorkflowManager:
         # Initialize status display (router is already started by run_workflow.py)
         # Load status display state on resume
         try:
-            from engine.status_display import get_status_display
+            from engine.workflow_status import get_status_display
 
             router = self.context.router  # Use the router passed in via context
             display = get_status_display()
