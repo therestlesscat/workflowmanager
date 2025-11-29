@@ -196,12 +196,24 @@ def main():
         try:
             print("Initializing workflow manager...")
 
+            # NOTE: We don't pass an interaction_handler here.
+            # When interaction_handler=None, workflow_manager falls back to
+            # the legacy execute() method in each module, which handles its own UI.
+            #
+            # To use the new TUI interaction handler system:
+            #   import sys as sys_module
+            #   sys_module.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+            #   from tui import CLIInteractionHandler
+            #   interaction_handler = CLIInteractionHandler()  # Uses print/input fallback
+            #   manager = WorkflowManager(..., interaction_handler=interaction_handler)
+
             manager = WorkflowManager(
                 workflow_path=workflow_path,
                 state_path=os.path.join(ws_folder, 'workflow_state.json'),
                 services=services,
                 status_port=args.status_port,
                 project_folder=project_folder
+                # interaction_handler=None means use legacy execute() in modules
             )
 
             print("Starting workflow execution...")
