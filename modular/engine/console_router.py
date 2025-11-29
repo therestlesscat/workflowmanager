@@ -28,7 +28,7 @@ class ConsoleRouter:
         """
         # Get or create status display reference (for compatibility)
         if status_display is None:
-            from engine.status_display import get_status_display
+            from engine.workflow_status import get_status_display
             self.status_display = get_status_display()
         else:
             self.status_display = status_display

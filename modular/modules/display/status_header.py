@@ -4,7 +4,7 @@ Status Header Display Module - Updates the status display header
 
 from typing import Dict, Any, List
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
-from engine.status_display import get_status_display
+from engine.workflow_status import get_status_display
 
 
 class StatusHeaderModule(Module):

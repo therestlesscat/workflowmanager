@@ -561,7 +561,7 @@ class OpenAICallModule(Module):
             # Update status display with token usage
             context.logger.debug(f"About to update status display: model={model}")
             try:
-                from engine.status_display import get_status_display
+                from engine.workflow_status import get_status_display
                 context.logger.debug("Imported get_status_display")
                 display = get_status_display()
                 context.logger.debug(f"Got display instance: {display}")
