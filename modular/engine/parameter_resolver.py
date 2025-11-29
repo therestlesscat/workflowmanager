@@ -17,8 +17,8 @@ class ParameterResolver:
     - $state.key                 - Get from workflow state
     - $module.output_name        - Get from previous module output
     - $step.step_id.key          - Get from specific step's output
+    - $config.key               - Get from workflow config
     - $env.VAR_NAME             - Get from environment variable (future)
-    - $config.key               - Get from workflow config (future)
     - {"$ref": "path", "type": "text|json"} - Load content from external file
 
     Supports both pure references and embedded references:
@@ -26,16 +26,18 @@ class ParameterResolver:
     - Embedded: "Hello $state.user_name!" -> returns interpolated string
     """
 
-    def __init__(self, state_manager: StateManager, base_dir: str = '.'):
+    def __init__(self, state_manager: StateManager, base_dir: str = '.', config: Dict[str, Any] = None):
         """
         Initialize parameter resolver
 
         Args:
             state_manager: StateManager instance for state access
             base_dir: Base directory for resolving file references (typically workflow directory)
+            config: Workflow configuration dictionary
         """
         self.state = state_manager
         self.base_dir = base_dir
+        self.config = config or {}
         self._file_cache = {}  # Cache for loaded files to avoid repeated disk I/O
 
     def resolve(self, value: Any, module_outputs: Dict[str, Any] = None) -> Any:
@@ -140,7 +142,7 @@ class ParameterResolver:
         Resolve a single reference based on scope and path
 
         Args:
-            scope: Reference scope (state, module, step)
+            scope: Reference scope (state, module, step, config)
             path: Dot-separated path to navigate
             module_outputs: Module outputs dictionary
 
@@ -153,6 +155,8 @@ class ParameterResolver:
             return self._resolve_module(path, module_outputs)
         elif scope == 'step':
             return self._resolve_step(path)
+        elif scope == 'config':
+            return self._resolve_config(path)
         else:
             # Unknown scope
             return None
@@ -218,6 +222,23 @@ class ParameterResolver:
             return step_output
 
         return self._navigate_path(step_output, remaining_path)
+
+    def _resolve_config(self, path: Optional[str]) -> Any:
+        """
+        Resolve $config.key reference
+
+        Args:
+            path: Dot-separated path to navigate (e.g., 'keyword_history.max_selected_keywords')
+
+        Returns:
+            Value from config
+        """
+        if path is None:
+            # $config with no path returns entire config
+            return self.config
+
+        # Navigate nested path
+        return self._navigate_path(self.config, path)
 
     def _navigate_path(self, obj: Any, path: str) -> Any:
         """

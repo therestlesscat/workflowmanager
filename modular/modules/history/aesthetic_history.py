@@ -870,7 +870,13 @@ class UpdateSelectedAestheticModule(Module):
             history_file = inputs['history_file']
             aesthetic = inputs['aesthetic']
             idea = inputs['idea']
-            all_history = inputs['all_history']
+            # Note: all_history from state may be stale (from before save operation)
+            # So we reload from disk to get the latest state
+
+            # Reload history from disk to get the current state
+            with open(history_file, 'r', encoding='utf-8') as f:
+                all_history = json.load(f)
+            context.logger.debug(f"Reloaded history from disk: {len(all_history.get('aesthetics', []))} aesthetics")
 
             # Find the aesthetic in history by title
             aesthetic_title = aesthetic.get('aesthetic_title', '')

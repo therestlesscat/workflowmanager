@@ -8,52 +8,111 @@ You have been given:
 2. ALL POTENTIAL MOTION ELEMENTS - everything in the image that could move
 3. STATIC BLOCKLIST - universal elements to always block
 
-Generate 4 prompts, each with its own negative prompt:
+## FREEZING HUMAN FIGURES (CRITICAL)
+
+Motion 2.0 tends to animate people even when told not to. You MUST aggressively enforce frozen humans:
+
+1. ALWAYS include "person/figure/character completely frozen" or "statue-like figure" in EVERY prompt
+2. ALWAYS include "static human", "motionless person" in EVERY prompt
+3. If the image shows a person in a walking/moving pose, add extra emphasis:
+   - "figure frozen mid-step like a photograph"
+   - "person locked in place, completely still"
+   - "human frozen like a statue, no movement at all"
+4. In negative prompts, ALWAYS lead with: "breathing, blinking, walking, swaying, gesturing"
+
+Generate 4 prompt sets, each with a standalone version and a negative prompt:
+
+---
 
 ## prompt_a (Primary - First Selected Anchor)
 Use the FIRST anchor from the selected motion anchors list.
-Format: "[Element] [action verb] [direction/manner]"
+Format: "[Element] [action verb] [direction/manner], person completely frozen like a statue"
 
-Single sentence focusing on ONE element with its motion.
+Single sentence focusing on ONE element with its motion, explicitly stating human is frozen.
+
+## prompt_a_standalone
+SELF-CONTAINED version of prompt_a that works WITHOUT a negative prompt.
+Must include BOTH:
+- The motion description from prompt_a
+- Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
 
 ## negative_a
-MAX 20 WORDS. Build in this order until limit reached:
-1. FIRST: Critical human motion blocks (breathing, blinking, walking, gesturing)
-2. SECOND: Camera motion blocks (zoom, pan, tilt)
-3. THIRD: If room remains, add image elements NOT used in prompt_a
+Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
+
+---
 
 ## prompt_b (Secondary - Two Anchors Combined)
 Combine TWO anchors from the selected motion anchors list.
-Format: "[Element 1] [motion], [Element 2] [motion]"
+Format: "[Element 1] [motion], [Element 2] [motion], figure frozen in place"
 
 If only 1-2 anchors were selected, use what's available.
 
+## prompt_b_standalone
+SELF-CONTAINED version of prompt_b that works WITHOUT a negative prompt.
+Must include BOTH:
+- The motion descriptions from prompt_b
+- Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
+
 ## negative_b
-MAX 20 WORDS. Same priority order as negative_a.
+Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
+
+---
 
 ## prompt_c (Atmospheric - Mood + Anchor)
 Atmospheric description combining scene mood with a selected anchor.
-Format: "[Mood/atmosphere] with [element and motion]"
+Format: "[Mood/atmosphere] with [element and motion], character frozen like a photograph"
 
 Use the overall feeling of the scene with one of the selected anchors.
 
+## prompt_c_standalone
+SELF-CONTAINED version of prompt_c that works WITHOUT a negative prompt.
+Must include BOTH:
+- The atmospheric motion description from prompt_c
+- Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
+
 ## negative_c
-MAX 20 WORDS. Same priority order as negative_a.
+Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
+
+---
 
 ## prompt_full (Complete - All Selected Anchors)
 Include ALL selected motion anchors in one comprehensive prompt.
 NO character limit for this prompt - include everything the user selected.
-Format: Describe each element and its motion in a flowing sentence or list.
+Format: Describe each element and its motion, ending with strong human freeze statement.
+MUST end with: "while the person/figure/character stays completely frozen like a statue, absolutely no human movement"
 
 ## negative_full
-MAX 20 WORDS. Same priority order as negative_a.
+Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
+
+---
 
 ## NEGATIVE PROMPT RULES
-- MAX 20 WORDS total per negative prompt
-- Comma-separated keywords (NO "no" prefix)
-- PRIORITY ORDER:
-  1. Human motion (breathing, blinking, walking, gesturing, talking)
-  2. Camera motion (zoom, pan, tilt, dolly)
-  3. Distortion (warping, morphing, melting)
-  4. Image-specific elements (only if room remains)
-- Stop adding words once you hit 20
+
+Motion 2.0 supports multi-word negative prompt elements. Use descriptive phrases, not just single words.
+
+MANDATORY CORE (must ALWAYS be included in EVERY negative prompt):
+"person breathing, person blinking, person walking, body movement, head movement, arm movement, hand gestures, camera zoom, camera pan, camera tilt, image warping, face morphing, body distortion"
+
+This core is 13 items and must appear first in every negative prompt.
+
+After the mandatory core, you may add up to 7 more relevant phrases from:
+- Additional human motion: talking, lip movement, eye movement, body swaying, head nodding, leg movement, hair movement
+- Additional camera: camera dolly, parallax motion, focus shift, depth change
+- Image-specific elements NOT being animated
+
+Format: Comma-separated phrases (NO "no" prefix, multi-word phrases OK)
+MAX 20 items total per negative prompt
+
+GOOD: "person breathing, body movement, camera zoom, leaves rustling"
+BAD: "breathing, movement, zoom, rustling"
+
+## STATIC BLOCKLIST FOR MOTION 2.0
+Multi-word phrases allowed. These should ALWAYS be blocked in negative prompts:
+
+Camera movements: camera zoom, camera pan, camera tilt, camera dolly, camera shake, camera rotation, parallax, focus shift, depth of field change
+
+Human/character motion: breathing, blinking, eye movement, head turning, head tilt, nodding, gesturing, hand movement, finger movement, arm movement, walking, body sway, lip movement, facial expression change
+
+Distortion artifacts: warping, melting, stretching, morphing, distortion, glitching, flickering, jittering, tearing
+
+Temporal issues: sudden changes, abrupt transitions, speed changes, time skips

@@ -507,6 +507,7 @@ class StatusServerApp(App):
 
         # Persistence
         self.projects_file = os.path.join(os.path.dirname(__file__), 'projects_state.json')
+        self.removed_projects_file = os.path.join(os.path.dirname(__file__), 'removed_projects.json')
         self.last_save_time = 0
         self.save_debounce_seconds = 1.0
 
@@ -667,6 +668,79 @@ class StatusServerApp(App):
             self.debug_log.write(f"Error saving projects file: {e}\n")
             self.debug_log.flush()
 
+    def _backup_removed_projects(self, projects_to_backup: list):
+        """Backup removed projects to a separate JSON file (always appends, never overwrites)"""
+        if not projects_to_backup:
+            return
+
+        try:
+            # Load existing backup file if it exists - ALWAYS preserve existing data
+            existing_backups = []
+            if os.path.exists(self.removed_projects_file):
+                try:
+                    with open(self.removed_projects_file, 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                        existing_backups = data.get('removed_projects', [])
+                    self.debug_log.write(f"Loaded {len(existing_backups)} existing backups from file\n")
+                    self.debug_log.flush()
+                except json.JSONDecodeError as e:
+                    # File is corrupted - backup the corrupted file and start fresh
+                    corrupted_backup = self.removed_projects_file + f'.corrupted.{datetime.now().strftime("%Y%m%d_%H%M%S")}'
+                    import shutil
+                    shutil.copy2(self.removed_projects_file, corrupted_backup)
+                    self.debug_log.write(f"Backup file corrupted, saved to {corrupted_backup}, starting fresh\n")
+                    self.debug_log.flush()
+                    existing_backups = []
+                except Exception as e:
+                    self.debug_log.write(f"Error loading existing backups: {e}, starting fresh\n")
+                    self.debug_log.flush()
+                    existing_backups = []
+
+            # Add new backups with timestamp
+            current_time = datetime.now().isoformat()
+            for project in projects_to_backup:
+                backup_entry = {
+                    'removed_at': current_time,
+                    'project_id': project.project_id,
+                    'project_folder': project.project_folder,
+                    'workflow_name': project.workflow_name,
+                    'state': project.state,
+                    'duration': project.duration,
+                    'tones': project.tones,
+                    'theme': project.theme,
+                    'brightness': project.brightness,
+                    'visual_style': project.visual_style,
+                    'motion_strength': project.motion_strength,
+                    'aesthetic_title': project.aesthetic_title,
+                    'aesthetic_description': project.aesthetic_description,
+                    'aesthetic_emotional_summary': project.aesthetic_emotional_summary,
+                    'idea_title': project.idea_title,
+                    'idea_visual': project.idea_visual,
+                    'idea_emotional_summary': project.idea_emotional_summary,
+                    'current_step': project.current_step,
+                    'current_step_name': project.current_step_name,
+                    'tmp_historical_prompt_tokens': project.tmp_historical_prompt_tokens,
+                    'tmp_historical_completion_tokens': project.tmp_historical_completion_tokens,
+                    'tmp_historical_total_tokens': project.tmp_historical_total_tokens,
+                    'tmp_historical_tokens_detailed': project.tmp_historical_tokens_detailed,
+                    'started_at': project.started_at,
+                    'ended_at': project.ended_at
+                }
+                existing_backups.append(backup_entry)
+
+            # Save backup file atomically (write to temp, then rename)
+            temp_file = self.removed_projects_file + '.tmp'
+            with open(temp_file, 'w', encoding='utf-8') as f:
+                json.dump({'removed_projects': existing_backups}, f, indent=2)
+            os.replace(temp_file, self.removed_projects_file)
+
+            self.debug_log.write(f"Backed up {len(projects_to_backup)} project(s), total now {len(existing_backups)} in {self.removed_projects_file}\n")
+            self.debug_log.flush()
+
+        except Exception as e:
+            self.debug_log.write(f"Error backing up removed projects: {e}\n")
+            self.debug_log.flush()
+
     def _find_project_by_folder(self, project_folder: str) -> Optional[ProjectState]:
         """Find existing project by folder path"""
         with self.projects_lock:
@@ -734,9 +808,9 @@ class StatusServerApp(App):
 
         if cmd == "help":
             self.notify(
-                "Commands: help | clear [completed|crashed|all] | remove <id|#> | list",
+                "Commands: help | clear [completed|crashed|all] | remove <id|#|#-#> | list\nExamples: remove 1, remove 1-40, clear completed",
                 title="Help",
-                timeout=5
+                timeout=8
             )
         elif cmd == "clear":
             if len(parts) < 2:
@@ -756,12 +830,14 @@ class StatusServerApp(App):
     def _command_clear(self, target: str):
         """Clear projects by state"""
         removed_count = 0
+        projects_to_backup = []
 
         with self.projects_lock:
             if target == "completed":
                 for project_id, project in list(self.projects.items()):
                     if project.state == "completed":
                         self.hidden_projects.add(project_id)
+                        projects_to_backup.append(project)
                         removed_count += 1
                 self.notify(f"Cleared {removed_count} completed project(s)")
 
@@ -769,6 +845,7 @@ class StatusServerApp(App):
                 for project_id, project in list(self.projects.items()):
                     if project.state == "crashed":
                         self.hidden_projects.add(project_id)
+                        projects_to_backup.append(project)
                         removed_count += 1
                 self.notify(f"Cleared {removed_count} crashed project(s)")
 
@@ -776,22 +853,61 @@ class StatusServerApp(App):
                 for project_id, project in list(self.projects.items()):
                     if project.state in ("completed", "crashed"):
                         self.hidden_projects.add(project_id)
+                        projects_to_backup.append(project)
                         removed_count += 1
                 self.notify(f"Cleared {removed_count} project(s)")
 
             else:
                 self.notify(f"Unknown target: {target}", severity="error")
+                return
+
+        # Backup removed projects
+        if projects_to_backup:
+            self._backup_removed_projects(projects_to_backup)
 
     def _command_remove(self, identifier: str):
-        """Remove specific project by ID prefix or position number"""
+        """Remove specific project by ID prefix, position number, or range (e.g., 1-40)"""
+        projects_to_backup = []
+
         with self.projects_lock:
-            # Check if identifier is a number (position)
-            if identifier.isdigit():
+            visible_projects = [
+                p for p in self.projects.values()
+                if p.project_id not in self.hidden_projects
+            ]
+
+            # Check if identifier is a range (e.g., "1-40")
+            if '-' in identifier and all(part.isdigit() for part in identifier.split('-', 1)):
+                parts = identifier.split('-', 1)
+                start_pos = int(parts[0])
+                end_pos = int(parts[1])
+
+                # Validate range
+                if start_pos < 1 or end_pos < 1:
+                    self.notify("Positions must be >= 1", severity="error")
+                    return
+                if start_pos > end_pos:
+                    self.notify(f"Invalid range: {start_pos} > {end_pos}", severity="error")
+                    return
+                if start_pos > len(visible_projects):
+                    self.notify(f"Start position {start_pos} exceeds {len(visible_projects)} visible projects", severity="error")
+                    return
+
+                # Clamp end position to max available
+                end_pos = min(end_pos, len(visible_projects))
+
+                # Remove projects in range (1-indexed, inclusive)
+                removed_count = 0
+                for pos in range(start_pos, end_pos + 1):
+                    project = visible_projects[pos - 1]
+                    self.hidden_projects.add(project.project_id)
+                    projects_to_backup.append(project)
+                    removed_count += 1
+
+                self.notify(f"Removed {removed_count} project(s) (#{start_pos}-#{end_pos})")
+
+            # Check if identifier is a single number (position)
+            elif identifier.isdigit():
                 position = int(identifier)
-                visible_projects = [
-                    p for p in self.projects.values()
-                    if p.project_id not in self.hidden_projects
-                ]
 
                 if position < 1 or position > len(visible_projects):
                     self.notify(f"Invalid position {position}", severity="error")
@@ -800,7 +916,9 @@ class StatusServerApp(App):
                 # Get project at this position (1-indexed)
                 project = visible_projects[position - 1]
                 self.hidden_projects.add(project.project_id)
+                projects_to_backup.append(project)
                 self.notify(f"Removed project #{position} ({project.project_id[:8]})")
+
             else:
                 # Find matching project by ID prefix
                 matches = [
@@ -810,12 +928,20 @@ class StatusServerApp(App):
 
                 if len(matches) == 0:
                     self.notify(f"No project found with ID '{identifier}'", severity="error")
+                    return
                 elif len(matches) > 1:
                     self.notify(f"Ambiguous ID '{identifier}'", severity="error")
+                    return
                 else:
                     project_id = matches[0]
+                    project = self.projects[project_id]
                     self.hidden_projects.add(project_id)
+                    projects_to_backup.append(project)
                     self.notify(f"Removed project {project_id[:8]}")
+
+        # Backup removed projects
+        if projects_to_backup:
+            self._backup_removed_projects(projects_to_backup)
 
     def _command_list(self):
         """List all project IDs"""
@@ -1064,7 +1190,7 @@ class StatusServerApp(App):
                     # total_tokens_detailed from client = session cumulative
                     # tmp_historical = historical + session (like old token system)
                     combined = {}
-                    
+
                     # Start with historical
                     if project.historical_tokens_detailed and project.historical_tokens_detailed.get('by_model'):
                         for e in project.historical_tokens_detailed['by_model']:
@@ -1072,9 +1198,10 @@ class StatusServerApp(App):
                             combined[model] = {
                                 'prompt': e.get('prompt', 0),
                                 'completion': e.get('completion', 0),
-                                'total': e.get('total', 0)
+                                'total': e.get('total', 0),
+                                'cached': e.get('cached', 0)
                             }
-                    
+
                     # Add incoming total_tokens_detailed (which is the session cumulative)
                     incoming = updates.get('total_tokens_detailed')
                     if incoming and incoming.get('by_model'):
@@ -1084,13 +1211,15 @@ class StatusServerApp(App):
                                 combined[model]['prompt'] += e.get('prompt', 0)
                                 combined[model]['completion'] += e.get('completion', 0)
                                 combined[model]['total'] += e.get('total', 0)
+                                combined[model]['cached'] = combined[model].get('cached', 0) + e.get('cached', 0)
                             else:
                                 combined[model] = {
                                     'prompt': e.get('prompt', 0),
                                     'completion': e.get('completion', 0),
-                                    'total': e.get('total', 0)
+                                    'total': e.get('total', 0),
+                                    'cached': e.get('cached', 0)
                                 }
-                    
+
                     # Build tmp_historical_tokens_detailed
                     by_model_list = []
                     total_sum = 0
@@ -1099,10 +1228,11 @@ class StatusServerApp(App):
                             'model': model,
                             'prompt': tokens['prompt'],
                             'completion': tokens['completion'],
-                            'total': tokens['total']
+                            'total': tokens['total'],
+                            'cached': tokens.get('cached', 0)
                         })
                         total_sum += tokens['total']
-                    
+
                     project.tmp_historical_tokens_detailed = {
                         'total': total_sum,
                         'by_model': by_model_list

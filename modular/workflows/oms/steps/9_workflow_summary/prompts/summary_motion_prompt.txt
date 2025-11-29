@@ -1,0 +1,17 @@
+Motion 2.0 Prompt A:
+{{motion_a}}
+
+Motion 2.0 Prompt B:
+{{motion_b}}
+
+Motion 2.0 Prompt C:
+{{motion_c}}
+
+Motion 2.0 Negative Prompt:
+{{motion_neg}}
+
+Midjourney Animate A:
+{{mj_a}}
+
+Midjourney Animate B:
+{{mj_b}}

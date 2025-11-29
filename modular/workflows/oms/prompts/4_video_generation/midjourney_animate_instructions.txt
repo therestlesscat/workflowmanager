@@ -60,3 +60,14 @@ MAX 10 WORDS. Single words only. Same priority order as negative_a.
 - Do NOT include --motion, --no, --niji, --ar, --style, --q parameters
 - Camera must remain STATIC - do not suggest camera movements
 - All prompts describe same scene, different structures/focus
+
+## STATIC BLOCKLIST FOR MIDJOURNEY
+SINGLE WORDS ONLY. Use these in negative prompts:
+
+Camera movements: zoom, pan, tilt, dolly, shake, rotation, parallax
+
+Human motion: breathing, blinking, winking, nodding, turning, gesturing, walking, talking, moving, swaying
+
+Distortion: warping, melting, stretching, morphing, distortion, glitching, flickering, jittering
+
+Quality issues: blurry, pixelated, grainy, noisy

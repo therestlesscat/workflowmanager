@@ -12,7 +12,7 @@ Target: 400-600 characters. Focus on what matters to ElevenLabs:
 TEMPLATE:
 ```
 [GENRE]: [primary genre] + [secondary influence], [2-3 mood words]
-[DURATION]: [xx] seconds, seamless loop
+[DURATION]: [xx] seconds
 [TEMPO]: [xx] BPM in [key signature]
 [INSTRUMENTS]: [2-4 core instruments only]
 [MOOD]: [2-3 emotional descriptors]
@@ -22,7 +22,7 @@ TEMPLATE:
 EXAMPLE:
 ```
 [GENRE]: lofi ambient + light jazz, warm and bittersweet
-[DURATION]: 45 seconds, seamless loop
+[DURATION]: 45 seconds
 [TEMPO]: 68 BPM in A minor
 [INSTRUMENTS]: soft piano, warm pads, subtle vinyl texture
 [MOOD]: gentle nostalgia, quiet hope, cozy introspection
@@ -55,7 +55,7 @@ TEMPLATE:
 ```
 [2-3 sentences describing the visual/emotional scene]
 [1 sentence on the feeling/mood arc]
-[Duration], instrumental only, seamless loop.
+[Duration], instrumental only.
 ```
 
 EXAMPLE:
@@ -63,5 +63,5 @@ EXAMPLE:
 A quiet moment at dusk. Soft golden light fades through a window as shadows lengthen.
 The feeling of looking back with gentle acceptance—bittersweet but peaceful.
 Warmth that doesn't overwhelm, stillness that breathes.
-45 seconds, instrumental only, seamless loop.
+45 seconds, instrumental only.
 ```

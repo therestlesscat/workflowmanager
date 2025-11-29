@@ -8,8 +8,5 @@ Generate 7 distinct aesthetic concepts based on the following user selections:
 -- Motion strength: $state.motion_strength.label, impact to the video: $state.motion_strength.description
 $state.user_direction_section
 
-⚠️ CRITICAL REPEATING AESTHETIC IDENTIFIER
-
-The following list of aesthetics are prohibited from being included in the response:
-
-$state.exclusion_list
+DO NOT include aesthetics or ideas containing the following keywords:
+$state.keyword_exclusion_list

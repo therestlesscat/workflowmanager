@@ -5,6 +5,23 @@
 4. Human subjects MUST remain 100% motionless - no breathing, blinking, or movement
 5. Motion is ONLY for environmental elements: light, shadow, dust, foliage, water, cloth, steam
 
+# FREEZING HUMAN FIGURES (EXTREMELY IMPORTANT)
+
+Motion 2.0 has a strong tendency to animate people even when instructed not to.
+This is especially problematic when the image shows a person in a walking/moving pose.
+
+YOU MUST include explicit freeze instructions in EVERY prompt:
+- "person/figure completely frozen like a statue"
+- "character motionless like a still photograph"
+- "human locked in place, no movement at all"
+
+For images with people in walking/action poses, use STRONGER language:
+- "figure frozen mid-step, completely static"
+- "person locked in walking pose like a paused frame"
+- "human absolutely motionless, frozen like a mannequin"
+
+NEVER rely solely on negative prompts to freeze humans - always include freeze language in the main prompt too.
+
 # SELECTED MOTION ANCHORS
 You will receive a list of SELECTED MOTION ANCHORS that the user has chosen.
 These are the ONLY elements you should animate. Do not add or substitute elements.

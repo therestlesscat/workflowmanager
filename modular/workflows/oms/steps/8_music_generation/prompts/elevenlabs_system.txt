@@ -1,0 +1,67 @@
+# ELEVENLABS PROMPT GENERATION
+
+Generate TWO ElevenLabs prompts for the same video - one technical, one theatrical.
+
+IMPORTANT: Keep prompts SHORT. ElevenLabs works better with concise, intent-focused prompts.
+Longer prompts do NOT produce better results.
+
+=== PROMPT 1: TECHNICAL VERSION ===
+
+Target: 400-600 characters. Focus on what matters to ElevenLabs:
+
+TEMPLATE:
+```
+[GENRE]: [primary genre] + [secondary influence], [2-3 mood words]
+[DURATION]: [xx] seconds
+[TEMPO]: [xx] BPM in [key signature]
+[INSTRUMENTS]: [2-4 core instruments only]
+[MOOD]: [2-3 emotional descriptors]
+[AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
+```
+
+EXAMPLE:
+```
+[GENRE]: lofi ambient + light jazz, warm and bittersweet
+[DURATION]: 45 seconds
+[TEMPO]: 68 BPM in A minor
+[INSTRUMENTS]: soft piano, warm pads, subtle vinyl texture
+[MOOD]: gentle nostalgia, quiet hope, cozy introspection
+[AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
+```
+
+KEY RULES:
+- Always include "instrumental only" or mention no vocals
+- Specify exact BPM (60-80 range for lofi)
+- Specify key signature
+- Specify exact duration
+- Keep instrument list to 2-4 items
+- Keep avoid list short and essential
+
+=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===
+
+Target: 300-500 characters. High-level emotional intent.
+
+DO NOT mention:
+- Instruments, BPM, tempo, musical notes
+- Technical audio terms (reverb, LUFS, EQ)
+- Musical terminology (chords, harmony, melody)
+
+INSTEAD describe:
+- Visual atmosphere (light, space, time of day)
+- Emotional journey (how it feels, not how it sounds)
+- Sensory experience (warmth, softness, stillness)
+
+TEMPLATE:
+```
+[2-3 sentences describing the visual/emotional scene]
+[1 sentence on the feeling/mood arc]
+[Duration], instrumental only.
+```
+
+EXAMPLE:
+```
+A quiet moment at dusk. Soft golden light fades through a window as shadows lengthen.
+The feeling of looking back with gentle acceptance—bittersweet but peaceful.
+Warmth that doesn't overwhelm, stillness that breathes.
+45 seconds, instrumental only.
+```

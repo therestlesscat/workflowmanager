@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -714,7 +714,7 @@
       "state": "completed",
       "started_at": 1763950542.0910523,
       "ended_at": 1763954971.65829,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "1cf23dfc": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms4",
@@ -752,7 +752,7 @@
       "state": "completed",
       "started_at": 1763960143.5323617,
       "ended_at": 1763960577.415766,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "06079f7a": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms1",
@@ -790,7 +790,7 @@
       "state": "completed",
       "started_at": 1763962516.0525415,
       "ended_at": 1763967577.0661206,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "588b767c": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms2",
@@ -828,7 +828,7 @@
       "state": "completed",
       "started_at": 1764041668.517668,
       "ended_at": 1764045111.268505,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "44e1b546": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms3",
@@ -866,7 +866,7 @@
       "state": "completed",
       "started_at": 1764050740.1961114,
       "ended_at": 1764055672.195026,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "895f192e": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms4",
@@ -904,7 +904,7 @@
       "state": "completed",
       "started_at": 1764055806.9611452,
       "ended_at": 1764103754.4305632,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "462a9b8e": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms1",
@@ -942,7 +942,7 @@
       "state": "completed",
       "started_at": 1764104294.759406,
       "ended_at": 1764112840.557731,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "5f78f3f1": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms2",
@@ -980,33 +980,557 @@
       "state": "completed",
       "started_at": 1764121907.2559938,
       "ended_at": 1764126289.4293454,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
     },
     "7ab272d7": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms3",
       "workflow_name": "unnamed",
-      "duration": 15,
-      "tones": [],
-      "theme": null,
-      "brightness": null,
-      "visual_style": null,
-      "motion_strength": null,
-      "aesthetic_title": null,
-      "aesthetic_description": null,
-      "aesthetic_emotional_summary": null,
-      "idea_title": null,
-      "idea_visual": null,
-      "idea_emotional_summary": null,
-      "current_step": "user_input",
-      "current_step_name": "Step 1: User Input & Concept Generation",
+      "duration": 30,
+      "tones": [
+        "Letting Go",
+        "Acceptance"
+      ],
+      "theme": "Healing / Letting Go",
+      "brightness": "Warm Gentle",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Moonlit Marsh of Paper Creatures Farewell (OTHERWORLDLY / MYSTICAL, PERSON)",
+      "aesthetic_description": "In a shallow, dreamlike marsh under a low, watercolor moon, a person stands ankle?deep in still water surrounded by floating origami animals. The reeds, stones, and water surfaces are grounded in realistic texture, but the paper foxes, cranes, and turtles glow faintly from within. As the person gently sets another folded creature onto the water, some of the existing figures slowly unfold into abstract light and refold into new shapes, drifting away across the marsh. Each release feels like re?folding an old story into something kinder, then letting it go on the luminous current.",
+      "aesthetic_emotional_summary": "A tender, otherworldly ritual of transforming old hurts into softer forms and sending them peacefully onward.",
+      "idea_title": "Ankle-Deep Reflection Walk",
+      "idea_visual": "The person walks slowly through the shallow water, each step sending out rings of ripples that gently disturb the reflections of the moon and paper creatures. Their figure and the glowing shapes double on the water?s surface, slightly smeared by motion. Small droplets flick from their legs as they move, catching stray glints of light.",
+      "idea_emotional_summary": "Moving forward through your own reflections without needing them to stay perfectly still or clear.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
       "tmp_historical_prompt_tokens": 0,
       "tmp_historical_completion_tokens": 0,
       "tmp_historical_total_tokens": 0,
-      "tmp_historical_tokens_detailed": null,
-      "state": "active",
-      "started_at": 1764128363.1659596,
+      "tmp_historical_tokens_detailed": {
+        "total": 174558,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 135528,
+            "completion": 39030,
+            "total": 174558
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764138005.7341268,
+      "ended_at": 1764184262.7582636,
+      "last_updated": 1764378082.3640776
+    },
+    "2a7e764e": {
+      "project_folder": "D:\\OMS\\2025-11-26\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Quiet Joy"
+      ],
+      "theme": "Soft Achievement",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Cloud-Crescent Reading Rail (OTHERWORLDLY / MYSTICAL, PERSON)",
+      "aesthetic_description": "High above any recognizable landscape, a crescent-shaped platform of dense, pale cloud arches through a bright, endless sky. Along its inner curve, a simple wooden rail and a narrow boardwalk have somehow grown out of the vapor, rendered with tactile realism\u2014grain lines, small knots, subtle weathering. A single person sits with their back against the rail, legs stretched on the boards, a book or tablet resting on their knees. The cloud surface gently swells and falls like a slow-breathing mattress, but remains solid enough to feel safe. Below and beyond, a soft ocean of sky gradients\u2014from warm cream near the horizon to pastel blue overhead\u2014surrounds them. The impossible setting is filmed with warm cinematic glow, framing reading not as escape from life, but as a soft, sky-cradled act of inner growth and achievement.",
+      "aesthetic_emotional_summary": "Feels like being held in a kind, impossible hammock made of sky where every page turned is a tiny, gentle step forward in who you?re becoming.",
+      "idea_title": "Crescent-Arc Pan",
+      "idea_visual": "Beginning at one horn of the cloud crescent, the camera tracks slowly along the curve, showing the wooden rail and boardwalk hugging the cloud\u2019s inner edge. Patches of denser cloud and transparent veils reveal open sky both above and below. Midway through, the person comes into view, absorbed in reading, small but clear in the frame. The crescent continues beyond them into hazy brightness, hinting that this arc extends farther than the eye can see.",
+      "idea_emotional_summary": "Gives a sense of safe insignificance?you?re tiny in the best way, nested comfortably inside a warm, boundless universe that?s okay with your slow pace.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 79647,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 58240,
+            "completion": 21407,
+            "total": 79647
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764193580.6656284,
+      "ended_at": 1764195885.9272704,
+      "last_updated": 1764378082.3640776
+    },
+    "0d607536": {
+      "project_folder": "D:\\OMS\\2025-11-27\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Courageous",
+        "Confident"
+      ],
+      "theme": "Motivation / Discipline",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Summit Ridge Snowline of Steady Ascent",
+      "aesthetic_description": "A long, narrow mountain ridge cuts across a high, snowy range under a clear, crisp blue sky. The snow is freshly wind-sculpted into smooth planes and sharp edges, emphasizing clean geometry and a strong directional pull toward a distant summit cross or cairn. Rocks poke through along the path, and a simple line of poles or a rope fence traces the ridge?s rise, giving the scene a structured, linear flow. The air is visibly moving?fine snow grains skitter across the surface in confident gusts, catching the bright morning sun in glittering streaks. Everything feels tangible and photographic: crusted snow textures, ice glint on stone, faint crampon marks, and distant valleys falling away into white-blue haze. The composition is all about upward motion and disciplined progress through cold clarity.",
+      "aesthetic_emotional_summary": "A mood of clear-headed resolve and steady courage, where each step on the exposed ridge feels like a deliberate, disciplined choice toward your own high ground.",
+      "idea_title": "Edge-of-Ridge Stand and Scan",
+      "idea_visual": "At mid-ridge, a lone figure in a simple, realistically rendered winter shell jacket stands at a slight angle to the camera, close to the corniced edge. Their posture is upright but relaxed?hands resting on trekking poles planted in the snow, face turned toward the distance. Behind them, the ridge continues upward in a clean diagonal, marked with poles and faint tracks. Wind pushes their hood fabric and loose straps in short, confident bursts, sending arcing ribbons of snow off the leeward side. The valley beyond plunges into bluish haze, giving scale without stealing focus from the figure and the upward line of the ridge.",
+      "idea_emotional_summary": "A calm, confident checkpoint moment?acknowledging how far you?ve already climbed while sizing up the remaining challenge with clear, steady courage.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 57832,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 43400,
+            "completion": 14432,
+            "total": 57832
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764195907.3444533,
+      "ended_at": 1764200377.8148835,
+      "last_updated": 1764378082.3640776
+    },
+    "4cab29a8": {
+      "project_folder": "D:\\OMS\\2025-11-27\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Quiet Triumph"
+      ],
+      "theme": "Soft Achievement",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Library Window Alcove of Gentle Completion (Person)",
+      "aesthetic_description": "Inside a neighborhood library, a deep window alcove with a built-in wooden bench overlooks a line of trees and rooftops. Shelves frame the sides, filled with books whose spines fade from bright near the center to blurry toward the edges. A person sits tucked into the alcove, legs stretched or tucked, a nearly finished book resting open in their lap. Sunlight filters through leaves outside, scattering mild, moving patterns on the walls and cushions. A small stack of books sits nearby\u2014one returned, one halfway through, one waiting. Dust motes shimmer in the beam from the window. The overall look is warm and cinematic, with soft contrast and slightly desaturated tones, emphasizing hush and earlier effort now softly recognized.",
+      "aesthetic_emotional_summary": "This nook carries the feeling of a gentle inner ?yes??a quiet, satisfying click that comes when you finish something just for yourself, without urgency or audience.",
+      "idea_title": "Alcove from the Aisle",
+      "idea_visual": "Viewed from farther back, rows of shelves form a darkened corridor that opens onto the bright rectangle of the window alcove. The person is a small, relaxed silhouette against the light, head bowed slightly toward their book or now-closed lap. Book spines along the sides form colorful but subdued verticals leading the eye forward. The carpet or wooden floor between shelves shows subtle wear tracks from years of footfalls.",
+      "idea_emotional_summary": "A gentle sense of belonging and peaceful significance?feeling like a small, important part of a larger, supportive world of ideas.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 110923,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 89968,
+            "completion": 20955,
+            "total": 110923,
+            "cached": 7936
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764201193.7460768,
+      "ended_at": 1764206931.0322847,
+      "last_updated": 1764378082.3640776
+    },
+    "fa9ab506": {
+      "project_folder": "D:\\OMS\\2025-11-27\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Subtle Awe"
+      ],
+      "theme": "Calm Renewal",
+      "brightness": "Warm Gentle",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Attic Skylight Slowly Brightening",
+      "aesthetic_description": "An old attic, with sloping wooden beams and uneven floorboards, lies in gentle disarray: stacked boxes, old suitcases, a covered mirror, and folded fabrics rest in soft piles. At the peak of the roof, a small skylight admits the first pale light, which gradually deepens into a warm glow. The painterly style turns every plank and object into textured strokes; edges blur into each other, so the space feels more like a memory than a specific room. Dust motes float lazily in the light, drifting among the quiet, resting things.",
+      "aesthetic_emotional_summary": "A tender sense of inner clearing, like noticing forgotten parts of yourself with a kinder gaze as the day begins.",
+      "idea_title": "Beam Across the Trunk",
+      "idea_visual": "In one corner, an old trunk with cracked leather straps sits partly hidden under a faded cloth. A narrow band of light from the skylight strikes the floorboards first, then gradually climbs up the side of the trunk. As it moves, the textures?scratches, stickers, grain?become visible, painted with gentle color variations. The background stays blurred and dim, hinting at other shapes but never demanding attention.",
+      "idea_emotional_summary": "The soft pleasure of rediscovery, sensing that stories and possibilities are still quietly waiting for you under the dust.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 58263,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 35504,
+            "completion": 22759,
+            "total": 58263,
+            "cached": 1408
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1764207013.0841508,
       "ended_at": null,
-      "last_updated": 1764128373.9675212
+      "last_updated": 1764378082.3640776
+    },
+    "f35ed402": {
+      "project_folder": "D:\\OMS\\2025-11-27\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Soft Resilience"
+      ],
+      "theme": "Self-Growth / Learning",
+      "brightness": "Warm Gentle",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Barely Moving",
+      "aesthetic_title": "Park Bench Study Break at Golden Evening",
+      "aesthetic_description": "A peaceful public park with winding paved paths, mature trees casting layered shadows, and a wooden bench near a lamppost. A person sits comfortably with a small pile of papers and a closed laptop beside them, shoes resting firmly on the stone-paved ground. The grassy areas show hints of wildflowers, and a low metal fence separates the park from a row of distant buildings. Fallen leaves gather near the bench legs, and a trash bin and another empty bench can be seen further down the path. The scene is steady, grounded, and gently illuminated by the last light of the day and the first glow of the lampposts.",
+      "aesthetic_emotional_summary": "A gentle sense of pushing through and catching one?s breath?balancing effort with small pauses in a safe, open space.",
+      "idea_title": "Reviewing Notes Against the Armrest",
+      "idea_visual": "From the side, we see the sturdy wooden slats of the bench and its dark metal armrest. The person\u2019s torso and arms are visible as they hold a printed page at a comfortable angle, with a small stack of additional material on the seat. The paved path curves away behind them, lined with grass, low shrubs, and spaced trees whose trunks frame the mid-ground. A lamppost stands a short distance away, and the low fence and outline of distant buildings mark the far limit.",
+      "idea_emotional_summary": "Focused but unhurried?absorbing information at a manageable pace, supported by the gentle presence of the surroundings.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 222610,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 155969,
+            "completion": 66641,
+            "total": 222610,
+            "cached": 34176
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764273517.7125745,
+      "ended_at": 1764274435.509591,
+      "last_updated": 1764378082.3640776
+    },
+    "9ce02b91": {
+      "project_folder": "D:\\OMS\\2025-11-28\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Balance",
+        "Stillness"
+      ],
+      "theme": "Balance / Harmony",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Minimal Clean",
+      "motion_strength": "Barely Moving",
+      "aesthetic_title": "Luminous Meridian Garden",
+      "aesthetic_description": "In an open but clearly bounded elevated space, a tranquil garden of pale stone platforms and narrow water channels hangs suspended between two different skies. Above the horizon line, the sky on the left is a muted gold, while the right fades to a dusty lavender; below the horizon, their colors invert in a mirrored reflection, as though the world is folded in half around a horizontal band of gentle white light?the luminous meridian. The garden floor consists of segmented, lightly textured stone slabs forming a grid. Shallow channels of water run in straight lines, meeting at right angles, and each side of the meridian has an almost identical arrangement of rounded rocks and low, carved stone features. A faint, constant mist softens every edge, making the dual sky feel close and enveloping without losing clarity of shapes.",
+      "aesthetic_emotional_summary": "Feels like drifting within the center of a cosmic scale where everything has found its quiet place, suspended in long, contemplative balance.",
+      "idea_title": "Concentric Pools of Balance",
+      "idea_visual": "Centered in the frame are two main circular basins stacked vertically, separated by the meridian band: one sits on a stone terrace above, the other appears as its seamless reflection below. Each basin contains calm water that occasionally emits a concentric ripple, expanding outward in perfect synchrony between the two. The terraced stone around the basins features repeating, radial steps, echoing the circular shape. The distant dual skies provide a gradient background that slowly and subtly shifts tint, with the golden side leaning slightly more pink over time while the lavender drifts a notch bluer, both changes happening correspondingly above and below. Slender, upright stone markers stand at four cardinal points around each basin, forming a clean cross shape that reinforces the orderly symmetry.",
+      "idea_emotional_summary": "Like watching a cosmic clock that measures only calm?time marked in smooth, circular breaths.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 61604,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 40047,
+            "completion": 21557,
+            "total": 61604,
+            "cached": 5632
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764274691.247309,
+      "ended_at": 1764277078.991021,
+      "last_updated": 1764378082.3640776
+    },
+    "3bf15e3c": {
+      "project_folder": "D:\\OMS\\2025-11-28\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Driven",
+        "Energetic"
+      ],
+      "theme": "Courage / Action",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Aurora Circuit Canals",
+      "aesthetic_description": "Along narrow canals bordered by stone embankments and compact multi-story buildings, rivers of luminous light weave through the water like living currents. These aurora-currents follow the canal\u2019s bends and side channels, occasionally leaping up along carved grooves in walls and archways, then diving back into the water further ahead. Stone bridges with ornate balustrades cross overhead, their undersides etched with glowing inlays that guide the flow. The sky is a pre-sunrise gradient\u2014from deep indigo to pale turquoise\u2014with faint normal auroras high above echoing the patterns below. Building facades show realistic wear: brickwork, plaster cracks, balconies with plants and hanging wash basins, all colored subtly by the shifting light. The canals are bounded and textural, with visible stone blocks, ladders, mooring posts, and small boats tethered and gently rocking.",
+      "aesthetic_emotional_summary": "A feeling of purpose embedded into an entire world?courage as running along luminous routes that were always meant to carry bold intentions.",
+      "idea_title": "Archway Light Siphon",
+      "idea_visual": "The camera sits at canal level, looking toward a modest stone bridge whose arch nearly touches the glowing water. As the luminous current approaches, portions of it peel upward, drawn into fine grooves carved along the underside of the arch. These grooves light sequentially, forming intricate patterns that sweep across the stone ceiling before the light pours back down into the canal on the far side. The stone surface is rough, with algae stains and mineral streaks, but the glow reveals its details with soft gradients. Ripples in the water distort the reflections of the moving patterns, smearing them into streaks that float away downstream. On top of the bridge, silhouetted balconies and potted plants hint at the city above without distracting from the arch\u2019s performance.",
+      "idea_emotional_summary": "The temporary gathering and redirection of strength, showing how courage can condense in tight spaces before continuing on its path.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 141831,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 92531,
+            "completion": 49300,
+            "total": 141831,
+            "cached": 29696
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764285684.6612964,
+      "ended_at": 1764286014.681837,
+      "last_updated": 1764378082.3640776
+    },
+    "c610c2cd": {
+      "project_folder": "D:\\OMS\\2025-11-28\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Presence"
+      ],
+      "theme": "Mindfulness / Meditation",
+      "brightness": "Soft Dim",
+      "visual_style": "Moody Atmospheric",
+      "motion_strength": "Barely Moving",
+      "aesthetic_title": "Midnight Study Lamp Meditation",
+      "aesthetic_description": "A compact study room with textured plaster walls, a wooden desk, and a simple chair sits in late-night quiet. The desk is lined with a few open notebooks, a ceramic mug, a small potted plant, and a closed laptop whose screen emits a faint, bluish residual glow. Bookshelves behind the desk hold rows of unevenly stacked books, a framed photo, and a small clock whose hands have almost stopped in the viewer?s perception. A single desk lamp with a warm bulb opens a pool of light over the workspace, its glow fading into deep, cool shadows in the corners of the room. The environment is enclosed, visibly finite, and gently cluttered, full of texture?wood grain, book spines, paper fibers, and soft reflections.",
+      "aesthetic_emotional_summary": "Focused, introspective presence?like the quiet between breaths while working late but peacefully.",
+      "idea_title": "Blue Screen Afterglow",
+      "idea_visual": "The camera shifts to the side, focusing on the closed laptop and the gentle blue light it casts onto stacked books and the surrounding wall. The screen?s glow is low but distinct, producing cool gradients that mix with the remaining warm spill from the desk lamp. Subtle reflections shimmer on the polished desk surface. A simple framed picture and the pot of the plant provide layered silhouettes against the lit wall, whose plaster texture catches fine, uneven highlights.",
+      "idea_emotional_summary": "A sense of winding down?technology humming quietly in the background while your attention turns inward.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 47991,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 29879,
+            "completion": 18112,
+            "total": 47991,
+            "cached": 0
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764287565.9243643,
+      "ended_at": 1764291173.7681766,
+      "last_updated": 1764378082.3640776
+    },
+    "cf60fa59": {
+      "project_folder": "D:\\OMS\\2025-11-28\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Humbled Ease"
+      ],
+      "theme": "Slow Living",
+      "brightness": "Soft Dim",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Village Workshop at Dusk",
+      "aesthetic_description": "Nestled along a narrow stone lane, a modest workshop opens onto the street through a wide wooden doorway. Inside, a sturdy workbench stands surrounded by hanging tools?chisels, planes, brushes, and small implements?each rendered with gentle, painterly strokes. Shelves hold jars, wooden blanks, and boxes, while a small window on the side wall lets in the last cool light of day. The floor is wooden in the interior, transitioning to worn stone just outside the threshold. Dusk paints the lane in cool blues and greys, while the interior glows faintly amber from discreet lamps high on the beams. The overall feel is that of a simple, well-used space that slows down naturally with evening.",
+      "aesthetic_emotional_summary": "A feeling of quiet pride and humble ease, as if the work here is both simple and deeply enough; the day can end without urgency.",
+      "idea_title": "Wood Shavings and Rested Hands",
+      "idea_visual": "The figure sits or stands at the workbench, shoulders relaxed, gaze lowered slightly toward the piece of wood on the table. Curled shavings scatter across the bench, catching warm light on their thin edges. The craftsperson?s clothing is simple?perhaps a linen shirt and apron?rendered with gentle folds. Their face is calm, partially in shadow. Behind them, tools hang in quiet order against a textured wall. Through the open doorway, the blue-grey evening lane contrasts with the amber interior, making the workshop feel like a warm pocket of stillness.",
+      "idea_emotional_summary": "A deep, unspoken contentment in effort already given; the humbling comfort of being one small part of an ongoing craft.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 56858,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 36791,
+            "completion": 20067,
+            "total": 56858,
+            "cached": 9088
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764291214.2000668,
+      "ended_at": 1764297868.4760797,
+      "last_updated": 1764378082.3640776
+    },
+    "62ae04ed": {
+      "project_folder": "D:\\OMS\\2025-11-29\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Healing Light"
+      ],
+      "theme": "Self-Compassion / Kindness",
+      "brightness": "Warm Gentle",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Sun-Dappled Train Platform Garden",
+      "aesthetic_description": "A small, open-air train platform with a long, textured canopy stretches beside a pair of rails, bordered by low planters overflowing with gentle greenery and seasonal flowers. The concrete surface is worn but clean, patterned with sunlight filtered through the canopy?s slats. A few wooden benches with peeling paint provide seating zones, and informational signs with soft pastel accents hang from posts. The far side of the tracks is lined with trees and shrubs, creating a living wall of green. The environment feels safe, calm, and unhurried?less a place to rush through and more a brief sanctuary between destinations.",
+      "aesthetic_emotional_summary": "A transitional space gently transformed into a sanctuary of patience, reminding you that pauses in life can be places of healing instead of anxiety.",
+      "idea_title": "Watching the Trees Beyond the Tracks",
+      "idea_visual": "Standing near the yellow safety line, the camera faces across the rails toward a dense border of trees and shrubs. The parallel lines of metal tracks and gravel foreground create a clear boundary, while beyond them, layered foliage in various greens catches bursts of light as leaves move. Occasional gaps in the trees reveal glimpses of a pale sky and perhaps a far-off building outline, softened and unobtrusive. The side of the platform with its edge markings and a low fence or barrier stays within the lower frame, anchoring the scene in its structural context.",
+      "idea_emotional_summary": "The focus on the distant, gently moving trees allows your mind to drift without urgency, like an invitation to let thoughts come and go without clinging or judgment.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 53755,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 35659,
+            "completion": 18096,
+            "total": 53755,
+            "cached": 9088
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764297887.9715757,
+      "ended_at": 1764300275.7257261,
+      "last_updated": 1764378082.3640776
+    },
+    "836b7550": {
+      "project_folder": "D:\\OMS\\2025-11-29\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Resilient",
+        "Focused"
+      ],
+      "theme": "Overcoming Struggles",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Moderate",
+      "aesthetic_title": "Workshop of Inner Gears",
+      "aesthetic_description": "This aesthetic unfolds in a mid-scale industrial space\u2014like a machine hall or service bay\u2014built from concrete, steel beams, and grated walkways. Overhead, metal trusses, cable trays, and ventilation ducts crisscross, forming a dense ceiling structure. Large equipment units with access panels, visible bolts, indicator lights, and pressure gauges line the walls. The floor has worn epoxy paint marked with safety lines and textured patches for grip. After a shutdown, systems begin cycling back on: indicator lights flicker, small motors engage, and belts or pistons move with measured force. Light filters in from high side windows with frosted glass, mingling cool daylight with the warmer glow of industrial fixtures. The space feels functional and grounded, full of sharp edges and real-world materials\u2014steel, rubber, painted surfaces\u2014yet the choreography of movement carries a strangely meditative quality.",
+      "aesthetic_emotional_summary": "The environment reflects a mind or body painstakingly returning to function?less about triumph, more about patient, methodical recovery.",
+      "idea_title": "Overhead Walkway",
+      "idea_visual": "From a vantage slightly below, we see a long metal walkway stretching over part of the machine hall, complete with mesh floor, side rails, and support brackets linking into an overhead beam network. A lone technician in work clothes and safety gear moves from one end of the frame to the other with measured, purposeful steps. Below them, out-of-focus machinery and pipe runs recede into the distance. The mesh floor reveals glimpses of the hall beneath, with cables descending to the equipment. Overhead fixtures cast a soft, even light, creating gentle reflections on the hand rail and the technician\u2019s helmet. Small wall-mounted junction boxes, labeled cables, and structural bolts fill the background with grounded detail.",
+      "idea_emotional_summary": "The figure?s steady walk through a complex, humming environment conveys a sense of calm oversight and focused resilience amid heavy responsibilities.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 116589,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 89153,
+            "completion": 27436,
+            "total": 116589,
+            "cached": 27520
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764305061.9933178,
+      "ended_at": 1764310581.4160798,
+      "last_updated": 1764378082.3640776
+    },
+    "7d9e972a": {
+      "project_folder": "D:\\OMS\\2025-11-29\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Centered",
+        "Mindful"
+      ],
+      "theme": "Balance / Harmony",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Reflective Garden Crossing",
+      "aesthetic_description": "In a contemporary courtyard garden, a simple, transparent-sided bridge of glass and slender metal spans a formal, rectangular pond. On either side of the water, matching rows of shrubs and small trees are planted in raised beds, their forms and spacing nearly identical. The pond\u2019s surface is smooth with only a few floating leaves, reflecting the bridge, foliage, and sky as if it were another room below. The bridge deck is composed of long, evenly spaced planks or panels with a slight texture for grip, and fine seams run perpendicular to its length, creating a mild grid. A lone person crosses the bridge at a relaxed pace, their image appearing both directly and as a reflection in the glass sides and water below. Light is soft and neutral, revealing details such as tiny ripples from hidden circulation jets, variations in bark texture, and stone edging lines around each planting bed.",
+      "aesthetic_emotional_summary": "The crossing feels like a slow passage through a measured, quiet sanctuary, where each step is cushioned by symmetry and gentle reflections.",
+      "idea_title": "Glass Corridor Walk",
+      "idea_visual": "The camera looks straight down the length of the bridge from one short end of the pond. Glass side panels on the bridge rise equally left and right, capturing reflections of the trees and sky to form vertical streaks of color and light. The walker approaches along the exact centerline; their body appears both as a solid figure and as blended reflections on the panels. Beyond the bridge, matching garden beds and a simple wall or hedge close the view. In the pond below, the bridge\u2019s understructure and faint mirror of the sky create a second, inverted corridor. Subtle texture in the glass\u2014smudges, faint streaks from recent rain\u2014adds realism to the surfaces.",
+      "idea_emotional_summary": "The layered reflections around the centered figure suggest a quiet movement within nested spaces, reinforcing a sense of being surrounded by gentle order while proceeding calmly forward.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 211196,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 170428,
+            "completion": 40768,
+            "total": 211196,
+            "cached": 28032
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764371179.0394955,
+      "ended_at": 1764373625.9839914,
+      "last_updated": 1764378082.3640776
+    },
+    "f397fb9d": {
+      "project_folder": "D:\\OMS\\2025-11-29\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Creative",
+        "Momentum"
+      ],
+      "theme": "Creativity / Expression",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunlit Alley Mural Bloom",
+      "aesthetic_description": "A tight, sun-washed side alley in a low-rise neighborhood, with textured plaster walls on either side covered in fresh murals, paint splatters, and taped sketches. The ground is a patchwork of chalk drawings and footprints, with scattered paint tubes, open sketchbooks, and a small crate of spray cans adding grounded detail. Warm morning light streams in from one end of the alley, casting crisp, angled highlights and clear shadows, while laundry lines are replaced by cables and small banners with doodles fluttering overhead. The composition favors asymmetry and playful framing, with color bursts breaking up the neutral concrete and plaster tones.",
+      "aesthetic_emotional_summary": "Impulsive, joyful experimentation in a hidden pocket of the city, full of kinetic creative energy and the sense that everything is still a work-in-progress.",
+      "idea_title": "Chalk Spirals in the Sun",
+      "idea_visual": "From a low angle close to the pavement, we see a person in casual clothes kneeling and leaning forward, hand sweeping a piece of bright chalk in spirals and geometric shapes on the ground. The foreground is full of chalk sticks, smudged colors, and dust catching the light. The alley walls rise on both sides, stained plaster and peeled posters framing the view, while distant shop signs and balconies hint at the larger city beyond. Sunlight advances slowly from the open end of the alley, sharpening the contrast where it meets the shade, and illuminating some chalk patterns while leaving others subdued and bluish in the shadow.",
+      "idea_emotional_summary": "Focused yet playful, a kind of meditative joy in making marks that might be washed away later but feel important right now.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 56762,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 37204,
+            "completion": 19558,
+            "total": 56762,
+            "cached": 5760
+          }
+        ]
+      },
+      "state": "active",
+      "started_at": 1764374304.847501,
+      "ended_at": null,
+      "last_updated": 1764378082.3640776
     }
   }
 }

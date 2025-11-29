@@ -1,0 +1,120 @@
+{
+  "step_id": "titles_descriptions",
+  "name": "Step {step_number}: Titles and Descriptions",
+  "description": "Generate publishing titles and descriptions for the video",
+  "modules": [
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    },
+    {
+      "module_id": "display.print_header",
+      "inputs": {
+        "text": "Step 6: Titles and Descriptions"
+      }
+    },
+    {
+      "module_id": "display.print_section",
+      "inputs": {
+        "text": "Generating titles and descriptions for video publishing..."
+      }
+    },
+    {
+      "module_id": "api.openai",
+      "inputs": {
+        "ai_config": {
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "$ref": "prompts/captions_titles_descriptions_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/titles_descriptions_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "{step_id}"
+        },
+        "system": [
+          {
+            "$ref": "prompts/captions_titles_descriptions_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "response": "titles_descriptions_response"
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.titles_descriptions_response",
+        "items_path": "",
+        "prefix_template": "\n================================================================================\n📝 GENERATED TITLES (10)\n================================================================================\n",
+        "item_template": "",
+        "suffix_template": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.titles_descriptions_response",
+        "items_path": "titles",
+        "prefix_template": "",
+        "item_template": "  {{index}}. {{.}}",
+        "suffix_template": "",
+        "item_separator": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.titles_descriptions_response",
+        "items_path": "",
+        "prefix_template": "\n================================================================================\n📝 GENERATED DESCRIPTIONS (15)\n================================================================================\n",
+        "item_template": "",
+        "suffix_template": ""
+      }
+    },
+    {
+      "module_id": "display.print_templated",
+      "inputs": {
+        "data": "$state.titles_descriptions_response",
+        "items_path": "descriptions",
+        "prefix_template": "",
+        "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{text}}{{emojis}}",
+        "suffix_template": "",
+        "item_separator": "\n\n"
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "titles": "$state.titles_descriptions_response.titles",
+          "descriptions": "$state.titles_descriptions_response.descriptions"
+        },
+        "file_path": "titles_descriptions.json"
+      }
+    },
+    {
+      "module_id": "display.print_separator",
+      "inputs": {
+        "char": "=",
+        "length": 80
+      }
+    }
+  ]
+}

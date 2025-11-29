@@ -9,6 +9,34 @@
           "aesthetic_title": {
             "type": "string"
           },
+          "aesthetic_quick_summary": {
+            "type": "string",
+            "description": "A concise 1-2 sentence summary capturing the core visual mood and emotional essence"
+          },
+          "aesthetic_keywords": {
+            "type": "array",
+            "description": "Key visual/thematic concepts that define this aesthetic (1-2 words each, with category and importance weight)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string",
+                  "description": "1-2 word concept (e.g., 'rooftop', 'hanging laundry', 'golden hour')"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+                  "description": "Category of the keyword"
+                },
+                "weight": {
+                  "type": "integer",
+                  "description": "Importance weight 1-100 (100 = core defining concept, 50 = supporting element)"
+                }
+              },
+              "required": ["keyword", "category", "weight"],
+              "additionalProperties": false
+            }
+          },
           "aesthetic_description": {
             "type": "string"
           },
@@ -22,6 +50,34 @@
               "properties": {
                 "title": {
                   "type": "string"
+                },
+                "idea_quick_summary": {
+                  "type": "string",
+                  "description": "A concise 1-2 sentence summary of the scene's key visual and emotional elements"
+                },
+                "idea_keywords": {
+                  "type": "array",
+                  "description": "Key visual/thematic concepts specific to this idea (1-2 words each, with category and importance weight)",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "keyword": {
+                        "type": "string",
+                        "description": "1-2 word concept (e.g., 'billowing sheets', 'window light')"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+                        "description": "Category of the keyword"
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "description": "Importance weight 1-100 (100 = core defining concept, 50 = supporting element)"
+                      }
+                    },
+                    "required": ["keyword", "category", "weight"],
+                    "additionalProperties": false
+                  }
                 },
                 "visual_description": {
                   "type": "string"
@@ -44,6 +100,8 @@
               },
               "required": [
                 "title",
+                "idea_quick_summary",
+                "idea_keywords",
                 "visual_description",
                 "emotional_summary",
                 "camera_framing",
@@ -57,6 +115,8 @@
         },
         "required": [
           "aesthetic_title",
+          "aesthetic_quick_summary",
+          "aesthetic_keywords",
           "aesthetic_description",
           "aesthetic_emotional_summary",
           "ideas"

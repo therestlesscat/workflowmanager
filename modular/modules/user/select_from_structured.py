@@ -6,6 +6,34 @@ from typing import Dict, Any, List
 from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
+# ANSI color codes for summary highlighting
+class Colors:
+    RESET = '\033[0m'
+    # Foreground colors
+    BLACK = '\033[30m'
+    RED = '\033[31m'
+    GREEN = '\033[32m'
+    YELLOW = '\033[33m'
+    BLUE = '\033[34m'
+    MAGENTA = '\033[35m'
+    CYAN = '\033[36m'
+    WHITE = '\033[37m'
+    # Bright foreground colors
+    BRIGHT_BLACK = '\033[90m'
+    BRIGHT_RED = '\033[91m'
+    BRIGHT_GREEN = '\033[92m'
+    BRIGHT_YELLOW = '\033[93m'
+    BRIGHT_BLUE = '\033[94m'
+    BRIGHT_MAGENTA = '\033[95m'
+    BRIGHT_CYAN = '\033[96m'
+    BRIGHT_WHITE = '\033[97m'
+
+    @classmethod
+    def get(cls, color_name: str) -> str:
+        """Get color code by name, returns RESET if not found"""
+        return getattr(cls, color_name.upper(), cls.RESET)
+
+
 class SelectFromStructuredModule(Module):
     """
     Module for displaying structured hierarchical data and collecting user selection.
@@ -70,6 +98,48 @@ class SelectFromStructuredModule(Module):
                 required=False,
                 default="Select an item",
                 description="Prompt text for user"
+            ),
+            ModuleInput(
+                name="show_parent_separator",
+                type="boolean",
+                required=False,
+                default=True,
+                description="Whether to show a separator line between parent items"
+            ),
+            ModuleInput(
+                name="parent_separator_char",
+                type="string",
+                required=False,
+                default="-",
+                description="Character to use for parent separator"
+            ),
+            ModuleInput(
+                name="parent_separator_length",
+                type="number",
+                required=False,
+                default=60,
+                description="Length of parent separator line"
+            ),
+            ModuleInput(
+                name="parent_summary_field",
+                type="string",
+                required=False,
+                default=None,
+                description="Field name for parent summary (displayed with highlight color)"
+            ),
+            ModuleInput(
+                name="child_summary_field",
+                type="string",
+                required=False,
+                default=None,
+                description="Field name for child summary (displayed with highlight color)"
+            ),
+            ModuleInput(
+                name="summary_highlight_color",
+                type="string",
+                required=False,
+                default="BRIGHT_CYAN",
+                description="Color name for summary highlighting (e.g., CYAN, BRIGHT_YELLOW, GREEN)"
             )
         ]
 
@@ -112,6 +182,15 @@ class SelectFromStructuredModule(Module):
             child_array_key = inputs['child_array_key']
             parent_display_fields = inputs['parent_display_fields']
             child_display_fields = inputs['child_display_fields']
+            show_parent_separator = self.get_input_value(inputs, 'show_parent_separator')
+            parent_separator_char = self.get_input_value(inputs, 'parent_separator_char')
+            parent_separator_length = self.get_input_value(inputs, 'parent_separator_length')
+            parent_summary_field = self.get_input_value(inputs, 'parent_summary_field')
+            child_summary_field = self.get_input_value(inputs, 'child_summary_field')
+            summary_highlight_color = self.get_input_value(inputs, 'summary_highlight_color')
+
+            # Get the color code for summary highlighting
+            highlight_color = Colors.get(summary_highlight_color) if summary_highlight_color else Colors.RESET
 
             # Parse data if it's a JSON string
             if isinstance(data, str):
@@ -154,9 +233,23 @@ class SelectFromStructuredModule(Module):
 
                 # Display parent header (only on first child of each parent)
                 if child_idx == 0:
-                    context.logger.info(f"Parent Item {parent_idx + 1}:")
-                    # Display parent fields (skip fields that don't exist or are empty)
+                    # Show separator between parent items (not before the first one)
+                    if show_parent_separator and parent_idx > 0:
+                        context.logger.info(parent_separator_char * int(parent_separator_length))
+                        context.logger.info("")
+
+                    context.logger.info(f"Aesthetic {parent_idx + 1}:")
+
+                    # Display parent summary first if configured (with highlight)
+                    if parent_summary_field and parent_summary_field in parent and parent[parent_summary_field]:
+                        summary_value = parent[parent_summary_field]
+                        context.logger.info(f"  {highlight_color}► {summary_value}{Colors.RESET}")
+
+                    # Display other parent fields (skip summary field and fields that don't exist or are empty)
                     for field_name in parent_display_fields:
+                        # Skip the summary field since we displayed it first
+                        if field_name == parent_summary_field:
+                            continue
                         if field_name in parent and parent[field_name]:
                             value = parent[field_name]
                             # Format field name nicely
@@ -166,7 +259,17 @@ class SelectFromStructuredModule(Module):
 
                 # Display child
                 context.logger.info(f"  {i}.")
+
+                # Display child summary first if configured (with highlight)
+                if child_summary_field and child_summary_field in child and child[child_summary_field]:
+                    summary_value = child[child_summary_field]
+                    context.logger.info(f"     {highlight_color}► {summary_value}{Colors.RESET}")
+
+                # Display other child fields
                 for field_name in child_display_fields:
+                    # Skip the summary field since we displayed it first
+                    if field_name == child_summary_field:
+                        continue
                     if field_name in child and child[field_name]:
                         value = child[field_name]
                         # Format field name nicely

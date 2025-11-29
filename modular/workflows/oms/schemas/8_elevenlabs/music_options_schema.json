@@ -3,14 +3,18 @@
   "properties": {
     "dynamic_options": {
       "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
       "items": {
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Evocative 2-3 word name"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "Brief description: core instrument + texture + emotional feel (10-20 words)"
           }
         },
         "required": [

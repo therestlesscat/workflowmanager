@@ -1,13 +1,236 @@
-# MIDJOURNEY PROMPTS (Niji 6)
+# MIDJOURNEY PROMPTS (Niji 6) - STRUCTURED SEGMENTS
 
-No hard word limit, but keep prompts CONCISE. Every word must add value.
-Avoid: repetition, filler phrases, restating the same idea differently, unnecessary adjectives.
+## Particles (REQUIRED)
 
-## LAYERED PROMPT STRUCTURE
+Floating particle effect that adds life and depth. Choose the effect that best matches the scene's mood and visual context. There MUST be particle effect included in all prompts. This requirement applies for "MIDJOURNEY_A vs MIDJOURNEY_B (Segmented)" and "MIDJOURNEY_A_PROSE and MIDJOURNEY_B_PROSE (Full Prompts)" prompts explained in next two sections.
+
+**CRITICAL: MJ ignores particles unless they are PART OF THE LIGHTING.**
+Particles must be described as illuminated/backlit - not just "floating in air".
+
+- BAD: "dust motes drifting" (no lighting = MJ ignores)
+- BAD: "visible dust particles floating in air" (still no lighting context)
+- GOOD: "dust particles glowing in volumetric light beams, backlit specks floating in sunrays"
+
+**KEY PRINCIPLE:** Always pair particles with lighting terms:
+volumetric light, volumetric fog, backlit, rim light, sunbeams, light rays, glowing, illuminated, haze, atmospheric glow
+
+**PARTICLE EFFECT REFERENCE:**
+
+1. **Dust Motes**
+   - Feel: Warm, nostalgic, quiet, lived-in, intimate
+   - Keywords: indoor, sunlight, afternoon, attic, library, warm, cozy, stillness
+   - MJ phrasing: "dust particles glowing in volumetric sunbeams, backlit specks floating in warm light rays"
+
+2. **Pollen / Seed Fluff**
+   - Feel: Spring, life, nature, gentle, hopeful, pastoral
+   - Keywords: garden, meadow, spring, summer, flowers, trees, breeze, nature
+   - MJ phrasing: "pollen and seeds backlit by golden sunlight, glowing particles drifting through light rays"
+
+3. **Embers / Sparks**
+   - Feel: Warmth, danger, magic, intensity, primal
+   - Keywords: fire, campfire, forge, night, ritual, destruction, warmth
+   - MJ phrasing: "glowing orange embers rising through volumetric firelight, bright sparks illuminated against dark"
+
+4. **Fireflies / Bioluminescence**
+   - Feel: Magical, wonder, summer night, enchanted, dreamy
+   - Keywords: night, forest, summer, twilight, marsh, magical, ethereal
+   - MJ phrasing: "glowing fireflies creating points of light in darkness, bioluminescent particles illuminating the air"
+
+5. **Snow / Snowflakes**
+   - Feel: Cold, peaceful, quiet, melancholy, pure, serene
+   - Keywords: winter, cold, night, quiet, mountains, peaceful
+   - MJ phrasing: "snowflakes catching light as they fall, backlit snow particles glowing in streetlight"
+
+6. **Rain Mist / Spray**
+   - Feel: Fresh, cleansing, moody, atmospheric, urban
+   - Keywords: rain, waterfall, ocean, storm, wet, urban, melancholy
+   - MJ phrasing: "fine water droplets glowing in volumetric light, backlit mist particles catching lamp glow"
+
+7. **Fog Wisps / Mist**
+   - Feel: Mystery, isolation, ethereal, liminal, haunting
+   - Keywords: morning, forest, water, mysterious, quiet, eerie
+   - MJ phrasing: "volumetric fog wisps glowing in light rays, atmospheric haze with visible light shafts"
+
+8. **Steam / Vapor**
+   - Feel: Comfort, warmth, life, urban, culinary
+   - Keywords: kitchen, bath, tea, coffee, hot springs, cooking, cozy
+   - MJ phrasing: "steam rising through warm backlight, vapor wisps glowing in volumetric light"
+
+9. **Cherry Blossoms / Petals**
+   - Feel: Beauty, transience, romance, Japanese aesthetic, bittersweet
+   - Keywords: spring, japan, romance, wind, trees, festival, melancholy
+   - MJ phrasing: "pink petals backlit by soft sunlight, cherry blossoms glowing as they drift through light rays"
+
+10. **Luminous Motes / Magic Particles**
+    - Feel: Magical, supernatural, wonder, otherworldly, celestial
+    - Keywords: magic, fantasy, celestial, aurora, enchanted, supernatural, mythical
+    - MJ phrasing: "glowing magical particles creating volumetric light, luminous motes with soft ethereal glow"
+
+11. **Ash / Soot**
+    - Feel: Destruction, aftermath, melancholy, post-apocalyptic
+    - Keywords: fire aftermath, volcanic, ruins, decay, somber
+    - MJ phrasing: "ash particles backlit by hazy light, soot flakes visible in smoky volumetric rays"
+
+12. **Bubbles**
+    - Feel: Whimsy, childhood, underwater, playful, dreamlike
+    - Keywords: underwater, bath, playful, dreamy, childhood
+    - MJ phrasing: "iridescent bubbles catching light, translucent spheres glowing with reflected highlights"
+
+13. **Falling Leaves**
+    - Feel: Autumn, change, melancholy, nature, passage of time
+    - Keywords: autumn, fall, wind, forest, park, change, nostalgic
+    - MJ phrasing: "autumn leaves backlit by golden sunlight, colorful leaves glowing as they tumble through light rays"
+
+14. **Stars / Sparkles**
+    - Feel: Night, magic, celebration, cosmic, wonder
+    - Keywords: night sky, magic, celebration, cosmic, fantasy
+    - MJ phrasing: "twinkling sparkles creating points of light, glowing star-like particles illuminating the air"
+
+**OUTPUT FORMAT:**
+ALWAYS include volumetric/backlight/glowing context. Particles must be PART OF the lighting.
+
+Example: "dust particles glowing in volumetric sunbeams, backlit specks drifting through warm light rays"
+Example: "luminous magical motes creating soft volumetric glow, particles illuminating the aurora-lit air"
+Example: "cherry blossom petals backlit by golden hour sun, glowing pink as they drift through light shafts"
+Example: "embers rising through volumetric firelight, glowing orange sparks illuminated against night sky"
+
+## MIDJOURNEY_A vs MIDJOURNEY_B (Segmented)
+
+**MIDJOURNEY_A (Composition-Focused):**
+- Subject: Focus on visual arrangement, pose, position
+- Environment: Emphasize spatial structure, depth layers
+
+**MIDJOURNEY_B (Atmosphere-Focused):**
+- Subject: Include emotional read, mood conveyed by pose
+- Environment: Lead with mood/feeling, then structure
+
+### ⚠️ LENGTH LIMITS (CRITICAL)
+- **subject**: 20-35 words MAX
+- **environment**: 15-25 words MAX
+- **objects**: 15-25 words MAX
+- **motion**: 10-20 words MAX
+- **atmosphere**: 8-15 words MAX
+- **particles**: 10-20 words MAX
+
+**TOTAL per prompt: ~100 words MAX. MJ ignores excess text.**
+
+---
+
+Output structured JSON segments. The system will assemble them into weighted MJ prompts.
+
+### OUTPUT FORMAT
+
+You output 6 separate segments per prompt. Each segment is a string field in JSON.
+Do NOT output a final assembled prompt - just the segments.
+
+```json
+{
+  "subject": "...",
+  "environment": "...",
+  "objects": "...",
+  "motion": "...",
+  "atmosphere": "...",
+  "particles": "..."
+}
+```
+
+### CRITICAL RULES
+
+1. **NO REPETITION** - Each concept in ONE segment only
+   - Beast-carriage relationship in SUBJECT only
+   - Don't re-describe it in environment/objects/motion
+
+2. **CONCISE BUT COMPLETE** - Essential details only
+   - Each segment: 15-40 words max
+   - Total assembled prompt: under 150 words
+   - MJ ignores text after ~60 words per concept
+   - Prioritize what matters most visually
+
+3. **NO PROSE** - Use comma-separated descriptors
+   - NOT: "The beast is large and powerful, with muscles that..."
+   - YES: "large muscular beast, tensed shoulders, braced stance"
+
+4. **SUBJECT MUST BE SPECIFIC** - This is what MJ tends to drop
+   - Include pose, orientation, position, key relationships
+   - Don't assume MJ will infer anything
+
+### SEGMENT RULES
+
+#### subject (MOST IMPORTANT - STRICT RULES)
+
+**CRITICAL: The FIRST WORDS determine what MJ prioritizes. Start with the focal element, not its context.**
+
+BAD: "banked rail segment with beasts pulling carriages" (rail is first = MJ prioritizes rail)
+BAD: "narrow alley with a painter seated inside" (alley is first = MJ prioritizes alley)
+BAD: "cozy room containing a girl reading" (room is first = MJ prioritizes room)
+
+GOOD: "horned feline beast hitched to armored carriage, leaning into curve" (beast is first)
+GOOD: "street painter seen from behind, seated on stool" (painter is first)
+GOOD: "girl curled up reading a book, knees tucked" (girl is first)
+
+**The focal element = what you want prominently visible. Everything else goes in environment/objects.**
+
+**For PERSON/CHARACTER:**
+[who] seen [orientation], [posture], [clothing], [pose/action], [position in frame]
+
+**For CREATURE/ANIMAL:**
+[what creature] in [view/orientation], [physical state], [action], [key relationship if any]
+
+**For OBJECT as subject:**
+[what object], [appearance], [state], [position in frame]
+
+#### environment
+Location and spatial structure. Do NOT repeat subject here. Keep concise - key details only.
+
+- Location type, spatial structure, depth layers
+- Use comma-separated phrases, not prose
+
+Example: "high-altitude rail corridor around stone spire, banked curve, clouds below, aurora sky above, foreground to midground recession"
+
+#### objects
+Key props NOT already in subject. Concise list with positions.
+
+Example: "armored carriages with angular plating, rail deck with glowing rune inlays, flag poles on spire balconies"
+
+#### motion
+2-4 motion anchors with active verbs. Short phrases.
+
+Example: "harness lines bowing and vibrating, aurora ribbons twisting, flags snapping, clouds swirling below"
+
+#### atmosphere
+Lighting, colors, mood. One or two phrases.
+
+Example: "bright morning light upper left, pale blues and grays, aurora greens and violets, dynamic"
+
+## MIDJOURNEY_A_PROSE and MIDJOURNEY_B_PROSE (Full Prompts)
+
+Purpose of *_PROSE prompts is to write condenced prompts while preserving most important details 
+of the image (like subject, particles, motion anchors, environment, etc). There's no character 
+limit to these prompts, but that doesn't mean everything needs to be explained in out of proportions.
+
+**MIDJOURNEY_A_PROSE:** Composition-focused prose. Describe the visual arrangement naturally.
+**MIDJOURNEY_B_PROSE:** Atmosphere-focused prose. Lead with mood and feeling.
+
+**Format:**
+```
+Art style: anime/ghibli/lofi style, cel shading. [natural description of scene including subject, environment, lighting, atmosphere, particles] --niji 6 --ar 2:3 --style raw --stylize 300
+```
+
+### CRITICAL RULES
+
+- Start with the style prefix: "Art style: anime/ghibli/lofi style, cel shading."
+- End with MJ parameters: --niji 6 --ar 2:3 --style raw --stylize 300
+- Include ALL details: subject, environment, particles (REQUIRED), objects, atmosphere
+- Still follow the rule: focal element (subject) should appear early in the description
+- Include pose, orientation, position, and props for any person/character.
+- When there's person in an image who's is standing and could look walking, enforce in prompt that person is not walking and in stopped pose. 
+- NO --no parameter (not supported)
+
+### LAYERED PROMPT STRUCTURE
 
 Use a TWO-LAYER structure separating SUBJECT from ENVIRONMENT:
 
-### LAYER 1: PRIMARY SUBJECT (Goes First, Detailed)
+#### LAYER 1: PRIMARY SUBJECT (Goes First, Detailed)
 Detailed description of the main focal point of the image.
 
 **If the subject is a PERSON/CHARACTER:**
@@ -27,7 +250,7 @@ Detailed description of the main focal point of the image.
 - SCALE: how large it appears in the composition
 - STATE: what it's doing if applicable (glowing, humming, dripping)
 
-### LAYER 2: ENVIRONMENT & CONTEXT
+#### LAYER 2: ENVIRONMENT & CONTEXT
 - Setting/location
 - Secondary objects and their relationship to subject
 - Composition/framing
@@ -35,9 +258,8 @@ Detailed description of the main focal point of the image.
 - Lighting and atmosphere
 - Style + parameters
 
----
 
-## MIDJOURNEY_A (Composition-Focused)
+### MIDJOURNEY_A_PROSE (Composition-Focused)
 
 LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]
@@ -50,7 +272,7 @@ Example:
 
 ---
 
-## MIDJOURNEY_B (Atmosphere-Focused)
+### MIDJOURNEY_B_PROSE (Atmosphere-Focused)
 
 LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]
@@ -61,14 +283,58 @@ LAYER 2 - ENVIRONMENT:
 Example:
 "A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
 
----
 
-## CRITICAL RULES
+## EXAMPLES
 
-• LAYER 1 (Subject) MUST come first and be detailed - this is what MJ tends to drop
-• Include pose, orientation, position, and props for any person/character
-• LAYER 2 (Environment) provides context and anchors the subject in the scene
-• ALWAYS include "anime ghibli lofi style" before the parameters
-• ALWAYS end with: --niji 6 --ar 2:3 --style raw --stylize 300
-• NO --no parameter (not supported)
-• Use active verbs: shimmering, sliding, drifting, swaying, flickering
+### Example A (Composition-Focused):
+```json
+{
+  "subject": "street painter seen from behind, seated on low stool, loose jacket and beret, back filling foreground, brush to canvas, steadying easel",
+  "environment": "narrow rain-glazed alley, brick walls to second floor, wet cobblestones, lower third frame, receding to soft blur",
+  "objects": "wooden easel with sunny alley canvas, protective umbrella overhead, distant streetlamp, iron balconies",
+  "motion": "raindrops sliding down umbrella, puddle ripples on cobblestones, lamp glow shimmering on wet paint",
+  "atmosphere": "diffused overcast, warm amber canvas against cool blue rain, contemplative",
+  "particles": "fine mist droplets glowing in diffused overcast light, backlit rain particles catching streetlamp glow"
+}
+```
+
+### Example B (Atmosphere-Focused):
+```json
+{
+  "subject": "solitary painter from behind, hunched in concentration, weathered coat, brush making delicate strokes, peaceful absorption",
+  "environment": "quiet rainy solitude, European alley corner, textured stone walls, glistening cobblestones, misty distance",
+  "objects": "canvas showing sunny alley version, mounted umbrella, potted plants on balconies, worn stool",
+  "motion": "raindrops splashing in puddle, steam rising from drain, drips from umbrella edge",
+  "atmosphere": "diffused overcast, warm amber against cool blue-gray, intimate",
+  "particles": "volumetric fog wisps glowing in soft ambient light, atmospheric haze with visible moisture in air"
+}
+```
+
+### Example C (Complex Subject):
+```json
+{
+  "subject": "horned feline beast in three-quarter rear, hitched to armored carriage via glowing harness, leaning into curve, muscles tensed, followed by winged elk and scaled wolf pulling carriages",
+  "environment": "high-altitude rail corridor around stone spire, banked curve, clouds far below, aurora sky, convoy arcing foreground to midground",
+  "objects": "angular armored carriages, rail deck with glowing runes, flag poles on spire balconies, support braces",
+  "motion": "harness lines bowing outward vibrating, aurora ribbons twisting, flags snapping, clouds swirling below",
+  "atmosphere": "bright morning light upper left, pale gray stone, aurora greens blues violets, dynamic",
+  "particles": "glowing magical particles creating volumetric light trails, luminous motes illuminated by aurora glow"
+}
+```
+
+### Example Prose A (Composition-Focused):
+```
+"Art style: anime/ghibli/lofi style, cel shading. A street painter seen from behind sits on a low stool in a narrow rain-glazed alley, brush raised to canvas. Brick walls rise to the second floor, wet cobblestones receding into soft blur. Fine mist droplets glow in diffused overcast light as raindrops slide down the protective umbrella overhead. Warm amber canvas against cool blue rain. --niji 6 --ar 2:3 --style raw --stylize 300"
+```
+
+### Example Prose B (Atmosphere-Focused):
+```
+"Art style: anime/ghibli/lofi style, cel shading. Quiet rainy solitude surrounds a solitary painter hunched in peaceful concentration, weathered coat damp with mist. European alley corner with textured stone walls and glistening cobblestones. Volumetric fog wisps glow in soft ambient light, atmospheric haze filling the misty distance. Warm amber tones from the canvas contrast against cool blue-gray rain. --niji 6 --ar 2:3 --style raw --stylize 300"
+```
+
+## PREVENTING WHITE/EMPTY BACKGROUNDS
+
+In environment and objects segments, always include:
+- Surface textures: "textured plaster walls", "wooden floorboards with grain"
+- Visual anchors: "shelf with objects", "window casting light", "distant buildings"
+- Explicit colors: "warm cream walls", "pale gray stone"
