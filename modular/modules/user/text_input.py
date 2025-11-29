@@ -3,7 +3,10 @@ Text Input Module - Get text input from user
 """
 
 from typing import Dict, Any, List, Optional
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import (
+    Module, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 
 
 class TextInputModule(Module):
@@ -82,9 +85,84 @@ class TextInputModule(Module):
             )
         ]
 
+    def requires_interaction(self) -> bool:
+        """This module always requires user interaction"""
+        return True
+
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for text input"""
+        prompt = inputs['prompt']
+        default = self.get_input_value(inputs, 'default')
+        allow_empty = self.get_input_value(inputs, 'allow_empty')
+        retry_options = self.get_input_value(inputs, 'retry_options')
+
+        # Build extra options from retry_options
+        extra_opts = []
+        if retry_options:
+            for opt_id, opt_config in retry_options.items():
+                extra_opts.append(SelectOption(
+                    id=opt_id,
+                    label=opt_config.get('description', opt_id),
+                    description="",
+                    metadata=opt_config
+                ))
+
+        return InteractionRequest(
+            interaction_type=InteractionType.TEXT_INPUT,
+            interaction_id=f"text_input_{id(self)}",
+            prompt=prompt,
+            default_value=default or "",
+            allow_empty=allow_empty,
+            multiline=False,
+            extra_options=extra_opts,
+            context={
+                "module_id": self.module_id
+            }
+        )
+
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Execute with the user's text input response"""
+        if response.cancelled:
+            raise ModuleExecutionError(
+                self.module_id,
+                "User cancelled input",
+                None
+            )
+
+        # Check for jump back
+        if response.jump_back_requested:
+            return {
+                "value": "",
+                "jump_back_requested": True,
+                "jump_back_target": response.jump_back_target
+            }
+
+        # Normal text input
+        value = response.value if response.value else ""
+        default = self.get_input_value(inputs, 'default')
+
+        # Apply default if empty
+        if not value and default:
+            value = default
+
+        return {
+            "value": value,
+            "jump_back_requested": False,
+            "jump_back_target": ""
+        }
+
     def _show_retry_menu(self, retry_options: Dict[str, Dict[str, str]], context) -> Optional[str]:
         """
-        Display retry menu and get user selection
+        Display retry menu and get user selection (legacy CLI mode)
 
         Args:
             retry_options: Dict mapping option IDs to {description, target_step_id, target_module_name}
@@ -125,7 +203,11 @@ class TextInputModule(Module):
                 context.logger.warning(f"Invalid input. Please enter a number.")
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute text input"""
+        """
+        Execute text input (legacy interactive mode).
+
+        This method is kept for backward compatibility with CLI mode.
+        """
         try:
             prompt = inputs['prompt']
             default = self.get_input_value(inputs, 'default')
