@@ -16,7 +16,12 @@ instead of rendering UI directly.
 
 from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional, List
-from .module_interface import (
+
+# Import from modular engine
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'modular'))
+from modular.engine.module_interface import (
     InteractionType, InteractionRequest, InteractionResponse, SelectOption
 )
 
