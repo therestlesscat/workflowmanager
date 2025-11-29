@@ -2194,10 +2194,10 @@
           }
         },
         {
-          "module_id": "user.text_input",
+          "module_id": "user.file_input",
           "inputs": {
             "prompt": "Enter image file path (or 'r' for retry options)",
-            "allow_empty": false,
+            "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif"],
             "retry_trigger_keyword": "r",
             "retry_options": {
               "restart_tone_theme": {
@@ -2212,7 +2212,8 @@
             }
           },
           "outputs_to_state": {
-            "value": "image_path"
+            "value": "image_path",
+            "filename": "image_filename"
           },
           "retryable": {
             "enabled": true,

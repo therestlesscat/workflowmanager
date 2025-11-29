@@ -482,89 +482,114 @@ class WorkflowManager:
 
     def _extract_status_display_from_state(self) -> Optional[Dict[str, Any]]:
         """
-        Extract status display state from workflow state variables (fallback for old resume files)
+        Extract status display state from workflow state variables using workflow config.
+
+        The workflow JSON can define a `status_display_config` section that specifies
+        how to extract display values from state variables:
+
+        "status_display_config": {
+            "mappings": [
+                {
+                    "display_key": "duration",
+                    "state_key": "duration_selection",
+                    "extract": "video_duration"  // nested field to extract from dict
+                },
+                {
+                    "display_key": "theme",
+                    "state_key": "theme_selection",
+                    "extract": "value",
+                    "fallback": "split_before:-"  // for string: take part before " - "
+                },
+                {
+                    "display_key": "tones",
+                    "state_key": "tone_selection",
+                    "extract": "selected_options[].label",  // array extraction
+                    "is_array": true
+                },
+                {
+                    "display_key": "aesthetic_title",
+                    "state_key": "selected_concept",
+                    "extract": "aesthetic_title"
+                }
+            ]
+        }
 
         Returns:
             Dictionary with status display data, or None if extraction fails
         """
+        import re
+
         extracted = {}
 
         try:
-            # Extract duration - handle both dict and string formats
-            if self.state.has('duration_selection'):
-                duration_selection = self.state.get('duration_selection')
-                self.context.logger.debug(f"duration_selection type: {type(duration_selection)}, value: {duration_selection}")
-                if isinstance(duration_selection, dict) and 'video_duration' in duration_selection:
-                    extracted['duration'] = duration_selection['video_duration']
-                elif isinstance(duration_selection, str):
-                    # Parse string like "60 seconds - 4 sentences per paragraph, 65s soundtrack"
-                    # Extract just the number before "seconds"
-                    import re
-                    match = re.match(r'(\d+)\s*seconds?', duration_selection)
-                    if match:
-                        extracted['duration'] = int(match.group(1))
-                        self.context.logger.debug(f"Extracted duration from string: {extracted['duration']}")
+            # Get status display config from workflow
+            status_config = self.workflow.get('status_display_config', {})
+            mappings = status_config.get('mappings', [])
 
-            # Extract tones - handle both dict and string formats
-            if self.state.has('tone_selection'):
-                tone_selection = self.state.get('tone_selection')
-                self.context.logger.debug(f"tone_selection type: {type(tone_selection)}")
-                if isinstance(tone_selection, dict) and 'selected_options' in tone_selection:
-                    tones = []
-                    for option in tone_selection['selected_options']:
-                        if isinstance(option, dict) and 'label' in option:
-                            tones.append(option['label'])
-                    if tones:
-                        extracted['tones'] = tones
-                elif isinstance(tone_selection, str):
-                    # Parse string like "Energetic - Vivid palette, kinetic framing, Confident - Clean geometry, upward composition"
-                    # Strategy: Find all occurrences of "Word(s) - " and extract just the Word(s) part
-                    # This works because tone names are always followed by " - " before their description
-                    import re
-                    # This regex captures any text followed by " - " (the tone name)
-                    # It uses a positive lookahead to ensure " - " exists but doesn't consume it
-                    # Then we look for either end of string or a pattern that suggests a new tone
-                    tone_pattern = r'([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+-\s+'
-                    matches = re.findall(tone_pattern, tone_selection)
-                    if matches:
-                        extracted['tones'] = matches
-                        self.context.logger.debug(f"Extracted tones from string: {extracted['tones']}")
+            if not mappings:
+                self.context.logger.debug("No status_display_config.mappings found in workflow")
+                return None
 
-            # Extract theme, brightness, visual_style, motion_strength - handle both dict and string formats
-            for state_key, display_key in [
-                ('theme_selection', 'theme'),
-                ('brightness_level', 'brightness'),
-                ('visual_style', 'visual_style'),
-                ('motion_strength', 'motion_strength')
-            ]:
-                if self.state.has(state_key):
-                    selection = self.state.get(state_key)
-                    self.context.logger.debug(f"{state_key} type: {type(selection)}")
-                    if isinstance(selection, dict) and 'value' in selection:
-                        extracted[display_key] = selection['value']
-                    elif isinstance(selection, str):
-                        # String format: "Courage / Action - Directional energy, wind or light momentum"
-                        # Extract just the part before " - "
-                        extracted[display_key] = selection.split(' - ')[0].strip()
-                        self.context.logger.debug(f"Extracted {display_key} from string: {extracted[display_key]}")
+            for mapping in mappings:
+                display_key = mapping.get('display_key')
+                state_key = mapping.get('state_key')
+                extract_path = mapping.get('extract')
+                fallback = mapping.get('fallback')
+                is_array = mapping.get('is_array', False)
 
-            # Extract aesthetic
-            if self.state.has('selected_concept'):
-                concept = self.state.get('selected_concept')
-                self.context.logger.debug(f"selected_concept type: {type(concept)}, keys: {concept.keys() if isinstance(concept, dict) else 'N/A'}")
-                if isinstance(concept, dict):
-                    extracted['aesthetic_title'] = concept.get('aesthetic_title')
-                    extracted['aesthetic_description'] = concept.get('aesthetic_description')
-                    self.context.logger.debug(f"Extracted aesthetic: {extracted.get('aesthetic_title')}")
+                if not display_key or not state_key:
+                    continue
 
-            # Extract idea
-            if self.state.has('selected_idea'):
-                idea = self.state.get('selected_idea')
-                self.context.logger.debug(f"selected_idea type: {type(idea)}, keys: {idea.keys() if isinstance(idea, dict) else 'N/A'}")
-                if isinstance(idea, dict):
-                    extracted['idea_title'] = idea.get('title')
-                    extracted['idea_visual'] = idea.get('visual_description')
-                    self.context.logger.debug(f"Extracted idea: {extracted.get('idea_title')}")
+                if not self.state.has(state_key):
+                    continue
+
+                state_value = self.state.get(state_key)
+                self.context.logger.debug(f"Extracting {display_key} from {state_key}: type={type(state_value)}")
+
+                extracted_value = None
+
+                # Handle dict extraction
+                if isinstance(state_value, dict):
+                    if extract_path:
+                        # Check for array extraction pattern: "field[].subfield"
+                        if '[].' in extract_path:
+                            array_field, sub_field = extract_path.split('[].')
+                            array_data = state_value.get(array_field, [])
+                            if isinstance(array_data, list):
+                                extracted_value = [
+                                    item.get(sub_field) for item in array_data
+                                    if isinstance(item, dict) and sub_field in item
+                                ]
+                        else:
+                            # Simple nested field extraction
+                            extracted_value = state_value.get(extract_path)
+                    else:
+                        # No extract path, use whole dict
+                        extracted_value = state_value
+
+                # Handle string extraction with fallback
+                elif isinstance(state_value, str):
+                    if fallback:
+                        if fallback.startswith('split_before:'):
+                            separator = fallback[len('split_before:'):]
+                            extracted_value = state_value.split(separator)[0].strip()
+                        elif fallback.startswith('regex:'):
+                            pattern = fallback[len('regex:'):]
+                            match = re.search(pattern, state_value)
+                            if match:
+                                extracted_value = match.group(1) if match.groups() else match.group(0)
+                        elif fallback == 'as_is':
+                            extracted_value = state_value
+                    else:
+                        extracted_value = state_value
+
+                # Handle other types
+                else:
+                    extracted_value = state_value
+
+                if extracted_value is not None:
+                    extracted[display_key] = extracted_value
+                    self.context.logger.debug(f"Extracted {display_key}: {extracted_value}")
 
             self.context.logger.debug(f"Total extracted fields: {list(extracted.keys())}")
             return extracted if extracted else None
@@ -1159,6 +1184,28 @@ class WorkflowManager:
                         f"→ module index {target_module_index}"
                     )
 
+                    # Check if this is an intra-step jump (target is within current step)
+                    if target_step_id == step_id:
+                        # Intra-step jump: use inline loop mechanism (same as retry)
+                        self.context.logger.info("")
+                        self.context.logger.info("=" * 80)
+                        self.context.logger.info(f"Looping back to Module {target_module_index + 1} ({module_target})")
+                        self.context.logger.info("=" * 80)
+                        self.context.logger.info("")
+
+                        # Clear outputs from target module onwards to ensure fresh re-execution
+                        for clear_idx in range(target_module_index, len(modules)):
+                            clear_module = modules[clear_idx]
+                            clear_output_mapping = clear_module.get('outputs_to_state', {})
+                            for state_key in clear_output_mapping.values():
+                                if self.state.has(state_key):
+                                    self.state.delete(state_key)
+
+                        # Jump back using inline loop (same as retry mechanism)
+                        i = target_module_index
+                        continue
+
+                    # Inter-step jump: use the step restart handler
                     self.context.logger.info("")
                     self.context.logger.info("=" * 80)
                     self.context.logger.info(f"Jumping back to {target_step_id}, Module {target_module_index + 1}")
@@ -1515,11 +1562,8 @@ class WorkflowManager:
 
                             # Add instruction to keep other groups unchanged
                             # Get all available groups from state (set by review modules)
-                            all_groups = (
-                                self.state.get('_all_prompt_groups') or
-                                self.state.get('_all_video_groups') or
-                                []
-                            )
+                            # Uses generic '_current_groups' set by the review module
+                            all_groups = self.state.get('_current_groups') or []
 
                             if not all_groups:
                                 self.context.logger.warning("Could not determine all available groups, skipping unchanged groups message")

@@ -179,8 +179,8 @@ class ReviewGroupedPromptsModule(Module):
             else:
                 selection = input("> ")
 
-            # Store all available groups for retry logic to use
-            context.state.set('_all_prompt_groups', group_names)
+            # Store all available groups for retry logic to use (generic key)
+            context.state.set('_current_groups', group_names)
 
             # Handle input
             if not selection:

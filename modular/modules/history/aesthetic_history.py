@@ -176,31 +176,36 @@ class LoadAestheticHistoryModule(Module):
 
     def _load_global_config(self, context) -> Dict[str, Any]:
         """
-        Load aesthetic history config from modular/config.json
-        Selects appropriate config based on current AI model
+        Load aesthetic history config from workflow config first, then fall back to global config.
+        Selects appropriate config based on current AI model.
         """
-        # Path to global config file
-        config_path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-            'config.json'
-        )
+        aesthetic_config = {}
 
-        # Load config file
-        if not os.path.exists(config_path):
-            context.logger.warning(f"Global config not found: {config_path}, using defaults")
-            return self._get_default_config()
+        # First try to get config from workflow JSON (workflow.config.aesthetic_history)
+        workflow = context.services.get('workflow', {})
+        workflow_config = workflow.get('config', {})
+        if workflow_config.get('aesthetic_history'):
+            aesthetic_config = workflow_config['aesthetic_history']
+            context.logger.debug("Using aesthetic history config from workflow JSON")
+        else:
+            # Fall back to global config.json
+            config_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                'config.json'
+            )
 
-        try:
-            with open(config_path, 'r', encoding='utf-8') as f:
-                global_config = json.load(f)
-        except Exception as e:
-            context.logger.warning(f"Failed to load global config: {e}, using defaults")
-            return self._get_default_config()
+            if os.path.exists(config_path):
+                try:
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        global_config = json.load(f)
+                    aesthetic_config = global_config.get('aesthetic_history', {})
+                    if aesthetic_config:
+                        context.logger.debug("Using aesthetic history config from global config.json")
+                except Exception as e:
+                    context.logger.warning(f"Failed to load global config: {e}")
 
-        # Get aesthetic history config section
-        aesthetic_config = global_config.get('aesthetic_history', {})
         if not aesthetic_config:
-            context.logger.warning("No 'aesthetic_history' section in config, using defaults")
+            context.logger.warning("No 'aesthetic_history' config found, using defaults")
             return self._get_default_config()
 
         # Determine current AI model from services
@@ -394,6 +399,20 @@ class SaveGeneratedAestheticsModule(Module):
                 required=False,
                 default=None,
                 description="OpenAI API key for embeddings (uses OPENAI_API_KEY env if not provided)"
+            ),
+            ModuleInput(
+                name="title_field",
+                type="string",
+                required=False,
+                default="aesthetic_title",
+                description="Field name for item title in the data structure"
+            ),
+            ModuleInput(
+                name="description_field",
+                type="string",
+                required=False,
+                default="aesthetic_description",
+                description="Field name for item description in the data structure"
             )
         ]
 
@@ -433,6 +452,8 @@ class SaveGeneratedAestheticsModule(Module):
             aesthetics = inputs['aesthetics']
             passed_history = inputs['all_history']  # Renamed - we'll reload from disk instead
             api_key = self.get_input_value(inputs, 'api_key')
+            title_field = self.get_input_value(inputs, 'title_field') or 'aesthetic_title'
+            description_field = self.get_input_value(inputs, 'description_field') or 'aesthetic_description'
 
             # Initialize OpenAI client
             if not api_key:
@@ -456,7 +477,9 @@ class SaveGeneratedAestheticsModule(Module):
 
             # Generate embeddings for all aesthetics and ideas in batch
             # Returns: [(aesthetic_emb, [idea1_emb, idea2_emb, idea3_emb]), ...]
-            embedding_data = self._get_embeddings_batch(client, aesthetics, context)
+            embedding_data = self._get_embeddings_batch(
+                client, aesthetics, title_field, description_field, context
+            )
 
             # Load existing embeddings
             embeddings_file = history_file.replace('.json', '_embeddings.pkl')
@@ -481,7 +504,7 @@ class SaveGeneratedAestheticsModule(Module):
 
                 if match['found']:
                     duplicate_info.append({
-                        'new_title': aesthetic.get('aesthetic_title', 'Untitled'),
+                        'new_title': aesthetic.get(title_field, 'Untitled'),
                         'similar_to': match['title'],
                         'similarity_title': match.get('similarity_title', 0),
                         'similarity_description': match.get('similarity_description', 0),
@@ -489,7 +512,7 @@ class SaveGeneratedAestheticsModule(Module):
                         'status': match['status']
                     })
                     context.logger.debug(
-                        f"Similar aesthetic detected: '{aesthetic.get('aesthetic_title')}' "
+                        f"Similar aesthetic detected: '{aesthetic.get(title_field)}' "
                         f"→ '{match['title']}' (T:{match.get('similarity_title', 0):.2f} "
                         f"D:{match.get('similarity_description', 0):.2f} "
                         f"E:{match.get('similarity_emotion', 0):.2f})"
@@ -506,11 +529,12 @@ class SaveGeneratedAestheticsModule(Module):
                         )
 
                 # Save metadata to JSON (no embeddings)
+                # Map from source field names to standard history keys
                 new_entry = {
                     "id": aesthetic_id,
-                    "title": aesthetic.get('aesthetic_title', 'Untitled'),
-                    "description": aesthetic.get('aesthetic_description', ''),
-                    "emotional_summary": aesthetic.get('aesthetic_emotional_summary', ''),
+                    "title": aesthetic.get(title_field, 'Untitled'),
+                    "description": aesthetic.get(description_field, ''),
+                    "emotional_summary": aesthetic.get('aesthetic_emotional_summary', aesthetic.get('emotional_summary', '')),
                     "ideas": aesthetic.get('ideas', []),
                     "status": "generated",
                     "generated_at": now,
@@ -574,6 +598,8 @@ class SaveGeneratedAestheticsModule(Module):
         self,
         client: Any,
         aesthetics: List[Dict[str, Any]],
+        title_field: str,
+        description_field: str,
         context
     ) -> List[Dict[str, Any]]:
         """
@@ -587,24 +613,28 @@ class SaveGeneratedAestheticsModule(Module):
                 'ideas': [idea1_emb, idea2_emb, idea3_emb]
             }, ...]
         """
+        # Derive emotional summary field name from title field
+        # aesthetic_title -> aesthetic_emotional_summary
+        emotion_field = title_field.replace('_title', '_emotional_summary')
+
         # Build text representations for all aesthetics and ideas
         texts = []
         text_indices = []  # Track which texts belong to which aesthetic
 
         for i, aesthetic in enumerate(aesthetics):
             # 1. Title embedding (separate)
-            if 'aesthetic_title' in aesthetic:
-                texts.append(aesthetic['aesthetic_title'])
+            if title_field in aesthetic:
+                texts.append(aesthetic[title_field])
                 text_indices.append(('title', i, 0))
 
             # 2. Description embedding (separate)
-            if 'aesthetic_description' in aesthetic:
-                texts.append(aesthetic['aesthetic_description'])
+            if description_field in aesthetic:
+                texts.append(aesthetic[description_field])
                 text_indices.append(('description', i, 0))
 
             # 3. Emotional summary embedding (separate)
-            if 'aesthetic_emotional_summary' in aesthetic:
-                texts.append(aesthetic['aesthetic_emotional_summary'])
+            if emotion_field in aesthetic:
+                texts.append(aesthetic[emotion_field])
                 text_indices.append(('emotion', i, 0))
 
             # 4. Idea-level embeddings (one per idea)

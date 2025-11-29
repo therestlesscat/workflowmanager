@@ -35,6 +35,9 @@ class AssembleWeightedPromptsModule(Module):
         "atmosphere": 1
     }
 
+    # Default segment order (subject first = highest priority in MJ)
+    DEFAULT_SEGMENT_ORDER = ["subject", "environment", "objects", "motion", "atmosphere"]
+
     DEFAULT_STYLE = "Art style: anime/ghibli/lofi style, cel shading."
     DEFAULT_SUFFIX = "--niji 6 --ar 2:3 --style raw --stylize 300"
 
@@ -71,6 +74,20 @@ class AssembleWeightedPromptsModule(Module):
                 required=False,
                 default=None,
                 description="Custom weights for segments (subject, environment, objects, motion, atmosphere)"
+            ),
+            ModuleInput(
+                name="segment_order",
+                type="array",
+                required=False,
+                default=None,
+                description="Order of segments to assemble (default: subject, environment, objects, motion, atmosphere)"
+            ),
+            ModuleInput(
+                name="merge_particles_into",
+                type="string",
+                required=False,
+                default="environment",
+                description="Which segment to merge particles into (default: environment)"
             )
         ]
 
@@ -91,9 +108,12 @@ class AssembleWeightedPromptsModule(Module):
             style_prefix = self.get_input_value(inputs, 'style_prefix') or self.DEFAULT_STYLE
             suffix_params = self.get_input_value(inputs, 'suffix_params') or self.DEFAULT_SUFFIX
             custom_weights = self.get_input_value(inputs, 'weights')
+            custom_segment_order = self.get_input_value(inputs, 'segment_order')
+            merge_particles_into = self.get_input_value(inputs, 'merge_particles_into') or 'environment'
 
-            # Use custom weights or defaults
+            # Use custom values or defaults
             weights = custom_weights if custom_weights else self.DEFAULT_WEIGHTS
+            segment_order = custom_segment_order if custom_segment_order else self.DEFAULT_SEGMENT_ORDER
 
             assembled = {}
 
@@ -124,6 +144,8 @@ class AssembleWeightedPromptsModule(Module):
                     style_prefix,
                     suffix_params,
                     weights,
+                    segment_order,
+                    merge_particles_into,
                     context
                 )
                 assembled[prompt_name] = assembled_prompt
@@ -149,15 +171,13 @@ class AssembleWeightedPromptsModule(Module):
         style_prefix: str,
         suffix_params: str,
         weights: Dict[str, float],
+        segment_order: List[str],
+        merge_particles_into: str,
         context
     ) -> str:
         """Assemble a single prompt from segments"""
 
-        # Order of segments (subject first = highest priority in MJ)
-        # Particles are merged into environment, not a separate segment
-        segment_order = ["subject", "environment", "objects", "motion", "atmosphere"]
-
-        # Get particles text to merge into environment
+        # Get particles text to merge into specified segment
         particles_text = segments.get("particles", "").strip()
 
         parts = [style_prefix]
@@ -169,8 +189,8 @@ class AssembleWeightedPromptsModule(Module):
                 context.logger.warning(f"Empty segment: {segment_name}")
                 continue
 
-            # Merge particles into environment segment
-            if segment_name == "environment" and particles_text:
+            # Merge particles into the specified segment (configurable)
+            if segment_name == merge_particles_into and particles_text:
                 # Ensure proper separation with period
                 if not segment_text.endswith('.'):
                     segment_text = segment_text + '.'
