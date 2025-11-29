@@ -2,8 +2,11 @@
 Confirm Module - Yes/No confirmation prompt
 """
 
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    Module, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse
+)
 
 
 class ConfirmModule(Module):
@@ -50,8 +53,56 @@ class ConfirmModule(Module):
             )
         ]
 
+    def requires_interaction(self) -> bool:
+        """This module always requires user interaction"""
+        return True
+
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for confirmation"""
+        prompt = inputs['prompt']
+        default = self.get_input_value(inputs, 'default')
+
+        return InteractionRequest(
+            interaction_type=InteractionType.CONFIRM,
+            interaction_id=f"confirm_{id(self)}",
+            prompt=prompt,
+            default_confirm=default,
+            yes_label="Yes",
+            no_label="No",
+            context={
+                "module_id": self.module_id
+            }
+        )
+
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Execute with the user's confirmation response"""
+        if response.cancelled:
+            raise ModuleExecutionError(
+                self.module_id,
+                "User cancelled confirmation",
+                None
+            )
+
+        # response.value should be True/False for confirm
+        return {"confirmed": bool(response.value)}
+
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute confirmation prompt"""
+        """
+        Execute confirmation prompt (legacy interactive mode).
+
+        This method is kept for backward compatibility with CLI mode.
+        The workflow manager will call get_interaction_request() and
+        execute_with_response() for API mode.
+        """
         try:
             prompt = inputs['prompt']
             default = self.get_input_value(inputs, 'default')

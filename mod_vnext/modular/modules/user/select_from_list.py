@@ -6,7 +6,10 @@ import os
 import json
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Tuple
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import (
+    Module, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 
 
 # ANSI color codes for compatibility highlighting
@@ -428,6 +431,266 @@ class SelectFromListModule(Module):
                 description="Target for jump back (option ID)"
             )
         ]
+
+    def requires_interaction(self) -> bool:
+        """This module always requires user interaction"""
+        return True
+
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for selection"""
+        prompt = inputs['prompt']
+        options = inputs['options']
+        default = self.get_input_value(inputs, 'default')
+        multi_select = self.get_input_value(inputs, 'multi_select')
+        show_compatibility = self.get_input_value(inputs, 'show_compatibility')
+        previous_selections = self.get_input_value(inputs, 'previous_selections') or []
+        compatibility_high_threshold = self.get_input_value(inputs, 'compatibility_high_threshold')
+        compatibility_medium_threshold = self.get_input_value(inputs, 'compatibility_medium_threshold')
+        track_usage = self.get_input_value(inputs, 'track_usage')
+        history_key_format = self.get_input_value(inputs, 'history_key_format')
+        history_file = self.get_input_value(inputs, 'history_file')
+
+        # Check if options are tabular
+        is_tabular = (
+            len(options) > 0 and
+            isinstance(options[0], dict) and
+            'label' in options[0]
+        )
+
+        # Calculate compatibility scores if enabled
+        compatibility_map = {}
+        if show_compatibility and previous_selections:
+            compatibility_results = _calculate_option_compatibilities(
+                options,
+                previous_selections,
+                compatibility_high_threshold,
+                compatibility_medium_threshold
+            )
+            for idx, score, color in compatibility_results:
+                compatibility_map[idx] = {"score": score, "color": color}
+
+        # Load usage history if tracking
+        usage_history_data = {}
+        if track_usage:
+            if not history_file:
+                workflow_path = getattr(context, 'workflow_path', None)
+                if workflow_path:
+                    history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
+                else:
+                    history_file = 'option_usage.json'
+
+            usage_history = _load_usage_history(history_file)
+            step_id = getattr(context, 'step_id', 'unknown_step')
+            module_name = getattr(context, 'current_module_name', self.module_id)
+            step_history = usage_history.get(step_id, {})
+            module_history = step_history.get(module_name, {})
+
+            for i, option in enumerate(options):
+                option_key = _get_option_key(option, history_key_format, is_tabular)
+                last_used = module_history.get(option_key)
+                if last_used:
+                    usage_history_data[i] = {
+                        "last_used": last_used,
+                        "time_ago": _get_time_ago(last_used)
+                    }
+
+        # Build SelectOption list
+        select_options = []
+        for i, opt in enumerate(options):
+            if is_tabular:
+                label = opt.get('label', '')
+                description = opt.get('description', '')
+                opt_id = opt.get('id', label)
+
+                # Skip hidden options
+                if not label and not description:
+                    continue
+
+                metadata = dict(opt)  # Include all original data
+                metadata['_index'] = i
+                if i in compatibility_map:
+                    metadata['compatibility'] = compatibility_map[i]
+                if i in usage_history_data:
+                    metadata['usage'] = usage_history_data[i]
+
+                select_options.append(SelectOption(
+                    id=str(opt_id),
+                    label=label,
+                    description=description,
+                    metadata=metadata
+                ))
+            else:
+                select_options.append(SelectOption(
+                    id=str(opt),
+                    label=str(opt),
+                    description="",
+                    metadata={"_index": i}
+                ))
+
+        return InteractionRequest(
+            interaction_type=InteractionType.SELECT_FROM_LIST,
+            interaction_id=f"select_{id(self)}",
+            prompt=prompt,
+            options=select_options,
+            min_selections=1,
+            max_selections=len(options) if multi_select else 1,
+            default_selection=default,
+            display_data={
+                "is_tabular": is_tabular,
+                "show_compatibility": show_compatibility,
+                "track_usage": track_usage,
+                "history_file": history_file,
+                "history_key_format": history_key_format
+            },
+            context={
+                "module_id": self.module_id,
+                "step_id": getattr(context, 'step_id', 'unknown')
+            }
+        )
+
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Execute with the user's selection response"""
+        if response.cancelled:
+            raise ModuleExecutionError(
+                self.module_id,
+                "User cancelled selection",
+                None
+            )
+
+        # Handle special actions
+        if response.jump_back_requested:
+            return {
+                "value": "",
+                "selected_option": None,
+                "index": -1,
+                "selected_options": [],
+                "retry_requested": False,
+                "jump_back_requested": True,
+                "jump_back_target": response.jump_back_target
+            }
+
+        if response.retry_requested:
+            return {
+                "value": "",
+                "selected_option": None,
+                "index": -1,
+                "selected_options": [],
+                "retry_requested": True,
+                "jump_back_requested": False,
+                "jump_back_target": ""
+            }
+
+        # Process selection
+        options = inputs['options']
+        multi_select = self.get_input_value(inputs, 'multi_select')
+        track_usage = self.get_input_value(inputs, 'track_usage')
+        history_key_format = self.get_input_value(inputs, 'history_key_format')
+
+        # Get the original indices from metadata
+        selected_indices = []
+        for sel_opt in response.selected_options:
+            idx = sel_opt.get('metadata', {}).get('_index')
+            if idx is not None:
+                selected_indices.append(idx)
+            elif sel_opt.get('_index') is not None:
+                selected_indices.append(sel_opt['_index'])
+
+        # Fallback to response.selected_indices if metadata didn't work
+        if not selected_indices and response.selected_indices:
+            selected_indices = response.selected_indices
+
+        is_tabular = (
+            len(options) > 0 and
+            isinstance(options[0], dict) and
+            'label' in options[0]
+        )
+
+        # Build result
+        if multi_select or len(selected_indices) > 1:
+            selected_items = [options[idx] for idx in selected_indices]
+            values = []
+            for item in selected_items:
+                if is_tabular:
+                    values.append(item.get('label', str(item)))
+                else:
+                    values.append(str(item))
+
+            result = {
+                "value": ", ".join(values),
+                "selected_option": ", ".join(values),
+                "index": selected_indices[0] if selected_indices else 0,
+                "selected_options": selected_items,
+                "retry_requested": False,
+                "jump_back_requested": False,
+                "jump_back_target": ""
+            }
+        else:
+            selected_index = selected_indices[0] if selected_indices else 0
+            selected_item = options[selected_index]
+
+            if is_tabular:
+                value = selected_item.get('label', str(selected_item))
+                option_id = selected_item.get('id', value)
+                selected_option = selected_item
+            else:
+                value = str(selected_item)
+                option_id = value
+                selected_option = selected_item
+
+            result = {
+                "value": value,
+                "selected_option": selected_option,
+                "index": selected_index,
+                "selected_options": [selected_item],
+                "retry_requested": False,
+                "jump_back_requested": False,
+                "jump_back_target": ""
+            }
+
+            # Check for special behaviors
+            if option_id == "refine" or option_id == "retry":
+                result["retry_requested"] = True
+            elif isinstance(option_id, str) and option_id.startswith("restart_"):
+                result["jump_back_requested"] = True
+                result["jump_back_target"] = option_id
+
+        # Save usage history
+        if track_usage:
+            history_file = self.get_input_value(inputs, 'history_file')
+            if not history_file:
+                workflow_path = getattr(context, 'workflow_path', None)
+                if workflow_path:
+                    history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
+                else:
+                    history_file = 'option_usage.json'
+
+            usage_history = _load_usage_history(history_file)
+            step_id = getattr(context, 'step_id', 'unknown_step')
+            module_name = getattr(context, 'current_module_name', self.module_id)
+            now = datetime.now().isoformat()
+
+            if step_id not in usage_history:
+                usage_history[step_id] = {}
+            if module_name not in usage_history[step_id]:
+                usage_history[step_id][module_name] = {}
+
+            for idx in selected_indices:
+                option = options[idx]
+                option_key = _get_option_key(option, history_key_format, is_tabular)
+                usage_history[step_id][module_name][option_key] = now
+
+            _save_usage_history(history_file, usage_history)
+
+        return result
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Execute option selection"""
