@@ -124,7 +124,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {
           "api_endpoint": "completions"
@@ -162,7 +162,8 @@
             "type": "state"
           }
         ],
-        "cache_system_message": true
+        "cache_system_message": true,
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "video_prompts"

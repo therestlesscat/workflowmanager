@@ -23,7 +23,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": [
@@ -49,7 +49,8 @@
             "$ref": "prompts/project_context.txt",
             "type": "text"
           }
-        ]
+        ],
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "music_options_response"
@@ -234,7 +235,7 @@
       }
     },
     {
-      "module_id": "api.openai",
+      "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
         "input": [
@@ -260,7 +261,8 @@
             "$ref": "prompts/project_context.txt",
             "type": "text"
           }
-        ]
+        ],
+        "provider": "openai"
       },
       "outputs_to_state": {
         "response": "elevenlabs_prompts_response"
