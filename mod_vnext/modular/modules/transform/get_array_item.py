@@ -3,10 +3,10 @@ Get Array Item Module - Get an item from an array by index
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class GetArrayItemModule(Module):
+class GetArrayItemModule(ExecutableModule):
     """
     Module for getting an item from an array by index (0-based or 1-based).
 

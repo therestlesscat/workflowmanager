@@ -3,7 +3,7 @@ Module Registry - Discovers and manages workflow modules
 """
 
 from typing import Dict, Optional
-from .module_interface import Module
+from .module_interface import ModuleBase, Module
 
 
 class ModuleRegistry:
@@ -139,11 +139,11 @@ class ModuleRegistry:
 
                     module = importlib.import_module(import_path)
 
-                    # Find Module subclasses in the imported module
+                    # Find ModuleBase subclasses in the imported module
                     for name, obj in inspect.getmembers(module):
                         if (inspect.isclass(obj) and
-                            issubclass(obj, Module) and
-                            obj is not Module and
+                            issubclass(obj, ModuleBase) and
+                            obj is not ModuleBase and
                             not inspect.isabstract(obj)):
 
                             # Instantiate and register the module

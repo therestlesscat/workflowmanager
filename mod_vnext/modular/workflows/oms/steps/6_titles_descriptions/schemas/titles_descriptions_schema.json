@@ -12,15 +12,17 @@
       "items": {
         "type": "object",
         "properties": {
-          "text": {
-            "type": "string"
+          "label": {
+            "type": "string",
+            "description": "The description text"
           },
           "emojis": {
-            "type": "string"
+            "type": "string",
+            "description": "Emoji suffix for the description"
           }
         },
         "required": [
-          "text",
+          "label",
           "emojis"
         ],
         "additionalProperties": false

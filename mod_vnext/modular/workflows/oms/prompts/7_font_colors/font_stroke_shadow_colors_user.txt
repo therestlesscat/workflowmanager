@@ -1,3 +1,0 @@
-Text Placement Region: $state.text_placement.label
-
-Based on the image analysis of the text placement region specified above, generate 3 distinct themes with 5 options each.

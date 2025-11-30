@@ -3,12 +3,12 @@ Build Dynamic Schema Module - Dynamically builds JSON schema from selected group
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 import os
 import json
 
 
-class BuildDynamicSchemaModule(Module):
+class BuildDynamicSchemaModule(ExecutableModule):
     """
     Module for building dynamic JSON schemas by merging group-specific schemas.
 

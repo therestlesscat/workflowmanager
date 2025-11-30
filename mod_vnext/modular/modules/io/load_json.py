@@ -5,10 +5,10 @@ Load JSON Module - Load data from JSON file
 import json
 import os
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class LoadJSONModule(Module):
+class LoadJSONModule(ExecutableModule):
     """
     Module for loading data from JSON file.
 

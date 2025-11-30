@@ -2,11 +2,14 @@
 Select Motion Anchors Module - User selects motion anchors from planned and detected lists
 """
 
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 
 
-class SelectMotionAnchorsModule(Module):
+class SelectMotionAnchorsModule(InteractiveModule):
     """
     Module for user selection of motion anchors.
     Displays both planned anchors (from context) and detected anchors (from image analysis).
@@ -65,163 +68,166 @@ class SelectMotionAnchorsModule(Module):
             )
         ]
 
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute motion anchor selection"""
-        try:
-            planned_anchors = inputs.get('planned_anchors', []) or []
-            detected_anchors = inputs.get('detected_anchors', []) or []
-            prompt = self.get_input_value(inputs, 'prompt')
+    def _build_anchor_list(self, planned_anchors: List, detected_anchors: List) -> List[Dict]:
+        """Build combined list of all anchors with source markers"""
+        all_anchors = []
 
-            # Build combined list with source markers
-            all_anchors = []
-
-            # Add planned anchors
-            context.logger.info("\n" + "=" * 70)
-            context.logger.info("PLANNED MOTION ANCHORS (from scene expansion)")
-            context.logger.info("=" * 70)
-
-            for i, anchor in enumerate(planned_anchors):
-                if anchor:  # Skip None/empty anchors
-                    element = anchor.get('element', 'Unknown')
-                    motion = anchor.get('motion', '')
-                    speed = anchor.get('speed', '')
-
-                    display_num = len(all_anchors) + 1
-                    context.logger.info(f"  [{display_num}] {element}")
-                    context.logger.info(f"      Motion: {motion}")
-                    context.logger.info(f"      Speed: {speed}")
-                    context.logger.info("")
-
-                    all_anchors.append({
-                        'source': 'planned',
-                        'element': element,
-                        'motion': motion,
-                        'speed': speed,
-                        'display_num': display_num
-                    })
-
-            # Add detected anchors
-            context.logger.info("-" * 70)
-            context.logger.info("DETECTED MOTION ANCHORS (from image analysis)")
-            context.logger.info("-" * 70)
-
-            for anchor in detected_anchors:
+        # Add planned anchors
+        for anchor in planned_anchors:
+            if anchor:  # Skip None/empty anchors
                 element = anchor.get('element', 'Unknown')
-                motion_type = anchor.get('motion_type', '')
-                location = anchor.get('location', '')
-
-                display_num = len(all_anchors) + 1
-                context.logger.info(f"  [{display_num}] {element}")
-                context.logger.info(f"      Motion: {motion_type}")
-                context.logger.info(f"      Location: {location}")
-                context.logger.info("")
+                motion = anchor.get('motion', '')
+                speed = anchor.get('speed', '')
 
                 all_anchors.append({
-                    'source': 'detected',
+                    'source': 'planned',
                     'element': element,
-                    'motion': motion_type,
-                    'location': location,
-                    'display_num': display_num
+                    'motion': motion,
+                    'speed': speed,
+                    'display_num': len(all_anchors) + 1
                 })
 
-            context.logger.info("=" * 70)
+        # Add detected anchors
+        for anchor in detected_anchors:
+            element = anchor.get('element', 'Unknown')
+            motion_type = anchor.get('motion_type', '')
+            location = anchor.get('location', '')
 
-            if not all_anchors:
-                context.logger.warning("No motion anchors available!")
-                return {
-                    "selected_anchors": [],
-                    "selected_anchor_descriptions": ""
-                }
+            all_anchors.append({
+                'source': 'detected',
+                'element': element,
+                'motion': motion_type,
+                'location': location,
+                'display_num': len(all_anchors) + 1
+            })
 
-            # Get user selection
-            context.logger.info(f"\n{prompt}")
-            input_prompt = f"Select anchors (1-{len(all_anchors)}, space or comma-separated, or 'all'): "
+        return all_anchors
 
-            while True:
-                try:
-                    if hasattr(context, 'router') and context.router:
-                        user_input = context.router.prompt(input_prompt).strip().lower()
-                    else:
-                        user_input = input(input_prompt).strip().lower()
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for motion anchor selection"""
+        planned_anchors = inputs.get('planned_anchors', []) or []
+        detected_anchors = inputs.get('detected_anchors', []) or []
+        prompt = self.get_input_value(inputs, 'prompt')
 
-                    if not user_input:
-                        context.logger.warning("Please select at least one anchor.")
-                        continue
+        all_anchors = self._build_anchor_list(planned_anchors, detected_anchors)
 
-                    # Handle 'all' selection
-                    if user_input == 'all':
-                        selected_indices = list(range(len(all_anchors)))
-                        break
+        if not all_anchors:
+            # No anchors - return empty result immediately
+            return None
 
-                    # Parse comma or space-separated values
-                    if ',' in user_input:
-                        selections = [s.strip() for s in user_input.split(',')]
-                    else:
-                        selections = user_input.split()
+        # Build options
+        options = []
+        for anchor in all_anchors:
+            element = anchor['element']
+            motion = anchor['motion']
 
-                    selected_indices = []
-                    valid = True
+            if anchor['source'] == 'planned':
+                speed = anchor.get('speed', '')
+                description = f"Motion: {motion}, Speed: {speed}"
+                label = f"[Planned] {element}"
+            else:
+                location = anchor.get('location', '')
+                description = f"Motion: {motion}, Location: {location}"
+                label = f"[Detected] {element}"
 
-                    for sel in selections:
-                        try:
-                            num = int(sel)
-                            if 1 <= num <= len(all_anchors):
-                                selected_indices.append(num - 1)
-                            else:
-                                context.logger.warning(f"Selection {num} is out of range (1-{len(all_anchors)}).")
-                                valid = False
-                                break
-                        except ValueError:
-                            context.logger.warning(f"Invalid input '{sel}'. Please enter numbers.")
-                            valid = False
-                            break
+            options.append(SelectOption(
+                id=str(anchor['display_num'] - 1),
+                label=label,
+                description=description,
+                metadata=anchor
+            ))
 
-                    if valid and selected_indices:
-                        break
+        # Add "Select All" as an extra option
+        extra_options = [
+            SelectOption(
+                id="all",
+                label="Select All",
+                description="Select all available motion anchors",
+                metadata={'select_all': True}
+            )
+        ]
 
-                except EOFError:
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        "Input stream closed",
-                        None
-                    )
-                except KeyboardInterrupt:
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        "User interrupted selection",
-                        None
-                    )
+        return InteractionRequest(
+            interaction_id=f"motion_anchors_{id(self)}",
+            interaction_type=InteractionType.SELECT_FROM_LIST,
+            title="Select Motion Anchors",
+            prompt=prompt,
+            description="Choose motion anchors for video generation",
+            options=options,
+            min_selections=1,
+            max_selections=len(options),
+            allow_custom=False,
+            extra_options=extra_options,
+            context={
+                'multi_select': True,
+                'planned_count': len(planned_anchors),
+                'detected_count': len(detected_anchors)
+            }
+        )
 
-            # Build selected anchors and description string
-            selected_anchors = [all_anchors[i] for i in selected_indices]
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Process the user's selection and return results"""
+        planned_anchors = inputs.get('planned_anchors', []) or []
+        detected_anchors = inputs.get('detected_anchors', []) or []
 
-            # Format descriptions for prompt use
-            descriptions = []
-            for anchor in selected_anchors:
-                element = anchor['element']
-                motion = anchor['motion']
-                if anchor['source'] == 'planned':
-                    speed = anchor.get('speed', '')
-                    descriptions.append(f"- {element}: {motion} ({speed})")
-                else:
-                    location = anchor.get('location', '')
-                    descriptions.append(f"- {element}: {motion} (at {location})")
+        all_anchors = self._build_anchor_list(planned_anchors, detected_anchors)
 
-            selected_anchor_descriptions = "\n".join(descriptions)
-
-            context.logger.info(f"\nSelected {len(selected_anchors)} anchor(s):")
-            context.logger.info(selected_anchor_descriptions)
-
+        if not all_anchors:
             return {
-                "selected_anchors": selected_anchors,
-                "selected_anchor_descriptions": selected_anchor_descriptions
+                "selected_anchors": [],
+                "selected_anchor_descriptions": ""
             }
 
-        except ModuleExecutionError:
-            raise
-        except Exception as e:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Failed to select motion anchors: {str(e)}",
-                e
-            )
+        # Check for "select all"
+        selected_indices = []
+
+        if response.selected_options:
+            for opt in response.selected_options:
+                if isinstance(opt, dict):
+                    if opt.get('metadata', {}).get('select_all'):
+                        selected_indices = list(range(len(all_anchors)))
+                        break
+                    idx = int(opt.get('id', 0))
+                    selected_indices.append(idx)
+                elif hasattr(opt, 'metadata'):
+                    if opt.metadata.get('select_all'):
+                        selected_indices = list(range(len(all_anchors)))
+                        break
+                    idx = int(opt.id)
+                    selected_indices.append(idx)
+
+        if not selected_indices and response.selected_indices:
+            selected_indices = response.selected_indices
+
+        # Build selected anchors and description string
+        selected_anchors = [all_anchors[i] for i in selected_indices if i < len(all_anchors)]
+
+        # Format descriptions for prompt use
+        descriptions = []
+        for anchor in selected_anchors:
+            element = anchor['element']
+            motion = anchor['motion']
+            if anchor['source'] == 'planned':
+                speed = anchor.get('speed', '')
+                descriptions.append(f"- {element}: {motion} ({speed})")
+            else:
+                location = anchor.get('location', '')
+                descriptions.append(f"- {element}: {motion} (at {location})")
+
+        selected_anchor_descriptions = "\n".join(descriptions)
+
+        context.logger.info(f"Selected {len(selected_anchors)} anchor(s)")
+
+        return {
+            "selected_anchors": selected_anchors,
+            "selected_anchor_descriptions": selected_anchor_descriptions
+        }

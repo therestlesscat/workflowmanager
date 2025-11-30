@@ -131,10 +131,9 @@ class AnthropicProvider(LLMProviderBase):
         metadata = validated_kwargs.pop('metadata', None)
         output_schema = validated_kwargs.pop('output_schema', None)
 
-        # Log request
-        context.logger.debug("=== Anthropic API Request ===")
-        context.logger.debug(f"Model: {model}")
-        context.logger.debug(f"Request body: {json.dumps(self._sanitize_for_logging(request_params), indent=2)}")
+        # Log full request body (sanitized for base64)
+        context.logger.info(f"[AI REQUEST] Anthropic messages - model={model}")
+        context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(self._sanitize_for_logging(request_params), indent=2)}")
 
         # Save request
         self._save_request(context, model, request_params, output_schema, metadata)
@@ -173,11 +172,10 @@ class AnthropicProvider(LLMProviderBase):
         # Save response
         self._save_response(context, response)
 
-        # Log response
-        context.logger.debug("=== Anthropic API Response ===")
-        context.logger.debug(f"Response: {content[:500]}{'...' if len(content) > 500 else ''}")
-        context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
-        context.logger.debug(f"Token usage: {json.dumps(usage)}")
+        # Log full response body
+        cached_tokens = usage.get("cached_tokens", 0)
+        context.logger.info(f"[AI RESPONSE] Anthropic - elapsed={elapsed:.1f}s, tokens={usage['total_tokens']} (prompt={usage['prompt_tokens']}, completion={usage['completion_tokens']}, cached={cached_tokens})")
+        context.logger.info(f"[AI RESPONSE BODY]\n{content}")
 
         # Parse JSON if schema was provided
         parsed_content = content

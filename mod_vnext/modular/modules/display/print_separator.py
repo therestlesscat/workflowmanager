@@ -3,10 +3,10 @@ Print Separator Module - Display separator lines
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class PrintSeparatorModule(Module):
+class PrintSeparatorModule(ExecutableModule):
     """
     Module for displaying separator lines.
 
@@ -75,19 +75,9 @@ class PrintSeparatorModule(Module):
             newline_before = self.get_input_value(inputs, 'newline_before')
             newline_after = self.get_input_value(inputs, 'newline_after')
 
-            # Build separator line
-            separator = character * width
+            # No logging - UI content handled by TUI
+            # Module retained for workflow compatibility
 
-            # Add newlines if requested
-            if newline_before:
-                context.logger.info("")
-
-            context.logger.info(separator)
-
-            if newline_after:
-                context.logger.info("")
-
-            # No outputs for side-effect module
             return {}
 
         except Exception as e:

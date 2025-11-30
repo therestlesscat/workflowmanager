@@ -1,18 +1,15 @@
 """
 Keyword History Module - Track aesthetic keywords for duplicate prevention
 
-Storage Structure:
-- keyword_history.json: Keyword usage tracking with weights and expiry
+Uses MongoDB database storage via StateProxy (keyed by workflow_path).
 """
 
-import os
-import json
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class LoadKeywordHistoryModule(Module):
+class LoadKeywordHistoryModule(ExecutableModule):
     """
     Load keyword history and generate exclusion list based on weight and expiry.
 
@@ -20,8 +17,9 @@ class LoadKeywordHistoryModule(Module):
     - First N slots for selected keywords (sorted by weight)
     - Remaining slots for generated keywords (sorted by weight)
 
+    Uses database storage via StateProxy (keyed by workflow_path).
+
     Inputs:
-        - history_file: Path to keyword history JSON file
         - generated_expiry_days: Days until generated keywords expire (default: 5)
         - selected_expiry_days: Days until selected keywords expire (default: 10)
         - max_selected_keywords: Max slots for selected keywords (default: 30)
@@ -40,12 +38,6 @@ class LoadKeywordHistoryModule(Module):
     @property
     def inputs(self) -> List[ModuleInput]:
         return [
-            ModuleInput(
-                name="history_file",
-                type="string",
-                required=True,
-                description="Path to keyword history JSON file"
-            ),
             ModuleInput(
                 name="generated_expiry_days",
                 type="number",
@@ -106,7 +98,6 @@ class LoadKeywordHistoryModule(Module):
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Load keyword history and generate exclusion list"""
         try:
-            history_file = inputs['history_file']
             generated_expiry_days = self.get_input_value(inputs, 'generated_expiry_days')
             selected_expiry_days = self.get_input_value(inputs, 'selected_expiry_days')
             max_selected = self.get_input_value(inputs, 'max_selected_keywords')
@@ -139,8 +130,15 @@ class LoadKeywordHistoryModule(Module):
             if exclusion_categories is None:
                 exclusion_categories = ["setting", "object"]
 
-            # Load or initialize history
-            history_data = self._load_history(history_file, context)
+            # Load history from database via StateProxy
+            state = getattr(context, 'state', None)
+            if state and hasattr(state, 'get_keyword_history'):
+                history_data = state.get_keyword_history()
+                context.logger.debug("Loaded keyword history from database")
+            else:
+                # Fallback to empty history if no database
+                history_data = {"keyword_usage": {}}
+                context.logger.warning("No database available, using empty keyword history")
 
             # Get non-expired keywords separated by source
             now = datetime.now()
@@ -216,28 +214,15 @@ class LoadKeywordHistoryModule(Module):
                 e
             )
 
-    def _load_history(self, history_file: str, context) -> Dict[str, Any]:
-        """Load history from JSON file or create new"""
-        if not os.path.exists(history_file):
-            context.logger.info(f"Keyword history file not found, creating new: {history_file}")
-            os.makedirs(os.path.dirname(history_file), exist_ok=True)
-            history_data = {"keyword_usage": {}}
-            with open(history_file, 'w', encoding='utf-8') as f:
-                json.dump(history_data, f, indent=2, ensure_ascii=False)
-            return history_data
 
-        with open(history_file, 'r', encoding='utf-8') as f:
-            return json.load(f)
-
-
-class SaveKeywordsFromAestheticsModule(Module):
+class SaveKeywordsFromAestheticsModule(ExecutableModule):
     """
     Extract and save keywords from generated aesthetics.
 
     Accumulates keyword weights and sets expiry based on source type.
+    Uses database storage via StateProxy (keyed by workflow_path).
 
     Inputs:
-        - history_file: Path to keyword history JSON file
         - aesthetics: List of generated aesthetic concepts (with keywords)
         - generated_expiry_days: Days until generated keywords expire (default: 5)
 
@@ -252,12 +237,6 @@ class SaveKeywordsFromAestheticsModule(Module):
     @property
     def inputs(self) -> List[ModuleInput]:
         return [
-            ModuleInput(
-                name="history_file",
-                type="string",
-                required=True,
-                description="Path to keyword history JSON file"
-            ),
             ModuleInput(
                 name="aesthetics",
                 type="array",
@@ -286,19 +265,18 @@ class SaveKeywordsFromAestheticsModule(Module):
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Extract keywords from aesthetics and save to history"""
         try:
-            history_file = inputs['history_file']
             aesthetics = inputs['aesthetics']
             expiry_days = self.get_input_value(inputs, 'generated_expiry_days')
 
-            # Load current history from disk
-            if os.path.exists(history_file):
-                with open(history_file, 'r', encoding='utf-8') as f:
-                    history_data = json.load(f)
-            else:
-                history_data = {"keyword_usage": {}}
+            # Get StateProxy for database access
+            state = getattr(context, 'state', None)
+            if not state or not hasattr(state, 'update_keyword'):
+                context.logger.warning("No database available, skipping keyword save")
+                return {"saved_count": 0}
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
+            now_str = now.isoformat()
             keywords_updated = set()
 
             # Extract keywords from all aesthetics and ideas
@@ -309,9 +287,7 @@ class SaveKeywordsFromAestheticsModule(Module):
                     weight = kw_data.get('weight', 50)
                     category = kw_data.get('category')
                     if keyword:
-                        self._update_keyword(
-                            history_data, keyword, weight, 'generated', now, expires, category
-                        )
+                        state.update_keyword(keyword, weight, 'generated', now_str, expires, category)
                         keywords_updated.add(keyword)
 
                 # Idea-level keywords
@@ -321,14 +297,8 @@ class SaveKeywordsFromAestheticsModule(Module):
                         weight = kw_data.get('weight', 50)
                         category = kw_data.get('category')
                         if keyword:
-                            self._update_keyword(
-                                history_data, keyword, weight, 'generated', now, expires, category
-                            )
+                            state.update_keyword(keyword, weight, 'generated', now_str, expires, category)
                             keywords_updated.add(keyword)
-
-            # Save updated history
-            with open(history_file, 'w', encoding='utf-8') as f:
-                json.dump(history_data, f, indent=2, ensure_ascii=False)
 
             context.logger.info(f"✓ Saved {len(keywords_updated)} keywords from aesthetics")
 
@@ -341,53 +311,17 @@ class SaveKeywordsFromAestheticsModule(Module):
                 e
             )
 
-    def _update_keyword(
-        self,
-        history_data: Dict[str, Any],
-        keyword: str,
-        weight: int,
-        source: str,
-        now: datetime,
-        expires: str,
-        category: Optional[str] = None
-    ):
-        """Update a single keyword in history"""
-        usage = history_data.setdefault('keyword_usage', {})
 
-        if keyword in usage:
-            # Accumulate weight
-            usage[keyword]['total_weight'] = usage[keyword].get('total_weight', 0) + weight
-            usage[keyword]['last_used'] = now.isoformat()
-            # Only update expires if new expiry is later
-            if expires > usage[keyword].get('expires', ''):
-                usage[keyword]['expires'] = expires
-            # Don't downgrade from selected to generated
-            if usage[keyword].get('source') != 'selected':
-                usage[keyword]['source'] = source
-            # Update category if provided
-            if category:
-                usage[keyword]['category'] = category
-        else:
-            # New keyword
-            usage[keyword] = {
-                'total_weight': weight,
-                'last_used': now.isoformat(),
-                'expires': expires,
-                'source': source
-            }
-            if category:
-                usage[keyword]['category'] = category
-
-
-class UpdateSelectedKeywordsModule(Module):
+class UpdateSelectedKeywordsModule(ExecutableModule):
     """
     Update keywords from the selected aesthetic to have longer expiry.
 
     When user selects an aesthetic, its keywords get promoted to "selected"
     status with longer expiry time.
 
+    Uses database storage via StateProxy (keyed by workflow_path).
+
     Inputs:
-        - history_file: Path to keyword history JSON file
         - aesthetic: Selected aesthetic concept (with keywords)
         - idea: Selected idea (with keywords)
         - selected_expiry_days: Days until selected keywords expire (default: 10)
@@ -403,12 +337,6 @@ class UpdateSelectedKeywordsModule(Module):
     @property
     def inputs(self) -> List[ModuleInput]:
         return [
-            ModuleInput(
-                name="history_file",
-                type="string",
-                required=True,
-                description="Path to keyword history JSON file"
-            ),
             ModuleInput(
                 name="aesthetic",
                 type="object",
@@ -443,23 +371,25 @@ class UpdateSelectedKeywordsModule(Module):
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Update selected aesthetic's keywords to have longer expiry"""
         try:
-            history_file = inputs['history_file']
-            aesthetic = inputs['aesthetic']
-            idea = inputs['idea']
+            aesthetic = inputs.get('aesthetic')
+            idea = inputs.get('idea')
             expiry_days = self.get_input_value(inputs, 'selected_expiry_days')
 
-            # Load current history from disk
-            if os.path.exists(history_file):
-                with open(history_file, 'r', encoding='utf-8') as f:
-                    history_data = json.load(f)
-            else:
-                history_data = {"keyword_usage": {}}
+            # Skip if no aesthetic/idea selected (e.g., retry was requested)
+            if not aesthetic or not idea:
+                context.logger.debug("No aesthetic/idea selected, skipping keyword update")
+                return {"updated_count": 0}
+
+            # Get StateProxy for database access
+            state = getattr(context, 'state', None)
+            if not state or not hasattr(state, 'update_keyword_to_selected'):
+                context.logger.warning("No database available, skipping keyword update")
+                return {"updated_count": 0}
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
+            now_str = now.isoformat()
             keywords_updated = set()
-
-            usage = history_data.setdefault('keyword_usage', {})
 
             # Collect keywords from selected aesthetic
             keywords_to_update = []
@@ -476,33 +406,12 @@ class UpdateSelectedKeywordsModule(Module):
                 if keyword:
                     keywords_to_update.append({'keyword': keyword, 'category': category})
 
-            # Update each keyword to selected status
+            # Update each keyword to selected status via database
             for kw_entry in keywords_to_update:
                 keyword = kw_entry['keyword']
                 category = kw_entry['category']
-                if keyword in usage:
-                    usage[keyword]['source'] = 'selected'
-                    usage[keyword]['last_used'] = now.isoformat()
-                    usage[keyword]['expires'] = expires
-                    if category:
-                        usage[keyword]['category'] = category
-                    keywords_updated.add(keyword)
-                else:
-                    # Keyword not in history (shouldn't happen, but handle gracefully)
-                    entry = {
-                        'total_weight': 50,  # Default weight
-                        'last_used': now.isoformat(),
-                        'expires': expires,
-                        'source': 'selected'
-                    }
-                    if category:
-                        entry['category'] = category
-                    usage[keyword] = entry
-                    keywords_updated.add(keyword)
-
-            # Save updated history
-            with open(history_file, 'w', encoding='utf-8') as f:
-                json.dump(history_data, f, indent=2, ensure_ascii=False)
+                state.update_keyword_to_selected(keyword, now_str, expires, category)
+                keywords_updated.add(keyword)
 
             context.logger.info(
                 f"✓ Updated {len(keywords_updated)} keywords to 'selected' status "

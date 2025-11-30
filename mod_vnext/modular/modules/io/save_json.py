@@ -5,10 +5,10 @@ Save JSON Module - Save data to JSON file
 import json
 import os
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class SaveJSONModule(Module):
+class SaveJSONModule(ExecutableModule):
     """
     Module for saving data to JSON file.
 

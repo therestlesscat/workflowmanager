@@ -58,6 +58,7 @@
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {
+          "model": "gpt-5.1",
           "api_endpoint": "completions"
         },
         "input": [

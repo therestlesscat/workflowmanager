@@ -3,10 +3,10 @@ Build Review Groups Module - Creates groups parameter for review from selected g
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class BuildReviewGroupsModule(Module):
+class BuildReviewGroupsModule(ExecutableModule):
     """
     Module for building review groups parameter from selected model groups.
 

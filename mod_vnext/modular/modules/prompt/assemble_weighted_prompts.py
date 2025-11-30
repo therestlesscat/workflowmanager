@@ -3,10 +3,10 @@ Assemble Weighted Prompts Module - Converts structured segments into MJ weighted
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class AssembleWeightedPromptsModule(Module):
+class AssembleWeightedPromptsModule(ExecutableModule):
     """
     Assembles structured prompt segments into Midjourney weighted format.
 
@@ -116,6 +116,27 @@ class AssembleWeightedPromptsModule(Module):
             segment_order = custom_segment_order if custom_segment_order else self.DEFAULT_SEGMENT_ORDER
 
             assembled = {}
+
+            # Handle string input - try to parse as JSON
+            if isinstance(prompts_data, str):
+                import json
+                try:
+                    prompts_data = json.loads(prompts_data)
+                    context.logger.debug("Parsed prompts_data from JSON string")
+                except json.JSONDecodeError as e:
+                    raise ModuleExecutionError(
+                        self.module_id,
+                        f"prompts_data is a string but not valid JSON: {str(e)[:100]}",
+                        e
+                    )
+
+            # Validate prompts_data is a dict
+            if not isinstance(prompts_data, dict):
+                raise ModuleExecutionError(
+                    self.module_id,
+                    f"prompts_data must be a dict, got {type(prompts_data).__name__}",
+                    None
+                )
 
             # Get prompts dict - handle both direct and nested structure
             if 'prompts' in prompts_data:

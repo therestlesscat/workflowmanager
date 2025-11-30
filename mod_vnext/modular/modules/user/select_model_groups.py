@@ -5,15 +5,18 @@ Select Model Groups Module - User selects which model groups to generate prompts
 import os
 import json
 from datetime import datetime
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 import re
 
 # Import shared utility functions from select_from_list
 from .select_from_list import _get_time_ago, _load_usage_history, _save_usage_history
 
 
-class SelectModelGroupsModule(Module):
+class SelectModelGroupsModule(InteractiveModule):
     """
     Module for user selection of model groups for prompt generation.
     Allows selecting multiple groups via comma or space-separated input (e.g., "1,2" or "1 2").
@@ -105,199 +108,198 @@ class SelectModelGroupsModule(Module):
             )
         ]
 
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute group selection"""
-        try:
-            model_groups = self.get_input_value(inputs, 'model_groups')
-            default_groups = self.get_input_value(inputs, 'default_groups')
-            previous_selection = self.get_input_value(inputs, 'previous_selection')
-            track_usage = self.get_input_value(inputs, 'track_usage')
-            history_key_format = self.get_input_value(inputs, 'history_key_format')
-            history_file = self.get_input_value(inputs, 'history_file')
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for model group selection"""
+        model_groups = self.get_input_value(inputs, 'model_groups')
+        default_groups = self.get_input_value(inputs, 'default_groups')
+        previous_selection = self.get_input_value(inputs, 'previous_selection')
+        track_usage = self.get_input_value(inputs, 'track_usage')
+        history_key_format = self.get_input_value(inputs, 'history_key_format')
+        history_file = self.get_input_value(inputs, 'history_file')
 
-            # Validate track_usage requirements
-            if track_usage and not history_key_format:
+        if not model_groups or len(model_groups) == 0:
+            raise ModuleExecutionError(
+                self.module_id,
+                "No model groups defined in step configuration"
+            )
+
+        # Load usage history if tracking is enabled
+        module_history = {}
+        if track_usage:
+            if not history_key_format:
                 raise ModuleExecutionError(
                     self.module_id,
                     "history_key_format is required when track_usage is True",
                     None
                 )
 
-            if not model_groups or len(model_groups) == 0:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    "No model groups defined in step configuration"
-                )
+            # Determine history file path
+            if not history_file:
+                workflow_path = getattr(context, 'workflow_path', None)
+                if workflow_path:
+                    history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
+                else:
+                    history_file = 'option_usage.json'
 
-            # Load usage history if tracking is enabled
-            usage_history = {}
-            module_history = {}
-            if track_usage:
-                # Determine history file path
-                if not history_file:
-                    workflow_path = getattr(context, 'workflow_path', None)
-                    if workflow_path:
-                        history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
-                    else:
-                        history_file = 'option_usage.json'
-
-                usage_history = _load_usage_history(history_file)
-                step_id = getattr(context, 'step_id', 'unknown_step')
+            usage_history = _load_usage_history(history_file)
+            step_id = getattr(context, 'step_id', None)
+            if step_id:
                 module_name = getattr(context, 'current_module_name', self.module_id)
                 step_history = usage_history.get(step_id, {})
                 module_history = step_history.get(module_name, {})
 
-            # Build numbered list of groups
-            group_keys = list(model_groups.keys())
-            group_list = []
+        # Determine initial selection
+        initial_selection = []
+        if previous_selection and len(previous_selection) > 0:
+            initial_selection = previous_selection
+        elif default_groups and default_groups.strip():
+            initial_selection = [g.strip() for g in default_groups.split(',') if g.strip()]
 
-            for idx, group_key in enumerate(group_keys, start=1):
-                group = model_groups[group_key]
-                label = group.get('label', group_key)
-                description = group.get('description', '')
-                model_count = len(group.get('models', []))
+        # Build options from model groups
+        group_keys = list(model_groups.keys())
+        options = []
 
-                group_list.append({
-                    'index': idx,
+        for idx, group_key in enumerate(group_keys):
+            group = model_groups[group_key]
+            label = group.get('label', group_key)
+            description = group.get('description', '')
+            model_count = len(group.get('models', []))
+
+            # Build description with model count
+            full_description = f"{description} [{model_count} models]"
+
+            # Add last used time if tracking is enabled
+            if track_usage and history_key_format:
+                option_key = history_key_format.replace('{key}', group_key).replace('{label}', label)
+                last_used = module_history.get(option_key)
+                if last_used:
+                    full_description += f" (last: {_get_time_ago(last_used)})"
+
+            options.append(SelectOption(
+                id=group_key,
+                label=label,
+                description=full_description,
+                metadata={
                     'key': group_key,
-                    'label': label,
-                    'description': description,
-                    'model_count': model_count
-                })
+                    'model_count': model_count,
+                    'is_selected': group_key in initial_selection
+                }
+            ))
 
-            # Determine initial selection
-            initial_selection = []
-            if previous_selection and len(previous_selection) > 0:
-                # Use previous selection on retry
-                initial_selection = previous_selection
-                context.logger.info(f"Using previous selection: {', '.join(initial_selection)}")
-            elif default_groups and default_groups.strip():
-                # Use default groups
-                initial_selection = [g.strip() for g in default_groups.split(',') if g.strip()]
-                context.logger.info(f"Using default groups: {', '.join(initial_selection)}")
+        # Determine default selection indices
+        default_indices = []
+        for i, opt in enumerate(options):
+            if opt.id in initial_selection:
+                default_indices.append(i)
 
-            # Display groups to user
-            print("\nSelect model groups for prompt generation (enter numbers separated by commas or spaces):")
-            print()
+        return InteractionRequest(
+            interaction_id=f"model_groups_{id(self)}",
+            interaction_type=InteractionType.SELECT_FROM_LIST,
+            title="Select Model Groups",
+            prompt="Select model groups for prompt generation",
+            description="Choose which model groups to generate prompts for",
+            options=options,
+            min_selections=1,
+            max_selections=len(options),  # Allow selecting all
+            allow_custom=False,
+            default_selection=default_indices[0] if default_indices else None,
+            context={
+                'multi_select': True,
+                'initial_selection': initial_selection,
+                'group_keys': group_keys
+            }
+        )
 
-            for item in group_list:
-                marker = "[x]" if item['key'] in initial_selection else "[ ]"
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Process the user's selection and return results"""
+        model_groups = self.get_input_value(inputs, 'model_groups')
+        track_usage = self.get_input_value(inputs, 'track_usage')
+        history_key_format = self.get_input_value(inputs, 'history_key_format')
+        history_file = self.get_input_value(inputs, 'history_file')
 
-                # Get last used time if tracking is enabled
-                last_used_str = ""
-                if track_usage:
-                    # Build option key using format - extract fields from item keys
-                    option_key = history_key_format
-                    for field in item.keys():
-                        if f'{{{field}}}' in option_key:
-                            option_key = option_key.replace(f'{{{field}}}', str(item.get(field, '')))
+        # Get selected group keys from response
+        selected_groups = []
 
-                    last_used = module_history.get(option_key)
-                    if last_used:
-                        last_used_str = f" (last: {_get_time_ago(last_used)})"
+        # Handle selected_options (preferred for multi-select)
+        if response.selected_options:
+            for opt in response.selected_options:
+                if isinstance(opt, dict):
+                    selected_groups.append(opt.get('id', ''))
+                elif hasattr(opt, 'id'):
+                    selected_groups.append(opt.id)
 
-                print(f"{marker} {item['index']}. {item['label']} - {item['description']} [{item['model_count']} models]{last_used_str}")
+        # Fallback to selected_indices
+        if not selected_groups and response.selected_indices:
+            group_keys = list(model_groups.keys())
+            for idx in response.selected_indices:
+                if 0 <= idx < len(group_keys):
+                    selected_groups.append(group_keys[idx])
 
-            print()
+        # Validate we have at least one selection
+        if not selected_groups:
+            raise ModuleExecutionError(
+                self.module_id,
+                "No model groups selected. Please select at least one group."
+            )
 
-            # Get user input
-            while True:
-                if initial_selection:
-                    # Show current selection
-                    initial_indices = [str(i['index']) for i in group_list if i['key'] in initial_selection]
-                    prompt_text = f"Current selection: {','.join(initial_indices)}. Press Enter to confirm, or enter new selection: "
-                else:
-                    prompt_text = "Enter selection (e.g., 1,2 or 1 2): "
+        # Build results
+        selected_models = []
+        group_details = {}
 
-                user_input = input(prompt_text).strip()
-
-                # If empty and we have initial selection, use it
-                if not user_input and initial_selection:
-                    selected_indices = [i['index'] for i in group_list if i['key'] in initial_selection]
-                    break
-
-                # Parse input (support comma or space separated)
-                user_input = re.sub(r'[,\s]+', ',', user_input)  # Normalize separators to comma
-                parts = user_input.split(',')
-
-                try:
-                    selected_indices = [int(p.strip()) for p in parts if p.strip()]
-
-                    # Validate indices
-                    if not selected_indices:
-                        print("Error: You must select at least one group. Please try again.")
-                        continue
-
-                    if any(idx < 1 or idx > len(group_list) for idx in selected_indices):
-                        print(f"Error: Invalid selection. Please enter numbers between 1 and {len(group_list)}.")
-                        continue
-
-                    # Valid selection
-                    break
-
-                except ValueError:
-                    print("Error: Invalid input. Please enter numbers separated by commas or spaces (e.g., 1,2 or 1 2).")
-                    continue
-
-            # Build results
-            selected_groups = []
-            selected_models = []
-            group_details = {}
-
-            for idx in selected_indices:
-                item = group_list[idx - 1]  # Convert to 0-based
-                group_key = item['key']
+        for group_key in selected_groups:
+            if group_key in model_groups:
                 group = model_groups[group_key]
-
-                selected_groups.append(group_key)
                 selected_models.extend(group.get('models', []))
                 group_details[group_key] = group
 
-            # Display confirmation
-            print(f"\nSelected: {', '.join([item['label'] for item in group_list if item['key'] in selected_groups])}")
-            print(f"Total models: {len(selected_models)}")
-            print()
+        context.logger.info(
+            f"User selected {len(selected_groups)} groups: {', '.join(selected_groups)} "
+            f"({len(selected_models)} models total)"
+        )
 
-            context.logger.info(
-                f"User selected {len(selected_groups)} groups: {', '.join(selected_groups)} "
-                f"({len(selected_models)} models total)"
-            )
+        # Save usage history if tracking is enabled
+        if track_usage and history_key_format:
+            # Determine history file path
+            if not history_file:
+                workflow_path = getattr(context, 'workflow_path', None)
+                if workflow_path:
+                    history_file = os.path.join(workflow_path, 'history', 'option_usage.json')
+                else:
+                    history_file = 'option_usage.json'
 
-            # Save usage history if tracking is enabled
-            if track_usage and history_file:
-                step_id = getattr(context, 'step_id', 'unknown_step')
+            step_id = getattr(context, 'step_id', None)
+            if step_id:
                 module_name = getattr(context, 'current_module_name', self.module_id)
                 now = datetime.now().isoformat()
 
-                # Update history for each selected group
+                usage_history = _load_usage_history(history_file)
+
                 if step_id not in usage_history:
                     usage_history[step_id] = {}
                 if module_name not in usage_history[step_id]:
                     usage_history[step_id][module_name] = {}
 
                 for group_key in selected_groups:
-                    # Build option key using format - extract fields from item keys
-                    item = next((g for g in group_list if g['key'] == group_key), None)
-                    if item:
-                        option_key = history_key_format
-                        for field in item.keys():
-                            if f'{{{field}}}' in option_key:
-                                option_key = option_key.replace(f'{{{field}}}', str(item.get(field, '')))
-                        usage_history[step_id][module_name][option_key] = now
+                    group = model_groups.get(group_key, {})
+                    label = group.get('label', group_key)
+                    option_key = history_key_format.replace('{key}', group_key).replace('{label}', label)
+                    usage_history[step_id][module_name][option_key] = now
 
                 _save_usage_history(history_file, usage_history)
                 context.logger.debug(f"Saved usage history for {len(selected_groups)} group(s)")
 
-            return {
-                "selected_groups": selected_groups,
-                "selected_models": selected_models,
-                "group_details": group_details,
-                "model_count": len(selected_models)
-            }
-
-        except Exception as e:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Model group selection failed: {str(e)}",
-                e
-            )
+        return {
+            "selected_groups": selected_groups,
+            "selected_models": selected_models,
+            "group_details": group_details,
+            "model_count": len(selected_models)
+        }

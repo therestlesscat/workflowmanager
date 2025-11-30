@@ -3,10 +3,10 @@ Conditional Text Transform Module - Returns different text based on whether a va
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class ConditionalTextModule(Module):
+class ConditionalTextModule(ExecutableModule):
     """
     Module that returns different text based on whether a condition value is empty/None.
 

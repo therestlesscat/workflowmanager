@@ -3,11 +3,11 @@ Extract Regex Module - Extract patterns from strings using regular expressions
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 import re
 
 
-class ExtractRegexModule(Module):
+class ExtractRegexModule(ExecutableModule):
     """
     Module for extracting patterns from strings using regular expressions.
 

@@ -1,13 +1,17 @@
 """
 User Color Combination Selection Module
-Handles user selection from displayed color combinations (display is handled separately)
+Handles user selection from displayed color combinations
 """
 
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+import json
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 
 
-class SelectColorComboModule(Module):
+class SelectColorComboModule(InteractiveModule):
     """Get user selection from color combinations (display handled by separate module)"""
 
     @property
@@ -52,76 +56,129 @@ class SelectColorComboModule(Module):
             )
         ]
 
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Get user selection (display is handled by separate print_templated module)"""
-        try:
-            import json
+    def _build_combo_list(self, color_combinations: Dict) -> List[Dict]:
+        """Build flattened list of all color combinations"""
+        themes = color_combinations.get('themes', [])
+        all_combos = []
+        combo_number = 1
 
-            color_combinations = inputs['color_combinations']
+        for theme in themes:
+            theme_name = theme.get('theme_name', 'Unnamed Theme')
+            options = theme.get('options', [])
 
-            # Parse if string
-            if isinstance(color_combinations, str):
-                color_combinations = json.loads(color_combinations)
+            for option in options:
+                all_combos.append({
+                    'number': combo_number,
+                    'theme_name': theme_name,
+                    'option': option
+                })
+                combo_number += 1
 
-            # Extract themes
-            themes = color_combinations.get('themes', [])
-            if not themes or len(themes) != 3:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    f"Expected 3 themes, got {len(themes)}",
-                    None
-                )
+        return all_combos
 
-            # Build combo map
-            all_combos = []
-            combo_number = 1
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for color combo selection"""
+        color_combinations = inputs['color_combinations']
 
-            for theme in themes:
-                theme_name = theme.get('theme_name', 'Unnamed Theme')
-                options = theme.get('options', [])
+        # Parse if string
+        if isinstance(color_combinations, str):
+            color_combinations = json.loads(color_combinations)
 
-                for option in options:
-                    all_combos.append({
-                        'number': combo_number,
-                        'theme_name': theme_name,
-                        'option': option
-                    })
-                    combo_number += 1
-
-            # Get user selection
-            context.logger.info(f"{'='*80}")
-            selected_idx = None
-            while selected_idx is None:
-                try:
-                    selection = input(f"\nPlease select a color combination (1-{len(all_combos)}): ").strip()
-                    idx = int(selection)
-                    if 1 <= idx <= len(all_combos):
-                        selected_idx = idx
-                        selected_combo = all_combos[idx - 1]
-
-                        context.logger.info(f"\nSelected: #{idx} from {selected_combo['theme_name']}")
-
-                        return {
-                            "selected_combo_number": idx,
-                            "selected_theme_name": selected_combo['theme_name'],
-                            "selected_option": selected_combo['option']
-                        }
-                    else:
-                        context.logger.warning(f"Please enter a number between 1 and {len(all_combos)}")
-                except ValueError:
-                    context.logger.warning("Please enter a valid number")
-                except KeyboardInterrupt:
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        "Selection cancelled by user",
-                        None
-                    )
-
-        except ModuleExecutionError:
-            raise
-        except Exception as e:
+        themes = color_combinations.get('themes', [])
+        if not themes or len(themes) != 3:
             raise ModuleExecutionError(
                 self.module_id,
-                f"Failed to get color combination selection: {str(e)}",
-                e
+                f"Expected 3 themes, got {len(themes)}",
+                None
             )
+
+        all_combos = self._build_combo_list(color_combinations)
+
+        # Build options with color swatches
+        options = []
+        for combo in all_combos:
+            option = combo['option']
+
+            # Get color values
+            text_color = option.get('text_color', '')
+            stroke_color = option.get('stroke_color', '')
+            shadow_color = option.get('shadow_color', '')
+            font_name = option.get('font_name', 'Unknown')
+
+            # Send all raw option data to TUI - let TUI handle formatting
+            options.append(SelectOption(
+                id=str(combo['number'] - 1),
+                label=f"#{combo['number']} - {combo['theme_name']}",
+                description="",  # TUI will format from color_combo data
+                metadata={
+                    'display_type': 'color_combo',  # Explicit display type for TUI
+                    'index': combo['number'] - 1,
+                    'theme_name': combo['theme_name'],
+                    'option': option,
+                    'color_combo': option  # Pass the full option data for TUI formatting
+                }
+            ))
+
+        return InteractionRequest(
+            interaction_id=f"color_combo_{id(self)}",
+            interaction_type=InteractionType.SELECT_FROM_LIST,
+            title="Select Color Combination",
+            prompt="Please select a color combination",
+            description="Choose a color combination from the available themes",
+            options=options,
+            min_selections=1,
+            max_selections=1,
+            allow_custom=False,
+            context={
+                'combo_count': len(all_combos)
+            }
+        )
+
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Process the user's selection and return results"""
+        color_combinations = inputs['color_combinations']
+
+        # Parse if string
+        if isinstance(color_combinations, str):
+            color_combinations = json.loads(color_combinations)
+
+        all_combos = self._build_combo_list(color_combinations)
+
+        # Get selected index
+        selected_idx = None
+
+        if response.selected_options:
+            opt = response.selected_options[0]
+            if isinstance(opt, dict):
+                selected_idx = opt.get('metadata', {}).get('index', 0)
+            elif hasattr(opt, 'metadata'):
+                selected_idx = opt.metadata.get('index', 0)
+
+        if selected_idx is None and response.selected_indices:
+            selected_idx = response.selected_indices[0]
+
+        if selected_idx is None or selected_idx >= len(all_combos):
+            raise ModuleExecutionError(
+                self.module_id,
+                "Invalid color combination selection",
+                None
+            )
+
+        selected_combo = all_combos[selected_idx]
+
+        context.logger.info(f"Selected: #{selected_idx + 1} from {selected_combo['theme_name']}")
+
+        return {
+            "selected_combo_number": selected_idx + 1,
+            "selected_theme_name": selected_combo['theme_name'],
+            "selected_option": selected_combo['option']
+        }

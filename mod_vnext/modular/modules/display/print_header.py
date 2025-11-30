@@ -3,10 +3,10 @@ Print Header Module - Display formatted section headers matching original script
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class PrintHeaderModule(Module):
+class PrintHeaderModule(ExecutableModule):
     """
     Module for displaying section headers with proper formatting.
 
@@ -71,13 +71,9 @@ class PrintHeaderModule(Module):
             else:
                 header_text = text
 
-            # Display header with separators (matches original script style)
-            separator = '=' * width
-            context.logger.info(f"\n{separator}")
-            context.logger.info(header_text)
-            context.logger.info(f"{separator}\n")
+            # No logging - UI content handled by TUI
+            # Module retained for workflow compatibility
 
-            # No outputs for side-effect module
             return {}
 
         except Exception as e:

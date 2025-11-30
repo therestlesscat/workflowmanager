@@ -95,10 +95,34 @@
         "data": "$state.titles_descriptions_response",
         "items_path": "descriptions",
         "prefix_template": "",
-        "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{text}}{{emojis}}",
+        "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{label}}{{emojis}}",
         "suffix_template": "",
         "item_separator": "\n\n"
       }
+    },
+    {
+      "module_id": "user.select_from_list",
+      "inputs": {
+        "options": "$state.titles_descriptions_response.titles",
+        "prompt": "Generated Titles (select one to use):"
+      },
+      "outputs_to_state": {
+        "selected_option": "selected_title",
+        "index": "selected_title_index"
+      },
+      "name": "review_titles"
+    },
+    {
+      "module_id": "user.select_from_list",
+      "inputs": {
+        "options": "$state.titles_descriptions_response.descriptions",
+        "prompt": "Generated Descriptions (select one to use):"
+      },
+      "outputs_to_state": {
+        "selected_option": "selected_description",
+        "index": "selected_description_index"
+      },
+      "name": "review_descriptions"
     },
     {
       "module_id": "io.save_json",

@@ -3,10 +3,10 @@ Character Limiter Module - Limit text to maximum character count
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class CharacterLimiterModule(Module):
+class CharacterLimiterModule(ExecutableModule):
     """
     Module for limiting text to a maximum number of characters.
 

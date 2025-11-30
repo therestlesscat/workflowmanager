@@ -70,7 +70,7 @@
     "supports": {
       "temperature": false,
       "max_tokens": { "max": 65536 },
-      "vision": true,
+      "vision": false,
       "structured_output": true,
       "reasoning_effort": { "values": ["low", "medium", "high"], "default": "low" },
       "cache_control": true

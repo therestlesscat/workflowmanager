@@ -19,8 +19,17 @@ See DESIGN_PRINCIPLES.md for full guidelines.
 
 import json
 import os
-from typing import Dict, Any, Optional
-from .module_interface import Module, InteractionRequest, InteractionResponse
+from typing import Dict, Any, Optional, Generator
+from .module_interface import (
+    Module,
+    InteractionRequest,
+    InteractionResponse,
+    WorkflowEvent,
+    EventType,
+    MessageLevel,
+    InteractiveModule,
+    ExecutableModule
+)
 from .module_registry import ModuleRegistry
 from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
@@ -92,6 +101,9 @@ class WorkflowManager:
             services=services_dict,
             config=merged_config
         )
+
+        # Set workflow_path on context for modules that need it (e.g., usage history)
+        self.context.workflow_path = self.workflow_dir
 
         # Initialize retry manager
         self.retry_manager = RetryManager(self.context)
@@ -1058,6 +1070,550 @@ class WorkflowManager:
 
             return False
 
+    # =========================================================================
+    # Event Creation Helpers
+    # =========================================================================
+
+    def _event(
+        self,
+        event_type: EventType,
+        message: str = "",
+        level: MessageLevel = MessageLevel.INFO,
+        **kwargs
+    ) -> WorkflowEvent:
+        """Create a workflow event with default context."""
+        return WorkflowEvent(
+            event_type=event_type,
+            message=message,
+            level=level,
+            **kwargs
+        )
+
+    def _msg(self, message: str, level: MessageLevel = MessageLevel.INFO) -> WorkflowEvent:
+        """Shorthand for creating a message event."""
+        return self._event(EventType.MESSAGE, message=message, level=level)
+
+    def _progress(self, current: int, total: int, step_name: str = "") -> WorkflowEvent:
+        """Create a progress event."""
+        return self._event(
+            EventType.PROGRESS,
+            message=f"Step {current}/{total}: {step_name}",
+            current_step=current,
+            total_steps=total,
+            step_name=step_name
+        )
+
+    # =========================================================================
+    # Generator-Based Execution (Event-Driven API)
+    # =========================================================================
+
+    def run_iter(self) -> Generator[WorkflowEvent, Optional[InteractionResponse], bool]:
+        """
+        Execute the workflow as a generator that yields events.
+
+        This is the event-driven API for UI integration. The UI:
+        1. Creates a WorkflowManager
+        2. Calls run_iter() to get a generator
+        3. Iterates over events, rendering each one
+        4. When NEEDS_INPUT event is received, collects user input
+        5. Sends response back via generator.send(response)
+        6. Continues iteration until workflow completes
+
+        Yields:
+            WorkflowEvent: Events for UI to render (messages, progress, input requests)
+
+        Returns:
+            bool: True if workflow completed successfully
+
+        Example:
+            manager = WorkflowManager(...)
+            gen = manager.run_iter()
+
+            try:
+                event = next(gen)
+                while True:
+                    if event.event_type == EventType.NEEDS_INPUT:
+                        # Collect user input based on event.interaction_request
+                        response = collect_user_input(event.interaction_request)
+                        event = gen.send(response)
+                    else:
+                        # Render the event (message, progress, etc.)
+                        render_event(event)
+                        event = next(gen)
+            except StopIteration as e:
+                success = e.value  # True or False
+        """
+        workflow_name = self.workflow.get('workflow', {}).get('name', 'unnamed')
+
+        yield self._msg(f"Starting workflow: {workflow_name}", MessageLevel.HEADER)
+
+        # Check for saved state and handle resume
+        yield self._msg("Checking for saved state...", MessageLevel.MUTED)
+        resume_from_index = yield from self._check_and_resume_iter()
+
+        # Initialize status client if needed
+        if self.status_port:
+            yield self._msg(f"Connecting to status server on port {self.status_port}...", MessageLevel.MUTED)
+            connected = self._init_status_client(workflow_name)
+            if connected:
+                yield self._msg("Connected to status server", MessageLevel.SUCCESS)
+            else:
+                yield self._msg("Status server not available, continuing without", MessageLevel.WARNING)
+
+        # Initialize status display on resume
+        if resume_from_index is not None:
+            yield from self._restore_status_display_iter()
+
+        yield self._event(EventType.WORKFLOW_START, message=workflow_name)
+
+        steps = self.workflow.get('steps', [])
+        total_steps = len(steps)
+
+        try:
+            for step_index, step_config_orig in enumerate(steps):
+                step_id = step_config_orig.get('step_id', 'unknown')
+                step_number = step_index + 1
+
+                # Apply template replacement
+                step_config = self._replace_step_templates(
+                    step_config_orig, step_number, step_id, total_steps
+                )
+                step_name = step_config.get('name', step_id)
+
+                # Skip completed steps if resuming
+                if resume_from_index is not None and step_index < resume_from_index:
+                    yield self._msg(f"Skipping completed step: {step_id}", MessageLevel.MUTED)
+                    continue
+
+                yield self._progress(step_number, total_steps, step_name)
+
+                # Execute step (yields events)
+                success = yield from self._execute_step_iter(step_config)
+
+                if not success:
+                    # Check for jump_back request
+                    if self.state.has('_jump_back_step_id'):
+                        # Handle jump back (recursive call)
+                        result = yield from self._handle_jump_back_iter(steps, total_steps)
+                        return result
+                    else:
+                        yield self._event(
+                            EventType.WORKFLOW_ERROR,
+                            message="Workflow failed",
+                            level=MessageLevel.ERROR
+                        )
+                        return False
+
+                # Save state after successful step
+                self._save_workflow_state(step_index, step_id)
+                yield self._event(
+                    EventType.DATA_SAVED,
+                    message=f"Progress saved after {step_id}",
+                    file_path=self.workflow_state_file,
+                    data_type="state"
+                )
+
+            yield self._event(
+                EventType.WORKFLOW_COMPLETE,
+                message="Workflow completed successfully!",
+                level=MessageLevel.SUCCESS
+            )
+            return True
+
+        except KeyboardInterrupt:
+            yield self._msg("Workflow cancelled by user", MessageLevel.WARNING)
+            self.cleanup_status_client(success=False)
+            return False
+
+    def _check_and_resume_iter(self) -> Generator[WorkflowEvent, Optional[InteractionResponse], Optional[int]]:
+        """
+        Check for saved state and handle resume via events.
+
+        Yields events for UI, yields NEEDS_INPUT for resume choice.
+        Returns the step index to resume from, or None to start fresh.
+        """
+        saved_state = self._load_workflow_state()
+        if not saved_state:
+            yield self._msg("No saved state found, starting fresh", MessageLevel.MUTED)
+            return None
+
+        completed_step = saved_state.get('completed_step_id', 'unknown')
+        timestamp = saved_state.get('timestamp', 'unknown')
+        next_step_index = saved_state.get('completed_step_index', -1) + 1
+        steps = self.workflow.get('steps', [])
+
+        # Check if workflow already completed
+        if next_step_index >= len(steps):
+            yield self._msg("Workflow already complete", MessageLevel.HEADER)
+            yield self._msg(f"Last completed: {completed_step} at {timestamp}", MessageLevel.INFO)
+
+            # Create interaction request for fresh start choice
+            from .module_interface import InteractionType
+            request = InteractionRequest(
+                interaction_type=InteractionType.CONFIRM,
+                interaction_id="resume_complete_workflow",
+                title="Workflow Complete",
+                prompt="All steps have been completed. Start fresh?",
+                yes_label="Start Fresh",
+                no_label="Exit"
+            )
+
+            # Yield event and wait for response in single expression
+            response = yield self._event(
+                EventType.NEEDS_INPUT,
+                interaction_request=request
+            )
+
+            if response and response.value:
+                self.retry_manager.history.clear()
+                self._cleanup_workspace_files()
+                yield self._msg("Starting fresh workflow", MessageLevel.INFO)
+                return None
+            else:
+                # User chose to exit
+                import sys
+                sys.exit(0)
+
+        next_step_id = steps[next_step_index].get('step_id', 'unknown')
+
+        yield self._msg("Saved workflow state detected", MessageLevel.HEADER)
+        yield self._msg(f"Last completed: {completed_step}", MessageLevel.INFO)
+        yield self._msg(f"Saved at: {timestamp}", MessageLevel.MUTED)
+        yield self._msg(f"Next step: {next_step_id}", MessageLevel.INFO)
+
+        # Create interaction request for resume choice
+        from .module_interface import InteractionType, SelectOption
+        request = InteractionRequest(
+            interaction_type=InteractionType.SELECT_FROM_LIST,
+            interaction_id="resume_choice",
+            title="Resume or Start Fresh?",
+            prompt="Choose how to proceed:",
+            options=[
+                SelectOption(id="resume", label="Resume", description=f"Continue from {next_step_id}"),
+                SelectOption(id="fresh", label="Start Fresh", description="Delete saved state and restart")
+            ],
+            min_selections=1,
+            max_selections=1
+        )
+
+        # Yield event and wait for response in single expression
+        response = yield self._event(EventType.NEEDS_INPUT, interaction_request=request)
+
+        if response and len(response.selected_indices) > 0:
+            choice_idx = response.selected_indices[0]
+            if choice_idx == 1:  # Fresh
+                self.retry_manager.history.clear()
+                self._cleanup_workspace_files()
+                yield self._msg("Starting fresh workflow", MessageLevel.INFO)
+                return None
+            else:  # Resume
+                self._loaded_state = saved_state
+                self._restore_state_from_saved(saved_state)
+                yield self._msg(f"Resuming from step: {next_step_id}", MessageLevel.SUCCESS)
+                return next_step_index
+
+        # Default to fresh start
+        return None
+
+    def _restore_state_from_saved(self, saved_state: Dict[str, Any]) -> None:
+        """Restore state variables from saved workflow state."""
+        state_by_step = saved_state.get('state_by_step', {})
+        if state_by_step:
+            for step_id_key, step_vars in state_by_step.items():
+                for key, value in step_vars.items():
+                    self.state.set(key, value)
+                    self.state.state_step_mapping[key] = step_id_key
+        else:
+            # Old flat format
+            state_data = saved_state.get('state', {})
+            for key, value in state_data.items():
+                self.state.set(key, value)
+
+        # Restore retry history
+        retry_history = saved_state.get('retry_history', {})
+        if retry_history:
+            self.retry_manager.history = retry_history
+
+    def _restore_status_display_iter(self) -> Generator[WorkflowEvent, None, None]:
+        """Restore status display from saved state."""
+        try:
+            from engine.workflow_status import get_status_display
+            display = get_status_display()
+
+            extracted_state = self._extract_status_display_from_state()
+            if extracted_state:
+                display.load_state(extracted_state)
+                if self.status_client:
+                    self.status_client.load_state(extracted_state)
+                yield self._msg(f"Status display restored: {list(extracted_state.keys())}", MessageLevel.MUTED)
+            else:
+                yield self._msg("No status display data found in state", MessageLevel.WARNING)
+        except Exception as e:
+            yield self._msg(f"Status display restoration failed: {e}", MessageLevel.WARNING)
+
+    def _init_status_client(self, workflow_name: str) -> bool:
+        """Initialize status client connection. Returns True if connected."""
+        try:
+            import sys
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
+            from status.status_client import StatusClientWrapper
+
+            self.status_client = StatusClientWrapper(
+                status_port=self.status_port,
+                project_folder=self.project_folder,
+                workflow_name=workflow_name
+            )
+
+            if self.status_client.start():
+                from engine.workflow_status import get_status_display
+                local_display = get_status_display()
+                local_display.set_status_client_forwarder(self.status_client)
+                return True
+
+            self.status_client = None
+            return False
+        except Exception:
+            self.status_client = None
+            return False
+
+    def _execute_step_iter(
+        self,
+        step_config: Dict[str, Any]
+    ) -> Generator[WorkflowEvent, Optional[InteractionResponse], bool]:
+        """
+        Execute a single step, yielding events.
+
+        This is a generator version of _execute_step that yields events
+        instead of printing directly.
+        """
+        step_id = step_config.get('step_id', 'unknown')
+        description = step_config.get('description', '')
+        modules = step_config.get('modules', [])
+
+        yield self._event(
+            EventType.MODULE_START,
+            message=f"Step: {step_id}",
+            level=MessageLevel.HEADER,
+            module_id=step_id,
+            module_name=description
+        )
+
+        if description:
+            yield self._msg(description, MessageLevel.MUTED)
+
+        self.state.set_current_step(step_id)
+        # Also set step_id on context for modules that need it (e.g., usage history)
+        self.context.step_id = step_id
+
+        module_outputs = {}
+        module_name_to_index = self.module_name_map.get(step_id, {})
+        start_from_module = step_config.get('_start_from_module_index', 0)
+
+        i = start_from_module
+        while i < len(modules):
+            module_config = modules[i]
+            module_id = module_config.get('module_id', 'unknown')
+
+            yield self._msg(f"[Module {i}] {module_id}", MessageLevel.DEBUG)
+
+            # Execute module (yields events for interactive modules)
+            success, outputs = yield from self._execute_module_iter(module_config, module_outputs)
+
+            if not success:
+                yield self._event(
+                    EventType.MODULE_ERROR,
+                    message=f"Step '{step_id}' failed at module {i+1}",
+                    level=MessageLevel.ERROR,
+                    module_id=module_id
+                )
+                return False
+
+            module_outputs.update(outputs)
+
+            # Handle retry logic - jump back to target module when retry is requested
+            retry_config = module_config.get('retryable', {})
+            if retry_config.get('enabled', False) and outputs.get('retry_requested', False):
+                target_module_name = retry_config.get('target_module_name')
+                if target_module_name and target_module_name in module_name_to_index:
+                    target_index = module_name_to_index[target_module_name]
+
+                    # Get retry feedback and previous response for the target module
+                    retry_feedback = outputs.get('retry_feedback', '')
+
+                    # Get the previous API response so it can be included in the retry request
+                    target_module_config = modules[target_index]
+                    outputs_to_state = target_module_config.get('outputs_to_state', {})
+                    prev_response = None
+                    for output_key, state_key in outputs_to_state.items():
+                        if output_key in ['response', 'response_text']:
+                            prev_response = self.state.get(state_key)
+                            break
+
+                    # Store retry context in state for the API module to use
+                    if prev_response:
+                        self.state.set('_retry_previous_response', prev_response)
+                    if retry_feedback:
+                        self.state.set('_retry_feedback', retry_feedback)
+                        yield self._msg(f"Retry with feedback: {retry_feedback[:50]}...", MessageLevel.INFO)
+                    else:
+                        yield self._msg(f"Retry requested, jumping back to '{target_module_name}'", MessageLevel.INFO)
+
+                    i = target_index
+                    continue  # Don't increment i, we're jumping back
+                else:
+                    yield self._msg(f"Retry requested but target module '{target_module_name}' not found", MessageLevel.WARNING)
+
+            i += 1
+
+        self.state.save_step_output(step_id, module_outputs)
+
+        yield self._event(
+            EventType.MODULE_COMPLETE,
+            message=f"Step completed: {step_id}",
+            level=MessageLevel.SUCCESS,
+            module_id=step_id
+        )
+
+        return True
+
+    def _execute_module_iter(
+        self,
+        module_config: Dict[str, Any],
+        module_outputs: Dict[str, Any]
+    ) -> Generator[WorkflowEvent, Optional[InteractionResponse], tuple[bool, Dict[str, Any]]]:
+        """
+        Execute a module, yielding events for interactive modules.
+
+        For interactive modules, yields NEEDS_INPUT event and waits for response.
+        """
+        module_id = module_config.get('module_id')
+        if not module_id:
+            yield self._msg("Module config missing 'module_id'", MessageLevel.ERROR)
+            return False, {}
+
+        # Set current module name on context (for usage history, etc.)
+        # Use 'name' from config if available, otherwise fall back to module_id
+        module_name = module_config.get('name', module_id)
+        self.context.current_module_name = module_name
+
+        try:
+            module = self.registry.get_module(module_id)
+            raw_inputs = module_config.get('inputs', {}).copy()
+
+            # Inject jump_back_options if present
+            retryable = module_config.get('retryable', {})
+            if retryable.get('enabled') and retryable.get('jump_back_options'):
+                raw_inputs['jump_back_options'] = retryable['jump_back_options']
+
+            resolved_inputs = self.resolver.resolve(raw_inputs, module_outputs)
+
+            is_valid, error_msg = module.validate_inputs(resolved_inputs)
+            if not is_valid:
+                yield self._msg(f"Module '{module_id}' validation failed: {error_msg}", MessageLevel.ERROR)
+                return False, {}
+
+            # Check module type and execute accordingly
+            if isinstance(module, InteractiveModule):
+                # Interactive module - get request, yield for UI, execute with response
+                interaction_request = module.get_interaction_request(resolved_inputs, self.context)
+
+                # Yield the interaction request for UI and wait for response
+                response = yield self._event(
+                    EventType.NEEDS_INPUT,
+                    interaction_request=interaction_request,
+                    module_id=module_id
+                )
+
+                # Execute with user's response
+                outputs = module.execute_with_response(resolved_inputs, self.context, response)
+            else:
+                # ExecutableModule - run synchronously
+                outputs = module.execute(resolved_inputs, self.context)
+
+            # Store resolved inputs for retry
+            outputs[f'_resolved_inputs_{module_id}'] = resolved_inputs
+
+            # Map outputs to state
+            output_mapping = module_config.get('outputs_to_state', {})
+            for module_output_key, state_key in output_mapping.items():
+                value = self._get_nested_value(outputs, module_output_key)
+                self.state.set(state_key, value)
+
+            return True, outputs
+
+        except KeyError as e:
+            yield self._msg(f"Module '{module_id}' not found: {e}", MessageLevel.ERROR)
+            return False, {}
+        except Exception as e:
+            yield self._msg(f"Module '{module_id}' execution failed: {e}", MessageLevel.ERROR)
+            return False, {}
+
+    def _handle_jump_back_iter(
+        self,
+        steps: list,
+        total_steps: int
+    ) -> Generator[WorkflowEvent, Optional[InteractionResponse], bool]:
+        """Handle jump back request in event-driven mode."""
+        target_step_id = self.state.get('_jump_back_step_id')
+        target_module_index = self.state.get('_jump_back_module_index')
+
+        # Clear flags
+        self.state.delete('_jump_back_step_id')
+        self.state.delete('_jump_back_module_index')
+        self.state.delete('_jump_back_target_module_name')
+
+        # Find target step
+        target_step_index = None
+        for idx, step in enumerate(steps):
+            if step.get('step_id') == target_step_id:
+                target_step_index = idx
+                break
+
+        if target_step_index is None:
+            yield self._msg(f"Target step '{target_step_id}' not found", MessageLevel.ERROR)
+            return False
+
+        yield self._msg(f"Jumping back to {target_step_id}, Module {target_module_index + 1}", MessageLevel.HEADER)
+
+        # Execute from target step
+        step_config = self._replace_step_templates(
+            steps[target_step_index],
+            target_step_index + 1,
+            target_step_id,
+            total_steps
+        )
+        step_config['_start_from_module_index'] = target_module_index
+
+        success = yield from self._execute_step_iter(step_config)
+        if not success:
+            return False
+
+        self._save_workflow_state(target_step_index, target_step_id)
+
+        # Continue with remaining steps
+        for next_idx in range(target_step_index + 1, len(steps)):
+            next_config = self._replace_step_templates(
+                steps[next_idx],
+                next_idx + 1,
+                steps[next_idx].get('step_id'),
+                total_steps
+            )
+
+            success = yield from self._execute_step_iter(next_config)
+            if not success:
+                if self.state.has('_jump_back_step_id'):
+                    return (yield from self._handle_jump_back_iter(steps, total_steps))
+                return False
+
+            self._save_workflow_state(next_idx, steps[next_idx].get('step_id'))
+
+        yield self._event(
+            EventType.WORKFLOW_COMPLETE,
+            message="Workflow completed successfully!",
+            level=MessageLevel.SUCCESS
+        )
+        return True
+
     def _resolve_module_index(self, step_id: str, module_target) -> Optional[int]:
         """
         Resolve module_target (name or index) to index within specified step.
@@ -1406,27 +1962,109 @@ class WorkflowManager:
                                     self.context.logger.warning("No retry groups specified")
                                     continue
 
-                                # Collect single feedback for all selected groups
-                                self.context.logger.info("")
-                                groups_str = ', '.join([g.upper() for g in retry_groups])
-                                self.context.logger.info(f"Enter feedback for {groups_str}:")
-                                self.context.logger.info("(What should change? What to avoid? What to focus on?)")
-                                self.context.logger.info("(Press Esc+Enter to submit, or Ctrl+D to submit)")
-                                single_feedback = self._get_multiline_input("> ")
+                                # Get jump_back_options from retry config
+                                jump_back_options = retry_config.get('jump_back_options', {})
 
-                                # Apply the same feedback to all selected groups
+                                # Show per-group feedback menu
                                 import json
                                 group_feedback = {}
-                                if single_feedback:
-                                    for group_name in retry_groups:
-                                        group_feedback[group_name] = single_feedback
-                                    self.context.logger.info(f"Feedback recorded for {groups_str}")
+
+                                # Store retry groups list for template
+                                self.state.set('_retry_groups', retry_groups)
+
+                                # Build and display feedback menu
+                                self.context.logger.info("")
+                                self.context.logger.info("=" * 60)
+                                self.context.logger.info("Feedback Options:")
+                                self.context.logger.info("")
+
+                                # Option numbers for each group
+                                group_option_start = 1
+                                for idx, group_name in enumerate(retry_groups):
+                                    self.context.logger.info(f"  {group_option_start + idx}. {group_name.upper()} - Add feedback for this group")
+
+                                # Jump back options after groups
+                                jump_back_option_start = group_option_start + len(retry_groups)
+                                jump_back_keys = list(jump_back_options.keys())
+                                for idx, jump_key in enumerate(jump_back_keys):
+                                    jump_config = jump_back_options[jump_key]
+                                    description = jump_config.get('description', jump_key)
+                                    self.context.logger.info(f"  {jump_back_option_start + idx}. {description}")
+
+                                self.context.logger.info("")
+                                self.context.logger.info("  r. Retry all groups (regenerate without feedback)")
+                                self.context.logger.info("")
+                                self.context.logger.info("Press Enter to continue with current feedback, or select option:")
+
+                                # Collect feedback in a loop until user presses Enter
+                                while True:
+                                    try:
+                                        fb_selection = self._get_input("> ")
+
+                                        # Empty input means continue
+                                        if not fb_selection:
+                                            break
+
+                                        # 'r' means retry all without additional feedback
+                                        if fb_selection.lower() == 'r':
+                                            self.context.logger.info("Retrying all groups without additional feedback")
+                                            break
+
+                                        try:
+                                            opt_num = int(fb_selection)
+
+                                            # Check if it's a group option
+                                            if group_option_start <= opt_num < jump_back_option_start:
+                                                group_idx = opt_num - group_option_start
+                                                if group_idx < len(retry_groups):
+                                                    group_name = retry_groups[group_idx]
+                                                    self.context.logger.info("")
+                                                    self.context.logger.info(f"Enter feedback for {group_name.upper()}:")
+                                                    self.context.logger.info("(What should change? What to avoid? What to focus on?)")
+                                                    self.context.logger.info("(Press Esc+Enter to submit, or Ctrl+D to submit)")
+                                                    fb_text = self._get_multiline_input("> ")
+                                                    if fb_text:
+                                                        group_feedback[group_name] = fb_text
+                                                        self.context.logger.info(f"Feedback recorded for {group_name.upper()}")
+                                                    self.context.logger.info("")
+                                                    continue
+
+                                            # Check if it's a jump back option
+                                            elif jump_back_option_start <= opt_num < jump_back_option_start + len(jump_back_keys):
+                                                jump_idx = opt_num - jump_back_option_start
+                                                jump_key = jump_back_keys[jump_idx]
+                                                jump_config = jump_back_options[jump_key]
+
+                                                # Store the jump back target in state
+                                                target_step = jump_config.get('target_step_id')
+                                                target_module = jump_config.get('target_module_name')
+
+                                                self.context.logger.info(f"Jumping back to: {jump_config.get('description', jump_key)}")
+
+                                                # Set jump back state and return to trigger the jump
+                                                self.state.set('_jump_back_requested', True)
+                                                self.state.set('_jump_back_target_step', target_step)
+                                                self.state.set('_jump_back_target_module', target_module)
+
+                                                return True  # Return to allow workflow to handle jump
+
+                                            else:
+                                                self.context.logger.warning("Invalid selection")
+
+                                        except ValueError:
+                                            self.context.logger.warning("Please enter a number, 'r', or press Enter to continue")
+
+                                    except (EOFError, KeyboardInterrupt):
+                                        break
 
                                 # Store group feedback as JSON for template use
-                                feedback_text = json.dumps(group_feedback)
-
-                                # Also store retry groups list for template
-                                self.state.set('_retry_groups', retry_groups)
+                                if group_feedback:
+                                    feedback_text = json.dumps(group_feedback)
+                                    groups_with_feedback = ', '.join([g.upper() for g in group_feedback.keys()])
+                                    self.context.logger.info(f"Proceeding with feedback for: {groups_with_feedback}")
+                                else:
+                                    feedback_text = None
+                                    self.context.logger.info("Proceeding without additional feedback")
 
                                 self.context.logger.info("")
                             else:
@@ -1724,43 +2362,42 @@ class WorkflowManager:
             # Execute module - check if it requires interaction
             self.context.logger.debug(f"Executing module: {module_id}")
 
-            if module.requires_interaction():
+            if isinstance(module, InteractiveModule):
                 # Interactive module - use two-phase execution
                 if interaction_response is not None:
                     # Response provided (API mode resume or pre-collected)
                     outputs = module.execute_with_response(resolved_inputs, self.context, interaction_response)
                 elif self.interaction_handler is None:
-                    # No handler provided - fall back to legacy execute()
-                    # This maintains backward compatibility with CLI mode
-                    outputs = module.execute(resolved_inputs, self.context)
+                    # No handler provided - cannot execute interactive module
+                    raise ModuleExecutionError(
+                        module_id,
+                        "Interactive module requires an interaction handler",
+                        None
+                    )
                 else:
                     # Need to collect interaction via handler
                     interaction_request = module.get_interaction_request(resolved_inputs, self.context)
 
-                    if interaction_request:
-                        # Use interaction handler to get response
-                        response = self.interaction_handler.handle(interaction_request)
+                    # Use interaction handler to get response
+                    response = self.interaction_handler.handle(interaction_request)
 
-                        # Check for API mode awaiting input
-                        if self.api_mode and response.value == "__AWAITING_INPUT__":
-                            # Store context for later resume
-                            self.pending_interaction = interaction_request
-                            self.pending_module_context = {
-                                'module_id': module_id,
-                                'module_config': module_config,
-                                'module_outputs': module_outputs,
-                                'resolved_inputs': resolved_inputs
-                            }
-                            # Return special marker
-                            return True, {'__awaiting_interaction__': True}
+                    # Check for API mode awaiting input
+                    if self.api_mode and response.value == "__AWAITING_INPUT__":
+                        # Store context for later resume
+                        self.pending_interaction = interaction_request
+                        self.pending_module_context = {
+                            'module_id': module_id,
+                            'module_config': module_config,
+                            'module_outputs': module_outputs,
+                            'resolved_inputs': resolved_inputs
+                        }
+                        # Return special marker
+                        return True, {'__awaiting_interaction__': True}
 
-                        # Execute with collected response
-                        outputs = module.execute_with_response(resolved_inputs, self.context, response)
-                    else:
-                        # Module returned no request, use legacy execute
-                        outputs = module.execute(resolved_inputs, self.context)
+                    # Execute with collected response
+                    outputs = module.execute_with_response(resolved_inputs, self.context, response)
             else:
-                # Non-interactive module - direct execution
+                # ExecutableModule - direct execution
                 outputs = module.execute(resolved_inputs, self.context)
 
             # Store resolved inputs in outputs for retry history
@@ -1771,6 +2408,67 @@ class WorkflowManager:
             output_mapping = module_config.get('outputs_to_state', {})
             for module_output_key, state_key in output_mapping.items():
                 # Get value from module outputs (support nested paths)
+                value = self._get_nested_value(outputs, module_output_key)
+                self.state.set(state_key, value)
+
+            return True, outputs
+
+        except KeyError as e:
+            self.context.logger.error(f"Module '{module_id}' not found: {e}")
+            return False, {}
+        except Exception as e:
+            self.context.logger.error(f"Module '{module_id}' execution failed: {e}")
+            return False, {}
+
+    def _execute_module_with_resolved_inputs(
+        self,
+        module_id: str,
+        module_config: Dict[str, Any],
+        resolved_inputs: Dict[str, Any],
+        interaction_response: InteractionResponse
+    ) -> tuple[bool, Dict[str, Any]]:
+        """
+        Execute an interactive module with pre-resolved inputs.
+
+        This is used when resuming an interactive module in API mode.
+        The inputs were already resolved when the interaction was first requested,
+        so we use those stored inputs directly instead of re-resolving.
+
+        Args:
+            module_id: Module identifier
+            module_config: Module configuration
+            resolved_inputs: Pre-resolved inputs from initial execution
+            interaction_response: User's response to the interaction
+
+        Returns:
+            Tuple of (success, output_dict)
+        """
+        try:
+            # Get module from registry
+            module = self.registry.get_module(module_id)
+
+            # Validate inputs (they should still be valid)
+            is_valid, error_msg = module.validate_inputs(resolved_inputs)
+            if not is_valid:
+                self.context.logger.error(f"Module '{module_id}' validation failed: {error_msg}")
+                return False, {}
+
+            # Execute module with the stored resolved inputs and provided response
+            self.context.logger.debug(f"Resuming interactive module: {module_id}")
+
+            if isinstance(module, InteractiveModule):
+                outputs = module.execute_with_response(resolved_inputs, self.context, interaction_response)
+            else:
+                # This shouldn't happen - only interactive modules should use this path
+                self.context.logger.error(f"Module '{module_id}' is not an InteractiveModule")
+                return False, {}
+
+            # Store resolved inputs in outputs for retry history
+            outputs[f'_resolved_inputs_{module_id}'] = resolved_inputs
+
+            # Map outputs to state
+            output_mapping = module_config.get('outputs_to_state', {})
+            for module_output_key, state_key in output_mapping.items():
                 value = self._get_nested_value(outputs, module_output_key)
                 self.state.set(state_key, value)
 
@@ -1891,12 +2589,23 @@ class WorkflowManager:
         self.pending_module_context = None
 
         # Resume module execution with response
-        return self._execute_module_once(
-            ctx['module_id'],
-            ctx['module_config'],
-            ctx['module_outputs'],
-            interaction_response=response
-        )
+        # Use stored resolved_inputs if available to avoid re-resolution issues
+        stored_resolved_inputs = ctx.get('resolved_inputs')
+        if stored_resolved_inputs is not None:
+            return self._execute_module_with_resolved_inputs(
+                ctx['module_id'],
+                ctx['module_config'],
+                stored_resolved_inputs,
+                response
+            )
+        else:
+            # Fallback to re-resolution (shouldn't happen normally)
+            return self._execute_module_once(
+                ctx['module_id'],
+                ctx['module_config'],
+                ctx['module_outputs'],
+                interaction_response=response
+            )
 
     def has_pending_interaction(self) -> bool:
         """Check if there's a pending interaction waiting for response."""
