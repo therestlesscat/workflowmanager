@@ -3,10 +3,10 @@ Conditional Module - Execute different modules based on condition
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class ConditionalModule(Module):
+class ConditionalModule(ExecutableModule):
     """
     Module for conditional execution (if/else logic).
 

@@ -4,10 +4,10 @@ Anthropic API Module - Call Anthropic Claude API
 
 import os
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class AnthropicCallModule(Module):
+class AnthropicCallModule(ExecutableModule):
     """
     Module for calling Anthropic Claude API.
 

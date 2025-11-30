@@ -4,10 +4,10 @@ Template Module - String template with variable substitution
 
 import re
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class TemplateModule(Module):
+class TemplateModule(ExecutableModule):
     """
     Module for string template rendering with variable substitution.
 

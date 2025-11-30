@@ -12,10 +12,10 @@ import pickle
 import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional, Tuple
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class LoadAestheticHistoryModule(Module):
+class LoadAestheticHistoryModule(ExecutableModule):
     """
     Load aesthetic history and generate exclusion list based on status and time window.
 
@@ -348,7 +348,7 @@ class LoadAestheticHistoryModule(Module):
         return "\n".join(lines)
 
 
-class SaveGeneratedAestheticsModule(Module):
+class SaveGeneratedAestheticsModule(ExecutableModule):
     """
     Save all generated aesthetics to history with embeddings (batch processing).
 
@@ -828,7 +828,7 @@ class SaveGeneratedAestheticsModule(Module):
         context.logger.info(f"✓ Saved {len(embeddings)} aesthetic embeddings ({size_kb:.1f} KB)")
 
 
-class UpdateSelectedAestheticModule(Module):
+class UpdateSelectedAestheticModule(ExecutableModule):
     """
     Update the selected aesthetic's status in history.
 
@@ -958,7 +958,7 @@ class UpdateSelectedAestheticModule(Module):
             )
 
 
-class EnrichAestheticsWithDuplicateInfo(Module):
+class EnrichAestheticsWithDuplicateInfo(ExecutableModule):
     """
     Enrich aesthetics with duplicate detection metadata for display.
 

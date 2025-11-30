@@ -3,10 +3,10 @@ Filter Array Module - Filter array based on condition
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class FilterArrayModule(Module):
+class FilterArrayModule(ExecutableModule):
     """
     Module for filtering array items based on a field value.
 

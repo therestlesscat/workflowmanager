@@ -3,10 +3,10 @@ Print Section Module - Display section headers with ### prefix
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class PrintSectionModule(Module):
+class PrintSectionModule(ExecutableModule):
     """
     Module for displaying section headers.
 
@@ -63,14 +63,9 @@ class PrintSectionModule(Module):
             separator = self.get_input_value(inputs, 'separator')
             separator_width = int(self.get_input_value(inputs, 'separator_width'))
 
-            # Display section header (matches original script style)
-            context.logger.info(f"### {text}\n")
+            # No logging - UI content handled by TUI
+            # Module retained for workflow compatibility
 
-            # Display separator if specified
-            if separator:
-                context.logger.info(separator * separator_width)
-
-            # No outputs for side-effect module
             return {}
 
         except Exception as e:

@@ -89,9 +89,14 @@
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {
+          "model": "gpt-5.1",
           "api_endpoint": "completions"
         },
         "input": [
+          {
+            "content": "$state.image_path",
+            "type": "image"
+          },
           {
             "$ref": "prompts/image_analysis_user.txt",
             "type": "text"
@@ -105,11 +110,6 @@
           "step_id": "{step_id}"
         },
         "system": [
-          {
-            "content": "$state.image_path",
-            "type": "image",
-            "cache_ttl": 10800
-          },
           {
             "$ref": "prompts/image_analysis_system.txt",
             "type": "text"

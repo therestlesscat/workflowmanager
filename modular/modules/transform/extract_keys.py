@@ -3,10 +3,10 @@ Extract Keys Module - Extract specific keys from an object
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class ExtractKeysModule(Module):
+class ExtractKeysModule(ExecutableModule):
     """
     Module for extracting specific keys from an object.
 

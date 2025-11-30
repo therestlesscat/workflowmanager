@@ -9,8 +9,8 @@
       ],
       "label": "Motion 2.0",
       "description": "Advanced motion synthesis (4 variants)",
-      "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
-      "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+      "prompt_instructions": "steps/4_video_prompt_generation/prompts/motion_2_0_instructions.txt",
+      "schema": "steps/4_video_prompt_generation/schemas/motion_2_0_schema.json"
     },
     "midjourney_animate": {
       "models": [
@@ -18,8 +18,8 @@
       ],
       "label": "Midjourney Animate",
       "description": "Midjourney video generation (2 variants)",
-      "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
-      "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+      "prompt_instructions": "steps/4_video_prompt_generation/prompts/midjourney_animate_instructions.txt",
+      "schema": "steps/4_video_prompt_generation/schemas/midjourney_animate_schema.json"
     }
   },
   "default_groups": "",
@@ -68,8 +68,8 @@
             ],
             "label": "Motion 2.0",
             "description": "Advanced motion synthesis (4 variants)",
-            "prompt_instructions": "prompts/4_video_generation/motion_2_0_instructions.txt",
-            "schema": "schemas/4_video_generation/motion_2_0_schema.json"
+            "prompt_instructions": "steps/4_video_prompt_generation/prompts/motion_2_0_instructions.txt",
+            "schema": "steps/4_video_prompt_generation/schemas/motion_2_0_schema.json"
           },
           "midjourney_animate": {
             "models": [
@@ -77,8 +77,8 @@
             ],
             "label": "Midjourney Animate",
             "description": "Midjourney video generation (2 variants)",
-            "prompt_instructions": "prompts/4_video_generation/midjourney_animate_instructions.txt",
-            "schema": "schemas/4_video_generation/midjourney_animate_schema.json"
+            "prompt_instructions": "steps/4_video_prompt_generation/prompts/midjourney_animate_instructions.txt",
+            "schema": "steps/4_video_prompt_generation/schemas/midjourney_animate_schema.json"
           }
         },
         "default_groups": "",
@@ -97,7 +97,7 @@
     {
       "module_id": "prompt.build_grouped_prompt",
       "inputs": {
-        "shared_instructions_path": "prompts/4_video_generation/_shared_instructions.txt",
+        "shared_instructions_path": "steps/4_video_prompt_generation/prompts/_shared_instructions.txt",
         "selected_groups": "$state.selected_video_groups",
         "group_details": "$state.selected_video_group_details"
       },
@@ -127,9 +127,14 @@
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {
+          "model": "gpt-5.1",
           "api_endpoint": "completions"
         },
         "input": [
+          {
+            "content": "$state.image_path",
+            "type": "image"
+          },
           {
             "$ref": "prompts/video_animation_prompts_user.txt",
             "type": "text"
@@ -146,10 +151,6 @@
             "cache_ttl": 10800
           },
           {
-            "content": "$state.image_path",
-            "type": "image"
-          },
-          {
             "content": "# SELECTED MOTION ANCHORS (Use These)\nThe user has selected the following motion anchors to animate. Use ONLY these elements:\n\n$state.selected_motion_anchor_descriptions",
             "type": "state"
           },
@@ -162,7 +163,6 @@
             "type": "state"
           }
         ],
-        "cache_system_message": true,
         "provider": "openai"
       },
       "outputs_to_state": {
@@ -182,26 +182,39 @@
       "name": "build_video_review_groups"
     },
     {
-      "module_id": "user.review_video_prompts",
+      "module_id": "user.review_grouped_prompts",
       "inputs": {
         "prompts": "$state.video_prompts",
         "groups": "$state.video_review_groups",
         "title": "Generated Video Prompts",
-        "display_config": {
-          "group_separator_char": "=",
-          "group_separator_length": 80,
-          "group_separator_color": "cyan",
-          "item_separator_char": "─",
-          "item_separator_length": 60,
-          "item_separator_color": "yellow",
-          "label_color": "green",
-          "show_length": true
+        "jump_back_options": {
+          "reselect_models": {
+            "description": "Go back to model group selection",
+            "target_step_id": "video_prompt_generation",
+            "target_module_name": "select_video_groups"
+          },
+          "restart_prompts": {
+            "description": "Go back to text-to-image prompts review (Step 2)",
+            "target_step_id": "prompt_generation",
+            "target_module_name": "review_prompts"
+          },
+          "restart_full": {
+            "description": "Start over - regenerate aesthetic concepts and ideas",
+            "target_step_id": "user_input",
+            "target_module_name": "aesthetic_concepts_api"
+          },
+          "restart_idea": {
+            "description": "Pick different idea from existing aesthetic concepts",
+            "target_step_id": "user_input",
+            "target_module_name": "select_concept"
+          }
         }
       },
       "outputs_to_state": {
         "accepted": "video_prompts_accepted",
         "retry_requested": "video_prompts_retry_requested",
-        "retry_groups": "video_prompts_retry_groups"
+        "retry_groups": "video_prompts_retry_groups",
+        "retry_feedback": "video_retry_feedback"
       },
       "retryable": {
         "enabled": true,
@@ -214,6 +227,7 @@
           "template_variable": "video_retry_feedback",
           "display_label": "Provide feedback for selected group"
         },
+        "no_feedback_message": "The previous video prompts were not satisfactory. Please generate completely new and different video prompts with improved motion descriptions and cinematography.",
         "jump_back_options": {
           "reselect_models": {
             "description": "Go back to model group selection",

@@ -1,137 +1,47 @@
 """
-Status Client - Client library for sending status updates to centralized server
+Status Client - HTTP client for sending status updates to workflow API server.
 
-Workflow processes use this to connect to the status server and send updates.
+Workflow processes use this to send status updates via HTTP API.
 """
 
-import socket
-import threading
-import time
-import json
+import requests
 from typing import Optional, Dict, Any
-
-try:
-    # Try absolute import first (when imported as module)
-    from status.status_protocol import (
-        RegisterMessage, UpdateMessage, PingMessage, DisconnectMessage,
-        parse_message, get_message_type,
-        MESSAGE_REGISTERED, MESSAGE_PONG, MESSAGE_ERROR
-    )
-except ImportError:
-    # Fall back to relative import (when run from status directory)
-    from status_protocol import (
-        RegisterMessage, UpdateMessage, PingMessage, DisconnectMessage,
-        parse_message, get_message_type,
-        MESSAGE_REGISTERED, MESSAGE_PONG, MESSAGE_ERROR
-    )
 
 
 class StatusClient:
     """
-    Client for sending status updates to centralized status server.
+    Client for sending status updates to workflow API server via HTTP.
 
     Features:
     - Optional connection (gracefully handles server not running)
-    - Automatic heartbeat pings
     - Non-blocking updates
-    - Thread-safe
+    - Thread-safe (uses requests)
     """
 
-    def __init__(self, status_port: Optional[int], project_folder: str, workflow_name: str):
+    def __init__(self, server_url: str, workflow_id: str):
         """
         Initialize status client
 
         Args:
-            status_port: Port of status server (None = disabled)
-            project_folder: Path to project folder
-            workflow_name: Name of workflow
+            server_url: URL of workflow API server (e.g., http://localhost:8000)
+            workflow_id: ID of the workflow to update
         """
-        self.port = status_port
-        self.project_folder = project_folder
-        self.workflow_name = workflow_name
-
+        self.server_url = server_url.rstrip('/')
+        self.workflow_id = workflow_id
         self.connected = False
-        self.socket: Optional[socket.socket] = None
-        self.project_id: Optional[str] = None
-        self.ping_interval: Optional[int] = None
-        self.ping_timeout_count: Optional[int] = None
-
-        self.ping_thread: Optional[threading.Thread] = None
-        self.stop_ping = False
-
-        self.lock = threading.Lock()
-
-        # Debug log file
-        import os
-        from datetime import datetime
-        self.debug_log = open(os.path.join(os.path.dirname(__file__), 'status_client_debug.log'), 'a')
-        self.debug_log.write(f"\n=== Status Client Created at {datetime.now()} ===\n")
-        self.debug_log.write(f"port={status_port}, project_folder={project_folder}, workflow_name={workflow_name}\n")
-        self.debug_log.flush()
 
     def connect(self) -> bool:
         """
-        Try to connect to status server.
+        Test connection to server.
 
         Returns:
-            True if connected successfully, False if server not available
+            True if server is available, False otherwise
         """
-        if self.port is None:
-            return False
-
         try:
-            # Create socket and connect
-            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.socket.settimeout(5.0)  # 5 second timeout for connection
-            self.socket.connect(('localhost', self.port))
-
-            # Send registration message
-            register_msg = RegisterMessage(
-                project_folder=self.project_folder,
-                workflow_name=self.workflow_name
-            )
-            self._send_message(register_msg.to_json())
-
-            # Wait for registration response
-            response = self._receive_message()
-            if not response:
-                raise Exception("No response from server")
-
-            msg_type = get_message_type(response)
-            if msg_type == MESSAGE_ERROR:
-                raise Exception(f"Server error: {response.get('error')}")
-
-            if msg_type != MESSAGE_REGISTERED:
-                raise Exception(f"Unexpected response type: {msg_type}")
-
-            # Extract registration data
-            self.project_id = response.get('project_id')
-            self.ping_interval = response.get('ping_interval_seconds', 10)
-            self.ping_timeout_count = response.get('ping_timeout_count', 3)
-
-            if not self.project_id:
-                raise Exception("No project_id in registration response")
-
-            # Mark as connected
-            self.connected = True
-
-            # Start ping thread
-            self.stop_ping = False
-            self.ping_thread = threading.Thread(target=self._ping_loop, daemon=True)
-            self.ping_thread.start()
-
-            return True
-
-        except Exception as e:
-            # Server not available or connection failed - that's OK!
-            # Workflow should continue without status display
-            if self.socket:
-                try:
-                    self.socket.close()
-                except:
-                    pass
-                self.socket = None
-
+            response = requests.get(f"{self.server_url}/health", timeout=5)
+            self.connected = response.status_code == 200
+            return self.connected
+        except:
             self.connected = False
             return False
 
@@ -144,147 +54,77 @@ class StatusClient:
         Args:
             **kwargs: Status fields to update (duration, tones, theme, etc.)
         """
-        from datetime import datetime
-        self.debug_log.write(f"[{datetime.now()}] send_update called: connected={self.connected}, project_id={self.project_id}, updates={kwargs}\n")
-        self.debug_log.flush()
-
-        if not self.connected or not self.project_id:
-            self.debug_log.write(f"[{datetime.now()}] send_update: Skipping (connected={self.connected}, project_id={self.project_id})\n")
-            self.debug_log.flush()
+        if not self.connected:
             return
 
-        with self.lock:
-            try:
-                update_msg = UpdateMessage(
-                    project_id=self.project_id,
-                    updates=kwargs
-                )
-                self.debug_log.write(f"[{datetime.now()}] send_update: Sending message: {update_msg.to_json()}\n")
-                self.debug_log.flush()
-                self._send_message(update_msg.to_json())
-                self.debug_log.write(f"[{datetime.now()}] send_update: Message sent successfully\n")
-                self.debug_log.flush()
-            except Exception as e:
-                # Connection lost - mark as disconnected
-                self.debug_log.write(f"[{datetime.now()}] send_update: Exception during send: {e}\n")
-                self.debug_log.flush()
-                import traceback
-                traceback.print_exc(file=self.debug_log)
-                self.debug_log.flush()
-                self.connected = False
+        try:
+            requests.post(
+                f"{self.server_url}/workflow/{self.workflow_id}/status-update",
+                json=kwargs,
+                timeout=5
+            )
+        except:
+            pass  # Best effort
 
-    def disconnect(self, reason: str = "completed"):
+    def send_tokens(
+        self,
+        last_call_tokens: Dict[str, Any],
+        session_tokens: Dict[str, Any],
+        total_tokens: Dict[str, Any]
+    ):
         """
-        Clean disconnect from server.
+        Send token usage update to server.
 
         Args:
-            reason: Disconnect reason ("completed" | "failed" | "cancelled")
+            last_call_tokens: Token usage for last API call
+            session_tokens: Cumulative session tokens
+            total_tokens: All-time total tokens
         """
-        if not self.connected or not self.project_id:
+        if not self.connected:
             return
 
-        # Stop ping thread
-        self.stop_ping = True
-        if self.ping_thread:
-            self.ping_thread.join(timeout=2.0)
+        try:
+            requests.post(
+                f"{self.server_url}/workflow/{self.workflow_id}/token-update",
+                json={
+                    "last_call_tokens": last_call_tokens,
+                    "session_tokens": session_tokens,
+                    "total_tokens": total_tokens
+                },
+                timeout=5
+            )
+        except:
+            pass  # Best effort
 
-        with self.lock:
-            try:
-                # Send disconnect message
-                disconnect_msg = DisconnectMessage(
-                    project_id=self.project_id,
-                    reason=reason
-                )
-                self._send_message(disconnect_msg.to_json())
-
-                # Close socket
-                if self.socket:
-                    self.socket.close()
-
-            except Exception:
-                pass  # Best effort
-            finally:
-                self.connected = False
-                self.socket = None
-
-    def _ping_loop(self):
-        """Background thread that sends periodic heartbeat pings"""
-        while not self.stop_ping and self.connected:
-            time.sleep(self.ping_interval)
-
-            if self.stop_ping:
-                break
-
-            with self.lock:
-                try:
-                    # Send ping
-                    ping_msg = PingMessage(project_id=self.project_id)
-                    self._send_message(ping_msg.to_json())
-
-                    # Wait for pong (with timeout)
-                    self.socket.settimeout(2.0)
-                    response = self._receive_message()
-
-                    if response and get_message_type(response) != MESSAGE_PONG:
-                        # Unexpected response
-                        pass
-
-                except Exception:
-                    # Connection lost
-                    self.connected = False
-                    break
-
-    def _send_message(self, message: str):
-        """Send message to server (assumes lock is held)"""
-        if not self.socket:
-            raise Exception("Not connected")
-
-        self.socket.sendall((message + '\n').encode('utf-8'))
-
-    def _receive_message(self) -> Optional[Dict[str, Any]]:
-        """Receive and parse message from server (assumes lock is held)"""
-        if not self.socket:
-            return None
-
-        buffer = ""
-        while '\n' not in buffer:
-            data = self.socket.recv(4096)
-            if not data:
-                return None
-            buffer += data.decode('utf-8')
-
-        line = buffer.split('\n', 1)[0]
-        return parse_message(line)
+    def disconnect(self, reason: str = "completed"):
+        """Mark as disconnected (no-op for HTTP client)"""
+        self.connected = False
 
 
-# Convenience wrapper for workflow integration
 class StatusClientWrapper:
     """
-    Wrapper that provides the same interface as StatusDisplay
-    but sends updates to centralized status server.
+    Wrapper that provides the same interface as old StatusDisplay
+    but sends updates via HTTP API.
     """
 
-    def __init__(self, status_port: Optional[int], project_folder: str, workflow_name: str):
-        self.client = StatusClient(status_port, project_folder, workflow_name)
+    def __init__(self, server_url: str, workflow_id: str):
+        self.client = StatusClient(server_url, workflow_id)
         self.connected = False
 
     def start(self):
         """Start connection to status server"""
         self.connected = self.client.connect()
-        if self.connected:
-            return True
-        return False
+        return self.connected
 
     def stop(self):
-        """Stop connection to status server"""
-        if self.connected:
-            self.client.disconnect(reason="completed")
+        """Stop connection"""
+        self.client.disconnect()
+        self.connected = False
 
     def disconnect(self, reason: str = "completed"):
         """Disconnect from status server"""
-        if self.connected:
-            self.client.disconnect(reason=reason)
-            self.connected = False
+        self.client.disconnect(reason)
+        self.connected = False
 
     def set_duration(self, duration: int):
         """Set video duration"""
@@ -340,17 +180,11 @@ class StatusClientWrapper:
         Add token usage from an API call with per-model tracking
 
         Args:
-            last_call_tokens: {"total": int, "by_model": [{"model": str, "prompt": int, "completion": int, "total": int}]}
+            last_call_tokens: {"total": int, "by_model": [...]}
             session_tokens: {"total": int, "by_model": [...]}
             total_tokens: {"total": int, "by_model": [...]}
         """
-        updates = {
-            "last_call_tokens_detailed": last_call_tokens,
-            "session_tokens_detailed": session_tokens,
-            "total_tokens_detailed": total_tokens,
-        }
-
-        self.client.send_update(**updates)
+        self.client.send_tokens(last_call_tokens, session_tokens, total_tokens)
 
     def load_state(self, state_data: Dict[str, Any]):
         """Load status display state from workflow resume data"""

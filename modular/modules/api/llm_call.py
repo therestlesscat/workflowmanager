@@ -6,13 +6,13 @@ The provider is selected at runtime based on the 'provider' input parameter.
 """
 
 import json
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 from .base import Message
 from .registry import ProviderRegistry
 
 
-class LLMCallModule(Module):
+class LLMCallModule(ExecutableModule):
     """
     Unified module for calling LLM APIs.
 
@@ -233,6 +233,10 @@ class LLMCallModule(Module):
             if cache_user is not None:
                 kwargs['cache_user_prefix'] = cache_user
 
+            # API endpoint override (for choosing completions vs responses API)
+            if 'api_endpoint' in merged_config:
+                kwargs['api_endpoint'] = merged_config['api_endpoint']
+
             # Make the call
             result = provider.call(model, messages, context, **kwargs)
 
@@ -266,14 +270,33 @@ class LLMCallModule(Module):
         Supports:
         - String input: becomes single user message
         - Array of dicts: each becomes a Message
-        - System message: added as first message
+        - System message: added as first message (can be string, list, or dict)
+        - Retry feedback: added as additional user message if present in state
+
+        After parameter resolution, items may be:
+        - Pure strings (from $ref without cache_ttl)
+        - Dicts with 'content' key (from $ref with cache_ttl or from state refs)
+        - Standard message dicts with 'role' and 'content'
         """
         messages = []
 
-        # Add system message first if provided
+        # Add system message(s) first if provided
         system = self.get_input_value(inputs, 'system')
         if system:
-            messages.append(Message.text("system", system))
+            if isinstance(system, str):
+                # Simple string - single system message
+                messages.append(Message.text("system", system))
+            elif isinstance(system, list):
+                # Array of items - each may be string or dict after resolution
+                for item in system:
+                    msg = self._build_single_message(item, "system", context)
+                    if msg:
+                        messages.append(msg)
+            elif isinstance(system, dict):
+                # Single dict
+                msg = self._build_single_message(system, "system", context)
+                if msg:
+                    messages.append(msg)
 
         # Process input
         input_data = self.get_input_value(inputs, 'input')
@@ -283,21 +306,103 @@ class LLMCallModule(Module):
             messages.append(Message.text("user", input_data))
 
         elif isinstance(input_data, list):
-            # Array of items
+            # Array of items - each may be string or dict after resolution
             for item in input_data:
-                if isinstance(item, str):
-                    # Plain string
-                    messages.append(Message.text("user", item))
-                elif isinstance(item, dict):
-                    # Message dict
-                    messages.append(Message.from_dict(item))
+                msg = self._build_single_message(item, "user", context)
+                if msg:
+                    messages.append(msg)
 
         elif isinstance(input_data, dict):
-            # Single message dict
-            messages.append(Message.from_dict(input_data))
+            # Single dict
+            msg = self._build_single_message(input_data, "user", context)
+            if msg:
+                messages.append(msg)
 
         else:
             # Fallback
             messages.append(Message.text("user", str(input_data)))
 
+        # Check for retry context - injected by workflow processor
+        # The processor builds these from database events, keeping API modules stateless
+        retry_conversation_history = context.state.get('_retry_conversation_history')
+        retry_feedback = context.state.get('_retry_feedback')
+
+        if retry_conversation_history:
+            # Add full conversation history (alternating assistant/user messages)
+            for turn in retry_conversation_history:
+                role = turn.get('role', 'assistant')
+                content = turn.get('content', '')
+                if content:
+                    messages.append(Message.text(role, content))
+            context.logger.info(f"Added {len(retry_conversation_history)} messages from retry history")
+        elif retry_feedback:
+            # Backwards compatibility: just add feedback as user message
+            messages.append(Message.text("user", f"FEEDBACK FROM USER: {retry_feedback}"))
+            context.logger.info("Added retry feedback to messages")
+
         return messages
+
+    def _build_single_message(self, item: Any, default_role: str, context) -> Optional[Message]:
+        """
+        Build a single Message from an item that may be:
+        - A string (text content)
+        - A dict with 'content' key (from $ref with cache_ttl or state refs)
+        - A dict with 'type': 'image' (image content)
+        - A standard message dict with 'role' and 'content'
+
+        Args:
+            item: The item to convert to a Message
+            default_role: Role to use if not specified in the item
+            context: Execution context for logging
+
+        Returns:
+            Message object, or None if item is empty/invalid
+        """
+        if item is None:
+            return None
+
+        if isinstance(item, str):
+            # Plain string - just text content
+            if not item.strip():
+                return None
+            return Message.text(default_role, item)
+
+        if isinstance(item, dict):
+            # Check if it's an image type
+            item_type = item.get('type', 'text')
+
+            if item_type == 'image':
+                # Image reference - content is the path
+                image_path = item.get('content', '')
+                if not image_path:
+                    return None
+                # Create a message with just the image
+                from .base import MessageContent, ContentType
+                return Message(
+                    role=default_role,
+                    content=[MessageContent(ContentType.IMAGE_PATH, image_path)]
+                )
+
+            # Text or state type - extract content
+            content = item.get('content', '')
+
+            # Handle case where content might still be a complex object
+            if isinstance(content, dict):
+                # Nested dict - try to get string content
+                content = str(content)
+            elif not isinstance(content, str):
+                content = str(content) if content else ''
+
+            if not content.strip():
+                return None
+
+            # Check if there's a role specified
+            role = item.get('role', default_role)
+
+            return Message.text(role, content)
+
+        # Fallback for other types
+        str_val = str(item)
+        if not str_val.strip():
+            return None
+        return Message.text(default_role, str_val)

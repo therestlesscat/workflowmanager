@@ -4,10 +4,10 @@ Write Text Module - Write text content to a file
 
 from typing import Dict, Any, List
 import os
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class WriteTextModule(Module):
+class WriteTextModule(ExecutableModule):
     """
     Module for writing text content to a file.
 

@@ -1,8 +1,0 @@
-Analyze the provided image and generate video animation prompts now.
-
-REMINDER - Critical Rules:
-1. Motion 2.0 prompts MUST be under 1500 characters
-2. Camera MUST remain static - no zoom, pan, tilt
-3. Humans MUST remain motionless - no breathing, blinking
-4. Motion ONLY on environmental elements
-5. Base prompts on what you SEE in the image

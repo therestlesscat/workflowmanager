@@ -3,11 +3,11 @@ Build Grouped Prompt Module - Dynamically builds system prompt from selected gro
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 import os
 
 
-class BuildGroupedPromptModule(Module):
+class BuildGroupedPromptModule(ExecutableModule):
     """
     Module for building dynamic system prompts by merging group-specific instructions.
 

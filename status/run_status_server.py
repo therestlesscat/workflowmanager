@@ -1,9 +1,11 @@
 """
-Status Server Launcher (Dev Version - Port 29878)
+Status Display Launcher
+
+Starts the status display that polls the workflow API server.
 
 Usage:
-    python run_status_server.py                    # Use default config (port 29878)
-    python run_status_server.py --port 29878       # Specify port explicitly
+    python run_status_server.py                              # Default: http://localhost:8000
+    python run_status_server.py --server-url http://host:port
 """
 
 import sys
@@ -15,7 +17,4 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from status.status_server_textual import main
 
 if __name__ == '__main__':
-    # Default to port 29878 for status_dev (status uses 29877)
-    if '--port' not in sys.argv:
-        sys.argv.extend(['--port', '29878'])
     main()

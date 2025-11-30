@@ -3,10 +3,10 @@ Join Strings Module - Join array of strings with separator
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class JoinStringsModule(Module):
+class JoinStringsModule(ExecutableModule):
     """
     Module for joining an array of strings with a separator.
 

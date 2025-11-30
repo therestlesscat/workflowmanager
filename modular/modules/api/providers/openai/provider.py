@@ -114,6 +114,15 @@ class OpenAIProvider(LLMProviderBase):
         # Get capabilities and validate kwargs
         capabilities = self.get_model_capabilities(model)
         validated_kwargs = self.validate_kwargs(kwargs, capabilities, context)
+        supports = capabilities.get("supports", {})
+
+        # Check if messages contain images and validate vision support
+        has_images = self._messages_contain_images(messages)
+        if has_images and not supports.get("vision", False):
+            raise RuntimeError(
+                f"Model '{model}' does not support vision/image inputs. "
+                f"Use a vision-capable model like gpt-4o, gpt-4.1, o3, o4-mini, or gpt-5.1."
+            )
 
         # Get API key
         api_key = validated_kwargs.pop('api_key', None) or os.getenv('OPENAI_API_KEY')
@@ -128,8 +137,8 @@ class OpenAIProvider(LLMProviderBase):
         # Convert messages to OpenAI format
         api_messages = self._convert_messages(messages, context)
 
-        # Determine API endpoint
-        api_endpoint = capabilities.get("api_endpoint", "responses")
+        # Determine API endpoint - allow override from kwargs (ai_config)
+        api_endpoint = validated_kwargs.pop('api_endpoint', None) or capabilities.get("api_endpoint", "responses")
         supports = capabilities.get("supports", {})
 
         # Extract output_schema for structured output
@@ -151,12 +160,10 @@ class OpenAIProvider(LLMProviderBase):
                 model, api_messages, validated_kwargs, output_schema, supports, context
             )
 
-        # Log request
-        context.logger.debug("=== OpenAI API Request ===")
-        context.logger.debug(f"Endpoint: {api_endpoint}")
-        context.logger.debug(f"Model: {model}")
+        # Log full request body (sanitized for base64)
         sanitized_params = self._sanitize_for_logging(request_params)
-        context.logger.debug(f"Request body: {json.dumps(sanitized_params, indent=2)}")
+        context.logger.info(f"[AI REQUEST] OpenAI {api_endpoint} - model={model}")
+        context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(sanitized_params, indent=2)}")
 
         # Save request to file
         self._save_request(context, api_endpoint, model, request_params, output_schema, metadata)
@@ -214,11 +221,10 @@ class OpenAIProvider(LLMProviderBase):
         # Update status display
         self._update_status_display(model, usage, context)
 
-        # Log response
-        context.logger.debug("=== OpenAI API Response ===")
-        context.logger.debug(f"Response: {content[:500]}{'...' if len(content) > 500 else ''}")
-        context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
-        context.logger.debug(f"Token usage: {json.dumps(usage)}")
+        # Log full response body
+        cached_tokens = usage.get("cached_tokens", 0)
+        context.logger.info(f"[AI RESPONSE] OpenAI - elapsed={elapsed:.1f}s, tokens={usage['total_tokens']} (prompt={usage['prompt_tokens']}, completion={usage['completion_tokens']}, cached={cached_tokens})")
+        context.logger.info(f"[AI RESPONSE BODY]\n{content}")
 
         # Parse JSON if schema was provided
         parsed_content = content
@@ -509,6 +515,14 @@ class OpenAIProvider(LLMProviderBase):
             raise RuntimeError(f"Image file not found: {image_path}")
         except Exception as e:
             raise RuntimeError(f"Failed to encode image: {str(e)}")
+
+    def _messages_contain_images(self, messages: List[Message]) -> bool:
+        """Check if any message contains image content."""
+        for msg in messages:
+            for content in msg.content:
+                if content.type in (ContentType.IMAGE_PATH, ContentType.IMAGE_URL, ContentType.IMAGE_BASE64):
+                    return True
+        return False
 
     def _strip_markdown_fences(self, text: str) -> str:
         """Strip markdown code fences from response."""

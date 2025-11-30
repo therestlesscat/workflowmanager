@@ -702,15 +702,37 @@
           "name": "generate_motion_prompts_api"
         },
         {
-          "module_id": "user.review_video_prompts",
+          "module_id": "user.review_grouped_prompts",
           "inputs": {
             "prompts": "$state.motion_prompts",
-            "title": "Generated Motion 2.0 Prompts"
+            "groups": {
+              "motion_2_0": ["detailed_technical", "detailed_without_technical", "simplified_cinematic", "negative_prompt"],
+              "midjourney_animate": ["cinematic_description", "structured_template"]
+            },
+            "title": "Generated Motion 2.0 Prompts",
+            "jump_back_options": {
+              "restart_prompts": {
+                "description": "Go back to text-to-image prompts review (Step 2)",
+                "target_step_id": "step2",
+                "target_module_name": "review_prompts"
+              },
+              "restart_full": {
+                "description": "Start over - regenerate aesthetic concepts and ideas",
+                "target_step_id": "step1",
+                "target_module_name": "aesthetic_concepts_prompt_template"
+              },
+              "restart_idea": {
+                "description": "Pick different idea from existing aesthetic concepts",
+                "target_step_id": "step1",
+                "target_module_name": "select_concept"
+              }
+            }
           },
           "outputs_to_state": {
             "accepted": "motion_prompts_accepted",
             "retry_requested": "motion_prompts_retry_requested",
-            "retry_groups": "motion_prompts_retry_groups"
+            "retry_groups": "motion_prompts_retry_groups",
+            "retry_feedback": "video_retry_feedback"
           },
           "retryable": {
             "enabled": true,

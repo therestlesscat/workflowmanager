@@ -3,11 +3,14 @@ File Input Module - Prompt user for file path with validation and retry
 """
 
 import os
-from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse, SelectOption
+)
 
 
-class FileInputModule(Module):
+class FileInputModule(InteractiveModule):
     """
     Module for prompting user for a file path with validation.
 
@@ -88,101 +91,128 @@ class FileInputModule(Module):
             )
         ]
 
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute file input with validation loop"""
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for file input"""
         prompt = inputs['prompt']
         extensions = self.get_input_value(inputs, 'extensions')
-        retry_keyword = self.get_input_value(inputs, 'retry_trigger_keyword')
         retry_options = self.get_input_value(inputs, 'retry_options') or {}
+
+        # Build extra options for jump back
+        extra_options = []
+        for jump_id, jump_config in retry_options.items():
+            description = jump_config.get('description', jump_id) if isinstance(jump_config, dict) else jump_config
+            extra_options.append(SelectOption(
+                id=f"jump_{jump_id}",
+                label=description,
+                description=f"Jump back to {description}",
+                metadata={'action': 'jump_back', 'target': jump_id}
+            ))
+
+        # Build description with allowed extensions
+        description = "Enter a file path"
+        if extensions:
+            description += f" (allowed: {', '.join(extensions)})"
+
+        return InteractionRequest(
+            interaction_id=f"file_input_{id(self)}",
+            interaction_type=InteractionType.FILE_INPUT,
+            title="File Input",
+            prompt=prompt,
+            description=description,
+            options=[],
+            min_selections=0,
+            max_selections=0,
+            allow_custom=True,
+            extra_options=extra_options,
+            context={
+                'extensions': extensions,
+                'retry_options': retry_options
+            }
+        )
+
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Process the user's file input and validate"""
+        extensions = self.get_input_value(inputs, 'extensions')
+
+        # Check for jump back selection
+        if response.selected_options:
+            opt = response.selected_options[0]
+            metadata = opt.get('metadata', {}) if isinstance(opt, dict) else getattr(opt, 'metadata', {})
+            if metadata.get('action') == 'jump_back':
+                return {
+                    "value": "",
+                    "filename": "",
+                    "jump_back_requested": True,
+                    "jump_back_target": metadata.get('target', '')
+                }
+
+        # Get file path from response
+        file_path = response.value or response.custom_value or ""
+
+        if not file_path:
+            raise ModuleExecutionError(
+                self.module_id,
+                "No file path provided",
+                None
+            )
 
         # Get project folder from context
         project_folder = None
         if hasattr(context, 'services') and context.services:
             project_folder = context.services.get('project_folder')
 
-        while True:
-            # Get user input
-            if hasattr(context, "router") and context.router:
-                user_input = context.router.prompt(f"{prompt}: ").strip()
+        # Resolve file path
+        if not os.path.isabs(file_path):
+            if project_folder:
+                file_path = os.path.join(project_folder, file_path)
             else:
-                user_input = input(f"{prompt}: ").strip()
+                file_path = os.path.abspath(file_path)
 
-            # Check for retry/jump-back keyword
-            if user_input.lower() == retry_keyword.lower() and retry_options:
-                # Show retry options
-                context.logger.info("\nOptions:")
-                option_keys = list(retry_options.keys())
-                for idx, (key, desc) in enumerate(retry_options.items(), 1):
-                    if isinstance(desc, dict):
-                        desc = desc.get('description', key)
-                    context.logger.info(f"  [{idx}] {desc}")
-                context.logger.info(f"  [0] Cancel and continue entering file path")
+        # Normalize path
+        file_path = os.path.normpath(file_path)
 
-                if hasattr(context, "router") and context.router:
-                    choice = context.router.prompt("Select option: ").strip()
-                else:
-                    choice = input("Select option: ").strip()
+        # Validate file exists
+        if not os.path.exists(file_path):
+            raise ModuleExecutionError(
+                self.module_id,
+                f"File not found: {file_path}",
+                None
+            )
 
-                try:
-                    choice_num = int(choice)
-                    if choice_num == 0:
-                        continue  # Go back to file input
-                    if 1 <= choice_num <= len(option_keys):
-                        return {
-                            "value": "",
-                            "filename": "",
-                            "jump_back_requested": True,
-                            "jump_back_target": option_keys[choice_num - 1]
-                        }
-                except ValueError:
-                    pass
-                continue
+        if not os.path.isfile(file_path):
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Path is not a file: {file_path}",
+                None
+            )
 
-            if not user_input:
-                context.logger.warning("Please enter a file path.")
-                continue
+        # Check extension if specified
+        if extensions:
+            _, ext = os.path.splitext(file_path)
+            ext_lower = ext.lower()
+            allowed_lower = [e.lower() for e in extensions]
+            if ext_lower not in allowed_lower:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    f"Invalid file type: {ext}. Allowed: {', '.join(extensions)}",
+                    None
+                )
 
-            # Resolve file path
-            file_path = user_input
+        filename = os.path.basename(file_path)
+        context.logger.debug(f"Valid file selected: {file_path}")
 
-            # If relative path, try to resolve from project folder
-            if not os.path.isabs(file_path):
-                if project_folder:
-                    file_path = os.path.join(project_folder, file_path)
-                else:
-                    file_path = os.path.abspath(file_path)
-
-            # Normalize path
-            file_path = os.path.normpath(file_path)
-
-            # Check if file exists
-            if not os.path.exists(file_path):
-                context.logger.error(f"File not found: {file_path}")
-                context.logger.info("Please enter a valid file path or 'r' for retry options.")
-                continue
-
-            # Check if it's a file (not directory)
-            if not os.path.isfile(file_path):
-                context.logger.error(f"Path is not a file: {file_path}")
-                continue
-
-            # Check extension if specified
-            if extensions:
-                _, ext = os.path.splitext(file_path)
-                ext_lower = ext.lower()
-                allowed_lower = [e.lower() for e in extensions]
-                if ext_lower not in allowed_lower:
-                    context.logger.error(f"Invalid file type: {ext}")
-                    context.logger.info(f"Allowed types: {', '.join(extensions)}")
-                    continue
-
-            # Valid file found
-            filename = os.path.basename(file_path)
-            context.logger.debug(f"Valid file selected: {file_path}")
-
-            return {
-                "value": file_path,
-                "filename": filename,
-                "jump_back_requested": False,
-                "jump_back_target": ""
-            }
+        return {
+            "value": file_path,
+            "filename": filename,
+            "jump_back_requested": False,
+            "jump_back_target": ""
+        }

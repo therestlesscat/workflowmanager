@@ -11,10 +11,10 @@ import threading
 import base64
 from datetime import datetime
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class OpenAICallModule(Module):
+class OpenAICallModule(ExecutableModule):
     """
     Module for calling OpenAI API.
 
@@ -266,6 +266,24 @@ class OpenAICallModule(Module):
                     None
                 )
 
+            # Check for retry context - injected by workflow processor
+            # The processor builds these from database events, keeping API modules stateless
+            retry_conversation_history = context.state.get('_retry_conversation_history')
+            retry_feedback = context.state.get('_retry_feedback')
+
+            if retry_conversation_history:
+                # Add full conversation history (alternating assistant/user messages)
+                for turn in retry_conversation_history:
+                    role = turn.get('role', 'assistant')
+                    content = turn.get('content', '')
+                    if content:
+                        api_messages.append({"role": role, "content": content})
+                context.logger.info(f"Added {len(retry_conversation_history)} messages from retry history")
+            elif retry_feedback:
+                # Backwards compatibility: just add feedback as user message
+                api_messages.append({"role": "user", "content": f"FEEDBACK FROM USER: {retry_feedback}"})
+                context.logger.info("Added retry feedback to messages")
+
             # If image is provided, inject it into the first user message
             if image_path or image_url:
                 # Find first user message and convert content to multipart format
@@ -404,10 +422,6 @@ class OpenAICallModule(Module):
                 context.logger.debug(f"Reasoning effort: {reasoning_effort}")
             if output_schema:
                 context.logger.debug(f"Output schema provided (enforcing structure)")
-
-            # Sanitize request body for logging (shorten base64 data)
-            sanitized_params = self._sanitize_for_logging(request_params)
-            context.logger.debug(f"Request body: {json.dumps(sanitized_params, indent=2)}")
 
             # Save request to file
             self._save_request(context, api_endpoint, model, temperature, max_tokens,
@@ -578,22 +592,6 @@ class OpenAICallModule(Module):
                 import traceback
                 context.logger.debug(traceback.format_exc())
 
-            context.logger.debug("=== OpenAI API Response ===")
-            context.logger.debug(f"Response body: {cleaned_response[:500]}{'...' if len(cleaned_response) > 500 else ''}")
-            context.logger.debug(f"Elapsed time: {elapsed:.1f}s")
-
-            # Log token usage as info with totals
-            cached_tokens = usage.get("cached_tokens", 0)
-            context.logger.debug(f"Token usage - Prompt: {usage['prompt_tokens']}, "
-                f"Completion: {usage['completion_tokens']}, "
-                f"Total: {usage['total_tokens']}"
-                f"{f', Cached: {cached_tokens}' if cached_tokens > 0 else ''}"
-            )
-            context.logger.debug(f"Total usage this session - Prompt: {OpenAICallModule.total_prompt_tokens}, "
-                f"Completion: {OpenAICallModule.total_completion_tokens}, "
-                f"Total: {OpenAICallModule.total_tokens}"
-            )
-
             # Parse JSON response if output_schema was provided
             parsed_response = cleaned_response
             if output_schema:
@@ -628,48 +626,37 @@ class OpenAICallModule(Module):
 
     def _load_caching_config(self, model: str, context) -> Dict[str, Any]:
         """
-        Load prompt caching config from modular/config.json
-        Selects appropriate config based on current model
+        Load prompt caching config from ai_config (passed via services)
         """
-        import os
+        default_config = {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
 
-        # Path to global config file
-        config_path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-            'config.json'
-        )
+        # Get ai_config from services
+        ai_config = context.services.get('ai_config', {})
+        if not ai_config:
+            context.logger.debug("No ai_config in services, caching disabled")
+            return default_config
 
-        # Load config file
-        if not os.path.exists(config_path):
-            context.logger.debug(f"Global config not found: {config_path}, caching disabled")
-            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
-
-        try:
-            with open(config_path, 'r', encoding='utf-8') as f:
-                global_config = json.load(f)
-        except Exception as e:
-            context.logger.warning(f"Failed to load global config: {e}, caching disabled")
-            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
-
-        # Get prompt_caching config section
-        caching_config = global_config.get('prompt_caching', {})
+        # Get prompt_caching section from ai_config
+        caching_config = ai_config.get('prompt_caching', {})
         if not caching_config:
-            context.logger.debug("No 'prompt_caching' section in config, caching disabled")
-            return {'enabled': False, 'cache_system_message': False, 'cache_user_prefix': False}
+            context.logger.debug("No 'prompt_caching' section in ai_config, caching disabled")
+            return default_config
 
-        # Get model-specific config, fall back to default
+        # If prompt_caching is a simple dict (not model-specific), use it directly
+        if 'enabled' in caching_config:
+            context.logger.debug(f"Using prompt caching config from ai_config")
+            return caching_config
+
+        # Otherwise, look for model-specific config
         model_config = caching_config.get(model)
         if model_config:
             context.logger.debug(f"Using prompt caching config for model: {model}")
             return model_config
-        else:
-            default_config = caching_config.get('default', {
-                'enabled': False,
-                'cache_system_message': False,
-                'cache_user_prefix': False
-            })
-            context.logger.debug(f"No caching config for model '{model}', using default")
-            return default_config
+
+        # Fall back to default within prompt_caching section
+        default_section = caching_config.get('default', default_config)
+        context.logger.debug(f"No caching config for model '{model}', using default")
+        return default_section
 
     def _convert_messages_to_responses_input(self, messages: List[Dict[str, Any]], cache_system: bool = False, cache_first_user: bool = False) -> List[Dict[str, Any]]:
         """

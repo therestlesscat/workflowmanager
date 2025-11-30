@@ -4,12 +4,12 @@ Text Input Module - Get text input from user
 
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
-    Module, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
     InteractionType, InteractionRequest, InteractionResponse, SelectOption
 )
 
 
-class TextInputModule(Module):
+class TextInputModule(InteractiveModule):
     """
     Module for getting text input from user via terminal.
 
@@ -171,17 +171,8 @@ class TextInputModule(Module):
         Returns:
             Selected option ID or None if cancelled
         """
-        context.logger.info("\n" + "=" * 80)
-        context.logger.info("RETRY OPTIONS")
-        context.logger.info("=" * 80)
-
+        # No logging - UI content handled by TUI
         options_list = list(retry_options.items())
-        for idx, (option_id, option_config) in enumerate(options_list, 1):
-            description = option_config.get('description', option_id)
-            context.logger.info(f"{idx}. {description}")
-
-        context.logger.info(f"{len(options_list) + 1}. Cancel (continue with current input)")
-        context.logger.info("=" * 80 + "\n")
 
         while True:
             if hasattr(context, 'router') and context.router:
@@ -201,93 +192,3 @@ class TextInputModule(Module):
                     context.logger.warning(f"Please enter a number between 1 and {len(options_list) + 1}.")
             except ValueError:
                 context.logger.warning(f"Invalid input. Please enter a number.")
-
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """
-        Execute text input (legacy interactive mode).
-
-        This method is kept for backward compatibility with CLI mode.
-        """
-        try:
-            prompt = inputs['prompt']
-            default = self.get_input_value(inputs, 'default')
-            allow_empty = self.get_input_value(inputs, 'allow_empty')
-            retry_trigger_keyword = self.get_input_value(inputs, 'retry_trigger_keyword')
-            retry_options = self.get_input_value(inputs, 'retry_options')
-
-            while True:
-                # Display prompt with default if provided
-                if default:
-                    full_prompt = f"{prompt} [{default}]: "
-                else:
-                    full_prompt = f"{prompt}: "
-
-                # Get input
-                # Use router if available, otherwise fall back to input()
-
-                if hasattr(context, "router") and context.router:
-
-                    user_input = context.router.prompt(full_prompt)
-
-                else:
-
-                    user_input = input(full_prompt).strip()
-
-                # Check if retry trigger keyword was entered
-                if retry_trigger_keyword and user_input.lower() == retry_trigger_keyword.lower():
-                    # Show retry menu if retry_options are provided
-                    if retry_options and len(retry_options) > 0:
-                        selected_option = self._show_retry_menu(retry_options, context)
-                        if selected_option is None:
-                            # User cancelled - continue with input loop
-                            continue
-                        # Return jump back request with selected target
-                        return {
-                            "value": "",
-                            "jump_back_requested": True,
-                            "jump_back_target": selected_option
-                        }
-                    else:
-                        # No retry options configured - just set flag (backwards compatibility)
-                        return {
-                            "value": "",
-                            "jump_back_requested": True,
-                            "jump_back_target": ""
-                        }
-
-                # Use default if empty and default provided
-                if not user_input and default:
-                    user_input = default
-                    break
-
-                # Check if empty input is allowed
-                if not user_input and not allow_empty and not default:
-                    context.logger.warning("Input cannot be empty. Please try again.")
-                    continue
-
-                break
-
-            return {
-                "value": user_input,
-                "jump_back_requested": False,
-                "jump_back_target": ""
-            }
-
-        except KeyboardInterrupt:
-            raise ModuleExecutionError(
-                self.module_id,
-                "User interrupted input",
-                None
-            )
-        except EOFError:
-            raise ModuleExecutionError(
-                self.module_id,
-                "Input stream closed",
-                None
-            )
-        except Exception as e:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Failed to get user input: {str(e)}",
-                e
-            )

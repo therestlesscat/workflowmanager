@@ -4,11 +4,11 @@ Display structured data using customizable templates for prefix, items, and suff
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 import re
 
 
-class PrintTemplatedModule(Module):
+class PrintTemplatedModule(ExecutableModule):
     """Display structured data with template-based formatting"""
 
     @property
@@ -111,16 +111,14 @@ class PrintTemplatedModule(Module):
             if isinstance(data, str):
                 data = json.loads(data)
 
-            # Print prefix
+            # Render prefix (no logging - UI content)
             if prefix_template:
-                rendered = self._render_template(prefix_template, data, {})
-                context.logger.info(rendered)
+                self._render_template(prefix_template, data, {})
 
-            # If no items_path, just print prefix/suffix and exit
+            # If no items_path, just render prefix/suffix and exit
             if not items_path:
                 if suffix_template:
-                    rendered = self._render_template(suffix_template, data, {})
-                    context.logger.info(rendered)
+                    self._render_template(suffix_template, data, {})
                 return {}
 
             # Get items array based on path
@@ -132,7 +130,7 @@ class PrintTemplatedModule(Module):
             if limit is not None:
                 items = items[:limit]
 
-            # Print each item
+            # Render each item (no logging - UI content)
             for idx, item in enumerate(items, 1):
                 # Build context for this item
                 item_context = {
@@ -151,17 +149,11 @@ class PrintTemplatedModule(Module):
                     item_context[parent_index_var] = item[0]
                     item = item[1]
 
-                rendered = self._render_template(item_template, item, item_context, parent_data)
-                context.logger.info(rendered)
+                self._render_template(item_template, item, item_context, parent_data)
 
-                # Print separator between items (but not after last)
-                if idx < len(items) and item_separator:
-                    context.logger.info(item_separator.replace('\\n', '\n'))
-
-            # Print suffix
+            # Render suffix (no logging - UI content)
             if suffix_template:
-                rendered = self._render_template(suffix_template, data, {})
-                context.logger.info(rendered)
+                self._render_template(suffix_template, data, {})
 
             return {}
 

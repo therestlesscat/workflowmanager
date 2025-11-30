@@ -199,34 +199,16 @@
       }
     },
     {
-      "module_id": "user.text_input",
+      "module_id": "user.select_from_list",
       "inputs": {
-        "prompt": "Select a music option (1-15)"
+        "prompt": "Select a music option:",
+        "options": "$state.all_music_options"
       },
       "outputs_to_state": {
-        "value": "selected_music_option_number_str"
-      }
-    },
-    {
-      "module_id": "transform.string_to_number",
-      "inputs": {
-        "value": "$state.selected_music_option_number_str",
-        "type": "int"
+        "selected_option": "selected_music_option",
+        "index": "selected_music_option_index"
       },
-      "outputs_to_state": {
-        "number": "selected_music_option_number"
-      }
-    },
-    {
-      "module_id": "transform.get_array_item",
-      "inputs": {
-        "array": "$state.all_music_options",
-        "index": "$state.selected_music_option_number",
-        "one_based": true
-      },
-      "outputs_to_state": {
-        "item": "selected_music_option"
-      }
+      "name": "select_music_option"
     },
     {
       "module_id": "display.print_section",
@@ -299,7 +281,11 @@
             "description": "Reselect music option from the same 10 options"
           }
         ],
-        "default": 0
+        "default": 0,
+        "display_before": {
+          "type": "elevenlabs_prompts",
+          "data": "$state.elevenlabs_prompts_response"
+        }
       },
       "outputs_to_state": {
         "selected_option": "prompts_review_decision"
@@ -315,6 +301,7 @@
           "template_variable": "elevenlabs_refinement_feedback",
           "display_label": "Provide feedback for prompt refinement"
         },
+        "no_feedback_message": "The previous music prompts were not satisfactory. Please generate completely new and different music generation prompts with improved variety.",
         "jump_back_options": {
           "restart_music": {
             "description": "Jump back to music selection in Step 7",

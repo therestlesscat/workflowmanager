@@ -3,10 +3,10 @@ String to Number Transform Module - Convert string to integer or float
 """
 
 from typing import Dict, Any, List
-from engine.module_interface import Module, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class StringToNumberModule(Module):
+class StringToNumberModule(ExecutableModule):
     """
     Module for converting a string to a number (integer or float).
 
