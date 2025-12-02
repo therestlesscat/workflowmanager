@@ -457,7 +457,7 @@ class OpenAICallModule(ExecutableModule):
                 # if context.router:
                 #     context.router.clear_temp_status()
                 # context.logger.info("\nAPI call cancelled by user")
-                raise  # Re-raise to propagate up to workflow_manager
+                raise  # Re-raise to propagate up to workflow processor
             finally:
                 # Stop timer
                 timer_running.clear()

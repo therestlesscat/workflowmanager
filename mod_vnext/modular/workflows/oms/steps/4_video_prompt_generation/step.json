@@ -25,19 +25,6 @@
   "default_groups": "",
   "modules": [
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
-      }
-    },
-    {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "Step 4: Video Prompt Generation"
-      }
-    },
-    {
       "module_id": "display.status_header",
       "inputs": {
         "action": "set_step",
@@ -116,12 +103,6 @@
         "merged_schema": "dynamic_video_schema"
       },
       "name": "build_video_schema"
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating Video Prompts from Image"
-      }
     },
     {
       "module_id": "api.llm",
@@ -259,13 +240,6 @@
       "inputs": {
         "data": "$state.video_prompts",
         "file_path": "video_prompts.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
       }
     }
   ]

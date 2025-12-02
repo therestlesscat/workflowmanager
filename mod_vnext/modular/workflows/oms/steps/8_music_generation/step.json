@@ -4,25 +4,6 @@
   "description": "Generate music options and ElevenLabs prompts for soundtrack",
   "modules": [
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
-      }
-    },
-    {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "Step 8: Music Generation"
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Loading base music options and generating dynamic options..."
-      }
-    },
-    {
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
@@ -109,96 +90,6 @@
       }
     },
     {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": {},
-        "items_path": "",
-        "prefix_template": "\n================================================================================\n🎵 MUSIC OPTIONS (Select 1)\n================================================================================\n\nBASE OPTIONS (1-5):\n",
-        "item_template": "",
-        "suffix_template": ""
-      },
-      "name": "display_music_info"
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": {
-          "base_options": [
-            {
-              "name": "Lo-Fi Warm Horizon",
-              "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
-            },
-            {
-              "name": "Soft Piano Glow",
-              "description": "Felt piano resonance with slow decay and warm emotional clarity."
-            },
-            {
-              "name": "Acoustic Gentle Brightness",
-              "description": "Finger-picked guitar, open-air mix, hopeful calm."
-            },
-            {
-              "name": "Ambient Reflection",
-              "description": "Airy pads, slow harmonic movement, delicate chimes."
-            },
-            {
-              "name": "Minimal Strings of Hope",
-              "description": "Light cello and violin blend, gradual emotional rise."
-            }
-          ]
-        },
-        "items_path": "base_options",
-        "prefix_template": "",
-        "item_template": "  [{{index}}] {{name}}\n      {{description}}",
-        "suffix_template": "",
-        "item_separator": "\n\n"
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": {},
-        "items_path": "",
-        "prefix_template": "\n────────────────────────────────────────────────────────────────────────────────\n\nCONTEXT-ALIGNED OPTIONS (6-10):\n",
-        "item_template": "",
-        "suffix_template": ""
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.music_options_parsed",
-        "items_path": "dynamic_options",
-        "prefix_template": "",
-        "item_template": "  [{{index|add:5}}] {{name}}\n      {{description}}",
-        "suffix_template": "",
-        "item_separator": "\n\n",
-        "limit": 5
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": {},
-        "items_path": "",
-        "prefix_template": "\n────────────────────────────────────────────────────────────────────────────────\n\nDIVERSE EXPLORATION OPTIONS (11-15):\n",
-        "item_template": "",
-        "suffix_template": ""
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.music_options_parsed",
-        "items_path": "dynamic_options",
-        "prefix_template": "",
-        "item_template": "  [{{index|add:10}}] {{name}}\n      {{description}}",
-        "suffix_template": "",
-        "item_separator": "\n\n",
-        "offset": 5,
-        "limit": 5
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select a music option:",
@@ -209,12 +100,6 @@
         "index": "selected_music_option_index"
       },
       "name": "select_music_option"
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating ElevenLabs prompts for selected music option..."
-      }
     },
     {
       "module_id": "api.llm",
@@ -248,16 +133,6 @@
       },
       "outputs_to_state": {
         "response": "elevenlabs_prompts_response"
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.elevenlabs_prompts_response",
-        "items_path": "",
-        "prefix_template": "\n================================================================================\n🎼 ELEVENLABS PROMPTS\n================================================================================\n\nTrack Title: {{track_title}}\n\n--- TECHNICAL PROMPT ---\n{{elevenlabs_prompt_technical}}\n\n--- THEATRICAL PROMPT ---\n{{elevenlabs_prompt_theatrical}}\n",
-        "item_template": "",
-        "suffix_template": ""
       }
     },
     {
@@ -347,13 +222,6 @@
           "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical"
         },
         "file_path": "music_generation.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
       }
     }
   ]

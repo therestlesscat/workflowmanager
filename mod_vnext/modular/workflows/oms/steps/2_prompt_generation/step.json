@@ -50,25 +50,6 @@
   "default_groups": "",
   "modules": [
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
-      }
-    },
-    {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "Step 2: Text-to-Image Prompt Generation"
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Select Model Groups for Prompt Generation"
-      }
-    },
-    {
       "module_id": "display.status_header",
       "inputs": {
         "action": "set_step",
@@ -157,15 +138,6 @@
         "merged_schema": "dynamic_image_schema"
       },
       "name": "build_image_schema"
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating Prompts for {model_count} Models",
-        "variables": {
-          "model_count": "$state.selected_image_model_count"
-        }
-      }
     },
     {
       "module_id": "api.llm",
@@ -271,13 +243,6 @@
       "inputs": {
         "data": "$state.generated_prompts",
         "file_path": "generated_prompts.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
       }
     }
   ]

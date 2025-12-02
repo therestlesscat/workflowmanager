@@ -879,6 +879,10 @@ class WorkflowProcessor:
                 target_module = retryable.get('target_module_name')
                 feedback = outputs.get('retry_feedback', '')
 
+                # If no explicit feedback, use no_feedback_message from config
+                if not feedback:
+                    feedback = retryable.get('no_feedback_message', '')
+
                 if target_module:
                     return self.retry(workflow_id, target_module, feedback)
 
