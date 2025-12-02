@@ -9,7 +9,6 @@ from .module_registry import ModuleRegistry
 from .state_manager import StateManager
 from .parameter_resolver import ParameterResolver
 from .execution_context import ExecutionContext
-from .workflow_manager import WorkflowManager
 
 __all__ = [
     'Module',
@@ -20,5 +19,4 @@ __all__ = [
     'StateManager',
     'ParameterResolver',
     'ExecutionContext',
-    'WorkflowManager',
 ]

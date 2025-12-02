@@ -4,12 +4,6 @@
   "description": "Compile all workflow results and export to text file",
   "modules": [
     {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating workflow summary..."
-      }
-    },
-    {
       "module_id": "io.save_json",
       "inputs": {
         "data": "$state.generated_prompts",
@@ -294,19 +288,6 @@
       },
       "outputs_to_state": {
         "file_path": "summary_file_path"
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "✓ Workflow summary exported to workflow_summary.txt"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
       }
     }
   ]

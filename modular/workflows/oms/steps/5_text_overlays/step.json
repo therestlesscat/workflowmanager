@@ -4,25 +4,6 @@
   "description": "Generate emotional narrative paragraph overlays that complement the visual scene",
   "modules": [
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
-      }
-    },
-    {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "Step 5: Narrative Text Overlays"
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating emotional paragraph text overlays..."
-      }
-    },
-    {
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
@@ -62,27 +43,6 @@
       }
     },
     {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.text_sets_response",
-        "items_path": "",
-        "prefix_template": "\n================================================================================\n📝 GENERATED NARRATIVE PARAGRAPHS\n================================================================================\n",
-        "item_template": "",
-        "suffix_template": ""
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.text_sets_response",
-        "items_path": "text_sets[*].paragraphs",
-        "prefix_template": "",
-        "item_template": "────────────────────────────────────────────────────────────────────────────────\n  [{{index}}] {{type|pad:15}} - From {{parent.set_id|pad:10}}\n────────────────────────────────────────────────────────────────────────────────\n    {{sentences|join_lines}}",
-        "suffix_template": "",
-        "item_separator": "\n\n"
-      }
-    },
-    {
       "module_id": "user.select_paragraph",
       "inputs": {
         "text_sets": "$state.text_sets_response"
@@ -103,13 +63,6 @@
           "selected_paragraph": "$state.selected_paragraph"
         },
         "file_path": "narrative_text_overlays.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
       }
     }
   ]

@@ -18,12 +18,6 @@
       }
     },
     {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "OMS Video Generator - Configuration"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select video duration",
@@ -5781,12 +5775,6 @@
       }
     },
     {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Video Style Clarifiers"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select brightness level",
@@ -6988,13 +6976,6 @@
       }
     },
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "-",
-        "length": 60
-      }
-    },
-    {
       "module_id": "user.text_input",
       "inputs": {
         "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
@@ -7013,19 +6994,6 @@
       },
       "outputs_to_state": {
         "result": "user_direction_section"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 60
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Generating Aesthetic Concepts"
       }
     },
     {
@@ -7170,12 +7138,6 @@
       "comment": "Save concepts for user review. TODO: Implement proper selection UI"
     },
     {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Expanding Selected Idea into Scene Summary"
-      }
-    },
-    {
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {},
@@ -7201,25 +7163,10 @@
       }
     },
     {
-      "module_id": "display.print_json",
-      "inputs": {
-        "data": "$state.scene_summary",
-        "title": "Generated Scene Summary",
-        "pretty": true
-      }
-    },
-    {
       "module_id": "io.save_json",
       "inputs": {
         "data": "$state.scene_summary",
         "file_path": "scene_summary.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 60
       }
     }
   ]

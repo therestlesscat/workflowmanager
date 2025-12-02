@@ -4,25 +4,6 @@
   "description": "Analyze generated image to extract environment details and motion elements",
   "modules": [
     {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "=",
-        "length": 80
-      }
-    },
-    {
-      "module_id": "display.print_header",
-      "inputs": {
-        "text": "Step 3: Image Analysis"
-      }
-    },
-    {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Image File Input"
-      }
-    },
-    {
       "module_id": "display.status_header",
       "inputs": {
         "action": "set_step",
@@ -80,12 +61,6 @@
       }
     },
     {
-      "module_id": "display.print_section",
-      "inputs": {
-        "text": "Analyzing Image..."
-      }
-    },
-    {
       "module_id": "api.llm",
       "inputs": {
         "ai_config": {
@@ -123,38 +98,10 @@
       "name": "analyze_image"
     },
     {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.image_analysis",
-        "items_path": "",
-        "prefix_template": "\n================================================================================\nIMAGE ANALYSIS RESULTS\n================================================================================\n\nENVIRONMENT:\n  Setting: {{environment.setting}}\n  Time of Day: {{environment.time_of_day}}\n  Weather: {{environment.weather}}\n  Location: {{environment.location_type}}\n  Atmosphere: {{environment.atmosphere}}\n  Lighting: {{environment.lighting}}\n  Key Subjects: {{environment.key_subjects}}\n  Dominant Colors: {{environment.dominant_colors}}\n\nMOTION ELEMENTS DETECTED:\n",
-        "item_template": "",
-        "suffix_template": ""
-      }
-    },
-    {
-      "module_id": "display.print_templated",
-      "inputs": {
-        "data": "$state.image_analysis.motion_elements",
-        "items_path": "detected_elements",
-        "prefix_template": "",
-        "item_template": "  {{index}}. {{element}} ({{motion_type}}) - {{location}}",
-        "suffix_template": "\n",
-        "item_separator": ""
-      }
-    },
-    {
       "module_id": "io.save_json",
       "inputs": {
         "data": "$state.image_analysis",
         "file_path": "image_analysis.json"
-      }
-    },
-    {
-      "module_id": "display.print_separator",
-      "inputs": {
-        "char": "-",
-        "length": 80
       }
     }
   ]
