@@ -1077,6 +1077,274 @@ class CLIInteractionHandler(InteractionHandler):
         except (ValueError, IndexError):
             return "  "
 
+    # ========================================================================
+    # Schema-based rendering helpers
+    # ========================================================================
+
+    def _render_schema_based(self, data: Any, schema: dict, indent: int = 0) -> List[dict]:
+        """
+        Render data according to JSON Schema with display hints.
+        Returns list of selectable items with their indices.
+
+        Schema extensions:
+        - display: true/false - whether to show this field
+        - display_label: string - label to show
+        - selectable: true/false - whether this array can be selected from
+
+        Returns list of dicts: [{indices: [x, y], display_text: "...", data: {...}}, ...]
+        """
+        selectable_items = []
+        schema_type = schema.get('type')
+        prefix = "  " * indent
+
+        if schema_type == 'object':
+            properties = schema.get('properties', {})
+
+            # Find arrays to process
+            for key, prop_schema in properties.items():
+                if prop_schema.get('type') == 'array' and prop_schema.get('display', True):
+                    array_data = data.get(key, []) if isinstance(data, dict) else []
+                    items_schema = prop_schema.get('items', {})
+                    is_selectable = prop_schema.get('selectable', False)
+                    display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+
+                    for i, item in enumerate(array_data):
+                        # Render this item
+                        item_text = self._render_schema_item(item, items_schema, indent)
+
+                        if is_selectable:
+                            selectable_items.append({
+                                'indices': [i],
+                                'display_text': item_text,
+                                'data': item,
+                                'parent_label': display_label,
+                                'parent_index': i
+                            })
+                        else:
+                            # Check for nested selectable arrays
+                            nested_items = self._find_nested_selectable(item, items_schema, [i], indent + 1)
+                            selectable_items.extend(nested_items)
+
+        elif schema_type == 'array':
+            items_schema = schema.get('items', {})
+            is_selectable = schema.get('selectable', False)
+            array_data = data if isinstance(data, list) else []
+
+            for i, item in enumerate(array_data):
+                item_text = self._render_schema_item(item, items_schema, indent)
+
+                if is_selectable:
+                    selectable_items.append({
+                        'indices': [i],
+                        'display_text': item_text,
+                        'data': item
+                    })
+                else:
+                    nested_items = self._find_nested_selectable(item, items_schema, [i], indent + 1)
+                    selectable_items.extend(nested_items)
+
+        return selectable_items
+
+    def _find_nested_selectable(self, data: Any, schema: dict, parent_indices: List[int], indent: int) -> List[dict]:
+        """Find nested selectable arrays within an item."""
+        selectable_items = []
+
+        if schema.get('type') != 'object':
+            return selectable_items
+
+        properties = schema.get('properties', {})
+
+        for key, prop_schema in properties.items():
+            if prop_schema.get('type') == 'array':
+                array_data = data.get(key, []) if isinstance(data, dict) else []
+                items_schema = prop_schema.get('items', {})
+                is_selectable = prop_schema.get('selectable', False)
+
+                if is_selectable:
+                    for i, item in enumerate(array_data):
+                        item_text = self._render_schema_item(item, items_schema, indent)
+                        selectable_items.append({
+                            'indices': parent_indices + [i],
+                            'display_text': item_text,
+                            'data': item,
+                            'parent_data': data,
+                            'parent_indices': parent_indices
+                        })
+                else:
+                    # Go deeper
+                    for i, item in enumerate(array_data):
+                        nested = self._find_nested_selectable(item, items_schema, parent_indices + [i], indent + 1)
+                        selectable_items.extend(nested)
+
+        return selectable_items
+
+    def _render_schema_item(self, item: Any, schema: dict, indent: int) -> str:
+        """Render a single item according to its schema."""
+        lines = []
+        prefix = "  " * indent
+
+        if schema.get('type') == 'object':
+            properties = schema.get('properties', {})
+
+            for key, prop_schema in properties.items():
+                if not prop_schema.get('display', False):
+                    continue
+                if prop_schema.get('type') == 'array':
+                    continue  # Skip arrays in item display
+
+                value = item.get(key, '') if isinstance(item, dict) else ''
+                if value:
+                    display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+                    lines.append(f"{prefix}{display_label}: {value}")
+
+        elif isinstance(item, str):
+            lines.append(f"{prefix}{item}")
+        else:
+            lines.append(f"{prefix}{str(item)}")
+
+        return '\n'.join(lines)
+
+    def _display_schema_data(self, data: Any, schema: dict, multi_select: bool = False) -> List[dict]:
+        """
+        Display data according to schema and return list of selectable items.
+        """
+        selectable_items = []
+        schema_type = schema.get('type')
+
+        if schema_type == 'object':
+            properties = schema.get('properties', {})
+
+            for key, prop_schema in properties.items():
+                if prop_schema.get('type') != 'array':
+                    continue
+                if not prop_schema.get('display', True):
+                    continue
+
+                array_data = data.get(key, []) if isinstance(data, dict) else []
+                items_schema = prop_schema.get('items', {})
+                is_selectable = prop_schema.get('selectable', False)
+                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+
+                # Check if this array has nested selectable children
+                has_nested_selectable = self._has_nested_selectable(items_schema)
+
+                for parent_idx, parent_item in enumerate(array_data):
+                    # Display parent header
+                    self._log("")
+                    if parent_idx > 0:
+                        self._log("-" * 60)
+                    self._log(f"{Colors.BOLD}{display_label} {parent_idx + 1}:{Colors.RESET}")
+
+                    # Display parent fields
+                    self._display_schema_fields(parent_item, items_schema, indent=1)
+
+                    if is_selectable and not has_nested_selectable:
+                        # Parent level is selectable
+                        selectable_items.append({
+                            'indices': [parent_idx],
+                            'data': parent_item,
+                            'label': f"{display_label} {parent_idx + 1}"
+                        })
+                    elif has_nested_selectable:
+                        # Find and display nested selectable items
+                        child_items = self._display_nested_selectable(
+                            parent_item, items_schema, [parent_idx], len(selectable_items) + 1
+                        )
+                        selectable_items.extend(child_items)
+
+        elif schema_type == 'array':
+            # Root is array
+            items_schema = schema.get('items', {})
+            is_selectable = schema.get('selectable', False)
+            array_data = data if isinstance(data, list) else []
+
+            for idx, item in enumerate(array_data):
+                if is_selectable:
+                    self._log(f"\n{Colors.YELLOW}{len(selectable_items) + 1}.{Colors.RESET}")
+                    self._display_schema_fields(item, items_schema, indent=1)
+                    selectable_items.append({
+                        'indices': [idx],
+                        'data': item,
+                        'label': f"Item {idx + 1}"
+                    })
+
+        return selectable_items
+
+    def _has_nested_selectable(self, schema: dict) -> bool:
+        """Check if schema has any nested selectable arrays."""
+        if schema.get('type') != 'object':
+            return False
+
+        properties = schema.get('properties', {})
+        for key, prop_schema in properties.items():
+            if prop_schema.get('type') == 'array' and prop_schema.get('selectable'):
+                return True
+            if prop_schema.get('type') == 'array':
+                items_schema = prop_schema.get('items', {})
+                if self._has_nested_selectable(items_schema):
+                    return True
+        return False
+
+    def _display_nested_selectable(self, parent_data: Any, parent_schema: dict,
+                                    parent_indices: List[int], start_number: int) -> List[dict]:
+        """Display and collect nested selectable items."""
+        selectable_items = []
+
+        if parent_schema.get('type') != 'object':
+            return selectable_items
+
+        properties = parent_schema.get('properties', {})
+
+        for key, prop_schema in properties.items():
+            if prop_schema.get('type') != 'array':
+                continue
+
+            array_data = parent_data.get(key, []) if isinstance(parent_data, dict) else []
+            items_schema = prop_schema.get('items', {})
+            is_selectable = prop_schema.get('selectable', False)
+            display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+
+            if is_selectable:
+                self._log("")
+                for child_idx, child_item in enumerate(array_data):
+                    item_num = start_number + len(selectable_items)
+                    self._log(f"  {Colors.YELLOW}{item_num}.{Colors.RESET}")
+                    self._display_schema_fields(child_item, items_schema, indent=2)
+
+                    selectable_items.append({
+                        'indices': parent_indices + [child_idx],
+                        'data': child_item,
+                        'parent_data': parent_data,
+                        'label': f"{display_label} {child_idx + 1}"
+                    })
+
+        return selectable_items
+
+    def _display_schema_fields(self, item: Any, schema: dict, indent: int = 0) -> None:
+        """Display fields of an item according to schema."""
+        prefix = "  " * indent
+
+        if schema.get('type') != 'object':
+            self._log(f"{prefix}{item}")
+            return
+
+        properties = schema.get('properties', {})
+
+        for key, prop_schema in properties.items():
+            if not prop_schema.get('display', False):
+                continue
+            if prop_schema.get('type') == 'array':
+                continue  # Skip arrays, handled separately
+
+            value = item.get(key, '') if isinstance(item, dict) else ''
+            if value:
+                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+                # Highlight if it's a summary/title field
+                if 'title' in key.lower() or 'summary' in key.lower():
+                    self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {value}{Colors.RESET}")
+                else:
+                    self._log(f"{prefix}{display_label}: {value}")
+
     def _render_display_before(self, display_before: dict) -> None:
         """Render display_before content based on its type"""
         if not display_before:
@@ -1434,10 +1702,150 @@ class CLIInteractionHandler(InteractionHandler):
                 cancelled=True
             )
 
+    def _handle_schema_based_select(self, request: InteractionRequest, data: Any,
+                                     schema: dict, multi_select: bool, mode: str) -> InteractionResponse:
+        """Handle selection using JSON Schema with display hints."""
+        try:
+            # Display title
+            self._log("")
+            self._log(request.title or request.prompt or "Make a selection")
+            self._log("=" * 80)
+
+            # Display data according to schema and collect selectable items
+            selectable_items = self._display_schema_data(data, schema, multi_select)
+
+            if not selectable_items:
+                self._log_warning("No selectable items found in data.")
+                return InteractionResponse(
+                    interaction_id=request.interaction_id,
+                    cancelled=True
+                )
+
+            self._log("")
+            self._log("=" * 80)
+            self._log("")
+
+            if multi_select:
+                self._log(f"Select items (e.g., '1,3,5' or '1-3'), or 'r' to retry")
+            else:
+                self._log(f"Select 1-{len(selectable_items)}, or 'r' to retry")
+            self._log("")
+
+            # Get user selection
+            while True:
+                user_input = self._prompt("> ").strip()
+
+                if not user_input:
+                    self._log_warning("Please make a selection.")
+                    continue
+
+                # Check for retry
+                if user_input.lower() == 'r':
+                    feedback = self._get_retry_feedback()
+                    return InteractionResponse(
+                        interaction_id=request.interaction_id,
+                        retry_requested=True,
+                        retry_feedback=feedback
+                    )
+
+                # Check for extra options (jump back, etc.)
+                if request.extra_options:
+                    for opt in request.extra_options:
+                        if user_input.lower() == opt.id.lower():
+                            return InteractionResponse(
+                                interaction_id=request.interaction_id,
+                                jump_back_requested=True,
+                                jump_back_target=opt.id
+                            )
+
+                # Parse selection
+                try:
+                    if multi_select:
+                        # Parse comma/space separated or ranges
+                        selected_indices = self._parse_multi_selection(user_input, len(selectable_items))
+                    else:
+                        selection = int(user_input)
+                        if selection < 1 or selection > len(selectable_items):
+                            self._log_warning(f"Please enter a number between 1 and {len(selectable_items)}")
+                            continue
+                        selected_indices = [selection - 1]
+
+                    # Build response with proper indices
+                    selected_data = []
+                    result_indices = []
+
+                    for idx in selected_indices:
+                        item = selectable_items[idx]
+                        selected_data.append(item['data'])
+                        result_indices.append(item['indices'])
+
+                    # For single select, flatten indices
+                    if not multi_select and len(result_indices) == 1:
+                        result_indices = result_indices[0]
+
+                    return InteractionResponse(
+                        interaction_id=request.interaction_id,
+                        selected_indices=result_indices,
+                        selected_options=[{
+                            'metadata': {'indices': item['indices'], 'data': item['data']}
+                        } for idx in selected_indices for item in [selectable_items[idx]]],
+                        value=str(selected_indices)
+                    )
+
+                except ValueError:
+                    self._log_warning("Invalid input. Please enter a number or valid selection.")
+
+        except (KeyboardInterrupt, EOFError):
+            return InteractionResponse(
+                interaction_id=request.interaction_id,
+                cancelled=True
+            )
+
+    def _parse_multi_selection(self, input_str: str, max_items: int) -> List[int]:
+        """Parse multi-selection input like '1,3,5' or '1-3' or '1 2 3'."""
+        indices = set()
+
+        # Replace commas and spaces with consistent delimiter
+        parts = input_str.replace(',', ' ').split()
+
+        for part in parts:
+            if '-' in part:
+                # Range like '1-3'
+                try:
+                    start, end = part.split('-')
+                    start_idx = int(start) - 1
+                    end_idx = int(end) - 1
+                    for i in range(start_idx, end_idx + 1):
+                        if 0 <= i < max_items:
+                            indices.add(i)
+                except ValueError:
+                    continue
+            else:
+                # Single number
+                try:
+                    idx = int(part) - 1
+                    if 0 <= idx < max_items:
+                        indices.add(idx)
+                except ValueError:
+                    continue
+
+        return sorted(list(indices))
+
     def _handle_select_from_structured(self, request: InteractionRequest) -> InteractionResponse:
         """Handle selection from structured/hierarchical data with proper formatting"""
         try:
             display_data = request.display_data or {}
+
+            # Check for new schema-based format
+            schema = display_data.get('schema')
+            data = display_data.get('data')
+            multi_select = display_data.get('multi_select', False)
+            mode = display_data.get('mode', 'select')
+
+            if schema and data:
+                return self._handle_schema_based_select(request, data, schema, multi_select, mode)
+
+            # Legacy format support
             all_children = display_data.get('all_children', [])
             parent_display_fields = display_data.get('parent_display_fields', [])
             child_display_fields = display_data.get('child_display_fields', [])
