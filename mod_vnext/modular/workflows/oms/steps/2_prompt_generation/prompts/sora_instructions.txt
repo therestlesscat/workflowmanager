@@ -1,4 +1,4 @@
-1. SORA_2_A — Ultra-Cinematic Anime Realism:
+1. sora.sora_2 — Ultra-Cinematic Anime Realism:
    • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics
    • Include the words "cel-shaded" and "hand-drawn"
    • Emphasize cinematic lighting depth with anime gradients
@@ -7,7 +7,7 @@
    • Maintain hand-drawn feel with soft anime gradients
    • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
 
-2. SORA_1_A — Stability-Focused Anime Base:
+2. sora.sora_1 — Stability-Focused Anime Base:
    • You are generating a prompt for SORA 1, which prioritizes stability and consistent geometry
    • Use short, balanced phrasing (e.g., "soft morning anime light," "gentle gradient shade")
    • Avoid complex camera angles and elaborate light rigs

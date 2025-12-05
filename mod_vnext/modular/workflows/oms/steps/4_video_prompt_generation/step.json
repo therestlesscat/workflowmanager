@@ -25,59 +25,39 @@
   "default_groups": "",
   "modules": [
     {
-      "module_id": "display.status_header",
+      "module_id": "user.select",
       "inputs": {
-        "action": "set_step",
-        "step_id": "video_prompt_generation",
-        "step_name": "Step {step_number}: Video Prompt Generation"
-      }
-    },
-    {
-      "module_id": "user.select_motion_anchors",
-      "inputs": {
-        "planned_anchors": "$state.scene_summary.scene_summary.animation_plan",
-        "detected_anchors": "$state.image_analysis.motion_elements.detected_elements",
-        "prompt": "Select which motion anchors to use for video prompts (select multiple with spaces or commas)"
+        "data": {
+          "planned": "$state.scene_summary.scene_summary.animation_plan",
+          "detected": "$state.image_analysis.motion_elements.detected_elements"
+        },
+        "schema": {
+          "$ref": "schemas/motion_anchors_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select which motion anchors to use for video prompts",
+        "multi_select": true,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_anchors": "selected_motion_anchors",
-        "selected_anchor_descriptions": "selected_motion_anchor_descriptions"
+        "selected_indices": "selected_motion_anchor_indices"
       },
       "name": "select_motion_anchors"
     },
     {
-      "module_id": "user.select_model_groups",
+      "module_id": "user.select",
       "inputs": {
-        "model_groups": {
-          "motion_2_0": {
-            "models": [
-              "MOTION_2_0"
-            ],
-            "label": "Motion 2.0",
-            "description": "Advanced motion synthesis (4 variants)",
-            "prompt_instructions": "steps/4_video_prompt_generation/prompts/motion_2_0_instructions.txt",
-            "schema": "steps/4_video_prompt_generation/schemas/motion_2_0_schema.json"
-          },
-          "midjourney_animate": {
-            "models": [
-              "MIDJOURNEY_ANIMATE"
-            ],
-            "label": "Midjourney Animate",
-            "description": "Midjourney video generation (2 variants)",
-            "prompt_instructions": "steps/4_video_prompt_generation/prompts/midjourney_animate_instructions.txt",
-            "schema": "steps/4_video_prompt_generation/schemas/midjourney_animate_schema.json"
-          }
+        "data": "$step.model_groups",
+        "schema": {
+          "$ref": "../2_prompt_generation/schemas/model_groups_display_schema.json",
+          "type": "json"
         },
-        "default_groups": "",
         "prompt": "Select video model groups to generate prompts for",
         "multi_select": true,
-        "min_selections": 1
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_groups": "selected_video_groups",
-        "selected_models": "selected_video_models",
-        "group_details": "selected_video_group_details",
-        "model_count": "selected_video_model_count"
+        "selected_indices": "selected_video_groups"
       },
       "name": "select_video_groups"
     },
@@ -85,8 +65,8 @@
       "module_id": "prompt.build_grouped_prompt",
       "inputs": {
         "shared_instructions_path": "steps/4_video_prompt_generation/prompts/_shared_instructions.txt",
-        "selected_groups": "$state.selected_video_groups",
-        "group_details": "$state.selected_video_group_details"
+        "data": "$step.model_groups",
+        "selected_indices": "$state.selected_video_groups"
       },
       "outputs_to_state": {
         "merged_prompt": "dynamic_video_system_prompt"
@@ -96,8 +76,8 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
-        "selected_groups": "$state.selected_video_groups",
-        "group_details": "$state.selected_video_group_details"
+        "data": "$step.model_groups",
+        "selected_indices": "$state.selected_video_groups"
       },
       "outputs_to_state": {
         "merged_schema": "dynamic_video_schema"
@@ -123,7 +103,7 @@
         ],
         "output_schema": "$state.dynamic_video_schema",
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -132,8 +112,8 @@
             "cache_ttl": 10800
           },
           {
-            "content": "# SELECTED MOTION ANCHORS (Use These)\nThe user has selected the following motion anchors to animate. Use ONLY these elements:\n\n$state.selected_motion_anchor_descriptions",
-            "type": "state"
+            "$ref": "prompts/selected_motion_anchors.txt",
+            "type": "jinja2"
           },
           {
             "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n$state.image_analysis.motion_elements.all_potential_elements",
@@ -152,86 +132,72 @@
       "name": "generate_video_prompts_api"
     },
     {
-      "module_id": "transform.build_video_review_groups",
+      "module_id": "user.select",
       "inputs": {
-        "selected_groups": "$state.selected_video_groups",
-        "group_details": "$state.selected_video_group_details"
+        "data": "$state.video_prompts",
+        "schema": {
+          "$ref": "schemas/video_prompts_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Generated Video Prompts",
+        "mode": "review"
       },
       "outputs_to_state": {
-        "review_groups": "video_review_groups"
-      },
-      "name": "build_video_review_groups"
-    },
-    {
-      "module_id": "user.review_grouped_prompts",
-      "inputs": {
-        "prompts": "$state.video_prompts",
-        "groups": "$state.video_review_groups",
-        "title": "Generated Video Prompts",
-        "jump_back_options": {
-          "reselect_models": {
-            "description": "Go back to model group selection",
-            "target_step_id": "video_prompt_generation",
-            "target_module_name": "select_video_groups"
-          },
-          "restart_prompts": {
-            "description": "Go back to text-to-image prompts review (Step 2)",
-            "target_step_id": "prompt_generation",
-            "target_module_name": "review_prompts"
-          },
-          "restart_full": {
-            "description": "Start over - regenerate aesthetic concepts and ideas",
-            "target_step_id": "user_input",
-            "target_module_name": "aesthetic_concepts_api"
-          },
-          "restart_idea": {
-            "description": "Pick different idea from existing aesthetic concepts",
-            "target_step_id": "user_input",
-            "target_module_name": "select_concept"
-          }
-        }
-      },
-      "outputs_to_state": {
-        "accepted": "video_prompts_accepted",
         "retry_requested": "video_prompts_retry_requested",
         "retry_groups": "video_prompts_retry_groups",
         "retry_feedback": "video_retry_feedback"
       },
       "retryable": {
-        "enabled": true,
-        "modifiable_params": [
-          "temperature"
-        ],
-        "feedback": {
-          "enabled": true,
-          "group_based": true,
-          "template_variable": "video_retry_feedback",
-          "display_label": "Provide feedback for selected group"
-        },
-        "no_feedback_message": "The previous video prompts were not satisfactory. Please generate completely new and different video prompts with improved motion descriptions and cinematography.",
-        "jump_back_options": {
-          "reselect_models": {
-            "description": "Go back to model group selection",
-            "target_step_id": "video_prompt_generation",
-            "target_module_name": "select_video_groups"
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept and continue"
           },
-          "restart_prompts": {
-            "description": "Go back to text-to-image prompts review (Step 2)",
-            "target_step_id": "prompt_generation",
-            "target_module_name": "review_prompts"
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate video prompts",
+            "shortcut": "r",
+            "target_module": "generate_video_prompts_api",
+            "feedback": {
+              "enabled": true,
+              "per_group": true,
+              "single_feedback_for_all": false,
+              "prompt": "Provide feedback for regeneration:",
+              "default_message": "The previous video prompts were not satisfactory. Please generate completely new and different video prompts with improved motion descriptions and cinematography."
+            }
           },
-          "restart_full": {
-            "description": "Start over - regenerate aesthetic concepts and ideas",
-            "target_step_id": "user_input",
-            "target_module_name": "aesthetic_concepts_api"
+          {
+            "id": "reselect_models",
+            "mode": "jump",
+            "label": "Go back to model group selection",
+            "target_step": "video_prompt_generation",
+            "target_module": "select_video_groups"
           },
-          "restart_idea": {
-            "description": "Pick different idea from existing aesthetic concepts",
-            "target_step_id": "user_input",
-            "target_module_name": "select_concept"
+          {
+            "id": "restart_prompts",
+            "mode": "jump",
+            "label": "Go back to text-to-image prompts review",
+            "target_step": "prompt_generation",
+            "target_module": "review_prompts"
+          },
+          {
+            "id": "restart_full",
+            "mode": "jump",
+            "label": "Regenerate aesthetic concepts",
+            "target_step": "user_input",
+            "target_module": "aesthetic_concepts_api"
+          },
+          {
+            "id": "restart_idea",
+            "mode": "jump",
+            "label": "Pick different idea from existing concepts",
+            "target_step": "user_input",
+            "target_module": "select_concept"
           }
-        },
-        "target_module_name": "generate_video_prompts_api"
+        ]
       },
       "name": "review_video_prompts"
     },

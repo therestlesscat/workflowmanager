@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "options": {
+      "type": "array",
+      "selectable": true,
+      "display_format": "{label} - {description}",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

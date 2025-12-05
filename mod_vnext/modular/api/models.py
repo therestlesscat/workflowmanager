@@ -105,7 +105,7 @@ class StartWorkflowRequest(BaseModel):
 class InteractionResponseData(BaseModel):
     """User's response to an interaction"""
     value: Optional[Any] = None
-    selected_indices: List[int] = Field(default_factory=list)
+    selected_indices: List[Any] = Field(default_factory=list)  # Can be int, str, or list (for nested)
     selected_options: List[Dict[str, Any]] = Field(default_factory=list)
     custom_value: Optional[str] = None
     cancelled: bool = False
@@ -196,3 +196,35 @@ class ModuleExecutionResult(BaseModel):
     needs_interaction: bool = False
     interaction_request: Optional[InteractionRequest] = None
     error: Optional[str] = None
+
+
+# =============================================================================
+# SSE Streaming Models
+# =============================================================================
+
+class SSEEventType(str, Enum):
+    """Types of SSE events for workflow streaming"""
+    STARTED = "started"           # Module execution started
+    PROGRESS = "progress"         # Progress update (tokens, elapsed time)
+    INTERACTION = "interaction"   # User input needed (complete InteractionRequest)
+    COMPLETE = "complete"         # Workflow/module completed
+    ERROR = "error"               # Error occurred
+    CANCELLED = "cancelled"       # Request was cancelled
+
+
+class SSEEvent(BaseModel):
+    """Server-Sent Event data"""
+    type: SSEEventType
+    data: Dict[str, Any] = Field(default_factory=dict)
+
+    def to_sse(self) -> str:
+        """Format as SSE message"""
+        import json
+        return f"event: {self.type.value}\ndata: {json.dumps(self.data)}\n\n"
+
+
+class StreamStartRequest(BaseModel):
+    """Request to start streaming workflow execution"""
+    workflow_id: str
+    interaction_id: Optional[str] = None  # For responding to interaction
+    response: Optional[InteractionResponseData] = None  # User's response

@@ -13,10 +13,14 @@ Endpoints:
 import os
 import json
 import time
+import asyncio
+import threading
 import logging
-from typing import Optional
+from datetime import datetime, timedelta
+from typing import Optional, Dict
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from sse_starlette.sse import EventSourceResponse
 
 # Configure logger for API
 logger = logging.getLogger('workflow.api')
@@ -31,6 +35,9 @@ from .models import (
     EventResponse,
     WorkflowStatus,
     WorkflowProgress,
+    SSEEventType,
+    SSEEvent,
+    StreamStartRequest,
 )
 from .database_provider import DatabaseProvider
 from .workflow_processor import WorkflowProcessor
@@ -58,6 +65,11 @@ app.add_middleware(
 # Database and processor - initialized on startup
 db: Optional[DatabaseProvider] = None
 processor: Optional[WorkflowProcessor] = None
+
+# Active streaming requests - for cancellation support
+# Maps workflow_id -> threading.Event (set when cancelled)
+# Using threading.Event because cancellation signal crosses from async to sync threads
+active_streams: Dict[str, threading.Event] = {}
 
 
 @app.on_event("startup")
@@ -110,14 +122,18 @@ async def start_workflow(request: StartWorkflowRequest):
 
     # Load AI config if path provided
     ai_config = {}
+    ai_config_path = None
     if request.ai_config_path:
         ai_config = _load_ai_config(request.ai_config_path)
+        ai_config_path = os.path.abspath(request.ai_config_path)
 
-    result = processor.start_workflow(
+    result = await asyncio.to_thread(
+        processor.start_workflow,
         project_path=request.project_path,
         workflow_path=request.workflow_path,
         workflow_name=request.workflow_name,
         ai_config=ai_config,
+        ai_config_path=ai_config_path,
         force_new=request.force_new
     )
 
@@ -174,7 +190,8 @@ async def respond_to_interaction(request: RespondRequest):
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    result = processor.respond(
+    result = await asyncio.to_thread(
+        processor.respond,
         workflow_id=request.workflow_id,
         interaction_id=request.interaction_id,
         response=request.response
@@ -206,7 +223,8 @@ async def retry_module(request: RetryRequest):
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    result = processor.retry(
+    result = await asyncio.to_thread(
+        processor.retry,
         workflow_id=request.workflow_id,
         target_module=request.target_module,
         feedback=request.feedback
@@ -216,6 +234,151 @@ async def retry_module(request: RetryRequest):
     logger.info(f"[API RESPONSE] POST /workflow/retry - status={result.status}, elapsed={elapsed_ms:.0f}ms")
 
     return result
+
+
+# =============================================================================
+# SSE Streaming Endpoints
+# =============================================================================
+
+from fastapi.responses import StreamingResponse
+
+@router.get("/{workflow_id}/stream")
+async def stream_workflow(workflow_id: str):
+    """
+    Stream workflow execution events via Server-Sent Events (SSE).
+
+    This endpoint streams progress updates and results for an active workflow.
+    Client disconnect will trigger cancellation of any in-progress API calls.
+
+    Events:
+    - started: Module execution began
+    - progress: Token count / elapsed time update
+    - interaction: User input needed (contains full InteractionRequest)
+    - complete: Workflow/step completed
+    - error: Error occurred
+    - cancelled: Request was cancelled
+    """
+    if not processor:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    logger.info(f"[SSE] Client connected for workflow {workflow_id[:8]}...")
+
+    # Create cancellation event for this stream
+    # Using threading.Event because it needs to be visible across async/sync boundary
+    cancel_event = threading.Event()
+    active_streams[workflow_id] = cancel_event
+
+    async def event_generator():
+        try:
+            # Get events from processor's streaming execution
+            async for event in processor.execute_stream(workflow_id, cancel_event):
+                if cancel_event.is_set():
+                    yield {"event": "cancelled", "data": json.dumps({})}
+                    break
+                yield {"event": event.type.value, "data": json.dumps(event.data)}
+        except asyncio.CancelledError:
+            # Client disconnected
+            logger.info(f"[SSE] Client disconnected for workflow {workflow_id[:8]}...")
+            cancel_event.set()  # Signal cancellation to processor
+        except Exception as e:
+            logger.error(f"[SSE] Error in stream for workflow {workflow_id[:8]}: {e}")
+            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+        finally:
+            # Cleanup
+            if workflow_id in active_streams:
+                del active_streams[workflow_id]
+
+    return EventSourceResponse(
+        event_generator(),
+        send_timeout=5  # Timeout for sending events - helps detect hung connections
+    )
+
+
+@router.post("/{workflow_id}/stream/respond")
+async def stream_respond(workflow_id: str, request: RespondRequest):
+    """
+    Respond to an interaction and stream the resulting execution.
+
+    Combines respond + stream into a single SSE connection.
+    Returns SSE stream with execution events.
+    """
+    import time
+    t_start = time.time()
+    logger.info(f"[SSE TIMING] stream_respond called at t=0ms")
+
+    if not processor:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    t_after_processor_check = time.time()
+    logger.info(f"[SSE TIMING] processor check: {(t_after_processor_check - t_start)*1000:.0f}ms")
+
+    workflow = db.get_workflow(workflow_id)
+    t_after_db = time.time()
+    logger.info(f"[SSE TIMING] db.get_workflow: {(t_after_db - t_after_processor_check)*1000:.0f}ms")
+
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    logger.info(f"[SSE] Stream respond for workflow {workflow_id[:8]}..., interaction={request.interaction_id}")
+
+    # Create cancellation event for this stream
+    # Using threading.Event because it needs to be visible across async/sync boundary
+    cancel_event = threading.Event()
+    active_streams[workflow_id] = cancel_event
+
+    async def event_generator():
+        try:
+            # Process the response and stream execution
+            async for event in processor.respond_stream(
+                workflow_id=workflow_id,
+                interaction_id=request.interaction_id,
+                response=request.response,
+                cancel_event=cancel_event
+            ):
+                if cancel_event.is_set():
+                    yield {"event": "cancelled", "data": json.dumps({})}
+                    break
+                yield {"event": event.type.value, "data": json.dumps(event.data)}
+        except asyncio.CancelledError:
+            logger.info(f"[SSE] Client disconnected (CancelledError) for workflow {workflow_id[:8]}...")
+            cancel_event.set()
+            logger.info(f"[SSE] cancel_event.set() called, is_set={cancel_event.is_set()}")
+        except GeneratorExit:
+            logger.info(f"[SSE] Client disconnected (GeneratorExit) for workflow {workflow_id[:8]}...")
+            cancel_event.set()
+            logger.info(f"[SSE] cancel_event.set() called, is_set={cancel_event.is_set()}")
+        except Exception as e:
+            logger.error(f"[SSE] Error in stream respond for workflow {workflow_id[:8]}: {e}")
+            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+        finally:
+            logger.info(f"[SSE] Generator cleanup for workflow {workflow_id[:8]}, cancel_event.is_set={cancel_event.is_set()}")
+            if workflow_id in active_streams:
+                del active_streams[workflow_id]
+
+    return EventSourceResponse(
+        event_generator(),
+        send_timeout=5  # Timeout for sending events - helps detect hung connections
+    )
+
+
+@router.post("/{workflow_id}/cancel")
+async def cancel_workflow(workflow_id: str):
+    """
+    Cancel an active workflow execution.
+
+    If the workflow has an active streaming connection, this will
+    signal cancellation to abort any in-progress API calls.
+    """
+    if workflow_id in active_streams:
+        active_streams[workflow_id].set()
+        logger.info(f"[SSE] Cancellation requested for workflow {workflow_id[:8]}...")
+        return {"message": "Cancellation requested", "workflow_id": workflow_id}
+    else:
+        return {"message": "No active stream found", "workflow_id": workflow_id}
 
 
 @router.get("/{workflow_id}/status", response_model=WorkflowStatusResponse)
@@ -334,35 +497,12 @@ async def reset_workflow(workflow_id: str):
     return {"message": "Workflow reset", "workflow_id": workflow_id}
 
 
-@router.post("/{workflow_id}/status-update")
-async def update_workflow_status_data(workflow_id: str, updates: dict):
+@router.get("/{workflow_id}/tokens")
+async def get_workflow_tokens(workflow_id: str):
     """
-    Update status display data for a workflow.
+    Get all token usage records for a workflow.
 
-    Used by workflow client to send status updates (duration, theme, aesthetic, etc.)
-    """
-    if not db:
-        raise HTTPException(status_code=503, detail="Service not initialized")
-
-    workflow = db.get_workflow(workflow_id)
-    if not workflow:
-        raise HTTPException(status_code=404, detail="Workflow not found")
-
-    db.update_status(workflow_id, updates)
-    return {"message": "Status updated", "workflow_id": workflow_id}
-
-
-@router.post("/{workflow_id}/token-update")
-async def update_workflow_tokens(
-    workflow_id: str,
-    last_call_tokens: dict,
-    session_tokens: dict,
-    total_tokens: dict
-):
-    """
-    Update token usage for a workflow.
-
-    Used by workflow client to send token usage updates.
+    Returns array of token usage events with step/module context.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -371,29 +511,92 @@ async def update_workflow_tokens(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    db.update_tokens(workflow_id, last_call_tokens, session_tokens, total_tokens)
-    return {"message": "Tokens updated", "workflow_id": workflow_id}
+    tokens = db.get_token_usage(workflow_id)
+    return {"workflow_id": workflow_id, "tokens": tokens}
 
 
 @router.get("/{workflow_id}/status-display")
 async def get_workflow_status_display(workflow_id: str):
     """
-    Get full status display data for a workflow.
+    Get status display data for a workflow.
 
-    Returns all data needed for status display including:
-    - Workflow metadata
-    - Current step/module
-    - Status updates (duration, theme, aesthetic, etc.)
-    - Token usage
+    Returns:
+    - Workflow metadata (id, project_path, status, timestamps)
+    - Dynamic fields resolved from workflow's status_display config
+    - Layout for display arrangement
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    status_display = db.get_workflow_status_display(workflow_id)
-    if not status_display:
+    # Get basic workflow info
+    workflow_info = db.get_workflow_status_display(workflow_id)
+    if not workflow_info:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    return status_display
+    # Get workflow config to find status_display settings
+    workflow = db.get_workflow(workflow_id)
+    workflow_path = workflow.get("workflow_path")
+
+    # Get current state
+    module_outputs = db.get_module_outputs(workflow_id)
+
+    # Build display fields from config
+    display_fields = []
+    layout = []
+
+    if workflow_path:
+        try:
+            import json
+            import os
+            from jinja2 import Environment, BaseLoader, UndefinedError
+
+            # Load workflow config
+            if os.path.exists(workflow_path):
+                with open(workflow_path, 'r', encoding='utf-8') as f:
+                    workflow_config = json.load(f)
+
+                status_display_config = workflow_config.get('status_display', {})
+                fields_config = status_display_config.get('fields', [])
+                layout = status_display_config.get('layout', [])
+
+                # Get current step name
+                position = db.get_workflow_position(workflow_id)
+                current_step_name = position.get('current_step', '')
+
+                # Create Jinja2 environment
+                env = Environment(loader=BaseLoader())
+
+                # Resolve each field
+                for field in fields_config:
+                    field_id = field.get('id')
+                    label = field.get('label', field_id)
+                    template_str = field.get('value', '')
+
+                    try:
+                        template = env.from_string(template_str)
+                        value = template.render(
+                            state=module_outputs,
+                            current_step_name=current_step_name
+                        )
+                        # Clean up empty/None values
+                        if value and value.strip() and value.strip() != 'None':
+                            display_fields.append({
+                                'id': field_id,
+                                'label': label,
+                                'value': value.strip()
+                            })
+                    except (UndefinedError, Exception):
+                        # Skip fields that can't be resolved (missing state)
+                        pass
+        except Exception as e:
+            # Log but continue with basic info
+            pass
+
+    return {
+        **workflow_info,
+        "display_fields": display_fields,
+        "layout": layout
+    }
 
 
 # Include router in app
@@ -419,17 +622,95 @@ async def get_active_workflows():
 
 
 @app.get("/workflows/all")
-async def get_all_workflows(limit: int = 50):
+async def get_all_workflows(
+    limit: int = 50,
+    updated_since_hours: Optional[int] = Query(None, description="Filter to workflows updated in last N hours")
+):
     """
-    Get all workflows with status data.
+    Get all workflows with full status data including display fields and tokens.
 
     Used by status display app to show all workflows (including completed).
+    Returns complete data to avoid multiple API calls per workflow.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflows = db.get_all_workflows(limit=limit)
-    return {"workflows": workflows, "count": len(workflows)}
+    from jinja2 import Environment, BaseLoader
+
+    # Get workflows with optional time filter
+    updated_since = None
+    if updated_since_hours:
+        updated_since = datetime.utcnow() - timedelta(hours=updated_since_hours)
+
+    workflows = db.get_all_workflows(limit=limit, updated_since=updated_since)
+
+    # Enrich each workflow with display fields and tokens
+    enriched = []
+    for wf in workflows:
+        workflow_id = wf.get("workflow_id")
+
+        # Get tokens
+        tokens = db.get_token_usage(workflow_id)
+
+        # Get display fields from workflow config
+        display_fields = []
+        layout = []
+        workflow_path = wf.get("workflow_path")
+
+        if workflow_path:
+            try:
+                workflow_config_path = workflow_path
+                if not workflow_config_path:
+                    # Try to get from DB
+                    workflow_doc = db.get_workflow(workflow_id)
+                    workflow_config_path = workflow_doc.get("workflow_path") if workflow_doc else None
+
+                if workflow_config_path and os.path.exists(workflow_config_path):
+                    with open(workflow_config_path, 'r', encoding='utf-8') as f:
+                        workflow_config = json.load(f)
+
+                    status_display_config = workflow_config.get('status_display', {})
+                    fields_config = status_display_config.get('fields', [])
+                    layout = status_display_config.get('layout', [])
+
+                    # Get module outputs for template resolution
+                    module_outputs = db.get_module_outputs(workflow_id)
+                    current_step_name = wf.get('current_step_name', wf.get('current_step', ''))
+
+                    # Create Jinja2 environment
+                    env = Environment(loader=BaseLoader())
+
+                    # Resolve each field
+                    for field in fields_config:
+                        field_id = field.get('id')
+                        label = field.get('label', field_id)
+                        template_str = field.get('value', '')
+
+                        try:
+                            template = env.from_string(template_str)
+                            value = template.render(
+                                state=module_outputs,
+                                current_step_name=current_step_name
+                            )
+                            if value and value.strip() and value.strip() != 'None':
+                                display_fields.append({
+                                    'id': field_id,
+                                    'label': label,
+                                    'value': value.strip()
+                                })
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+
+        enriched.append({
+            **wf,
+            "tokens": tokens,
+            "display_fields": display_fields,
+            "layout": layout
+        })
+
+    return {"workflows": enriched, "count": len(enriched)}
 
 
 # =============================================================================

@@ -188,7 +188,12 @@ class LLMProviderBase(ABC):
         model: str,
         messages: List[Message],
         context: Any,
-        **kwargs
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        output_schema: Optional[Dict[str, Any]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+        api_key: Optional[str] = None,
+        **kwargs  # Provider-specific parameters
     ) -> Dict[str, Any]:
         """
         Make an API call to the LLM provider.
@@ -196,7 +201,7 @@ class LLMProviderBase(ABC):
         The provider handles:
         - Converting Message objects to provider-specific format
         - Processing images (encoding local files, formatting URLs)
-        - Validating kwargs against model capabilities
+        - Validating parameters against model capabilities
         - Making the actual API call
         - Standardizing the response
 
@@ -204,12 +209,12 @@ class LLMProviderBase(ABC):
             model: Model identifier
             messages: List of Message objects
             context: Execution context (has logger, services, router)
-            **kwargs: Additional parameters:
-                - temperature: Generation temperature
-                - max_tokens: Maximum tokens to generate
-                - output_schema: JSON schema for structured output
-                - reasoning_effort: For reasoning models
-                - etc. (provider validates against capabilities)
+            temperature: Sampling temperature
+            max_tokens: Maximum tokens to generate
+            output_schema: JSON schema for structured output
+            metadata: Request metadata for logging
+            api_key: API key (defaults to env var)
+            **kwargs: Provider-specific parameters (e.g., reasoning_effort for OpenAI)
 
         Returns:
             Dict with:

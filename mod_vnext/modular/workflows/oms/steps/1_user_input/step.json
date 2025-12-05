@@ -4,20 +4,6 @@
   "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
   "modules": [
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "start"
-      }
-    },
-    {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_step",
-        "step_id": "user_input",
-        "step_name": "Step {step_number}: User Input & Concept Generation"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select video duration",
@@ -53,13 +39,6 @@
         "selected_option": "duration_selection"
       },
       "name": "select_duration"
-    },
-    {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_duration",
-        "duration": "$state.duration_selection.video_duration"
-      }
     },
     {
       "module_id": "user.select_from_list",
@@ -3870,13 +3849,6 @@
       "name": "select_tone"
     },
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_tones",
-        "tones": "$state.tone_selection[*].label"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select the theme for your content",
@@ -5768,13 +5740,6 @@
       "name": "select_theme"
     },
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_theme",
-        "theme": "$state.theme_selection.label"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select brightness level",
@@ -6159,13 +6124,6 @@
         "selected_option": "brightness_level"
       },
       "name": "select_brightness"
-    },
-    {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_brightness",
-        "brightness": "$state.brightness_level.label"
-      }
     },
     {
       "module_id": "user.select_from_list",
@@ -6571,13 +6529,6 @@
       "name": "select_visual_style"
     },
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_visual_style",
-        "visual_style": "$state.visual_style.label"
-      }
-    },
-    {
       "module_id": "user.select_from_list",
       "inputs": {
         "prompt": "Select motion strength",
@@ -6969,13 +6920,6 @@
       }
     },
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_motion_strength",
-        "motion_strength": "$state.motion_strength.label"
-      }
-    },
-    {
       "module_id": "user.text_input",
       "inputs": {
         "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
@@ -6997,9 +6941,11 @@
       }
     },
     {
-      "module_id": "history.load_keyword_history",
+      "module_id": "history.keyword_history",
       "inputs": {
-        "history_file": "history/keyword_history.json",
+        "mode": "load",
+        "source_step_id": "user_input",
+        "source_module_name": "save_keywords",
         "selected_expiry_days": "$config.keyword_history.selected_expiry_days",
         "generated_expiry_days": "$config.keyword_history.generated_expiry_days",
         "max_selected_keywords": "$config.keyword_history.max_selected_keywords",
@@ -7011,7 +6957,7 @@
         "keyword_stats": "keyword_stats",
         "keyword_history": "keyword_history"
       },
-      "name": "load_keyword_history"
+      "name": "load_keywords"
     },
     {
       "module_id": "api.llm",
@@ -7019,14 +6965,14 @@
         "ai_config": {},
         "input": {
           "$ref": "prompts/aesthetic_concepts_generation_user.txt",
-          "type": "text"
+          "type": "jinja2"
         },
         "output_schema": {
           "$ref": "schemas/aesthetic_concepts_schema.json",
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": {
           "$ref": "prompts/aesthetic_concepts_generation_system.txt",
@@ -7040,94 +6986,62 @@
       "name": "aesthetic_concepts_api"
     },
     {
-      "module_id": "history.save_keywords_from_aesthetics",
+      "module_id": "history.keyword_history",
       "inputs": {
-        "history_file": "history/keyword_history.json",
+        "mode": "save_generated",
         "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
         "generated_expiry_days": "$config.keyword_history.generated_expiry_days"
       },
       "outputs_to_state": {
         "saved_count": "keywords_saved_count"
-      }
+      },
+      "name": "save_keywords"
     },
     {
-      "module_id": "user.select_from_structured",
+      "module_id": "user.select",
       "inputs": {
         "data": "$state.aesthetic_concepts_response",
-        "parent_array_key": "aesthetic_concepts",
-        "child_array_key": "ideas",
-        "parent_display_fields": [
-          "duplicate_warning",
-          "aesthetic_title",
-          "aesthetic_description",
-          "aesthetic_emotional_summary"
-        ],
-        "child_display_fields": [
-          "title",
-          "visual_description",
-          "emotional_summary",
-          "camera_framing",
-          "lighting_palette",
-          "motion_emphasis"
-        ],
-        "parent_summary_field": "aesthetic_quick_summary",
-        "child_summary_field": "idea_quick_summary",
-        "summary_highlight_color": "BRIGHT_CYAN",
-        "show_parent_separator": true,
-        "parent_separator_char": "-",
-        "parent_separator_length": 70,
-        "prompt": "Select an idea from the generated aesthetic concepts"
+        "schema": {
+          "$ref": "schemas/aesthetic_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select an idea from the generated aesthetic concepts",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_parent": "selected_concept",
-        "selected_child": "selected_idea",
-        "parent_index": "selected_concept_index",
-        "child_index": "selected_idea_index"
+        "selected_indices": "selected_concept_indices"
       },
       "retryable": {
-        "enabled": true,
-        "modifiable_params": [
-          "temperature"
-        ],
-        "feedback": {
-          "enabled": true,
-          "template_variable": "retry_feedback",
-          "display_label": "Provide guidance for regeneration"
-        },
-        "no_feedback_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response.",
-        "target_module_name": "aesthetic_concepts_api"
+        "options": [
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate concepts",
+            "shortcut": "r",
+            "target_module": "aesthetic_concepts_api",
+            "feedback": {
+              "enabled": true,
+              "prompt": "Provide guidance for regeneration:",
+              "default_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response."
+            }
+          }
+        ]
       },
       "name": "select_concept"
     },
     {
-      "module_id": "display.status_header",
+      "module_id": "history.keyword_history",
       "inputs": {
-        "action": "set_aesthetic",
-        "aesthetic_title": "$state.selected_concept.aesthetic_title",
-        "aesthetic_description": "$state.selected_concept.aesthetic_description",
-        "aesthetic_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary"
-      }
-    },
-    {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_idea",
-        "idea_title": "$state.selected_idea.title",
-        "idea_visual": "$state.selected_idea.visual_description",
-        "idea_emotional_summary": "$state.selected_idea.emotional_summary"
-      }
-    },
-    {
-      "module_id": "history.update_selected_keywords",
-      "inputs": {
-        "history_file": "history/keyword_history.json",
-        "aesthetic": "$state.selected_concept",
-        "idea": "$state.selected_idea",
+        "mode": "save_selected",
+        "aesthetic": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]]",
+        "idea": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]].ideas[$state.selected_concept_indices[1]]",
         "selected_expiry_days": "$config.keyword_history.selected_expiry_days"
       },
       "outputs_to_state": {
         "updated_count": "keywords_updated_count"
-      }
+      },
+      "name": "update_selected_keywords"
     },
     {
       "module_id": "io.save_json",
@@ -7143,14 +7057,14 @@
         "ai_config": {},
         "input": {
           "$ref": "prompts/scene_expansion_user.txt",
-          "type": "text"
+          "type": "jinja2"
         },
         "output_schema": {
           "$ref": "schemas/scene_expansion_schema.json",
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": {
           "$ref": "prompts/scene_expansion_system.txt",

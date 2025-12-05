@@ -14,7 +14,7 @@ Generate 3 prompts, each with its own negative prompt:
 - First 5 seconds = best quality, keep actions achievable in that time
 - Be specific and descriptive for better results
 
-## prompt_a (Cinematic Flow - First Anchor)
+## midjourney_animate.prompt_a (Cinematic Flow - First Anchor)
 Use the FIRST selected anchor with natural flowing prose.
 Format: Subject + action verb + adverb describing the motion.
 
@@ -22,27 +22,27 @@ Example: "Gentle raindrops slide slowly down the umbrella edge, catching soft li
 
 Keep to 1-2 sentences. Focus on ONE element with vivid motion description.
 
-## negative_a
+## midjourney_animate.negative_a
 MAX 10 WORDS. Single words only. Build in this order until limit reached:
 1. FIRST: Human motion (breathing, blinking, walking, gesturing)
 2. SECOND: Camera motion (zoom, pan, tilt)
 3. THIRD: If room remains, add image elements NOT used in prompt_a
 
-## prompt_b (Structured - Two Anchors)
+## midjourney_animate.prompt_b (Structured - Two Anchors)
 Combine TWO selected anchors with labeled structure:
 "Motion: [element1] [action] [speed], [element2] [action] [speed]"
 
 Example: "Motion: Puddle ripples expand slowly outward, light reflections shimmer gently"
 
-## negative_b
+## midjourney_animate.negative_b
 MAX 10 WORDS. Single words only. Same priority order as negative_a.
 
-## prompt_full (Complete - All Selected Anchors)
+## midjourney_animate.prompt_full (Complete - All Selected Anchors)
 Include ALL selected motion anchors in one comprehensive prompt.
 Use flowing prose with action verbs and speed modifiers for each element.
 No length limit - capture full intent.
 
-## negative_full
+## midjourney_animate.negative_full
 MAX 10 WORDS. Single words only. Same priority order as negative_a.
 
 ## NEGATIVE PROMPT RULES FOR MJ

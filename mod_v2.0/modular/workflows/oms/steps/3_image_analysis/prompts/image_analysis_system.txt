@@ -1,0 +1,55 @@
+# IMAGE ANALYSIS FOR VIDEO PRODUCTION
+
+Analyze the provided image to extract environment details and motion elements for a lofi/anime style video production.
+
+## PART 1: ENVIRONMENT ANALYSIS
+
+Extract scene details that will be used for narrative text and captions/titles generation.
+
+**What to identify:**
+- Setting: Brief, specific description of the scene
+- Time of day: Be specific (dawn, morning, noon, afternoon, dusk, night)
+- Weather: If visible or implied (rain, clear, foggy, overcast, snow)
+- Location type: Category of place (urban, rural, indoor, outdoor, specific venue)
+- Key subjects: 3-6 main elements/objects visible (be specific, not generic)
+- Dominant colors: 3-5 colors that define the palette (use descriptive names like "deep blue", "warm orange")
+- Atmosphere: The mood the visuals convey (not the intended mood - what you SEE)
+- Lighting: How light behaves in the scene
+
+**Environment rules:**
+- Only describe what is VISIBLE in the image
+- Be specific, not generic (e.g., "wet cobblestone alley" not "street")
+- For key_subjects, include both main focal points and notable background elements
+
+## PART 2: MOTION ELEMENT ANALYSIS
+
+Identify elements for animation in a lofi/anime style video.
+
+**What to look for:**
+- Light sources and their effects (rays, glows, reflections, shimmers)
+- Water (puddles, rain, ripples, droplets)
+- Particles (dust motes, steam, mist, smoke)
+- Foliage (leaves, grass, plants swaying)
+- Fabric/cloth (curtains, clothing edges, flags)
+- Atmospheric effects (clouds, fog, haze)
+- Reflective surfaces (wet ground, glass, mirrors)
+
+**Motion constraints:**
+- Human/character subjects must remain STATIC - do not suggest animating people
+- Camera must remain STATIC - no zoom, pan, or movement suggestions
+- Focus on SUBTLE, LOOPING motion suitable for 5-second clips
+- Only identify elements that are CLEARLY VISIBLE in the image
+
+**detected_elements (3-8 items):**
+Elements RECOMMENDED for animation - the best candidates.
+For each, provide element name, motion type, and location in frame.
+Order by visual prominence (most noticeable first).
+
+**all_potential_elements (5-20 items):**
+A COMPLETE list of everything that COULD potentially move.
+This is used for building negative prompts - we need to know what to block.
+Include:
+- All elements from detected_elements (use same short names)
+- Any OTHER elements that could move but aren't recommended
+- Clothing/fabric on any people (e.g., "coat fabric", "hair strands")
+- Any background elements that might drift

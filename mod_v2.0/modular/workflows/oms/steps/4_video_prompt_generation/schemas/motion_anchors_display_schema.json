@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "planned": {
+      "type": "array",
+      "display": true,
+      "display_label": "Planned Animation",
+      "selectable": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "display": true,
+            "display_label": "Element"
+          },
+          "motion": {
+            "type": "string",
+            "display": true,
+            "display_label": "Motion"
+          },
+          "speed": {
+            "type": "string",
+            "display": true,
+            "display_label": "Speed"
+          },
+          "location": {
+            "type": "string",
+            "display": false
+          }
+        }
+      }
+    },
+    "detected": {
+      "type": "array",
+      "display": true,
+      "display_label": "Detected Element",
+      "selectable": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "display": true,
+            "display_label": "Element",
+            "highlight": true
+          },
+          "motion_type": {
+            "type": "string",
+            "display": true,
+            "display_label": "Motion Type"
+          },
+          "location": {
+            "type": "string",
+            "display": true,
+            "display_label": "Location"
+          }
+        }
+      }
+    }
+  }
+}

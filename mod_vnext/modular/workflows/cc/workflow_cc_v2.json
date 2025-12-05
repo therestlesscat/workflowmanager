@@ -31,20 +31,6 @@
       "description": "Collect user selections for tone, pet type, perspective, lighting, realism, and motion; generate aesthetic concepts; expand selected idea into scene summary",
       "modules": [
         {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "start"
-          }
-        },
-        {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step1",
-            "step_name": "Step {step_number}: Tone Selection & Cinematic Concept Generation"
-          }
-        },
-        {
           "module_id": "display.print_header",
           "inputs": {
             "text": "Cinematic Pet Memorial - User Input"
@@ -83,36 +69,156 @@
             "prompt": "Select tone(s) for your video (multiple selection allowed)",
             "multi_select": true,
             "options": [
-              {"id": 1, "label": "Sorrowful", "description": "Heavy emotional weight, grief still raw."},
-              {"id": 2, "label": "Joyful", "description": "Bright, active, filled with warmth and play."},
-              {"id": 3, "label": "Spiritual", "description": "Calm presence, transcendence, connection beyond physical."},
-              {"id": 4, "label": "Comforting", "description": "Soothing tone offering reassurance."},
-              {"id": 5, "label": "Hopeful", "description": "Positivity after loss, healing beginning."},
-              {"id": 6, "label": "Nostalgic", "description": "Memory-based warmth, gentle longing."},
-              {"id": 7, "label": "Peaceful", "description": "Serenity and quiet acceptance."},
-              {"id": 8, "label": "Bittersweet", "description": "Joy wrapped in sadness, love remembered."},
-              {"id": 9, "label": "Cozy", "description": "Domestic intimacy, gentle and warm space."},
-              {"id": 10, "label": "Pure Sadness", "description": "Grief without comfort; silence and absence."},
-              {"id": 11, "label": "Hopelessness", "description": "Deep sorrow, sense of finality."},
-              {"id": 12, "label": "Mischief", "description": "Playful energy, curiosity, innocence."},
-              {"id": 13, "label": "Playful", "description": "Light-hearted, joyful interaction."},
-              {"id": 14, "label": "Curious", "description": "Wondering tone, discovery and fascination."},
-              {"id": 15, "label": "Regal", "description": "Pride and poise, graceful strength."},
-              {"id": 16, "label": "Loyal", "description": "Devotion, steadfast bond."},
-              {"id": 17, "label": "Spirited", "description": "Energy, resilience, and joy of life."},
-              {"id": 18, "label": "Grateful", "description": "Appreciation and love expressed softly."},
-              {"id": 19, "label": "Content", "description": "Calm satisfaction, completeness."},
-              {"id": 20, "label": "Proud", "description": "Dignity, confidence, affection through admiration."},
-              {"id": 21, "label": "Wholesome", "description": "Innocence, kindness, moral purity."},
-              {"id": 22, "label": "Triumphant", "description": "Overcoming adversity; radiant emotion."},
-              {"id": 23, "label": "Longing", "description": "Desire, emptiness, distance."},
-              {"id": 24, "label": "Yearning", "description": "Deep emotional pull; wanting something gone."},
-              {"id": 25, "label": "Remorseful", "description": "Gentle regret; self-reflection."},
-              {"id": 26, "label": "Lonely", "description": "Solitude, quiet emptiness with calm."},
-              {"id": 27, "label": "Mournful", "description": "Sad reflection with grace."},
-              {"id": 28, "label": "Rainbow", "description": "Reunion and transcendence symbolism."},
-              {"id": 29, "label": "Heavenly", "description": "Divine light, peace beyond."},
-              {"id": 30, "label": "Ethereal", "description": "Dreamlike, floating, delicate existence."}
+              {
+                "id": 1,
+                "label": "Sorrowful",
+                "description": "Heavy emotional weight, grief still raw."
+              },
+              {
+                "id": 2,
+                "label": "Joyful",
+                "description": "Bright, active, filled with warmth and play."
+              },
+              {
+                "id": 3,
+                "label": "Spiritual",
+                "description": "Calm presence, transcendence, connection beyond physical."
+              },
+              {
+                "id": 4,
+                "label": "Comforting",
+                "description": "Soothing tone offering reassurance."
+              },
+              {
+                "id": 5,
+                "label": "Hopeful",
+                "description": "Positivity after loss, healing beginning."
+              },
+              {
+                "id": 6,
+                "label": "Nostalgic",
+                "description": "Memory-based warmth, gentle longing."
+              },
+              {
+                "id": 7,
+                "label": "Peaceful",
+                "description": "Serenity and quiet acceptance."
+              },
+              {
+                "id": 8,
+                "label": "Bittersweet",
+                "description": "Joy wrapped in sadness, love remembered."
+              },
+              {
+                "id": 9,
+                "label": "Cozy",
+                "description": "Domestic intimacy, gentle and warm space."
+              },
+              {
+                "id": 10,
+                "label": "Pure Sadness",
+                "description": "Grief without comfort; silence and absence."
+              },
+              {
+                "id": 11,
+                "label": "Hopelessness",
+                "description": "Deep sorrow, sense of finality."
+              },
+              {
+                "id": 12,
+                "label": "Mischief",
+                "description": "Playful energy, curiosity, innocence."
+              },
+              {
+                "id": 13,
+                "label": "Playful",
+                "description": "Light-hearted, joyful interaction."
+              },
+              {
+                "id": 14,
+                "label": "Curious",
+                "description": "Wondering tone, discovery and fascination."
+              },
+              {
+                "id": 15,
+                "label": "Regal",
+                "description": "Pride and poise, graceful strength."
+              },
+              {
+                "id": 16,
+                "label": "Loyal",
+                "description": "Devotion, steadfast bond."
+              },
+              {
+                "id": 17,
+                "label": "Spirited",
+                "description": "Energy, resilience, and joy of life."
+              },
+              {
+                "id": 18,
+                "label": "Grateful",
+                "description": "Appreciation and love expressed softly."
+              },
+              {
+                "id": 19,
+                "label": "Content",
+                "description": "Calm satisfaction, completeness."
+              },
+              {
+                "id": 20,
+                "label": "Proud",
+                "description": "Dignity, confidence, affection through admiration."
+              },
+              {
+                "id": 21,
+                "label": "Wholesome",
+                "description": "Innocence, kindness, moral purity."
+              },
+              {
+                "id": 22,
+                "label": "Triumphant",
+                "description": "Overcoming adversity; radiant emotion."
+              },
+              {
+                "id": 23,
+                "label": "Longing",
+                "description": "Desire, emptiness, distance."
+              },
+              {
+                "id": 24,
+                "label": "Yearning",
+                "description": "Deep emotional pull; wanting something gone."
+              },
+              {
+                "id": 25,
+                "label": "Remorseful",
+                "description": "Gentle regret; self-reflection."
+              },
+              {
+                "id": 26,
+                "label": "Lonely",
+                "description": "Solitude, quiet emptiness with calm."
+              },
+              {
+                "id": 27,
+                "label": "Mournful",
+                "description": "Sad reflection with grace."
+              },
+              {
+                "id": 28,
+                "label": "Rainbow",
+                "description": "Reunion and transcendence symbolism."
+              },
+              {
+                "id": 29,
+                "label": "Heavenly",
+                "description": "Divine light, peace beyond."
+              },
+              {
+                "id": 30,
+                "label": "Ethereal",
+                "description": "Dreamlike, floating, delicate existence."
+              }
             ]
           },
           "outputs_to_state": {
@@ -124,9 +230,21 @@
           "inputs": {
             "prompt": "Select pet type",
             "options": [
-              {"id": 1, "label": "Dog", "description": "Loyalty, companionship, protection."},
-              {"id": 2, "label": "Cat", "description": "Independence, observation, grace."},
-              {"id": 3, "label": "Both", "description": "Dual symbolism; balance of energy and calm."}
+              {
+                "id": 1,
+                "label": "Dog",
+                "description": "Loyalty, companionship, protection."
+              },
+              {
+                "id": 2,
+                "label": "Cat",
+                "description": "Independence, observation, grace."
+              },
+              {
+                "id": 3,
+                "label": "Both",
+                "description": "Dual symbolism; balance of energy and calm."
+              }
             ]
           },
           "outputs_to_state": {
@@ -138,9 +256,21 @@
           "inputs": {
             "prompt": "Select perspective",
             "options": [
-              {"id": 1, "label": "Owner", "description": "Subjective emotional viewpoint; human connection focus."},
-              {"id": 2, "label": "Observer", "description": "Cinematic neutral lens; outside viewer's empathy."},
-              {"id": 3, "label": "Mixed", "description": "Alternating between owner and environment viewpoints."}
+              {
+                "id": 1,
+                "label": "Owner",
+                "description": "Subjective emotional viewpoint; human connection focus."
+              },
+              {
+                "id": 2,
+                "label": "Observer",
+                "description": "Cinematic neutral lens; outside viewer's empathy."
+              },
+              {
+                "id": 3,
+                "label": "Mixed",
+                "description": "Alternating between owner and environment viewpoints."
+              }
             ]
           },
           "outputs_to_state": {
@@ -152,11 +282,31 @@
           "inputs": {
             "prompt": "Select lighting style",
             "options": [
-              {"id": 1, "label": "Candlelight", "description": "Warm interior glow; intimate tone."},
-              {"id": 2, "label": "Overcast", "description": "Gray diffused sky; soft melancholy."},
-              {"id": 3, "label": "Afternoon", "description": "Balanced natural light; nostalgic realism."},
-              {"id": 4, "label": "Golden Hour", "description": "Warm sunset hues; emotional highlight."},
-              {"id": 5, "label": "Moonlight", "description": "Silver-blue palette; loneliness and peace."}
+              {
+                "id": 1,
+                "label": "Candlelight",
+                "description": "Warm interior glow; intimate tone."
+              },
+              {
+                "id": 2,
+                "label": "Overcast",
+                "description": "Gray diffused sky; soft melancholy."
+              },
+              {
+                "id": 3,
+                "label": "Afternoon",
+                "description": "Balanced natural light; nostalgic realism."
+              },
+              {
+                "id": 4,
+                "label": "Golden Hour",
+                "description": "Warm sunset hues; emotional highlight."
+              },
+              {
+                "id": 5,
+                "label": "Moonlight",
+                "description": "Silver-blue palette; loneliness and peace."
+              }
             ]
           },
           "outputs_to_state": {
@@ -168,9 +318,21 @@
           "inputs": {
             "prompt": "Select realism style",
             "options": [
-              {"id": 1, "label": "Realistic Cinematic", "description": "Filmic depth, authentic lighting, camera realism."},
-              {"id": 2, "label": "Painterly Soft", "description": "Soft edges, romantic atmosphere, semi-stylized."},
-              {"id": 3, "label": "Hybrid", "description": "Balanced realism with artistic color and texture."}
+              {
+                "id": 1,
+                "label": "Realistic Cinematic",
+                "description": "Filmic depth, authentic lighting, camera realism."
+              },
+              {
+                "id": 2,
+                "label": "Painterly Soft",
+                "description": "Soft edges, romantic atmosphere, semi-stylized."
+              },
+              {
+                "id": 3,
+                "label": "Hybrid",
+                "description": "Balanced realism with artistic color and texture."
+              }
             ]
           },
           "outputs_to_state": {
@@ -182,9 +344,21 @@
           "inputs": {
             "prompt": "Select motion strength",
             "options": [
-              {"id": 1, "label": "Minimal", "description": "Almost still; only natural light or air motion."},
-              {"id": 2, "label": "Gentle", "description": "Subtle breathing movements (mist, breeze, soft motion)."},
-              {"id": 3, "label": "Moderate", "description": "Clear movement (walking, flowing, shifting elements)."}
+              {
+                "id": 1,
+                "label": "Minimal",
+                "description": "Almost still; only natural light or air motion."
+              },
+              {
+                "id": 2,
+                "label": "Gentle",
+                "description": "Subtle breathing movements (mist, breeze, soft motion)."
+              },
+              {
+                "id": 3,
+                "label": "Moderate",
+                "description": "Clear movement (walking, flowing, shifting elements)."
+              }
             ]
           },
           "outputs_to_state": {
@@ -259,8 +433,19 @@
             "data": "$state.aesthetic_concepts_response",
             "parent_array_key": "aesthetic_concepts",
             "child_array_key": "ideas",
-            "parent_display_fields": ["aesthetic_title", "aesthetic_description", "aesthetic_emotional_summary"],
-            "child_display_fields": ["title", "visual_description", "emotional_summary", "camera_framing", "lighting_palette", "motion_emphasis"],
+            "parent_display_fields": [
+              "aesthetic_title",
+              "aesthetic_description",
+              "aesthetic_emotional_summary"
+            ],
+            "child_display_fields": [
+              "title",
+              "visual_description",
+              "emotional_summary",
+              "camera_framing",
+              "lighting_palette",
+              "motion_emphasis"
+            ],
             "prompt": "Select an idea from the generated aesthetic concepts"
           },
           "outputs_to_state": {
@@ -271,7 +456,9 @@
           },
           "retryable": {
             "enabled": true,
-            "modifiable_params": ["temperature"],
+            "modifiable_params": [
+              "temperature"
+            ],
             "feedback": {
               "enabled": true,
               "template_variable": "retry_feedback",
@@ -371,14 +558,6 @@
           "module_id": "display.print_header",
           "inputs": {
             "text": "Step 2: Text → Image Generation"
-          }
-        },
-        {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step2",
-            "step_name": "Step {step_number}: Text → Image Generation"
           }
         },
         {
@@ -546,14 +725,6 @@
           }
         },
         {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step3",
-            "step_name": "Step {step_number}: Image → Video Animation"
-          }
-        },
-        {
           "module_id": "display.print_section",
           "inputs": {
             "text": "Image File Input"
@@ -706,8 +877,16 @@
           "inputs": {
             "prompts": "$state.motion_prompts",
             "groups": {
-              "motion_2_0": ["detailed_technical", "detailed_without_technical", "simplified_cinematic", "negative_prompt"],
-              "midjourney_animate": ["cinematic_description", "structured_template"]
+              "motion_2_0": [
+                "detailed_technical",
+                "detailed_without_technical",
+                "simplified_cinematic",
+                "negative_prompt"
+              ],
+              "midjourney_animate": [
+                "cinematic_description",
+                "structured_template"
+              ]
             },
             "title": "Generated Motion 2.0 Prompts",
             "jump_back_options": {
@@ -802,14 +981,6 @@
           }
         },
         {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step4",
-            "step_name": "Step {step_number}: Poem / Text Creation"
-          }
-        },
-        {
           "module_id": "display.print_section",
           "inputs": {
             "text": "Text Type Selection"
@@ -900,8 +1071,14 @@
             "data": "$state.text_options_response",
             "parent_array_key": "text_options",
             "child_array_key": "variants",
-            "parent_display_fields": ["title"],
-            "child_display_fields": ["variant_id", "title", "text"],
+            "parent_display_fields": [
+              "title"
+            ],
+            "child_display_fields": [
+              "variant_id",
+              "title",
+              "text"
+            ],
             "prompt": "Select a text variant"
           },
           "outputs_to_state": {
@@ -910,7 +1087,9 @@
           },
           "retryable": {
             "enabled": true,
-            "modifiable_params": ["temperature"],
+            "modifiable_params": [
+              "temperature"
+            ],
             "feedback": {
               "enabled": true,
               "template_variable": "retry_feedback",
@@ -949,14 +1128,6 @@
           "module_id": "display.print_header",
           "inputs": {
             "text": "Step 5: Caption Creation"
-          }
-        },
-        {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step5",
-            "step_name": "Step {step_number}: Caption Creation"
           }
         },
         {
@@ -1062,14 +1233,6 @@
           }
         },
         {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step6",
-            "step_name": "Step {step_number}: Music Generation Prompt"
-          }
-        },
-        {
           "module_id": "display.print_section",
           "inputs": {
             "text": "Generating instrumental music prompt..."
@@ -1165,14 +1328,6 @@
           }
         },
         {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step7",
-            "step_name": "Step {step_number}: Font · Stroke · Shadow Selection"
-          }
-        },
-        {
           "module_id": "display.print_section",
           "inputs": {
             "text": "Text Placement Selection"
@@ -1183,8 +1338,16 @@
           "inputs": {
             "prompt": "Select text placement for color palette generation",
             "options": [
-              {"id": 1, "label": "Top", "description": "Text at top of image"},
-              {"id": 2, "label": "Bottom", "description": "Text at bottom of image"}
+              {
+                "id": 1,
+                "label": "Top",
+                "description": "Text at top of image"
+              },
+              {
+                "id": 2,
+                "label": "Bottom",
+                "description": "Text at bottom of image"
+              }
             ]
           },
           "outputs_to_state": {
@@ -1275,14 +1438,6 @@
           "module_id": "display.print_header",
           "inputs": {
             "text": "Step 8: Final Summary Export"
-          }
-        },
-        {
-          "module_id": "display.status_header",
-          "inputs": {
-            "action": "set_step",
-            "step_id": "step8",
-            "step_name": "Step {step_number}: Final Summary Export"
           }
         },
         {

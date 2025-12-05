@@ -10,5 +10,10 @@
   },
   "response_format": {
     "type": "json_object"
+  },
+  "prompt_caching": {
+    "enabled": false,
+    "cache_system_message": false,
+    "cache_user_prefix": false
   }
 }

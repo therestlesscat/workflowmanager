@@ -214,10 +214,12 @@ class LLMCallModule(ExecutableModule):
             if output_schema:
                 kwargs['output_schema'] = output_schema
 
-            # API key
+            # API key (explicit input > ai_config > env var handled by provider)
             api_key = self.get_input_value(inputs, 'api_key')
             if api_key:
                 kwargs['api_key'] = api_key
+            elif 'api_key' in merged_config:
+                kwargs['api_key'] = merged_config['api_key']
 
             # Metadata
             metadata = self.get_input_value(inputs, 'metadata')
@@ -237,8 +239,40 @@ class LLMCallModule(ExecutableModule):
             if 'api_endpoint' in merged_config:
                 kwargs['api_endpoint'] = merged_config['api_endpoint']
 
-            # Make the call
-            result = provider.call(model, messages, context, **kwargs)
+            # Check if we should use streaming for cancellation support
+            cancel_event = getattr(context, 'cancel_event', None)
+            context.logger.info(f"[LLM] cancel_event = {cancel_event}, has call_streaming = {hasattr(provider, 'call_streaming')}")
+
+            if cancel_event and hasattr(provider, 'call_streaming'):
+                # Use streaming API call for cancellation support
+                context.logger.info("[LLM] Using streaming API call (cancel_event present)")
+                result = provider.call_streaming(
+                    model, messages, context,
+                    cancel_event=cancel_event,
+                    temperature=kwargs.get('temperature'),
+                    max_tokens=kwargs.get('max_tokens'),
+                    output_schema=kwargs.get('output_schema'),
+                    metadata=kwargs.get('metadata'),
+                    api_key=kwargs.get('api_key'),
+                    api_endpoint=kwargs.get('api_endpoint'),
+                    cache_system_message=kwargs.get('cache_system_message', False),
+                    cache_user_prefix=kwargs.get('cache_user_prefix', False),
+                    reasoning_effort=kwargs.get('reasoning_effort')
+                )
+            else:
+                # Use regular blocking call
+                result = provider.call(
+                    model, messages, context,
+                    temperature=kwargs.get('temperature'),
+                    max_tokens=kwargs.get('max_tokens'),
+                    output_schema=kwargs.get('output_schema'),
+                    metadata=kwargs.get('metadata'),
+                    api_key=kwargs.get('api_key'),
+                    api_endpoint=kwargs.get('api_endpoint'),
+                    cache_system_message=kwargs.get('cache_system_message', False),
+                    cache_user_prefix=kwargs.get('cache_user_prefix', False),
+                    reasoning_effort=kwargs.get('reasoning_effort')
+                )
 
             # Return standardized output
             return {

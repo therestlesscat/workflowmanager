@@ -32,11 +32,12 @@ DESCRIPTIONS that DON'T work:
 === GENERATION REQUIREMENTS ===
 
 TITLES (10 total):
-• 20-35 characters each (strict)
+• 20-35 characters each
 • Sentence case (capitalize only first word and proper nouns)
 • Emotionally relatable - viewer should think "yes, that's how I feel"
 • No punctuation except commas
 • NOT scene descriptions - emotional/thematic hooks
+• Each title must be complete, providing meaningful statement, end of the title must not feel like sudden end, it must feel like title provided coherent idea
 
 DESCRIPTIONS (15 total):
 Each description has two fields: "text" and "emojis" (separate)

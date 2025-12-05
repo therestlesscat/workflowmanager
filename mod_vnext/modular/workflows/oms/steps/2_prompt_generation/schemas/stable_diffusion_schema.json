@@ -4,21 +4,28 @@
     "prompts": {
       "type": "object",
       "properties": {
-        "STABLE_DIFFUSION_A": {
-          "type": "string"
-        },
-        "STABLE_DIFFUSION_B": {
-          "type": "string"
-        },
-        "STABLE_DIFFUSION_C": {
-          "type": "string"
+        "stable_diffusion": {
+          "type": "object",
+          "description": "Stable Diffusion image generation prompts",
+          "properties": {
+            "prompt_a": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant A"
+            },
+            "prompt_b": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant B"
+            },
+            "prompt_c": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant C"
+            }
+          },
+          "required": ["prompt_a", "prompt_b", "prompt_c"],
+          "additionalProperties": false
         }
       },
-      "required": [
-        "STABLE_DIFFUSION_A",
-        "STABLE_DIFFUSION_B",
-        "STABLE_DIFFUSION_C"
-      ],
+      "required": ["stable_diffusion"],
       "additionalProperties": false
     }
   },

@@ -18,7 +18,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -28,7 +28,7 @@
           },
           {
             "$ref": "prompts/project_context.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "provider": "openai"
@@ -108,7 +108,7 @@
         "input": [
           {
             "$ref": "prompts/elevenlabs_user.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "output_schema": {
@@ -116,7 +116,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -126,67 +126,78 @@
           },
           {
             "$ref": "prompts/project_context.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "provider": "openai"
       },
       "outputs_to_state": {
         "response": "elevenlabs_prompts_response"
-      }
+      },
+      "name": "elevenlabs_api"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
-        "prompt": "Review ElevenLabs prompts\n\nPress Enter to continue, or select an option:",
+        "data": "$state.elevenlabs_prompts_response",
+        "schema": {
+          "type": "object",
+          "display_mode": "review",
+          "properties": {
+            "track_title": {
+              "type": "string",
+              "display": true,
+              "display_label": "Track Title"
+            },
+            "elevenlabs_prompt_technical": {
+              "type": "string",
+              "display": true,
+              "display_label": "Technical Prompt"
+            },
+            "elevenlabs_prompt_theatrical": {
+              "type": "string",
+              "display": true,
+              "display_label": "Theatrical Prompt"
+            }
+          }
+        },
+        "prompt": "Review ElevenLabs prompts",
+        "mode": "review"
+      },
+      "outputs_to_state": {
+        "retry_requested": "elevenlabs_retry_requested",
+        "retry_groups": "elevenlabs_retry_groups"
+      },
+      "retryable": {
+        "default_option": "continue",
         "options": [
           {
             "id": "continue",
-            "label": "",
-            "description": ""
+            "mode": "continue",
+            "label": "Accept and continue"
           },
           {
-            "id": "refine",
-            "label": "Provide feedback and regenerate",
-            "description": "Regenerate prompts with your feedback"
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate prompts",
+            "shortcut": "r",
+            "target_module": "elevenlabs_api",
+            "feedback": {
+              "enabled": true,
+              "prompt": "Provide feedback for regeneration:",
+              "default_message": "The previous music prompts were not satisfactory. Please generate completely new and different music generation prompts with improved variety."
+            }
           },
           {
             "id": "restart_music",
+            "mode": "jump",
             "label": "Go back to music selection",
-            "description": "Reselect music option from the same 10 options"
+            "target_step": "music_generation",
+            "target_module": "select_music_option"
           }
-        ],
-        "default": 0,
-        "display_before": {
-          "type": "elevenlabs_prompts",
-          "data": "$state.elevenlabs_prompts_response"
-        }
+        ]
       },
-      "outputs_to_state": {
-        "selected_option": "prompts_review_decision"
-      },
-      "retryable": {
-        "enabled": true,
-        "modifiable_params": [
-          "temperature"
-        ],
-        "feedback": {
-          "enabled": true,
-          "group_based": false,
-          "template_variable": "elevenlabs_refinement_feedback",
-          "display_label": "Provide feedback for prompt refinement"
-        },
-        "no_feedback_message": "The previous music prompts were not satisfactory. Please generate completely new and different music generation prompts with improved variety.",
-        "jump_back_options": {
-          "restart_music": {
-            "description": "Jump back to music selection in Step 7",
-            "target_step_id": "music_generation",
-            "target_module_name": "display_music_info"
-          }
-        },
-        "target_module_name": 17
-      },
-      "name": "select_music"
+      "name": "review_elevenlabs"
     },
     {
       "module_id": "io.save_json",

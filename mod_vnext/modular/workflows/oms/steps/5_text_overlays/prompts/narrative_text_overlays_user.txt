@@ -1,10 +1,10 @@
-Use exactly $state.duration_selection.paragraph_line_count sentences per paragraph.
+Use exactly {{ state.duration_selection.paragraph_line_count }} sentences per paragraph.
 
 IMAGE ENVIRONMENT:
-- Setting: $state.image_analysis.environment.setting
-- Time of day: $state.image_analysis.environment.time_of_day
-- Atmosphere: $state.image_analysis.environment.atmosphere
-- Lighting: $state.image_analysis.environment.lighting
+- Setting: {{ state.image_analysis.environment.setting }}
+- Time of day: {{ state.image_analysis.environment.time_of_day }}
+- Atmosphere: {{ state.image_analysis.environment.atmosphere }}
+- Lighting: {{ state.image_analysis.environment.lighting }}
 
 Generate three complete text sets that:
 • Use mood/emotion from the PROJECT CONTEXT

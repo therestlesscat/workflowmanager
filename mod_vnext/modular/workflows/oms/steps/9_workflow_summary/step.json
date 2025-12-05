@@ -4,78 +4,11 @@
   "description": "Compile all workflow results and export to text file",
   "modules": [
     {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "$state.generated_prompts",
-        "file_path": ".temp_gen_prompts.json"
-      },
-      "outputs_to_state": {
-        "file_path": "temp_gen_prompts_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "$state.temp_gen_prompts_path"
-      },
-      "outputs_to_state": {
-        "data": "generated_prompts_parsed"
-      }
-    },
-    {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "$state.video_prompts",
-        "file_path": ".temp_video_prompts.json"
-      },
-      "outputs_to_state": {
-        "file_path": "temp_video_prompts_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "$state.temp_video_prompts_path"
-      },
-      "outputs_to_state": {
-        "data": "video_prompts_parsed"
-      }
-    },
-    {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "$state.scene_summary",
-        "file_path": ".temp_scene.json"
-      },
-      "outputs_to_state": {
-        "file_path": "temp_scene_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "$state.temp_scene_path"
-      },
-      "outputs_to_state": {
-        "data": "scene_summary_parsed"
-      }
-    },
-    {
-      "module_id": "prompt.template",
+      "module_id": "io.render_template",
       "inputs": {
         "template": {
           "$ref": "prompts/summary_sora_prompt.txt",
-          "type": "text"
-        },
-        "variables": {
-          "sora2": "$state.generated_prompts_parsed.SORA_2_A",
-          "sora1": "$state.generated_prompts_parsed.SORA_1_A",
-          "phoenix": "$state.generated_prompts_parsed.PHOENIX_1_0_A",
-          "leonardo": "$state.generated_prompts_parsed.LEONARDO_ANIME_XL_A",
-          "mj_a": "$state.generated_prompts_parsed.MIDJOURNEY_A",
-          "mj_b": "$state.generated_prompts_parsed.MIDJOURNEY_B",
-          "mj_a_prose": "$state.generated_prompts_parsed.MIDJOURNEY_A_PROSE",
-          "mj_b_prose": "$state.generated_prompts_parsed.MIDJOURNEY_B_PROSE"
+          "type": "jinja2"
         }
       },
       "outputs_to_state": {
@@ -83,19 +16,11 @@
       }
     },
     {
-      "module_id": "prompt.template",
+      "module_id": "io.render_template",
       "inputs": {
         "template": {
           "$ref": "prompts/summary_motion_prompt.txt",
-          "type": "text"
-        },
-        "variables": {
-          "motion_a": "$state.video_prompts_parsed.motion_2_0.prompt_a",
-          "motion_b": "$state.video_prompts_parsed.motion_2_0.prompt_b",
-          "motion_c": "$state.video_prompts_parsed.motion_2_0.prompt_c",
-          "motion_neg": "$state.video_prompts_parsed.motion_2_0.negative_prompt",
-          "mj_a": "$state.video_prompts_parsed.midjourney_animate.prompt_a",
-          "mj_b": "$state.video_prompts_parsed.midjourney_animate.prompt_b"
+          "type": "jinja2"
         }
       },
       "outputs_to_state": {
@@ -103,31 +28,11 @@
       }
     },
     {
-      "module_id": "prompt.template",
+      "module_id": "io.render_template",
       "inputs": {
         "template": {
           "$ref": "prompts/summary_environment_details.txt",
-          "type": "text"
-        },
-        "variables": {
-          "env": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.environment_type",
-          "camera": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.camera_framing",
-          "light": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.light_direction",
-          "color": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.emotional_color_tone",
-          "objects": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.object_placement",
-          "contrast": "$state.scene_summary_parsed.scene_summary.visual_scene_plan.visual_contrast",
-          "l1_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[0].element",
-          "l1_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[0].motion",
-          "l1_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[0].speed",
-          "l2_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[1].element",
-          "l2_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[1].motion",
-          "l2_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[1].speed",
-          "l3_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[2].element",
-          "l3_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[2].motion",
-          "l3_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[2].speed",
-          "l4_elem": "$state.scene_summary_parsed.scene_summary.animation_plan[3].element",
-          "l4_motion": "$state.scene_summary_parsed.scene_summary.animation_plan[3].motion",
-          "l4_speed": "$state.scene_summary_parsed.scene_summary.animation_plan[3].speed"
+          "type": "jinja2"
         }
       },
       "outputs_to_state": {
@@ -135,72 +40,11 @@
       }
     },
     {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "$state.titles_descriptions_response",
-        "file_path": ".temp_titles.json"
-      },
-      "outputs_to_state": {
-        "file_path": "temp_titles_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "$state.temp_titles_path"
-      },
-      "outputs_to_state": {
-        "data": "titles_descriptions_parsed"
-      }
-    },
-    {
-      "module_id": "prompt.template",
+      "module_id": "io.render_template",
       "inputs": {
         "template": {
           "$ref": "prompts/summary_titles_list.txt",
-          "type": "text"
-        },
-        "variables": {
-          "t1": "$state.titles_descriptions_parsed.titles[0]",
-          "t2": "$state.titles_descriptions_parsed.titles[1]",
-          "t3": "$state.titles_descriptions_parsed.titles[2]",
-          "t4": "$state.titles_descriptions_parsed.titles[3]",
-          "t5": "$state.titles_descriptions_parsed.titles[4]",
-          "t6": "$state.titles_descriptions_parsed.titles[5]",
-          "t7": "$state.titles_descriptions_parsed.titles[6]",
-          "t8": "$state.titles_descriptions_parsed.titles[7]",
-          "t9": "$state.titles_descriptions_parsed.titles[8]",
-          "t10": "$state.titles_descriptions_parsed.titles[9]",
-          "d1_text": "$state.titles_descriptions_parsed.descriptions[0].text",
-          "d1_emoji": "$state.titles_descriptions_parsed.descriptions[0].emojis",
-          "d2_text": "$state.titles_descriptions_parsed.descriptions[1].text",
-          "d2_emoji": "$state.titles_descriptions_parsed.descriptions[1].emojis",
-          "d3_text": "$state.titles_descriptions_parsed.descriptions[2].text",
-          "d3_emoji": "$state.titles_descriptions_parsed.descriptions[2].emojis",
-          "d4_text": "$state.titles_descriptions_parsed.descriptions[3].text",
-          "d4_emoji": "$state.titles_descriptions_parsed.descriptions[3].emojis",
-          "d5_text": "$state.titles_descriptions_parsed.descriptions[4].text",
-          "d5_emoji": "$state.titles_descriptions_parsed.descriptions[4].emojis",
-          "d6_text": "$state.titles_descriptions_parsed.descriptions[5].text",
-          "d6_emoji": "$state.titles_descriptions_parsed.descriptions[5].emojis",
-          "d7_text": "$state.titles_descriptions_parsed.descriptions[6].text",
-          "d7_emoji": "$state.titles_descriptions_parsed.descriptions[6].emojis",
-          "d8_text": "$state.titles_descriptions_parsed.descriptions[7].text",
-          "d8_emoji": "$state.titles_descriptions_parsed.descriptions[7].emojis",
-          "d9_text": "$state.titles_descriptions_parsed.descriptions[8].text",
-          "d9_emoji": "$state.titles_descriptions_parsed.descriptions[8].emojis",
-          "d10_text": "$state.titles_descriptions_parsed.descriptions[9].text",
-          "d10_emoji": "$state.titles_descriptions_parsed.descriptions[9].emojis",
-          "d11_text": "$state.titles_descriptions_parsed.descriptions[10].text",
-          "d11_emoji": "$state.titles_descriptions_parsed.descriptions[10].emojis",
-          "d12_text": "$state.titles_descriptions_parsed.descriptions[11].text",
-          "d12_emoji": "$state.titles_descriptions_parsed.descriptions[11].emojis",
-          "d13_text": "$state.titles_descriptions_parsed.descriptions[12].text",
-          "d13_emoji": "$state.titles_descriptions_parsed.descriptions[12].emojis",
-          "d14_text": "$state.titles_descriptions_parsed.descriptions[13].text",
-          "d14_emoji": "$state.titles_descriptions_parsed.descriptions[13].emojis",
-          "d15_text": "$state.titles_descriptions_parsed.descriptions[14].text",
-          "d15_emoji": "$state.titles_descriptions_parsed.descriptions[14].emojis"
+          "type": "jinja2"
         }
       },
       "outputs_to_state": {
@@ -208,70 +52,11 @@
       }
     },
     {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "$state.elevenlabs_prompts_response",
-        "file_path": ".temp_elevenlabs.json"
-      },
-      "outputs_to_state": {
-        "file_path": "temp_elevenlabs_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "$state.temp_elevenlabs_path"
-      },
-      "outputs_to_state": {
-        "data": "elevenlabs_prompts_parsed"
-      }
-    },
-    {
-      "module_id": "prompt.template",
+      "module_id": "io.render_template",
       "inputs": {
         "template": {
           "$ref": "prompts/summary_full_workflow.txt",
-          "type": "text"
-        },
-        "variables": {
-          "video_duration": "$state.duration_selection.video_duration",
-          "audio_duration": "$state.duration_selection.sound_track_duration",
-          "tone_selection": "$state.tone_selection[*].label",
-          "theme_selection": "$state.theme_selection.label",
-          "brightness_level": "$state.brightness_level.label",
-          "visual_style": "$state.visual_style.label",
-          "motion_strength": "$state.motion_strength.label",
-          "selected_concept_title": "$state.selected_concept.aesthetic_title",
-          "selected_concept_description": "$state.selected_concept.aesthetic_description",
-          "selected_concept_emotional_summary": "$state.selected_concept.aesthetic_emotional_summary",
-          "selected_idea_title": "$state.selected_idea.title",
-          "selected_idea_visual": "$state.selected_idea.visual_description",
-          "selected_idea_emotion": "$state.selected_idea.emotional_summary",
-          "selected_idea_framing": "$state.selected_idea.camera_framing",
-          "selected_idea_lighting": "$state.selected_idea.lighting_palette",
-          "selected_idea_motion": "$state.selected_idea.motion_emphasis",
-          "scene_summary": "$state.scene_summary_formatted",
-          "generated_prompts": "$state.generated_prompts_formatted",
-          "video_prompts": "$state.video_prompts_formatted",
-          "selected_color_theme_name": "$state.selected_color_theme_name",
-          "selected_color_font": "$state.selected_color_option.font_name",
-          "selected_color_text": "$state.selected_color_option.text_color",
-          "selected_color_stroke": "$state.selected_color_option.stroke_color",
-          "selected_color_shadow": "$state.selected_color_option.shadow_color",
-          "selected_color_shadow_opacity": "$state.selected_color_option.shadow_opacity",
-          "selected_color_shadow_angle": "$state.selected_color_option.shadow_angle",
-          "selected_color_shadow_distance": "$state.selected_color_option.shadow_distance",
-          "selected_color_shadow_size": "$state.selected_color_option.shadow_size",
-          "selected_color_shadow_blur": "$state.selected_color_option.shadow_blur",
-          "selected_paragraph_type": "$state.selected_paragraph.type",
-          "selected_paragraph_text1": "$state.selected_paragraph.sentences[0]",
-          "selected_paragraph_text2": "$state.selected_paragraph.sentences[1]",
-          "titles_descriptions": "$state.titles_descriptions_formatted",
-          "selected_music_name": "$state.selected_music_option.name",
-          "selected_music_description": "$state.selected_music_option.description",
-          "track_title": "$state.elevenlabs_prompts_parsed.track_title",
-          "elevenlabs_prompt_technical": "$state.elevenlabs_prompts_parsed.elevenlabs_prompt_technical",
-          "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_parsed.elevenlabs_prompt_theatrical"
+          "type": "jinja2"
         }
       },
       "outputs_to_state": {

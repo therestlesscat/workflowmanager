@@ -17,6 +17,15 @@ pytest-cov>=4.1.0
 pytest-mock>=3.12.0
 pytest-asyncio>=0.21.0
 
+# === Templating ===
+Jinja2>=3.1.0
+
+# === Web/API ===
+fastapi>=0.100.0
+uvicorn>=0.23.0
+sse-starlette>=2.0.0
+pymongo>=4.6.0
+
 # === Utilities ===
 python-dotenv>=1.0.0
 colorlog>=6.7.0

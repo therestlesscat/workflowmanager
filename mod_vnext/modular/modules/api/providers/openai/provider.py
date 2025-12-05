@@ -20,8 +20,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+# Cancel check interval - configurable via environment variable
+CANCEL_CHECK_INTERVAL = float(os.environ.get("CANCEL_CHECK_INTERVAL", "0.1"))
+
 from ...base import LLMProviderBase, Message, MessageContent, ContentType
 from ...registry import register
+from ...call_logger import get_api_call_logger
+from engine.context_utils import require_step_id, require_module_name, require_step_id_from_metadata
 
 
 @register("openai")
@@ -90,7 +95,15 @@ class OpenAIProvider(LLMProviderBase):
         model: str,
         messages: List[Message],
         context: Any,
-        **kwargs
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        output_schema: Optional[Dict] = None,
+        metadata: Optional[Dict] = None,
+        api_key: Optional[str] = None,
+        api_endpoint: Optional[str] = None,
+        cache_system_message: bool = False,
+        cache_user_prefix: bool = False,
+        reasoning_effort: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Make an API call to OpenAI.
@@ -99,7 +112,15 @@ class OpenAIProvider(LLMProviderBase):
             model: Model identifier (e.g., "gpt-4o", "o3")
             messages: List of Message objects
             context: Execution context
-            **kwargs: Additional parameters (temperature, max_tokens, output_schema, etc.)
+            temperature: Sampling temperature (0-2)
+            max_tokens: Maximum tokens in response
+            output_schema: JSON schema for structured output
+            metadata: Request metadata for logging
+            api_key: OpenAI API key (defaults to OPENAI_API_KEY env var)
+            api_endpoint: API endpoint override ("responses" or "completions")
+            cache_system_message: Enable prompt caching for system message
+            cache_user_prefix: Enable prompt caching for user prefix
+            reasoning_effort: Reasoning effort for o-series models ("low", "medium", "high")
 
         Returns:
             Dict with content, usage, and raw_response
@@ -110,6 +131,15 @@ class OpenAIProvider(LLMProviderBase):
             raise RuntimeError(
                 "openai library not installed. Install with: pip install openai"
             )
+
+        # Build kwargs dict from explicit parameters for validation
+        kwargs = {}
+        if temperature is not None:
+            kwargs['temperature'] = temperature
+        if max_tokens is not None:
+            kwargs['max_tokens'] = max_tokens
+        if reasoning_effort is not None:
+            kwargs['reasoning_effort'] = reasoning_effort
 
         # Get capabilities and validate kwargs
         capabilities = self.get_model_capabilities(model)
@@ -125,7 +155,7 @@ class OpenAIProvider(LLMProviderBase):
             )
 
         # Get API key
-        api_key = validated_kwargs.pop('api_key', None) or os.getenv('OPENAI_API_KEY')
+        api_key = api_key or os.getenv('OPENAI_API_KEY')
         if not api_key:
             raise RuntimeError(
                 "OpenAI API key not provided and OPENAI_API_KEY env var not set"
@@ -137,17 +167,9 @@ class OpenAIProvider(LLMProviderBase):
         # Convert messages to OpenAI format
         api_messages = self._convert_messages(messages, context)
 
-        # Determine API endpoint - allow override from kwargs (ai_config)
-        api_endpoint = validated_kwargs.pop('api_endpoint', None) or capabilities.get("api_endpoint", "responses")
+        # Determine API endpoint
+        api_endpoint = api_endpoint or capabilities.get("api_endpoint", "responses")
         supports = capabilities.get("supports", {})
-
-        # Extract output_schema for structured output
-        output_schema = validated_kwargs.pop('output_schema', None)
-        metadata = validated_kwargs.pop('metadata', None)
-
-        # Extract caching options
-        cache_system_message = validated_kwargs.pop('cache_system_message', False)
-        cache_user_prefix = validated_kwargs.pop('cache_user_prefix', False)
 
         # Build request parameters
         if api_endpoint == "responses":
@@ -160,13 +182,14 @@ class OpenAIProvider(LLMProviderBase):
                 model, api_messages, validated_kwargs, output_schema, supports, context
             )
 
-        # Log full request body (sanitized for base64)
-        sanitized_params = self._sanitize_for_logging(request_params)
+        # Log and save request
+        logger = get_api_call_logger()
+        sanitized_params = logger._sanitize_for_logging(request_params)
         context.logger.info(f"[AI REQUEST] OpenAI {api_endpoint} - model={model}")
         context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(sanitized_params, indent=2)}")
 
-        # Save request to file
-        self._save_request(context, api_endpoint, model, request_params, output_schema, metadata)
+        step_id = require_step_id_from_metadata(metadata)
+        logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
 
         # Start timer display
         start_time = time.time()
@@ -211,15 +234,15 @@ class OpenAIProvider(LLMProviderBase):
         content = self._strip_markdown_fences(content)
 
         # Save response
-        self._save_response(context, response)
+        logger.save_response(context, response, usage)
 
         # Update totals
         OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
         OpenAIProvider.total_completion_tokens += usage.get("completion_tokens", 0)
         OpenAIProvider.total_tokens += usage.get("total_tokens", 0)
 
-        # Update status display
-        self._update_status_display(model, usage, context)
+        # Store token usage to database
+        self._store_token_usage(model, usage, context)
 
         # Log full response body
         cached_tokens = usage.get("cached_tokens", 0)
@@ -241,6 +264,294 @@ class OpenAIProvider(LLMProviderBase):
             "model": getattr(response, 'model', model),
             "raw_response": response
         }
+
+    def call_streaming(
+        self,
+        model: str,
+        messages: List[Message],
+        context: Any,
+        cancel_event=None,
+        progress_callback=None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        output_schema: Optional[Dict] = None,
+        metadata: Optional[Dict] = None,
+        api_key: Optional[str] = None,
+        api_endpoint: Optional[str] = None,
+        cache_system_message: bool = False,
+        cache_user_prefix: bool = False,
+        reasoning_effort: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Make a streaming API call to OpenAI with cancellation support.
+
+        Args:
+            model: Model identifier
+            messages: List of Message objects
+            context: Execution context
+            cancel_event: threading.Event or asyncio.Event to signal cancellation
+            progress_callback: Optional callback(tokens, elapsed) for progress updates
+            temperature: Sampling temperature (0-2)
+            max_tokens: Maximum tokens in response
+            output_schema: JSON schema for structured output
+            metadata: Request metadata for logging
+            api_key: OpenAI API key (defaults to OPENAI_API_KEY env var)
+            api_endpoint: API endpoint override ("responses" or "completions")
+            cache_system_message: Enable prompt caching for system message
+            cache_user_prefix: Enable prompt caching for user prefix
+            reasoning_effort: Reasoning effort for o-series models ("low", "medium", "high")
+
+        Returns:
+            Dict with content, usage, and raw_response
+        """
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise RuntimeError("openai library not installed. Install with: pip install openai")
+
+        # Build kwargs dict from explicit parameters for validation
+        kwargs = {}
+        if temperature is not None:
+            kwargs['temperature'] = temperature
+        if max_tokens is not None:
+            kwargs['max_tokens'] = max_tokens
+        if reasoning_effort is not None:
+            kwargs['reasoning_effort'] = reasoning_effort
+
+        # Get capabilities and validate kwargs
+        capabilities = self.get_model_capabilities(model)
+        validated_kwargs = self.validate_kwargs(kwargs, capabilities, context)
+        supports = capabilities.get("supports", {})
+
+        # Check vision support
+        has_images = self._messages_contain_images(messages)
+        if has_images and not supports.get("vision", False):
+            raise RuntimeError(f"Model '{model}' does not support vision/image inputs.")
+
+        # Get API key
+        api_key = api_key or os.getenv('OPENAI_API_KEY')
+        if not api_key:
+            raise RuntimeError("OpenAI API key not provided and OPENAI_API_KEY env var not set")
+
+        # Initialize client
+        client = OpenAI(api_key=api_key)
+
+        # Convert messages to OpenAI format
+        api_messages = self._convert_messages(messages, context)
+
+        # Determine API endpoint
+        api_endpoint = api_endpoint or capabilities.get("api_endpoint", "responses")
+
+        # Build request parameters with stream=True
+        if api_endpoint == "responses":
+            request_params = self._build_responses_request(
+                model, api_messages, validated_kwargs, output_schema, supports,
+                cache_system_message, cache_user_prefix, context
+            )
+            request_params["stream"] = True
+        else:
+            request_params = self._build_completions_request(
+                model, api_messages, validated_kwargs, output_schema, supports, context
+            )
+            request_params["stream"] = True
+
+        # Log request
+        logger = get_api_call_logger()
+        sanitized_params = logger._sanitize_for_logging(request_params)
+        context.logger.info(f"[AI REQUEST STREAMING] OpenAI {api_endpoint} - model={model}")
+        context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(sanitized_params, indent=2)}")
+
+        step_id = require_step_id_from_metadata(metadata)
+        logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
+
+        start_time = time.time()
+        content_chunks = []
+        usage = {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "cached_tokens": 0
+        }
+
+        try:
+            # Make streaming API call
+            if api_endpoint == "responses":
+                stream = client.responses.create(**request_params)
+            else:
+                stream = client.chat.completions.create(**request_params)
+
+            # Process stream with cancellation support
+            # Use iterator to allow checking cancel_event between chunks
+            stream_iter = iter(stream)
+            stream_done = False
+
+            while not stream_done:
+                # Check for cancellation before waiting for next chunk
+                if cancel_event and cancel_event.is_set():
+                    context.logger.info("[AI STREAMING] OpenAI request cancelled by user - closing stream")
+                    if hasattr(stream, 'close'):
+                        stream.close()
+                        context.logger.info("[AI STREAMING] OpenAI stream closed")
+                    raise InterruptedError("Request cancelled by user")
+
+                # Get next chunk with timeout using a thread
+                # This allows us to check cancel_event periodically while waiting
+                chunk_holder = [None]
+                stop_iteration = [False]
+                exception_holder = [None]
+
+                def get_next_chunk():
+                    try:
+                        chunk_holder[0] = next(stream_iter)
+                    except StopIteration:
+                        stop_iteration[0] = True
+                    except Exception as e:
+                        exception_holder[0] = e
+
+                chunk_thread = threading.Thread(target=get_next_chunk, daemon=True)
+                chunk_thread.start()
+
+                # Wait for chunk with periodic cancel checks (every 100ms)
+                while chunk_thread.is_alive():
+                    chunk_thread.join(timeout=CANCEL_CHECK_INTERVAL)
+                    if cancel_event and cancel_event.is_set():
+                        context.logger.info("[AI STREAMING] OpenAI request cancelled while waiting for chunk")
+                        if hasattr(stream, 'close'):
+                            stream.close()
+                            context.logger.info("[AI STREAMING] OpenAI stream closed")
+                        raise InterruptedError("Request cancelled by user")
+
+                # Check for exceptions or end of stream
+                if exception_holder[0]:
+                    raise exception_holder[0]
+                if stop_iteration[0]:
+                    stream_done = True
+                    continue
+
+                chunk = chunk_holder[0]
+
+                # Extract content from chunk
+                chunk_content = self._extract_stream_chunk_content(chunk, api_endpoint)
+                if chunk_content:
+                    content_chunks.append(chunk_content)
+
+                # Extract usage if available (usually in final chunk)
+                chunk_usage = self._extract_stream_chunk_usage(chunk, api_endpoint)
+                if chunk_usage:
+                    usage.update(chunk_usage)
+
+                # Call progress callback if provided
+                if progress_callback:
+                    elapsed = time.time() - start_time
+                    progress_callback(usage.get("completion_tokens", len(content_chunks)), elapsed)
+
+        except InterruptedError:
+            # Store partial token usage
+            self._store_token_usage(model, usage, context)
+            raise
+
+        elapsed = time.time() - start_time
+
+        # Assemble complete content
+        content = "".join(content_chunks)
+
+        # Strip markdown fences if present
+        content = self._strip_markdown_fences(content)
+
+        # Save response to file (streaming assembles response dict since no single response object)
+        response_data = {
+            "model": model,
+            "streaming": True,
+            "elapsed_seconds": elapsed,
+            "output": [
+                {
+                    "role": "assistant",
+                    "type": "message",
+                    "content": [
+                        {
+                            "type": "output_text",
+                            "text": content
+                        }
+                    ]
+                }
+            ]
+        }
+        logger.save_response(context, response_data, usage)
+
+        # Update usage totals
+        OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
+        OpenAIProvider.total_completion_tokens += usage.get("completion_tokens", 0)
+        OpenAIProvider.total_tokens += usage.get("total_tokens", 0)
+
+        # Store token usage
+        self._store_token_usage(model, usage, context)
+
+        # Log response
+        cached_tokens = usage.get("cached_tokens", 0)
+        context.logger.info(f"[AI RESPONSE STREAMING] OpenAI - elapsed={elapsed:.1f}s, tokens={usage['total_tokens']} (prompt={usage['prompt_tokens']}, completion={usage['completion_tokens']}, cached={cached_tokens})")
+        context.logger.info(f"[AI RESPONSE BODY]\n{content}")
+
+        # Parse JSON if schema was provided
+        parsed_content = content
+        if output_schema:
+            try:
+                parsed_content = json.loads(content)
+            except json.JSONDecodeError:
+                context.logger.warning("Failed to parse JSON response, returning as string")
+
+        return {
+            "content": parsed_content,
+            "content_text": content,
+            "usage": usage,
+            "model": model,
+            "raw_response": None  # No single response object for streaming
+        }
+
+    def _extract_stream_chunk_content(self, chunk, api_endpoint: str) -> str:
+        """Extract text content from a streaming chunk."""
+        if api_endpoint == "responses":
+            # Responses API streaming format
+            if hasattr(chunk, 'type'):
+                if chunk.type == 'content_part.delta':
+                    if hasattr(chunk, 'delta') and hasattr(chunk.delta, 'text'):
+                        return chunk.delta.text
+                elif chunk.type == 'response.output_text.delta':
+                    if hasattr(chunk, 'delta'):
+                        return chunk.delta
+            return ""
+        else:
+            # Chat completions streaming format
+            if hasattr(chunk, 'choices') and chunk.choices:
+                delta = chunk.choices[0].delta
+                if hasattr(delta, 'content') and delta.content:
+                    return delta.content
+            return ""
+
+    def _extract_stream_chunk_usage(self, chunk, api_endpoint: str) -> Optional[Dict]:
+        """Extract usage info from a streaming chunk (usually final chunk)."""
+        if api_endpoint == "responses":
+            if hasattr(chunk, 'type') and chunk.type == 'response.completed':
+                if hasattr(chunk, 'response') and hasattr(chunk.response, 'usage'):
+                    usage = chunk.response.usage
+                    result = {
+                        "prompt_tokens": getattr(usage, 'input_tokens', 0),
+                        "completion_tokens": getattr(usage, 'output_tokens', 0),
+                        "total_tokens": getattr(usage, 'total_tokens', 0),
+                        "cached_tokens": 0
+                    }
+                    if hasattr(usage, 'input_tokens_details'):
+                        result["cached_tokens"] = getattr(usage.input_tokens_details, 'cached_tokens', 0)
+                    return result
+        else:
+            # Chat completions - usage in final chunk
+            if hasattr(chunk, 'usage') and chunk.usage:
+                return {
+                    "prompt_tokens": chunk.usage.prompt_tokens,
+                    "completion_tokens": chunk.usage.completion_tokens,
+                    "total_tokens": chunk.usage.total_tokens,
+                    "cached_tokens": getattr(chunk.usage, 'cached_tokens', 0)
+                }
+        return None
 
     def _convert_messages(self, messages: List[Message], context) -> List[Dict]:
         """Convert Message objects to OpenAI API format."""
@@ -532,98 +843,31 @@ class OpenAIProvider(LLMProviderBase):
             return match.group(1).strip()
         return text
 
-    def _sanitize_for_logging(self, data: Dict) -> Dict:
-        """Sanitize data for logging by shortening base64 images."""
-        import copy
-        sanitized = copy.deepcopy(data)
-
-        def _sanitize_recursive(obj):
-            if isinstance(obj, dict):
-                for key, value in obj.items():
-                    if key == "url" and isinstance(value, str) and value.startswith("data:image/"):
-                        if "base64," in value:
-                            prefix = value.split("base64,")[0] + "base64,"
-                            obj[key] = prefix + "...[truncated]"
-                    elif key == "image_url" and isinstance(value, str) and value.startswith("data:image/"):
-                        if "base64," in value:
-                            prefix = value.split("base64,")[0] + "base64,"
-                            obj[key] = prefix + "...[truncated]"
-                    elif isinstance(value, (dict, list)):
-                        _sanitize_recursive(value)
-            elif isinstance(obj, list):
-                for item in obj:
-                    if isinstance(item, (dict, list)):
-                        _sanitize_recursive(item)
-
-        _sanitize_recursive(sanitized)
-        return sanitized
-
-    def _update_status_display(self, model: str, usage: Dict, context):
-        """Update the status display with token usage."""
+    def _store_token_usage(self, model: str, usage: Dict, context):
+        """Store token usage to database."""
         try:
-            from engine.workflow_status import get_status_display
-            display = get_status_display()
-            display.add_tokens(
-                usage["prompt_tokens"],
-                usage["completion_tokens"],
-                usage["total_tokens"],
-                model,
-                usage.get("cached_tokens", 0)
-            )
+            # Get step info from context (required)
+            step_id = require_step_id(context)
+            step_config = context.state.get_step_config() if hasattr(context, 'state') else {}
+            step_name = step_config.get('name', step_id)
+            module_name = require_module_name(context)
+            module_index = getattr(context, 'current_module_index', 0)
+
+            # Store to database
+            has_db = hasattr(context, 'db') and context.db is not None
+            context.logger.info(f"[TOKEN] Storing token usage: has_db={has_db}, workflow_id={getattr(context, 'workflow_id', None)}")
+            if has_db:
+                context.db.store_token_usage(
+                    workflow_id=context.workflow_id,
+                    step_id=step_id,
+                    step_name=step_name,
+                    module_name=module_name,
+                    module_index=module_index,
+                    model=model,
+                    prompt_tokens=usage.get("prompt_tokens", 0),
+                    completion_tokens=usage.get("completion_tokens", 0),
+                    cached_tokens=usage.get("cached_tokens", 0),
+                    total_tokens=usage.get("total_tokens", 0)
+                )
         except Exception as e:
-            context.logger.debug(f"Failed to update status display: {e}")
-
-    def _save_request(self, context, api_endpoint: str, model: str,
-                      request_params: Dict, output_schema: Optional[Dict], metadata: Optional[Dict]):
-        """Save API request to file for debugging."""
-        try:
-            project_folder = context.services.get('project_folder')
-            if not project_folder:
-                return
-
-            step_id = metadata.get('step_id', 'unknown') if metadata else 'unknown'
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-            call_dir_name = f"{step_id}_call_{timestamp}"
-            call_dir = os.path.join(project_folder, 'ws', 'api_calls', call_dir_name)
-            os.makedirs(call_dir, exist_ok=True)
-
-            # Store for _save_response
-            self._current_call_dir = call_dir
-            self._current_api_endpoint = api_endpoint
-
-            # Write request
-            request_file = os.path.join(call_dir, 'request.json')
-            with open(request_file, 'w', encoding='utf-8') as f:
-                json.dump(self._sanitize_for_logging(request_params), f, indent=2)
-
-            if output_schema:
-                schema_file = os.path.join(call_dir, 'schema.json')
-                with open(schema_file, 'w', encoding='utf-8') as f:
-                    json.dump(output_schema, f, indent=2)
-
-        except Exception as e:
-            context.logger.debug(f"Failed to save API request: {e}")
-
-    def _save_response(self, context, response):
-        """Save API response to file for debugging."""
-        try:
-            if not hasattr(self, '_current_call_dir'):
-                return
-
-            call_dir = self._current_call_dir
-
-            # Convert response to dict
-            try:
-                response_dict = response.model_dump()
-            except AttributeError:
-                try:
-                    response_dict = response.dict()
-                except AttributeError:
-                    response_dict = {"error": "Could not serialize response"}
-
-            response_file = os.path.join(call_dir, 'response.json')
-            with open(response_file, 'w', encoding='utf-8') as f:
-                json.dump(response_dict, f, indent=2, default=str)
-
-        except Exception as e:
-            context.logger.debug(f"Failed to save API response: {e}")
+            context.logger.warning(f"Failed to store token usage: {e}")

@@ -6,6 +6,7 @@ import re
 import os
 import json
 from typing import Dict, Any, Optional
+from jinja2 import Environment, BaseLoader, TemplateSyntaxError, UndefinedError
 from .state_manager import StateManager
 
 
@@ -20,6 +21,7 @@ class ParameterResolver:
     - $config.key               - Get from workflow config
     - $env.VAR_NAME             - Get from environment variable (future)
     - {"$ref": "path", "type": "text|json"} - Load content from external file
+    - {"$ref": "path", "type": "jinja2", "template_data": {...}} - Jinja2 template
 
     Supports both pure references and embedded references:
     - Pure: "$state.user_name" -> returns the value directly (can be any type)
@@ -62,8 +64,14 @@ class ParameterResolver:
             # Validate $ref value
             if not isinstance(ref_path, str):
                 raise ValueError(f"$ref value must be a string, got {type(ref_path).__name__}")
-            if ref_type not in ('text', 'json'):
-                raise ValueError(f"$ref type must be 'text' or 'json', got '{ref_type}'")
+            if ref_type not in ('text', 'json', 'template', 'jinja2'):
+                raise ValueError(f"$ref type must be 'text', 'json', 'template', or 'jinja2', got '{ref_type}'")
+
+            # Handle template types specially
+            if ref_type == 'template':
+                return self._load_template_reference(ref_path, value, module_outputs)
+            if ref_type == 'jinja2':
+                return self._load_jinja2_template(ref_path, value, module_outputs)
 
             loaded_content = self._load_file_reference(ref_path, ref_type)
 
@@ -110,7 +118,8 @@ class ParameterResolver:
         value = value.replace('$$', ESCAPE_PLACEHOLDER)
 
         # Pattern to match $scope.path references (including array projection syntax like [*])
-        pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.\[\]\*]+)'
+        # Also handles nested $state references inside brackets like [$state.index[0]]
+        pattern = r'\$([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_.\[\]\*\$]+)'
 
         # Check if this is a pure reference (entire string is just $scope.path)
         match = re.fullmatch(pattern, value)
@@ -199,29 +208,24 @@ class ParameterResolver:
 
     def _resolve_step(self, path: Optional[str]) -> Any:
         """
-        Resolve $step.step_id.key reference
+        Resolve $step.key reference for current step configuration
+
+        Accesses the current step's configuration (model_groups, default_groups, etc.)
+        set via state.set_step_config(step)
 
         Args:
-            path: Path in format 'step_id.key.nested'
+            path: Path within step config (e.g., 'model_groups', 'default_groups')
 
         Returns:
-            Value from step output
+            Value from current step configuration
         """
         if path is None:
-            # $step with no path returns all step outputs
-            return self.state.get_all_step_outputs()
+            # $step with no path returns entire step config
+            return self.state.get_step_config()
 
-        # First part is step_id, rest is path within that step's output
-        parts = path.split('.', 1)
-        step_id = parts[0]
-        remaining_path = parts[1] if len(parts) > 1 else None
-
-        step_output = self.state.get_step_output(step_id)
-
-        if remaining_path is None:
-            return step_output
-
-        return self._navigate_path(step_output, remaining_path)
+        # Navigate directly into current step config
+        step_config = self.state.get_step_config()
+        return self._navigate_path(step_config, path)
 
     def _resolve_config(self, path: Optional[str]) -> Any:
         """
@@ -247,6 +251,9 @@ class ParameterResolver:
         Supports array projection syntax: selected_options[*].label
         This will extract 'label' from each element in the 'selected_options' array
 
+        Supports dynamic index references: data[$state.selected_indices[0]]
+        This will resolve the index from state before accessing the array
+
         Args:
             obj: Object to navigate
             path: Dot-separated path (e.g., 'user.address.city' or 'items[*].name')
@@ -261,6 +268,52 @@ class ParameterResolver:
         current = obj
 
         for part in parts:
+            # Check for dynamic index reference: field[$state.path] or field[$config.path]
+            # Use a more permissive pattern that handles nested brackets like [$state.arr[0]]
+            dynamic_index_match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[\$([a-zA-Z_]+)\.(.+)\]$', part)
+            if dynamic_index_match:
+                field_name = dynamic_index_match.group(1)
+                index_scope = dynamic_index_match.group(2)
+                index_path = dynamic_index_match.group(3)
+
+                # Remove trailing ] that might have been captured if there were nested brackets
+                # Count brackets to find the correct end
+                bracket_count = 0
+                actual_end = len(index_path)
+                for i, char in enumerate(index_path):
+                    if char == '[':
+                        bracket_count += 1
+                    elif char == ']':
+                        if bracket_count == 0:
+                            actual_end = i
+                            break
+                        bracket_count -= 1
+                index_path = index_path[:actual_end]
+
+                # Resolve the dynamic index
+                dynamic_index = self._resolve_reference(index_scope, index_path, {})
+
+                # Navigate to the array/object field
+                if isinstance(current, dict) and field_name:
+                    current = current.get(field_name)
+                elif not field_name:
+                    # No field name, current is the container
+                    pass
+                else:
+                    return None
+
+                # Access by resolved index
+                if isinstance(current, list) and isinstance(dynamic_index, int):
+                    if 0 <= dynamic_index < len(current):
+                        current = current[dynamic_index]
+                    else:
+                        return None
+                elif isinstance(current, dict) and isinstance(dynamic_index, str):
+                    current = current.get(dynamic_index)
+                else:
+                    return None
+                continue
+
             # Check for numeric array indexing: field[0], field[1], etc.
             numeric_index_match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[(\d+)\]$', part)
             if numeric_index_match:
@@ -385,4 +438,123 @@ class ParameterResolver:
             self._file_cache[cache_key] = content
             return content
         else:
-            raise ValueError(f"Invalid $ref type: '{ref_type}'. Must be 'text' or 'json'")
+            raise ValueError(f"Invalid $ref type: '{ref_type}'. Must be 'text', 'json', or 'template'")
+
+    def _load_template_reference(self, ref_path: str, ref_config: Dict[str, Any],
+                                   module_outputs: Dict[str, Any]) -> str:
+        """
+        Load and process a template file with variable substitution.
+
+        Template files use {{variable_name}} syntax for placeholders.
+        Variables are provided in ref_config['template_data'].
+
+        Args:
+            ref_path: Path to the template file
+            ref_config: Full $ref config including template_data
+            module_outputs: Module outputs for resolving state references
+
+        Returns:
+            Processed template string with all variables substituted
+        """
+        import re
+
+        # Build absolute path
+        if not os.path.isabs(ref_path):
+            full_path = os.path.normpath(os.path.join(self.base_dir, ref_path))
+        else:
+            full_path = os.path.normpath(ref_path)
+
+        # Load template file
+        if not os.path.exists(full_path):
+            raise FileNotFoundError(f"Template file not found: {ref_path} (resolved to: {full_path})")
+
+        with open(full_path, 'r', encoding='utf-8') as f:
+            template_content = f.read()
+
+        # Get and resolve template_data
+        template_data = ref_config.get('template_data', {})
+        resolved_data = self.resolve(template_data, module_outputs)
+
+        # Generic {{variable}} substitution
+        def replace_var(match):
+            var_name = match.group(1)
+            value = resolved_data.get(var_name, '')
+            if isinstance(value, (dict, list)):
+                return json.dumps(value, indent=2)
+            return str(value) if value else ''
+
+        result = re.sub(r'\{\{(\w+)\}\}', replace_var, template_content)
+        return result
+
+    def _load_jinja2_template(self, ref_path: str, ref_config: Dict[str, Any],
+                               module_outputs: Dict[str, Any]) -> str:
+        """
+        Load and process a Jinja2 template file.
+
+        Automatically provides access to:
+        - state: Full workflow state dict
+        - step: Current step configuration dict
+        - config: Workflow configuration dict
+
+        Templates can access these directly:
+        - {{ state.tone_selection[0].label }}
+        - {{ step.model_groups.sora.label }}
+        - {{ config.keyword_history.max_selected_keywords }}
+
+        Supports full Jinja2 syntax including:
+        - Variable access: {{ state.field }}
+        - Loops: {% for item in state.items %}...{% endfor %}
+        - Conditionals: {% if state.flag %}...{% endif %}
+        - Filters: {{ value | default('') }}
+        - Set variables: {% set concept = state.concepts[state.index] %}
+
+        Args:
+            ref_path: Path to the template file
+            ref_config: Full $ref config (template_data is optional, merged with auto-context)
+            module_outputs: Module outputs for resolving state references
+
+        Returns:
+            Rendered template string
+        """
+        # Build absolute path
+        if not os.path.isabs(ref_path):
+            full_path = os.path.normpath(os.path.join(self.base_dir, ref_path))
+        else:
+            full_path = os.path.normpath(ref_path)
+
+        # Load template file
+        if not os.path.exists(full_path):
+            raise FileNotFoundError(f"Jinja2 template not found: {ref_path} (resolved to: {full_path})")
+
+        with open(full_path, 'r', encoding='utf-8') as f:
+            template_content = f.read()
+
+        # Build template context with automatic state/step/config access
+        template_context = {
+            'state': self.state.get_all_state(),
+            'step': self.state.get_step_config() or {},
+            'config': self.config or {}
+        }
+
+        # If template_data is provided, resolve it and merge (for backwards compat or extra vars)
+        template_data = ref_config.get('template_data')
+        if template_data:
+            resolved_data = self.resolve(template_data, module_outputs)
+            template_context.update(resolved_data)
+
+        # Create Jinja2 environment
+        env = Environment(
+            loader=BaseLoader(),
+            autoescape=False,  # Don't escape - we're generating prompts, not HTML
+            trim_blocks=True,
+            lstrip_blocks=True
+        )
+
+        try:
+            template = env.from_string(template_content)
+            result = template.render(**template_context)
+            return result
+        except TemplateSyntaxError as e:
+            raise ValueError(f"Jinja2 syntax error in '{ref_path}' line {e.lineno}: {e.message}")
+        except UndefinedError as e:
+            raise ValueError(f"Jinja2 undefined variable in '{ref_path}': {e.message}")

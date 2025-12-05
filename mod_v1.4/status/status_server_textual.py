@@ -230,7 +230,10 @@ class ProjectWidget(Static):
         if project.duration:
             config_parts.append(f"[cyan]Duration:[/cyan] {project.duration}s")
         if project.tones:
-            tones_str = ", ".join(project.tones)
+            # Handle tones as either strings or dicts with 'label' key
+            tones_str = ", ".join(
+                t if isinstance(t, str) else t.get('label', str(t)) for t in project.tones
+            )
             config_parts.append(f"[cyan]Tones:[/cyan] {tones_str}")
         if project.theme:
             config_parts.append(f"[cyan]Theme:[/cyan] {project.theme}")
@@ -443,22 +446,22 @@ class ProjectsContainer(VerticalScroll):
                     widget.project = project
                     widget.position = idx
                     widget.update_content()
-                    try:
-                        with open(os.path.join(os.path.dirname(__file__), 'textual_debug.log'), 'a') as f:
-                            f.write(f"[DEBUG] Updated widget for project {project.project_id}\n")
-                            f.flush()
-                    except:
-                        pass
+                    # try:
+                    #     with open(os.path.join(os.path.dirname(__file__), 'textual_debug.log'), 'a') as f:
+                    #         f.write(f"[DEBUG] Updated widget for project {project.project_id}\n")
+                    #         f.flush()
+                    # except:
+                    #     pass
                 else:
                     # Create new widget
                     widget = ProjectWidget(project, idx)
                     self.mount(widget)
-                    try:
-                        with open(os.path.join(os.path.dirname(__file__), 'textual_debug.log'), 'a') as f:
-                            f.write(f"[DEBUG] Created new widget for project {project.project_id}\n")
-                            f.flush()
-                    except:
-                        pass
+                    # try:
+                    #     with open(os.path.join(os.path.dirname(__file__), 'textual_debug.log'), 'a') as f:
+                    #         f.write(f"[DEBUG] Created new widget for project {project.project_id}\n")
+                    #         f.flush()
+                    # except:
+                    #     pass
 
 
 class StatusServerApp(App):

@@ -30,16 +30,22 @@ class BuildDynamicSchemaModule(ExecutableModule):
     def inputs(self) -> List[ModuleInput]:
         return [
             ModuleInput(
-                name="group_details",
+                name="data",
                 type="object",
-                required=True,
-                description="Group details from select_model_groups module"
+                required=False,
+                description="Raw data object containing groups (preferred with selected_indices)"
             ),
             ModuleInput(
-                name="selected_groups",
+                name="selected_indices",
                 type="array",
-                required=True,
-                description="Array of selected group keys"
+                required=False,
+                description="Array of selected keys/indices to extract from data"
+            ),
+            ModuleInput(
+                name="selected_group_configs",
+                type="array",
+                required=False,
+                description="Array of selected group config objects (legacy)"
             )
         ]
 
@@ -56,8 +62,9 @@ class BuildDynamicSchemaModule(ExecutableModule):
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Execute schema building"""
         try:
-            group_details = self.get_input_value(inputs, 'group_details')
-            selected_groups = self.get_input_value(inputs, 'selected_groups')
+            data = self.get_input_value(inputs, 'data')
+            selected_indices = self.get_input_value(inputs, 'selected_indices')
+            selected_group_configs = self.get_input_value(inputs, 'selected_group_configs')
 
             # Get workflow directory from context
             workflow_dir = context.services.get('workflow_dir', '.')
@@ -66,17 +73,27 @@ class BuildDynamicSchemaModule(ExecutableModule):
             merged_properties = {}
             merged_required = []
 
-            # Load and merge each group's schema
-            for group_key in selected_groups:
-                if group_key not in group_details:
-                    context.logger.warning(f"Group '{group_key}' not found in group_details, skipping")
-                    continue
+            # Build list of groups to process
+            groups_to_process = []
 
-                group = group_details[group_key]
+            # Preferred: data + selected_indices
+            if data and selected_indices:
+                for idx in selected_indices:
+                    if isinstance(data, dict) and idx in data:
+                        groups_to_process.append((idx, data[idx]))
+                    elif isinstance(data, list) and isinstance(idx, int) and 0 <= idx < len(data):
+                        groups_to_process.append((idx, data[idx]))
+            # Legacy: selected_group_configs array
+            elif selected_group_configs:
+                configs = selected_group_configs if isinstance(selected_group_configs, list) else [selected_group_configs]
+                groups_to_process = [(g.get('label', 'unknown'), g) for g in configs]
+
+            # Load and merge each group's schema
+            for group_label, group in groups_to_process:
                 schema_path = group.get('schema')
 
                 if not schema_path:
-                    context.logger.warning(f"No schema defined for group '{group_key}', skipping")
+                    context.logger.warning(f"No schema defined for group '{group_label}', skipping")
                     continue
 
                 schema_full_path = os.path.join(workflow_dir, schema_path)
@@ -101,7 +118,7 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 merged_required.extend(group_required)
 
                 context.logger.info(
-                    f"Merged schema for group '{group_key}': "
+                    f"Merged schema for group '{group_label}': "
                     f"{len(group_properties)} properties, {len(group_required)} required"
                 )
 

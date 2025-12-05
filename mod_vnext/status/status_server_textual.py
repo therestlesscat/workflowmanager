@@ -4,6 +4,9 @@ Status Server - Multi-project status monitoring (HTTP API polling version)
 Polls the workflow API server for workflow status and displays them
 in a unified terminal UI using Textual.
 
+Uses the optimized API format:
+- GET /workflows/all?updated_since_hours=48 - Full workflow data with display fields and tokens
+
 Usage:
     python status_server_textual.py [--server-url http://localhost:8000]
 """
@@ -13,7 +16,7 @@ import json
 import os
 import sys
 import threading
-from typing import Dict, Optional, Any
+from typing import Dict, Optional, Any, List
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -27,36 +30,26 @@ from textual.reactive import reactive
 
 @dataclass
 class ProjectState:
-    """State for a single project"""
+    """State for a single project - uses dynamic display fields"""
     workflow_id: str
     project_folder: str
     workflow_name: str
 
     # Status data
     status: str = "created"
-    duration: Optional[int] = None
-    tones: list = field(default_factory=list)
-    theme: Optional[str] = None
-    brightness: Optional[str] = None
-    visual_style: Optional[str] = None
-    motion_strength: Optional[str] = None
-    aesthetic_title: Optional[str] = None
-    aesthetic_description: Optional[str] = None
-    aesthetic_emotional_summary: Optional[str] = None
-    idea_title: Optional[str] = None
-    idea_visual: Optional[str] = None
-    idea_emotional_summary: Optional[str] = None
     current_step: Optional[str] = None
-    current_step_name: Optional[str] = None
 
-    # Token tracking
-    last_call_tokens: Optional[dict] = None
-    session_tokens: Optional[dict] = None
-    total_tokens: Optional[dict] = None
+    # Dynamic display fields from workflow config
+    display_fields: List[Dict[str, str]] = field(default_factory=list)
+    layout: List[List[str]] = field(default_factory=list)
+
+    # Token tracking - list of per-call usage
+    token_records: List[Dict[str, Any]] = field(default_factory=list)
 
     # Timestamps
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
 
 
 class ProjectWidget(Static):
@@ -86,16 +79,21 @@ class ProjectWidget(Static):
         super().__init__(**kwargs)
         self.project = project
         self.position = position
+        self._token_costs = None
         self.update_content()
 
-    def _load_token_costs(self) -> dict:
-        """Load token cost configuration"""
+    def _load_token_costs(self) -> list:
+        """Load token cost configuration (cached)"""
+        if self._token_costs is not None:
+            return self._token_costs
+
         config_path = os.path.join(os.path.dirname(__file__), 'status_config.json')
         try:
             with open(config_path, 'r') as f:
-                return json.load(f).get('token_cost', [])
+                self._token_costs = json.load(f).get('token_cost', [])
         except:
-            return []
+            self._token_costs = []
+        return self._token_costs
 
     def _calculate_cost(self, model: str, prompt_tokens: int, completion_tokens: int, cached_tokens: int = 0) -> dict:
         """Calculate cost for given model and tokens"""
@@ -128,6 +126,24 @@ class ProjectWidget(Static):
         secs = seconds % 60
         return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
+    def _aggregate_tokens(self) -> Dict[str, Dict[str, int]]:
+        """
+        Aggregate token records by model.
+
+        Returns:
+            {model: {prompt: int, completion: int, cached: int, total: int}}
+        """
+        by_model = {}
+        for record in self.project.token_records:
+            model = record.get("model", "unknown")
+            if model not in by_model:
+                by_model[model] = {"prompt": 0, "completion": 0, "cached": 0, "total": 0}
+            by_model[model]["prompt"] += record.get("prompt_tokens", 0)
+            by_model[model]["completion"] += record.get("completion_tokens", 0)
+            by_model[model]["cached"] += record.get("cached_tokens", 0)
+            by_model[model]["total"] += record.get("total_tokens", 0)
+        return by_model
+
     def update_content(self):
         """Update the widget content"""
         project = self.project
@@ -158,87 +174,100 @@ class ProjectWidget(Static):
         # Project info
         lines.append(f"[dim]Folder:[/dim] {project.project_folder}")
 
-        # Config line
-        config_parts = []
-        if project.duration:
-            config_parts.append(f"[cyan]Duration:[/cyan] {project.duration}s")
-        if project.tones:
-            tones_str = ", ".join(project.tones) if isinstance(project.tones, list) else str(project.tones)
-            config_parts.append(f"[cyan]Tones:[/cyan] {tones_str}")
-        if project.theme:
-            config_parts.append(f"[cyan]Theme:[/cyan] {project.theme}")
-        if project.brightness:
-            config_parts.append(f"[cyan]Brightness:[/cyan] {project.brightness}")
-        if project.visual_style:
-            config_parts.append(f"[cyan]Style:[/cyan] {project.visual_style}")
-        if project.motion_strength:
-            config_parts.append(f"[cyan]Motion:[/cyan] {project.motion_strength}")
+        # Dynamic display fields from workflow config
+        if project.display_fields and project.layout:
+            # Render fields according to layout
+            field_map = {f['id']: f for f in project.display_fields}
 
-        if config_parts:
-            lines.append(" | ".join(config_parts))
+            for row in project.layout:
+                row_parts = []
+                for field_id in row:
+                    if field_id in field_map:
+                        f = field_map[field_id]
+                        row_parts.append(f"[cyan]{f['label']}:[/cyan] {f['value']}")
+                if row_parts:
+                    lines.append(" | ".join(row_parts))
+        elif project.display_fields:
+            # No layout - just show fields in order
+            for f in project.display_fields:
+                lines.append(f"[cyan]{f['label']}:[/cyan] {f['value']}")
 
-        # Aesthetic
-        if project.aesthetic_title:
-            lines.append(f"[cyan]Aesthetic:[/cyan] {project.aesthetic_title}")
-            if project.aesthetic_description:
-                lines.append(f"  [dim]Description:[/dim] {project.aesthetic_description}")
+        # Token display - last request + aggregated totals
+        if project.token_records:
+            # Last request
+            last = project.token_records[-1]
+            last_model = last.get("model", "unknown")
+            last_cost = self._calculate_cost(
+                last_model,
+                last.get("prompt_tokens", 0),
+                last.get("completion_tokens", 0),
+                last.get("cached_tokens", 0)
+            )
+            lines.append(
+                f"[cyan]Last ({last_model}):[/cyan] "
+                f"prompt={last.get('prompt_tokens', 0):,} (${last_cost['prompt_cost']:.4f}) | "
+                f"completion={last.get('completion_tokens', 0):,} (${last_cost['completion_cost']:.4f}) | "
+                f"cached={last.get('cached_tokens', 0):,} (${last_cost['cached_cost']:.4f}) | "
+                f"total={last.get('total_tokens', 0):,} (${last_cost['total_cost']:.4f})"
+            )
 
-        # Idea
-        if project.idea_title:
-            lines.append(f"[cyan]Idea:[/cyan] {project.idea_title}")
+            # Aggregated totals by model
+            by_model = self._aggregate_tokens()
+            total_cost = 0
+            for model, tokens in by_model.items():
+                cost = self._calculate_cost(
+                    model,
+                    tokens["prompt"],
+                    tokens["completion"],
+                    tokens["cached"]
+                )
+                total_cost += cost['total_cost']
+                lines.append(
+                    f"[cyan]Total ({model}):[/cyan] "
+                    f"prompt={tokens['prompt']:,} (${cost['prompt_cost']:.4f}) | "
+                    f"completion={tokens['completion']:,} (${cost['completion_cost']:.4f}) | "
+                    f"cached={tokens['cached']:,} (${cost['cached_cost']:.4f}) | "
+                    f"total={tokens['total']:,} (${cost['total_cost']:.4f})"
+                )
 
-        # Current step
-        if project.current_step_name:
-            lines.append(f"[yellow]Current:[/yellow] {project.current_step_name}")
+            if len(by_model) > 1:
+                lines.append(f"[cyan]Total Cost:[/cyan] ${total_cost:.4f}")
 
-        # Token display
-        if project.total_tokens and project.total_tokens.get('by_model'):
-            # Last call tokens
-            if project.last_call_tokens and project.last_call_tokens.get('by_model'):
-                parts = []
-                for e in project.last_call_tokens['by_model']:
-                    model = e['model']
-                    prompt = e.get('prompt', 0)
-                    completion = e.get('completion', 0)
-                    total = e.get('total', 0)
-                    cached = e.get('cached', 0)
-                    cost = self._calculate_cost(model, prompt, completion, cached)
-                    parts.append(f"{model}: {total:,} (${cost['total_cost']:.6f})")
-                lines.append(f"[cyan]Last Call:[/cyan] {' | '.join(parts)}")
-
-            # Session tokens
-            if project.session_tokens and project.session_tokens.get('by_model'):
-                parts = []
-                for e in project.session_tokens['by_model']:
-                    model = e['model']
-                    prompt = e.get('prompt', 0)
-                    completion = e.get('completion', 0)
-                    total = e.get('total', 0)
-                    cached = e.get('cached', 0)
-                    cost = self._calculate_cost(model, prompt, completion, cached)
-                    parts.append(f"{model}: {total:,} (${cost['total_cost']:.6f})")
-                lines.append(f"[cyan]Session:[/cyan] {' | '.join(parts)}")
-
-            # Total tokens
-            parts = []
-            for e in project.total_tokens['by_model']:
-                model = e['model']
-                prompt = e.get('prompt', 0)
-                completion = e.get('completion', 0)
-                total = e.get('total', 0)
-                cached = e.get('cached', 0)
-                cost = self._calculate_cost(model, prompt, completion, cached)
-                parts.append(f"{model}: {total:,} (${cost['total_cost']:.6f})")
-            lines.append(f"[cyan]Total:[/cyan] {' | '.join(parts)}")
-
-        # Elapsed time
-        if project.created_at:
+        # Time display - show duration for completed, elapsed for active
+        if project.status == "completed" and project.completed_at and project.created_at:
             try:
+                from datetime import timezone
                 if isinstance(project.created_at, str):
                     created = datetime.fromisoformat(project.created_at.replace('Z', '+00:00'))
                 else:
                     created = project.created_at
-                elapsed = int((datetime.now(created.tzinfo) - created).total_seconds())
+                if isinstance(project.completed_at, str):
+                    completed = datetime.fromisoformat(project.completed_at.replace('Z', '+00:00'))
+                else:
+                    completed = project.completed_at
+                # Ensure both have timezone info, assume UTC if naive
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                if completed.tzinfo is None:
+                    completed = completed.replace(tzinfo=timezone.utc)
+                duration = int((completed - created).total_seconds())
+                duration_str = self._format_elapsed_time(duration)
+                lines.append(f"[dim]Completed in {duration_str}[/dim]")
+            except:
+                pass
+        elif project.created_at:
+            try:
+                from datetime import timezone
+                if isinstance(project.created_at, str):
+                    created = datetime.fromisoformat(project.created_at.replace('Z', '+00:00'))
+                else:
+                    created = project.created_at
+                # Ensure created has timezone info, assume UTC if naive
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                # Use UTC now for comparison
+                now_utc = datetime.now(timezone.utc)
+                elapsed = int((now_utc - created).total_seconds())
                 elapsed_str = self._format_elapsed_time(elapsed)
                 lines.append(f"[dim]Running for {elapsed_str}[/dim]")
             except:
@@ -329,10 +358,11 @@ class StatusServerApp(App):
         ("ctrl+c", "quit", "Quit"),
     ]
 
-    def __init__(self, server_url: str = "http://localhost:8000", poll_interval: float = 2.0):
+    def __init__(self, server_url: str = "http://localhost:8000", poll_interval: float = 2.0, hours_filter: int = 48):
         super().__init__()
         self.server_url = server_url
         self.poll_interval = poll_interval
+        self.hours_filter = hours_filter
         self.projects: Dict[str, ProjectState] = {}
         self.hidden_projects: set = set()
         self.running = False
@@ -350,7 +380,7 @@ class StatusServerApp(App):
     def on_mount(self) -> None:
         """Called when app starts"""
         container = self.query_one("#projects-container", ProjectsContainer)
-        container.border_title = f"Workflows (polling {self.server_url})"
+        container.border_title = f"Workflows (polling {self.server_url}, last {self.hours_filter}h)"
 
         self.running = True
 
@@ -434,64 +464,51 @@ class StatusServerApp(App):
         self.notify("\n".join(lines[:10]), timeout=10)
 
     def _poll_loop(self):
-        """Background thread that polls the API"""
+        """Background thread that polls the API - single optimized endpoint"""
         while self.running:
             try:
-                response = requests.get(f"{self.server_url}/workflows/all", timeout=5)
+                # Single API call with all data
+                response = requests.get(
+                    f"{self.server_url}/workflows/all",
+                    params={"updated_since_hours": self.hours_filter},
+                    timeout=30
+                )
                 if response.status_code == 200:
                     data = response.json()
-                    self._update_projects(data.get("workflows", []))
+                    workflows = data.get("workflows", [])
+
+                    new_projects = {}
+                    for wf in workflows:
+                        wf_id = wf.get("workflow_id")
+                        if not wf_id:
+                            continue
+
+                        project = ProjectState(
+                            workflow_id=wf_id,
+                            project_folder=wf.get("project_path", ""),
+                            workflow_name=wf.get("workflow_name", "default"),
+                            status=wf.get("status", "created"),
+                            current_step=wf.get("current_step"),
+                            display_fields=wf.get("display_fields", []),
+                            layout=wf.get("layout", []),
+                            token_records=wf.get("tokens", []),
+                            created_at=wf.get("created_at"),
+                            updated_at=wf.get("updated_at"),
+                            completed_at=wf.get("completed_at")
+                        )
+                        new_projects[wf_id] = project
+
+                    # Replace projects with fresh data
+                    self.projects = new_projects
+                    # Clean up hidden_projects to only include IDs that still exist
+                    self.hidden_projects = self.hidden_projects & set(new_projects.keys())
+
             except requests.exceptions.ConnectionError:
                 pass  # Server not available
             except Exception as e:
                 pass  # Ignore errors
 
             time.sleep(self.poll_interval)
-
-    def _update_projects(self, workflows: list):
-        """Update projects from API response - API is the only source of truth"""
-        # Build new projects dict from API response only
-        new_projects = {}
-        for wf in workflows:
-            wf_id = wf.get("workflow_id")
-            if not wf_id:
-                continue
-
-            status_data = wf.get("status_data", {})
-            token_data = wf.get("token_data", {})
-
-            project = ProjectState(
-                workflow_id=wf_id,
-                project_folder=wf.get("project_path", ""),
-                workflow_name=wf.get("workflow_name", "default"),
-                status=wf.get("status", "created"),
-                duration=status_data.get("duration"),
-                tones=status_data.get("tones", []),
-                theme=status_data.get("theme"),
-                brightness=status_data.get("brightness"),
-                visual_style=status_data.get("visual_style"),
-                motion_strength=status_data.get("motion_strength"),
-                aesthetic_title=status_data.get("aesthetic_title"),
-                aesthetic_description=status_data.get("aesthetic_description"),
-                aesthetic_emotional_summary=status_data.get("aesthetic_emotional_summary"),
-                idea_title=status_data.get("idea_title"),
-                idea_visual=status_data.get("idea_visual"),
-                idea_emotional_summary=status_data.get("idea_emotional_summary"),
-                current_step=wf.get("current_step"),
-                current_step_name=status_data.get("current_step_name"),
-                last_call_tokens=token_data.get("last_call_tokens"),
-                session_tokens=token_data.get("session_tokens"),
-                total_tokens=token_data.get("total_tokens"),
-                created_at=wf.get("created_at"),
-                updated_at=wf.get("updated_at")
-            )
-
-            new_projects[wf_id] = project
-
-        # Replace projects entirely with API data - no caching
-        self.projects = new_projects
-        # Clean up hidden_projects to only include IDs that still exist
-        self.hidden_projects = self.hidden_projects & set(new_projects.keys())
 
     def _update_ui_loop(self):
         """Background thread to update UI periodically"""
@@ -522,10 +539,20 @@ def main():
         default=2.0,
         help="Polling interval in seconds (default: 2.0)"
     )
+    parser.add_argument(
+        "--hours",
+        type=int,
+        default=48,
+        help="Show workflows updated in last N hours (default: 48)"
+    )
 
     args = parser.parse_args()
 
-    app = StatusServerApp(server_url=args.server_url, poll_interval=args.poll_interval)
+    app = StatusServerApp(
+        server_url=args.server_url,
+        poll_interval=args.poll_interval,
+        hours_filter=args.hours
+    )
     app.run()
 
 

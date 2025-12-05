@@ -1,0 +1,34 @@
+Expand the selected idea into a richly descriptive scene summary that remains strictly faithful to the original concept.
+Your job is to clarify and deepen what is already there — not to invent new content.
+
+{% set idx = state.selected_concept_indices %}
+{% set concept = state.aesthetic_concepts_response[idx[0]][idx[1]] %}
+{% set idea = concept.ideas[idx[2]] %}
+
+- Tone: [{% for t in state.tone_selection %}'{{ t.label }}'{% if not loop.last %}, {% endif %}{% endfor %}], impact to the video: [{% for t in state.tone_selection %}'{{ t.description }}'{% if not loop.last %}, {% endif %}{% endfor %}]
+- Theme: {{ state.theme_selection.label }}, impact to the video: {{ state.theme_selection.description }}
+- Clarifiers
+-- Brightness level: {{ state.brightness_level.label }}, impact to the video: {{ state.brightness_level.description }}
+-- Visual style: {{ state.visual_style.label }}, impact to the video: {{ state.visual_style.description }}
+-- Motion strength: {{ state.motion_strength.label }}, impact to the video: {{ state.motion_strength.description }}
+{{ state.user_direction_section }}
+- Aesthetic
+-- Title: {{ concept.aesthetic_title }}
+-- Visual description: {{ concept.aesthetic_description }}
+-- Emotional summary: {{ concept.aesthetic_emotional_summary }}
+- Idea
+-- Title: {{ idea.title }}
+-- Visual description: {{ idea.visual_description }}
+-- Emotional summary: {{ idea.emotional_summary }}
+-- Camera framing: {{ idea.camera_framing }}
+-- Lighting pallete: {{ idea.lighting_palette }}
+-- Motion emphasis: {{ idea.motion_emphasis }}
+
+
+Please expand this concept into a detailed scene summary following the requirements in the system message.
+
+CRITICAL REMINDERS:
+1. Subject Overview: WHO/WHAT, position in frame, pose/action, orientation, relationship to objects
+2. Subject Details: For PERSON - explicitly state FACE VISIBILITY (not visible / back of head / partial profile / etc.), visible body parts, clothing, hair, hands, silhouette. For OBJECT - visible surfaces, materials, textures, condition.
+3. Object Placement: NAME SPECIFIC OBJECTS - NO generic placeholders
+4. Animation Plan: Use SPECIFIC element names from the Idea, NOT "primary subject" or "atmospheric element"

@@ -30,6 +30,7 @@ class StateManager:
         self.storage_path = storage_path
         self.current_step_id: Optional[str] = None  # Track which step is currently executing
         self.state_step_mapping: Dict[str, str] = {}  # Maps state key -> step_id that created it
+        self._step_config: Dict[str, Any] = {}  # Current step's configuration for $step references
 
         # Load from disk if exists
         if storage_path and os.path.exists(storage_path):
@@ -94,18 +95,44 @@ class StateManager:
         """
         self.current_step_id = step_id
 
+    def set_step_config(self, step_config: Dict[str, Any]) -> None:
+        """
+        Set current step configuration for $step references
+
+        Args:
+            step_config: Step configuration dictionary (the full step object)
+        """
+        self._step_config = step_config or {}
+
+    def get_step_config(self) -> Dict[str, Any]:
+        """
+        Get current step configuration for $step references
+
+        Returns:
+            Current step's configuration dictionary
+        """
+        return self._step_config
+
     def get_state_grouped_by_step(self) -> Dict[str, Dict[str, Any]]:
         """
         Get state variables grouped by the step that created them
 
         Returns:
             Dictionary mapping step_id -> {state variables}
+
+        Raises:
+            ValueError: If a state key has no step_id mapping
         """
         grouped = {}
         for key, value in self.state.items():
             if key.startswith('_'):
                 continue  # Skip internal variables
-            step_id = self.state_step_mapping.get(key, 'unknown')
+            step_id = self.state_step_mapping.get(key)
+            if not step_id:
+                raise ValueError(
+                    f"State key '{key}' has no step_id mapping - "
+                    "this indicates a bug in state management"
+                )
             if step_id not in grouped:
                 grouped[step_id] = {}
             grouped[step_id][key] = value

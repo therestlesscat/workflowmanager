@@ -1,0 +1,73 @@
+{
+  "step_id": "text_overlays",
+  "name": "Step {step_number}: Narrative Text Overlays",
+  "description": "Generate emotional narrative paragraph overlays that complement the visual scene",
+  "modules": [
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/narrative_text_overlays_user.txt",
+            "type": "jinja2"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/text_generation_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_narrative_writer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/narrative_text_overlays_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "jinja2"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "text_sets_response"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.text_sets_response",
+        "schema": {
+          "$ref": "schemas/paragraph_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select a paragraph for text overlay",
+        "multi_select": false,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "selected_paragraph_indices"
+      },
+      "name": "select_paragraph"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "text_sets": "$state.text_sets_response.text_sets",
+          "selected_indices": "$state.selected_paragraph_indices"
+        },
+        "file_path": "narrative_text_overlays.json"
+      }
+    }
+  ]
+}

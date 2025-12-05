@@ -2,6 +2,7 @@
 Keyword History Module - Track aesthetic keywords for duplicate prevention
 
 Uses MongoDB database storage via StateProxy (keyed by workflow_path).
+Single module with mode parameter for load/save operations.
 """
 
 from datetime import datetime, timedelta
@@ -9,35 +10,32 @@ from typing import Dict, Any, List, Optional
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
-class LoadKeywordHistoryModule(ExecutableModule):
+class KeywordHistoryModule(ExecutableModule):
     """
-    Load keyword history and generate exclusion list based on weight and expiry.
+    Unified keyword history module with multiple modes.
 
-    Uses reserved slots approach:
-    - First N slots for selected keywords (sorted by weight)
-    - Remaining slots for generated keywords (sorted by weight)
+    Modes:
+        - load: Load keyword history and generate exclusion list
+        - save_generated: Save keywords from generated aesthetics
+        - save_selected: Update keywords from selected aesthetic to 'selected' status
 
-    Uses database storage via StateProxy (keyed by workflow_path).
-
-    Inputs:
-        - generated_expiry_days: Days until generated keywords expire (default: 5)
-        - selected_expiry_days: Days until selected keywords expire (default: 10)
-        - max_selected_keywords: Max slots for selected keywords (default: 30)
-        - max_generated_keywords: Max slots for generated keywords (default: 20)
-
-    Outputs:
-        - keyword_exclusion_list: Formatted list of keywords to exclude
-        - keyword_stats: Statistics about keyword history
-        - keyword_history: Full history data for later updates
+    Uses database storage via StateProxy (keyed by workflow_template_id, step_id, module_name).
     """
 
     @property
     def module_id(self) -> str:
-        return "history.load_keyword_history"
+        return "history.keyword_history"
 
     @property
     def inputs(self) -> List[ModuleInput]:
         return [
+            ModuleInput(
+                name="mode",
+                type="string",
+                required=True,
+                description="Operation mode: 'load', 'save_generated', or 'save_selected'"
+            ),
+            # Load mode inputs
             ModuleInput(
                 name="generated_expiry_days",
                 type="number",
@@ -72,30 +70,86 @@ class LoadKeywordHistoryModule(ExecutableModule):
                 required=False,
                 default=["setting", "object"],
                 description="Categories to use for exclusion (others are protected)"
+            ),
+            ModuleInput(
+                name="source_module_name",
+                type="string",
+                required=False,
+                description="Module name that saved the keywords (for load mode). If not provided, uses current module name."
+            ),
+            ModuleInput(
+                name="source_step_id",
+                type="string",
+                required=False,
+                description="Step ID where keywords were saved (for load mode). If not provided, uses current step ID."
+            ),
+            # Save mode inputs
+            ModuleInput(
+                name="aesthetics",
+                type="array",
+                required=False,
+                description="List of generated aesthetic concepts with keywords (for save_generated mode)"
+            ),
+            ModuleInput(
+                name="aesthetic",
+                type="object",
+                required=False,
+                description="Selected aesthetic concept with keywords (for save_selected mode)"
+            ),
+            ModuleInput(
+                name="idea",
+                type="object",
+                required=False,
+                description="Selected idea with keywords (for save_selected mode)"
             )
         ]
 
     @property
     def outputs(self) -> List[ModuleOutput]:
         return [
+            # Load mode outputs
             ModuleOutput(
                 name="keyword_exclusion_list",
                 type="string",
-                description="Formatted list of keywords to exclude"
+                description="Formatted list of keywords to exclude (load mode)"
             ),
             ModuleOutput(
                 name="keyword_stats",
                 type="object",
-                description="Statistics about keyword history"
+                description="Statistics about keyword history (load mode)"
             ),
             ModuleOutput(
                 name="keyword_history",
                 type="object",
-                description="Full history data for later updates"
+                description="Full history data for later updates (load mode)"
+            ),
+            # Save mode outputs
+            ModuleOutput(
+                name="saved_count",
+                type="number",
+                description="Number of unique keywords saved/updated (save modes)"
             )
         ]
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+        """Execute based on mode"""
+        mode = inputs.get('mode')
+        if not mode:
+            raise ModuleExecutionError(self.module_id, "Missing required input: mode")
+
+        if mode == 'load':
+            return self._execute_load(inputs, context)
+        elif mode == 'save_generated':
+            return self._execute_save_generated(inputs, context)
+        elif mode == 'save_selected':
+            return self._execute_save_selected(inputs, context)
+        else:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Invalid mode: {mode}. Must be 'load', 'save_generated', or 'save_selected'"
+            )
+
+    def _execute_load(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Load keyword history and generate exclusion list"""
         try:
             generated_expiry_days = self.get_input_value(inputs, 'generated_expiry_days')
@@ -130,11 +184,19 @@ class LoadKeywordHistoryModule(ExecutableModule):
             if exclusion_categories is None:
                 exclusion_categories = ["setting", "object"]
 
-            # Load history from database via StateProxy
-            state = getattr(context, 'state', None)
-            if state and hasattr(state, 'get_keyword_history'):
-                history_data = state.get_keyword_history()
-                context.logger.debug("Loaded keyword history from database")
+            # Load history from database
+            db = getattr(context, 'db', None)
+            workflow_path = getattr(context, 'workflow_path', None)
+            # Use source_step_id if provided, otherwise use current step ID
+            source_step_id = inputs.get('source_step_id')
+            step_id = source_step_id or getattr(context, 'step_id', None)
+            # Use source_module_name if provided, otherwise use current module name
+            source_module_name = inputs.get('source_module_name')
+            module_name = source_module_name or getattr(context, 'current_module_name', None)
+
+            if db and workflow_path:
+                history_data = db.get_keyword_history(workflow_path, step_id, module_name)
+                context.logger.debug(f"Loaded keyword history from database (step: {step_id}, module: {module_name})")
             else:
                 # Fallback to empty history if no database
                 history_data = {"keyword_usage": {}}
@@ -196,7 +258,7 @@ class LoadKeywordHistoryModule(ExecutableModule):
             }
 
             context.logger.info(
-                f"✓ Keyword history loaded: {total_keywords} total, "
+                f"Keyword history loaded: {total_keywords} total, "
                 f"{len(selected_keywords)} selected + {len(generated_keywords)} generated = "
                 f"{len(all_excluded)} excluded"
             )
@@ -204,9 +266,12 @@ class LoadKeywordHistoryModule(ExecutableModule):
             return {
                 "keyword_exclusion_list": exclusion_list,
                 "keyword_stats": stats,
-                "keyword_history": history_data
+                "keyword_history": history_data,
+                "saved_count": 0
             }
 
+        except ModuleExecutionError:
+            raise
         except Exception as e:
             raise ModuleExecutionError(
                 self.module_id,
@@ -214,65 +279,25 @@ class LoadKeywordHistoryModule(ExecutableModule):
                 e
             )
 
-
-class SaveKeywordsFromAestheticsModule(ExecutableModule):
-    """
-    Extract and save keywords from generated aesthetics.
-
-    Accumulates keyword weights and sets expiry based on source type.
-    Uses database storage via StateProxy (keyed by workflow_path).
-
-    Inputs:
-        - aesthetics: List of generated aesthetic concepts (with keywords)
-        - generated_expiry_days: Days until generated keywords expire (default: 5)
-
-    Outputs:
-        - saved_count: Number of unique keywords saved/updated
-    """
-
-    @property
-    def module_id(self) -> str:
-        return "history.save_keywords_from_aesthetics"
-
-    @property
-    def inputs(self) -> List[ModuleInput]:
-        return [
-            ModuleInput(
-                name="aesthetics",
-                type="array",
-                required=True,
-                description="List of generated aesthetic concepts with keywords"
-            ),
-            ModuleInput(
-                name="generated_expiry_days",
-                type="number",
-                required=False,
-                default=5,
-                description="Days until generated keywords expire"
-            )
-        ]
-
-    @property
-    def outputs(self) -> List[ModuleOutput]:
-        return [
-            ModuleOutput(
-                name="saved_count",
-                type="number",
-                description="Number of unique keywords saved/updated"
-            )
-        ]
-
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+    def _execute_save_generated(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Extract keywords from aesthetics and save to history"""
         try:
-            aesthetics = inputs['aesthetics']
+            aesthetics = inputs.get('aesthetics', [])
             expiry_days = self.get_input_value(inputs, 'generated_expiry_days')
 
-            # Get StateProxy for database access
-            state = getattr(context, 'state', None)
-            if not state or not hasattr(state, 'update_keyword'):
+            if not aesthetics:
+                context.logger.debug("No aesthetics provided, skipping keyword save")
+                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+
+            # Get database access
+            db = getattr(context, 'db', None)
+            workflow_path = getattr(context, 'workflow_path', None)
+            step_id = getattr(context, 'step_id', None)
+            module_name = getattr(context, 'current_module_name', self.module_id)
+
+            if not db or not workflow_path:
                 context.logger.warning("No database available, skipping keyword save")
-                return {"saved_count": 0}
+                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
@@ -287,7 +312,7 @@ class SaveKeywordsFromAestheticsModule(ExecutableModule):
                     weight = kw_data.get('weight', 50)
                     category = kw_data.get('category')
                     if keyword:
-                        state.update_keyword(keyword, weight, 'generated', now_str, expires, category)
+                        db.update_keyword(workflow_path, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
                         keywords_updated.add(keyword)
 
                 # Idea-level keywords
@@ -297,12 +322,12 @@ class SaveKeywordsFromAestheticsModule(ExecutableModule):
                         weight = kw_data.get('weight', 50)
                         category = kw_data.get('category')
                         if keyword:
-                            state.update_keyword(keyword, weight, 'generated', now_str, expires, category)
+                            db.update_keyword(workflow_path, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
                             keywords_updated.add(keyword)
 
-            context.logger.info(f"✓ Saved {len(keywords_updated)} keywords from aesthetics")
+            context.logger.info(f"Saved {len(keywords_updated)} keywords from aesthetics")
 
-            return {"saved_count": len(keywords_updated)}
+            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
 
         except Exception as e:
             raise ModuleExecutionError(
@@ -311,64 +336,7 @@ class SaveKeywordsFromAestheticsModule(ExecutableModule):
                 e
             )
 
-
-class UpdateSelectedKeywordsModule(ExecutableModule):
-    """
-    Update keywords from the selected aesthetic to have longer expiry.
-
-    When user selects an aesthetic, its keywords get promoted to "selected"
-    status with longer expiry time.
-
-    Uses database storage via StateProxy (keyed by workflow_path).
-
-    Inputs:
-        - aesthetic: Selected aesthetic concept (with keywords)
-        - idea: Selected idea (with keywords)
-        - selected_expiry_days: Days until selected keywords expire (default: 10)
-
-    Outputs:
-        - updated_count: Number of keywords updated to selected status
-    """
-
-    @property
-    def module_id(self) -> str:
-        return "history.update_selected_keywords"
-
-    @property
-    def inputs(self) -> List[ModuleInput]:
-        return [
-            ModuleInput(
-                name="aesthetic",
-                type="object",
-                required=True,
-                description="Selected aesthetic concept with keywords"
-            ),
-            ModuleInput(
-                name="idea",
-                type="object",
-                required=True,
-                description="Selected idea with keywords"
-            ),
-            ModuleInput(
-                name="selected_expiry_days",
-                type="number",
-                required=False,
-                default=10,
-                description="Days until selected keywords expire"
-            )
-        ]
-
-    @property
-    def outputs(self) -> List[ModuleOutput]:
-        return [
-            ModuleOutput(
-                name="updated_count",
-                type="number",
-                description="Number of keywords updated to selected status"
-            )
-        ]
-
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+    def _execute_save_selected(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Update selected aesthetic's keywords to have longer expiry"""
         try:
             aesthetic = inputs.get('aesthetic')
@@ -378,13 +346,17 @@ class UpdateSelectedKeywordsModule(ExecutableModule):
             # Skip if no aesthetic/idea selected (e.g., retry was requested)
             if not aesthetic or not idea:
                 context.logger.debug("No aesthetic/idea selected, skipping keyword update")
-                return {"updated_count": 0}
+                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
 
-            # Get StateProxy for database access
-            state = getattr(context, 'state', None)
-            if not state or not hasattr(state, 'update_keyword_to_selected'):
+            # Get database access
+            db = getattr(context, 'db', None)
+            workflow_path = getattr(context, 'workflow_path', None)
+            step_id = getattr(context, 'step_id', None)
+            module_name = getattr(context, 'current_module_name', self.module_id)
+
+            if not db or not workflow_path:
                 context.logger.warning("No database available, skipping keyword update")
-                return {"updated_count": 0}
+                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
@@ -410,15 +382,15 @@ class UpdateSelectedKeywordsModule(ExecutableModule):
             for kw_entry in keywords_to_update:
                 keyword = kw_entry['keyword']
                 category = kw_entry['category']
-                state.update_keyword_to_selected(keyword, now_str, expires, category)
+                db.update_keyword_to_selected(workflow_path, step_id, module_name, keyword, now_str, expires, category)
                 keywords_updated.add(keyword)
 
             context.logger.info(
-                f"✓ Updated {len(keywords_updated)} keywords to 'selected' status "
+                f"Updated {len(keywords_updated)} keywords to 'selected' status "
                 f"(expires in {expiry_days} days)"
             )
 
-            return {"updated_count": len(keywords_updated)}
+            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
 
         except Exception as e:
             raise ModuleExecutionError(

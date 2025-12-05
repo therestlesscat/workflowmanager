@@ -36,16 +36,22 @@ class BuildGroupedPromptModule(ExecutableModule):
                 description="Path to shared instructions file (relative to workflow dir)"
             ),
             ModuleInput(
-                name="group_details",
+                name="data",
                 type="object",
-                required=True,
-                description="Group details from select_model_groups module"
+                required=False,
+                description="Raw data object containing groups (preferred with selected_indices)"
             ),
             ModuleInput(
-                name="selected_groups",
+                name="selected_indices",
                 type="array",
-                required=True,
-                description="Array of selected group keys"
+                required=False,
+                description="Array of selected keys/indices to extract from data"
+            ),
+            ModuleInput(
+                name="selected_group_configs",
+                type="array",
+                required=False,
+                description="Array of selected group config objects (legacy)"
             )
         ]
 
@@ -63,8 +69,9 @@ class BuildGroupedPromptModule(ExecutableModule):
         """Execute prompt building"""
         try:
             shared_path = self.get_input_value(inputs, 'shared_instructions_path')
-            group_details = self.get_input_value(inputs, 'group_details')
-            selected_groups = self.get_input_value(inputs, 'selected_groups')
+            data = self.get_input_value(inputs, 'data')
+            selected_indices = self.get_input_value(inputs, 'selected_indices')
+            selected_group_configs = self.get_input_value(inputs, 'selected_group_configs')
 
             # Get workflow directory from context
             workflow_dir = context.services.get('workflow_dir', '.')
@@ -82,17 +89,27 @@ class BuildGroupedPromptModule(ExecutableModule):
 
             context.logger.info(f"Loaded shared instructions from: {shared_path}")
 
-            # Append each selected group's instructions
-            for group_key in selected_groups:
-                if group_key not in group_details:
-                    context.logger.warning(f"Group '{group_key}' not found in group_details, skipping")
-                    continue
+            # Build list of groups to process
+            groups_to_process = []
 
-                group = group_details[group_key]
+            # Preferred: data + selected_indices
+            if data and selected_indices:
+                for idx in selected_indices:
+                    if isinstance(data, dict) and idx in data:
+                        groups_to_process.append((idx, data[idx]))
+                    elif isinstance(data, list) and isinstance(idx, int) and 0 <= idx < len(data):
+                        groups_to_process.append((idx, data[idx]))
+            # Legacy: selected_group_configs array
+            elif selected_group_configs:
+                configs = selected_group_configs if isinstance(selected_group_configs, list) else [selected_group_configs]
+                for group in configs:
+                    groups_to_process.append((group.get('label', 'unknown'), group))
+
+            # Process each group
+            for group_key, group in groups_to_process:
                 prompt_instructions_path = group.get('prompt_instructions')
-
                 if not prompt_instructions_path:
-                    context.logger.warning(f"No prompt_instructions defined for group '{group_key}', skipping")
+                    context.logger.warning(f"No prompt_instructions for group '{group_key}', skipping")
                     continue
 
                 group_full_path = os.path.join(workflow_dir, prompt_instructions_path)
@@ -105,13 +122,11 @@ class BuildGroupedPromptModule(ExecutableModule):
                 with open(group_full_path, 'r', encoding='utf-8') as f:
                     group_instructions = f.read()
 
-                # Append with separator
                 merged_prompt += f"\n\n{group_instructions}"
-
                 context.logger.info(f"Appended instructions for group: {group_key}")
 
             context.logger.info(
-                f"Built merged prompt with {len(selected_groups)} groups "
+                f"Built merged prompt with {len(groups_to_process)} groups "
                 f"({len(merged_prompt)} characters)"
             )
 
