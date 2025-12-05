@@ -36,7 +36,7 @@
       "state": "crashed",
       "started_at": 1763691463.9169168,
       "ended_at": 1763692584.7860181,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "e9350833": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms1",
@@ -74,7 +74,7 @@
       "state": "crashed",
       "started_at": 1763694988.2610815,
       "ended_at": 1763700025.638504,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "61d60e39": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms2",
@@ -112,7 +112,7 @@
       "state": "crashed",
       "started_at": 1763705278.2616203,
       "ended_at": 1763707096.0744374,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "a75a3dae": {
       "project_folder": "D:\\openai\\modular_dev\\workflows\\oms\\projects\\cache_test",
@@ -138,7 +138,7 @@
       "state": "crashed",
       "started_at": 1763702258.1421125,
       "ended_at": null,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "09d7be89": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms3",
@@ -176,7 +176,7 @@
       "state": "crashed",
       "started_at": 1763756985.0878425,
       "ended_at": 1763762189.189697,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "63dcaee0": {
       "project_folder": "D:\\openai\\test10",
@@ -214,7 +214,7 @@
       "state": "crashed",
       "started_at": 1763752835.6857893,
       "ended_at": 1763844096.0415437,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "fb72bf8f": {
       "project_folder": "D:\\OMS\\2025-11-21\\oms4",
@@ -252,7 +252,7 @@
       "state": "crashed",
       "started_at": 1763766770.987988,
       "ended_at": 1763770117.202834,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "e621d39b": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms1",
@@ -290,7 +290,7 @@
       "state": "crashed",
       "started_at": 1763770137.1157224,
       "ended_at": 1763777177.5529974,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "f48f58eb": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms2",
@@ -328,7 +328,7 @@
       "state": "crashed",
       "started_at": 1763777198.871374,
       "ended_at": 1763786054.579955,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "8d72de78": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms3",
@@ -366,7 +366,7 @@
       "state": "crashed",
       "started_at": 1763790971.115854,
       "ended_at": 1763796793.9560843,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "69e484f8": {
       "project_folder": "D:\\OMS\\2025-11-22\\oms4",
@@ -404,7 +404,7 @@
       "state": "crashed",
       "started_at": 1763843178.4046922,
       "ended_at": null,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "2591af7f": {
       "project_folder": "D:\\openai\\test\\test11",
@@ -448,7 +448,7 @@
       "state": "crashed",
       "started_at": 1763845079.7127626,
       "ended_at": 1763845086.9149487,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "6ad0b6ab": {
       "project_folder": "D:\\openai\\test\\test12",
@@ -486,7 +486,7 @@
       "state": "crashed",
       "started_at": 1763866094.1536298,
       "ended_at": 1763868458.745665,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "0dfdae84": {
       "project_folder": "D:\\openai\\test\\test13",
@@ -524,7 +524,7 @@
       "state": "crashed",
       "started_at": 1763868463.5276475,
       "ended_at": null,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "5fbc5f19": {
       "project_folder": "D:\\OMS\\2025-11-23\\oms4",
@@ -562,7 +562,7 @@
       "state": "crashed",
       "started_at": 1763880831.996871,
       "ended_at": 1763881986.9456573,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "d0f18e86": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms1",
@@ -600,7 +600,7 @@
       "state": "crashed",
       "started_at": 1763929828.8071098,
       "ended_at": 1763935093.269687,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "ab9dc070": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms2",
@@ -638,7 +638,7 @@
       "state": "completed",
       "started_at": 1763942636.0380976,
       "ended_at": 1763947507.1778424,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "7bb5da12": {
       "project_folder": "D:\\openai\\test\\test14",
@@ -676,7 +676,7 @@
       "state": "completed",
       "started_at": 1763939532.5613806,
       "ended_at": 1763940185.5957577,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "a2410b79": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms3",
@@ -714,7 +714,7 @@
       "state": "completed",
       "started_at": 1763950542.0910523,
       "ended_at": 1763954971.65829,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "1cf23dfc": {
       "project_folder": "D:\\OMS\\2025-11-24\\oms4",
@@ -752,7 +752,7 @@
       "state": "completed",
       "started_at": 1763960143.5323617,
       "ended_at": 1763960577.415766,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "06079f7a": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms1",
@@ -790,7 +790,7 @@
       "state": "completed",
       "started_at": 1763962516.0525415,
       "ended_at": 1763967577.0661206,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "588b767c": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms2",
@@ -828,7 +828,7 @@
       "state": "completed",
       "started_at": 1764041668.517668,
       "ended_at": 1764045111.268505,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "44e1b546": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms3",
@@ -866,7 +866,7 @@
       "state": "completed",
       "started_at": 1764050740.1961114,
       "ended_at": 1764055672.195026,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "895f192e": {
       "project_folder": "D:\\OMS\\2025-11-25\\oms4",
@@ -904,7 +904,7 @@
       "state": "completed",
       "started_at": 1764055806.9611452,
       "ended_at": 1764103754.4305632,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "462a9b8e": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms1",
@@ -942,7 +942,7 @@
       "state": "completed",
       "started_at": 1764104294.759406,
       "ended_at": 1764112840.557731,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "5f78f3f1": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms2",
@@ -980,7 +980,7 @@
       "state": "completed",
       "started_at": 1764121907.2559938,
       "ended_at": 1764126289.4293454,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "7ab272d7": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms3",
@@ -1019,7 +1019,7 @@
       "state": "completed",
       "started_at": 1764138005.7341268,
       "ended_at": 1764184262.7582636,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "2a7e764e": {
       "project_folder": "D:\\OMS\\2025-11-26\\oms4",
@@ -1057,7 +1057,7 @@
       "state": "completed",
       "started_at": 1764193580.6656284,
       "ended_at": 1764195885.9272704,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "0d607536": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms1",
@@ -1096,7 +1096,7 @@
       "state": "completed",
       "started_at": 1764195907.3444533,
       "ended_at": 1764200377.8148835,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "4cab29a8": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms2",
@@ -1135,7 +1135,7 @@
       "state": "completed",
       "started_at": 1764201193.7460768,
       "ended_at": 1764206931.0322847,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "fa9ab506": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms3",
@@ -1174,7 +1174,7 @@
       "state": "crashed",
       "started_at": 1764207013.0841508,
       "ended_at": null,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "f35ed402": {
       "project_folder": "D:\\OMS\\2025-11-27\\oms4",
@@ -1213,7 +1213,7 @@
       "state": "completed",
       "started_at": 1764273517.7125745,
       "ended_at": 1764274435.509591,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "9ce02b91": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms1",
@@ -1253,7 +1253,7 @@
       "state": "completed",
       "started_at": 1764274691.247309,
       "ended_at": 1764277078.991021,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "3bf15e3c": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms2",
@@ -1293,7 +1293,7 @@
       "state": "completed",
       "started_at": 1764285684.6612964,
       "ended_at": 1764286014.681837,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "c610c2cd": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms3",
@@ -1332,7 +1332,7 @@
       "state": "completed",
       "started_at": 1764287565.9243643,
       "ended_at": 1764291173.7681766,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "cf60fa59": {
       "project_folder": "D:\\OMS\\2025-11-28\\oms4",
@@ -1371,7 +1371,7 @@
       "state": "completed",
       "started_at": 1764291214.2000668,
       "ended_at": 1764297868.4760797,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "62ae04ed": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms1",
@@ -1410,7 +1410,7 @@
       "state": "completed",
       "started_at": 1764297887.9715757,
       "ended_at": 1764300275.7257261,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "836b7550": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms2",
@@ -1450,7 +1450,7 @@
       "state": "completed",
       "started_at": 1764305061.9933178,
       "ended_at": 1764310581.4160798,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "7d9e972a": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms3",
@@ -1490,7 +1490,7 @@
       "state": "completed",
       "started_at": 1764371179.0394955,
       "ended_at": 1764373625.9839914,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "f397fb9d": {
       "project_folder": "D:\\OMS\\2025-11-29\\oms4",
@@ -1530,7 +1530,7 @@
       "state": "completed",
       "started_at": 1764374304.847501,
       "ended_at": 1764378319.5339005,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "c939ff00": {
       "project_folder": "D:\\OMS\\2025-11-30\\oms1",
@@ -1569,7 +1569,7 @@
       "state": "completed",
       "started_at": 1764382585.145971,
       "ended_at": 1764382955.171122,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "1dd1eeb0": {
       "project_folder": "D:\\OMS\\2025-11-30\\oms2",
@@ -1609,7 +1609,7 @@
       "state": "completed",
       "started_at": 1764383516.1152008,
       "ended_at": 1764387038.8071988,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
     },
     "748e7a5e": {
       "project_folder": "D:\\OMS\\2025-11-30\\oms3",
@@ -1646,10 +1646,1310 @@
           }
         ]
       },
-      "state": "active",
+      "state": "crashed",
       "started_at": 1764387059.46709,
       "ended_at": null,
-      "last_updated": 1764389625.3709567
+      "last_updated": 1764977536.9286182
+    },
+    "f83f00f8": {
+      "project_folder": "D:\\OMS\\2025-12-01\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        {
+          "id": 36,
+          "label": "Gentle Longing",
+          "description": "Soft distance, warm pull, hopeful undertone",
+          "tags": {
+            "energy": [
+              {
+                "tag": "low_energy",
+                "value": 60
+              },
+              {
+                "tag": "calm_energy",
+                "value": 40
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 70
+              },
+              {
+                "tag": "cool",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "bittersweet",
+                "value": 50
+              },
+              {
+                "tag": "hopeful",
+                "value": 50
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 70
+              },
+              {
+                "tag": "outer_focus",
+                "value": 30
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 50
+              },
+              {
+                "tag": "airy",
+                "value": 50
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "theme": null,
+      "brightness": null,
+      "visual_style": null,
+      "motion_strength": null,
+      "aesthetic_title": "Balcony with Sleeping Cat",
+      "aesthetic_description": "A compact balcony juts out from an apartment fa\u00e7ade, bordered by a simple metal railing with peeling paint and a narrow ledge. On a thick floor cushion near the wall, a cat curled into a compact, breathing circle naps peacefully. The balcony floor is made of weathered tiles with hairline cracks and slight discoloration, adding visual texture. Vines climb along the wall and railing, dotted with small leaves that move subtly in the wind. A low side crate serves as a table, holding a closed book, a ceramic cup, and a tiny candle in a glass holder, giving the space a lived-in feeling. The exterior wall has visible stucco grain, and neighboring balconies and windows fade softly into the background, creating a sheltered, urban cocoon without grand vistas.",
+      "aesthetic_emotional_summary": "A tender, homebound peace, where being still and present is enough to begin healing.",
+      "idea_title": "Whiskers in the Breeze",
+      "idea_visual": "The view focuses on the cat and the small crate-table beside it. The cat\u2019s fur, patterned with soft stripes or patches, shows clear, cozy texture, rising and falling with slow breaths. A tiny candle on the crate burns with a short, wavering flame inside a smudged glass holder. When a breeze slides through the balcony, the flame leans and dances, while nearby vine leaves flutter gently. The cushion\u2019s fabric is slightly wrinkled, with a subtle pattern. Warm light from inside the apartment spills faintly through a partially open sliding door behind the cat, emphasizing the boundary between interior and exterior spaces.",
+      "idea_emotional_summary": "A sense of shared, wordless comfort, as if simply being near this calm creature softens inner edges.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 86140,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 70374,
+            "completion": 15766,
+            "total": 86140,
+            "cached": 23936
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764527648.1535797,
+      "ended_at": 1764531351.7738855,
+      "last_updated": 1764977536.9286182
+    },
+    "a1e685e5": {
+      "project_folder": "D:\\OMS\\2025-12-01\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        {
+          "id": 31,
+          "label": "Nostalgic Warmth",
+          "description": "Soft haze, memory-glow, gentle emotional depth",
+          "tags": {
+            "energy": [
+              {
+                "tag": "low_energy",
+                "value": 60
+              },
+              {
+                "tag": "calm_energy",
+                "value": 40
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "very_warm",
+                "value": 70
+              },
+              {
+                "tag": "warm",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "bittersweet",
+                "value": 60
+              },
+              {
+                "tag": "tender",
+                "value": 40
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 100
+              }
+            ],
+            "weight": [
+              {
+                "tag": "grounded",
+                "value": 60
+              },
+              {
+                "tag": "heavy",
+                "value": 40
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Gratitude / Appreciation",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Station Reading Seat at Dusk",
+      "aesthetic_description": "On a sheltered outdoor platform area, a wooden-and-metal bench sits beneath a roof with exposed beams and aging paint. The floor is made of concrete slabs with cracks and faint markings, giving texture without becoming industrial. A single traveler in casual clothes sits with a bag at their feet, reading a small book. Behind them, a wall of timetable posters, a vending corner, and signage create layered depth. The sky outside the station frame glows in orange-violet hues, sending a warm dusk wash across surfaces.\nSoft haze blurs the far background: distant buildings suggested by silhouettes and warm windows. Overhead lamps cast gentle pools of yellow light, not harsh, contributing to a cinematic softness. The whole space feels like a transition held still\u2014a place between leaving and arriving, appreciated for its unexpected calm.",
+      "aesthetic_emotional_summary": "A thankful pause amid movement?savoring the rare, ordinary magic of having nowhere else to be for a little while.",
+      "idea_title": "Page-Turning in the Glow",
+      "idea_visual": "The focus rests on the open book in the traveler\u2019s hands; slightly yellowed pages show fine printed text and a frayed bookmark ribbon. A soft beam of dusk light brushes the top edge of the pages, while warm lamp light illuminates the bottom half, creating a visually rich gradient. The wooden slats of the bench beneath show scratches and subtle grain. In the out-of-focus background, the timetable board and a small trash bin anchor the environment. Occasionally, a shadow from a passing figure crosses a distant wall, hinting at life beyond the frame.",
+      "idea_emotional_summary": "Savoring the comfort of a story and the quiet assurance that, for this moment, you are held by routine and time.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 85110,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 62956,
+            "completion": 22154,
+            "total": 85110,
+            "cached": 7936
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764548460.594887,
+      "ended_at": 1764552860.8564813,
+      "last_updated": 1764977536.9286182
+    },
+    "033de6b2": {
+      "project_folder": "D:\\OMS\\2025-12-01\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Thriving"
+      ],
+      "theme": "Positivity / Optimism",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunrise Greenhouse Bloom",
+      "aesthetic_description": "A large city-edge greenhouse at bright morning, its transparent panels catching crisp sunlight that scatters into beams across rows of thriving plants and colorful flowers. Metal frames, hanging planters, and broad beds create gentle geometry, while misting nozzles send fine sprays that catch the light in shimmering arcs. The floor is a mix of pebble paths and damp soil, with gardening tools and clay pots stacked neatly along the edges. The atmosphere feels freshly watered and alive, every surface textured with leaves, petals, and glass, shimmering in the rising warmth.",
+      "aesthetic_emotional_summary": "An energizing sense of renewal and possibility, like stepping into a living engine of growth where everything is quietly pushing toward the light.",
+      "idea_title": "Misting Aisle Radiance",
+      "idea_visual": "Camera faces down a long aisle lined with dense green foliage and colorful flowers on both sides. Overhead, metal frames hold slim mist nozzles that sweep side to side, releasing fine arcs of water. The sunlight streams in from the right, creating bright shafts through the mist, turning droplets into a glittering haze. The gravel path underfoot is dotted with small puddles and scattered petals, with the structure?s framework providing strong linear perspective.",
+      "idea_emotional_summary": "A sense of fresh activation and clarity, like the day is being gently switched on all around you.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 114928,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 73996,
+            "completion": 40932,
+            "total": 114928,
+            "cached": 10240
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764554517.0605624,
+      "ended_at": 1764572556.4073849,
+      "last_updated": 1764977536.9286182
+    },
+    "1e00e6f6": {
+      "project_folder": "D:\\OMS\\2025-12-01\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Reassured"
+      ],
+      "theme": "Purpose / Meaning",
+      "brightness": "Soft Dim",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Subway Stairwell Stillness",
+      "aesthetic_description": "A gently lit stairwell in a subway system becomes a contemplative pause between destinations. The concrete steps show years of use with softened edges, scuff marks, and subtle stains. Metal railings run along both sides, their surfaces dulled and slightly scratched, catching the faint overhead light in broken lines. The walls are textured masonry with muted tiles at the landings, carrying maps and worn signage that suggest direction and purpose. Occasional distant rumbles hint at trains below, while the upper opening shows a muted, overcast sky filtered through railings and city structures above. Sparse commuters drift through, but the scene centers on the grounded geometry of the stairs and the feeling of moving steadily forward.",
+      "aesthetic_emotional_summary": "A quiet, reassuring sense of ongoing movement?life as a series of small, steady steps rather than dramatic leaps.",
+      "idea_title": "Quiet Descent After the Day",
+      "idea_visual": "Viewed from above, the stairs descend in a clean diagonal toward a lower landing, where a muted green EXIT sign glows softly on the wall. A single person moves downward, their shoulders slightly relaxed, coat fabric detailed with folds and seams. The stair edges carry anti-slip strips, subtly darker than the step surface. On the wall, a simple poster with block text adds another layer of detail. Faint stains and varying tones in the concrete reveal years of use, grounding the scene in tangible reality.",
+      "idea_emotional_summary": "The reassurance of heading toward a known path homeward, leaving the day?s noise behind with each step down.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 75164,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 54119,
+            "completion": 21045,
+            "total": 75164,
+            "cached": 11520
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764623145.496326,
+      "ended_at": 1764632250.5564811,
+      "last_updated": 1764977536.9286182
+    },
+    "0a0872ad": {
+      "project_folder": "D:\\OMS\\2025-12-02\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        {
+          "id": 8,
+          "label": "Gentle Growth",
+          "description": "Gradual increase in light and color energy",
+          "tags": {
+            "energy": [
+              {
+                "tag": "calm_energy",
+                "value": 50
+              },
+              {
+                "tag": "moderate_energy",
+                "value": 50
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 70
+              },
+              {
+                "tag": "very_warm",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "hopeful",
+                "value": 60
+              },
+              {
+                "tag": "tender",
+                "value": 40
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 60
+              },
+              {
+                "tag": "outer_focus",
+                "value": 40
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 80
+              },
+              {
+                "tag": "airy",
+                "value": 20
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 60
+              },
+              {
+                "tag": "medium",
+                "value": 40
+              }
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "label": "Clarity",
+          "description": "Defined focus, minimal clutter, bright tone",
+          "tags": {
+            "energy": [
+              {
+                "tag": "calm_energy",
+                "value": 70
+              },
+              {
+                "tag": "moderate_energy",
+                "value": 30
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "cool",
+                "value": 60
+              },
+              {
+                "tag": "neutral_temp",
+                "value": 40
+              }
+            ],
+            "mood": [
+              {
+                "tag": "peaceful",
+                "value": 60
+              },
+              {
+                "tag": "hopeful",
+                "value": 40
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 70
+              },
+              {
+                "tag": "balanced_focus",
+                "value": 30
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 70
+              },
+              {
+                "tag": "airy",
+                "value": 30
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "medium",
+                "value": 60
+              },
+              {
+                "tag": "slow",
+                "value": 40
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Self-Growth / Learning",
+      "brightness": "Warm Gentle",
+      "visual_style": "Minimal Clean",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Quiet Rooftop Steps of Dawn",
+      "aesthetic_description": "On top of a modest building, a small concrete landing with a short set of steps and a simple metal railing becomes a quiet practice space. The skyline is distant and softened; only a few rectilinear building shapes break the horizon. A lone person uses the steps for slow stretches, their movements framed by clear structural lines of the railings and stair edges. The surfaces show subtle texture\u2014faint concrete speckles, thin hairline cracks, and soft shadow bands. Warm pastel colors gently intensify as the sun rises, representing a calm ascent into clarity and self-awareness.",
+      "aesthetic_emotional_summary": "Light, airy resolve and the sense of waking up both body and mind in a simple, uncluttered space.",
+      "idea_title": "Growing Light, Growing Confidence",
+      "idea_visual": "The person now stands side-on, one foot on a higher step, arms out for balance in a gentle pose. The steps\u2019 edges create parallel lines leading into the scene. The surrounding rooftop parapet and a simple access door in the background add architectural structure without clutter. Light now clearly falls from one side, drawing strong but soft-edged shadows on the steps and revealing fine surface texture on metal railings.",
+      "idea_emotional_summary": "A quietly building sense of capability and grounded confidence, with no rush or pressure.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 218362,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 136385,
+            "completion": 81977,
+            "total": 218362,
+            "cached": 23680
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764651447.224682,
+      "ended_at": 1764653107.3424509,
+      "last_updated": 1764977536.9286182
+    },
+    "f948a2dd": {
+      "project_folder": "D:\\OMS\\2025-12-02\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Gentle Courage"
+      ],
+      "theme": "Self-Growth / Learning",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Hilltop Weather Station Study Deck",
+      "aesthetic_description": "A broad wooden deck wraps around a compact weather station hut perched on a grassy hill. The planks are sun-faded with visible grain, knots, and a few old screw heads, bordered by a sturdy waist-high railing of posts and horizontal beams. A cluster of instruments rises from one corner: anemometers, small antennae, and cylindrical sensors mounted on a lattice of metal poles and cables. A simple folding chair and a narrow workbench sit near the hut wall, where charts, a small notebook, and a compact screen device lie neatly arranged. The horizon encircles the scene with distant hills and a patchwork of fields below. Puffy clouds drift slowly across a pale, warm-toned sky. A person moves between the bench and the instruments, checking, noting, and learning from the language of weather in a quiet, practical rhythm.",
+      "aesthetic_emotional_summary": "A sense of grounded curiosity and gentle courage?the willingness to climb to a high, solitary place and patiently learn from the world?s subtle changes.",
+      "idea_title": "Dial Adjustments",
+      "idea_visual": "A portable console rests on the narrow workbench, its surface dotted with round dials, slider switches, and tiny LED indicators. The subject?s hands, sleeves slightly rumpled, twist a knob half a turn, slide a switch, then rest briefly as if listening. The console sits on a small rubber mat, next to a clipped stack of weather printouts and a mechanical pencil. The hut wall behind it shows horizontal wood panels with chipped paint and faint measurement markings scribbled right on the surface. The deck?s planks run perpendicular to the bench, their seams and small imperfections clearly visible along the frame?s edges.",
+      "idea_emotional_summary": "Methodical, hands-on confidence?the quiet pride of learning how to work with complex tools through patience rather than rush.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 75324,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 46992,
+            "completion": 28332,
+            "total": 75324,
+            "cached": 1792
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764653122.2582767,
+      "ended_at": 1764656282.4645557,
+      "last_updated": 1764977536.9286182
+    },
+    "a3f7f23a": {
+      "project_folder": "D:\\OMS\\2025-12-02\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        {
+          "id": 57,
+          "label": "Quiet Hope",
+          "description": "Soft rising tones, understated brightness",
+          "tags": {
+            "energy": [
+              {
+                "tag": "calm_energy",
+                "value": 60
+              },
+              {
+                "tag": "low_energy",
+                "value": 40
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 70
+              },
+              {
+                "tag": "neutral_temp",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "hopeful",
+                "value": 70
+              },
+              {
+                "tag": "peaceful",
+                "value": 30
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 60
+              },
+              {
+                "tag": "outer_focus",
+                "value": 40
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 70
+              },
+              {
+                "tag": "airy",
+                "value": 30
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 70
+              },
+              {
+                "tag": "medium",
+                "value": 30
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Calm Renewal",
+      "brightness": "Warm Gentle",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Hilltop Path with Returning Walker",
+      "aesthetic_description": "A narrow earth path runs along a hill\u2019s crest, bordered by tall, soft grasses and scattered wildflowers. The sky above is broad and open, painted in pale blues and warm creams with a few drifting, gentle clouds. A single person walks slowly along the path, carrying a small satchel, their posture relaxed rather than hurried. Wooden fence posts, uneven and weathered, run alongside part of the trail, connected by a simple rope. In the distance, low hills and tree clusters fade into a hazy, painterly horizon. The light has the warmth of early morning or late afternoon, lending a gentle glow to the grass tips and the walker\u2019s silhouette.",
+      "aesthetic_emotional_summary": "A quiet, hopeful sense of return and renewal, as if each step brings you closer to a softer, kinder version of home.",
+      "idea_title": "Pause at the Fence Line",
+      "idea_visual": "At a bend in the hilltop path, the walker stops and places a hand on a worn wooden post, fingers curling around its cracked surface. The rope between posts sags gently, framing the view of rolling hills and scattered tree clusters beyond. The sky occupies much of the upper frame, vast and softly colored, with slow-moving clouds. The walker stands slightly off-center, their clothes catching a warm edge-light from the sun. Grass along the fence line leans subtly, varying in height and tone, adding depth and detail.",
+      "idea_emotional_summary": "A feeling of expansive calm, like realizing there?s more space and time in your life than you thought.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 74342,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 51449,
+            "completion": 22893,
+            "total": 74342,
+            "cached": 9984
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764701928.235276,
+      "ended_at": 1764705284.5059767,
+      "last_updated": 1764977536.9286182
+    },
+    "f0491ec5": {
+      "project_folder": "D:\\OMS\\2025-12-02\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        {
+          "id": 33,
+          "label": "Bittersweet Light",
+          "description": "Warm-cool harmony, reflective uplift",
+          "tags": {
+            "energy": [
+              {
+                "tag": "calm_energy",
+                "value": 60
+              },
+              {
+                "tag": "low_energy",
+                "value": 40
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 50
+              },
+              {
+                "tag": "cool",
+                "value": 50
+              }
+            ],
+            "mood": [
+              {
+                "tag": "bittersweet",
+                "value": 70
+              },
+              {
+                "tag": "hopeful",
+                "value": 30
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 70
+              },
+              {
+                "tag": "balanced_focus",
+                "value": 30
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 60
+              },
+              {
+                "tag": "grounded",
+                "value": 40
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 70
+              },
+              {
+                "tag": "medium",
+                "value": 30
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Healing / Letting Go",
+      "brightness": "Warm Gentle",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Aurora Over the Snowbound Tree",
+      "aesthetic_description": "In a wide, gently rolling snowfield, a single tree stands at the center, its branches made of translucent, crystalline material that catches ambient light. The snow underfoot is textured with small drifts and ridges, not pristine but unmarked by prints or paths. Above, sheets of aurora in soft greens, pinks, and pale blues drift lazily across the starless sky, veiled by a faint atmospheric haze. From the tree\u2019s branches, small orbs and irregular shards of soft light detach at intervals, slowly rising and dispersing into the overhead glow. Around the base of the tree, smooth stones and faint, icy mounds break up the snow\u2019s surface. The whole scene is painted in a soft, stylized manner with gentle gradients and rounded forms.",
+      "aesthetic_emotional_summary": "An expansive, hushed awe that holds both loneliness and comfort; letting go feels like melting into something vast and beautiful, where nothing is truly lost, only transformed.",
+      "idea_title": "Snowfield Halo",
+      "idea_visual": "Seen from far back, the tree becomes a luminous pillar in the center of a vast, gently undulating snowfield. The snow\u2019s surface carries softly defined ridges, faint drifts, and subtle color shifts where light meets shadow. The aurora curtains stretch horizontally overhead, bending in soft arcs that frame the tree. Scattered stones or low icy outcrops punctuate the foreground, catching traces of colored light. The tree casts a delicate, multi-hued glow onto the surrounding snow, forming a circular halo that shifts as the aurora moves.",
+      "idea_emotional_summary": "A serene, contemplative feeling of being a small but luminous point in a vast world, yet not feeling lost?just peacefully embedded in something larger.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 58798,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 38403,
+            "completion": 20395,
+            "total": 58798,
+            "cached": 0
+          }
+        ]
+      },
+      "state": "crashed",
+      "started_at": 1764708010.9129918,
+      "ended_at": null,
+      "last_updated": 1764977536.9286182
+    },
+    "279e3f54": {
+      "project_folder": "D:\\OMS\\2025-12-03\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Empowered"
+      ],
+      "theme": "Positivity / Optimism",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunlit Studio Resolve",
+      "aesthetic_description": "A spacious, sun-washed creative studio with textured plaster walls, wide wooden tables, and metal shelving filled with neatly arranged supplies. Sunlight streams through large panes of glass (kept out of frame as a defined ?window frame?), casting sharp geometric highlights onto the grain of the floor and the scattered tools of a focused creator. Drafts and color swatches are pinned directly to the wall, alongside small plants in ceramic pots and a standing mirror leaning casually in a corner. The room feels grounded and lived-in, with subtle scuffs on the floor and taped marks on the walls hinting at long-term projects. The style is realistic and detailed, with visible textures in paper fibers, wood grain, and fabric folds, all bathed in bright, confident daylight.",
+      "aesthetic_emotional_summary": "A feeling of self-directed momentum and optimistic focus?the thrill of having a clean slate and the tools to finally make something real.",
+      "idea_title": "Layout of a Bold Plan",
+      "idea_visual": "We see a waist-up view of a person leaning over a broad wooden worktable, their hands spread on large sheets of paper marked with clean geometric shapes and color-coded notes. Sunlight moves across the tabletop, revealing pencil grooves and slight warps in the paper. Behind them, a textured wall carries a grid of taped references and color samples. A couple of shelves hold jars of brushes, rolls of tape, and stacked boxes, while a leafy plant softens one corner. The scene is richly detailed: wood grain, paper edges, and soft fabric of the subject?s shirt all clearly rendered.",
+      "idea_emotional_summary": "Confident, intentional, and hopeful?like the moment when thinking turns into doing and the future feels shaped by your own hands.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 68408,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 38100,
+            "completion": 30308,
+            "total": 68408,
+            "cached": 2432
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764793227.3636947,
+      "ended_at": 1764796100.751594,
+      "last_updated": 1764977536.9286182
+    },
+    "8ff96e89": {
+      "project_folder": "D:\\OMS\\2025-12-03\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        {
+          "id": 32,
+          "label": "Tender Ease",
+          "description": "Diffused warmth, delicate pacing",
+          "tags": {
+            "energy": [
+              {
+                "tag": "low_energy",
+                "value": 70
+              },
+              {
+                "tag": "stillness",
+                "value": 30
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 70
+              },
+              {
+                "tag": "very_warm",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "tender",
+                "value": 70
+              },
+              {
+                "tag": "peaceful",
+                "value": 30
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 70
+              },
+              {
+                "tag": "balanced_focus",
+                "value": 30
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 70
+              },
+              {
+                "tag": "airy",
+                "value": 30
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Self-Compassion / Kindness",
+      "brightness": "Warm Gentle",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Gentle Sleeper Under Patterned Covers",
+      "aesthetic_description": "A small, enclosed bedroom corner contains a low bed set against a textured wall. A figure sleeps curled on their side beneath pastel-patterned covers\u2014florals, stripes, or simple geometric shapes rendered with blended, painterly strokes. The headboard or wall behind may hold a small, simple shelf with two or three objects: a closed book, a tiny plant-free ceramic ornament, perhaps a folded cloth. A woven rug with subtle pattern peeks out from under the bed. The walls have visible brush marks and slight variations in color, and the wooden floorboards or paneling show grain and scuffs. Gentle, warm light settles over everything, suggesting a calm evening where time can slow.",
+      "aesthetic_emotional_summary": "Invites radical softness: the sense that deep rest is not laziness but an act of tender self-compassion.",
+      "idea_title": "Breath in the Blanket",
+      "idea_visual": "The camera looks toward the side of the bed where the sleeping figure\u2019s upper body is suggested by a softened mound under the blanket. The patterned blanket is the star: pastel blues, soft apricot, and cream in simple shapes. A textured wall rises behind a narrow bedside shelf with a closed notebook and a small, smooth figurine. The floorboard edges near the bed show grain and faint shadows. As the loop plays, the blanket slowly lifts and lowers with each breath, causing minor shifts in the pattern and soft creasing near the sleeper\u2019s shoulder and hip. Light gently deepens and lightens within a small range, echoing an inhale and exhale.",
+      "idea_emotional_summary": "Emphasizes safety in vulnerability, whispering that your body is allowed to simply breathe and be.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 54609,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 34860,
+            "completion": 19749,
+            "total": 54609,
+            "cached": 3072
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764801584.8315744,
+      "ended_at": 1764803057.3124468,
+      "last_updated": 1764977536.9286182
+    },
+    "1963cd35": {
+      "project_folder": "D:\\OMS\\2025-12-03\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Grounded Strength"
+      ],
+      "theme": "Inner Strength",
+      "brightness": "Warm Gentle",
+      "visual_style": "Warm Cinematic",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Terraced Ember City",
+      "aesthetic_description": "Deep within a colossal canyon, a city clings to the rock faces in stacked terraces of stone homes, carved walkways, and arched bridges (avoiding any bridge type specified in exclusions). Far below, slow-moving rivers of lava cast an ember-red light upwards, softened by hovering heat haze that never becomes harsh. Buildings have thick stone walls, carved doors, small recessed openings, and networks of ropes and pulley baskets. The rock faces show veins of glowing mineral lines, as if the land itself quietly pulses with energy. The entire composition is grounded by the canyon walls and terraces, with a warm, mythic ambience that feels both harsh and tender.",
+      "aesthetic_emotional_summary": "A visceral sense of drawing strength from deep roots and molten core?power that runs quietly beneath your feet. Despite its scale, the city feels like a warm, protective hearth carved into stone.",
+      "idea_title": "Balcony Over the Ember Flow",
+      "idea_visual": "A solid stone platform juts from the canyon wall, bordered by thick stone blocks acting as a low barrier. A person stands near the edge, their outline warmed by the orange-red light from below. Their hands rest on the stone, fingers spread, feeling the faint vibration of the earth. Below them, the lava river moves slowly between rock banks, its surface cracked and glowing. Above and around, terraced stone homes and carved passageways hug the canyon walls, with small points of warm light at doorways. The rock shows layered strata and glowing mineral veins, reinforcing scale and texture.",
+      "idea_emotional_summary": "Faced with something immense yet steady, the person feels not overwhelmed but connected?drawing courage from the sheer persistence of the world beneath them.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 63321,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 42249,
+            "completion": 21072,
+            "total": 63321,
+            "cached": 2560
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764803132.238503,
+      "ended_at": 1764810682.9360397,
+      "last_updated": 1764977536.9286182
+    },
+    "e5132c3e": {
+      "project_folder": "D:\\OMS\\2025-12-04\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Hopeful"
+      ],
+      "theme": "Hope / Forward Light",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunlit Station Caf? Corner",
+      "aesthetic_description": "Tucked along one side of a large transit concourse, a small caf? counter faces a steady flow of morning travelers. The barista moves calmly behind a polished surface with built-in drip trays, stacked cups, and an organized selection of condiments. Overhead, large glass panels somewhere above the concourse (never fully shown) allow beams of bright light to fall onto the counter, equipment, and tiled floor, creating vivid white highlights and soft gradients. Behind the barista, shelves with neatly arranged cups and a menu board add structure without clutter. The station hall beyond is visible in softer focus: directional signage, columns, and distant silhouettes of people. The environment is richly textured?brushed metal, ceramic, matte plastics?yet composed in a way that keeps the scene stable and realistic.",
+      "aesthetic_emotional_summary": "The caf? corner feels like a warm, efficient oasis in the rush of travel?where a person, a routine, and bright light combine into a small ritual of encouragement for everyone passing through.",
+      "idea_title": "Steam in the Sunbeam",
+      "idea_visual": "On the caf? counter, a single takeout cup with a secure lid rests precisely within a spotlight of morning sun. The polished counter surface shows faint scratches and reflections of overhead shapes. Wisps of steam rise steadily from a small opening, catching the light and turning nearly white where the beam is strongest, then fading into transparency. The barista?s hands occasionally enter the background to arrange other items, but remain out of focus, keeping the cup as the anchor. In the mid-ground, parts of the concourse floor with directional arrows and tile seams are reflected on the counter, giving the scene spatial depth.",
+      "idea_emotional_summary": "The delicate upward movement of steam in the bright beam suggests comfort and quiet motivation, like a warm thought carried gently into a busy morning.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 99119,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 64832,
+            "completion": 34287,
+            "total": 99119,
+            "cached": 2304
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764814254.4173906,
+      "ended_at": 1764822813.2263215,
+      "last_updated": 1764977536.9286182
+    },
+    "8f6ebba0": {
+      "project_folder": "D:\\OMS\\2025-12-04\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        {
+          "id": 34,
+          "label": "Vulnerably Open",
+          "description": "Soft emotional exposure with warm support",
+          "tags": {
+            "energy": [
+              {
+                "tag": "low_energy",
+                "value": 60
+              },
+              {
+                "tag": "calm_energy",
+                "value": 40
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "warm",
+                "value": 70
+              },
+              {
+                "tag": "very_warm",
+                "value": 30
+              }
+            ],
+            "mood": [
+              {
+                "tag": "tender",
+                "value": 60
+              },
+              {
+                "tag": "bittersweet",
+                "value": 40
+              }
+            ],
+            "focus": [
+              {
+                "tag": "inner_focus",
+                "value": 100
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 50
+              },
+              {
+                "tag": "airy",
+                "value": 50
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Self-Compassion / Kindness",
+      "brightness": "Warm Gentle",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Soft Flow",
+      "aesthetic_title": "Glowroot Cavern of Kind Whispers",
+      "aesthetic_description": "This otherworldly cavern is shaped by smooth, gently curving rock walls in warm umber and muted mauve tones, their surfaces subtly striated like flowing water frozen in time. From the ceiling, long, pale roots descend, their fibers softly glowing in pastel jade and soft peach. Clusters of rounded fungi grow along the lower walls and around natural stone ledges, emitting a gentle, bluish luminescence that pools on the textured ground. Shallow depressions in the floor form natural seats; one is lined with a woven blanket and a small cushion. Along a rock shelf, smooth crystals and a simple clay bowl of water reflect the ambient light. The air shimmers faintly with tiny dust-like motes of light, adding a magical stillness.",
+      "aesthetic_emotional_summary": "A protective, enchanted retreat deep within the earth?a place where your worries can be laid down and held in quiet, glowing kindness.",
+      "idea_title": "Listening at the Glowroot",
+      "idea_visual": "The shot frames the person sitting on a natural stone ledge that curves along the wall. Their back gently presses into a hanging curtain of roots that shimmer with pale green and peach light. The person\u2019s head tilts back slightly, eyes closed, hands resting loosely in their lap. Fungal clusters glow softly at their feet, casting round pools of light on the uneven rock floor. The walls arch overhead, their textures catching the glow and deepening into shadowed crevices at the edges.",
+      "idea_emotional_summary": "A sense of leaning into something older and kinder than yourself?letting the earth?s slow pulse wash away inner noise.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 88413,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 59778,
+            "completion": 28635,
+            "total": 88413,
+            "cached": 0
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764828564.721615,
+      "ended_at": 1764829173.2115517,
+      "last_updated": 1764977536.9286182
+    },
+    "22fcfb17": {
+      "project_folder": "D:\\OMS\\2025-12-04\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        {
+          "id": 2,
+          "label": "Peaceful",
+          "description": "Soft lighting, low motion, harmony through stillness",
+          "tags": {
+            "energy": [
+              {
+                "tag": "stillness",
+                "value": 70
+              },
+              {
+                "tag": "low_energy",
+                "value": 30
+              }
+            ],
+            "warmth": [
+              {
+                "tag": "neutral_temp",
+                "value": 50
+              },
+              {
+                "tag": "warm",
+                "value": 50
+              }
+            ],
+            "mood": [
+              {
+                "tag": "peaceful",
+                "value": 100
+              }
+            ],
+            "focus": [
+              {
+                "tag": "balanced_focus",
+                "value": 100
+              }
+            ],
+            "weight": [
+              {
+                "tag": "light",
+                "value": 60
+              },
+              {
+                "tag": "airy",
+                "value": 40
+              }
+            ],
+            "tempo": [
+              {
+                "tag": "slow",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "theme": "Inner Peace",
+      "brightness": "Soft Dim",
+      "visual_style": "Soft Painterly",
+      "motion_strength": "Subtle",
+      "aesthetic_title": "Subway Car Sanctuary",
+      "aesthetic_description": "A single subway car drifts through dark tunnels, its interior rendered in soft painterly strokes. Pale seats with worn fabric line both sides, their stitching and faint scuffs adding grounded texture. Overhead hand straps sway slightly, and metal poles reflect minimal, diffused light in muted silver. The windows are semi-reflective, showing only blurred streaks of motion and vague, hazy suggestions of tiled tunnel walls beyond. In the background, a map panel, small signage, and a digital station display (dimmed and slightly flickering) create visual points of interest without breaking the stillness. The palette leans toward desaturated blues and greens, softened by warm beige seat cushions and the faint amber of interior lights, all slightly underexposed to preserve a cocoon-like calm.",
+      "aesthetic_emotional_summary": "A moving refuge of inward quiet, where gentle mechanical rhythm and dim, steady light create a sense of safety, distance, and soft introspection away from the world.",
+      "idea_title": "Corner Seat Reverie",
+      "idea_visual": "The camera lingers on the end of the car where a lone figure sits by the door on a slightly worn padded seat. The upholstery\u2019s faint pattern and creases catch the soft overhead glow. The person is shown from the side, shoulders relaxed, hands gently folded on their lap. Their face is turned toward the window, where their reflection lingers amid blurred streaks of tunnel tiles and distant lights. Nearby hand straps sway lazily, and a dim route map above them adds subtle texture. Floor scuffs, seat seams, and safety stickers provide tertiary detail without clutter. The painterly style softens harsh edges, making each form slightly blended, as if remembered through a calm memory.",
+      "idea_emotional_summary": "Quiet, self-contained contemplation, like being between destinations both in space and in thought; safe, suspended, and gently untethered from urgency.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 74962,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 53036,
+            "completion": 21926,
+            "total": 74962,
+            "cached": 9728
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764837126.0197802,
+      "ended_at": 1764884923.4266434,
+      "last_updated": 1764977536.9286182
+    },
+    "831941e8": {
+      "project_folder": "D:\\OMS\\2025-12-04\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Lighthearted"
+      ],
+      "theme": "Positivity / Optimism",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Neighborhood Bike Wash",
+      "aesthetic_description": "A modest neighborhood street with low houses, garden walls, and parked bicycles provides a grounded environment. Pavement shows cracks, chalk drawings, and tiny puddles from earlier play. Near a gate, a child has propped up a bike and is washing it with a garden hose. A bucket with sudsy water, a sponge, and an extra helmet sit nearby. Fences, hedges, and house fa?ades with windows and doors add strong vertical and horizontal lines. Bright light creates crisp reflections on wet metal and asphalt, and water arcs through the air, catching small rainbows.",
+      "aesthetic_emotional_summary": "Energetic, carefree positivity?like the joy of simple chores that feel more like play under brilliant sunshine.",
+      "idea_title": "Water Arc Sparkles",
+      "idea_visual": "The camera frames the child in three-quarter view, focusing on the hose nozzle and the bike. As they sweep the spray in a semi-circle, water droplets form a shimmering curtain in front of the bike frame. The pavement underneath glistens with thin water sheets, reflecting bits of sky color and the bike?s bright paint. Nearby, a garden wall with visible bricks, a mailbox, and a small shrub provide textured background shapes. The child?s clothing and helmet add pops of color, while spare water runs toward a drain, forming a tiny, lively stream.",
+      "idea_emotional_summary": "Unrestrained, bubbly joy where even a practical task turns into a game, filled with movement and light.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 54357,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 35998,
+            "completion": 18359,
+            "total": 54357,
+            "cached": 2560
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764884938.9310305,
+      "ended_at": 1764891678.2901807,
+      "last_updated": 1764977536.9286182
+    },
+    "6fae7770": {
+      "project_folder": "D:\\OMS\\2025-12-05\\oms1",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Calm Resolve"
+      ],
+      "theme": "Inner Strength",
+      "brightness": "Balanced Neutral",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Moderate",
+      "aesthetic_title": "Clockwork Garden Plateau",
+      "aesthetic_description": "The garden sits on a wide stone platform bordered by knee-high parapet walls, with no view beyond?only textured stone and intricate machinery. Metal ?plants? grow from circular plates set into the ground: stems made of jointed rods, leaves shaped as overlapping brass segments, and buds formed from overlapping clockwork casings. Between them, small exposed gear clusters and rotating discs follow slow, repeating patterns, all anchored firmly to the plateau. The stone surface bears engraved guide lines and faint oil stains from long use. In one corner, a raised basin contains polished stones that shift gently as an unseen mechanism vibrates below. Diffuse daylight from an unseen sky above gives a soft, balanced illumination that highlights realistic metal surfaces and worn stone textures.",
+      "aesthetic_emotional_summary": "A tranquil sense of perseverance and balance, as if the world?s quiet mechanisms keep turning steadily regardless of external turbulence.",
+      "idea_title": "Petal Gear Unfurl",
+      "idea_visual": "Close-up shot of a single mechanical blossom rooted in a circular base plate inset into the stone floor. Small interlocking gears at the base turn steadily, driving petal segments that lift and rotate outward in a smooth, deliberate pattern. Each petal shows delicate etchings and minor scratches, catching the light differently as it moves. The stone around the base has faint circular wear marks and a thin ring of accumulated dust. In the blurred background, hints of other mechanical plants and the low parapet wall give context without distracting from the central motion.",
+      "idea_emotional_summary": "A gentle, unhurried expression of growth?strength as the quiet certainty that opening can be repeated, again and again.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 67991,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 46461,
+            "completion": 21530,
+            "total": 67991,
+            "cached": 8448
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764901765.1977746,
+      "ended_at": 1764906345.564387,
+      "last_updated": 1764977536.9286182
+    },
+    "a8feef7d": {
+      "project_folder": "D:\\OMS\\2025-12-05\\oms2",
+      "workflow_name": "unnamed",
+      "duration": 30,
+      "tones": [
+        "Soulful Calm"
+      ],
+      "theme": "Acceptance / Surrender",
+      "brightness": "Soft Dim",
+      "visual_style": "Moody Atmospheric",
+      "motion_strength": "Barely Moving",
+      "aesthetic_title": "Harbor Room at Low Tide",
+      "aesthetic_description": "A compact room above an old harbor, its walls lined with weathered wood panels stained by years of salt air. A low futon rests near a small, square window of rippled glass that blurs the darkening silhouettes of moored boats and cranes outside. A shallow cabinet with sliding doors, a short stack of folded blankets, and a small ceramic tray with seashells and keys add texture and life. The floorboards are scuffed and uneven, catching the dim reflection of a single shaded wall sconce that spreads a muted amber halo. Soft dimness dominates, with deep blue-gray shadows nesting in the corners and the faint suggestion of motion from outside reflected on the glass. The air feels thick with the slow rhythm of the tide, the room a quiet container for a soul learning to let things be.",
+      "aesthetic_emotional_summary": "A calm, sea-worn quiet where acceptance feels like resting into something larger and older than yourself?steady, gentle, and unhurried.",
+      "idea_title": "Futon Edge Contemplation",
+      "idea_visual": "Seen in a side profile, the person perches at the futon?s edge, toes resting lightly on the narrow strip of polished wood floor. The camera captures the gentle curvature of their back and the loose fall of their clothing, with the futon and folded blankets forming layered horizontal lines. In the background, the low cabinet with sliding doors bears a couple of small jars and a coiled length of rope. Beyond it all, the glass window shows a watery, defocused smear of deep navy and scattered, trembling hints of color from harbor structures. The room?s ceiling planks converge above, adding depth and a sense of enclosure.",
+      "idea_emotional_summary": "A poised, almost weightless moment of decision where surrender feels like quietly accepting that there?s no rush to move forward.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 60036,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 39777,
+            "completion": 20259,
+            "total": 60036,
+            "cached": 5376
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764907447.7167583,
+      "ended_at": 1764911200.4384727,
+      "last_updated": 1764977536.9286182
+    },
+    "3d1c3b41": {
+      "project_folder": "D:\\OMS\\2025-12-05\\oms3",
+      "workflow_name": "unnamed",
+      "duration": 15,
+      "tones": [
+        "Optimistic"
+      ],
+      "theme": "Hope / Forward Light",
+      "brightness": "Bright Morning",
+      "visual_style": "Realistic Grounded",
+      "motion_strength": "Pronounced",
+      "aesthetic_title": "Sunlit Apartment Balcony Stretch",
+      "aesthetic_description": "A modest apartment balcony juts from a mid-level floor of a residential building, bordered by solid walls and textured rail panels. The floor is a lightly worn surface with faint stains, tiny cracks, and scattered dust, giving it grounded presence. A compact outdoor air-conditioning unit, a foldable drying rack with a few colorful garments, and a small plastic storage crate provide layers of visual detail. Beyond the balcony, nearby facades with windows, awnings, and ledges recede, while the hint of a street below adds depth through passing shadows and moving shapes. Morning light pours in on a steep angle, illuminating the scene with precise highlights that travel slowly as time seems to pass.",
+      "aesthetic_emotional_summary": "An intimate, hopeful start to the day?quiet routine infused with the sense that life outside is wide and welcoming. The balcony becomes a small launchpad for optimistic intentions.",
+      "idea_title": "City Sound Morning",
+      "idea_visual": "The view holds on the balcony floor and outer wall from a low angle, the storage crate and air-conditioning unit in the mid-ground, and the drying rack just touching one side of the frame. Direct sunlight creates strong geometric shapes on the ground where wall and rail cast shadows. On the far wall of a neighboring building, reflections from windows and faint moving highlights hint at traffic or pedestrians. The occasional shadow of a large vehicle glides quickly across the balcony surface and retreats. The curtain inside the apartment trembles slightly near the open doorway, suggesting soft sounds and distant movement just beyond hearing.",
+      "idea_emotional_summary": "A quiet anticipation, as if the world is already in motion and the balcony is an invitation to step into it. The stillness is not empty; it feels like an active pause before engagement.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step 4: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 55489,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 35150,
+            "completion": 20339,
+            "total": 55489,
+            "cached": 0
+          }
+        ]
+      },
+      "state": "completed",
+      "started_at": 1764961865.888932,
+      "ended_at": 1764966874.587592,
+      "last_updated": 1764977536.9286182
+    },
+    "34387547": {
+      "project_folder": "D:\\OMS\\2025-12-05\\oms4",
+      "workflow_name": "unnamed",
+      "duration": 60,
+      "tones": [
+        "Wistful Breeze"
+      ],
+      "theme": "Forgiveness / Release",
+      "brightness": "Soft Dim",
+      "visual_style": "Stylized Ethereal",
+      "motion_strength": "Barely Moving",
+      "aesthetic_title": "Luminous Data River Plaza",
+      "aesthetic_description": "A wide, open plaza is bordered by mid-rise buildings with faceted, light-diffusing facades. Its ground is paved with smooth tiles arranged in subtle concentric circles around a central, shallow channel of liquid-like light that weaves gently through the space. Alongside the channel sit low seating blocks of polished composite, interspersed with sculpted basins where slender trees and hardy plants grow from engineered soil, their trunks wrapped in dim status rings. In the channel itself, streams of luminous particles and holographic koi meander in slow patterns, casting swaying reflections onto the surrounding tiles. Overhead, translucent information banners hang between building faces, displaying scrolling, faintly animated text and patterns. The entire environment is softly lit, with the light channel serving as the emotional heart of the plaza.",
+      "aesthetic_emotional_summary": "A quietly pulsing civic heart where citizens and their digital ghosts intersect, allowing past anxieties to be released into the flowing current of light and data.",
+      "idea_title": "Edge of the River Seats",
+      "idea_visual": "Seen from across the channel, a person sits side-on atop a block, knees drawn slightly inward, shoes close to the shimmering flow. The block?s surface shows tiny scratches and embedded LED strips along its edge. The channel runs between viewer and subject, its moving light painting ripples of color onto the underside of the block and the person?s lower legs. Behind them, a line of trees in engineered basins and a building fa?ade with vertical lighting accents create a layered backdrop. Subtle ambient holographic banners hover above, out of focus but recognizable as soft rectangular glows.",
+      "idea_emotional_summary": "The quiet posture and unfocused gaze toward the stream embody a private act of forgiveness, letting the flow carry away what no longer needs holding.",
+      "current_step": "video_prompt_generation",
+      "current_step_name": "Step {step_number}: Video Prompt Generation",
+      "tmp_historical_prompt_tokens": 0,
+      "tmp_historical_completion_tokens": 0,
+      "tmp_historical_total_tokens": 0,
+      "tmp_historical_tokens_detailed": {
+        "total": 150900,
+        "by_model": [
+          {
+            "model": "gpt-5.1",
+            "prompt": 115980,
+            "completion": 34920,
+            "total": 150900,
+            "cached": 40832
+          }
+        ]
+      },
+      "state": "active",
+      "started_at": 1764968889.6433518,
+      "ended_at": null,
+      "last_updated": 1764977536.9286182
     }
   }
 }
