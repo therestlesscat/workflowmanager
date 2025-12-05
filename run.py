@@ -12,7 +12,7 @@ Arguments:
     --workflow-template    Path to workflow JSON file
     --project-folder       Path to project output folder
     --ai-config           Path to AI config file (default: ai_config.json in project folder)
-    --server-url          URL of workflow API server (default: http://localhost:8000)
+    --server-url          URL of workflow API server (default: http://127.0.0.1:8000)
     --force-new           Force new workflow (ignore saved state)
     -v, --verbose         Enable verbose logging
     --no-color            Disable colored output
@@ -26,6 +26,7 @@ Example:
 """
 
 import argparse
+import logging
 import os
 import sys
 
@@ -58,8 +59,8 @@ def main():
     )
     parser.add_argument(
         "--server-url",
-        default="http://localhost:8000",
-        help="URL of workflow API server (default: http://localhost:8000)"
+        default="http://127.0.0.1:8000",
+        help="URL of workflow API server (default: http://127.0.0.1:8000)"
     )
     parser.add_argument(
         "--force-new",
@@ -69,7 +70,12 @@ def main():
     parser.add_argument(
         "-v", "--verbose",
         action="store_true",
-        help="Enable verbose logging"
+        help="Enable verbose logging (DEBUG level)"
+    )
+    parser.add_argument(
+        "--trace",
+        action="store_true",
+        help="Enable trace logging (very verbose, includes SSE chunks)"
     )
     parser.add_argument(
         "--no-color",
@@ -93,6 +99,24 @@ def main():
     project_folder = args.project_folder
     if not os.path.isabs(project_folder):
         project_folder = os.path.abspath(project_folder)
+
+    # Configure logging based on verbose/trace flags
+    # TRACE level = 5 (below DEBUG = 10)
+    TRACE = 5
+    logging.addLevelName(TRACE, "TRACE")
+
+    if args.trace:
+        logging.basicConfig(
+            level=TRACE,
+            format='%(name)s - %(levelname)s - %(message)s'
+        )
+    elif args.verbose:
+        logging.basicConfig(
+            level=logging.DEBUG,
+            format='%(name)s - %(levelname)s - %(message)s'
+        )
+    else:
+        logging.basicConfig(level=logging.WARNING)
 
     # Import TUI
     from tui import run_workflow_http

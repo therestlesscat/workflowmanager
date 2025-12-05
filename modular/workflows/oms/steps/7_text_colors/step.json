@@ -39,7 +39,7 @@
         "input": [
           {
             "$ref": "prompts/font_stroke_shadow_colors_user.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "output_schema": {
@@ -47,7 +47,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -67,16 +67,21 @@
       }
     },
     {
-      "module_id": "user.select_color_combo",
+      "module_id": "user.select",
       "inputs": {
-        "color_combinations": "$state.text_color_combinations",
-        "title": "Select Text Overlay Color Combination"
+        "data": "$state.text_color_combinations",
+        "schema": {
+          "$ref": "schemas/color_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select a color combination for text overlay",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_combo_number": "selected_color_combo_number",
-        "selected_theme_name": "selected_color_theme_name",
-        "selected_option": "selected_color_option"
-      }
+        "selected_indices": "selected_color_indices"
+      },
+      "name": "select_color_combo"
     },
     {
       "module_id": "io.save_json",
@@ -84,9 +89,7 @@
         "data": {
           "all_combinations": "$state.text_color_combinations",
           "text_placement": "$state.text_placement",
-          "selected_combo_number": "$state.selected_color_combo_number",
-          "selected_theme_name": "$state.selected_color_theme_name",
-          "selected_option": "$state.selected_color_option"
+          "selected_indices": "$state.selected_color_indices"
         },
         "file_path": "text_color_combinations.json"
       }

@@ -1,17 +1,28 @@
+{% set prompts = state.video_prompts.prompts %}
+{% if prompts.motion_2_0 is defined %}
 Motion 2.0 Prompt A:
-{{motion_a}}
+{{ prompts.motion_2_0.prompt_a }}
 
 Motion 2.0 Prompt B:
-{{motion_b}}
+{{ prompts.motion_2_0.prompt_b }}
 
 Motion 2.0 Prompt C:
-{{motion_c}}
+{{ prompts.motion_2_0.prompt_c }}
 
 Motion 2.0 Negative Prompt:
-{{motion_neg}}
-
+{{ prompts.motion_2_0.negative_full }}
+{% endif %}
+{% if prompts.midjourney_animate is defined %}
 Midjourney Animate A:
-{{mj_a}}
+{{ prompts.midjourney_animate.prompt_a }}
 
 Midjourney Animate B:
-{{mj_b}}
+{{ prompts.midjourney_animate.prompt_b }}
+{% endif %}
+{% if prompts.sora is defined %}
+Sora Prompt:
+{{ prompts.sora.prompt }}
+
+Sora Negative:
+{{ prompts.sora.negative }}
+{% endif %}

@@ -12,6 +12,7 @@ import base64
 from datetime import datetime
 from typing import Dict, Any, List
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
+from engine.context_utils import require_step_id, require_module_name, require_step_id_from_metadata
 
 
 class OpenAICallModule(ExecutableModule):
@@ -572,25 +573,29 @@ class OpenAICallModule(ExecutableModule):
             OpenAICallModule.total_completion_tokens += usage["completion_tokens"]
             OpenAICallModule.total_tokens += usage["total_tokens"]
 
-            # Update status display with token usage
-            context.logger.debug(f"About to update status display: model={model}")
+            # Store token usage to database
             try:
-                from engine.workflow_status import get_status_display
-                context.logger.debug("Imported get_status_display")
-                display = get_status_display()
-                context.logger.debug(f"Got display instance: {display}")
-                pt = usage["prompt_tokens"]
-                ct = usage["completion_tokens"]
-                tt = usage["total_tokens"]
-                cached = usage.get("cached_tokens", 0)
-                context.logger.debug(f"Calling display.add_tokens(prompt={pt}, completion={ct}, total={tt}, cached={cached}, model={model})")
-                display.add_tokens(pt, ct, tt, model, cached)
-                context.logger.debug("add_tokens call completed")
+                if hasattr(context, 'db') and context.db:
+                    step_id = require_step_id(context)
+                    step_config = context.state.get_step_config() if hasattr(context, 'state') else {}
+                    step_name = step_config.get('name', step_id)
+                    module_name = require_module_name(context)
+                    module_index = getattr(context, 'current_module_index', 0)
+
+                    context.db.store_token_usage(
+                        workflow_id=context.workflow_id,
+                        step_id=step_id,
+                        step_name=step_name,
+                        module_name=module_name,
+                        module_index=module_index,
+                        model=model,
+                        prompt_tokens=usage.get("prompt_tokens", 0),
+                        completion_tokens=usage.get("completion_tokens", 0),
+                        cached_tokens=usage.get("cached_tokens", 0),
+                        total_tokens=usage.get("total_tokens", 0)
+                    )
             except Exception as e:
-                # Log error for debugging
-                context.logger.debug(f"Failed to update status display with tokens: {e}")
-                import traceback
-                context.logger.debug(traceback.format_exc())
+                context.logger.debug(f"Failed to store token usage: {e}")
 
             # Parse JSON response if output_schema was provided
             parsed_response = cleaned_response
@@ -926,8 +931,8 @@ class OpenAICallModule(ExecutableModule):
             # Get project folder (must exist - no fallback)
             project_folder = context.services['project_folder']
 
-            # Extract step_id from metadata
-            step_id = metadata.get('step_id', 'unknown') if metadata else 'unknown'
+            # Extract step_id from metadata (required)
+            step_id = require_step_id_from_metadata(metadata)
 
             # Create timestamped directory
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")

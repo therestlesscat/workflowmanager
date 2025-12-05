@@ -12,7 +12,7 @@
         "input": [
           {
             "$ref": "prompts/captions_titles_descriptions_user.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "output_schema": {
@@ -20,7 +20,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -30,7 +30,7 @@
           },
           {
             "$ref": "prompts/project_context.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "provider": "openai"
@@ -52,14 +52,19 @@
       "name": "review_titles"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
-        "options": "$state.titles_descriptions_response.descriptions",
-        "prompt": "Generated Descriptions (select one to use):"
+        "data": "$state.titles_descriptions_response",
+        "schema": {
+          "$ref": "schemas/descriptions_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Generated Descriptions (select one to use):",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_option": "selected_description",
-        "index": "selected_description_index"
+        "selected_indices": "selected_description_indices"
       },
       "name": "review_descriptions"
     },

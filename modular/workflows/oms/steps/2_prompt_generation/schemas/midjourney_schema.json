@@ -4,80 +4,88 @@
     "prompts": {
       "type": "object",
       "properties": {
-        "MIDJOURNEY_A": {
+        "midjourney": {
           "type": "object",
-          "description": "Composition-focused prompt segments. KEEP CONCISE - ~100 words total across all segments.",
+          "description": "Midjourney image generation prompts",
           "properties": {
-            "subject": {
-              "type": "string",
-              "description": "20-35 words MAX. Focal point - who/what, pose, orientation, key relationships."
+            "prompt_a": {
+              "type": "object",
+              "description": "Composition-focused prompt segments. KEEP CONCISE - ~100 words total across all segments.",
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "description": "20-35 words MAX. Focal point - who/what, pose, orientation, key relationships."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "15-25 words MAX. Location type, spatial structure, depth layers."
+                },
+                "objects": {
+                  "type": "string",
+                  "description": "15-25 words MAX. Key props, secondary elements. Do NOT repeat from subject."
+                },
+                "motion": {
+                  "type": "string",
+                  "description": "10-20 words MAX. 2-4 motion anchors with active verbs."
+                },
+                "atmosphere": {
+                  "type": "string",
+                  "description": "8-15 words MAX. Lighting, color palette, mood."
+                },
+                "particles": {
+                  "type": "string",
+                  "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
+                }
+              },
+              "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
+              "additionalProperties": false
             },
-            "environment": {
-              "type": "string",
-              "description": "15-25 words MAX. Location type, spatial structure, depth layers."
+            "prompt_b": {
+              "type": "object",
+              "description": "Atmosphere-focused prompt segments. KEEP CONCISE - ~100 words total across all segments.",
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "description": "20-35 words MAX. Focal point with emotional read - who/what, pose, mood."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "15-25 words MAX. Mood first, then location and spatial structure."
+                },
+                "objects": {
+                  "type": "string",
+                  "description": "15-25 words MAX. Props that support emotional tone. Do NOT repeat from subject."
+                },
+                "motion": {
+                  "type": "string",
+                  "description": "10-20 words MAX. Elements suggesting life and movement."
+                },
+                "atmosphere": {
+                  "type": "string",
+                  "description": "8-15 words MAX. Lighting that reinforces mood, color palette."
+                },
+                "particles": {
+                  "type": "string",
+                  "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
+                }
+              },
+              "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
+              "additionalProperties": false
             },
-            "objects": {
+            "prompt_a_prose": {
               "type": "string",
-              "description": "15-25 words MAX. Key props, secondary elements. Do NOT repeat from subject."
+              "description": "Composition-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
             },
-            "motion": {
+            "prompt_b_prose": {
               "type": "string",
-              "description": "10-20 words MAX. 2-4 motion anchors with active verbs."
-            },
-            "atmosphere": {
-              "type": "string",
-              "description": "8-15 words MAX. Lighting, color palette, mood."
-            },
-            "particles": {
-              "type": "string",
-              "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
+              "description": "Atmosphere-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
             }
           },
-          "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
+          "required": ["prompt_a", "prompt_b", "prompt_a_prose", "prompt_b_prose"],
           "additionalProperties": false
-        },
-        "MIDJOURNEY_B": {
-          "type": "object",
-          "description": "Atmosphere-focused prompt segments. KEEP CONCISE - ~100 words total across all segments.",
-          "properties": {
-            "subject": {
-              "type": "string",
-              "description": "20-35 words MAX. Focal point with emotional read - who/what, pose, mood."
-            },
-            "environment": {
-              "type": "string",
-              "description": "15-25 words MAX. Mood first, then location and spatial structure."
-            },
-            "objects": {
-              "type": "string",
-              "description": "15-25 words MAX. Props that support emotional tone. Do NOT repeat from subject."
-            },
-            "motion": {
-              "type": "string",
-              "description": "10-20 words MAX. Elements suggesting life and movement."
-            },
-            "atmosphere": {
-              "type": "string",
-              "description": "8-15 words MAX. Lighting that reinforces mood, color palette."
-            },
-            "particles": {
-              "type": "string",
-              "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
-            }
-          },
-          "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
-          "additionalProperties": false
-        },
-        "MIDJOURNEY_A_PROSE": {
-          "type": "string",
-          "description": "Composition-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
-        },
-        "MIDJOURNEY_B_PROSE": {
-          "type": "string",
-          "description": "Atmosphere-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
         }
       },
-      "required": ["MIDJOURNEY_A", "MIDJOURNEY_B", "MIDJOURNEY_A_PROSE", "MIDJOURNEY_B_PROSE"],
+      "required": ["midjourney"],
       "additionalProperties": false
     }
   },

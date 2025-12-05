@@ -1,43 +1,10 @@
 Titles:
-1. {{t1}}
-2. {{t2}}
-3. {{t3}}
-4. {{t4}}
-5. {{t5}}
-6. {{t6}}
-7. {{t7}}
-8. {{t8}}
-9. {{t9}}
-10. {{t10}}
+{% for title in state.titles_descriptions_response.titles %}
+{{ loop.index }}. {{ title }}
+{% endfor %}
 
 Descriptions (with emojis):
+{% for desc in state.titles_descriptions_response.descriptions %}
 
-1. {{d1_text}} {{d1_emoji}}
-
-2. {{d2_text}} {{d2_emoji}}
-
-3. {{d3_text}} {{d3_emoji}}
-
-4. {{d4_text}} {{d4_emoji}}
-
-5. {{d5_text}} {{d5_emoji}}
-
-6. {{d6_text}} {{d6_emoji}}
-
-7. {{d7_text}} {{d7_emoji}}
-
-8. {{d8_text}} {{d8_emoji}}
-
-9. {{d9_text}} {{d9_emoji}}
-
-10. {{d10_text}} {{d10_emoji}}
-
-11. {{d11_text}} {{d11_emoji}}
-
-12. {{d12_text}} {{d12_emoji}}
-
-13. {{d13_text}} {{d13_emoji}}
-
-14. {{d14_text}} {{d14_emoji}}
-
-15. {{d15_text}} {{d15_emoji}}
+{{ loop.index }}. {{ desc.label }} {{ desc.emojis }}
+{% endfor %}

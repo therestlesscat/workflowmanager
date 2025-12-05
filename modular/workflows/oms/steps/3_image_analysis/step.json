@@ -4,60 +4,45 @@
   "description": "Analyze generated image to extract environment details and motion elements",
   "modules": [
     {
-      "module_id": "display.status_header",
-      "inputs": {
-        "action": "set_step",
-        "step_id": "image_analysis",
-        "step_name": "Step {step_number}: Image Analysis"
-      }
-    },
-    {
       "module_id": "user.file_input",
       "inputs": {
-        "prompt": "Enter image file path (or 'r' for retry options)",
+        "prompt": "Enter image file path",
         "extensions": [
           ".png",
           ".jpg",
           ".jpeg",
           ".webp",
           ".gif"
-        ],
-        "retry_trigger_keyword": "r",
-        "retry_options": {
-          "restart_tone_theme": {
-            "description": "Go back to tone/theme selection"
-          },
-          "restart_aesthetic": {
-            "description": "Go back to previous aesthetic selection"
-          },
-          "restart_prompts": {
-            "description": "Go back to previous image prompt generation"
-          }
-        }
+        ]
       },
       "outputs_to_state": {
         "value": "image_path",
         "filename": "image_filename"
       },
       "retryable": {
-        "enabled": true,
-        "jump_back_options": {
-          "restart_tone_theme": {
-            "description": "Go back to tone/theme selection",
-            "target_step_id": "user_input",
-            "target_module_name": "select_tone"
+        "options": [
+          {
+            "id": "restart_tone_theme",
+            "mode": "jump",
+            "label": "Go back to tone/theme selection",
+            "target_step": "user_input",
+            "target_module": "select_tone"
           },
-          "restart_aesthetic": {
-            "description": "Go back to previous aesthetic selection",
-            "target_step_id": "user_input",
-            "target_module_name": "select_concept"
+          {
+            "id": "restart_aesthetic",
+            "mode": "jump",
+            "label": "Go back to aesthetic selection",
+            "target_step": "user_input",
+            "target_module": "select_concept"
           },
-          "restart_prompts": {
-            "description": "Go back to previous image prompt generation",
-            "target_step_id": "prompt_generation",
-            "target_module_name": "review_prompts"
+          {
+            "id": "restart_prompts",
+            "mode": "jump",
+            "label": "Go back to image prompt generation",
+            "target_step": "prompt_generation",
+            "target_module": "review_prompts"
           }
-        }
+        ]
       }
     },
     {
@@ -82,7 +67,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {

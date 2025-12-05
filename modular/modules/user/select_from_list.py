@@ -10,6 +10,7 @@ from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
     InteractionType, InteractionRequest, InteractionResponse, SelectOption
 )
+from engine.context_utils import require_step_id
 
 
 # ANSI color codes for compatibility highlighting
@@ -489,10 +490,11 @@ class SelectFromListModule(InteractiveModule):
                 raise ValueError("context.step_id is not set - cannot track usage without step_id")
             module_name = getattr(context, 'current_module_name', self.module_id)
 
-            # Try to get from database first (via state proxy)
-            state = getattr(context, 'state', None)
-            if state and hasattr(state, 'get_option_usage'):
-                module_history = state.get_option_usage(step_id, module_name)
+            # Try to get from database first
+            db = getattr(context, 'db', None)
+            workflow_path = getattr(context, 'workflow_path', None)
+            if db and workflow_path:
+                module_history = db.get_option_usage(workflow_path, step_id, module_name)
             else:
                 # Fallback to file-based storage
                 workflow_path = getattr(context, 'workflow_path', None)
@@ -508,6 +510,7 @@ class SelectFromListModule(InteractiveModule):
                 step_history = usage_history.get(step_id, {})
                 module_history = step_history.get(module_name, {})
 
+            # Match options to history
             for i, option in enumerate(options):
                 option_key = _get_option_key(option, history_key_format, is_tabular)
                 last_used = module_history.get(option_key)
@@ -551,6 +554,9 @@ class SelectFromListModule(InteractiveModule):
                     metadata={"_index": i}
                 ))
 
+        # Get retryable config from context (set by workflow processor)
+        retryable = getattr(context, 'retryable', None)
+
         return InteractionRequest(
             interaction_type=InteractionType.SELECT_FROM_LIST,
             interaction_id=f"select_{id(self)}",
@@ -565,11 +571,12 @@ class SelectFromListModule(InteractiveModule):
                 "track_usage": track_usage,
                 "history_file": history_file,
                 "history_key_format": history_key_format,
-                "display_before": display_before
+                "display_before": display_before,
+                "retryable": retryable
             },
             context={
                 "module_id": self.module_id,
-                "step_id": getattr(context, 'step_id', 'unknown')
+                "step_id": require_step_id(context)
             }
         )
 
@@ -692,13 +699,14 @@ class SelectFromListModule(InteractiveModule):
             module_name = getattr(context, 'current_module_name', self.module_id)
             now = datetime.now().isoformat()
 
-            # Try to save to database first (via state proxy)
-            state = getattr(context, 'state', None)
-            if state and hasattr(state, 'update_option_usage'):
+            # Try to save to database first
+            db = getattr(context, 'db', None)
+            workflow_path = getattr(context, 'workflow_path', None)
+            if db and workflow_path:
                 for idx in selected_indices:
                     option = options[idx]
                     option_key = _get_option_key(option, history_key_format, is_tabular)
-                    state.update_option_usage(step_id, module_name, option_key, now)
+                    db.update_option_usage(workflow_path, step_id, module_name, option_key, now)
             else:
                 # Fallback to file-based storage
                 history_file = self.get_input_value(inputs, 'history_file')

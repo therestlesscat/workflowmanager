@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "selectable": true,
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "display": true,
+        "display_label": "Model Group"
+      },
+      "description": {
+        "type": "string",
+        "display": true,
+        "display_label": "Description"
+      },
+      "models": {
+        "type": "array",
+        "display": false
+      },
+      "prompt_instructions": {
+        "type": "string",
+        "display": false
+      },
+      "schema": {
+        "type": "string",
+        "display": false
+      }
+    }
+  }
+}

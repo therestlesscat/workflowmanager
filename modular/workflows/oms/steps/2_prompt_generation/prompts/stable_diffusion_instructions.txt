@@ -1,4 +1,4 @@
-1. STABLE_DIFFUSION_A — Technical Structured Prompt
+1. stable_diffusion.prompt_a — Technical Structured Prompt
 
 CRITICAL AESTHETIC FOUNDATION:
 • The selected Aesthetic and Idea are MANDATORY foundation for this prompt
@@ -57,7 +57,7 @@ IMPORTANT LIMITATIONS:
 • Every element must be self-contained - no cross-references
 • Write in natural descriptive paragraphs, not literal section headers
 
-2. STABLE_DIFFUSION_B — Full Cinematic / Theatrical Description
+2. stable_diffusion.prompt_b — Full Cinematic / Theatrical Description
 
 CRITICAL AESTHETIC FOUNDATION:
 • Begin by grounding the description in the selected Aesthetic and Idea
@@ -97,11 +97,11 @@ IMPORTANT LIMITATIONS:
 • Every element must be self-contained - no cross-references
 • Write as continuous flowing prose, not structured sections
 
-3. STABLE_DIFFUSION_C — Negative Prompt
+3. stable_diffusion.prompt_c — Negative Prompt
 
 CRITICAL CONTEXT:
 • Based on the image description, aesthetic, and style requirements
-• This negative prompt applies to BOTH STABLE_DIFFUSION_A and STABLE_DIFFUSION_B
+• This negative prompt applies to BOTH stable_diffusion.prompt_a and stable_diffusion.prompt_b
 • Negative prompts heavily influence SD output
 
 FORMAT: Comma-separated list of forbidden elements

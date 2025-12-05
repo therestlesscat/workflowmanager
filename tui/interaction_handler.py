@@ -12,10 +12,28 @@ These implementations import the base class from the modular engine.
 """
 
 from typing import Dict, Any, Optional, List, Generator
+import logging
 
 # Import from modular engine
 import sys
 import os
+
+# Add TRACE log level (below DEBUG)
+TRACE = 5
+logging.addLevelName(TRACE, "TRACE")
+
+# Module logger for TUI timing/debug
+_logger = logging.getLogger(__name__)
+
+
+def _trace(self, message, *args, **kwargs):
+    """Log at TRACE level (below DEBUG)"""
+    if self.isEnabledFor(TRACE):
+        self._log(TRACE, message, args, **kwargs)
+
+
+# Add trace method to Logger class
+logging.Logger.trace = _trace
 
 # Set up paths - modular/ needs to be in path for engine.xxx imports to work
 _script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -416,44 +434,27 @@ def run_workflow_cli(
 # HTTP API Client Workflow Runner
 # ============================================================================
 
-def _debug_log(message: str, verbose: bool):
-    """Print debug message if verbose mode is enabled"""
-    if verbose:
-        print(f"{Colors.DIM}[DEBUG] {message}{Colors.RESET}")
+def _debug_log(message: str):
+    """Log debug message"""
+    _logger.debug(f"[DEBUG] {message}")
 
 
-def _debug_request(method: str, url: str, request_body: dict, verbose: bool):
-    """Log API request details in verbose mode"""
-    if verbose:
-        import json
-        print()
-        print(f"{Colors.CYAN}{'=' * 60}{Colors.RESET}")
-        print(f"{Colors.CYAN}[API REQUEST] {method} {url}{Colors.RESET}")
-        print(f"{Colors.DIM}Request body:{Colors.RESET}")
-        # Pretty print but limit long content
-        body_str = json.dumps(request_body, indent=2, default=str)
-        if len(body_str) > 2000:
-            body_str = body_str[:2000] + "\n... (truncated)"
-        print(f"{Colors.DIM}{body_str}{Colors.RESET}")
-        print(f"{Colors.CYAN}{'=' * 60}{Colors.RESET}")
+def _debug_request(method: str, url: str, request_body: dict):
+    """Log API request details"""
+    import json
+    body_str = json.dumps(request_body, indent=2, default=str)
+    if len(body_str) > 2000:
+        body_str = body_str[:2000] + "\n... (truncated)"
+    _logger.debug(f"[API REQUEST] {method} {url}\nRequest body:\n{body_str}")
 
 
-def _debug_response(status_code: int, response_body: dict, elapsed_ms: float, time_since_user_ms: float, verbose: bool):
-    """Log API response details in verbose mode"""
-    if verbose:
-        import json
-        print()
-        print(f"{Colors.YELLOW}{'=' * 60}{Colors.RESET}")
-        print(f"{Colors.YELLOW}[API RESPONSE] Status: {status_code}{Colors.RESET}")
-        print(f"{Colors.YELLOW}Request time: {elapsed_ms:.0f}ms | Time since user response: {time_since_user_ms:.0f}ms{Colors.RESET}")
-        print(f"{Colors.DIM}Response body:{Colors.RESET}")
-        # Pretty print but limit long content (especially options arrays)
-        body_str = json.dumps(response_body, indent=2, default=str)
-        if len(body_str) > 3000:
-            body_str = body_str[:3000] + "\n... (truncated)"
-        print(f"{Colors.DIM}{body_str}{Colors.RESET}")
-        print(f"{Colors.YELLOW}{'=' * 60}{Colors.RESET}")
-        print()
+def _debug_response(status_code: int, response_body: dict, elapsed_ms: float, time_since_user_ms: float):
+    """Log API response details"""
+    import json
+    body_str = json.dumps(response_body, indent=2, default=str)
+    if len(body_str) > 3000:
+        body_str = body_str[:3000] + "\n... (truncated)"
+    _logger.debug(f"[API RESPONSE] Status: {status_code} | Request time: {elapsed_ms:.0f}ms | Time since user: {time_since_user_ms:.0f}ms\nResponse body:\n{body_str}")
 
 
 def _make_request_with_timer(session, method: str, url: str, message: str = "Processing", **kwargs):
@@ -519,14 +520,238 @@ def _make_request_with_timer(session, method: str, url: str, message: str = "Pro
     return response_holder[0]
 
 
+def _stream_sse_request(
+    session,
+    url: str,
+    method: str = 'get',
+    json_data: dict = None,
+    timeout: int = 300,
+    cancel_check_interval: float = 0.1
+) -> dict:
+    """
+    Make a streaming SSE request and process events.
+
+    Shows real-time progress (elapsed time, tokens) while streaming.
+    Returns the final result (interaction request, complete, or error).
+
+    Uses a background thread for reading to allow Ctrl+C interruption.
+
+    Args:
+        session: requests.Session instance
+        url: SSE endpoint URL
+        method: 'get' or 'post'
+        json_data: JSON body for POST requests
+        timeout: Request timeout in seconds
+        cancel_check_interval: How often to check for interrupts (seconds)
+
+    Returns:
+        Dict with 'type' and 'data' from the final event
+    """
+    import time
+    import json as json_module
+
+    start_time = time.time()
+    last_progress = {"tokens": 0, "message": ""}
+    progress_line_active = False  # Track if we have an active progress line
+
+    def _log_debug(msg: str):
+        """Log debug message, clearing progress line first if needed."""
+        nonlocal progress_line_active
+        if progress_line_active:
+            # Clear the progress line before logging
+            print("\r" + " " * 80 + "\r", end='', flush=True)
+            progress_line_active = False
+        _logger.debug(msg)
+
+    def _log_trace(msg: str):
+        """Log trace message (very verbose), clearing progress line first if needed."""
+        nonlocal progress_line_active
+        if _logger.isEnabledFor(TRACE):
+            if progress_line_active:
+                print("\r" + " " * 80 + "\r", end='', flush=True)
+                progress_line_active = False
+            _logger.log(TRACE, msg)
+
+    _log_debug(f"[SSE] Starting request to {url}")
+
+    try:
+        # Make streaming request
+        t_before_request = time.time()
+        if method.lower() == 'post':
+            response = session.post(
+                url,
+                json=json_data,
+                stream=True,
+                headers={"Accept": "text/event-stream"},
+                timeout=timeout
+            )
+        else:
+            response = session.get(
+                url,
+                stream=True,
+                headers={"Accept": "text/event-stream"},
+                timeout=timeout
+            )
+        t_after_request = time.time()
+
+        _log_debug(f"[SSE] HTTP request completed in {(t_after_request - t_before_request)*1000:.0f}ms, status={response.status_code}")
+
+        if response.status_code != 200:
+            return {
+                "type": "error",
+                "data": {"message": f"HTTP {response.status_code}: {response.text}"}
+            }
+
+        _log_debug("[SSE] Connected, waiting for events...")
+
+        # Use a queue and reader thread to allow Ctrl+C interruption
+        # The main thread polls the queue and can be interrupted
+        import queue
+        import threading
+
+        chunk_queue = queue.Queue()
+        reader_done = threading.Event()
+        reader_error = [None]
+
+        def read_chunks():
+            """Background thread that reads chunks and puts them in queue."""
+            try:
+                for chunk in response.iter_content(chunk_size=None, decode_unicode=True):
+                    if chunk:
+                        chunk_queue.put(chunk)
+                chunk_queue.put(None)  # Signal end of stream
+            except Exception as e:
+                reader_error[0] = e
+                chunk_queue.put(None)
+            finally:
+                reader_done.set()
+
+        reader_thread = threading.Thread(target=read_chunks, daemon=True)
+        reader_thread.start()
+
+        # Parse SSE events from queue
+        buffer = ""
+        event_type = None
+        event_data = None
+
+        while True:
+            try:
+                # Poll queue with timeout to allow Ctrl+C
+                chunk = chunk_queue.get(timeout=cancel_check_interval)
+            except queue.Empty:
+                # No chunk yet, show waiting indicator and continue
+                elapsed = time.time() - start_time
+                if not progress_line_active:
+                    print(f"\r{Colors.CYAN}Waiting... {elapsed:.1f}s{Colors.RESET}", end='', flush=True)
+                continue
+
+            if chunk is None:
+                # End of stream
+                break
+
+            _log_trace(f"[SSE] Received chunk: {repr(chunk[:50]) if len(chunk) > 50 else repr(chunk)}")
+
+            buffer += chunk
+
+            # Process complete lines from buffer
+            while "\n" in buffer:
+                line, buffer = buffer.split("\n", 1)
+                line = line.rstrip("\r")  # Handle \r\n
+
+                # Skip SSE comments (ping messages)
+                if line.startswith(":"):
+                    _log_debug("[SSE] Received ping")
+                    continue
+
+                if line.startswith("event:"):
+                    event_type = line[6:].strip()
+                    _log_trace(f"[SSE] Event type: {event_type}")
+
+                elif line.startswith("data:"):
+                    try:
+                        event_data = json_module.loads(line[5:].strip())
+                    except json_module.JSONDecodeError:
+                        event_data = {"raw": line[5:].strip()}
+
+                    # Process the event
+                    if event_type == "progress":
+                        # Update progress display - clear line first, then print
+                        tokens = event_data.get("tokens", event_data.get("completion_tokens", 0))
+                        message = event_data.get("message", "Processing")
+                        elapsed_ms = event_data.get("elapsed_ms", int((time.time() - start_time) * 1000))
+
+                        # Clear entire line with ANSI escape, then print progress
+                        # \x1b[2K clears the line, \r moves cursor to start
+                        if tokens > 0:
+                            print(f"\x1b[2K\r{Colors.CYAN}{message}... {elapsed_ms/1000:.1f}s | Tokens: {tokens}{Colors.RESET}", end='', flush=True)
+                        else:
+                            print(f"\x1b[2K\r{Colors.CYAN}{message}... {elapsed_ms/1000:.1f}s{Colors.RESET}", end='', flush=True)
+                        progress_line_active = True
+
+                        last_progress = {"tokens": tokens, "message": message}
+
+                    elif event_type == "started":
+                        step_id = event_data.get("step_id", "")
+                        _log_debug(f"[SSE] Started: step={step_id}")
+
+                    elif event_type in ("interaction", "complete", "error", "cancelled"):
+                        # Clear the progress line
+                        if progress_line_active:
+                            print("\x1b[2K\r", end='', flush=True)
+                            progress_line_active = False
+
+                        _log_debug(f"[SSE] Received final event: {event_type}")
+
+                        # Close response and return
+                        try:
+                            response.close()
+                        except Exception:
+                            pass
+                        return {"type": event_type, "data": event_data}
+
+                elif line == "":
+                    # Empty line separates events, reset for next event
+                    event_type = None
+                    event_data = None
+
+        # Check for reader error
+        if reader_error[0]:
+            raise reader_error[0]
+
+        # If we exit the loop without a final event, something went wrong
+        if progress_line_active:
+            print("\r" + " " * 80 + "\r", end='', flush=True)
+        return {"type": "error", "data": {"message": "Stream ended unexpectedly"}}
+
+    except KeyboardInterrupt:
+        print("\r" + " " * 80 + "\r", end='', flush=True)
+        print(f"{Colors.YELLOW}Cancelling request...{Colors.RESET}")
+        # Close the response to signal server to stop
+        try:
+            response.close()
+        except Exception:
+            pass
+        return {"type": "cancelled", "data": {"reason": "user_interrupt"}}
+
+    except Exception as e:
+        print("\r" + " " * 80 + "\r", end='', flush=True)
+        # Close the response on error too
+        try:
+            response.close()
+        except Exception:
+            pass
+        return {"type": "error", "data": {"message": str(e)}}
+
+
 def run_workflow_http(
     workflow_path: str,
     project_folder: str,
-    server_url: str = "http://localhost:8000",
+    server_url: str = "http://127.0.0.1:8000",
     ai_config_path: Optional[str] = None,
     verbose: bool = False,
     use_colors: bool = True,
-    force_new: bool = False
+    force_new: bool = False,
+    use_streaming: bool = True
 ) -> bool:
     """
     Run a workflow using the HTTP REST API.
@@ -542,6 +767,7 @@ def run_workflow_http(
         verbose: Enable verbose output (includes API request/response logging)
         use_colors: Enable colored output
         force_new: Force new workflow even if one exists
+        use_streaming: Use SSE streaming for real-time progress and cancellation support
 
     Returns:
         True if workflow completed successfully, False otherwise
@@ -549,9 +775,28 @@ def run_workflow_http(
     import requests
     import json
     import time
+    from urllib3.util.retry import Retry
+    from requests.adapters import HTTPAdapter
 
-    # Create a session for connection pooling (reuses TCP connections)
+    # Create a session with connection pooling and keep-alive
     session = requests.Session()
+
+    # Configure connection pool with keep-alive to prevent dropped connections
+    # This reduces the ~2s delay from TCP reconnection when idle
+    adapter = HTTPAdapter(
+        pool_connections=1,
+        pool_maxsize=1,
+        max_retries=Retry(total=0),  # Don't retry on errors (we handle that ourselves)
+        pool_block=False
+    )
+    session.mount('http://', adapter)
+    session.mount('https://', adapter)
+
+    # Set keep-alive headers
+    session.headers.update({
+        'Connection': 'keep-alive',
+        'Keep-Alive': 'timeout=300'  # Request 5 min keep-alive from server
+    })
 
     # Resolve paths
     workflow_path = os.path.abspath(workflow_path)
@@ -620,8 +865,7 @@ def run_workflow_http(
                                 print("Invalid choice. Please enter 'r' or 'f'.")
             except Exception as e:
                 # If check fails, continue without prompting
-                if verbose:
-                    print(f"Could not check for existing workflow: {e}")
+                _logger.debug(f"Could not check for existing workflow: {e}")
 
         # Start workflow
         print(f"\nStarting workflow for project: {project_folder}")
@@ -637,7 +881,7 @@ def run_workflow_http(
         # Track time since last user response (starts from workflow start)
         last_user_response_time = time.time()
 
-        _debug_request("POST", f"{server_url}/workflow/start", start_request, verbose)
+        _debug_request("POST", f"{server_url}/workflow/start", start_request)
         request_start = time.time()
 
         response = _make_request_with_timer(
@@ -651,12 +895,12 @@ def run_workflow_http(
         time_since_user_ms = (time.time() - last_user_response_time) * 1000
 
         if response.status_code != 200:
-            _debug_response(response.status_code, {"error": response.text}, elapsed_ms, time_since_user_ms, verbose)
+            _debug_response(response.status_code, {"error": response.text}, elapsed_ms, time_since_user_ms)
             print(f"Error starting workflow: {response.text}")
             return False
 
         result = response.json()
-        _debug_response(response.status_code, result, elapsed_ms, time_since_user_ms, verbose)
+        _debug_response(response.status_code, result, elapsed_ms, time_since_user_ms)
 
         workflow_id = result.get("workflow_id")
         print(f"Workflow ID: {workflow_id}")
@@ -666,8 +910,7 @@ def run_workflow_http(
         while True:
             status = result.get("status")
 
-            if verbose:
-                print(f"{Colors.DIM}[Status: {status}]{Colors.RESET}")
+            _logger.debug(f"[Status: {status}]")
 
             if status == "completed":
                 print()
@@ -728,12 +971,17 @@ def run_workflow_http(
                 # Handle interaction using existing CLI handler
                 try:
                     user_response = interaction_handler.handle(engine_request)
+                    t_after_input = time.time()
+                    _logger.debug(f"[TIMING] User input received at {t_after_input}")
                 except KeyboardInterrupt:
                     print("\n\nCancelled by user")
                     return False
 
                 # Convert response to API format
+                t0 = time.time()
                 api_response = _convert_engine_to_api_response(user_response)
+                t1 = time.time()
+                _logger.debug(f"[TIMING] _convert_engine_to_api_response: {(t1-t0)*1000:.0f}ms")
 
                 # Record time of user response for timing
                 last_user_response_time = time.time()
@@ -744,37 +992,83 @@ def run_workflow_http(
                     "interaction_id": interaction.get("interaction_id"),
                     "response": api_response.model_dump()
                 }
+                t2 = time.time()
+                _logger.debug(f"[TIMING] Build respond_request: {(t2-t1)*1000:.0f}ms")
 
-                _debug_request("POST", f"{server_url}/workflow/respond", respond_request, verbose)
+                _debug_request("POST", f"{server_url}/workflow/respond", respond_request)
                 request_start = time.time()
+                time_since_input = (request_start - t_after_input) * 1000
+                _logger.debug(f"[TIMING] About to send request - {time_since_input:.0f}ms since user input")
 
-                # Make request with timer display
-                resp = _make_request_with_timer(
-                    session, 'post', f"{server_url}/workflow/respond",
-                    message="Processing",
-                    json=respond_request,
-                    timeout=300
-                )
-                t_post = time.time()
+                # Show immediate feedback that we're processing
+                print(f"\r{Colors.CYAN}Processing...{Colors.RESET}", end='', flush=True)
 
-                elapsed_ms = (t_post - request_start) * 1000
-                time_since_user_ms = (t_post - last_user_response_time) * 1000
+                if use_streaming:
+                    # Use SSE streaming for real-time progress and cancellation support
+                    sse_result = _stream_sse_request(
+                        session,
+                        f"{server_url}/workflow/{workflow_id}/stream/respond",
+                        method='post',
+                        json_data=respond_request,
+                        timeout=300
+                    )
 
-                if verbose:
-                    print(f"{Colors.DIM}[DEBUG] request took: {elapsed_ms:.0f}ms{Colors.RESET}")
+                    t_post = time.time()
+                    elapsed_ms = (t_post - request_start) * 1000
 
-                if resp.status_code != 200:
-                    _debug_response(resp.status_code, {"error": resp.text}, elapsed_ms, time_since_user_ms, verbose)
-                    print(f"{Colors.RED}Error sending response: {resp.text}{Colors.RESET}")
-                    return False
+                    if sse_result["type"] == "error":
+                        print(f"{Colors.RED}Error: {sse_result['data'].get('message')}{Colors.RESET}")
+                        return False
+                    elif sse_result["type"] == "cancelled":
+                        print(f"{Colors.YELLOW}Request cancelled{Colors.RESET}")
+                        return False
+                    elif sse_result["type"] == "interaction":
+                        # Convert SSE response to expected format
+                        result = {
+                            "status": "awaiting_input",
+                            "workflow_id": workflow_id,
+                            "interaction_request": sse_result["data"]
+                        }
+                    elif sse_result["type"] == "complete":
+                        result = {
+                            "status": "completed",
+                            "workflow_id": workflow_id,
+                            "result": sse_result["data"]
+                        }
+                    else:
+                        result = {
+                            "status": sse_result["type"],
+                            "workflow_id": workflow_id
+                        }
 
-                t_json_start = time.time()
-                result = resp.json()
-                t_json_end = time.time()
-                if verbose:
-                    print(f"{Colors.DIM}[DEBUG] resp.json() took: {(t_json_end-t_json_start)*1000:.0f}ms{Colors.RESET}")
+                    _logger.debug(f"[DEBUG] SSE request took: {elapsed_ms:.0f}ms")
 
-                _debug_response(resp.status_code, result, elapsed_ms, time_since_user_ms, verbose)
+                else:
+                    # Use traditional blocking request
+                    resp = _make_request_with_timer(
+                        session, 'post', f"{server_url}/workflow/respond",
+                        message="Processing",
+                        json=respond_request,
+                        timeout=300
+                    )
+                    t_post = time.time()
+
+                    elapsed_ms = (t_post - request_start) * 1000
+                    time_since_user_ms = (t_post - last_user_response_time) * 1000
+
+                    _logger.debug(f"[DEBUG] request took: {elapsed_ms:.0f}ms")
+
+                    if resp.status_code != 200:
+                        _debug_response(resp.status_code, {"error": resp.text}, elapsed_ms, time_since_user_ms)
+                        print(f"{Colors.RED}Error sending response: {resp.text}{Colors.RESET}")
+                        return False
+
+                    t_json_start = time.time()
+                    result = resp.json()
+                    t_json_end = time.time()
+                    _logger.debug(f"[DEBUG] resp.json() took: {(t_json_end-t_json_start)*1000:.0f}ms")
+
+                    _debug_response(resp.status_code, result, elapsed_ms, time_since_user_ms)
 
             elif status == "processing":
                 # Workflow is still processing in background - poll for status
@@ -798,8 +1092,7 @@ def run_workflow_http(
 
                             if new_status != "processing":
                                 # Status changed - fetch full response with interaction_request
-                                if verbose:
-                                    print(f"{Colors.DIM}[Status changed to: {new_status}]{Colors.RESET}")
+                                _logger.debug(f"[Status changed to: {new_status}]")
 
                                 # The status endpoint returns limited info, so we need to
                                 # use the full status_result which should have all details
@@ -833,9 +1126,7 @@ def run_workflow_http(
 
     except Exception as e:
         print(f"\n{Colors.RED}Error: {e}{Colors.RESET}")
-        if verbose:
-            import traceback
-            traceback.print_exc()
+        _logger.exception(f"Workflow error: {e}")
         return False
 
 
@@ -1077,6 +1368,134 @@ class CLIInteractionHandler(InteractionHandler):
         except (ValueError, IndexError):
             return "  "
 
+    def _format_display_string(self, display_format: str, item: dict) -> str:
+        """
+        Format a display string with field substitution and special syntax.
+
+        Supports:
+        - {field_name} - replaced with field value
+        - {field_name:20} - replaced with field value, padded/truncated to 20 chars
+        - [color:{field_name}] - replaced with color swatch + hex value
+        """
+        import re
+
+        result = display_format
+
+        # First, handle [color:field] syntax
+        color_pattern = r'\[color:\{(\w+)\}\]'
+        for match in re.finditer(color_pattern, result):
+            field_name = match.group(1)
+            hex_value = item.get(field_name, '')
+            if hex_value:
+                swatch = self._hex_to_ansi_swatch(hex_value)
+                replacement = f"{swatch} {hex_value}"
+            else:
+                replacement = "     "
+            result = result.replace(match.group(0), replacement)
+
+        # Then, handle regular {field} and {field:width} substitution
+        field_pattern = r'\{(\w+)(?::(\d+))?\}'
+        for match in re.finditer(field_pattern, result):
+            field_name = match.group(1)
+            width = int(match.group(2)) if match.group(2) else None
+            value = str(item.get(field_name, '')) if item.get(field_name) is not None else ''
+            if width:
+                value = value.ljust(width)[:width]  # pad or truncate to width
+            result = result.replace(match.group(0), value, 1)
+
+        return result
+
+    def _display_review_content(self, data: Any, schema: dict, indent: int = 0) -> None:
+        """
+        Recursively display content for review mode using schema.
+        Handles nested objects with display_format support.
+        """
+        prefix = "  " * indent
+
+        # If no schema, just display the data directly
+        if not schema:
+            if isinstance(data, dict):
+                for key, value in data.items():
+                    display_label = key.replace('_', ' ').title()
+                    if isinstance(value, dict):
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._display_review_content(value, {}, indent + 1)
+                    elif isinstance(value, str):
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._log(f"{prefix}  {value}")
+                    else:
+                        self._log(f"{prefix}{display_label}: {value}")
+            elif isinstance(data, str):
+                self._log(f"{prefix}{data}")
+            else:
+                self._log(f"{prefix}{data}")
+            return
+
+        schema_type = schema.get('type', 'object')
+        properties = schema.get('properties', {})
+        display_format = schema.get('display_format')
+
+        # If this object has a display_format, use it to format the whole object
+        if display_format and isinstance(data, dict):
+            formatted = self._format_display_string(display_format, data)
+            self._log(f"{prefix}{formatted}")
+            return
+
+        # Handle object type - iterate through properties
+        if schema_type == 'object' and isinstance(data, dict):
+            for key, prop_schema in properties.items():
+                if not prop_schema.get('display', True):
+                    continue
+
+                value = data.get(key)
+                if value is None:
+                    continue
+
+                prop_type = prop_schema.get('type', 'string')
+                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+                prop_display_format = prop_schema.get('display_format')
+
+                if prop_type == 'object' and isinstance(value, dict):
+                    # Check if this object has display_format
+                    if prop_display_format:
+                        formatted = self._format_display_string(prop_display_format, value)
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._log(f"{prefix}  {formatted}")
+                    else:
+                        # Recurse into nested object
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._display_review_content(value, prop_schema, indent + 1)
+                elif prop_type == 'array' and isinstance(value, list):
+                    self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                    for idx, item in enumerate(value, 1):
+                        self._log(f"{prefix}  [{idx}] {item}")
+                elif isinstance(value, str):
+                    if prop_schema.get('highlight', False):
+                        self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {value}{Colors.RESET}")
+                    else:
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._log(f"{prefix}  {value}")
+                else:
+                    self._log(f"{prefix}{display_label}: {value}")
+
+            # Also display any data keys not in schema (for flexibility)
+            for key, value in data.items():
+                if key not in properties and value is not None:
+                    display_label = key.replace('_', ' ').title()
+                    if isinstance(value, dict):
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._display_review_content(value, {}, indent + 1)
+                    elif isinstance(value, str):
+                        self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
+                        self._log(f"{prefix}  {value}")
+                    else:
+                        self._log(f"{prefix}{display_label}: {value}")
+
+        elif isinstance(data, str):
+            self._log(f"{prefix}{data}")
+        else:
+            self._log(f"{prefix}{data}")
+
     # ========================================================================
     # Schema-based rendering helpers
     # ========================================================================
@@ -1211,8 +1630,39 @@ class CLIInteractionHandler(InteractionHandler):
         selectable_items = []
         schema_type = schema.get('type')
 
+        # Debug logging
+        self._log(f"[DEBUG] Schema type: {schema_type}")
+        self._log(f"[DEBUG] Data type: {type(data).__name__}")
+        if isinstance(data, dict):
+            self._log(f"[DEBUG] Data keys: {list(data.keys())[:5]}")
+        if isinstance(schema, dict):
+            props = schema.get('properties', {})
+            self._log(f"[DEBUG] Schema properties: {list(props.keys())[:5]}")
+
         if schema_type == 'object':
             properties = schema.get('properties', {})
+            additional_props = schema.get('additionalProperties', {})
+            is_root_selectable = schema.get('selectable', False)
+
+            # Handle object with additionalProperties (dynamic keys) that is selectable
+            # E.g., model_groups where keys are 'sora', 'midjourney', etc.
+            if is_root_selectable and additional_props and isinstance(data, dict):
+                item_schema = additional_props
+                for idx, (key, item_data) in enumerate(data.items()):
+                    # Get display label from item data or key
+                    label = key.replace('_', ' ').title()
+                    if isinstance(item_data, dict):
+                        label = item_data.get('label', label)
+
+                    self._log(f"\n{Colors.YELLOW}{len(selectable_items) + 1}.{Colors.RESET} {Colors.BOLD}{label}{Colors.RESET}")
+                    self._display_schema_fields(item_data, item_schema, indent=1)
+
+                    selectable_items.append({
+                        'indices': key,  # Use key directly (not wrapped in list) for object selection
+                        'data': item_data,
+                        'label': label
+                    })
+                return selectable_items
 
             for key, prop_schema in properties.items():
                 if prop_schema.get('type') != 'array':
@@ -1224,33 +1674,47 @@ class CLIInteractionHandler(InteractionHandler):
                 items_schema = prop_schema.get('items', {})
                 is_selectable = prop_schema.get('selectable', False)
                 display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+                display_format = prop_schema.get('display_format')
 
                 # Check if this array has nested selectable children
                 has_nested_selectable = self._has_nested_selectable(items_schema)
 
-                for parent_idx, parent_item in enumerate(array_data):
-                    # Display parent header
+                # Show section header for this array
+                if array_data:
                     self._log("")
-                    if parent_idx > 0:
-                        self._log("-" * 60)
-                    self._log(f"{Colors.BOLD}{display_label} {parent_idx + 1}:{Colors.RESET}")
+                    self._log(f"{Colors.BOLD}── {display_label} ──{Colors.RESET}")
 
-                    # Display parent fields
-                    self._display_schema_fields(parent_item, items_schema, indent=1)
-
+                for item_idx, item in enumerate(array_data):
                     if is_selectable and not has_nested_selectable:
-                        # Parent level is selectable
+                        # Array items are directly selectable
+                        # Use [key, idx] for multi-source selection (e.g., ['planned', 0])
+                        self._log(f"\n{Colors.YELLOW}{len(selectable_items) + 1}.{Colors.RESET}")
+                        if display_format and isinstance(item, dict):
+                            # Use display_format template with special syntax support
+                            formatted = self._format_display_string(display_format, item)
+                            self._log(f"  {formatted}")
+                        else:
+                            self._display_schema_fields(item, items_schema, indent=1)
                         selectable_items.append({
-                            'indices': [parent_idx],
-                            'data': parent_item,
-                            'label': f"{display_label} {parent_idx + 1}"
+                            'indices': [key, item_idx],
+                            'data': item,
+                            'label': f"{display_label} {item_idx + 1}"
                         })
                     elif has_nested_selectable:
+                        # Display parent header
+                        self._log("")
+                        self._log(f"{Colors.BOLD}{display_label} {item_idx + 1}:{Colors.RESET}")
+                        self._display_schema_fields(item, items_schema, indent=1)
                         # Find and display nested selectable items
                         child_items = self._display_nested_selectable(
-                            parent_item, items_schema, [parent_idx], len(selectable_items) + 1
+                            item, items_schema, [key, item_idx], len(selectable_items) + 1
                         )
                         selectable_items.extend(child_items)
+                    else:
+                        # Just display, not selectable
+                        self._log("")
+                        self._log(f"{Colors.BOLD}{display_label} {item_idx + 1}:{Colors.RESET}")
+                        self._display_schema_fields(item, items_schema, indent=1)
 
         elif schema_type == 'array':
             # Root is array
@@ -1305,11 +1769,17 @@ class CLIInteractionHandler(InteractionHandler):
             display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
 
             if is_selectable:
+                display_format = prop_schema.get('display_format')
                 self._log("")
                 for child_idx, child_item in enumerate(array_data):
                     item_num = start_number + len(selectable_items)
                     self._log(f"  {Colors.YELLOW}{item_num}.{Colors.RESET}")
-                    self._display_schema_fields(child_item, items_schema, indent=2)
+                    if display_format and isinstance(child_item, dict):
+                        # Use display_format template for the item
+                        formatted = self._format_display_string(display_format, child_item)
+                        self._log(f"    {formatted}")
+                    else:
+                        self._display_schema_fields(child_item, items_schema, indent=2)
 
                     selectable_items.append({
                         'indices': parent_indices + [child_idx],
@@ -1333,14 +1803,37 @@ class CLIInteractionHandler(InteractionHandler):
         for key, prop_schema in properties.items():
             if not prop_schema.get('display', False):
                 continue
+
+            # Handle arrays with display: true (e.g., sentences with display_format: join)
             if prop_schema.get('type') == 'array':
-                continue  # Skip arrays, handled separately
+                # Skip selectable arrays - they are handled separately in _display_nested_selectable
+                if prop_schema.get('selectable', False):
+                    continue
+
+                array_data = item.get(key, []) if isinstance(item, dict) else []
+                if array_data:
+                    display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+                    display_format = prop_schema.get('display_format', 'list')
+
+                    if display_format == 'join':
+                        # Join array items into a single line
+                        joined = ' '.join(str(v) for v in array_data)
+                        if prop_schema.get('highlight', False):
+                            self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {joined}{Colors.RESET}")
+                        else:
+                            self._log(f"{prefix}{display_label}: {joined}")
+                    else:
+                        # Display as numbered list
+                        self._log(f"{prefix}{display_label}:")
+                        for idx, val in enumerate(array_data, 1):
+                            self._log(f"{prefix}  [{idx}] {val}")
+                continue
 
             value = item.get(key, '') if isinstance(item, dict) else ''
             if value:
                 display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                # Highlight if it's a summary/title field
-                if 'title' in key.lower() or 'summary' in key.lower():
+                # Highlight if schema specifies highlight: true
+                if prop_schema.get('highlight', False):
                     self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {value}{Colors.RESET}")
                 else:
                     self._log(f"{prefix}{display_label}: {value}")
@@ -1388,6 +1881,238 @@ class CLIInteractionHandler(InteractionHandler):
                 self._log(line)
 
         self._log("")
+
+    # ========================================================================
+    # Retryable config helpers
+    # ========================================================================
+
+    def _display_retryable_options(self, retryable: dict, group_names: List[str] = None) -> tuple:
+        """
+        Display options from retryable config.
+
+        Returns:
+            tuple: (shortcut_map, numbered_options)
+            - shortcut_map: dict mapping shortcuts to options (e.g., {'r': {...}})
+            - numbered_options: list of options that need numbered display
+        """
+        if not retryable:
+            return {}, []
+
+        options = retryable.get('options', [])
+        default_option = retryable.get('default_option')
+        shortcut_map = {}
+        numbered_options = []
+
+        for opt in options:
+            opt_id = opt.get('id', '')
+            label = opt.get('label', opt_id)
+            shortcut = opt.get('shortcut')
+            mode = opt.get('mode', 'continue')
+
+            # Build display text
+            is_default = (opt_id == default_option)
+
+            if shortcut:
+                # Option with shortcut (like 'r' for retry)
+                shortcut_map[shortcut.lower()] = opt
+                if is_default:
+                    self._log(f"  {Colors.YELLOW}{shortcut}{Colors.RESET} - {label} {Colors.DIM}(default){Colors.RESET}")
+                else:
+                    self._log(f"  {Colors.YELLOW}{shortcut}{Colors.RESET} - {label}")
+            elif mode == 'continue' and is_default:
+                # Default continue option (Enter key)
+                self._log(f"  {Colors.DIM}Enter - {label}{Colors.RESET}")
+            else:
+                # Numbered option
+                numbered_options.append(opt)
+
+        return shortcut_map, numbered_options
+
+    def _display_retryable_numbered_options(self, numbered_options: List[dict], start_num: int) -> dict:
+        """
+        Display numbered options and return mapping.
+
+        Returns:
+            dict: mapping from number to option
+        """
+        number_map = {}
+        for i, opt in enumerate(numbered_options, start_num):
+            label = opt.get('label', opt.get('id', ''))
+            self._log(f"  {i}. {label}")
+            number_map[i] = opt
+        return number_map
+
+    def _handle_retryable_input(
+        self,
+        user_input: str,
+        retryable: dict,
+        shortcut_map: dict,
+        number_map: dict,
+        interaction_id: str,
+        group_names: List[str] = None
+    ) -> Optional[InteractionResponse]:
+        """
+        Handle user input against retryable options.
+
+        Returns:
+            InteractionResponse if input matches a retryable option, None otherwise
+        """
+        if not retryable:
+            return None
+
+        default_option = retryable.get('default_option')
+        options = retryable.get('options', [])
+
+        # Handle empty input (Enter key) - check for default option
+        if not user_input and default_option:
+            for opt in options:
+                if opt.get('id') == default_option:
+                    return self._create_retryable_response(opt, interaction_id, group_names)
+
+        # Check shortcut map
+        if user_input.lower() in shortcut_map:
+            opt = shortcut_map[user_input.lower()]
+            return self._create_retryable_response(opt, interaction_id, group_names)
+
+        # Check number map
+        try:
+            num = int(user_input)
+            if num in number_map:
+                opt = number_map[num]
+                return self._create_retryable_response(opt, interaction_id, group_names)
+        except ValueError:
+            pass
+
+        return None
+
+    def _create_retryable_response(
+        self,
+        opt: dict,
+        interaction_id: str,
+        group_names: List[str] = None
+    ) -> InteractionResponse:
+        """Create an InteractionResponse based on retryable option."""
+        mode = opt.get('mode', 'continue')
+        opt_id = opt.get('id', '')
+
+        if mode == 'continue':
+            return InteractionResponse(
+                interaction_id=interaction_id,
+                value="accepted"
+            )
+
+        elif mode == 'retry':
+            feedback_config = opt.get('feedback', {})
+            feedback = ""
+
+            if feedback_config.get('enabled', False):
+                feedback = self._collect_retryable_feedback(feedback_config, group_names)
+
+            # Determine which groups to retry
+            retry_groups = group_names if group_names else []
+
+            return InteractionResponse(
+                interaction_id=interaction_id,
+                retry_requested=True,
+                retry_feedback=feedback,
+                retry_groups=retry_groups
+            )
+
+        elif mode == 'jump':
+            target = opt.get('target_module') or opt.get('target_step') or opt_id
+            return InteractionResponse(
+                interaction_id=interaction_id,
+                jump_back_requested=True,
+                jump_back_target=target
+            )
+
+        # Unknown mode, treat as continue
+        return InteractionResponse(
+            interaction_id=interaction_id,
+            value="accepted"
+        )
+
+    def _collect_retryable_feedback(
+        self,
+        feedback_config: dict,
+        group_names: List[str] = None
+    ) -> str:
+        """Collect feedback based on feedback config."""
+        if not feedback_config.get('enabled', False):
+            return ""
+
+        prompt_text = feedback_config.get('prompt', 'Enter your feedback:')
+        default_message = feedback_config.get('default_message', '')
+        per_group = feedback_config.get('per_group', False)
+        single_feedback_for_all = feedback_config.get('single_feedback_for_all', True)
+
+        # Show feedback collection UI
+        self._log("")
+        self._log("-" * 60)
+        self._log("Feedback Options:")
+        self._log(f"  {Colors.YELLOW}1.{Colors.RESET} Provide feedback")
+        self._log(f"  {Colors.DIM}Enter - Continue without feedback{Colors.RESET}")
+        self._log("-" * 60)
+
+        choice = self._prompt("> ").strip()
+
+        if choice != "1":
+            # No feedback - return default message if any
+            if default_message:
+                self._log(f"{Colors.DIM}Using default feedback...{Colors.RESET}")
+            return default_message
+
+        # Collect feedback
+        if per_group and group_names and not single_feedback_for_all:
+            # Per-group feedback
+            collected = {}
+            for group in group_names:
+                self._log("")
+                self._log(f"Enter feedback for {group.upper()}:")
+                self._log(f"{Colors.DIM}(Press Escape+Enter or Ctrl+D when done, or Enter to skip){Colors.RESET}")
+
+                feedback = self._get_multiline_input()
+                if feedback:
+                    collected[group] = feedback
+                    self._log(f"{Colors.GREEN}✓ Feedback recorded for {group.upper()}{Colors.RESET}")
+
+            if collected:
+                return "\n".join([f"[{g}]: {fb}" for g, fb in collected.items()])
+            return default_message
+        else:
+            # Single feedback for all
+            self._log("")
+            self._log(prompt_text)
+            self._log(f"{Colors.DIM}(Press Escape+Enter or Ctrl+D when done){Colors.RESET}")
+            self._log("")
+
+            feedback = self._get_multiline_input()
+
+            if feedback:
+                self._log(f"{Colors.GREEN}✓ Feedback recorded{Colors.RESET}")
+                return feedback
+
+            if default_message:
+                self._log(f"{Colors.DIM}Using default feedback...{Colors.RESET}")
+            return default_message
+
+    def _get_multiline_input(self) -> str:
+        """Get multiline input from user."""
+        try:
+            from prompt_toolkit import prompt as pt_prompt
+            from prompt_toolkit.key_binding import KeyBindings
+
+            kb = KeyBindings()
+
+            @kb.add('escape', 'enter')
+            @kb.add('c-d')
+            def _(event):
+                event.current_buffer.validate_and_handle()
+
+            result = pt_prompt("> ", multiline=True, key_bindings=kb)
+            return result.strip()
+        except ImportError:
+            return input("> ").strip()
 
     def handle(self, request: InteractionRequest) -> InteractionResponse:
         """Route to appropriate handler based on interaction type"""
@@ -1534,24 +2259,24 @@ class CLIInteractionHandler(InteractionHandler):
                 color = Colors.RESET
                 suffix = ""
 
-                # Compatibility coloring (takes precedence)
+                # Compatibility coloring (takes precedence for color)
                 if show_compatibility and 'compatibility' in metadata:
                     compat = metadata['compatibility']
                     color = compat.get('color', Colors.RESET)
                     score = compat.get('score', 0)
                     suffix = f" [{int(score)}%]"
 
-                # Usage time coloring (if no compatibility)
-                elif track_usage and 'usage' in metadata:
+                # Usage time - can be shown alongside compatibility
+                if track_usage and 'usage' in metadata:
                     usage = metadata['usage']
                     time_ago = usage.get('time_ago', '')
                     last_used = usage.get('last_used', '')
 
-                    # Get time-based color
-                    if last_used:
+                    # Get time-based color only if no compatibility color
+                    if not (show_compatibility and 'compatibility' in metadata) and last_used:
                         color = self._get_time_based_color(last_used)
                     if time_ago:
-                        suffix = f" (last: {time_ago})"
+                        suffix += f" (last: {time_ago})"
 
                 # Build display line based on display_type (or fallback to key detection)
                 display_type = metadata.get('display_type', '')
@@ -1600,17 +2325,25 @@ class CLIInteractionHandler(InteractionHandler):
                     line = f"  {color}{i}. {opt.label}{suffix}{Colors.RESET}"
                     self._log(line)
 
-            # Display extra options (like retry, jump back)
-            extra_start = len(request.options) + 1
-            for i, opt in enumerate(request.extra_options, extra_start):
-                self._log(f"  {i}. {opt.label}")
+            # Get retryable config and display options
+            retryable = display_data.get('retryable')
+            shortcut_map = {}
+            number_map = {}
 
-            total_options = len(request.options) + len(request.extra_options)
+            if retryable:
+                self._log("")
+                shortcut_map, numbered_options = self._display_retryable_options(retryable)
+                number_map = self._display_retryable_numbered_options(
+                    numbered_options,
+                    len(request.options) + 1
+                )
+
+            total_options = len(request.options)
             is_multi = request.max_selections > 1
 
             # Build input prompt
             if is_multi:
-                input_prompt = f"Select option(s) (1-{total_options}, comma-separated): "
+                input_prompt = f"Select option(s) (1-{total_options}, space or comma-separated): "
             elif request.default_selection is not None:
                 input_prompt = f"Select option (1-{total_options}) [{request.default_selection + 1}]: "
             else:
@@ -1619,7 +2352,16 @@ class CLIInteractionHandler(InteractionHandler):
             while True:
                 user_input = self._prompt(input_prompt)
 
-                # Handle default
+                # Check retryable options first
+                if retryable:
+                    retryable_response = self._handle_retryable_input(
+                        user_input, retryable, shortcut_map, number_map,
+                        request.interaction_id
+                    )
+                    if retryable_response:
+                        return retryable_response
+
+                # Handle default selection for Enter key (if no retryable default matched)
                 if not user_input and request.default_selection is not None and not is_multi:
                     idx = request.default_selection
                     if 0 <= idx < len(request.options):
@@ -1638,57 +2380,37 @@ class CLIInteractionHandler(InteractionHandler):
                 # Parse selection(s)
                 try:
                     if is_multi:
-                        if ',' in user_input:
-                            selections = [int(s.strip()) for s in user_input.split(',')]
-                        else:
-                            selections = [int(s) for s in user_input.split()]
+                        selected_indices = self._parse_multi_selection(user_input, total_options)
+                        if not selected_indices:
+                            self._log_warning("No valid selections. Please try again.")
+                            continue
                     else:
-                        selections = [int(user_input)]
+                        idx = int(user_input) - 1
+                        if idx < 0 or idx >= total_options:
+                            self._log_warning(f"Selection is out of range (1-{total_options}).")
+                            continue
+                        selected_indices = [idx]
 
-                    # Validate and process
-                    selected_indices = []
+                    # Process selected indices
                     selected_options = []
+                    final_indices = []
 
-                    for sel in selections:
-                        if sel < 1 or sel > total_options:
-                            self._log_warning(f"Selection {sel} is out of range (1-{total_options}).")
-                            selected_indices = []
-                            break
-
-                        idx = sel - 1
+                    for idx in selected_indices:
                         if idx < len(request.options):
-                            # Regular option
                             opt = request.options[idx]
-                            selected_indices.append(idx)
+                            final_indices.append(idx)
                             selected_options.append({
                                 "id": opt.id,
                                 "label": opt.label,
                                 "description": opt.description,
                                 "metadata": opt.metadata
                             })
-                        else:
-                            # Extra option (retry, jump back, etc.)
-                            extra_idx = idx - len(request.options)
-                            extra_opt = request.extra_options[extra_idx]
 
-                            # Check if it's a jump back option
-                            if extra_opt.id.startswith("restart_") or "jump" in extra_opt.id.lower():
-                                return InteractionResponse(
-                                    interaction_id=request.interaction_id,
-                                    jump_back_requested=True,
-                                    jump_back_target=extra_opt.id
-                                )
-                            elif extra_opt.id in ["retry", "refine"]:
-                                return InteractionResponse(
-                                    interaction_id=request.interaction_id,
-                                    retry_requested=True
-                                )
-
-                    if selected_indices:
+                    if final_indices:
                         value = selected_options[0]["label"] if len(selected_options) == 1 else ", ".join(o["label"] for o in selected_options)
                         return InteractionResponse(
                             interaction_id=request.interaction_id,
-                            selected_indices=selected_indices,
+                            selected_indices=final_indices,
                             selected_options=selected_options,
                             value=value
                         )
@@ -1706,6 +2428,10 @@ class CLIInteractionHandler(InteractionHandler):
                                      schema: dict, multi_select: bool, mode: str) -> InteractionResponse:
         """Handle selection using JSON Schema with display hints."""
         try:
+            # Get retryable config from display_data
+            display_data = request.display_data or {}
+            retryable = display_data.get('retryable')
+
             # Display title
             self._log("")
             self._log(request.title or request.prompt or "Make a selection")
@@ -1725,38 +2451,50 @@ class CLIInteractionHandler(InteractionHandler):
             self._log("=" * 80)
             self._log("")
 
-            if multi_select:
-                self._log(f"Select items (e.g., '1,3,5' or '1-3'), or 'r' to retry")
+            # Display options based on retryable config or defaults
+            shortcut_map = {}
+            number_map = {}
+
+            if retryable:
+                # Show selection prompt based on config
+                if multi_select:
+                    self._log(f"Select items (e.g., '1 3 5' or '1,3,5' or '1-3')")
+                else:
+                    self._log(f"Select 1-{len(selectable_items)}")
+
+                # Display retryable options
+                self._log("")
+                shortcut_map, numbered_options = self._display_retryable_options(retryable)
+                number_map = self._display_retryable_numbered_options(
+                    numbered_options,
+                    len(selectable_items) + 1
+                )
             else:
-                self._log(f"Select 1-{len(selectable_items)}, or 'r' to retry")
+                # No retryable config - simple selection only
+                if multi_select:
+                    self._log(f"Select items (e.g., '1 3 5' or '1,3,5' or '1-3')")
+                else:
+                    self._log(f"Select 1-{len(selectable_items)}")
+
             self._log("")
 
             # Get user selection
             while True:
                 user_input = self._prompt("> ").strip()
 
+                # Check retryable options first
+                if retryable:
+                    retryable_response = self._handle_retryable_input(
+                        user_input, retryable, shortcut_map, number_map,
+                        request.interaction_id
+                    )
+                    if retryable_response:
+                        return retryable_response
+
+                # Empty input with no default option
                 if not user_input:
                     self._log_warning("Please make a selection.")
                     continue
-
-                # Check for retry
-                if user_input.lower() == 'r':
-                    feedback = self._get_retry_feedback()
-                    return InteractionResponse(
-                        interaction_id=request.interaction_id,
-                        retry_requested=True,
-                        retry_feedback=feedback
-                    )
-
-                # Check for extra options (jump back, etc.)
-                if request.extra_options:
-                    for opt in request.extra_options:
-                        if user_input.lower() == opt.id.lower():
-                            return InteractionResponse(
-                                interaction_id=request.interaction_id,
-                                jump_back_requested=True,
-                                jump_back_target=opt.id
-                            )
 
                 # Parse selection
                 try:
@@ -1777,11 +2515,23 @@ class CLIInteractionHandler(InteractionHandler):
                     for idx in selected_indices:
                         item = selectable_items[idx]
                         selected_data.append(item['data'])
+                        # item['indices'] can be: string (object key), int, or list (nested)
                         result_indices.append(item['indices'])
 
-                    # For single select, flatten indices
+                    # For single select with list indices, flatten to the list
+                    # For single select with string/int indices, keep as-is in a list
+                    # Result format:
+                    #   - Object key selection: ['sora', 'midjourney'] or ['sora'] (single)
+                    #   - Array index selection: [0, 2] or [0] (single)
+                    #   - Nested selection: [[0, 1], [1, 2]] or [0, 1] (single, flattened)
                     if not multi_select and len(result_indices) == 1:
-                        result_indices = result_indices[0]
+                        item_indices = result_indices[0]
+                        # If it's a list (nested indices like [parent, child]), flatten it
+                        if isinstance(item_indices, list):
+                            result_indices = item_indices
+                        else:
+                            # Keep as single-element list for consistency
+                            result_indices = [item_indices]
 
                     return InteractionResponse(
                         interaction_id=request.interaction_id,
@@ -1835,6 +2585,7 @@ class CLIInteractionHandler(InteractionHandler):
         """Handle selection from structured/hierarchical data with proper formatting"""
         try:
             display_data = request.display_data or {}
+            retryable = display_data.get('retryable')
 
             # Check for new schema-based format
             schema = display_data.get('schema')
@@ -1915,26 +2666,40 @@ class CLIInteractionHandler(InteractionHandler):
 
             self._log("=" * 80)
             self._log("")
-            self._log(f"Select 1-{len(all_children)}, or 'r' to retry")
+
+            # Display options based on retryable config
+            shortcut_map = {}
+            number_map = {}
+
+            if retryable:
+                self._log(f"Select 1-{len(all_children)}")
+                self._log("")
+                shortcut_map, numbered_options = self._display_retryable_options(retryable)
+                number_map = self._display_retryable_numbered_options(
+                    numbered_options,
+                    len(all_children) + 1
+                )
+            else:
+                self._log(f"Select 1-{len(all_children)}")
+
             self._log("")
 
             # Get user selection
             while True:
                 user_input = self._prompt("> ")
 
+                # Check retryable options first
+                if retryable:
+                    retryable_response = self._handle_retryable_input(
+                        user_input, retryable, shortcut_map, number_map,
+                        request.interaction_id
+                    )
+                    if retryable_response:
+                        return retryable_response
+
                 if not user_input:
                     self._log_warning("Please select an option.")
                     continue
-
-                # Check for 'r' shortcut for retry
-                if user_input.lower() == 'r':
-                    # Show feedback options
-                    feedback = self._get_retry_feedback()
-                    return InteractionResponse(
-                        interaction_id=request.interaction_id,
-                        retry_requested=True,
-                        retry_feedback=feedback
-                    )
 
                 try:
                     selection = int(user_input)
@@ -1978,50 +2743,71 @@ class CLIInteractionHandler(InteractionHandler):
             self._log(request.title or "Review Generated Content")
             self._log("=" * 80)
 
-            # Display grouped content - try groups first, fall back to display_data.prompts
-            groups = request.groups
-            if not groups and request.display_data:
-                # Fall back to display_data for prompts
-                groups = request.display_data.get('prompts', {})
+            # Get data and schema from display_data
+            display_data = request.display_data or {}
+            data = display_data.get('data', {})
+            schema = display_data.get('schema', {})
+            retryable = display_data.get('retryable')
+
+            # Find the root data and schema for groups
+            # Schema may have a root property that wraps the groups
+            root_data = data
+            root_schema = schema
+
+            # If schema has properties, find the first displayable object property
+            if schema.get('type') == 'object' and schema.get('properties'):
+                for prop_key, prop_schema in schema['properties'].items():
+                    if prop_schema.get('type') == 'object' and prop_schema.get('display', True):
+                        if prop_key in data:
+                            root_data = data[prop_key]
+                            root_schema = prop_schema
+                            break
+
+            # Fall back to request.groups if no data
+            groups = root_data if isinstance(root_data, dict) else request.groups or {}
+            group_schema = root_schema.get('properties', {}) if root_schema else {}
             group_names = list(groups.keys())
 
             for idx, (group_name, group_data) in enumerate(groups.items(), 1):
+                group_prop_schema = group_schema.get(group_name, {})
+                display_label = group_prop_schema.get('display_label', group_name.replace('_', ' ').title())
+
                 self._log("")
-                self._log(f"{idx}. {group_name.upper()} GROUP")
+                self._log(f"{Colors.BOLD}{idx}. {display_label.upper()}{Colors.RESET}")
                 self._log("-" * 40)
 
-                # Display group content
-                if isinstance(group_data, dict):
-                    for key, value in group_data.items():
-                        self._log(f"\n{key}:")
-                        self._log("-" * 40)
-                        if isinstance(value, str):
-                            for line in value.split('\n'):
-                                self._log(line)
-                        else:
-                            self._log(str(value))
-                elif isinstance(group_data, list):
-                    for item in group_data:
-                        self._log(str(item))
+                # Display group content using schema
+                self._display_review_content(group_data, group_prop_schema, indent=0)
 
             # Show options menu
             self._log("")
             self._log("=" * 80)
-            self._log("Options:")
 
-            # Group options with feedback
-            for idx, group_name in enumerate(group_names, 1):
-                self._log(f"  {idx}. Provide feedback for {group_name.upper()} group")
+            if retryable:
+                # Use retryable config to display options
+                self._log("Options:")
 
-            # Show extra options (jump back, etc.)
-            next_num = len(group_names) + 1
-            for opt in request.extra_options:
-                self._log(f"  {next_num}. {opt.label}")
-                next_num += 1
+                # Check if per_group feedback is enabled
+                per_group_feedback = False
+                for opt in retryable.get('options', []):
+                    feedback_config = opt.get('feedback', {})
+                    if feedback_config.get('per_group', False):
+                        per_group_feedback = True
+                        break
 
-            self._log("")
-            self._log(f"  {Colors.YELLOW}r{Colors.RESET} - Regenerate all groups")
-            self._log(f"  {Colors.DIM}Enter - Accept and continue{Colors.RESET}")
+                # Show per-group feedback options if enabled
+                if per_group_feedback:
+                    for idx, group_name in enumerate(group_names, 1):
+                        self._log(f"  {idx}. Provide feedback for {group_name.upper()} group")
+                    self._log("")
+
+                # Display retryable options (shortcuts and numbered)
+                shortcut_map, numbered_options = self._display_retryable_options(retryable, group_names)
+                number_map = self._display_retryable_numbered_options(
+                    numbered_options,
+                    len(group_names) + 1 if per_group_feedback else 1
+                )
+
             self._log("")
 
             # Collect feedback loop
@@ -2030,93 +2816,69 @@ class CLIInteractionHandler(InteractionHandler):
             while True:
                 user_input = self._prompt("> ").strip()
 
-                # Empty input = accept and continue
-                if not user_input:
-                    # If we collected any feedback, return retry with that feedback
-                    if collected_feedback:
-                        feedback_text = "\n".join([
-                            f"[{group}]: {fb}" for group, fb in collected_feedback.items()
-                        ])
-                        return InteractionResponse(
-                            interaction_id=request.interaction_id,
-                            retry_requested=True,
-                            retry_groups=list(collected_feedback.keys()),
-                            retry_feedback=feedback_text
-                        )
-                    # No feedback, just accept
-                    return InteractionResponse(
-                        interaction_id=request.interaction_id,
-                        value="accepted"
-                    )
-
-                # 'r' = regenerate all with optional feedback
-                if user_input.lower() == 'r':
-                    feedback = self._get_retry_feedback()
+                # Check if we have per-group feedback collected and user pressed Enter
+                if not user_input and collected_feedback:
+                    feedback_text = "\n".join([
+                        f"[{group}]: {fb}" for group, fb in collected_feedback.items()
+                    ])
                     return InteractionResponse(
                         interaction_id=request.interaction_id,
                         retry_requested=True,
-                        retry_groups=group_names,
-                        retry_feedback=feedback
+                        retry_groups=list(collected_feedback.keys()),
+                        retry_feedback=feedback_text
                     )
 
-                # Try to parse as number
-                try:
-                    sel = int(user_input)
+                # Check retryable options
+                if retryable:
+                    retryable_response = self._handle_retryable_input(
+                        user_input, retryable, shortcut_map, number_map,
+                        request.interaction_id, group_names
+                    )
+                    if retryable_response:
+                        return retryable_response
 
-                    # Check if it's a group number (for feedback)
-                    if 1 <= sel <= len(group_names):
-                        group_name = group_names[sel - 1]
-                        self._log("")
-                        self._log(f"Enter feedback for {group_name.upper()} group:")
-                        self._log(f"{Colors.DIM}(Press Escape+Enter or Ctrl+D when done){Colors.RESET}")
-
+                    # Check for per-group feedback selection
+                    if per_group_feedback:
                         try:
-                            from prompt_toolkit import prompt as pt_prompt
-                            from prompt_toolkit.key_binding import KeyBindings
+                            sel = int(user_input)
+                            if 1 <= sel <= len(group_names):
+                                group_name = group_names[sel - 1]
+                                self._log("")
+                                self._log(f"Enter feedback for {group_name.upper()} group:")
+                                self._log(f"{Colors.DIM}(Press Escape+Enter or Ctrl+D when done){Colors.RESET}")
 
-                            kb = KeyBindings()
+                                feedback = self._get_multiline_input()
+                                if feedback:
+                                    collected_feedback[group_name] = feedback
+                                    self._log(f"{Colors.GREEN}✓ Feedback recorded for {group_name.upper()}{Colors.RESET}")
 
-                            @kb.add('escape', 'enter')
-                            @kb.add('c-d')
-                            def _(event):
-                                event.current_buffer.validate_and_handle()
+                                    # Show updated status
+                                    self._log("")
+                                    self._log(f"{Colors.CYAN}Feedback collected for: {', '.join(collected_feedback.keys())}{Colors.RESET}")
+                                    self._log(f"{Colors.DIM}Press Enter to regenerate with feedback, or select another group{Colors.RESET}")
+                                    continue
+                                else:
+                                    # No feedback provided - use default message and trigger retry immediately
+                                    self._log(f"{Colors.DIM}Using default feedback{Colors.RESET}")
+                                    # Find default message from retry option
+                                    default_feedback = ""
+                                    for opt in retryable.get('options', []):
+                                        if opt.get('mode') == 'retry':
+                                            fb_config = opt.get('feedback', {})
+                                            default_feedback = fb_config.get('default_message', '')
+                                            break
+                                    return InteractionResponse(
+                                        interaction_id=request.interaction_id,
+                                        retry_requested=True,
+                                        retry_groups=[group_name],
+                                        retry_feedback=f"[{group_name}]: {default_feedback}" if default_feedback else ""
+                                    )
+                        except ValueError:
+                            pass
 
-                            feedback = pt_prompt("> ", multiline=True, key_bindings=kb)
-                            feedback = feedback.strip()
-
-                            if feedback:
-                                collected_feedback[group_name] = feedback
-                                self._log(f"{Colors.GREEN}✓ Feedback recorded for {group_name.upper()}{Colors.RESET}")
-                            else:
-                                self._log(f"{Colors.DIM}No feedback provided{Colors.RESET}")
-
-                        except ImportError:
-                            feedback = input("> ").strip()
-                            if feedback:
-                                collected_feedback[group_name] = feedback
-                                self._log(f"{Colors.GREEN}✓ Feedback recorded for {group_name.upper()}{Colors.RESET}")
-
-                        # Show updated status
-                        if collected_feedback:
-                            self._log("")
-                            self._log(f"{Colors.CYAN}Feedback collected for: {', '.join(collected_feedback.keys())}{Colors.RESET}")
-                            self._log(f"{Colors.DIM}Press Enter to regenerate with feedback, or select another group{Colors.RESET}")
-                        continue
-
-                    # Check if it's an extra option (jump back)
-                    extra_start = len(group_names) + 1
-                    if sel >= extra_start and sel < extra_start + len(request.extra_options):
-                        extra_opt = request.extra_options[sel - extra_start]
-                        return InteractionResponse(
-                            interaction_id=request.interaction_id,
-                            jump_back_requested=True,
-                            jump_back_target=extra_opt.id
-                        )
-
-                    self._log_warning(f"Invalid selection. Enter 1-{len(group_names)}, r, or press Enter.")
-
-                except ValueError:
-                    self._log_warning("Invalid input. Enter a number, 'r', or press Enter.")
+                # If we got here without matching anything, show warning
+                if user_input:
+                    self._log_warning("Invalid input.")
 
         except (KeyboardInterrupt, EOFError):
             return InteractionResponse(

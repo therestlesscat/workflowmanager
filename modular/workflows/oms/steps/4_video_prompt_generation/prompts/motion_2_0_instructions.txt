@@ -24,64 +24,64 @@ Generate 4 prompt sets, each with a standalone version and a negative prompt:
 
 ---
 
-## prompt_a (Primary - First Selected Anchor)
+## motion_2_0.prompt_a (Primary - First Selected Anchor)
 Use the FIRST anchor from the selected motion anchors list.
 Format: "[Element] [action verb] [direction/manner], person completely frozen like a statue"
 
 Single sentence focusing on ONE element with its motion, explicitly stating human is frozen.
 
-## prompt_a_standalone
+## motion_2_0.prompt_a_standalone
 SELF-CONTAINED version of prompt_a that works WITHOUT a negative prompt.
 Must include BOTH:
 - The motion description from prompt_a
 - Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
 
-## negative_a
+## motion_2_0.negative_a
 Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
 
 ---
 
-## prompt_b (Secondary - Two Anchors Combined)
+## motion_2_0.prompt_b (Secondary - Two Anchors Combined)
 Combine TWO anchors from the selected motion anchors list.
 Format: "[Element 1] [motion], [Element 2] [motion], figure frozen in place"
 
 If only 1-2 anchors were selected, use what's available.
 
-## prompt_b_standalone
+## motion_2_0.prompt_b_standalone
 SELF-CONTAINED version of prompt_b that works WITHOUT a negative prompt.
 Must include BOTH:
 - The motion descriptions from prompt_b
 - Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
 
-## negative_b
+## motion_2_0.negative_b
 Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
 
 ---
 
-## prompt_c (Atmospheric - Mood + Anchor)
+## motion_2_0.prompt_c (Atmospheric - Mood + Anchor)
 Atmospheric description combining scene mood with a selected anchor.
 Format: "[Mood/atmosphere] with [element and motion], character frozen like a photograph"
 
 Use the overall feeling of the scene with one of the selected anchors.
 
-## prompt_c_standalone
+## motion_2_0.prompt_c_standalone
 SELF-CONTAINED version of prompt_c that works WITHOUT a negative prompt.
 Must include BOTH:
 - The atmospheric motion description from prompt_c
 - Explicit freeze instructions: "while the person/figure remains completely motionless and frozen like a still image, no human movement"
 
-## negative_c
+## motion_2_0.negative_c
 Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
 
 ---
 
-## prompt_full (Complete - All Selected Anchors)
+## motion_2_0.prompt_full (Complete - All Selected Anchors)
 Include ALL selected motion anchors in one comprehensive prompt.
 NO character limit for this prompt - include everything the user selected.
 Format: Describe each element and its motion, ending with strong human freeze statement.
 MUST end with: "while the person/figure/character stays completely frozen like a statue, absolutely no human movement"
 
-## negative_full
+## motion_2_0.negative_full
 Start with MANDATORY CORE, then add relevant extras. See NEGATIVE PROMPT RULES below.
 
 ---

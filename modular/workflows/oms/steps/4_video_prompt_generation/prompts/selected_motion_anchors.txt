@@ -1,0 +1,17 @@
+# SELECTED MOTION ANCHORS
+
+These are the specific motion elements the user has selected for animation focus:
+
+{% set motion_data = {'planned': state.scene_summary.scene_summary.animation_plan, 'detected': state.image_analysis.motion_elements.detected_elements} %}
+{% for idx in state.selected_motion_anchor_indices %}
+{% set source = idx[0] %}
+{% set item_idx = idx[1] %}
+{% set item = motion_data[source][item_idx] %}
+{% if source == 'planned' %}
+- **{{ item.element }}**: {{ item.motion }} (Speed: {{ item.speed }})
+{% elif source == 'detected' %}
+- **{{ item.element }}**: {{ item.suggested_motion }} (Confidence: {{ item.confidence }})
+{% endif %}
+{% endfor %}
+
+Use these selected motion anchors as the PRIMARY focus for all video prompts.

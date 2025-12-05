@@ -94,13 +94,13 @@ Example: "luminous magical motes creating soft volumetric glow, particles illumi
 Example: "cherry blossom petals backlit by golden hour sun, glowing pink as they drift through light shafts"
 Example: "embers rising through volumetric firelight, glowing orange sparks illuminated against night sky"
 
-## MIDJOURNEY_A vs MIDJOURNEY_B (Segmented)
+## midjourney.prompt_a vs midjourney.prompt_b (Segmented)
 
-**MIDJOURNEY_A (Composition-Focused):**
+**prompt_a (Composition-Focused):**
 - Subject: Focus on visual arrangement, pose, position
 - Environment: Emphasize spatial structure, depth layers
 
-**MIDJOURNEY_B (Atmosphere-Focused):**
+**prompt_b (Atmosphere-Focused):**
 - Subject: Include emotional read, mood conveyed by pose
 - Environment: Lead with mood/feeling, then structure
 
@@ -202,14 +202,14 @@ Lighting, colors, mood. One or two phrases.
 
 Example: "bright morning light upper left, pale blues and grays, aurora greens and violets, dynamic"
 
-## MIDJOURNEY_A_PROSE and MIDJOURNEY_B_PROSE (Full Prompts)
+## midjourney.prompt_a_prose and midjourney.prompt_b_prose (Full Prompts)
 
-Purpose of *_PROSE prompts is to write condenced prompts while preserving most important details 
-of the image (like subject, particles, motion anchors, environment, etc). There's no character 
+Purpose of *_prose prompts is to write condenced prompts while preserving most important details
+of the image (like subject, particles, motion anchors, environment, etc). There's no character
 limit to these prompts, but that doesn't mean everything needs to be explained in out of proportions.
 
-**MIDJOURNEY_A_PROSE:** Composition-focused prose. Describe the visual arrangement naturally.
-**MIDJOURNEY_B_PROSE:** Atmosphere-focused prose. Lead with mood and feeling.
+**prompt_a_prose:** Composition-focused prose. Describe the visual arrangement naturally.
+**prompt_b_prose:** Atmosphere-focused prose. Lead with mood and feeling.
 
 **Format:**
 ```
@@ -259,7 +259,7 @@ Detailed description of the main focal point of the image.
 - Style + parameters
 
 
-### MIDJOURNEY_A_PROSE (Composition-Focused)
+### prompt_a_prose (Composition-Focused)
 
 LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]
@@ -272,7 +272,7 @@ Example:
 
 ---
 
-### MIDJOURNEY_B_PROSE (Atmosphere-Focused)
+### prompt_b_prose (Atmosphere-Focused)
 
 LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]

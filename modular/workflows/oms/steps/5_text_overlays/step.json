@@ -10,7 +10,7 @@
         "input": [
           {
             "$ref": "prompts/narrative_text_overlays_user.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "output_schema": {
@@ -18,7 +18,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "{step_id}"
+          "step_id": "$step.step_id"
         },
         "system": [
           {
@@ -33,7 +33,7 @@
           },
           {
             "$ref": "prompts/project_context.txt",
-            "type": "text"
+            "type": "jinja2"
           }
         ],
         "provider": "openai"
@@ -43,24 +43,28 @@
       }
     },
     {
-      "module_id": "user.select_paragraph",
+      "module_id": "user.select",
       "inputs": {
-        "text_sets": "$state.text_sets_response"
+        "data": "$state.text_sets_response",
+        "schema": {
+          "$ref": "schemas/paragraph_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select a paragraph for text overlay",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_paragraph_number": "selected_paragraph_number",
-        "selected_set_id": "selected_paragraph_set_id",
-        "selected_paragraph": "selected_paragraph"
-      }
+        "selected_indices": "selected_paragraph_indices"
+      },
+      "name": "select_paragraph"
     },
     {
       "module_id": "io.save_json",
       "inputs": {
         "data": {
           "text_sets": "$state.text_sets_response.text_sets",
-          "selected_paragraph_number": "$state.selected_paragraph_number",
-          "selected_set_id": "$state.selected_paragraph_set_id",
-          "selected_paragraph": "$state.selected_paragraph"
+          "selected_indices": "$state.selected_paragraph_indices"
         },
         "file_path": "narrative_text_overlays.json"
       }

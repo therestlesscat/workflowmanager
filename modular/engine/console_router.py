@@ -19,23 +19,8 @@ class ConsoleRouter:
     Provides the same interface as TextualRouter but outputs to stdout/stderr.
     """
 
-    def __init__(self, status_display=None):
-        """
-        Initialize console router
-
-        Args:
-            status_display: Optional StatusDisplay instance (for compatibility)
-        """
-        # Get or create status display reference (for compatibility)
-        if status_display is None:
-            from engine.workflow_status import get_status_display
-            self.status_display = get_status_display()
-        else:
-            self.status_display = status_display
-
-        # Don't register for status change notifications in console mode
-        # (we don't show a live status panel)
-
+    def __init__(self):
+        """Initialize console router"""
         self.enabled = False
         self.lock = threading.Lock()
 

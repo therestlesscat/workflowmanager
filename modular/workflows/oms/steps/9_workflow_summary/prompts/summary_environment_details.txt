@@ -1,12 +1,12 @@
-Environment: {{env}}
-Camera Framing: {{camera}}
-Light Direction: {{light}}
-Color Tone: {{color}}
-Object Placement: {{objects}}
-Visual Contrast: {{contrast}}
+{% set scene = state.scene_summary.scene_summary %}
+Environment: {{ scene.visual_scene_plan.environment_type }}
+Camera Framing: {{ scene.visual_scene_plan.camera_framing }}
+Light Direction: {{ scene.visual_scene_plan.light_direction }}
+Color Tone: {{ scene.visual_scene_plan.emotional_color_tone }}
+Object Placement: {{ scene.visual_scene_plan.object_placement }}
+Visual Contrast: {{ scene.visual_scene_plan.visual_contrast }}
 
 Animation Layers:
-- Layer 1: {{l1_elem}} - {{l1_motion}} ({{l1_speed}})
-- Layer 2: {{l2_elem}} - {{l2_motion}} ({{l2_speed}})
-- Layer 3: {{l3_elem}} - {{l3_motion}} ({{l3_speed}})
-- Layer 4: {{l4_elem}} - {{l4_motion}} ({{l4_speed}})
+{% for layer in scene.animation_plan %}
+- Layer {{ loop.index }}: {{ layer.element }} - {{ layer.motion }} ({{ layer.speed }})
+{% endfor %}
