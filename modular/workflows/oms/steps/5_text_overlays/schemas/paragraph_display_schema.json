@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "text_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "display": true,
+            "display_label": "Set"
+          },
+          "paragraphs": {
+            "type": "array",
+            "selectable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "paragraph_id": {
+                  "type": "integer",
+                  "display": false
+                },
+                "type": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Type"
+                },
+                "sentences": {
+                  "type": "array",
+                  "display": true,
+                  "display_label": "Content",
+                  "display_format": "join"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

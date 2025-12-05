@@ -1,0 +1,98 @@
+{
+  "step_id": "text_colors",
+  "name": "Step {step_number}: Generate Text Overlay Color Combinations",
+  "description": "Analyze image and generate 15 color combinations (3 themes × 5 options) for text overlay",
+  "modules": [
+    {
+      "module_id": "user.select_from_list",
+      "inputs": {
+        "prompt": "Select text placement region for analysis",
+        "options": [
+          {
+            "id": 1,
+            "label": "Top",
+            "description": "Analyze top third of image"
+          },
+          {
+            "id": 2,
+            "label": "Middle",
+            "description": "Analyze middle third of image"
+          },
+          {
+            "id": 3,
+            "label": "Bottom",
+            "description": "Analyze bottom third of image"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_option": "text_placement"
+      }
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {
+          "model": "gpt-5.1",
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "$ref": "prompts/font_stroke_shadow_colors_user.txt",
+            "type": "jinja2"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/color_combinations_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "content": "$state.image_path",
+            "type": "image",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/font_stroke_shadow_colors_system.txt",
+            "type": "text"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "text_color_combinations"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.text_color_combinations",
+        "schema": {
+          "$ref": "schemas/color_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select a color combination for text overlay",
+        "multi_select": false,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "selected_color_indices"
+      },
+      "name": "select_color_combo"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "all_combinations": "$state.text_color_combinations",
+          "text_placement": "$state.text_placement",
+          "selected_indices": "$state.selected_color_indices"
+        },
+        "file_path": "text_color_combinations.json"
+      }
+    }
+  ]
+}

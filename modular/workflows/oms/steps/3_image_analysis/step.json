@@ -1,0 +1,93 @@
+{
+  "step_id": "image_analysis",
+  "name": "Step {step_number}: Image Analysis",
+  "description": "Analyze generated image to extract environment details and motion elements",
+  "modules": [
+    {
+      "module_id": "user.file_input",
+      "inputs": {
+        "prompt": "Enter image file path",
+        "extensions": [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".webp",
+          ".gif"
+        ]
+      },
+      "outputs_to_state": {
+        "value": "image_path",
+        "filename": "image_filename"
+      },
+      "retryable": {
+        "options": [
+          {
+            "id": "restart_tone_theme",
+            "mode": "jump",
+            "label": "Go back to tone/theme selection",
+            "target_step": "user_input",
+            "target_module": "select_tone"
+          },
+          {
+            "id": "restart_aesthetic",
+            "mode": "jump",
+            "label": "Go back to aesthetic selection",
+            "target_step": "user_input",
+            "target_module": "select_concept"
+          },
+          {
+            "id": "restart_prompts",
+            "mode": "jump",
+            "label": "Go back to image prompt generation",
+            "target_step": "prompt_generation",
+            "target_module": "review_prompts"
+          }
+        ]
+      }
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {
+          "model": "gpt-5.1",
+          "api_endpoint": "completions"
+        },
+        "input": [
+          {
+            "content": "$state.image_path",
+            "type": "image"
+          },
+          {
+            "$ref": "prompts/image_analysis_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/image_analysis_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "$ref": "prompts/image_analysis_system.txt",
+            "type": "text"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "image_analysis"
+      },
+      "name": "analyze_image"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.image_analysis",
+        "file_path": "image_analysis.json"
+      }
+    }
+  ]
+}

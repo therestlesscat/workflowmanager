@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "midjourney_animate": {
+          "type": "object",
+          "properties": {
+            "prompt_a": {
+              "type": "string",
+              "description": "Cinematic flow prompt with action verbs"
+            },
+            "negative_a": {
+              "type": "string",
+              "description": "Single-word negatives for prompt_a, comma-separated"
+            },
+            "prompt_b": {
+              "type": "string",
+              "description": "Structured format prompt"
+            },
+            "negative_b": {
+              "type": "string",
+              "description": "Single-word negatives for prompt_b, comma-separated"
+            },
+            "prompt_full": {
+              "type": "string",
+              "description": "Complete prompt with all selected anchors"
+            },
+            "negative_full": {
+              "type": "string",
+              "description": "Single-word negatives for prompt_full, comma-separated"
+            }
+          },
+          "required": [
+            "prompt_a",
+            "negative_a",
+            "prompt_b",
+            "negative_b",
+            "prompt_full",
+            "negative_full"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["midjourney_animate"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}
