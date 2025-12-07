@@ -30,7 +30,7 @@
                   "type": "array",
                   "display": true,
                   "display_label": "Content",
-                  "display_format": "join"
+                  "display_format": "\n  {{ value | join('\n  ') }}"
                 }
               }
             }
