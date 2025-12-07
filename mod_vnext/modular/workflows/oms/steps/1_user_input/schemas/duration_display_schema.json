@@ -1,0 +1,34 @@
+{
+  "type": "array",
+  "selectable": true,
+  "items": {
+    "type": "object",
+    "display_format": "{label} - {description}",
+    "properties": {
+      "id": {
+        "type": "number"
+      },
+      "label": {
+        "type": "string",
+        "display": true,
+        "display_label": "Duration"
+      },
+      "description": {
+        "type": "string",
+        "display": true
+      },
+      "video_duration": {
+        "type": "number",
+        "display": false
+      },
+      "paragraph_line_count": {
+        "type": "number",
+        "display": false
+      },
+      "sound_track_duration": {
+        "type": "number",
+        "display": false
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "array",
+  "selectable": true,
+  "items": {
+    "type": "object",
+    "display_format": "{label} - {description}",
+    "properties": {
+      "id": {
+        "type": "number"
+      },
+      "label": {
+        "type": "string",
+        "display": true,
+        "display_label": "Tone"
+      },
+      "description": {
+        "type": "string",
+        "display": true
+      },
+      "tags": {
+        "type": "object",
+        "display": false,
+        "description": "Tag values for compatibility scoring"
+      }
+    }
+  }
+}

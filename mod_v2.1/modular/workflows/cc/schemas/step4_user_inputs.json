@@ -1,0 +1,22 @@
+{
+  "text_type": {
+    "is_multiple": false,
+    "options": [
+      {
+        "id": 1,
+        "label": "Poem (Two Verses)",
+        "description": "Metaphorical or rhythmic expression with natural line breaks. Max 4 lines per verse."
+      },
+      {
+        "id": 2,
+        "label": "Poetic 4-Section Text",
+        "description": "Structured cinematic flow matching music beats. 15s=2 sections, 60s=4 sections."
+      },
+      {
+        "id": 3,
+        "label": "Natural & Heartfelt Narrative Paragraph",
+        "description": "Direct human connection, realistic emotional tone. 15s=2 sentences (short), 60s=4 sentences (long & short versions)."
+      }
+    ]
+  }
+}

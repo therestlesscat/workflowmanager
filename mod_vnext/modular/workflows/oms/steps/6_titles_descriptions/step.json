@@ -6,9 +6,6 @@
     {
       "module_id": "api.llm",
       "inputs": {
-        "ai_config": {
-          "api_endpoint": "completions"
-        },
         "input": [
           {
             "$ref": "prompts/captions_titles_descriptions_user.txt",
@@ -40,14 +37,19 @@
       }
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
-        "options": "$state.titles_descriptions_response.titles",
-        "prompt": "Generated Titles (select one to use):"
+        "data": "$state.titles_descriptions_response.titles",
+        "schema": {
+          "$ref": "schemas/titles_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Generated Titles (select one to use):",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_option": "selected_title",
-        "index": "selected_title_index"
+        "selected_indices": "selected_title_indices"
       },
       "name": "review_titles"
     },

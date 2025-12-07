@@ -4,10 +4,10 @@
   "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
   "modules": [
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select video duration",
-        "options": [
+        "data": [
           {
             "id": 1,
             "label": "15 seconds",
@@ -33,19 +33,30 @@
             "sound_track_duration": 70
           }
         ],
-        "track_usage": false
+        "schema": {
+          "$ref": "schemas/duration_display_schema.json",
+          "type": "json"
+        },
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_option": "duration_selection"
+        "selected_indices": "duration_selection_indices",
+        "selected_data": "duration_selection"
       },
       "name": "select_duration"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select the emotional tone(s) for your video (you can select multiple)",
         "multi_select": true,
-        "options": [
+        "schema": {
+          "$ref": "schemas/tone_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "data": [
           {
             "id": 1,
             "label": "Gratitude",
@@ -3838,23 +3849,58 @@
               ]
             }
           }
-        ],
-        "track_usage": true,
-        "history_key_format": "{label}",
-        "history_file": "history/option_usage.json"
+        ]
       },
       "outputs_to_state": {
-        "selected_options": "tone_selection"
+        "selected_indices": "tone_selection_indices",
+        "selected_data": "tone_selection"
       },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "max_hours": 12,
+                "color": "#9AA1A4"
+              },
+              {
+                "max_hours": 24,
+                "color": "#BFC5C8"
+              },
+              {
+                "max_hours": 36,
+                "color": "#D9E7D0"
+              },
+              {
+                "max_hours": 48,
+                "color": "#D1C2FF"
+              },
+              {
+                "max_hours": 60,
+                "color": "#A8E8FF"
+              },
+              {
+                "color": "#7CFFB2"
+              }
+            ]
+          }
+        }
+      ],
       "name": "select_tone"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select the theme for your content",
-        "show_compatibility": true,
-        "previous_selections": "$state.tone_selection",
-        "options": [
+        "schema": {
+          "$ref": "schemas/theme_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
           {
             "id": 1,
             "label": "Mindfulness / Meditation",
@@ -5729,26 +5775,97 @@
               ]
             }
           }
-        ],
-        "track_usage": true,
-        "history_key_format": "{label}",
-        "history_file": "history/option_usage.json"
+        ]
       },
       "outputs_to_state": {
-        "selected_option": "theme_selection"
+        "selected_indices": "theme_selection_indices",
+        "selected_data": "theme_selection"
       },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "max_hours": 12,
+                "color": "#9AA1A4"
+              },
+              {
+                "max_hours": 24,
+                "color": "#BFC5C8"
+              },
+              {
+                "max_hours": 36,
+                "color": "#D9E7D0"
+              },
+              {
+                "max_hours": 48,
+                "color": "#D1C2FF"
+              },
+              {
+                "max_hours": 60,
+                "color": "#A8E8FF"
+              },
+              {
+                "color": "#7CFFB2"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": "$state.tone_selection",
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
       "name": "select_theme"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select brightness level",
-        "show_compatibility": true,
-        "previous_selections": [
-          "$state.tone_selection",
-          "$state.theme_selection"
-        ],
-        "options": [
+        "schema": {
+          "$ref": "schemas/brightness_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
           {
             "id": 1,
             "label": "Bright Morning",
@@ -6115,27 +6232,100 @@
               ]
             }
           }
-        ],
-        "track_usage": true,
-        "history_key_format": "{label}",
-        "history_file": "history/option_usage.json"
+        ]
       },
       "outputs_to_state": {
-        "selected_option": "brightness_level"
+        "selected_indices": "brightness_level_indices",
+        "selected_data": "brightness_level"
       },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "max_hours": 12,
+                "color": "#9AA1A4"
+              },
+              {
+                "max_hours": 24,
+                "color": "#BFC5C8"
+              },
+              {
+                "max_hours": 36,
+                "color": "#D9E7D0"
+              },
+              {
+                "max_hours": 48,
+                "color": "#D1C2FF"
+              },
+              {
+                "max_hours": 60,
+                "color": "#A8E8FF"
+              },
+              {
+                "color": "#7CFFB2"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
       "name": "select_brightness"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select visual style",
-        "show_compatibility": true,
-        "previous_selections": [
-          "$state.tone_selection",
-          "$state.theme_selection",
-          "$state.brightness_level"
-        ],
-        "options": [
+        "schema": {
+          "$ref": "schemas/visual_style_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
           {
             "id": 1,
             "label": "Realistic Grounded",
@@ -6518,28 +6708,101 @@
               ]
             }
           }
-        ],
-        "track_usage": true,
-        "history_key_format": "{label}",
-        "history_file": "history/option_usage.json"
+        ]
       },
       "outputs_to_state": {
-        "selected_option": "visual_style"
+        "selected_indices": "visual_style_indices",
+        "selected_data": "visual_style"
       },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "max_hours": 12,
+                "color": "#9AA1A4"
+              },
+              {
+                "max_hours": 24,
+                "color": "#BFC5C8"
+              },
+              {
+                "max_hours": 36,
+                "color": "#D9E7D0"
+              },
+              {
+                "max_hours": 48,
+                "color": "#D1C2FF"
+              },
+              {
+                "max_hours": 60,
+                "color": "#A8E8FF"
+              },
+              {
+                "color": "#7CFFB2"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection",
+              "$state.brightness_level"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
       "name": "select_visual_style"
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
         "prompt": "Select motion strength",
-        "show_compatibility": true,
-        "previous_selections": [
-          "$state.tone_selection",
-          "$state.theme_selection",
-          "$state.brightness_level",
-          "$state.visual_style"
-        ],
-        "options": [
+        "schema": {
+          "$ref": "schemas/motion_strength_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
           {
             "id": 1,
             "label": "Barely Moving",
@@ -6910,14 +7173,90 @@
               ]
             }
           }
-        ],
-        "track_usage": true,
-        "history_key_format": "{label}",
-        "history_file": "history/option_usage.json"
+        ]
       },
       "outputs_to_state": {
-        "selected_option": "motion_strength"
-      }
+        "selected_indices": "motion_strength_indices",
+        "selected_data": "motion_strength"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "max_hours": 12,
+                "color": "#9AA1A4"
+              },
+              {
+                "max_hours": 24,
+                "color": "#BFC5C8"
+              },
+              {
+                "max_hours": 36,
+                "color": "#D9E7D0"
+              },
+              {
+                "max_hours": 48,
+                "color": "#D1C2FF"
+              },
+              {
+                "max_hours": 60,
+                "color": "#A8E8FF"
+              },
+              {
+                "color": "#7CFFB2"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection",
+              "$state.brightness_level",
+              "$state.visual_style"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_motion_strength"
     },
     {
       "module_id": "user.text_input",

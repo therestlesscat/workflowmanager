@@ -1,0 +1,84 @@
+=== PROMPT GENERATION PRINCIPLES ===
+
+**COMPLETENESS IS PRIMARY:**
+- All scene elements must be present - nothing skipped
+- Subject, environment, objects, motion anchors, particles, lighting - all required
+- Use project context (Environment, Objects, Camera, Motion Anchors) as source
+- If information is needed to recreate the scene, INCLUDE IT
+
+**CONCISENESS IS SECONDARY:**
+- After ensuring completeness, use the least words needed
+- NO repetition - if something is stated once, do not restate it elsewhere
+- NO filler phrases or prose padding
+- Each concept appears in ONE segment only
+- But NEVER sacrifice completeness for brevity
+
+=== PRIORITY ORDER (ALL MODELS) ===
+
+Information priority from highest to lowest:
+1. PRIMARY SUBJECT - who/what is the main focus
+2. ENVIRONMENT - where, spatial structure, depth
+3. OBJECTS - key props and features
+4. MOTION ANCHORS - animatable elements
+5. LIGHTING & ATMOSPHERE - light, color, mood
+6. STYLE & PARAMETERS - model-specific tags
+
+=== PRIMARY SUBJECT (MANDATORY) ===
+
+The PRIMARY SUBJECT from the Idea MUST be described and appear prominently.
+- If Idea says "canvas fills much of the frame" → canvas MUST be large and central
+- If Idea says "over-the-shoulder shot of painter" → painter MUST be visible in foreground
+- Name specific objects explicitly - don't assume the model will infer them
+
+For subjects with RELATIONSHIPS (beast pulling carriage, person holding object):
+- State the relationship clearly ONCE: "beast hitched to carriage via harness lines"
+- Do NOT repeat this relationship in other sections
+
+=== ENVIRONMENT (MANDATORY) ===
+
+Use "Environment", "Objects", and "Camera" from project context:
+- LOCATION TYPE: What kind of place (overpass, room, garden, alley)
+- SPATIAL STRUCTURE: How space is organized (elevated, enclosed, open)
+- DEPTH LAYERS: Foreground, midground, background elements
+
+For COMPLEX SCENES (elevated, multi-level, unusual perspectives):
+- Be EXPLICIT about spatial relationships ("ON the bridge", "streets BELOW")
+- Describe what establishes the location visually
+
+=== OBJECTS (MANDATORY) ===
+
+From "Objects" in project context:
+- WHAT objects are present
+- WHERE positioned (foreground, sides, background)
+- Do NOT repeat objects already mentioned in SUBJECT
+
+=== MOTION ANCHORS (MANDATORY - CRITICAL FOR VIDEO) ===
+
+Motion anchors will be ANIMATED in final video. They MUST be visible in the image.
+
+REQUIREMENTS:
+- Use EXACT elements from "Motion Anchors" in project context
+- Must occupy significant visual space (not tiny background details)
+- Must be clearly identifiable (not obscured or merged)
+- Describe with active verbs: shimmering, drifting, swaying, rippling, flickering
+
+Include at least 2-3 motion anchors per prompt.
+
+=== PREVENTING WHITE/EMPTY BACKGROUNDS ===
+
+Always include in environment/objects:
+- Surface textures: "textured plaster walls", "wooden floorboards with grain"
+- Visual anchors: shelf with objects, window with light, distant buildings
+- Explicit colors: "warm cream walls", "pale gray stone"
+
+=== REGENERATION RULES ===
+
+When regenerating with feedback:
+1. Fix the specific issue - do NOT expand into prose
+2. Adjust the relevant segment only
+3. NEVER repeat concepts across segments
+4. If "KEEP UNCHANGED" for a group, return exact previous prompt
+
+=== MODEL-SPECIFIC INSTRUCTIONS ===
+
+See individual model instruction files for format requirements.

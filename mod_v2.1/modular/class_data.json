@@ -1,0 +1,1643 @@
+{
+  "classes": [
+    {
+      "name": "RelationshipAnalyzer",
+      "file": "analyze_relationships.py",
+      "bases": [
+        "NodeVisitor"
+      ]
+    },
+    {
+      "name": "Colors",
+      "file": "api/cli_client.py",
+      "bases": []
+    },
+    {
+      "name": "DirectWorkflowClient",
+      "file": "api/cli_client.py",
+      "bases": []
+    },
+    {
+      "name": "HTTPWorkflowClient",
+      "file": "api/cli_client.py",
+      "bases": []
+    },
+    {
+      "name": "DatabaseHistoryMixin",
+      "file": "api/database_history.py",
+      "bases": []
+    },
+    {
+      "name": "DatabaseMigrationsMixin",
+      "file": "api/database_migrations.py",
+      "bases": []
+    },
+    {
+      "name": "EventType",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "Enum"
+      ]
+    },
+    {
+      "name": "DatabaseProvider",
+      "file": "api/database_provider.py",
+      "bases": [
+        "DatabaseHistoryMixin",
+        "DatabaseMigrationsMixin"
+      ]
+    },
+    {
+      "name": "WorkflowStatus",
+      "file": "api/models.py",
+      "bases": [
+        "str",
+        "Enum"
+      ]
+    },
+    {
+      "name": "InteractionType",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "Enum"
+      ]
+    },
+    {
+      "name": "SelectOption",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "InteractionRequest",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "WorkflowProgress",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "StartWorkflowRequest",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "InteractionResponseData",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "RespondRequest",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "RetryRequest",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "WorkflowResponse",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "WorkflowStatusResponse",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "EventResponse",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "EventsResponse",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "ExecutionContext",
+      "file": "engine/execution_context.py",
+      "bases": []
+    },
+    {
+      "name": "ModuleExecutionResult",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "SSEEventType",
+      "file": "api/models.py",
+      "bases": [
+        "str",
+        "Enum"
+      ]
+    },
+    {
+      "name": "SSEEvent",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "StreamStartRequest",
+      "file": "api/models.py",
+      "bases": [
+        "BaseModel"
+      ]
+    },
+    {
+      "name": "Config",
+      "file": "api/models.py",
+      "bases": []
+    },
+    {
+      "name": "StateProxy",
+      "file": "api/workflow_context.py",
+      "bases": []
+    },
+    {
+      "name": "WorkflowExecutionContext",
+      "file": "api/workflow_context.py",
+      "bases": []
+    },
+    {
+      "name": "WorkflowProcessor",
+      "file": "api/workflow_processor.py",
+      "bases": [
+        "WorkflowStreamingMixin"
+      ]
+    },
+    {
+      "name": "WorkflowStreamingMixin",
+      "file": "api/workflow_streaming.py",
+      "bases": []
+    },
+    {
+      "name": "ConsoleRouter",
+      "file": "engine/console_router.py",
+      "bases": []
+    },
+    {
+      "name": "ColoredConsoleFormatter",
+      "file": "engine/execution_context.py",
+      "bases": [
+        "Formatter"
+      ]
+    },
+    {
+      "name": "RouterLoggingHandler",
+      "file": "engine/execution_context.py",
+      "bases": [
+        "Handler"
+      ]
+    },
+    {
+      "name": "InteractionHandler",
+      "file": "engine/interaction_handler.py",
+      "bases": [
+        "ABC"
+      ]
+    },
+    {
+      "name": "MessageLevel",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "Enum"
+      ]
+    },
+    {
+      "name": "WorkflowEvent",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "InteractionResponse",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "ModuleInput",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "ModuleOutput",
+      "file": "engine/module_interface.py",
+      "bases": []
+    },
+    {
+      "name": "ModuleBase",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "ABC"
+      ]
+    },
+    {
+      "name": "ExecutableModule",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "ModuleBase"
+      ]
+    },
+    {
+      "name": "InteractiveModule",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "ModuleBase"
+      ]
+    },
+    {
+      "name": "ModuleExecutionError",
+      "file": "engine/module_interface.py",
+      "bases": [
+        "Exception"
+      ]
+    },
+    {
+      "name": "ModuleRegistry",
+      "file": "engine/module_registry.py",
+      "bases": []
+    },
+    {
+      "name": "ParameterResolver",
+      "file": "engine/parameter_resolver.py",
+      "bases": []
+    },
+    {
+      "name": "StateManager",
+      "file": "engine/state_manager.py",
+      "bases": []
+    },
+    {
+      "name": "Addon",
+      "file": "modules/addons/base.py",
+      "bases": [
+        "ABC"
+      ]
+    },
+    {
+      "name": "AddonRegistry",
+      "file": "modules/addons/base.py",
+      "bases": []
+    },
+    {
+      "name": "CompatibilityAddon",
+      "file": "modules/addons/compatibility.py",
+      "bases": [
+        "Addon"
+      ]
+    },
+    {
+      "name": "UsageHistoryAddon",
+      "file": "modules/addons/usage_history.py",
+      "bases": [
+        "Addon"
+      ]
+    },
+    {
+      "name": "AnthropicCallModule",
+      "file": "modules/api/anthropic_call.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "APICallModule",
+      "file": "modules/api/api_call.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ContentType",
+      "file": "modules/api/base.py",
+      "bases": [
+        "Enum"
+      ]
+    },
+    {
+      "name": "MessageContent",
+      "file": "modules/api/base.py",
+      "bases": []
+    },
+    {
+      "name": "Message",
+      "file": "modules/api/base.py",
+      "bases": []
+    },
+    {
+      "name": "LLMProviderBase",
+      "file": "modules/api/base.py",
+      "bases": [
+        "ABC"
+      ]
+    },
+    {
+      "name": "APICallLogger",
+      "file": "modules/api/call_logger.py",
+      "bases": []
+    },
+    {
+      "name": "LLMCallModule",
+      "file": "modules/api/llm_call.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "OpenAICallModule",
+      "file": "modules/api/openai_call.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ProviderRegistry",
+      "file": "modules/api/registry.py",
+      "bases": []
+    },
+    {
+      "name": "AnthropicProvider",
+      "file": "modules/api/providers/anthropic/provider.py",
+      "bases": [
+        "LLMProviderBase"
+      ]
+    },
+    {
+      "name": "OpenAIProvider",
+      "file": "modules/api/providers/openai/provider.py",
+      "bases": [
+        "LLMProviderBase"
+      ]
+    },
+    {
+      "name": "LoadAestheticHistoryModule",
+      "file": "modules/history/aesthetic_history.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "SaveGeneratedAestheticsModule",
+      "file": "modules/history/aesthetic_history.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "UpdateSelectedAestheticModule",
+      "file": "modules/history/aesthetic_history.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "EnrichAestheticsWithDuplicateInfo",
+      "file": "modules/history/aesthetic_history.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "KeywordHistoryModule",
+      "file": "modules/history/keyword_history.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "LoadJSONModule",
+      "file": "modules/io/load_json.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "RenderTemplateModule",
+      "file": "modules/io/render_template.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "SaveJSONModule",
+      "file": "modules/io/save_json.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "WriteTextModule",
+      "file": "modules/io/write_text.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "BuildGroupedPromptModule",
+      "file": "modules/prompt/build_grouped_prompt.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "CharacterLimiterModule",
+      "file": "modules/prompt/character_limiter.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "JoinStringsModule",
+      "file": "modules/prompt/join_strings.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "TemplateModule",
+      "file": "modules/prompt/template.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "BuildDynamicSchemaModule",
+      "file": "modules/transform/build_dynamic_schema.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ConcatArraysModule",
+      "file": "modules/transform/concat_arrays.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ConditionalTextModule",
+      "file": "modules/transform/conditional_text.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ExtractKeysModule",
+      "file": "modules/transform/extract_keys.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ExtractRegexModule",
+      "file": "modules/transform/extract_regex.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "FilterArrayModule",
+      "file": "modules/transform/filter_array.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "GetArrayItemModule",
+      "file": "modules/transform/get_array_item.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "MapFieldsModule",
+      "file": "modules/transform/map_fields.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "StringToNumberModule",
+      "file": "modules/transform/string_to_number.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "ConfirmModule",
+      "file": "modules/user/confirm.py",
+      "bases": [
+        "InteractiveModule"
+      ]
+    },
+    {
+      "name": "FileInputModule",
+      "file": "modules/user/file_input.py",
+      "bases": [
+        "InteractiveModule"
+      ]
+    },
+    {
+      "name": "SelectModule",
+      "file": "modules/user/select.py",
+      "bases": [
+        "InteractiveModule"
+      ]
+    },
+    {
+      "name": "SelectFromStructuredModule",
+      "file": "modules/user/select_from_structured.py",
+      "bases": [
+        "InteractiveModule"
+      ]
+    },
+    {
+      "name": "TextInputModule",
+      "file": "modules/user/text_input.py",
+      "bases": [
+        "InteractiveModule"
+      ]
+    },
+    {
+      "name": "ConditionalModule",
+      "file": "modules/workflow/conditional.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    },
+    {
+      "name": "LoopModule",
+      "file": "modules/workflow/loop.py",
+      "bases": [
+        "ExecutableModule"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "DirectWorkflowClient",
+      "to": "DatabaseProvider",
+      "type": "instantiates"
+    },
+    {
+      "from": "DirectWorkflowClient",
+      "to": "WorkflowProcessor",
+      "type": "instantiates"
+    },
+    {
+      "from": "DirectWorkflowClient",
+      "to": "InteractionResponseData",
+      "type": "instantiates"
+    },
+    {
+      "from": "DatabaseProvider",
+      "to": "DatabaseHistoryMixin",
+      "type": "inherits"
+    },
+    {
+      "from": "DatabaseProvider",
+      "to": "DatabaseMigrationsMixin",
+      "type": "inherits"
+    },
+    {
+      "from": "DatabaseProvider",
+      "to": "EventType",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowExecutionContext",
+      "to": "DatabaseProvider",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowExecutionContext",
+      "to": "StateProxy",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "WorkflowStreamingMixin",
+      "type": "inherits"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "DatabaseProvider",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "ModuleRegistry",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "WorkflowResponse",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "WorkflowStatus",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "InteractionResponseData",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "EventType",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "StateProxy",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "ParameterResolver",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "WorkflowExecutionContext",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "WorkflowProgress",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "InteractionType",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowProcessor",
+      "to": "SelectOption",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowStreamingMixin",
+      "to": "SSEEvent",
+      "type": "instantiates"
+    },
+    {
+      "from": "WorkflowStreamingMixin",
+      "to": "SSEEventType",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowStreamingMixin",
+      "to": "EventType",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowStreamingMixin",
+      "to": "WorkflowStatus",
+      "type": "uses"
+    },
+    {
+      "from": "ExecutionContext",
+      "to": "StateManager",
+      "type": "uses"
+    },
+    {
+      "from": "ExecutionContext",
+      "to": "ParameterResolver",
+      "type": "uses"
+    },
+    {
+      "from": "InteractionHandler",
+      "to": "InteractionResponse",
+      "type": "returns"
+    },
+    {
+      "from": "InteractionHandler",
+      "to": "InteractionRequest",
+      "type": "uses"
+    },
+    {
+      "from": "WorkflowEvent",
+      "to": "MessageLevel",
+      "type": "uses"
+    },
+    {
+      "from": "ModuleBase",
+      "to": "ModuleInput",
+      "type": "returns"
+    },
+    {
+      "from": "ModuleBase",
+      "to": "ModuleOutput",
+      "type": "returns"
+    },
+    {
+      "from": "ExecutableModule",
+      "to": "ModuleBase",
+      "type": "inherits"
+    },
+    {
+      "from": "InteractiveModule",
+      "to": "ModuleBase",
+      "type": "inherits"
+    },
+    {
+      "from": "InteractiveModule",
+      "to": "InteractionRequest",
+      "type": "returns"
+    },
+    {
+      "from": "InteractiveModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "ParameterResolver",
+      "to": "StateManager",
+      "type": "uses"
+    },
+    {
+      "from": "AddonRegistry",
+      "to": "Addon",
+      "type": "returns"
+    },
+    {
+      "from": "CompatibilityAddon",
+      "to": "Addon",
+      "type": "inherits"
+    },
+    {
+      "from": "CompatibilityAddon",
+      "to": "AddonRegistry",
+      "type": "uses"
+    },
+    {
+      "from": "UsageHistoryAddon",
+      "to": "Addon",
+      "type": "inherits"
+    },
+    {
+      "from": "UsageHistoryAddon",
+      "to": "AddonRegistry",
+      "type": "uses"
+    },
+    {
+      "from": "AnthropicCallModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "AnthropicCallModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "AnthropicCallModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "AnthropicCallModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "APICallModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "APICallModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "APICallModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "APICallModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "Message",
+      "to": "MessageContent",
+      "type": "instantiates"
+    },
+    {
+      "from": "Message",
+      "to": "ContentType",
+      "type": "uses"
+    },
+    {
+      "from": "LLMProviderBase",
+      "to": "Message",
+      "type": "uses"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ProviderRegistry",
+      "type": "uses"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "Message",
+      "type": "instantiates"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "MessageContent",
+      "type": "instantiates"
+    },
+    {
+      "from": "LLMCallModule",
+      "to": "ContentType",
+      "type": "uses"
+    },
+    {
+      "from": "OpenAICallModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "OpenAICallModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "OpenAICallModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "OpenAICallModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ProviderRegistry",
+      "to": "LLMProviderBase",
+      "type": "returns"
+    },
+    {
+      "from": "AnthropicProvider",
+      "to": "LLMProviderBase",
+      "type": "inherits"
+    },
+    {
+      "from": "AnthropicProvider",
+      "to": "Message",
+      "type": "uses"
+    },
+    {
+      "from": "AnthropicProvider",
+      "to": "ContentType",
+      "type": "uses"
+    },
+    {
+      "from": "OpenAIProvider",
+      "to": "LLMProviderBase",
+      "type": "inherits"
+    },
+    {
+      "from": "OpenAIProvider",
+      "to": "Message",
+      "type": "uses"
+    },
+    {
+      "from": "OpenAIProvider",
+      "to": "ContentType",
+      "type": "uses"
+    },
+    {
+      "from": "LoadAestheticHistoryModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "LoadAestheticHistoryModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoadAestheticHistoryModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoadAestheticHistoryModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveGeneratedAestheticsModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "SaveGeneratedAestheticsModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveGeneratedAestheticsModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveGeneratedAestheticsModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "UpdateSelectedAestheticModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "UpdateSelectedAestheticModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "UpdateSelectedAestheticModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "UpdateSelectedAestheticModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "EnrichAestheticsWithDuplicateInfo",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "EnrichAestheticsWithDuplicateInfo",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "EnrichAestheticsWithDuplicateInfo",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "EnrichAestheticsWithDuplicateInfo",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "KeywordHistoryModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "KeywordHistoryModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "KeywordHistoryModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "KeywordHistoryModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoadJSONModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "LoadJSONModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoadJSONModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoadJSONModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "RenderTemplateModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "RenderTemplateModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "RenderTemplateModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "RenderTemplateModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveJSONModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "SaveJSONModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveJSONModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SaveJSONModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "WriteTextModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "WriteTextModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "WriteTextModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "WriteTextModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildGroupedPromptModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "BuildGroupedPromptModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildGroupedPromptModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildGroupedPromptModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "CharacterLimiterModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "CharacterLimiterModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "CharacterLimiterModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "CharacterLimiterModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "JoinStringsModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "JoinStringsModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "JoinStringsModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "JoinStringsModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "TemplateModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "TemplateModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "TemplateModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "TemplateModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildDynamicSchemaModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "BuildDynamicSchemaModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildDynamicSchemaModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "BuildDynamicSchemaModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConcatArraysModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ConcatArraysModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConcatArraysModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConcatArraysModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalTextModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ConditionalTextModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalTextModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalTextModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractKeysModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ExtractKeysModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractKeysModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractKeysModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractRegexModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ExtractRegexModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractRegexModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ExtractRegexModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "FilterArrayModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "FilterArrayModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "FilterArrayModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "FilterArrayModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "GetArrayItemModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "GetArrayItemModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "GetArrayItemModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "GetArrayItemModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "MapFieldsModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "MapFieldsModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "MapFieldsModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "MapFieldsModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "StringToNumberModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "StringToNumberModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "StringToNumberModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "StringToNumberModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "InteractiveModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "InteractionType",
+      "type": "uses"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "ConfirmModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "InteractiveModule",
+      "type": "inherits"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "SelectOption",
+      "type": "instantiates"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "InteractionType",
+      "type": "uses"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "FileInputModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectModule",
+      "to": "InteractiveModule",
+      "type": "inherits"
+    },
+    {
+      "from": "SelectModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectModule",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectModule",
+      "to": "InteractionType",
+      "type": "uses"
+    },
+    {
+      "from": "SelectModule",
+      "to": "AddonRegistry",
+      "type": "uses"
+    },
+    {
+      "from": "SelectModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "SelectModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "InteractiveModule",
+      "type": "inherits"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "SelectOption",
+      "type": "instantiates"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "InteractionType",
+      "type": "uses"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "SelectFromStructuredModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "InteractiveModule",
+      "type": "inherits"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "InteractionRequest",
+      "type": "instantiates"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "SelectOption",
+      "type": "instantiates"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "InteractionType",
+      "type": "uses"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "InteractionResponse",
+      "type": "uses"
+    },
+    {
+      "from": "TextInputModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "ConditionalModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "ConditionalModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoopModule",
+      "to": "ExecutableModule",
+      "type": "inherits"
+    },
+    {
+      "from": "LoopModule",
+      "to": "ModuleInput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoopModule",
+      "to": "ModuleOutput",
+      "type": "instantiates"
+    },
+    {
+      "from": "LoopModule",
+      "to": "ModuleExecutionError",
+      "type": "instantiates"
+    }
+  ]
+}

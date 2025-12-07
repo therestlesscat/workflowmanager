@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "properties": {
+    "aesthetic_concepts": {
+      "type": "array",
+      "display": true,
+      "display_label": "Aesthetic",
+      "items": {
+        "type": "object",
+        "properties": {
+          "aesthetic_quick_summary": {
+            "type": "string",
+            "display": true,
+            "display_label": "Summary",
+            "highlight": true
+          },
+          "aesthetic_title": {
+            "type": "string",
+            "display": true,
+            "display_label": "Title"
+          },
+          "aesthetic_description": {
+            "type": "string",
+            "display": true,
+            "display_label": "Description"
+          },
+          "aesthetic_emotional_summary": {
+            "type": "string",
+            "display": true,
+            "display_label": "Emotional Summary"
+          },
+          "ideas": {
+            "type": "array",
+            "display": true,
+            "display_label": "Idea",
+            "selectable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "idea_quick_summary": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Summary",
+                  "highlight": true
+                },
+                "title": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Title"
+                },
+                "visual_description": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Visual Description"
+                },
+                "emotional_summary": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Emotional Summary"
+                },
+                "camera_framing": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Camera Framing"
+                },
+                "lighting_palette": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Lighting Palette"
+                },
+                "motion_emphasis": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Motion Emphasis"
+                },
+                "loopability": {
+                  "type": "boolean",
+                  "display": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "step_id": "workflow_summary",
+  "name": "Step {step_number}: Generate Workflow Summary",
+  "description": "Compile all workflow results and export to text file",
+  "modules": [
+    {
+      "module_id": "io.render_template",
+      "inputs": {
+        "template": {
+          "$ref": "prompts/summary_sora_prompt.txt",
+          "type": "jinja2"
+        }
+      },
+      "outputs_to_state": {
+        "rendered": "generated_prompts_formatted"
+      }
+    },
+    {
+      "module_id": "io.render_template",
+      "inputs": {
+        "template": {
+          "$ref": "prompts/summary_motion_prompt.txt",
+          "type": "jinja2"
+        }
+      },
+      "outputs_to_state": {
+        "rendered": "video_prompts_formatted"
+      }
+    },
+    {
+      "module_id": "io.render_template",
+      "inputs": {
+        "template": {
+          "$ref": "prompts/summary_environment_details.txt",
+          "type": "jinja2"
+        }
+      },
+      "outputs_to_state": {
+        "rendered": "scene_summary_formatted"
+      }
+    },
+    {
+      "module_id": "io.render_template",
+      "inputs": {
+        "template": {
+          "$ref": "prompts/summary_titles_list.txt",
+          "type": "jinja2"
+        }
+      },
+      "outputs_to_state": {
+        "rendered": "titles_descriptions_formatted"
+      }
+    },
+    {
+      "module_id": "io.render_template",
+      "inputs": {
+        "template": {
+          "$ref": "prompts/summary_full_workflow.txt",
+          "type": "jinja2"
+        }
+      },
+      "outputs_to_state": {
+        "rendered": "workflow_summary_text"
+      }
+    },
+    {
+      "module_id": "io.write_text",
+      "inputs": {
+        "content": "$state.workflow_summary_text",
+        "file_path": "workflow_summary.txt",
+        "encoding": "utf-8",
+        "save_to_project_root": true
+      },
+      "outputs_to_state": {
+        "file_path": "summary_file_path"
+      }
+    }
+  ]
+}

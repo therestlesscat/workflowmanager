@@ -365,90 +365,28 @@ class OpenAIProvider(LLMProviderBase):
         logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
 
         start_time = time.time()
-        content_chunks = []
-        usage = {
-            "prompt_tokens": 0,
-            "completion_tokens": 0,
-            "total_tokens": 0,
-            "cached_tokens": 0
-        }
 
-        try:
-            # Make streaming API call
-            if api_endpoint == "responses":
-                stream = client.responses.create(**request_params)
-            else:
-                stream = client.chat.completions.create(**request_params)
+        # Make streaming API call
+        if api_endpoint == "responses":
+            stream = client.responses.create(**request_params)
+        else:
+            stream = client.chat.completions.create(**request_params)
 
-            # Process stream with cancellation support
-            # Use iterator to allow checking cancel_event between chunks
-            stream_iter = iter(stream)
-            stream_done = False
+        # Use base class helper to process stream with cancellation support
+        content_chunks, usage, was_cancelled = self._process_stream_with_cancellation(
+            stream_iterator=stream,
+            cancel_event=cancel_event,
+            context=context,
+            extract_content=lambda chunk: self._extract_stream_chunk_content(chunk, api_endpoint),
+            extract_usage=lambda chunk: self._extract_stream_chunk_usage(chunk, api_endpoint),
+            progress_callback=progress_callback,
+            close_stream=lambda: stream.close() if hasattr(stream, 'close') else None,
+            provider_name="OpenAI"
+        )
 
-            while not stream_done:
-                # Check for cancellation before waiting for next chunk
-                if cancel_event and cancel_event.is_set():
-                    context.logger.info("[AI STREAMING] OpenAI request cancelled by user - closing stream")
-                    if hasattr(stream, 'close'):
-                        stream.close()
-                        context.logger.info("[AI STREAMING] OpenAI stream closed")
-                    raise InterruptedError("Request cancelled by user")
-
-                # Get next chunk with timeout using a thread
-                # This allows us to check cancel_event periodically while waiting
-                chunk_holder = [None]
-                stop_iteration = [False]
-                exception_holder = [None]
-
-                def get_next_chunk():
-                    try:
-                        chunk_holder[0] = next(stream_iter)
-                    except StopIteration:
-                        stop_iteration[0] = True
-                    except Exception as e:
-                        exception_holder[0] = e
-
-                chunk_thread = threading.Thread(target=get_next_chunk, daemon=True)
-                chunk_thread.start()
-
-                # Wait for chunk with periodic cancel checks (every 100ms)
-                while chunk_thread.is_alive():
-                    chunk_thread.join(timeout=CANCEL_CHECK_INTERVAL)
-                    if cancel_event and cancel_event.is_set():
-                        context.logger.info("[AI STREAMING] OpenAI request cancelled while waiting for chunk")
-                        if hasattr(stream, 'close'):
-                            stream.close()
-                            context.logger.info("[AI STREAMING] OpenAI stream closed")
-                        raise InterruptedError("Request cancelled by user")
-
-                # Check for exceptions or end of stream
-                if exception_holder[0]:
-                    raise exception_holder[0]
-                if stop_iteration[0]:
-                    stream_done = True
-                    continue
-
-                chunk = chunk_holder[0]
-
-                # Extract content from chunk
-                chunk_content = self._extract_stream_chunk_content(chunk, api_endpoint)
-                if chunk_content:
-                    content_chunks.append(chunk_content)
-
-                # Extract usage if available (usually in final chunk)
-                chunk_usage = self._extract_stream_chunk_usage(chunk, api_endpoint)
-                if chunk_usage:
-                    usage.update(chunk_usage)
-
-                # Call progress callback if provided
-                if progress_callback:
-                    elapsed = time.time() - start_time
-                    progress_callback(usage.get("completion_tokens", len(content_chunks)), elapsed)
-
-        except InterruptedError:
-            # Store partial token usage
+        if was_cancelled:
             self._store_token_usage(model, usage, context)
-            raise
+            raise InterruptedError("Request cancelled by user")
 
         elapsed = time.time() - start_time
 

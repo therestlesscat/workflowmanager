@@ -3,10 +3,20 @@ Generate 7 distinct aesthetic concepts based on the following user selections:
 - Tone: [{% for t in state.tone_selection %}'{{ t.label }}'{% if not loop.last %}, {% endif %}{% endfor %}], impact to the video: [{% for t in state.tone_selection %}'{{ t.description }}'{% if not loop.last %}, {% endif %}{% endfor %}]
 - Theme: {{ state.theme_selection.label }}, impact to the video: {{ state.theme_selection.description }}
 - Clarifiers
--- Brightness level: {{ state.brightness_level.label }}, impact to the video: {{ state.brightness_level.description }}
--- Visual style: {{ state.visual_style.label }}, impact to the video: {{ state.visual_style.description }}
--- Motion strength: {{ state.motion_strength.label }}, impact to the video: {{ state.motion_strength.description }}
+  -- Brightness level: {{ state.brightness_level.label }}, impact to the video: {{ state.brightness_level.description }}
+  -- Visual style: {{ state.visual_style.label }}, impact to the video: {{ state.visual_style.description }}
+  -- Motion strength: {{ state.motion_strength.label }}, impact to the video: {{ state.motion_strength.description }}
+
 {{ state.user_direction_section }}
 
-DO NOT include aesthetics or ideas containing the following keywords:
+The goal is to create fresh, visually rich, animation-friendly aesthetics for short, looping positive-thinking / emotional videos, while avoiding repetition of previously used ideas.
+
+DO NOT include aesthetics or ideas containing the following keywords or concept clusters:
 {{ state.keyword_exclusion_list }}
+
+Interpret the keyword exclusion list SEMANTICALLY, not just literally:
+- Treat it as a list of overused ideas and clusters.
+- Avoid any aesthetic or idea whose core setting, atmosphere, subject_action, or key objects are too similar to items in this list, even if you describe them with different words or synonyms.
+- When in doubt, change the setting, core metaphor, or main object anchors so the concept clearly feels new.
+
+In addition, by default (unless explicitly requested in {{ state.user_direction_section }}), avoid the most common positive-thinking / cozy / mindful tropes (e.g., generic sunrise scenes, simple "cozy mug by window" setups, lantern/fairy-light clichés) and aim for at least ~70% of the concepts and ideas to feel uncommon or surprising for the genre.

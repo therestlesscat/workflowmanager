@@ -15,16 +15,10 @@ import os
 import logging
 import time
 import threading
-import concurrent.futures
 from datetime import datetime
 from typing import Dict, Any, Optional, List, Tuple, Union
 
-# SSE intervals - configurable via environment variables
-PROGRESS_INTERVAL = float(os.environ.get("PROGRESS_INTERVAL", "0.1"))  # SSE progress event rate
-POLL_INTERVAL = float(os.environ.get("POLL_INTERVAL", "0.05"))  # SSE loop sleep/poll rate
-
 from .database_provider import DatabaseProvider, EventType
-import asyncio
 from .models import (
     WorkflowStatus,
     WorkflowResponse,
@@ -33,9 +27,10 @@ from .models import (
     InteractionResponseData,
     SelectOption,
     InteractionType,
-    SSEEvent,
-    SSEEventType,
 )
+
+# Import context classes from separate module
+from .workflow_context import WorkflowExecutionContext, StateProxy
 
 # Import engine components
 import sys
@@ -54,123 +49,10 @@ from engine.module_interface import (
 )
 
 
-class WorkflowExecutionContext:
-    """
-    Minimal execution context for modules.
-
-    Unlike the old ExecutionContext, this doesn't hold persistent state.
-    State access is proxied through methods that read from module_outputs.
-    """
-
-    def __init__(
-        self,
-        workflow_id: str,
-        db: DatabaseProvider,
-        module_outputs: Dict[str, Any],
-        services: Dict[str, Any],
-        config: Dict[str, Any],
-        workflow_dir: str,
-        workflow_path: str = None,
-        logger: logging.Logger = None
-    ):
-        self.workflow_id = workflow_id
-        self.db = db
-        self._module_outputs = module_outputs
-        self.services = services
-        self.config = config
-        self.workflow_dir = workflow_dir
-        self.workflow_path = workflow_path or workflow_dir
-        self.logger = logger or logging.getLogger('workflow')
-        self.current_module_name = None
-        self.current_module_index = None
-        self.step_id = None
-        self.router = None  # No router in API mode
-        self.retryable = None  # Module's retryable config
-        self.cancel_event = None  # threading.Event for cancellation support (thread-safe)
-
-        # Create a state proxy that modules can use - use workflow_path for option usage tracking
-        self.state = StateProxy(module_outputs, workflow_id, workflow_path or workflow_dir)
-
-    def get_service(self, name: str) -> Any:
-        if name not in self.services:
-            raise KeyError(f"Service '{name}' not found")
-        return self.services[name]
-
-    def has_service(self, name: str) -> bool:
-        return name in self.services
-
-    def get_config(self, key: str, default: Any = None) -> Any:
-        return self.config.get(key, default)
+from .workflow_streaming import WorkflowStreamingMixin
 
 
-class StateProxy:
-    """
-    Proxy for state access that reads from module_outputs.
-
-    Modules expect a state object with get/set/has/delete methods.
-    This proxy provides that interface while keeping state in module_outputs.
-    """
-
-    def __init__(
-        self,
-        module_outputs: Dict[str, Any],
-        workflow_id: str,
-        workflow_path: str = None
-    ):
-        self._outputs = module_outputs
-        self._workflow_id = workflow_id
-        self._workflow_path = workflow_path
-        self._step_config = {}  # Current step's configuration
-        self._step_outputs = {}  # Outputs from completed steps
-
-    def set_step_config(self, step_config: Dict[str, Any]):
-        """Set current step configuration for $step references"""
-        self._step_config = step_config or {}
-
-    def get_step_config(self) -> Dict[str, Any]:
-        """Get current step configuration for $step references"""
-        return self._step_config
-
-    def get_step_output(self, step_id: str) -> Any:
-        """Get output from a completed step (for $step.step_id.key)"""
-        # First check step_outputs, then check _step_config for current step
-        if step_id in self._step_outputs:
-            return self._step_outputs.get(step_id)
-        # For current step, return step config
-        return self._step_config.get(step_id)
-
-    def get_all_step_outputs(self) -> Dict[str, Any]:
-        """Get all step outputs"""
-        return dict(self._step_outputs)
-
-    @property
-    def workflow_path(self) -> str:
-        """Get workflow path for usage history"""
-        return self._workflow_path
-
-    def get(self, key: str, default: Any = None) -> Any:
-        return self._outputs.get(key, default)
-
-    def set(self, key: str, value: Any):
-        self._outputs[key] = value
-
-    def has(self, key: str) -> bool:
-        return key in self._outputs
-
-    def delete(self, key: str):
-        if key in self._outputs:
-            del self._outputs[key]
-
-    def save_step_output(self, step_id: str, outputs: Dict[str, Any]):
-        """Called at end of step - we store in DB via events instead"""
-        pass  # Handled by processor storing MODULE_COMPLETED events
-
-    def get_all_state(self) -> Dict[str, Any]:
-        """Return all state as a dictionary"""
-        return dict(self._outputs)
-
-
-class WorkflowProcessor:
+class WorkflowProcessor(WorkflowStreamingMixin):
     """
     Stateless workflow processor.
 
@@ -179,6 +61,8 @@ class WorkflowProcessor:
     2. Processes until interaction needed or completion
     3. Stores events in database
     4. Returns response
+
+    SSE streaming methods are provided by WorkflowStreamingMixin.
     """
 
     def __init__(self, db: DatabaseProvider):
@@ -213,6 +97,19 @@ class WorkflowProcessor:
         # Resolve workflow path to absolute
         workflow_path = os.path.abspath(workflow_path)
 
+        # Load workflow definition first to get workflow_template_name
+        try:
+            workflow_def = self._load_workflow(workflow_path)
+        except Exception as e:
+            return WorkflowResponse(
+                workflow_id="",
+                status=WorkflowStatus.ERROR,
+                error=f"Failed to load workflow: {str(e)}"
+            )
+
+        # Extract workflow_template_name from workflow JSON for stable history tracking
+        workflow_template_name = workflow_def.get('workflow_id')
+
         # Check for existing workflow
         if force_new:
             existing = self.db.get_workflow_by_project(project_path)
@@ -222,11 +119,11 @@ class WorkflowProcessor:
                 is_new = False
             else:
                 workflow_id, is_new = self.db.get_or_create_workflow(
-                    project_path, workflow_name, workflow_path
+                    project_path, workflow_name, workflow_path, workflow_template_name
                 )
         else:
             workflow_id, is_new = self.db.get_or_create_workflow(
-                project_path, workflow_name, workflow_path
+                project_path, workflow_name, workflow_path, workflow_template_name
             )
 
         # Store ai_config_path in workflow document for resume
@@ -236,16 +133,6 @@ class WorkflowProcessor:
                 {"$set": {"ai_config_path": ai_config_path}}
             )
 
-        # Load workflow definition
-        try:
-            workflow_def = self._load_workflow(workflow_path)
-        except Exception as e:
-            return WorkflowResponse(
-                workflow_id=workflow_id,
-                status=WorkflowStatus.ERROR,
-                error=f"Failed to load workflow: {str(e)}"
-            )
-
         # Setup services
         services = {
             'ai_config': ai_config or {},
@@ -253,6 +140,7 @@ class WorkflowProcessor:
             'ws_folder': os.path.join(project_path, 'ws'),
             'workflow_dir': os.path.dirname(os.path.abspath(workflow_path)),
             'workflow_path': os.path.abspath(workflow_path),
+            'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -556,7 +444,11 @@ class WorkflowProcessor:
     # =========================================================================
 
     def _load_workflow(self, path: str) -> Dict[str, Any]:
-        """Load workflow JSON with step resolution"""
+        """Load workflow JSON with step resolution.
+
+        The returned dict includes 'workflow_id' which is used as workflow_template_name
+        for stable history tracking (keyword_history, option_usage).
+        """
         if not os.path.exists(path):
             raise FileNotFoundError(f"Workflow not found: {path}")
 
@@ -734,6 +626,7 @@ class WorkflowProcessor:
         )
 
         # Create context
+        workflow_template_name = services.get('workflow_template_name')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -742,6 +635,7 @@ class WorkflowProcessor:
             config=config,
             workflow_dir=workflow_dir,
             workflow_path=workflow_path,
+            workflow_template_name=workflow_template_name,
             logger=self.logger
         )
         context.cancel_event = cancel_event  # For streaming cancellation support
@@ -783,6 +677,11 @@ class WorkflowProcessor:
 
                 # Execute module
                 if isinstance(module, InteractiveModule):
+                    # Pass addon configs if module supports them
+                    if hasattr(module, 'set_addon_configs'):
+                        addon_configs = module_config.get('addons', [])
+                        module.set_addon_configs(addon_configs)
+
                     # Get interaction request
                     interaction_request = module.get_interaction_request(resolved_inputs, context)
 
@@ -926,6 +825,7 @@ class WorkflowProcessor:
             config=config
         )
 
+        workflow_template_name = services.get('workflow_template_name')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -934,6 +834,7 @@ class WorkflowProcessor:
             config=config,
             workflow_dir=workflow_dir,
             workflow_path=workflow_path,
+            workflow_template_name=workflow_template_name,
             logger=self.logger
         )
         context.current_module_name = module_name
@@ -949,6 +850,11 @@ class WorkflowProcessor:
             module_id = module_config.get('module_id')
             module = self.registry.get_module(module_id)
             self.logger.info(f"[TIMING]   get_module: {(time.time()-tc1)*1000:.0f}ms")
+
+            # Pass addon configs if module supports them (needed for on_selection callbacks)
+            if hasattr(module, 'set_addon_configs'):
+                addon_configs = module_config.get('addons', [])
+                module.set_addon_configs(addon_configs)
 
             tc2 = time.time()
             # Use stored resolved_inputs from when interaction was first requested
@@ -1300,6 +1206,12 @@ class WorkflowProcessor:
         self.logger.info(f"[REBUILD] project_path from workflow: {project_path}")
         workflow_path = self._get_workflow_path(workflow)
 
+        # Load workflow JSON to get workflow_template_name (workflow_id from JSON)
+        workflow_def = self._load_workflow(workflow_path)
+        workflow_template_name = workflow_def.get('workflow_id')
+        if not workflow_template_name:
+            raise ValueError(f"Workflow JSON missing 'workflow_id' field: {workflow_path}")
+
         # Reload ai_config from stored path (using _load_ai_config to handle api_key_file)
         ai_config = {}
         ai_config_path = workflow.get('ai_config_path')
@@ -1320,6 +1232,7 @@ class WorkflowProcessor:
             'ws_folder': os.path.join(project_path, 'ws'),
             'workflow_dir': os.path.dirname(workflow_path),
             'workflow_path': workflow_path,
+            'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -1390,391 +1303,3 @@ class WorkflowProcessor:
         feedback = response.custom_value or default_feedback
 
         return self.retry(workflow_id, target_module, feedback)
-
-    # =========================================================================
-    # SSE Streaming Methods
-    # =========================================================================
-
-    async def execute_stream(
-        self,
-        workflow_id: str,
-        cancel_event: asyncio.Event
-    ):
-        """
-        Execute workflow with streaming events.
-
-        Yields SSEEvent objects as execution progresses.
-        Checks cancel_event between operations to support cancellation.
-        """
-        workflow = self.db.get_workflow(workflow_id)
-        if not workflow:
-            yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
-            return
-
-        # Check for pending interaction first
-        position = self.db.get_workflow_position(workflow_id)
-        if position.get('has_pending_interaction'):
-            # Return the pending interaction
-            last_interaction = self.db.get_latest_event(
-                workflow_id=workflow_id,
-                event_type=EventType.INTERACTION_REQUESTED
-            )
-            if last_interaction:
-                interaction_data = last_interaction.get('data', {})
-                yield SSEEvent(
-                    type=SSEEventType.INTERACTION,
-                    data=interaction_data
-                )
-                return
-
-        # Resume from current position
-        services = self._rebuild_services(workflow)
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
-
-        # Yield started event
-        yield SSEEvent(
-            type=SSEEventType.STARTED,
-            data={
-                "workflow_id": workflow_id,
-                "step_id": position.get('current_step'),
-                "module_index": position.get('current_module_index', 0)
-            }
-        )
-
-        # Execute with streaming
-        async for event in self._execute_from_position_stream(
-            workflow_id=workflow_id,
-            workflow_def=workflow_def,
-            position=position,
-            services=services,
-            cancel_event=cancel_event
-        ):
-            yield event
-
-    async def respond_stream(
-        self,
-        workflow_id: str,
-        interaction_id: str,
-        response: InteractionResponseData,
-        cancel_event: asyncio.Event
-    ):
-        """
-        Process interaction response and stream execution events.
-
-        Combines respond + execute_stream into one operation.
-        """
-        self.logger.info(f"[SSE] respond_stream called with cancel_event={cancel_event}, type={type(cancel_event)}")
-
-        # Yield immediate progress to establish connection
-        yield SSEEvent(
-            type=SSEEventType.PROGRESS,
-            data={"elapsed_ms": 0, "message": "Processing response..."}
-        )
-
-        workflow = self.db.get_workflow(workflow_id)
-        if not workflow:
-            yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
-            return
-
-        # Check for retry response
-        if self._is_retry_response(response):
-            # Handle retry - this returns a WorkflowResponse, need to convert to stream
-            result = self._handle_retry_from_response(workflow_id, workflow, response)
-            if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
-                yield SSEEvent(
-                    type=SSEEventType.INTERACTION,
-                    data=result.interaction_request.model_dump()
-                )
-            elif result.status == WorkflowStatus.COMPLETED:
-                yield SSEEvent(type=SSEEventType.COMPLETE, data=result.result or {})
-            elif result.status == WorkflowStatus.ERROR:
-                yield SSEEvent(type=SSEEventType.ERROR, data={"message": result.error})
-            return
-
-        # Store response event
-        self.db.store_event(
-            workflow_id=workflow_id,
-            event_type=EventType.INTERACTION_RESPONSE,
-            data={
-                "interaction_id": interaction_id,
-                "response": response.model_dump()
-            }
-        )
-
-        # Get position and continue execution
-        position = self.db.get_workflow_position(workflow_id)
-        services = self._rebuild_services(workflow)
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
-        module_outputs = self.db.get_module_outputs(workflow_id)
-
-        yield SSEEvent(
-            type=SSEEventType.STARTED,
-            data={
-                "workflow_id": workflow_id,
-                "step_id": position.get('current_step'),
-                "module_index": position.get('current_module_index', 0)
-            }
-        )
-
-        # Continue execution with streaming - use _continue_after_interaction like respond()
-        async for event in self._continue_after_interaction_stream(
-            workflow_id=workflow_id,
-            workflow_def=workflow_def,
-            position=position,
-            services=services,
-            module_outputs=module_outputs,
-            interaction_response=response,
-            cancel_event=cancel_event
-        ):
-            yield event
-
-    async def _continue_after_interaction_stream(
-        self,
-        workflow_id: str,
-        workflow_def: Dict,
-        position: Dict,
-        services: Dict,
-        module_outputs: Dict,
-        interaction_response: InteractionResponseData,
-        cancel_event: asyncio.Event
-    ):
-        """
-        Continue after interaction with streaming events.
-
-        This is the streaming equivalent of _continue_after_interaction.
-        Uses concurrent.futures to run sync code while allowing async yields.
-        """
-        self.logger.info("[SSE STREAM] Starting _continue_after_interaction_stream")
-        start_time = time.time()
-
-        # Yield initial progress immediately
-        yield SSEEvent(
-            type=SSEEventType.PROGRESS,
-            data={
-                "elapsed_ms": 0,
-                "message": "Starting execution..."
-            }
-        )
-
-        # Use ThreadPoolExecutor to run sync code
-        loop = asyncio.get_event_loop()
-        executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-
-        self.logger.info(f"[SSE STREAM] Passing cancel_event={cancel_event} to _continue_after_interaction")
-
-        future = loop.run_in_executor(
-            executor,
-            lambda: self._continue_after_interaction(
-                workflow_id=workflow_id,
-                workflow_def=workflow_def,
-                position=position,
-                services=services,
-                module_outputs=module_outputs,
-                interaction_response=interaction_response,
-                cancel_event=cancel_event  # Pass cancel_event for AI request cancellation
-            )
-        )
-
-        # Poll for completion while yielding progress events
-        last_progress_time = time.time()
-        progress_count = 0
-
-        while not future.done():
-            # Check for cancellation
-            if cancel_event.is_set():
-                self.logger.info("[SSE STREAM] Cancellation requested by client")
-                future.cancel()
-                executor.shutdown(wait=False, cancel_futures=True)
-                yield SSEEvent(
-                    type=SSEEventType.CANCELLED,
-                    data={"reason": "user_cancelled"}
-                )
-                return
-
-            # Yield progress event every 100ms for responsive UI
-            now = time.time()
-            if now - last_progress_time >= PROGRESS_INTERVAL:
-                progress_count += 1
-                elapsed_ms = int((now - start_time) * 1000)
-                self.logger.debug(f"[SSE STREAM] Yielding progress #{progress_count}, elapsed={elapsed_ms}ms")
-                yield SSEEvent(
-                    type=SSEEventType.PROGRESS,
-                    data={
-                        "elapsed_ms": elapsed_ms,
-                        "message": "Processing..."
-                    }
-                )
-                last_progress_time = now
-
-            # Non-blocking wait - use shorter interval for responsiveness
-            await asyncio.sleep(POLL_INTERVAL)
-
-        # Get result from future
-        try:
-            result = future.result()
-            elapsed_ms = int((time.time() - start_time) * 1000)
-            self.logger.info(f"[SSE STREAM] Execution complete, status={result.status}, elapsed={elapsed_ms}ms")
-        except concurrent.futures.CancelledError:
-            self.logger.info("[SSE STREAM] Execution was cancelled")
-            yield SSEEvent(
-                type=SSEEventType.CANCELLED,
-                data={"reason": "execution_cancelled"}
-            )
-            return
-        except Exception as e:
-            self.logger.error(f"[SSE STREAM] Execution error: {e}")
-            yield SSEEvent(
-                type=SSEEventType.ERROR,
-                data={"message": str(e)}
-            )
-            return
-        finally:
-            executor.shutdown(wait=False)
-
-        # Yield final result
-        if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
-            yield SSEEvent(
-                type=SSEEventType.INTERACTION,
-                data=result.interaction_request.model_dump()
-            )
-        elif result.status == WorkflowStatus.COMPLETED:
-            yield SSEEvent(
-                type=SSEEventType.COMPLETE,
-                data=result.result or {}
-            )
-        elif result.status == WorkflowStatus.ERROR:
-            yield SSEEvent(
-                type=SSEEventType.ERROR,
-                data={"message": result.error or "Unknown error"}
-            )
-        else:
-            # Processing status means step completed but workflow continues
-            # This shouldn't happen in streaming mode since we run to completion
-            self.logger.warning(f"[SSE STREAM] Unexpected status: {result.status}")
-            yield SSEEvent(
-                type=SSEEventType.PROGRESS,
-                data={"message": f"Status: {result.status}", "elapsed_ms": int((time.time() - start_time) * 1000)}
-            )
-
-    async def _execute_from_position_stream(
-        self,
-        workflow_id: str,
-        workflow_def: Dict,
-        position: Dict,
-        services: Dict,
-        cancel_event: asyncio.Event
-    ):
-        """
-        Execute from current position with streaming events.
-
-        This is the streaming equivalent of _execute_from_position.
-        Uses concurrent.futures to run sync code while allowing async yields.
-        """
-        self.logger.info("[SSE STREAM] Starting _execute_from_position_stream")
-        start_time = time.time()
-
-        # Yield initial progress immediately
-        yield SSEEvent(
-            type=SSEEventType.PROGRESS,
-            data={
-                "elapsed_ms": 0,
-                "message": "Starting execution..."
-            }
-        )
-
-        # Use ThreadPoolExecutor to run sync code
-        loop = asyncio.get_event_loop()
-        executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-
-        future = loop.run_in_executor(
-            executor,
-            lambda: self._execute_from_position(
-                workflow_id=workflow_id,
-                workflow_def=workflow_def,
-                position=position,
-                services=services,
-                cancel_event=cancel_event
-            )
-        )
-
-        # Poll for completion while yielding progress events
-        last_progress_time = time.time()
-        progress_count = 0
-
-        while not future.done():
-            # Check for cancellation
-            if cancel_event.is_set():
-                self.logger.info("[SSE STREAM] Cancellation requested by client")
-                future.cancel()
-                executor.shutdown(wait=False, cancel_futures=True)
-                yield SSEEvent(
-                    type=SSEEventType.CANCELLED,
-                    data={"reason": "user_cancelled"}
-                )
-                return
-
-            # Yield progress event every 100ms for responsive UI
-            now = time.time()
-            if now - last_progress_time >= PROGRESS_INTERVAL:
-                progress_count += 1
-                elapsed_ms = int((now - start_time) * 1000)
-                self.logger.debug(f"[SSE STREAM] Yielding progress #{progress_count}, elapsed={elapsed_ms}ms")
-                yield SSEEvent(
-                    type=SSEEventType.PROGRESS,
-                    data={
-                        "elapsed_ms": elapsed_ms,
-                        "message": "Processing..."
-                    }
-                )
-                last_progress_time = now
-
-            # Non-blocking wait - use shorter interval for responsiveness
-            await asyncio.sleep(POLL_INTERVAL)
-
-        # Get result from future
-        try:
-            result = future.result()
-            elapsed_ms = int((time.time() - start_time) * 1000)
-            self.logger.info(f"[SSE STREAM] Execution complete, status={result.status}, elapsed={elapsed_ms}ms")
-        except concurrent.futures.CancelledError:
-            self.logger.info("[SSE STREAM] Execution was cancelled")
-            yield SSEEvent(
-                type=SSEEventType.CANCELLED,
-                data={"reason": "execution_cancelled"}
-            )
-            return
-        except Exception as e:
-            self.logger.error(f"[SSE STREAM] Execution error: {e}")
-            yield SSEEvent(
-                type=SSEEventType.ERROR,
-                data={"message": str(e)}
-            )
-            return
-        finally:
-            executor.shutdown(wait=False)
-
-        # Yield final result
-        if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
-            yield SSEEvent(
-                type=SSEEventType.INTERACTION,
-                data=result.interaction_request.model_dump()
-            )
-        elif result.status == WorkflowStatus.COMPLETED:
-            yield SSEEvent(
-                type=SSEEventType.COMPLETE,
-                data=result.result or {}
-            )
-        elif result.status == WorkflowStatus.ERROR:
-            yield SSEEvent(
-                type=SSEEventType.ERROR,
-                data={"message": result.error or "Unknown error"}
-            )
-        else:
-            # Processing status means step completed but workflow continues
-            self.logger.warning(f"[SSE STREAM] Unexpected status: {result.status}")
-            yield SSEEvent(
-                type=SSEEventType.PROGRESS,
-                data={"message": f"Status: {result.status}", "elapsed_ms": int((time.time() - start_time) * 1000)}
-            )

@@ -4,10 +4,9 @@
   "description": "Analyze image and generate 15 color combinations (3 themes × 5 options) for text overlay",
   "modules": [
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
-        "prompt": "Select text placement region for analysis",
-        "options": [
+        "data": [
           {
             "id": 1,
             "label": "Top",
@@ -23,10 +22,18 @@
             "label": "Bottom",
             "description": "Analyze bottom third of image"
           }
-        ]
+        ],
+        "schema": {
+          "$ref": "schemas/text_placement_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select text placement region for analysis",
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_option": "text_placement"
+        "selected_indices": "text_placement_indices",
+        "selected_data": "text_placement"
       }
     },
     {
