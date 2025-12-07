@@ -8,13 +8,11 @@ This module provides:
 4. run_workflow_cli() - Event-driven CLI workflow runner (generator-based)
 5. run_workflow_api() - REST API workflow runner (stateless, MongoDB-backed)
 
-These implementations import the base class from the modular engine.
+These implementations import shared contracts from the contracts/ package.
 """
 
 from typing import Dict, Any, Optional, List, Generator
 import logging
-
-# Import from modular engine
 import sys
 import os
 
@@ -35,24 +33,22 @@ def _trace(self, message, *args, **kwargs):
 # Add trace method to Logger class
 logging.Logger.trace = _trace
 
-# Set up paths - modular/ needs to be in path for engine.xxx imports to work
+# Set up paths for imports
 _script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_modular_path = os.path.join(_script_dir, 'modular')
-if _modular_path not in sys.path:
-    sys.path.insert(0, _modular_path)
 if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)
 
-from engine.module_interface import (
+# Import shared contracts - these are the only dependencies on the workflow system
+from contracts import (
     InteractionType,
     InteractionRequest,
     InteractionResponse,
     SelectOption,
     WorkflowEvent,
     EventType,
-    MessageLevel
+    MessageLevel,
+    InteractionHandler,
 )
-from engine.interaction_handler import InteractionHandler
 
 
 # ============================================================================
@@ -316,7 +312,7 @@ def run_workflow_cli(
 
     # Path setup already done at module load time (top of file)
     from engine.workflow_manager import WorkflowManager
-    from engine.console_router import get_console_router
+    from tui.console_router import get_console_router
 
     # Create renderer and interaction handler
     renderer = EventRenderer(use_colors=use_colors, verbose=verbose)
@@ -933,40 +929,8 @@ def run_workflow_http(
                     print(f"{Colors.RED}No interaction request in response{Colors.RESET}")
                     return False
 
-                # Convert dict to API model for the converter
-                from api.models import InteractionRequest as APIInteractionRequest, SelectOption as APISelectOption
-
-                # Build options
-                options = [
-                    APISelectOption(**opt) for opt in interaction.get("options", [])
-                ]
-                extra_options = [
-                    APISelectOption(**opt) for opt in interaction.get("extra_options", [])
-                ]
-
-                api_request = APIInteractionRequest(
-                    interaction_id=interaction.get("interaction_id", ""),
-                    interaction_type=interaction.get("interaction_type", "text_input"),
-                    title=interaction.get("title", ""),
-                    prompt=interaction.get("prompt", ""),
-                    description=interaction.get("description", ""),
-                    options=options,
-                    min_selections=interaction.get("min_selections", 1),
-                    max_selections=interaction.get("max_selections", 1),
-                    allow_custom=interaction.get("allow_custom", False),
-                    default_selection=interaction.get("default_selection"),
-                    groups=interaction.get("groups", {}),
-                    display_data=interaction.get("display_data", {}),
-                    multiline=interaction.get("multiline", False),
-                    placeholder=interaction.get("placeholder", ""),
-                    default_value=interaction.get("default_value", ""),
-                    allow_empty=interaction.get("allow_empty", False),
-                    context=interaction.get("context", {}),
-                    extra_options=extra_options
-                )
-
-                # Convert API model to engine model for the handler
-                engine_request = _convert_api_to_engine_request(api_request)
+                # Convert API response dict directly to engine dataclass (no Pydantic imports needed)
+                engine_request = _convert_dict_to_engine_request(interaction)
 
                 # Handle interaction using existing CLI handler
                 try:
@@ -977,7 +941,7 @@ def run_workflow_http(
                     print("\n\nCancelled by user")
                     return False
 
-                # Convert response to API format
+                # Convert response to API format (returns dict, no Pydantic needed)
                 t0 = time.time()
                 api_response = _convert_engine_to_api_response(user_response)
                 t1 = time.time()
@@ -990,7 +954,7 @@ def run_workflow_http(
                 respond_request = {
                     "workflow_id": workflow_id,
                     "interaction_id": interaction.get("interaction_id"),
-                    "response": api_response.model_dump()
+                    "response": api_response  # Already a dict
                 }
                 t2 = time.time()
                 _logger.debug(f"[TIMING] Build respond_request: {(t2-t1)*1000:.0f}ms")
@@ -1130,80 +1094,80 @@ def run_workflow_http(
         return False
 
 
-def _convert_api_to_engine_request(api_request) -> InteractionRequest:
-    """Convert API InteractionRequest model to engine InteractionRequest"""
-    from api.models import InteractionType as APIInteractionType
+def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
+    """Convert API response dict to engine InteractionRequest.
 
-    # Map API interaction type to engine type
+    Directly converts dict from API response to contracts dataclass,
+    avoiding any imports from modular/api.
+    """
+    # Map string interaction type to engine enum
+    type_str = data.get("interaction_type", "text_input")
     type_map = {
-        APIInteractionType.TEXT_INPUT: InteractionType.TEXT_INPUT,
-        APIInteractionType.CONFIRM: InteractionType.CONFIRM,
-        APIInteractionType.SELECT_FROM_LIST: InteractionType.SELECT_FROM_LIST,
-        APIInteractionType.SELECT_FROM_STRUCTURED: InteractionType.SELECT_FROM_STRUCTURED,
-        APIInteractionType.REVIEW_GROUPED: InteractionType.REVIEW_GROUPED,
-        APIInteractionType.FILE_INPUT: InteractionType.FILE_INPUT,
+        "text_input": InteractionType.TEXT_INPUT,
+        "confirm": InteractionType.CONFIRM,
+        "select_from_list": InteractionType.SELECT_FROM_LIST,
+        "select_from_structured": InteractionType.SELECT_FROM_STRUCTURED,
+        "review_grouped": InteractionType.REVIEW_GROUPED,
+        "file_input": InteractionType.FILE_INPUT,
     }
+    engine_type = type_map.get(type_str, InteractionType.TEXT_INPUT)
 
-    engine_type = type_map.get(api_request.interaction_type, InteractionType.TEXT_INPUT)
-
-    # Convert options
+    # Convert options from dicts to SelectOption dataclasses
     options = [
         SelectOption(
-            id=opt.id,
-            label=opt.label,
-            description=opt.description,
-            metadata=opt.metadata
+            id=opt.get("id", ""),
+            label=opt.get("label", ""),
+            description=opt.get("description", ""),
+            metadata=opt.get("metadata", {})
         )
-        for opt in api_request.options
+        for opt in data.get("options", [])
     ]
 
     extra_options = [
         SelectOption(
-            id=opt.id,
-            label=opt.label,
-            description=opt.description,
-            metadata=opt.metadata
+            id=opt.get("id", ""),
+            label=opt.get("label", ""),
+            description=opt.get("description", ""),
+            metadata=opt.get("metadata", {})
         )
-        for opt in api_request.extra_options
+        for opt in data.get("extra_options", [])
     ]
 
     return InteractionRequest(
         interaction_type=engine_type,
-        interaction_id=api_request.interaction_id,
-        title=api_request.title,
-        prompt=api_request.prompt,
-        description=api_request.description,
+        interaction_id=data.get("interaction_id", ""),
+        title=data.get("title", ""),
+        prompt=data.get("prompt", ""),
+        description=data.get("description", ""),
         options=options,
-        min_selections=api_request.min_selections,
-        max_selections=api_request.max_selections,
-        allow_custom=api_request.allow_custom,
-        default_selection=api_request.default_selection,
-        groups=api_request.groups,
-        display_data=api_request.display_data,
-        multiline=api_request.multiline,
-        placeholder=api_request.placeholder,
-        default_value=api_request.default_value,
-        allow_empty=api_request.allow_empty,
-        context=api_request.context,
+        min_selections=data.get("min_selections", 1),
+        max_selections=data.get("max_selections", 1),
+        allow_custom=data.get("allow_custom", False),
+        default_selection=data.get("default_selection"),
+        groups=data.get("groups", {}),
+        display_data=data.get("display_data", {}),
+        multiline=data.get("multiline", False),
+        placeholder=data.get("placeholder", ""),
+        default_value=data.get("default_value", ""),
+        allow_empty=data.get("allow_empty", False),
+        context=data.get("context", {}),
         extra_options=extra_options
     )
 
 
-def _convert_engine_to_api_response(engine_response: InteractionResponse):
-    """Convert engine InteractionResponse to API InteractionResponseData"""
-    from api.models import InteractionResponseData
+def _convert_engine_to_api_response(engine_response: InteractionResponse) -> Dict[str, Any]:
+    """Convert engine InteractionResponse to dict for API serialization.
 
-    return InteractionResponseData(
-        value=engine_response.value,
-        selected_indices=engine_response.selected_indices,
-        selected_options=engine_response.selected_options,
-        custom_value=engine_response.custom_value or engine_response.retry_feedback,
-        cancelled=engine_response.cancelled,
-        retry_requested=engine_response.retry_requested,
-        retry_groups=engine_response.retry_groups,
-        jump_back_requested=engine_response.jump_back_requested,
-        jump_back_target=engine_response.jump_back_target
-    )
+    Uses dataclasses.asdict() to avoid importing Pydantic models from the server.
+    The API server will validate/convert this dict to its Pydantic model.
+    """
+    from dataclasses import asdict
+
+    result = asdict(engine_response)
+    # Handle retry_feedback -> custom_value mapping for API compatibility
+    if engine_response.retry_feedback and not engine_response.custom_value:
+        result['custom_value'] = engine_response.retry_feedback
+    return result
 
 
 class CLIInteractionHandler(InteractionHandler):

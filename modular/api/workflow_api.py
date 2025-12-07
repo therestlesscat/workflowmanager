@@ -37,7 +37,6 @@ from .models import (
     WorkflowProgress,
     SSEEventType,
     SSEEvent,
-    StreamStartRequest,
 )
 from .database_provider import DatabaseProvider
 from .workflow_processor import WorkflowProcessor

@@ -15,7 +15,7 @@ Components:
 - run_workflow_http: HTTP API client workflow runner (connects to server.py)
 - Colors: ANSI color codes for terminal output
 
-Note: The abstract InteractionHandler base class is in modular.engine.interaction_handler
+Shared contracts (InteractionHandler, InteractionRequest, etc.) are in contracts/
 """
 
 from .interaction_handler import (

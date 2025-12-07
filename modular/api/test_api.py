@@ -19,7 +19,7 @@ _script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)
 
-from api.database_provider import DatabaseProvider, EventType
+from api.database_provider import DatabaseProvider, DbEventType
 
 
 def test_database():
@@ -40,7 +40,7 @@ def test_database():
         # Test event storage
         event_id = db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.WORKFLOW_CREATED,
+            event_type=DbEventType.WORKFLOW_CREATED,
             data={"test": True}
         )
         print(f"  [OK] Stored event: {event_id}")
@@ -103,8 +103,8 @@ def test_api_models():
             StartWorkflowRequest,
             WorkflowResponse,
             WorkflowStatus,
-            InteractionRequest,
-            InteractionType,
+            ApiInteractionRequest,
+            ApiInteractionType,
         )
 
         # Test request model
@@ -123,12 +123,12 @@ def test_api_models():
         print(f"  [OK] Created WorkflowResponse")
 
         # Test interaction model
-        interaction = InteractionRequest(
+        interaction = ApiInteractionRequest(
             interaction_id="int_123",
-            interaction_type=InteractionType.TEXT_INPUT,
+            interaction_type=ApiInteractionType.TEXT_INPUT,
             prompt="Enter text"
         )
-        print(f"  [OK] Created InteractionRequest")
+        print(f"  [OK] Created ApiInteractionRequest")
 
         print("\n[OK] Model tests passed!")
         return True

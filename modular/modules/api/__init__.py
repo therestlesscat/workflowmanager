@@ -36,10 +36,6 @@ from .registry import ProviderRegistry, register
 # Unified module
 from .llm_call import LLMCallModule
 
-# Legacy modules (for backwards compatibility)
-from .openai_call import OpenAICallModule
-from .anthropic_call import AnthropicCallModule
-
 __all__ = [
     # Base classes
     'LLMProviderBase',
@@ -51,6 +47,4 @@ __all__ = [
     'register',
     # Modules
     'LLMCallModule',
-    'OpenAICallModule',
-    'AnthropicCallModule',
 ]

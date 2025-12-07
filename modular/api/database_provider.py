@@ -33,8 +33,8 @@ def uuid7_str() -> str:
     return uuid.uuid7().hex
 
 
-class EventType(str, Enum):
-    """Types of events stored in the database"""
+class DbEventType(str, Enum):
+    """Types of events stored in the database (for audit/replay purposes)"""
     # Workflow lifecycle
     WORKFLOW_CREATED = "workflow_created"
     WORKFLOW_RESUMED = "workflow_resumed"
@@ -240,7 +240,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Store creation event
         self.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.WORKFLOW_CREATED,
+            event_type=DbEventType.WORKFLOW_CREATED,
             data={
                 "project_path": project_path,
                 "workflow_name": workflow_name,
@@ -304,7 +304,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
     def store_event(
         self,
         workflow_id: str,
-        event_type: EventType,
+        event_type: DbEventType,
         data: Dict[str, Any] = None,
         step_id: str = None,
         module_name: str = None,
@@ -336,7 +336,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
             "event_id": event_id,
             "workflow_id": workflow_id,
             "branch_id": branch_id,
-            "event_type": event_type.value if isinstance(event_type, EventType) else event_type,
+            "event_type": event_type.value if isinstance(event_type, DbEventType) else event_type,
             "timestamp": datetime.utcnow(),
             "data": data or {}
         }
@@ -352,7 +352,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
     def get_events(
         self,
         workflow_id: str,
-        event_type: EventType = None,
+        event_type: DbEventType = None,
         module_name: str = None,
         step_id: str = None,
         since: datetime = None,
@@ -364,7 +364,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         query = {"workflow_id": workflow_id}
 
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, EventType) else event_type
+            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
         if module_name:
             query["module_name"] = module_name
         if step_id:
@@ -382,14 +382,14 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
     def get_latest_event(
         self,
         workflow_id: str,
-        event_type: EventType = None,
+        event_type: DbEventType = None,
         module_name: str = None
     ) -> Optional[Dict[str, Any]]:
         """Get the most recent event matching criteria"""
         query = {"workflow_id": workflow_id}
 
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, EventType) else event_type
+            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
         if module_name:
             query["module_name"] = module_name
 
@@ -458,7 +458,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         self,
         workflow_id: str,
         branch_id: str = None,
-        event_type: EventType = None
+        event_type: DbEventType = None
     ) -> List[Dict[str, Any]]:
         """
         Get all events in the branch lineage, respecting cutoffs.
@@ -503,7 +503,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
             "$or": or_conditions
         }
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, EventType) else event_type
+            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
 
         return list(self.events.find(query).sort("event_id", ASCENDING))
 
@@ -671,7 +671,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         events = self.get_lineage_events(
             workflow_id=workflow_id,
             branch_id=branch_id,
-            event_type=EventType.MODULE_COMPLETED
+            event_type=DbEventType.MODULE_COMPLETED
         )
 
         outputs = {}
@@ -698,7 +698,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         """Get the latest output from a specific module"""
         event = self.get_latest_event(
             workflow_id=workflow_id,
-            event_type=EventType.MODULE_COMPLETED,
+            event_type=DbEventType.MODULE_COMPLETED,
             module_name=module_name
         )
 
@@ -714,7 +714,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         """Get all module outputs for a specific step"""
         events = self.get_events(
             workflow_id=workflow_id,
-            event_type=EventType.MODULE_COMPLETED,
+            event_type=DbEventType.MODULE_COMPLETED,
             step_id=step_id
         )
 
@@ -748,7 +748,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Extract step completed events from lineage
         completed_steps = []
         for event in lineage_events:
-            if event.get("event_type") == EventType.STEP_COMPLETED.value:
+            if event.get("event_type") == DbEventType.STEP_COMPLETED.value:
                 step_id = event.get("step_id")
                 if step_id:
                     completed_steps.append(step_id)
@@ -756,7 +756,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Find the most recent STEP_STARTED event in lineage
         step_started = None
         for event in reversed(lineage_events):
-            if event.get("event_type") == EventType.STEP_STARTED.value:
+            if event.get("event_type") == DbEventType.STEP_STARTED.value:
                 step_started = event
                 break
 
@@ -774,7 +774,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
                 current_module_index = 0
                 for event in lineage_events:
                     if event.get("event_id", "") > step_started_event_id:
-                        if (event.get("event_type") == EventType.MODULE_COMPLETED.value and
+                        if (event.get("event_type") == DbEventType.MODULE_COMPLETED.value and
                                 event.get("step_id") == step_id):
                             current_module_index += 1
 
@@ -784,9 +784,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         interaction_response = None
 
         for event in reversed(lineage_events):
-            if event.get("event_type") == EventType.INTERACTION_REQUESTED.value and not interaction_requested:
+            if event.get("event_type") == DbEventType.INTERACTION_REQUESTED.value and not interaction_requested:
                 interaction_requested = event
-            if event.get("event_type") == EventType.INTERACTION_RESPONSE.value and not interaction_response:
+            if event.get("event_type") == DbEventType.INTERACTION_RESPONSE.value and not interaction_response:
                 interaction_response = event
             if interaction_requested and interaction_response:
                 break
@@ -837,7 +837,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Get all MODULE_COMPLETED events for target module (these are the AI responses)
         module_query = {
             "workflow_id": workflow_id,
-            "event_type": EventType.MODULE_COMPLETED.value,  # Use .value for string comparison
+            "event_type": DbEventType.MODULE_COMPLETED.value,  # Use .value for string comparison
             "module_name": target_module
         }
         logger.info(f"[RETRY_CONTEXT] Querying MODULE_COMPLETED: {module_query}")
@@ -847,7 +847,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Get all RETRY_REQUESTED events for target module
         retry_query = {
             "workflow_id": workflow_id,
-            "event_type": EventType.RETRY_REQUESTED.value,  # Use .value for string comparison
+            "event_type": DbEventType.RETRY_REQUESTED.value,  # Use .value for string comparison
             "data.target_module": target_module
         }
         logger.info(f"[RETRY_CONTEXT] Querying RETRY_REQUESTED: {retry_query}")
@@ -924,7 +924,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         # Store reset event
         self.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.WORKFLOW_CREATED,
+            event_type=DbEventType.WORKFLOW_CREATED,
             data={"reset": True}
         )
 

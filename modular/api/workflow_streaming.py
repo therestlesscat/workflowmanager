@@ -18,7 +18,7 @@ from .models import (
     SSEEvent,
     SSEEventType,
 )
-from .database_provider import EventType
+from .database_provider import DbEventType
 
 if TYPE_CHECKING:
     from .workflow_processor import WorkflowProcessor
@@ -57,7 +57,7 @@ class WorkflowStreamingMixin:
             # Return the pending interaction
             last_interaction = self.db.get_latest_event(
                 workflow_id=workflow_id,
-                event_type=EventType.INTERACTION_REQUESTED
+                event_type=DbEventType.INTERACTION_REQUESTED
             )
             if last_interaction:
                 interaction_data = last_interaction.get('data', {})
@@ -126,7 +126,7 @@ class WorkflowStreamingMixin:
         # Store response event
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.INTERACTION_RESPONSE,
+            event_type=DbEventType.INTERACTION_RESPONSE,
             data={
                 "interaction_id": interaction_id,
                 "response": response.model_dump()
