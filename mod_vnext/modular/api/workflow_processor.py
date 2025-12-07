@@ -18,15 +18,15 @@ import threading
 from datetime import datetime
 from typing import Dict, Any, Optional, List, Tuple, Union
 
-from .database_provider import DatabaseProvider, EventType
+from .database_provider import DatabaseProvider, DbEventType
 from .models import (
     WorkflowStatus,
     WorkflowResponse,
     WorkflowProgress,
-    InteractionRequest,
+    ApiInteractionRequest,
     InteractionResponseData,
-    SelectOption,
-    InteractionType,
+    ApiSelectOption,
+    ApiInteractionType,
 )
 
 # Import context classes from separate module
@@ -211,7 +211,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         t1 = time.time()
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.INTERACTION_RESPONSE,
+            event_type=DbEventType.INTERACTION_RESPONSE,
             data={
                 "interaction_id": interaction_id,
                 "response": response.model_dump()
@@ -283,7 +283,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Store retry event
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.RETRY_REQUESTED,
+            event_type=DbEventType.RETRY_REQUESTED,
             data={
                 "target_module": target_module,
                 "feedback": feedback
@@ -400,7 +400,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Store jump event on the new branch
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.JUMP_REQUESTED,
+            event_type=DbEventType.JUMP_REQUESTED,
             data={
                 "target_step": target_step,
                 "target_module": target_module,
@@ -539,7 +539,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Store step started event
             self.db.store_event(
                 workflow_id=workflow_id,
-                event_type=EventType.STEP_STARTED,
+                event_type=DbEventType.STEP_STARTED,
                 step_id=step_id
             )
 
@@ -579,7 +579,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Step completed
             self.db.store_event(
                 workflow_id=workflow_id,
-                event_type=EventType.STEP_COMPLETED,
+                event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
             )
 
@@ -587,7 +587,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         self.db.update_workflow_status(workflow_id, "completed")
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.WORKFLOW_COMPLETED
+            event_type=DbEventType.WORKFLOW_COMPLETED
         )
 
         return WorkflowResponse(
@@ -653,7 +653,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Store module started event
             self.db.store_event(
                 workflow_id=workflow_id,
-                event_type=EventType.MODULE_STARTED,
+                event_type=DbEventType.MODULE_STARTED,
                 step_id=step_id,
                 module_name=module_name,
                 data={"module_id": module_id}
@@ -690,7 +690,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     request_data['_resolved_inputs'] = resolved_inputs
                     self.db.store_event(
                         workflow_id=workflow_id,
-                        event_type=EventType.INTERACTION_REQUESTED,
+                        event_type=DbEventType.INTERACTION_REQUESTED,
                         step_id=step_id,
                         module_name=module_name,
                         data=request_data
@@ -731,7 +731,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 self.logger.error(f"Module {module_id} failed: {e}")
                 self.db.store_event(
                     workflow_id=workflow_id,
-                    event_type=EventType.MODULE_ERROR,
+                    event_type=DbEventType.MODULE_ERROR,
                     step_id=step_id,
                     module_name=module_name,
                     data={"error": str(e)}
@@ -764,7 +764,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Find the module that was waiting for input
         last_interaction = self.db.get_latest_event(
             workflow_id=workflow_id,
-            event_type=EventType.INTERACTION_REQUESTED
+            event_type=DbEventType.INTERACTION_REQUESTED
         )
         self.logger.info(f"[TIMING]   get_latest_event: {(time.time()-tc0)*1000:.0f}ms")
 
@@ -974,7 +974,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Mark current step as completed
             self.db.store_event(
                 workflow_id=workflow_id,
-                event_type=EventType.STEP_COMPLETED,
+                event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
             )
 
@@ -997,7 +997,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 self.db.update_workflow_status(workflow_id, "completed")
                 self.db.store_event(
                     workflow_id=workflow_id,
-                    event_type=EventType.WORKFLOW_COMPLETED
+                    event_type=DbEventType.WORKFLOW_COMPLETED
                 )
                 return WorkflowResponse(
                     workflow_id=workflow_id,
@@ -1087,7 +1087,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         self.db.store_event(
             workflow_id=workflow_id,
-            event_type=EventType.MODULE_COMPLETED,
+            event_type=DbEventType.MODULE_COMPLETED,
             step_id=step_id,
             module_name=module_name,
             data=event_data
@@ -1156,16 +1156,16 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             ]
         }
 
-    def _convert_interaction_request(self, data: Dict) -> InteractionRequest:
+    def _convert_interaction_request(self, data: Dict) -> ApiInteractionRequest:
         """Convert dict to API InteractionRequest model"""
-        return InteractionRequest(
+        return ApiInteractionRequest(
             interaction_id=data.get("interaction_id", ""),
-            interaction_type=InteractionType(data.get("interaction_type", "text_input")),
+            interaction_type=ApiInteractionType(data.get("interaction_type", "text_input")),
             title=data.get("title", ""),
             prompt=data.get("prompt", ""),
             description=data.get("description", ""),
             options=[
-                SelectOption(**opt) for opt in data.get("options", [])
+                ApiSelectOption(**opt) for opt in data.get("options", [])
             ],
             min_selections=data.get("min_selections", 1),
             max_selections=data.get("max_selections", 1),
@@ -1179,7 +1179,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             allow_empty=data.get("allow_empty", False),
             context=data.get("context", {}),
             extra_options=[
-                SelectOption(**opt) for opt in data.get("extra_options", [])
+                ApiSelectOption(**opt) for opt in data.get("extra_options", [])
             ]
         )
 
@@ -1261,7 +1261,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Get the interaction that prompted this
         last_interaction = self.db.get_latest_event(
             workflow_id=workflow_id,
-            event_type=EventType.INTERACTION_REQUESTED
+            event_type=DbEventType.INTERACTION_REQUESTED
         )
 
         if not last_interaction:

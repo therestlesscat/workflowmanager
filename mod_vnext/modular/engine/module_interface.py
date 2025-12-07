@@ -1,6 +1,15 @@
 """
 Module Interface - Base classes for modular workflow system
 
+This module contains:
+1. Re-exports of shared contracts (for backward compatibility)
+2. Server-side module base classes (ModuleBase, ExecutableModule, InteractiveModule)
+3. Module I/O definitions (ModuleInput, ModuleOutput)
+4. Module execution error
+
+The shared contracts (InteractionType, InteractionRequest, etc.) are now
+defined in contracts/ and re-exported here for backward compatibility.
+
 🚨 CRITICAL: When creating new modules that inherit from Module 🚨
 
 ALL modules must be 100% GENERIC and reusable across ANY workflow type.
@@ -16,205 +25,39 @@ NEVER hardcode workflow-specific values in your module:
   - Groups/categories → Retrieved from inputs or state
   - Display fields → Passed as arrays in inputs
 
-Example BAD module:
-  class SelectAestheticConceptModule  # ❌ Workflow-specific name
-      concepts = data['aesthetic_concepts']  # ❌ Hardcoded key
-      title = concept['aesthetic_title']     # ❌ Hardcoded field
-
-Example GOOD module:
-  class SelectFromStructuredModule  # ✅ Generic name
-      array_key = inputs['array_key']        # ✅ Configurable
-      title_field = inputs['title_field']    # ✅ Configurable
-      title = item.get(title_field, '')      # ✅ Dynamic access
-
 See DESIGN_PRINCIPLES.md for full guidelines.
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional, Union
-from dataclasses import dataclass, field
-from enum import Enum
+from typing import Dict, Any, List, Optional
+from dataclasses import dataclass
+
+# Re-export shared contracts for backward compatibility
+# New code should import directly from contracts/
+import sys
+import os
+
+# Add parent directory to path for contracts import
+_script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _script_dir not in sys.path:
+    sys.path.insert(0, _script_dir)
+
+from contracts import (
+    # Interactions
+    InteractionType,
+    SelectOption,
+    InteractionRequest,
+    InteractionResponse,
+    # Events
+    EventType,
+    MessageLevel,
+    WorkflowEvent,
+)
 
 
-class MessageLevel(Enum):
-    """Message severity/style levels for UI rendering"""
-    DEBUG = "debug"      # Gray/dim - verbose info
-    INFO = "info"        # Default color - normal messages
-    SUCCESS = "success"  # Green - completion/success
-    WARNING = "warning"  # Yellow - warnings
-    ERROR = "error"      # Red - errors
-    HEADER = "header"    # Bold/highlighted - section headers
-    MUTED = "muted"      # Dim - less important info
-
-
-class EventType(Enum):
-    """Types of events emitted by workflow manager"""
-    # Informational events
-    MESSAGE = "message"           # General message to display
-    PROGRESS = "progress"         # Progress update (step X of Y)
-    STATUS = "status"             # Status change (loading, processing, etc.)
-
-    # Module execution events
-    MODULE_START = "module_start"     # Module execution starting
-    MODULE_COMPLETE = "module_complete"  # Module finished
-    MODULE_ERROR = "module_error"     # Module failed
-
-    # Workflow events
-    WORKFLOW_START = "workflow_start"
-    WORKFLOW_COMPLETE = "workflow_complete"
-    WORKFLOW_ERROR = "workflow_error"
-
-    # User interaction required
-    NEEDS_INPUT = "needs_input"   # Workflow needs user input to continue
-
-    # Data events
-    DATA_SAVED = "data_saved"     # Data was saved to file
-    DATA_LOADED = "data_loaded"   # Data was loaded from file
-
-
-@dataclass
-class WorkflowEvent:
-    """
-    Event emitted by workflow manager for UI consumption.
-
-    The manager yields these events, UI decides how to render them.
-    This enables both CLI and web API modes from the same manager.
-    """
-    event_type: EventType
-
-    # Message content
-    message: str = ""
-    level: MessageLevel = MessageLevel.INFO
-
-    # For PROGRESS events
-    current_step: int = 0
-    total_steps: int = 0
-    step_name: str = ""
-
-    # For MODULE_* events
-    module_id: str = ""
-    module_name: str = ""
-
-    # For NEEDS_INPUT - contains the full InteractionRequest
-    interaction_request: Optional['InteractionRequest'] = None
-
-    # For DATA_* events
-    file_path: str = ""
-    data_type: str = ""  # "state", "output", "cache", etc.
-
-    # For errors
-    error: Optional[str] = None
-    traceback: Optional[str] = None
-
-    # Additional context
-    context: Dict[str, Any] = field(default_factory=dict)
-
-    # Timestamp (set automatically)
-    timestamp: Optional[str] = None
-
-    def __post_init__(self):
-        if self.timestamp is None:
-            from datetime import datetime
-            self.timestamp = datetime.now().isoformat()
-
-
-class InteractionType(Enum):
-    """Types of user interactions that modules can request"""
-    TEXT_INPUT = "text_input"
-    CONFIRM = "confirm"
-    SELECT_FROM_LIST = "select_from_list"
-    SELECT_FROM_STRUCTURED = "select_from_structured"
-    REVIEW_GROUPED = "review_grouped"
-    FILE_INPUT = "file_input"
-    # Workflow-level interactions (handled by workflow manager, not modules)
-    RESUME_CHOICE = "resume_choice"
-    RETRY_OPTIONS = "retry_options"
-
-
-@dataclass
-class SelectOption:
-    """A single option in a selection list"""
-    id: str
-    label: str
-    description: str = ""
-    metadata: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class InteractionRequest:
-    """
-    Request for user interaction from a module.
-
-    This is returned by modules that need user input, containing all the
-    information needed to render the UI without doing any rendering itself.
-    """
-    interaction_type: InteractionType
-    interaction_id: str  # Unique ID for this interaction (for response matching)
-
-    # Display information (what to show the user)
-    title: str = ""
-    prompt: str = ""
-    description: str = ""
-
-    # For SELECT_FROM_LIST / SELECT_FROM_STRUCTURED
-    options: List[SelectOption] = field(default_factory=list)
-    min_selections: int = 1
-    max_selections: int = 1
-    allow_custom: bool = False
-    default_selection: Optional[Union[int, List[int]]] = None
-
-    # For grouped/structured data display
-    groups: Dict[str, Any] = field(default_factory=dict)
-    display_data: Dict[str, Any] = field(default_factory=dict)
-
-    # For TEXT_INPUT
-    multiline: bool = False
-    placeholder: str = ""
-    default_value: str = ""
-    allow_empty: bool = False
-
-    # For CONFIRM
-    yes_label: str = "Yes"
-    no_label: str = "No"
-    default_confirm: Optional[bool] = None
-
-    # For FILE_INPUT
-    accepted_types: List[str] = field(default_factory=list)
-    multiple_files: bool = False
-    base_path: str = ""
-
-    # Context (for UI to show progress/location)
-    context: Dict[str, Any] = field(default_factory=dict)
-
-    # Additional options (jump back, retry, etc.)
-    extra_options: List[SelectOption] = field(default_factory=list)
-
-
-@dataclass
-class InteractionResponse:
-    """
-    User's response to an interaction request.
-
-    This is passed back to the module's execute_with_response() method.
-    """
-    interaction_id: str  # Must match the request's interaction_id
-
-    # Response data (varies by interaction type)
-    value: Any = None  # For TEXT_INPUT: string, CONFIRM: bool, SELECT: indices
-    selected_indices: List[int] = field(default_factory=list)
-    selected_options: List[Dict[str, Any]] = field(default_factory=list)
-
-    # For custom input
-    custom_value: Optional[str] = None
-
-    # Special actions
-    cancelled: bool = False
-    retry_requested: bool = False
-    retry_groups: List[str] = field(default_factory=list)
-    retry_feedback: str = ""  # User feedback for retry
-    jump_back_requested: bool = False
-    jump_back_target: str = ""
-
+# =============================================================================
+# Server-side Module Definitions (not shared with clients)
+# =============================================================================
 
 @dataclass
 class ModuleInput:

@@ -3,7 +3,6 @@
   "selectable": true,
   "items": {
     "type": "object",
-    "display_format": "{name} - {description}",
     "properties": {
       "name": {
         "type": "string",
@@ -12,7 +11,8 @@
       },
       "description": {
         "type": "string",
-        "display": true
+        "display": true,
+        "display_label": "Music Style Description"
       }
     }
   }

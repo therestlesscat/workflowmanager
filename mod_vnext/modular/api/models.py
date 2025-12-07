@@ -23,8 +23,8 @@ class WorkflowStatus(str, Enum):
     ERROR = "error"
 
 
-class InteractionType(str, Enum):
-    """Types of user interactions"""
+class ApiInteractionType(str, Enum):
+    """Types of user interactions (Pydantic version for API serialization)"""
     TEXT_INPUT = "text_input"
     CONFIRM = "confirm"
     SELECT_FROM_LIST = "select_from_list"
@@ -37,24 +37,24 @@ class InteractionType(str, Enum):
 # Common Models
 # =============================================================================
 
-class SelectOption(BaseModel):
-    """Option in a selection list"""
+class ApiSelectOption(BaseModel):
+    """Option in a selection list (Pydantic version for API serialization)"""
     id: str
     label: str
     description: str = ""
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 
-class InteractionRequest(BaseModel):
-    """Request for user interaction"""
+class ApiInteractionRequest(BaseModel):
+    """Request for user interaction (Pydantic version for API serialization)"""
     interaction_id: str
-    interaction_type: InteractionType
+    interaction_type: ApiInteractionType
     title: str = ""
     prompt: str = ""
     description: str = ""
 
     # For selections
-    options: List[SelectOption] = Field(default_factory=list)
+    options: List[ApiSelectOption] = Field(default_factory=list)
     min_selections: int = 1
     max_selections: int = 1
     allow_custom: bool = False
@@ -77,7 +77,7 @@ class InteractionRequest(BaseModel):
 
     # Context
     context: Dict[str, Any] = Field(default_factory=dict)
-    extra_options: List[SelectOption] = Field(default_factory=list)
+    extra_options: List[ApiSelectOption] = Field(default_factory=list)
 
 
 class WorkflowProgress(BaseModel):
@@ -139,7 +139,7 @@ class WorkflowResponse(BaseModel):
     status: WorkflowStatus
     message: str = ""
     progress: Optional[WorkflowProgress] = None
-    interaction_request: Optional[InteractionRequest] = None
+    interaction_request: Optional[ApiInteractionRequest] = None
     result: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
@@ -151,7 +151,7 @@ class WorkflowStatusResponse(BaseModel):
     workflow_name: str
     status: WorkflowStatus
     progress: WorkflowProgress
-    interaction_request: Optional[InteractionRequest] = None
+    interaction_request: Optional[ApiInteractionRequest] = None
     created_at: datetime
     updated_at: datetime
 
@@ -171,31 +171,6 @@ class EventsResponse(BaseModel):
     workflow_id: str
     events: List[EventResponse]
     total_count: int
-
-
-# =============================================================================
-# Internal Models (for processor)
-# =============================================================================
-
-class ExecutionContext(BaseModel):
-    """Context passed to workflow processor"""
-    workflow_id: str
-    project_path: str
-    workflow_path: str
-    ai_config: Dict[str, Any] = Field(default_factory=dict)
-    services: Dict[str, Any] = Field(default_factory=dict)
-
-    class Config:
-        arbitrary_types_allowed = True
-
-
-class ModuleExecutionResult(BaseModel):
-    """Result from executing a single module"""
-    success: bool
-    outputs: Dict[str, Any] = Field(default_factory=dict)
-    needs_interaction: bool = False
-    interaction_request: Optional[InteractionRequest] = None
-    error: Optional[str] = None
 
 
 # =============================================================================
@@ -221,10 +196,3 @@ class SSEEvent(BaseModel):
         """Format as SSE message"""
         import json
         return f"event: {self.type.value}\ndata: {json.dumps(self.data)}\n\n"
-
-
-class StreamStartRequest(BaseModel):
-    """Request to start streaming workflow execution"""
-    workflow_id: str
-    interaction_id: Optional[str] = None  # For responding to interaction
-    response: Optional[InteractionResponseData] = None  # User's response

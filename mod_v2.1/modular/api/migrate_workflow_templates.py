@@ -185,13 +185,13 @@ def migrate(db: Database, dry_run: bool = True) -> bool:
     # New template IDs (one per workflow_id)
     new_template_ids: Dict[str, str] = {}  # workflow_id -> new template_id
     for wf_id in workflow_id_to_templates:
-        new_template_ids[wf_id] = f"tpl_{uuid7_str()[:12]}"
+        new_template_ids[wf_id] = f"tpl_{uuid7_str()}"
 
     # Version IDs (one per old template)
     version_ids: Dict[str, str] = {}  # old template_id -> version_id
     for template in valid_templates:
         old_id = template['workflow_template_id']
-        version_ids[old_id] = f"ver_{uuid7_str()[:12]}"
+        version_ids[old_id] = f"ver_{uuid7_str()}"
 
     # Old template_id -> new template_id mapping
     old_to_new_template: Dict[str, str] = {}  # old template_id -> new template_id

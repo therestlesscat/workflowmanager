@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from engine.state_manager import StateManager
 from engine.parameter_resolver import ParameterResolver
-from engine.execution_context import ExecutionContext
 from engine.module_registry import ModuleRegistry
 
 
@@ -36,15 +35,6 @@ def state_manager(temp_dir):
 def parameter_resolver(state_manager):
     """Create a ParameterResolver instance"""
     return ParameterResolver(state_manager)
-
-
-@pytest.fixture
-def execution_context(state_manager, parameter_resolver):
-    """Create an ExecutionContext instance"""
-    return ExecutionContext(
-        state_manager=state_manager,
-        parameter_resolver=parameter_resolver
-    )
 
 
 @pytest.fixture

@@ -20,24 +20,24 @@ Usage:
     python -m api.cli_client --project /path/to/project --workflow /path/to/workflow.json --api-url http://localhost:8000
 """
 
-from .database_provider import DatabaseProvider, EventType
+from .database_provider import DatabaseProvider, DbEventType
 from .workflow_processor import WorkflowProcessor
 from .models import (
     WorkflowStatus,
     WorkflowResponse,
     WorkflowProgress,
-    InteractionRequest,
+    ApiInteractionRequest,
     InteractionResponseData,
 )
 
 __all__ = [
     'DatabaseProvider',
-    'EventType',
+    'DbEventType',
     'WorkflowProcessor',
     'WorkflowStatus',
     'WorkflowResponse',
     'WorkflowProgress',
-    'InteractionRequest',
+    'ApiInteractionRequest',
     'InteractionResponseData',
 ]
 
