@@ -3862,23 +3862,31 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
+                "max_hours": 192,
+                "color": "#5B5F60"
+              },
+              {
+                "max_hours": 168,
+                "color": "#757A7C"
+              },
+              {
+                "max_hours": 144,
                 "color": "#9AA1A4"
               },
               {
-                "max_hours": 24,
+                "max_hours": 120,
                 "color": "#BFC5C8"
               },
               {
-                "max_hours": 36,
+                "max_hours": 96,
                 "color": "#D9E7D0"
               },
               {
-                "max_hours": 48,
+                "max_hours": 72,
                 "color": "#D1C2FF"
               },
               {
-                "max_hours": 60,
+                "max_hours": 48,
                 "color": "#A8E8FF"
               },
               {
