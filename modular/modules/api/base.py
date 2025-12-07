@@ -7,9 +7,14 @@ provider-specific logic internally.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, Generator, List, Optional, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
+import threading
+import time
+
+# Interval for checking cancellation during streaming (seconds)
+CANCEL_CHECK_INTERVAL = 0.1
 
 
 class ContentType(Enum):
@@ -224,6 +229,55 @@ class LLMProviderBase(ABC):
         """
         pass
 
+    def call_streaming(
+        self,
+        model: str,
+        messages: List[Message],
+        context: Any,
+        cancel_event=None,
+        progress_callback=None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        output_schema: Optional[Dict[str, Any]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+        api_key: Optional[str] = None,
+        **kwargs
+    ) -> Dict[str, Any]:
+        """
+        Make a streaming API call with cancellation support.
+
+        Default implementation falls back to non-streaming call().
+        Providers can override for true streaming support.
+
+        Args:
+            model: Model identifier
+            messages: List of Message objects
+            context: Execution context
+            cancel_event: Event to signal cancellation
+            progress_callback: Optional callback(tokens, elapsed) for progress
+            temperature: Sampling temperature
+            max_tokens: Maximum tokens to generate
+            output_schema: JSON schema for structured output
+            metadata: Request metadata for logging
+            api_key: API key (defaults to env var)
+            **kwargs: Provider-specific parameters
+
+        Returns:
+            Dict with content, usage, and raw_response
+        """
+        # Default: fall back to non-streaming call
+        return self.call(
+            model=model,
+            messages=messages,
+            context=context,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            output_schema=output_schema,
+            metadata=metadata,
+            api_key=api_key,
+            **kwargs
+        )
+
     def validate_kwargs(
         self,
         kwargs: Dict[str, Any],
@@ -301,3 +355,115 @@ class LLMProviderBase(ABC):
                         validated[key] = value
 
         return validated
+
+    def _process_stream_with_cancellation(
+        self,
+        stream_iterator: Generator,
+        cancel_event,
+        context: Any,
+        extract_content: Callable[[Any], Optional[str]],
+        extract_usage: Callable[[Any], Optional[Dict[str, int]]],
+        progress_callback: Optional[Callable[[int, float], None]] = None,
+        close_stream: Optional[Callable[[], None]] = None,
+        provider_name: str = "API"
+    ) -> Tuple[List[str], Dict[str, int], bool]:
+        """
+        Process a streaming response with cancellation support.
+
+        This is a reusable helper that handles the common streaming loop pattern:
+        - Check cancel_event between chunks
+        - Use background thread to get next chunk (non-blocking)
+        - Extract content and usage from chunks
+        - Call progress callback
+
+        Args:
+            stream_iterator: Iterator yielding stream chunks/events
+            cancel_event: Event to signal cancellation
+            context: Execution context for logging
+            extract_content: Function to extract content string from chunk (returns None if no content)
+            extract_usage: Function to extract usage dict from chunk (returns None if no usage)
+            progress_callback: Optional callback(tokens, elapsed) for progress updates
+            close_stream: Optional function to close the stream on cancellation
+            provider_name: Provider name for logging
+
+        Returns:
+            Tuple of (content_chunks, usage_dict, was_cancelled)
+        """
+        start_time = time.time()
+        content_chunks = []
+        usage = {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "cached_tokens": 0
+        }
+        was_cancelled = False
+
+        stream_iter = iter(stream_iterator)
+        stream_done = False
+
+        while not stream_done:
+            # Check for cancellation before waiting for next chunk
+            if cancel_event and cancel_event.is_set():
+                context.logger.info(f"[AI STREAMING] {provider_name} request cancelled by user")
+                if close_stream:
+                    close_stream()
+                    context.logger.info(f"[AI STREAMING] {provider_name} stream closed")
+                was_cancelled = True
+                break
+
+            # Get next chunk using background thread for non-blocking wait
+            chunk_holder = [None]
+            stop_iteration = [False]
+            exception_holder = [None]
+
+            def get_next_chunk():
+                try:
+                    chunk_holder[0] = next(stream_iter)
+                except StopIteration:
+                    stop_iteration[0] = True
+                except Exception as e:
+                    exception_holder[0] = e
+
+            chunk_thread = threading.Thread(target=get_next_chunk, daemon=True)
+            chunk_thread.start()
+
+            # Wait for chunk with periodic cancel checks
+            while chunk_thread.is_alive():
+                chunk_thread.join(timeout=CANCEL_CHECK_INTERVAL)
+                if cancel_event and cancel_event.is_set():
+                    context.logger.info(f"[AI STREAMING] {provider_name} request cancelled while waiting")
+                    if close_stream:
+                        close_stream()
+                        context.logger.info(f"[AI STREAMING] {provider_name} stream closed")
+                    was_cancelled = True
+                    break
+
+            if was_cancelled:
+                break
+
+            # Check for exceptions or end of stream
+            if exception_holder[0]:
+                raise exception_holder[0]
+            if stop_iteration[0]:
+                stream_done = True
+                continue
+
+            chunk = chunk_holder[0]
+
+            # Extract content from chunk
+            chunk_content = extract_content(chunk)
+            if chunk_content:
+                content_chunks.append(chunk_content)
+
+            # Extract usage if available (usually in final chunk)
+            chunk_usage = extract_usage(chunk)
+            if chunk_usage:
+                usage.update(chunk_usage)
+
+            # Call progress callback if provided
+            if progress_callback:
+                elapsed = time.time() - start_time
+                progress_callback(usage.get("completion_tokens", len(content_chunks)), elapsed)
+
+        return content_chunks, usage, was_cancelled

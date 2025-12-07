@@ -16,6 +16,10 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from pymongo.database import Database
 from pymongo.collection import Collection
 
+# Import mixins for history and migrations
+from .database_history import DatabaseHistoryMixin
+from .database_migrations import DatabaseMigrationsMixin
+
 
 def uuid7_str() -> str:
     """
@@ -56,7 +60,7 @@ class EventType(str, Enum):
     OUTPUT_STORED = "output_stored"
 
 
-class DatabaseProvider:
+class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
     """
     MongoDB-based event store for workflow state.
 
@@ -79,6 +83,7 @@ class DatabaseProvider:
         self.events: Collection = self.db.events
         self.tokens: Collection = self.db.tokens
         self.workflow_templates: Collection = self.db.workflow_templates
+        self.workflow_versions: Collection = self.db.workflow_versions
         self.option_usage: Collection = self.db.option_usage
         self.keyword_history: Collection = self.db.keyword_history
 
@@ -126,9 +131,14 @@ class DatabaseProvider:
             ("timestamp", ASCENDING)
         ])
 
-        # Workflow templates
+        # Workflow templates (stable identity by workflow_template_name)
         self.workflow_templates.create_index("workflow_template_id", unique=True)
-        self.workflow_templates.create_index("workflow_path", unique=True)
+        self.workflow_templates.create_index("workflow_template_name", unique=True)
+
+        # Workflow versions (path-based, linked to templates)
+        self.workflow_versions.create_index("workflow_version_id", unique=True)
+        self.workflow_versions.create_index("workflow_path", unique=True)
+        self.workflow_versions.create_index("workflow_template_id")
 
         # Option usage (normalized - one record per option per module)
         self.option_usage.create_index([
@@ -155,7 +165,8 @@ class DatabaseProvider:
         self,
         project_path: str,
         workflow_name: str = "default",
-        workflow_path: str = None
+        workflow_path: str = None,
+        workflow_template_name: str = None
     ) -> tuple[str, bool]:
         """
         Get existing workflow for project or create new one.
@@ -164,6 +175,7 @@ class DatabaseProvider:
             project_path: Path to project folder
             workflow_name: Workflow identifier
             workflow_path: Path to workflow JSON file
+            workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
 
         Returns:
             Tuple of (workflow_id, is_new)
@@ -179,21 +191,23 @@ class DatabaseProvider:
         logger = logging.getLogger(__name__)
 
         if existing:
-            # Update workflow_path and template_id if provided (in case it changed)
-            if workflow_path:
-                template_id = self.get_or_create_workflow_template(workflow_path)
+            # Update workflow_path and version_id if provided (in case it changed)
+            if workflow_path and workflow_template_name:
+                version_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
                 self.workflows.update_one(
                     {"workflow_id": existing["workflow_id"]},
                     {"$set": {
                         "workflow_path": workflow_path,
-                        "workflow_template_id": template_id
+                        "workflow_version_id": version_id
                     }}
                 )
-                logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_id']}, template_id={template_id}")
+                logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_id']}, version_id={version_id}")
             return existing["workflow_id"], False
 
-        # Get or create workflow template
-        template_id = self.get_or_create_workflow_template(workflow_path) if workflow_path else None
+        # Get or create workflow version (which also creates template if needed)
+        version_id = None
+        if workflow_path and workflow_template_name:
+            version_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
 
         # Create new workflow with root branch
         workflow_id = f"wf_{uuid.uuid4().hex[:12]}"
@@ -215,13 +229,13 @@ class DatabaseProvider:
             "project_path": project_path,
             "workflow_name": workflow_name,
             "workflow_path": workflow_path,
-            "workflow_template_id": template_id,
+            "workflow_version_id": version_id,
             "current_branch_id": branch_id,
             "status": "created",
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow()
         })
-        logger.info(f"[DB] get_or_create_workflow: new workflow={workflow_id}, branch={branch_id}, template_id={template_id}")
+        logger.info(f"[DB] get_or_create_workflow: new workflow={workflow_id}, branch={branch_id}, version_id={version_id}")
 
         # Store creation event
         self.store_event(
@@ -1051,561 +1065,6 @@ class DatabaseProvider:
 
         return results
 
-    # =========================================================================
-    # Workflow Templates (maps workflow_path to workflow_template_id)
-    # =========================================================================
-
-    def get_or_create_workflow_template(self, workflow_path: str) -> str:
-        """
-        Get or create a workflow template for a workflow path.
-
-        Args:
-            workflow_path: Path to workflow JSON file
-
-        Returns:
-            workflow_template_id (random ID like tpl_xxxxxxxxxxxx)
-        """
-        # Normalize path for consistent matching (absolute, forward slashes, lowercase on Windows)
-        import os
-        normalized_path = os.path.normpath(os.path.abspath(workflow_path))
-        # Use forward slashes for consistency across platforms
-        normalized_path = normalized_path.replace('\\', '/')
-
-        # Check if template exists for this path
-        existing = self.workflow_templates.find_one({"workflow_path": normalized_path})
-        if existing:
-            return existing["workflow_template_id"]
-
-        # Create new template
-        template_id = f"tpl_{uuid.uuid4().hex[:12]}"
-        self.workflow_templates.insert_one({
-            "workflow_template_id": template_id,
-            "workflow_path": normalized_path,
-            "created_at": datetime.utcnow()
-        })
-        return template_id
-
-    def get_workflow_template_by_path(self, workflow_path: str) -> Optional[Dict[str, Any]]:
-        """Get workflow template by path."""
-        import os
-        normalized_path = os.path.normpath(os.path.abspath(workflow_path)).replace('\\', '/')
-        return self.workflow_templates.find_one({"workflow_path": normalized_path})
-
-    def get_workflow_template_by_id(self, template_id: str) -> Optional[Dict[str, Any]]:
-        """Get workflow template by ID."""
-        return self.workflow_templates.find_one({"workflow_template_id": template_id})
-
-    # =========================================================================
-    # Option Usage History (normalized - one record per option)
-    # =========================================================================
-
-    def get_option_usage(self, workflow_path: str, step_id: str, module_name: str) -> Dict[str, str]:
-        """
-        Get option usage history for a specific step/module.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Step identifier
-            module_name: Module name
-
-        Returns:
-            Dict mapping option_key -> last_used timestamp (ISO format)
-        """
-        import logging
-        logger = logging.getLogger(__name__)
-
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        logger.info(f"[DB] get_option_usage: workflow_path={workflow_path}, step_id={step_id}, module_name={module_name}, template_id={template_id}")
-
-        # Query normalized records for this module
-        cursor = self.option_usage.find({
-            "workflow_template_id": template_id,
-            "step_id": step_id,
-            "module_name": module_name
-        })
-
-        result = {}
-        for doc in cursor:
-            option = doc.get("option")
-            updated_at = doc.get("updated_at")
-            if option and updated_at:
-                if isinstance(updated_at, datetime):
-                    result[option] = updated_at.isoformat()
-                else:
-                    result[option] = str(updated_at)
-
-        logger.info(f"[DB] get_option_usage result: {len(result)} options found")
-
-        return result
-
-    def update_option_usage(
-        self,
-        workflow_path: str,
-        step_id: str,
-        module_name: str,
-        option_key: str,
-        timestamp: str
-    ):
-        """
-        Update usage timestamp for an option.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Step identifier
-            module_name: Module name
-            option_key: Option key (from history_key_format)
-            timestamp: ISO format timestamp
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        # Parse timestamp
-        try:
-            updated_at = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
-        except (ValueError, AttributeError):
-            updated_at = datetime.utcnow()
-
-        # Upsert normalized record
-        self.option_usage.update_one(
-            {
-                "workflow_template_id": template_id,
-                "step_id": step_id,
-                "module_name": module_name,
-                "option": option_key
-            },
-            {
-                "$set": {
-                    "updated_at": updated_at
-                },
-                "$setOnInsert": {
-                    "created_at": updated_at
-                }
-            },
-            upsert=True
-        )
-
-    def get_all_option_usage(self, workflow_path: str) -> Dict[str, Dict[str, Dict[str, str]]]:
-        """
-        Get all option usage history for a workflow.
-
-        Returns:
-            Nested dict: {step_id: {module_name: {option_key: timestamp}}}
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        result = {}
-        for doc in self.option_usage.find({"workflow_template_id": template_id}):
-            step_id = doc.get("step_id", "")
-            module_name = doc.get("module_name", "")
-            option = doc.get("option")
-            updated_at = doc.get("updated_at")
-
-            if step_id not in result:
-                result[step_id] = {}
-            if module_name not in result[step_id]:
-                result[step_id][module_name] = {}
-
-            if option and updated_at:
-                if isinstance(updated_at, datetime):
-                    result[step_id][module_name][option] = updated_at.isoformat()
-                else:
-                    result[step_id][module_name][option] = str(updated_at)
-
-        return result
-
-    # =========================================================================
-    # Keyword History (normalized - one record per keyword per module)
-    # =========================================================================
-
-    def get_keyword_history(
-        self,
-        workflow_path: str,
-        step_id: str = None,
-        module_name: str = None
-    ) -> Dict[str, Any]:
-        """
-        Get keyword usage history for a workflow.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Optional step identifier to filter by
-            module_name: Optional module name to filter by
-
-        Returns:
-            Dict with 'keyword_usage' containing keyword -> {total_weight, last_used, expires, source, category}
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        query = {"workflow_template_id": template_id}
-        if step_id:
-            query["step_id"] = step_id
-        if module_name:
-            query["module_name"] = module_name
-
-        keyword_usage = {}
-        for doc in self.keyword_history.find(query):
-            keyword = doc.get("keyword")
-            if keyword:
-                keyword_usage[keyword] = {
-                    "total_weight": doc.get("total_weight", 0),
-                    "last_used": doc.get("last_used"),
-                    "expires": doc.get("expires"),
-                    "source": doc.get("source", "generated"),
-                    "category": doc.get("category")
-                }
-
-        return {"keyword_usage": keyword_usage}
-
-    def update_keyword(
-        self,
-        workflow_path: str,
-        step_id: str,
-        module_name: str,
-        keyword: str,
-        weight: int,
-        source: str,
-        last_used: str,
-        expires: str,
-        category: Optional[str] = None
-    ):
-        """
-        Update or insert a keyword in history.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Step identifier
-            module_name: Module name
-            keyword: The keyword (lowercase)
-            weight: Weight to add to total
-            source: 'generated' or 'selected'
-            last_used: ISO timestamp
-            expires: ISO timestamp for expiry
-            category: Optional category (e.g., 'setting', 'object')
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        update_ops = {
-            "$inc": {"total_weight": weight},
-            "$set": {
-                "last_used": last_used,
-                "expires": expires,
-                "source": source
-            }
-        }
-
-        if category:
-            update_ops["$set"]["category"] = category
-
-        self.keyword_history.update_one(
-            {
-                "workflow_template_id": template_id,
-                "step_id": step_id,
-                "module_name": module_name,
-                "keyword": keyword
-            },
-            update_ops,
-            upsert=True
-        )
-
-    def update_keyword_to_selected(
-        self,
-        workflow_path: str,
-        step_id: str,
-        module_name: str,
-        keyword: str,
-        last_used: str,
-        expires: str,
-        category: Optional[str] = None
-    ):
-        """
-        Update a keyword to 'selected' status with new expiry.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Step identifier
-            module_name: Module name
-            keyword: The keyword (lowercase)
-            last_used: ISO timestamp
-            expires: ISO timestamp for expiry
-            category: Optional category
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        update_ops = {
-            "$set": {
-                "source": "selected",
-                "last_used": last_used,
-                "expires": expires
-            },
-            "$setOnInsert": {
-                "total_weight": 50  # Default weight for new keywords
-            }
-        }
-
-        if category:
-            update_ops["$set"]["category"] = category
-
-        self.keyword_history.update_one(
-            {
-                "workflow_template_id": template_id,
-                "step_id": step_id,
-                "module_name": module_name,
-                "keyword": keyword
-            },
-            update_ops,
-            upsert=True
-        )
-
-    def save_keyword_history(
-        self,
-        workflow_path: str,
-        step_id: str,
-        module_name: str,
-        keyword_usage: Dict[str, Any]
-    ):
-        """
-        Save full keyword history for a specific module (replaces existing).
-
-        This is a bulk operation that replaces all keywords for a specific module.
-
-        Args:
-            workflow_path: Path to workflow JSON
-            step_id: Step identifier
-            module_name: Module name
-            keyword_usage: Dict of keyword -> usage data
-        """
-        template_id = self.get_or_create_workflow_template(workflow_path)
-
-        # Delete existing keywords for this module
-        self.keyword_history.delete_many({
-            "workflow_template_id": template_id,
-            "step_id": step_id,
-            "module_name": module_name
-        })
-
-        # Insert new records
-        if keyword_usage:
-            records = []
-            for keyword, data in keyword_usage.items():
-                if not isinstance(data, dict):
-                    continue
-                records.append({
-                    "workflow_template_id": template_id,
-                    "step_id": step_id,
-                    "module_name": module_name,
-                    "keyword": keyword,
-                    "total_weight": data.get("total_weight", 0),
-                    "last_used": data.get("last_used"),
-                    "expires": data.get("expires"),
-                    "source": data.get("source", "generated"),
-                    "category": data.get("category")
-                })
-
-            if records:
-                self.keyword_history.insert_many(records)
-
     def close(self):
         """Close database connection"""
         self.client.close()
-
-    # =========================================================================
-    # Migration Utilities
-    # =========================================================================
-
-    def ensure_workflow_has_branch(self, workflow_id: str) -> str:
-        """
-        Ensure a workflow has a branch. Creates a root branch if missing.
-
-        This is for backwards compatibility with workflows created before
-        the branch-based architecture was implemented.
-
-        Args:
-            workflow_id: Workflow ID
-
-        Returns:
-            Current branch ID (created if needed)
-        """
-        workflow = self.get_workflow(workflow_id)
-        if not workflow:
-            raise ValueError(f"Workflow {workflow_id} not found")
-
-        # Check if workflow already has a branch
-        current_branch_id = workflow.get("current_branch_id")
-        if current_branch_id:
-            # Verify branch exists and has lineage
-            branch = self.get_branch(current_branch_id)
-            if branch and "lineage" in branch:
-                return current_branch_id
-            elif branch:
-                # Branch exists but no lineage - migrate it
-                self._migrate_branch_to_lineage(branch)
-                return current_branch_id
-
-        # Create root branch with lineage
-        branch_id = f"br_{uuid7_str()}"
-
-        self.branches.insert_one({
-            "branch_id": branch_id,
-            "workflow_id": workflow_id,
-            "lineage": [
-                {"branch_id": branch_id, "cutoff_event_id": None}
-            ],
-            "created_at": datetime.utcnow()
-        })
-
-        # Update workflow with branch ID
-        self.workflows.update_one(
-            {"workflow_id": workflow_id},
-            {"$set": {
-                "current_branch_id": branch_id,
-                "updated_at": datetime.utcnow()
-            }}
-        )
-
-        # Update existing events to belong to this branch
-        self.events.update_many(
-            {"workflow_id": workflow_id, "branch_id": {"$exists": False}},
-            {"$set": {"branch_id": branch_id}}
-        )
-
-        # Also update events that have branch_id: null
-        self.events.update_many(
-            {"workflow_id": workflow_id, "branch_id": None},
-            {"$set": {"branch_id": branch_id}}
-        )
-
-        import logging
-        logger = logging.getLogger(__name__)
-        logger.info(f"[MIGRATION] Created root branch {branch_id} for workflow {workflow_id}")
-
-        return branch_id
-
-    def _migrate_branch_to_lineage(self, branch: Dict[str, Any]) -> None:
-        """
-        Migrate a single branch from old format (parent_branch_id/parent_event_id)
-        to new format (lineage array).
-
-        Args:
-            branch: Branch document to migrate
-        """
-        import logging
-        logger = logging.getLogger(__name__)
-
-        branch_id = branch["branch_id"]
-
-        # Build lineage by walking up parent chain
-        lineage_branches = []
-        current = branch
-        while current:
-            lineage_branches.append(current)
-            parent_id = current.get("parent_branch_id")
-            if parent_id:
-                current = self.get_branch(parent_id)
-            else:
-                current = None
-
-        lineage_branches.reverse()  # Root first
-
-        # Build lineage array with cutoffs
-        lineage = []
-        for i, br in enumerate(lineage_branches):
-            if i < len(lineage_branches) - 1:
-                # Cutoff is the next branch's parent_event_id
-                cutoff = lineage_branches[i + 1].get("parent_event_id")
-            else:
-                # Current branch has no cutoff
-                cutoff = None
-            lineage.append({
-                "branch_id": br["branch_id"],
-                "cutoff_event_id": cutoff
-            })
-
-        # Update the branch with lineage
-        self.branches.update_one(
-            {"branch_id": branch_id},
-            {"$set": {"lineage": lineage}}
-        )
-
-        logger.info(f"[MIGRATION] Added lineage to branch {branch_id} ({len(lineage)} entries)")
-
-    def migrate_all_branches_to_lineage(self) -> Dict[str, Any]:
-        """
-        Migrate all existing branches to include lineage array.
-
-        Returns:
-            Dict with migration statistics
-        """
-        import logging
-        logger = logging.getLogger(__name__)
-
-        stats = {
-            "total": 0,
-            "migrated": 0,
-            "already_migrated": 0,
-            "errors": []
-        }
-
-        # Find all branches without lineage
-        branches = list(self.branches.find({"lineage": {"$exists": False}}))
-        stats["total"] = len(branches)
-
-        # Also count already migrated
-        already_migrated = self.branches.count_documents({"lineage": {"$exists": True}})
-        stats["already_migrated"] = already_migrated
-
-        for branch in branches:
-            branch_id = branch.get("branch_id")
-            try:
-                self._migrate_branch_to_lineage(branch)
-                stats["migrated"] += 1
-            except Exception as e:
-                error_msg = f"Failed to migrate branch {branch_id}: {str(e)}"
-                stats["errors"].append(error_msg)
-                logger.error(f"[MIGRATION] {error_msg}")
-
-        logger.info(f"[MIGRATION] Branch lineage migration complete: {stats}")
-        return stats
-
-    def migrate_all_workflows_to_branches(self) -> Dict[str, Any]:
-        """
-        Migrate all workflows to branch-based architecture.
-
-        Returns:
-            Dict with migration statistics
-        """
-        import logging
-        logger = logging.getLogger(__name__)
-
-        stats = {
-            "total": 0,
-            "migrated": 0,
-            "already_migrated": 0,
-            "errors": []
-        }
-
-        # Find all workflows
-        workflows = list(self.workflows.find({}))
-        stats["total"] = len(workflows)
-
-        for workflow in workflows:
-            workflow_id = workflow.get("workflow_id")
-            try:
-                if workflow.get("current_branch_id"):
-                    # Check if branch exists
-                    branch = self.get_branch(workflow["current_branch_id"])
-                    if branch:
-                        stats["already_migrated"] += 1
-                        continue
-
-                # Migrate this workflow
-                self.ensure_workflow_has_branch(workflow_id)
-                stats["migrated"] += 1
-                logger.info(f"[MIGRATION] Migrated workflow {workflow_id}")
-
-            except Exception as e:
-                error_msg = f"Failed to migrate {workflow_id}: {str(e)}"
-                stats["errors"].append(error_msg)
-                logger.error(f"[MIGRATION] {error_msg}")
-
-        logger.info(f"[MIGRATION] Complete: {stats}")
-        return stats

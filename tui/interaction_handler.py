@@ -1368,6 +1368,88 @@ class CLIInteractionHandler(InteractionHandler):
         except (ValueError, IndexError):
             return "  "
 
+    def _hex_to_ansi_fg(self, hex_color: str) -> str:
+        """Convert HEX color to ANSI foreground color code"""
+        if not hex_color:
+            return ""
+        try:
+            hex_color = hex_color.lstrip('#')
+            r = int(hex_color[0:2], 16)
+            g = int(hex_color[2:4], 16)
+            b = int(hex_color[4:6], 16)
+            return f"\033[38;2;{r};{g};{b}m"
+        except (ValueError, IndexError):
+            return ""
+
+    def _get_addon_display(self, item: dict) -> tuple:
+        """
+        Get color and suffix for an item based on embedded addon data.
+
+        Args:
+            item: The item dict, which may contain '_addon' field with addon results
+
+        Returns:
+            (ansi_color_code, suffix_string)
+            e.g., ('\033[38;2;0;255;0m', ' [85%] (last: 3d ago)')
+
+        The '_addon' field is a flat dict with merged results from all addons:
+            {
+                'last_used': '2024-01-15T10:30:00',
+                'score': 85.0,
+                'color': '#00FF00'
+            }
+        """
+        if not isinstance(item, dict):
+            return "", ""
+
+        addon_data = item.get('_addon', {})
+        if not addon_data:
+            return "", ""
+
+        color = ""
+        suffix_parts = []
+
+        # Get color (already merged - last addon's color won)
+        if addon_data.get('color'):
+            color = self._hex_to_ansi_fg(addon_data['color'])
+
+        # Build suffix from addon results
+        score = addon_data.get('score')
+        if score is not None:
+            suffix_parts.append(f"[{int(score)}%]")
+
+        last_used = addon_data.get('last_used')
+        if last_used:
+            time_ago = self._format_time_ago(last_used)
+            suffix_parts.append(f"(last: {time_ago})")
+
+        suffix = " " + " ".join(suffix_parts) if suffix_parts else ""
+        return color, suffix
+
+    def _format_time_ago(self, timestamp_str: str) -> str:
+        """Convert ISO timestamp to human-readable 'X ago' format"""
+        from datetime import datetime
+        try:
+            timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
+            now = datetime.now(timestamp.tzinfo) if timestamp.tzinfo else datetime.now()
+            delta = now - timestamp
+
+            if delta.days > 30:
+                months = delta.days // 30
+                return f"{months}mo ago"
+            elif delta.days > 0:
+                return f"{delta.days}d ago"
+            elif delta.seconds > 3600:
+                hours = delta.seconds // 3600
+                return f"{hours}h ago"
+            elif delta.seconds > 60:
+                minutes = delta.seconds // 60
+                return f"{minutes}m ago"
+            else:
+                return "just now"
+        except:
+            return "unknown"
+
     def _format_display_string(self, display_format: str, item: dict) -> str:
         """
         Format a display string with field substitution and special syntax.
@@ -1626,18 +1708,14 @@ class CLIInteractionHandler(InteractionHandler):
     def _display_schema_data(self, data: Any, schema: dict, multi_select: bool = False) -> List[dict]:
         """
         Display data according to schema and return list of selectable items.
+
+        Args:
+            data: The data to display (items may have '_addon' field with embedded addon data)
+            schema: JSON Schema with display hints
+            multi_select: Whether multi-select is enabled
         """
         selectable_items = []
         schema_type = schema.get('type')
-
-        # Debug logging
-        self._log(f"[DEBUG] Schema type: {schema_type}")
-        self._log(f"[DEBUG] Data type: {type(data).__name__}")
-        if isinstance(data, dict):
-            self._log(f"[DEBUG] Data keys: {list(data.keys())[:5]}")
-        if isinstance(schema, dict):
-            props = schema.get('properties', {})
-            self._log(f"[DEBUG] Schema properties: {list(props.keys())[:5]}")
 
         if schema_type == 'object':
             properties = schema.get('properties', {})
@@ -1720,16 +1798,39 @@ class CLIInteractionHandler(InteractionHandler):
             # Root is array
             items_schema = schema.get('items', {})
             is_selectable = schema.get('selectable', False)
+            # display_format can be on root schema or items schema
+            display_format = schema.get('display_format') or items_schema.get('display_format')
             array_data = data if isinstance(data, list) else []
 
             for idx, item in enumerate(array_data):
                 if is_selectable:
-                    self._log(f"\n{Colors.YELLOW}{len(selectable_items) + 1}.{Colors.RESET}")
-                    self._display_schema_fields(item, items_schema, indent=1)
+                    # Get addon color and suffix from embedded _addon field
+                    addon_color, addon_suffix = self._get_addon_display(item)
+                    reset = Colors.RESET if addon_color else ""
+
+                    # Get label from item if available (for selectable_items tracking)
+                    label = ""
+                    if isinstance(item, str):
+                        label = item
+                    elif isinstance(item, dict):
+                        label = item.get('label') or item.get('name', '')
+
+                    # Display item - prefer display_format if specified
+                    if display_format and isinstance(item, dict):
+                        formatted = self._format_display_string(display_format, item)
+                        self._log(f"{addon_color}{len(selectable_items) + 1}. {formatted}{addon_suffix}{reset}")
+                    elif label:
+                        self._log(f"{addon_color}{len(selectable_items) + 1}. {label}{addon_suffix}{reset}")
+                        if isinstance(item, dict) and item.get('description'):
+                            self._log(f"   {Colors.DIM}{item['description']}{Colors.RESET}")
+                    else:
+                        self._log(f"{addon_color}{len(selectable_items) + 1}.{addon_suffix}{reset}")
+                        self._display_schema_fields(item, items_schema, indent=1)
+
                     selectable_items.append({
                         'indices': [idx],
                         'data': item,
-                        'label': f"Item {idx + 1}"
+                        'label': label or f"Item {idx + 1}"
                     })
 
         return selectable_items
@@ -2438,6 +2539,7 @@ class CLIInteractionHandler(InteractionHandler):
             self._log("=" * 80)
 
             # Display data according to schema and collect selectable items
+            # Note: addon data is embedded in each item's '_addon' field
             selectable_items = self._display_schema_data(data, schema, multi_select)
 
             if not selectable_items:

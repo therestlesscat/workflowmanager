@@ -1,0 +1,8 @@
+{
+  "type": "array",
+  "selectable": true,
+  "items": {
+    "type": "string",
+    "display": true
+  }
+}

@@ -268,112 +268,162 @@ class ParameterResolver:
         current = obj
 
         for part in parts:
-            # Check for dynamic index reference: field[$state.path] or field[$config.path]
-            # Use a more permissive pattern that handles nested brackets like [$state.arr[0]]
-            dynamic_index_match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[\$([a-zA-Z_]+)\.(.+)\]$', part)
-            if dynamic_index_match:
-                field_name = dynamic_index_match.group(1)
-                index_scope = dynamic_index_match.group(2)
-                index_path = dynamic_index_match.group(3)
-
-                # Remove trailing ] that might have been captured if there were nested brackets
-                # Count brackets to find the correct end
-                bracket_count = 0
-                actual_end = len(index_path)
-                for i, char in enumerate(index_path):
-                    if char == '[':
-                        bracket_count += 1
-                    elif char == ']':
-                        if bracket_count == 0:
-                            actual_end = i
-                            break
-                        bracket_count -= 1
-                index_path = index_path[:actual_end]
-
-                # Resolve the dynamic index
-                dynamic_index = self._resolve_reference(index_scope, index_path, {})
-
-                # Navigate to the array/object field
-                if isinstance(current, dict) and field_name:
-                    current = current.get(field_name)
-                elif not field_name:
-                    # No field name, current is the container
-                    pass
-                else:
-                    return None
-
-                # Access by resolved index
-                if isinstance(current, list) and isinstance(dynamic_index, int):
-                    if 0 <= dynamic_index < len(current):
-                        current = current[dynamic_index]
-                    else:
-                        return None
-                elif isinstance(current, dict) and isinstance(dynamic_index, str):
-                    current = current.get(dynamic_index)
-                else:
-                    return None
-                continue
-
-            # Check for numeric array indexing: field[0], field[1], etc.
-            numeric_index_match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[(\d+)\]$', part)
-            if numeric_index_match:
-                field_name = numeric_index_match.group(1)
-                index = int(numeric_index_match.group(2))
-
-                # Navigate to the array field
-                if isinstance(current, dict):
-                    current = current.get(field_name)
-                    if isinstance(current, list) and 0 <= index < len(current):
-                        current = current[index]
-                    else:
-                        return None
-                else:
-                    return None
-                continue
-
-            # Check for array projection syntax: field[*]
-            if '[*]' in part:
-                # Extract field name before [*]
-                field_name = part.replace('[*]', '')
-
-                # Navigate to the array field
-                if isinstance(current, dict) and field_name:
-                    current = current.get(field_name)
-                elif not field_name:
-                    # Just [*] without field name - current is already the array
-                    pass
-                else:
-                    return None
-
-                # Mark that we need to project - continue processing with array
-                if not isinstance(current, list):
-                    return None
-                # Array projection is handled - current remains the array
-                # The next part in the path will be applied to each element
-                continue
-
-            # Check if we're in array projection mode (current is a list from previous [*])
-            if isinstance(current, list):
-                # Apply this part to each element in the array
-                projected = []
-                for item in current:
-                    if isinstance(item, dict):
-                        value = item.get(part)
-                        if value is not None:
-                            projected.append(value)
-                    else:
-                        # Can't navigate into non-dict items
-                        pass
-                current = projected
-            elif isinstance(current, dict):
-                current = current.get(part)
-            else:
+            result = self._navigate_part(current, part)
+            if result is None:
                 return None
-
-            if current is None:
-                return None
+            current = result
 
         return current
+
+    def _navigate_part(self, current: Any, part: str) -> Any:
+        """
+        Navigate a single path part through the current object.
+
+        Dispatches to appropriate handler based on part pattern.
+
+        Args:
+            current: Current object being navigated
+            part: Single path component (e.g., 'field', 'field[0]', 'field[*]')
+
+        Returns:
+            Next value in path, or None if navigation fails
+        """
+        # Try each pattern handler in order
+        # Dynamic index: field[$state.path]
+        result = self._try_dynamic_index(current, part)
+        if result is not None:
+            return result[0] if result[1] else None
+
+        # Numeric index: field[0]
+        result = self._try_numeric_index(current, part)
+        if result is not None:
+            return result[0] if result[1] else None
+
+        # Array projection: field[*]
+        result = self._try_array_projection(current, part)
+        if result is not None:
+            return result[0] if result[1] else None
+
+        # Default: dict key or list projection
+        return self._navigate_default(current, part)
+
+    def _try_dynamic_index(self, current: Any, part: str) -> Optional[tuple]:
+        """
+        Try to handle dynamic index pattern: field[$state.path]
+
+        Returns:
+            (value, success) tuple if pattern matches, None if no match
+        """
+        match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[\$([a-zA-Z_]+)\.(.+)\]$', part)
+        if not match:
+            return None
+
+        field_name = match.group(1)
+        index_scope = match.group(2)
+        index_path = self._extract_balanced_path(match.group(3))
+
+        # Resolve the dynamic index
+        dynamic_index = self._resolve_reference(index_scope, index_path, {})
+
+        # Navigate to the field
+        if isinstance(current, dict) and field_name:
+            current = current.get(field_name)
+        elif field_name:
+            return (None, False)
+
+        # Access by resolved index
+        return self._access_by_index(current, dynamic_index)
+
+    def _extract_balanced_path(self, path: str) -> str:
+        """Extract path up to balanced closing bracket."""
+        bracket_count = 0
+        for i, char in enumerate(path):
+            if char == '[':
+                bracket_count += 1
+            elif char == ']':
+                if bracket_count == 0:
+                    return path[:i]
+                bracket_count -= 1
+        return path
+
+    def _access_by_index(self, current: Any, index: Any) -> tuple:
+        """Access current object by index (int for list, str for dict)."""
+        if isinstance(current, list) and isinstance(index, int):
+            if 0 <= index < len(current):
+                return (current[index], True)
+            return (None, False)
+        elif isinstance(current, dict) and isinstance(index, str):
+            return (current.get(index), True)
+        return (None, False)
+
+    def _try_numeric_index(self, current: Any, part: str) -> Optional[tuple]:
+        """
+        Try to handle numeric index pattern: field[0]
+
+        Returns:
+            (value, success) tuple if pattern matches, None if no match
+        """
+        match = re.match(r'^([a-zA-Z_][a-zA-Z0-9_]*)\[(\d+)\]$', part)
+        if not match:
+            return None
+
+        field_name = match.group(1)
+        index = int(match.group(2))
+
+        if not isinstance(current, dict):
+            return (None, False)
+
+        current = current.get(field_name)
+        if isinstance(current, list) and 0 <= index < len(current):
+            return (current[index], True)
+        return (None, False)
+
+    def _try_array_projection(self, current: Any, part: str) -> Optional[tuple]:
+        """
+        Try to handle array projection pattern: field[*]
+
+        Returns:
+            (value, success) tuple if pattern matches, None if no match
+        """
+        if '[*]' not in part:
+            return None
+
+        field_name = part.replace('[*]', '')
+
+        # Navigate to the array field
+        if isinstance(current, dict) and field_name:
+            current = current.get(field_name)
+        elif field_name and not isinstance(current, dict):
+            return (None, False)
+
+        if not isinstance(current, list):
+            return (None, False)
+
+        return (current, True)
+
+    def _navigate_default(self, current: Any, part: str) -> Any:
+        """
+        Default navigation: dict key access or list projection.
+
+        Args:
+            current: Current object
+            part: Field name to access
+
+        Returns:
+            Next value or None
+        """
+        if isinstance(current, list):
+            # Array projection mode: apply part to each element
+            projected = []
+            for item in current:
+                if isinstance(item, dict):
+                    value = item.get(part)
+                    if value is not None:
+                        projected.append(value)
+            return projected if projected else None
+        elif isinstance(current, dict):
+            return current.get(part)
+        return None
 
     def _load_file_reference(self, ref_path: str, ref_type: str) -> Any:
         """

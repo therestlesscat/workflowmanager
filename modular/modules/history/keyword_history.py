@@ -1,7 +1,7 @@
 """
 Keyword History Module - Track aesthetic keywords for duplicate prevention
 
-Uses MongoDB database storage via StateProxy (keyed by workflow_path).
+Uses MongoDB database storage (keyed by workflow_template_name for stable identity).
 Single module with mode parameter for load/save operations.
 """
 
@@ -186,7 +186,7 @@ class KeywordHistoryModule(ExecutableModule):
 
             # Load history from database
             db = getattr(context, 'db', None)
-            workflow_path = getattr(context, 'workflow_path', None)
+            workflow_template_name = getattr(context, 'workflow_template_name', None)
             # Use source_step_id if provided, otherwise use current step ID
             source_step_id = inputs.get('source_step_id')
             step_id = source_step_id or getattr(context, 'step_id', None)
@@ -194,13 +194,13 @@ class KeywordHistoryModule(ExecutableModule):
             source_module_name = inputs.get('source_module_name')
             module_name = source_module_name or getattr(context, 'current_module_name', None)
 
-            if db and workflow_path:
-                history_data = db.get_keyword_history(workflow_path, step_id, module_name)
-                context.logger.debug(f"Loaded keyword history from database (step: {step_id}, module: {module_name})")
-            else:
-                # Fallback to empty history if no database
-                history_data = {"keyword_usage": {}}
-                context.logger.warning("No database available, using empty keyword history")
+            if not db:
+                raise ModuleExecutionError(self.module_id, "context.db is required for keyword history")
+            if not workflow_template_name:
+                raise ModuleExecutionError(self.module_id, "context.workflow_template_name is required for keyword history")
+
+            history_data = db.get_keyword_history(workflow_template_name, step_id, module_name)
+            context.logger.debug(f"Loaded keyword history from database (step: {step_id}, module: {module_name})")
 
             # Get non-expired keywords separated by source
             now = datetime.now()
@@ -291,13 +291,14 @@ class KeywordHistoryModule(ExecutableModule):
 
             # Get database access
             db = getattr(context, 'db', None)
-            workflow_path = getattr(context, 'workflow_path', None)
+            workflow_template_name = getattr(context, 'workflow_template_name', None)
             step_id = getattr(context, 'step_id', None)
             module_name = getattr(context, 'current_module_name', self.module_id)
 
-            if not db or not workflow_path:
-                context.logger.warning("No database available, skipping keyword save")
-                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+            if not db:
+                raise ModuleExecutionError(self.module_id, "context.db is required for keyword history")
+            if not workflow_template_name:
+                raise ModuleExecutionError(self.module_id, "context.workflow_template_name is required for keyword history")
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
@@ -312,7 +313,7 @@ class KeywordHistoryModule(ExecutableModule):
                     weight = kw_data.get('weight', 50)
                     category = kw_data.get('category')
                     if keyword:
-                        db.update_keyword(workflow_path, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
+                        db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
                         keywords_updated.add(keyword)
 
                 # Idea-level keywords
@@ -322,7 +323,7 @@ class KeywordHistoryModule(ExecutableModule):
                         weight = kw_data.get('weight', 50)
                         category = kw_data.get('category')
                         if keyword:
-                            db.update_keyword(workflow_path, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
+                            db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
                             keywords_updated.add(keyword)
 
             context.logger.info(f"Saved {len(keywords_updated)} keywords from aesthetics")
@@ -350,13 +351,14 @@ class KeywordHistoryModule(ExecutableModule):
 
             # Get database access
             db = getattr(context, 'db', None)
-            workflow_path = getattr(context, 'workflow_path', None)
+            workflow_template_name = getattr(context, 'workflow_template_name', None)
             step_id = getattr(context, 'step_id', None)
             module_name = getattr(context, 'current_module_name', self.module_id)
 
-            if not db or not workflow_path:
-                context.logger.warning("No database available, skipping keyword update")
-                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+            if not db:
+                raise ModuleExecutionError(self.module_id, "context.db is required for keyword history")
+            if not workflow_template_name:
+                raise ModuleExecutionError(self.module_id, "context.workflow_template_name is required for keyword history")
 
             now = datetime.now()
             expires = (now + timedelta(days=expiry_days)).isoformat()
@@ -382,7 +384,7 @@ class KeywordHistoryModule(ExecutableModule):
             for kw_entry in keywords_to_update:
                 keyword = kw_entry['keyword']
                 category = kw_entry['category']
-                db.update_keyword_to_selected(workflow_path, step_id, module_name, keyword, now_str, expires, category)
+                db.update_keyword_to_selected(workflow_template_name, step_id, module_name, keyword, now_str, expires, category)
                 keywords_updated.add(keyword)
 
             context.logger.info(

@@ -90,14 +90,20 @@
       }
     },
     {
-      "module_id": "user.select_from_list",
+      "module_id": "user.select",
       "inputs": {
+        "data": "$state.all_music_options",
+        "schema": {
+          "$ref": "schemas/music_options_display_schema.json",
+          "type": "json"
+        },
         "prompt": "Select a music option:",
-        "options": "$state.all_music_options"
+        "multi_select": false,
+        "mode": "select"
       },
       "outputs_to_state": {
-        "selected_option": "selected_music_option",
-        "index": "selected_music_option_index"
+        "selected_indices": "selected_music_option_indices",
+        "selected_data": "selected_music_option"
       },
       "name": "select_music_option"
     },

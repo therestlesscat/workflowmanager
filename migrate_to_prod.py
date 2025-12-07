@@ -292,7 +292,7 @@ def main():
     # Check if already exists
     existing = db.workflow_templates.find_one({"workflow_path": workflow_path})
     if existing:
-        template_id = existing["template_id"]
+        template_id = existing["workflow_template_id"]
         print(f"  Template already exists: {template_id}")
     else:
         # Create new template entry
@@ -304,7 +304,7 @@ def main():
             workflow = json.load(f)
 
         db.workflow_templates.insert_one({
-            "template_id": template_id,
+            "workflow_template_id": template_id,
             "workflow_path": workflow_path,
             "name": workflow.get("name", "Unknown"),
             "version": workflow.get("version", "1.0"),
@@ -332,7 +332,7 @@ def main():
     print("Creating indexes...")
 
     # workflow_templates
-    db.workflow_templates.create_index("template_id", unique=True)
+    db.workflow_templates.create_index("workflow_template_id", unique=True)
     db.workflow_templates.create_index("workflow_path", unique=True)
 
     # option_usage

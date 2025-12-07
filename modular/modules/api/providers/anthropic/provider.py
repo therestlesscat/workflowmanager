@@ -283,82 +283,27 @@ class AnthropicProvider(LLMProviderBase):
         logger.save_request(context, step_id, 'anthropic', model, request_params, output_schema, metadata)
 
         start_time = time.time()
-        content_chunks = []
-        usage = {
-            "prompt_tokens": 0,
-            "completion_tokens": 0,
-            "total_tokens": 0,
-            "cached_tokens": 0
-        }
 
-        try:
-            # Make streaming API call
-            with client.messages.stream(**request_params) as stream:
-                # Use iterator to allow checking cancel_event between events
-                stream_iter = iter(stream)
-                stream_done = False
+        # Track usage across the streaming session
+        usage_tracker = {"prompt_tokens": 0, "completion_tokens": 0}
 
-                while not stream_done:
-                    # Check for cancellation before waiting for next event
-                    if cancel_event and cancel_event.is_set():
-                        context.logger.info("[AI STREAMING] Anthropic request cancelled by user - closing stream")
-                        raise InterruptedError("Request cancelled by user")
+        # Make streaming API call
+        with client.messages.stream(**request_params) as stream:
+            # Use base class helper to process stream with cancellation support
+            content_chunks, usage, was_cancelled = self._process_stream_with_cancellation(
+                stream_iterator=stream,
+                cancel_event=cancel_event,
+                context=context,
+                extract_content=lambda event: self._extract_stream_event_content(event),
+                extract_usage=lambda event: self._extract_stream_event_usage(event, usage_tracker),
+                progress_callback=progress_callback,
+                close_stream=None,  # Context manager handles cleanup
+                provider_name="Anthropic"
+            )
 
-                    # Get next event with timeout using a thread
-                    event_holder = [None]
-                    stop_iteration = [False]
-                    exception_holder = [None]
-
-                    def get_next_event():
-                        try:
-                            event_holder[0] = next(stream_iter)
-                        except StopIteration:
-                            stop_iteration[0] = True
-                        except Exception as e:
-                            exception_holder[0] = e
-
-                    event_thread = threading.Thread(target=get_next_event, daemon=True)
-                    event_thread.start()
-
-                    # Wait for event with periodic cancel checks (every 100ms)
-                    while event_thread.is_alive():
-                        event_thread.join(timeout=CANCEL_CHECK_INTERVAL)
-                        if cancel_event and cancel_event.is_set():
-                            context.logger.info("[AI STREAMING] Anthropic request cancelled while waiting for event")
-                            raise InterruptedError("Request cancelled by user")
-
-                    # Check for exceptions or end of stream
-                    if exception_holder[0]:
-                        raise exception_holder[0]
-                    if stop_iteration[0]:
-                        stream_done = True
-                        continue
-
-                    event = event_holder[0]
-
-                    # Extract content from event
-                    if hasattr(event, 'type'):
-                        if event.type == 'content_block_delta':
-                            if hasattr(event, 'delta') and hasattr(event.delta, 'text'):
-                                content_chunks.append(event.delta.text)
-                        elif event.type == 'message_delta':
-                            # Usage info in message_delta
-                            if hasattr(event, 'usage'):
-                                usage["completion_tokens"] = getattr(event.usage, 'output_tokens', 0)
-                        elif event.type == 'message_start':
-                            # Initial usage info
-                            if hasattr(event, 'message') and hasattr(event.message, 'usage'):
-                                usage["prompt_tokens"] = getattr(event.message.usage, 'input_tokens', 0)
-
-                    # Call progress callback if provided
-                    if progress_callback:
-                        elapsed = time.time() - start_time
-                        progress_callback(usage.get("completion_tokens", len(content_chunks)), elapsed)
-
-        except InterruptedError:
-            # Calculate what we know about usage
+        if was_cancelled:
             usage["total_tokens"] = usage["prompt_tokens"] + usage["completion_tokens"]
-            raise
+            raise InterruptedError("Request cancelled by user")
 
         elapsed = time.time() - start_time
 
@@ -402,6 +347,48 @@ class AnthropicProvider(LLMProviderBase):
             "model": model,
             "raw_response": None
         }
+
+    def _extract_stream_event_content(self, event) -> Optional[str]:
+        """Extract text content from a streaming event."""
+        if hasattr(event, 'type'):
+            if event.type == 'content_block_delta':
+                if hasattr(event, 'delta') and hasattr(event.delta, 'text'):
+                    return event.delta.text
+        return None
+
+    def _extract_stream_event_usage(self, event, usage_tracker: Dict) -> Optional[Dict]:
+        """
+        Extract usage info from a streaming event.
+
+        Anthropic sends usage in multiple events:
+        - message_start: input_tokens (prompt)
+        - message_delta: output_tokens (completion)
+
+        We track these in usage_tracker and return updated totals.
+        """
+        if not hasattr(event, 'type'):
+            return None
+
+        if event.type == 'message_start':
+            if hasattr(event, 'message') and hasattr(event.message, 'usage'):
+                usage_tracker["prompt_tokens"] = getattr(event.message.usage, 'input_tokens', 0)
+                return {
+                    "prompt_tokens": usage_tracker["prompt_tokens"],
+                    "completion_tokens": usage_tracker["completion_tokens"],
+                    "total_tokens": usage_tracker["prompt_tokens"] + usage_tracker["completion_tokens"],
+                    "cached_tokens": 0
+                }
+        elif event.type == 'message_delta':
+            if hasattr(event, 'usage'):
+                usage_tracker["completion_tokens"] = getattr(event.usage, 'output_tokens', 0)
+                return {
+                    "prompt_tokens": usage_tracker["prompt_tokens"],
+                    "completion_tokens": usage_tracker["completion_tokens"],
+                    "total_tokens": usage_tracker["prompt_tokens"] + usage_tracker["completion_tokens"],
+                    "cached_tokens": 0
+                }
+
+        return None
 
     def _convert_messages(self, messages: List[Message], context) -> tuple:
         """

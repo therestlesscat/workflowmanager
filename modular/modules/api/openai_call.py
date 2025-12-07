@@ -151,386 +151,37 @@ class OpenAICallModule(ExecutableModule):
             )
 
         try:
-            # Get request-specific inputs
-            input_data = self.get_input_value(inputs, 'input')
-            system = self.get_input_value(inputs, 'system')
-            api_key = self.get_input_value(inputs, 'api_key')
-            # Only get image_path/image_url if explicitly in module inputs (not from global state)
-            image_path = inputs.get('image_path') if 'image_path' in inputs else None
-            if image_path is not None:
-                image_path = self.get_input_value(inputs, 'image_path')
-            image_url = inputs.get('image_url') if 'image_url' in inputs else None
-            if image_url is not None:
-                image_url = self.get_input_value(inputs, 'image_url')
-            output_schema = self.get_input_value(inputs, 'output_schema')
-            metadata = self.get_input_value(inputs, 'metadata')
+            # Extract and validate inputs
+            extracted = self._extract_inputs(inputs, context)
 
-            # Merge ai_config: start with global, apply module override
-            global_ai_config = context.services.get('ai_config', {})
-            module_ai_config = self.get_input_value(inputs, 'ai_config') or {}
+            # Build API messages
+            api_messages = self._build_api_messages(extracted, context)
 
-            # Apply module ai_config on top of global (module overrides global)
-            merged_config = {**global_ai_config, **module_ai_config}
-
-            # Debug logging for ai_config merge
-            context.logger.debug(f"Global ai_config: {global_ai_config}")
-            context.logger.debug(f"Module ai_config: {module_ai_config}")
-            context.logger.debug(f"Merged ai_config: {merged_config}")
-
-            # Extract individual parameters from merged config with defaults
-            model = merged_config.get('model', 'gpt-4')
-            temperature = merged_config.get('temperature', 0.7)
-            max_tokens = merged_config.get('max_tokens')
-            response_format = merged_config.get('response_format')
-            reasoning_effort = merged_config.get('reasoning_effort')
-
-            # Load prompt caching config based on model
-            caching_config = self._load_caching_config(model, context)
-
-            # Get caching parameters: inputs override config
-            cache_system_message = inputs.get('cache_system_message')
-            if cache_system_message is None:
-                cache_system_message = caching_config.get('cache_system_message', False)
-            else:
-                cache_system_message = self.get_input_value(inputs, 'cache_system_message')
-
-            cache_user_prefix = inputs.get('cache_user_prefix')
-            if cache_user_prefix is None:
-                cache_user_prefix = caching_config.get('cache_user_prefix', False)
-            else:
-                cache_user_prefix = self.get_input_value(inputs, 'cache_user_prefix')
-
-            # Log caching configuration
-            if cache_system_message or cache_user_prefix:
-                context.logger.info(
-                    f"Prompt caching enabled for model '{model}': "
-                    f"system={cache_system_message}, user_prefix={cache_user_prefix}"
-                )
-
-            # Extract timeout - can be a number or object with connect/read
-            timeout_config = merged_config.get('timeout')
-            if timeout_config is None:
-                # Default timeout if not specified
-                timeout = 600.0
-            elif isinstance(timeout_config, dict):
-                # Timeout is an object with connect/read - use as-is
-                timeout = timeout_config
-            else:
-                # Timeout is a simple number
-                timeout = timeout_config
-
-            # Get API endpoint from config (defaults to 'completions')
-            api_endpoint = merged_config.get('api_endpoint', 'completions')
-
-            # Validate inputs
-            if not input_data:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    "'input' parameter is required",
-                    None
-                )
-
-            if not api_key:
-                api_key = os.getenv('OPENAI_API_KEY')
-                if not api_key:
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        "OpenAI API key not provided and OPENAI_API_KEY env var not set",
-                        None
-                    )
-
-            # Initialize client
-            client = OpenAI(
-                api_key=api_key
+            # Build request parameters
+            request_params = self._build_request_params(
+                api_messages, extracted, context
             )
 
-            # Build messages array from input (accepts string or array of content items)
-            api_messages = []
-
-            # Process system message first (can be string, dict, or array)
-            if system and not model.startswith('o1'):
-                system_content = self._build_message_content(system, context, "system")
-                api_messages.append({"role": "system", "content": system_content})
-
-            # Process input data
-            if isinstance(input_data, list):
-                # Input is array of content items - combine into user message
-                user_content = self._build_message_content(input_data, context, "user")
-                api_messages.append({"role": "user", "content": user_content})
-            elif isinstance(input_data, str):
-                # Input is a string - add as user message
-                api_messages.append({"role": "user", "content": input_data})
-            else:
-                raise ModuleExecutionError(
-                    self.module_id,
-                    f"'input' must be a string or array, got {type(input_data)}",
-                    None
-                )
-
-            # Check for retry context - injected by workflow processor
-            # The processor builds these from database events, keeping API modules stateless
-            retry_conversation_history = context.state.get('_retry_conversation_history')
-            retry_feedback = context.state.get('_retry_feedback')
-
-            if retry_conversation_history:
-                # Add full conversation history (alternating assistant/user messages)
-                for turn in retry_conversation_history:
-                    role = turn.get('role', 'assistant')
-                    content = turn.get('content', '')
-                    if content:
-                        api_messages.append({"role": role, "content": content})
-                context.logger.info(f"Added {len(retry_conversation_history)} messages from retry history")
-            elif retry_feedback:
-                # Backwards compatibility: just add feedback as user message
-                api_messages.append({"role": "user", "content": f"FEEDBACK FROM USER: {retry_feedback}"})
-                context.logger.info("Added retry feedback to messages")
-
-            # If image is provided, inject it into the first user message
-            if image_path or image_url:
-                # Find first user message and convert content to multipart format
-                for i, msg in enumerate(api_messages):
-                    if msg.get('role') == 'user':
-                        current_content = msg.get('content', '')
-
-                        # Build multipart content array (image FIRST, then text)
-                        content_parts = []
-
-                        # Add image FIRST
-                        if image_path:
-                            # Resolve path
-                            if not os.path.isabs(image_path):
-                                project_folder = context.services.get('project_folder', '.')
-                                resolved_path = os.path.join(project_folder, image_path)
-                                context.logger.debug(f"Resolved image path: {resolved_path}")
-                            else:
-                                resolved_path = image_path
-
-                            # Encode local image file
-                            image_data = self._encode_image(resolved_path, context)
-                            content_parts.append({
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/jpeg;base64,{image_data}"
-                                }
-                            })
-                        elif image_url:
-                            # Use image URL directly
-                            content_parts.append({
-                                "type": "image_url",
-                                "image_url": {"url": image_url}
-                            })
-
-                        # Add text content AFTER image
-                        if isinstance(current_content, str):
-                            content_parts.append({"type": "text", "text": current_content})
-                        elif isinstance(current_content, list):
-                            # Already multipart, keep existing parts
-                            content_parts.extend(current_content)
-
-                        # Update message with multipart content
-                        api_messages[i]['content'] = content_parts
-                        break  # Only add to first user message
-
-            # Handle output_schema: append to the last user message if using /completions
-            # For /responses, we'll handle it differently below
-            if output_schema and api_endpoint == 'completions':
-                # Find the last user message and append schema instruction
-                for i in range(len(api_messages) - 1, -1, -1):
-                    if api_messages[i].get('role') == 'user':
-                        schema_text = f"\n\nPlease respond with JSON matching this schema:\n```json\n{json.dumps(output_schema, indent=2)}\n```"
-
-                        # Handle different content types
-                        content = api_messages[i]['content']
-                        if isinstance(content, str):
-                            api_messages[i]['content'] = content + schema_text
-                        elif isinstance(content, list):
-                            # For vision API with array content, append to the text part
-                            for item in content:
-                                if item.get('type') == 'text':
-                                    item['text'] = item['text'] + schema_text
-                                    break
-                        break
-
-            # Build request parameters based on API endpoint
-            if api_endpoint == 'responses':
-                # Responses API format
-                converted_input = self._convert_messages_to_responses_input(
-                    api_messages,
-                    cache_system=cache_system_message,
-                    cache_first_user=cache_user_prefix
-                )
-
-                request_params = {
-                    "model": model,
-                    "input": converted_input
-                }
-
-                # Add 24h cache retention if caching is enabled
-                if cache_system_message or cache_user_prefix:
-                    request_params["prompt_cache_retention"] = "24h"
-                    context.logger.debug("Enabled 24h prompt caching")
-
-                # Handle output_schema for /responses endpoint using text.format
-                if output_schema:
-                    # Use strict JSON schema enforcement via text.format
-                    request_params["text"] = {
-                        "format": {
-                            "type": "json_schema",
-                            "name": "output_schema",
-                            "schema": output_schema,
-                            "strict": True
-                        }
-                    }
-                    context.logger.debug("Using strict JSON schema enforcement via text.format")
-                elif response_format is not None and response_format.get('type') == 'json_object':
-                    # Fallback: Add JSON instruction via instructions parameter when response_format is json_object
-                    request_params["instructions"] = "You must respond with valid JSON only. Do not include any explanatory text, markdown code fences, or other formatting. Return only the raw JSON object that matches the schema provided in the user's prompt."
-            else:
-                # Chat completions format (default)
-                request_params = {
-                    "model": model,
-                    "messages": api_messages
-                }
-
-                # Chat completions uses response_format
-                # If output_schema is provided, ensure JSON mode is enabled
-                if output_schema and response_format is None:
-                    request_params["response_format"] = {"type": "json_object"}
-                    context.logger.debug("Auto-enabling JSON mode for output_schema")
-                elif response_format is not None:
-                    request_params["response_format"] = response_format
-
-            # Only add temperature for models that support it (exclude o1 and gpt-5)
-            if not model.startswith('o1') and not model.startswith('gpt-5'):
-                request_params["temperature"] = temperature
-
-            if max_tokens is not None:
-                request_params["max_completion_tokens" if api_endpoint == 'responses' else "max_tokens"] = int(max_tokens)
-
-            # Add reasoning_effort if present in config
-            if reasoning_effort is not None:
-                request_params["reasoning_effort"] = reasoning_effort
-
-            context.logger.debug("=== OpenAI API Request ===")
-            context.logger.debug(f"Endpoint: {api_endpoint}")
-            context.logger.debug(f"Model: {model}")
-            context.logger.debug(f"Temperature: {temperature}")
-            if max_tokens:
-                context.logger.debug(f"Max tokens: {max_tokens}")
-            if response_format:
-                context.logger.debug(f"Response format: {response_format}")
-            if reasoning_effort:
-                context.logger.debug(f"Reasoning effort: {reasoning_effort}")
-            if output_schema:
-                context.logger.debug(f"Output schema provided (enforcing structure)")
+            # Log request details
+            self._log_request_details(extracted, context)
 
             # Save request to file
-            self._save_request(context, api_endpoint, model, temperature, max_tokens,
-                             request_params, output_schema, metadata)
+            self._save_request(
+                context, extracted['api_endpoint'], extracted['model'],
+                extracted['temperature'], extracted['max_tokens'],
+                request_params, extracted['output_schema'], extracted['metadata']
+            )
 
-            # Start timer - update temp status line for single-line timer
-            start_time = time.time()
-            timer_running = threading.Event()
-            timer_running.set()
+            # Initialize client and make API call
+            client = OpenAI(api_key=extracted['api_key'])
+            response = self._call_api_with_timer(
+                client, request_params, extracted, context
+            )
 
-            def show_timer():
-                while timer_running.is_set():
-                    elapsed = time.time() - start_time
-                    # Update temp status line if router available
-                    if context.router:
-                        context.router.update_temp_status(f"Calling OpenAI API ({model})... {elapsed:.1f}s")
-                    time.sleep(0.1)
-
-            timer_thread = threading.Thread(target=show_timer, daemon=True)
-            timer_thread.start()
-
-            try:
-                # Make API call based on endpoint
-                # The timeout in the client makes this interruptible by Ctrl+C
-                if api_endpoint == 'responses':
-                    response = client.responses.create(**request_params)
-                else:
-                    response = client.chat.completions.create(**request_params)
-            except KeyboardInterrupt:
-                # User pressed Ctrl+C - stop timer and re-raise
-                # timer_running.clear()
-                # timer_thread.join(timeout=0.5)
-                # if context.router:
-                #     context.router.clear_temp_status()
-                # context.logger.info("\nAPI call cancelled by user")
-                raise  # Re-raise to propagate up to workflow processor
-            finally:
-                # Stop timer
-                timer_running.clear()
-                timer_thread.join(timeout=0.5)
-                # Clear temp status line
-                if context.router:
-                    context.router.clear_temp_status()
-
-            # Calculate elapsed time
-            elapsed = time.time() - start_time
-
-            # Extract response text based on endpoint
-            if api_endpoint == 'responses':
-                # Responses API format: response has output array
-                # Check if response used tool (function call) for JSON
-                context.logger.debug(f"Response object type: {type(response)}")
-                context.logger.debug(f"Response has output: {hasattr(response, 'output')}")
-
-                if hasattr(response, 'output') and response.output:
-                    # output is a list of message objects
-                    last_message = response.output[-1] if isinstance(response.output, list) else response.output
-                    context.logger.debug(f"Last message type: {type(last_message)}")
-                    context.logger.debug(f"Last message has content: {hasattr(last_message, 'content')}")
-
-                    # Debug: log all attributes of last_message
-                    context.logger.debug(f"Last message attributes: {dir(last_message)}")
-
-                    # Check if the message itself is a tool call (ResponseFunctionToolCall)
-                    if hasattr(last_message, 'arguments') and last_message.arguments and last_message.arguments != '{}':
-                        # The message IS the tool call with non-empty arguments - extract arguments directly
-                        response_text = last_message.arguments
-                        context.logger.debug(f"Extracted arguments from message: {response_text[:100]}...")
-                    elif hasattr(last_message, 'content'):
-                        # content is a list of content items
-                        content_items = last_message.content if isinstance(last_message.content, list) else [last_message.content]
-                        context.logger.debug(f"Content items count: {len(content_items)}")
-
-                        # Check for tool calls (function responses with JSON)
-                        text_parts = []
-                        response_text = None
-                        for i, item in enumerate(content_items):
-                            context.logger.debug(f"Item {i} type: {type(item)}")
-                            context.logger.debug(f"Item {i} has arguments: {hasattr(item, 'arguments')}")
-
-                            # Tool call has type and arguments
-                            if hasattr(item, 'arguments'):
-                                # This is a tool call - extract the JSON arguments
-                                response_text = item.arguments
-                                context.logger.debug(f"Extracted arguments: {response_text[:100]}...")
-                                break
-                            elif hasattr(item, 'text'):
-                                text_parts.append(item.text)
-                            elif isinstance(item, dict):
-                                if 'arguments' in item:
-                                    response_text = item['arguments']
-                                    break
-                                elif 'text' in item:
-                                    text_parts.append(item['text'])
-
-                        # If no tool call found, join text parts
-                        if response_text is None:
-                            response_text = '\n'.join(text_parts) if text_parts else str(last_message.content)
-                            context.logger.debug(f"No tool call found, using text parts or str(content)")
-                    else:
-                        # No content attribute - try to get string representation
-                        context.logger.debug(f"No content attribute, using str(last_message)")
-                        response_text = str(last_message)
-                else:
-                    response_text = str(response)
-            else:
-                # Chat completions format: response.choices[0].message.content
-                response_text = response.choices[0].message.content
+            # Extract response text
+            response_text = self._extract_response_text(
+                response, extracted['api_endpoint'], context
+            )
 
             # Strip markdown code fences if present
             cleaned_response = self._strip_markdown_fences(response_text)
@@ -538,83 +189,32 @@ class OpenAICallModule(ExecutableModule):
             # Save response to file
             self._save_response(context, response)
 
-            # Get usage info
-            if api_endpoint == 'responses':
-                # Responses API may have different usage structure
-                usage = {
-                    "prompt_tokens": getattr(response.usage, 'input_tokens', 0) if hasattr(response, 'usage') else 0,
-                    "completion_tokens": getattr(response.usage, 'output_tokens', 0) if hasattr(response, 'usage') else 0,
-                    "total_tokens": getattr(response.usage, 'total_tokens', 0) if hasattr(response, 'usage') else 0
-                }
+            # Extract usage info
+            usage = self._extract_usage_info(
+                response, extracted['api_endpoint']
+            )
 
-                # Extract cached token details if available (for prompt caching)
-                if hasattr(response, 'usage') and hasattr(response.usage, 'input_tokens_details'):
-                    details = response.usage.input_tokens_details
-                    usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
-                else:
-                    usage["cached_tokens"] = 0
-            else:
-                # Chat completions format
-                usage = {
-                    "prompt_tokens": response.usage.prompt_tokens,
-                    "completion_tokens": response.usage.completion_tokens,
-                    "total_tokens": response.usage.total_tokens
-                }
-
-                # Extract cached token details if available (for prompt caching)
-                if hasattr(response.usage, 'prompt_tokens_details'):
-                    details = response.usage.prompt_tokens_details
-                    usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
-                else:
-                    usage["cached_tokens"] = 0
-
-            # Update total token usage
-            OpenAICallModule.total_prompt_tokens += usage["prompt_tokens"]
-            OpenAICallModule.total_completion_tokens += usage["completion_tokens"]
-            OpenAICallModule.total_tokens += usage["total_tokens"]
+            # Update class-level totals
+            self._update_total_usage(usage)
 
             # Store token usage to database
-            try:
-                if hasattr(context, 'db') and context.db:
-                    step_id = require_step_id(context)
-                    step_config = context.state.get_step_config() if hasattr(context, 'state') else {}
-                    step_name = step_config.get('name', step_id)
-                    module_name = require_module_name(context)
-                    module_index = getattr(context, 'current_module_index', 0)
-
-                    context.db.store_token_usage(
-                        workflow_id=context.workflow_id,
-                        step_id=step_id,
-                        step_name=step_name,
-                        module_name=module_name,
-                        module_index=module_index,
-                        model=model,
-                        prompt_tokens=usage.get("prompt_tokens", 0),
-                        completion_tokens=usage.get("completion_tokens", 0),
-                        cached_tokens=usage.get("cached_tokens", 0),
-                        total_tokens=usage.get("total_tokens", 0)
-                    )
-            except Exception as e:
-                context.logger.debug(f"Failed to store token usage: {e}")
+            self._store_token_usage(
+                context, extracted['model'], usage
+            )
 
             # Parse JSON response if output_schema was provided
-            parsed_response = cleaned_response
-            if output_schema:
-                try:
-                    parsed_response = json.loads(cleaned_response)
-                except json.JSONDecodeError:
-                    # If parsing fails, keep as string
-                    context.logger.warning("Failed to parse JSON response, returning as string")
-                    parsed_response = cleaned_response
+            parsed_response = self._parse_response(
+                cleaned_response, extracted['output_schema'], context
+            )
 
             return {
                 "response": parsed_response,
-                "response_text": cleaned_response,  # Keep original string for retries
+                "response_text": cleaned_response,
                 "model": response.model,
                 "usage": usage,
-                "token_usage": usage["total_tokens"],  # Backwards compatibility
+                "token_usage": usage["total_tokens"],
                 "token_usage_detailed": {
-                    "model_used": model,  # Use requested model name (normalized)
+                    "model_used": extracted['model'],
                     "prompt_tokens": usage["prompt_tokens"],
                     "completion_tokens": usage["completion_tokens"],
                     "total_tokens": usage["total_tokens"],
@@ -628,6 +228,510 @@ class OpenAICallModule(ExecutableModule):
                 f"OpenAI API call failed: {str(e)}",
                 e
             )
+
+    def _extract_inputs(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
+        """Extract and validate all inputs, merge configs."""
+        # Get request-specific inputs
+        input_data = self.get_input_value(inputs, 'input')
+        system = self.get_input_value(inputs, 'system')
+        api_key = self.get_input_value(inputs, 'api_key')
+
+        # Only get image_path/image_url if explicitly in module inputs
+        image_path = inputs.get('image_path') if 'image_path' in inputs else None
+        if image_path is not None:
+            image_path = self.get_input_value(inputs, 'image_path')
+        image_url = inputs.get('image_url') if 'image_url' in inputs else None
+        if image_url is not None:
+            image_url = self.get_input_value(inputs, 'image_url')
+
+        output_schema = self.get_input_value(inputs, 'output_schema')
+        metadata = self.get_input_value(inputs, 'metadata')
+
+        # Merge ai_config: start with global, apply module override
+        global_ai_config = context.services.get('ai_config', {})
+        module_ai_config = self.get_input_value(inputs, 'ai_config') or {}
+        merged_config = {**global_ai_config, **module_ai_config}
+
+        context.logger.debug(f"Global ai_config: {global_ai_config}")
+        context.logger.debug(f"Module ai_config: {module_ai_config}")
+        context.logger.debug(f"Merged ai_config: {merged_config}")
+
+        # Extract individual parameters from merged config
+        model = merged_config.get('model', 'gpt-4')
+        temperature = merged_config.get('temperature', 0.7)
+        max_tokens = merged_config.get('max_tokens')
+        response_format = merged_config.get('response_format')
+        reasoning_effort = merged_config.get('reasoning_effort')
+        api_endpoint = merged_config.get('api_endpoint', 'completions')
+
+        # Load prompt caching config
+        caching_config = self._load_caching_config(model, context)
+        cache_system_message = self._get_cache_param(
+            inputs, 'cache_system_message', caching_config
+        )
+        cache_user_prefix = self._get_cache_param(
+            inputs, 'cache_user_prefix', caching_config
+        )
+
+        if cache_system_message or cache_user_prefix:
+            context.logger.info(
+                f"Prompt caching enabled for model '{model}': "
+                f"system={cache_system_message}, user_prefix={cache_user_prefix}"
+            )
+
+        # Extract timeout
+        timeout_config = merged_config.get('timeout')
+        if timeout_config is None:
+            timeout = 600.0
+        elif isinstance(timeout_config, dict):
+            timeout = timeout_config
+        else:
+            timeout = timeout_config
+
+        # Validate required inputs
+        if not input_data:
+            raise ModuleExecutionError(
+                self.module_id, "'input' parameter is required", None
+            )
+
+        if not api_key:
+            api_key = os.getenv('OPENAI_API_KEY')
+            if not api_key:
+                raise ModuleExecutionError(
+                    self.module_id,
+                    "OpenAI API key not provided and OPENAI_API_KEY env var not set",
+                    None
+                )
+
+        return {
+            'input_data': input_data,
+            'system': system,
+            'api_key': api_key,
+            'image_path': image_path,
+            'image_url': image_url,
+            'output_schema': output_schema,
+            'metadata': metadata,
+            'model': model,
+            'temperature': temperature,
+            'max_tokens': max_tokens,
+            'response_format': response_format,
+            'reasoning_effort': reasoning_effort,
+            'api_endpoint': api_endpoint,
+            'cache_system_message': cache_system_message,
+            'cache_user_prefix': cache_user_prefix,
+            'timeout': timeout
+        }
+
+    def _get_cache_param(self, inputs: Dict, param_name: str, caching_config: Dict) -> bool:
+        """Get caching parameter with input override."""
+        value = inputs.get(param_name)
+        if value is None:
+            return caching_config.get(param_name, False)
+        return self.get_input_value(inputs, param_name)
+
+    def _build_api_messages(self, extracted: Dict[str, Any], context) -> List[Dict[str, Any]]:
+        """Build API messages array from extracted inputs."""
+        input_data = extracted['input_data']
+        system = extracted['system']
+        model = extracted['model']
+        image_path = extracted['image_path']
+        image_url = extracted['image_url']
+        output_schema = extracted['output_schema']
+        api_endpoint = extracted['api_endpoint']
+
+        api_messages = []
+
+        # Process system message (not for o1 models)
+        if system and not model.startswith('o1'):
+            system_content = self._build_message_content(system, context, "system")
+            api_messages.append({"role": "system", "content": system_content})
+
+        # Process input data
+        if isinstance(input_data, list):
+            user_content = self._build_message_content(input_data, context, "user")
+            api_messages.append({"role": "user", "content": user_content})
+        elif isinstance(input_data, str):
+            api_messages.append({"role": "user", "content": input_data})
+        else:
+            raise ModuleExecutionError(
+                self.module_id,
+                f"'input' must be a string or array, got {type(input_data)}",
+                None
+            )
+
+        # Add retry context if present
+        self._add_retry_context(api_messages, context)
+
+        # Inject image into first user message if provided
+        if image_path or image_url:
+            self._inject_image_into_messages(
+                api_messages, image_path, image_url, context
+            )
+
+        # Append output_schema to last user message for /completions
+        if output_schema and api_endpoint == 'completions':
+            self._append_schema_to_messages(api_messages, output_schema)
+
+        return api_messages
+
+    def _add_retry_context(self, api_messages: List[Dict], context) -> None:
+        """Add retry conversation history or feedback to messages."""
+        retry_conversation_history = context.state.get('_retry_conversation_history')
+        retry_feedback = context.state.get('_retry_feedback')
+
+        if retry_conversation_history:
+            for turn in retry_conversation_history:
+                role = turn.get('role', 'assistant')
+                content = turn.get('content', '')
+                if content:
+                    api_messages.append({"role": role, "content": content})
+            context.logger.info(
+                f"Added {len(retry_conversation_history)} messages from retry history"
+            )
+        elif retry_feedback:
+            api_messages.append({
+                "role": "user",
+                "content": f"FEEDBACK FROM USER: {retry_feedback}"
+            })
+            context.logger.info("Added retry feedback to messages")
+
+    def _inject_image_into_messages(
+        self, api_messages: List[Dict], image_path: str,
+        image_url: str, context
+    ) -> None:
+        """Inject image into first user message."""
+        for i, msg in enumerate(api_messages):
+            if msg.get('role') == 'user':
+                current_content = msg.get('content', '')
+                content_parts = []
+
+                # Add image FIRST
+                if image_path:
+                    if not os.path.isabs(image_path):
+                        project_folder = context.services.get('project_folder', '.')
+                        resolved_path = os.path.join(project_folder, image_path)
+                        context.logger.debug(f"Resolved image path: {resolved_path}")
+                    else:
+                        resolved_path = image_path
+
+                    image_data = self._encode_image(resolved_path, context)
+                    content_parts.append({
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}
+                    })
+                elif image_url:
+                    content_parts.append({
+                        "type": "image_url",
+                        "image_url": {"url": image_url}
+                    })
+
+                # Add text content AFTER image
+                if isinstance(current_content, str):
+                    content_parts.append({"type": "text", "text": current_content})
+                elif isinstance(current_content, list):
+                    content_parts.extend(current_content)
+
+                api_messages[i]['content'] = content_parts
+                break
+
+    def _append_schema_to_messages(
+        self, api_messages: List[Dict], output_schema: Dict
+    ) -> None:
+        """Append output schema instruction to last user message."""
+        schema_text = (
+            f"\n\nPlease respond with JSON matching this schema:\n"
+            f"```json\n{json.dumps(output_schema, indent=2)}\n```"
+        )
+
+        for i in range(len(api_messages) - 1, -1, -1):
+            if api_messages[i].get('role') == 'user':
+                content = api_messages[i]['content']
+                if isinstance(content, str):
+                    api_messages[i]['content'] = content + schema_text
+                elif isinstance(content, list):
+                    for item in content:
+                        if item.get('type') == 'text':
+                            item['text'] = item['text'] + schema_text
+                            break
+                break
+
+    def _build_request_params(
+        self, api_messages: List[Dict], extracted: Dict[str, Any], context
+    ) -> Dict[str, Any]:
+        """Build request parameters based on API endpoint."""
+        api_endpoint = extracted['api_endpoint']
+        model = extracted['model']
+        temperature = extracted['temperature']
+        max_tokens = extracted['max_tokens']
+        response_format = extracted['response_format']
+        reasoning_effort = extracted['reasoning_effort']
+        output_schema = extracted['output_schema']
+        cache_system_message = extracted['cache_system_message']
+        cache_user_prefix = extracted['cache_user_prefix']
+
+        if api_endpoint == 'responses':
+            request_params = self._build_responses_request_params(
+                api_messages, model, output_schema, response_format,
+                cache_system_message, cache_user_prefix, context
+            )
+        else:
+            request_params = self._build_completions_request_params(
+                api_messages, model, output_schema, response_format, context
+            )
+
+        # Add temperature (not for o1 or gpt-5)
+        if not model.startswith('o1') and not model.startswith('gpt-5'):
+            request_params["temperature"] = temperature
+
+        # Add max_tokens
+        if max_tokens is not None:
+            token_key = "max_completion_tokens" if api_endpoint == 'responses' else "max_tokens"
+            request_params[token_key] = int(max_tokens)
+
+        # Add reasoning_effort
+        if reasoning_effort is not None:
+            request_params["reasoning_effort"] = reasoning_effort
+
+        return request_params
+
+    def _build_responses_request_params(
+        self, api_messages: List[Dict], model: str, output_schema: Dict,
+        response_format: Dict, cache_system: bool, cache_user: bool, context
+    ) -> Dict[str, Any]:
+        """Build request params for /responses endpoint."""
+        converted_input = self._convert_messages_to_responses_input(
+            api_messages, cache_system=cache_system, cache_first_user=cache_user
+        )
+
+        request_params = {"model": model, "input": converted_input}
+
+        if cache_system or cache_user:
+            request_params["prompt_cache_retention"] = "24h"
+            context.logger.debug("Enabled 24h prompt caching")
+
+        if output_schema:
+            request_params["text"] = {
+                "format": {
+                    "type": "json_schema",
+                    "name": "output_schema",
+                    "schema": output_schema,
+                    "strict": True
+                }
+            }
+            context.logger.debug("Using strict JSON schema enforcement via text.format")
+        elif response_format and response_format.get('type') == 'json_object':
+            request_params["instructions"] = (
+                "You must respond with valid JSON only. Do not include any "
+                "explanatory text, markdown code fences, or other formatting. "
+                "Return only the raw JSON object that matches the schema provided."
+            )
+
+        return request_params
+
+    def _build_completions_request_params(
+        self, api_messages: List[Dict], model: str, output_schema: Dict,
+        response_format: Dict, context
+    ) -> Dict[str, Any]:
+        """Build request params for /completions endpoint."""
+        request_params = {"model": model, "messages": api_messages}
+
+        if output_schema and response_format is None:
+            request_params["response_format"] = {"type": "json_object"}
+            context.logger.debug("Auto-enabling JSON mode for output_schema")
+        elif response_format is not None:
+            request_params["response_format"] = response_format
+
+        return request_params
+
+    def _log_request_details(self, extracted: Dict[str, Any], context) -> None:
+        """Log API request details."""
+        context.logger.debug("=== OpenAI API Request ===")
+        context.logger.debug(f"Endpoint: {extracted['api_endpoint']}")
+        context.logger.debug(f"Model: {extracted['model']}")
+        context.logger.debug(f"Temperature: {extracted['temperature']}")
+        if extracted['max_tokens']:
+            context.logger.debug(f"Max tokens: {extracted['max_tokens']}")
+        if extracted['response_format']:
+            context.logger.debug(f"Response format: {extracted['response_format']}")
+        if extracted['reasoning_effort']:
+            context.logger.debug(f"Reasoning effort: {extracted['reasoning_effort']}")
+        if extracted['output_schema']:
+            context.logger.debug("Output schema provided (enforcing structure)")
+
+    def _call_api_with_timer(
+        self, client, request_params: Dict, extracted: Dict, context
+    ) -> Any:
+        """Make API call with progress timer."""
+        api_endpoint = extracted['api_endpoint']
+        model = extracted['model']
+
+        start_time = time.time()
+        timer_running = threading.Event()
+        timer_running.set()
+
+        def show_timer():
+            while timer_running.is_set():
+                elapsed = time.time() - start_time
+                if context.router:
+                    context.router.update_temp_status(
+                        f"Calling OpenAI API ({model})... {elapsed:.1f}s"
+                    )
+                time.sleep(0.1)
+
+        timer_thread = threading.Thread(target=show_timer, daemon=True)
+        timer_thread.start()
+
+        try:
+            if api_endpoint == 'responses':
+                response = client.responses.create(**request_params)
+            else:
+                response = client.chat.completions.create(**request_params)
+            return response
+        except KeyboardInterrupt:
+            raise
+        finally:
+            timer_running.clear()
+            timer_thread.join(timeout=0.5)
+            if context.router:
+                context.router.clear_temp_status()
+
+    def _extract_response_text(
+        self, response, api_endpoint: str, context
+    ) -> str:
+        """Extract text content from API response."""
+        if api_endpoint == 'responses':
+            return self._extract_responses_api_text(response, context)
+        else:
+            return response.choices[0].message.content
+
+    def _extract_responses_api_text(self, response, context) -> str:
+        """Extract text from /responses API response."""
+        context.logger.debug(f"Response object type: {type(response)}")
+        context.logger.debug(f"Response has output: {hasattr(response, 'output')}")
+
+        if not (hasattr(response, 'output') and response.output):
+            return str(response)
+
+        last_message = (
+            response.output[-1] if isinstance(response.output, list)
+            else response.output
+        )
+        context.logger.debug(f"Last message type: {type(last_message)}")
+        context.logger.debug(f"Last message has content: {hasattr(last_message, 'content')}")
+        context.logger.debug(f"Last message attributes: {dir(last_message)}")
+
+        # Check if message is a tool call with arguments
+        if (hasattr(last_message, 'arguments') and
+            last_message.arguments and
+            last_message.arguments != '{}'):
+            response_text = last_message.arguments
+            context.logger.debug(f"Extracted arguments from message: {response_text[:100]}...")
+            return response_text
+
+        if not hasattr(last_message, 'content'):
+            context.logger.debug("No content attribute, using str(last_message)")
+            return str(last_message)
+
+        content_items = (
+            last_message.content if isinstance(last_message.content, list)
+            else [last_message.content]
+        )
+        context.logger.debug(f"Content items count: {len(content_items)}")
+
+        text_parts = []
+        for i, item in enumerate(content_items):
+            context.logger.debug(f"Item {i} type: {type(item)}")
+            context.logger.debug(f"Item {i} has arguments: {hasattr(item, 'arguments')}")
+
+            if hasattr(item, 'arguments'):
+                context.logger.debug(f"Extracted arguments: {item.arguments[:100]}...")
+                return item.arguments
+            elif hasattr(item, 'text'):
+                text_parts.append(item.text)
+            elif isinstance(item, dict):
+                if 'arguments' in item:
+                    return item['arguments']
+                elif 'text' in item:
+                    text_parts.append(item['text'])
+
+        if text_parts:
+            return '\n'.join(text_parts)
+
+        context.logger.debug("No tool call found, using str(content)")
+        return str(last_message.content)
+
+    def _extract_usage_info(self, response, api_endpoint: str) -> Dict[str, int]:
+        """Extract token usage information from response."""
+        if api_endpoint == 'responses':
+            usage = {
+                "prompt_tokens": getattr(response.usage, 'input_tokens', 0) if hasattr(response, 'usage') else 0,
+                "completion_tokens": getattr(response.usage, 'output_tokens', 0) if hasattr(response, 'usage') else 0,
+                "total_tokens": getattr(response.usage, 'total_tokens', 0) if hasattr(response, 'usage') else 0
+            }
+            if hasattr(response, 'usage') and hasattr(response.usage, 'input_tokens_details'):
+                details = response.usage.input_tokens_details
+                usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
+            else:
+                usage["cached_tokens"] = 0
+        else:
+            usage = {
+                "prompt_tokens": response.usage.prompt_tokens,
+                "completion_tokens": response.usage.completion_tokens,
+                "total_tokens": response.usage.total_tokens
+            }
+            if hasattr(response.usage, 'prompt_tokens_details'):
+                details = response.usage.prompt_tokens_details
+                usage["cached_tokens"] = getattr(details, 'cached_tokens', 0)
+            else:
+                usage["cached_tokens"] = 0
+
+        return usage
+
+    def _update_total_usage(self, usage: Dict[str, int]) -> None:
+        """Update class-level total token usage."""
+        OpenAICallModule.total_prompt_tokens += usage["prompt_tokens"]
+        OpenAICallModule.total_completion_tokens += usage["completion_tokens"]
+        OpenAICallModule.total_tokens += usage["total_tokens"]
+
+    def _store_token_usage(
+        self, context, model: str, usage: Dict[str, int]
+    ) -> None:
+        """Store token usage to database."""
+        try:
+            if hasattr(context, 'db') and context.db:
+                step_id = require_step_id(context)
+                step_config = context.state.get_step_config() if hasattr(context, 'state') else {}
+                step_name = step_config.get('name', step_id)
+                module_name = require_module_name(context)
+                module_index = getattr(context, 'current_module_index', 0)
+
+                context.db.store_token_usage(
+                    workflow_id=context.workflow_id,
+                    step_id=step_id,
+                    step_name=step_name,
+                    module_name=module_name,
+                    module_index=module_index,
+                    model=model,
+                    prompt_tokens=usage.get("prompt_tokens", 0),
+                    completion_tokens=usage.get("completion_tokens", 0),
+                    cached_tokens=usage.get("cached_tokens", 0),
+                    total_tokens=usage.get("total_tokens", 0)
+                )
+        except Exception as e:
+            context.logger.debug(f"Failed to store token usage: {e}")
+
+    def _parse_response(
+        self, cleaned_response: str, output_schema: Dict, context
+    ) -> Any:
+        """Parse response, attempting JSON parse if schema was provided."""
+        if not output_schema:
+            return cleaned_response
+
+        try:
+            return json.loads(cleaned_response)
+        except json.JSONDecodeError:
+            context.logger.warning("Failed to parse JSON response, returning as string")
+            return cleaned_response
 
     def _load_caching_config(self, model: str, context) -> Dict[str, Any]:
         """
