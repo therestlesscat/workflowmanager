@@ -1,0 +1,50 @@
+Expand the selected idea into a detailed scene description strictly following the system rules.
+
+You MUST NOT introduce new narrative elements.  
+You may ONLY clarify and deepen what the Aesthetic and Idea already provide.
+
+{% set idx = state.selected_concept_indices %}
+{% set concept = state.aesthetic_concepts_response[idx[0]][idx[1]] %}
+{% set idea = concept.ideas[idx[2]] %}
+
+====================================================
+INPUT CONTEXT
+====================================================
+
+- Tone: [{% for t in state.tone_selection %}'{{ t.label }}'{% if not loop.last %}, {% endif %}{% endfor %}], impact: [{% for t in state.tone_selection %}'{{ t.description }}'{% if not loop.last %}, {% endif %}{% endfor %}]
+- Theme: {{ state.theme_selection.label }}, impact: {{ state.theme_selection.description }}
+- Clarifiers:
+  -- Brightness: {{ state.brightness_level.label }} ({{ state.brightness_level.description }})
+  -- Visual style: {{ state.visual_style.label }} ({{ state.visual_style.description }})
+  -- Motion strength: {{ state.motion_strength.label }} ({{ state.motion_strength.description }})
+
+{{ state.user_direction_section }}
+
+Aesthetic:
+-- Title: {{ concept.aesthetic_title }}
+-- Visual description: {{ concept.aesthetic_description }}
+-- Emotional summary: {{ concept.aesthetic_emotional_summary }}
+
+Idea:
+-- Title: {{ idea.title }}
+-- Visual description: {{ idea.visual_description }}
+-- Emotional summary: {{ idea.emotional_summary }}
+-- Camera framing: {{ idea.camera_framing }}
+-- Lighting palette: {{ idea.lighting_palette }}
+-- Motion emphasis: {{ idea.motion_emphasis }}
+
+====================================================
+TASK
+====================================================
+
+Write a scene expansion using the 9-section format from the system prompt.
+
+CRITICAL:
+- Do NOT reinterpret the idea or aesthetic.
+- Do NOT add new props, characters, or narrative objects.
+- You may ONLY add micro architectural/environmental details (texture, seams, molding, faint shelves).
+- Explicitly define subject position on frame thirds.
+- Explicitly define face visibility.
+- Animation Plan MUST include a loopable atmospheric particle layer (dust/haze/motes).
+
+Follow all system constraints exactly.

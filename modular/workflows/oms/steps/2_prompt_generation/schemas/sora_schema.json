@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "sora": {
+          "type": "object",
+          "description": "OpenAI Sora video generation prompts",
+          "properties": {
+            "sora_1": {
+              "type": "string",
+              "description": "Prompt for Sora 1.0"
+            },
+            "sora_2": {
+              "type": "string",
+              "description": "Prompt for Sora 2.0"
+            }
+          },
+          "required": ["sora_1", "sora_2"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["sora"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

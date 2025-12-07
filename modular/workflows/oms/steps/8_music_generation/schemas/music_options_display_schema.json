@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "selectable": true,
+  "items": {
+    "type": "object",
+    "display_format": "{name} - {description}",
+    "properties": {
+      "name": {
+        "type": "string",
+        "display": true,
+        "display_label": "Music Style"
+      },
+      "description": {
+        "type": "string",
+        "display": true
+      }
+    }
+  }
+}

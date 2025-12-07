@@ -1,0 +1,100 @@
+{
+  "type": "object",
+  "properties": {
+    "environment": {
+      "type": "object",
+      "description": "Scene environment details extracted from the image",
+      "properties": {
+        "setting": {
+          "type": "string",
+          "description": "Brief description of the scene setting (e.g., 'rainy alley at night', 'sunny beach at golden hour')"
+        },
+        "time_of_day": {
+          "type": "string",
+          "description": "Time of day depicted (e.g., 'night', 'dawn', 'afternoon', 'dusk')"
+        },
+        "weather": {
+          "type": "string",
+          "description": "Weather conditions if apparent (e.g., 'rain', 'clear', 'foggy', 'snow', 'overcast')"
+        },
+        "location_type": {
+          "type": "string",
+          "description": "Type of location (e.g., 'urban alley', 'countryside', 'indoor cafe', 'rooftop')"
+        },
+        "key_subjects": {
+          "type": "array",
+          "description": "Main subjects/objects visible in the scene (3-6 items)",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 6
+        },
+        "dominant_colors": {
+          "type": "array",
+          "description": "Dominant colors in the scene (3-5 colors)",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "atmosphere": {
+          "type": "string",
+          "description": "Overall atmosphere/mood conveyed by the visuals (e.g., 'moody and reflective', 'warm and peaceful')"
+        },
+        "lighting": {
+          "type": "string",
+          "description": "Lighting characteristics (e.g., 'soft ambient glow', 'harsh streetlights', 'diffused daylight')"
+        }
+      },
+      "required": ["setting", "time_of_day", "location_type", "key_subjects", "dominant_colors", "atmosphere", "lighting"],
+      "additionalProperties": false
+    },
+    "motion_elements": {
+      "type": "object",
+      "description": "Elements identified for potential animation",
+      "properties": {
+        "detected_elements": {
+          "type": "array",
+          "description": "Elements recommended for animation - good candidates for subtle motion",
+          "items": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string",
+                "description": "The visual element that could be animated"
+              },
+              "motion_type": {
+                "type": "string",
+                "description": "What kind of motion this element could have"
+              },
+              "location": {
+                "type": "string",
+                "description": "Where in the image this element is located"
+              }
+            },
+            "required": ["element", "motion_type", "location"],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "all_potential_elements": {
+          "type": "array",
+          "description": "ALL elements in the image that could potentially move - used for building negative prompts",
+          "items": {
+            "type": "string",
+            "description": "Short element name (e.g., 'puddle reflections', 'coat fabric', 'tree leaves')"
+          },
+          "minItems": 5,
+          "maxItems": 20
+        }
+      },
+      "required": ["detected_elements", "all_potential_elements"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["environment", "motion_elements"],
+  "additionalProperties": false
+}

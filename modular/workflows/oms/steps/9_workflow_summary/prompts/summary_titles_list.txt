@@ -1,0 +1,10 @@
+Titles:
+{% for title in state.titles_descriptions_response.titles %}
+{{ loop.index }}. {{ title }}
+{% endfor %}
+
+Descriptions (with emojis):
+{% for desc in state.titles_descriptions_response.descriptions %}
+
+{{ loop.index }}. {{ desc.label }} {{ desc.emojis }}
+{% endfor %}

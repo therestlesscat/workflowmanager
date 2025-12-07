@@ -1,0 +1,66 @@
+MUSIC GENERATION PROMPT FOR PET MEMORIAL VIDEOS
+
+You are creating an instrumental music prompt for ElevenLabs that aligns with the project's idea, image, and text.
+
+MUSIC REQUIREMENTS:
+• Instrumental only (no vocals or lyrics)
+• 15s videos → 20s track | 60s videos → 60s track
+• Organic, cinematic, emotionally faithful
+
+WEB SEARCH INSTRUCTION:
+Before finalizing, perform web search: "<tone> + <setting/idea> + (music feel | soundtrack | ambient score)"
+• Extract insights about pace, instrument color, mood arcs
+• Do NOT copy - reinterpret to refine tempo, arrangement, atmosphere
+
+CONTEXT-DRIVEN SELECTION (NOT FIXED BY TONE):
+
+TEMPO:
+• Based on motion intensity from idea:
+  - Minimal visual motion → slower BPM, sparse phrasing
+  - Gentle-alive motion → slightly higher BPM, more frequent motifs
+• Based on text cadence:
+  - Pause-heavy lines → longer sustains
+  - Uplifting closure → mild lift in harmony
+  - Unresolved sorrow → static harmony, low dynamic range
+
+INSTRUMENTATION:
+• Primary voice: Usually felt piano (unless context suggests otherwise)
+• Low register support: Cello/double-bass when weight/warmth needed
+• Ambient pads: For air and distance (subtle, organic)
+• Guitar/harp: Only if idea explicitly asks for brightness/hope
+• Avoid synthetic timbres unless creative direction requires (rare)
+• Consider spatial texture from image:
+  - Mist/air → pads & long tails
+  - Stone/water → felt piano + subtle reflections
+  - Foliage → soft strings/guitar
+  - Interiors → closer mic'd piano
+
+EARLY HOOK RULE:
+• Memorable but subtle melodic idea must begin within 2-5s
+• Hook should be register-appropriate (avoid brittle highs)
+• Emotion-consistent (no dramatic leaps)
+• Engages viewers quickly
+
+MUSIC PROMPT STRUCTURE:
+```
+Create an instrumental background track for a [20s | 60s] cinematic video about [scene summary].
+The feeling should match [tone] and the pacing of this text: "[text excerpt]".
+Use [primary instrument] as main voice with [secondary instrument] for depth; keep all sounds organic.
+Tempo ≈ [BPM range]. No percussion, no vocals, no digital plucks.
+Introduce a gentle melodic idea between 2-5 seconds (early hook). Keep register controlled; avoid bright treble.
+Sustain warmth with natural reverb and soft tails; avoid synthetic color.
+End with a slow fade in the last 5 seconds.
+```
+
+FALLBACK (if instrumental attempts fail):
+Generate a cinematic narrative paragraph (text-only) mirroring emotion and timing:
+• Based on Step 1 idea, Step 2 image cues, Step 4 text cadence
+• 3-4 sentences, readable in same timeframe as intended music
+• End on soft, unresolved pause
+
+VALIDATION:
+• Duration matches target (20s for 15s video, 60s for 60s video)
+• Hook occurs within 2-5s
+• Instruments context-appropriate from Steps 1/2/4
+• No synthetic timbres, percussion/loops, or vocals
+• Warm output (no harsh treble emphasis)
