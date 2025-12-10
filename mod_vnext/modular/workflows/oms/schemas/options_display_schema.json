@@ -4,7 +4,7 @@
     "options": {
       "type": "array",
       "selectable": true,
-      "display_format": "{label} - {description}",
+      "display_format": "{{ label }} - {{ description }}",
       "items": {
         "type": "object",
         "properties": {

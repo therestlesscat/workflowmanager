@@ -1,6 +1,5 @@
 {
   "type": "object",
-  "display_mode": "review",
   "properties": {
     "prompts": {
       "type": "object",
@@ -15,7 +14,7 @@
               "type": "object",
               "display": true,
               "display_label": "Prompt A (Weighted)",
-              "display_format": "Art style: anime/ghibli/lofi style, cel shading. {subject}::3 {environment}. {particles}::2 {objects}::1.5 {motion}::1.5 {atmosphere}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
+              "display_format": "Art style: anime/ghibli/lofi style, cel shading. {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
               "properties": {
                 "subject": {"type": "string", "display": true, "display_label": "Subject"},
                 "environment": {"type": "string", "display": true, "display_label": "Environment"},
@@ -29,7 +28,7 @@
               "type": "object",
               "display": true,
               "display_label": "Prompt B (Weighted)",
-              "display_format": "Art style: anime/ghibli/lofi style, cel shading. {subject}::3 {environment}. {particles}::2 {objects}::1.5 {motion}::1.5 {atmosphere}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
+              "display_format": "Art style: anime/ghibli/lofi style, cel shading. {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
               "properties": {
                 "subject": {"type": "string", "display": true, "display_label": "Subject"},
                 "environment": {"type": "string", "display": true, "display_label": "Environment"},
@@ -39,36 +38,8 @@
                 "particles": {"type": "string", "display": true, "display_label": "Particles"}
               }
             },
-            "prompt_a_prose": {"type": "string", "display": true, "display_label": "Prompt A (Prose)"},
-            "prompt_b_prose": {"type": "string", "display": true, "display_label": "Prompt B (Prose)"}
-          }
-        },
-        "leonardo": {
-          "type": "object",
-          "display": true,
-          "display_label": "Leonardo",
-          "properties": {
-            "phoenix_1_0": {"type": "string", "display": true, "display_label": "Phoenix 1.0"},
-            "anime_xl": {"type": "string", "display": true, "display_label": "Anime XL"}
-          }
-        },
-        "sora": {
-          "type": "object",
-          "display": true,
-          "display_label": "Sora",
-          "properties": {
-            "sora_1": {"type": "string", "display": true, "display_label": "Sora 1.0"},
-            "sora_2": {"type": "string", "display": true, "display_label": "Sora 2.0"}
-          }
-        },
-        "stable_diffusion": {
-          "type": "object",
-          "display": true,
-          "display_label": "Stable Diffusion",
-          "properties": {
-            "prompt_a": {"type": "string", "display": true, "display_label": "Prompt A"},
-            "prompt_b": {"type": "string", "display": true, "display_label": "Prompt B"},
-            "prompt_c": {"type": "string", "display": true, "display_label": "Prompt C"}
+            "prompt_a_prose": {"type": "string", "display": true, "display_label": "Prompt A (Prose)", "display_format": "{{ value | replace('\\n', ' ') }}"},
+            "prompt_b_prose": {"type": "string", "display": true, "display_label": "Prompt B (Prose)", "display_format": "{{ value | replace('\\n', ' ') }}"}
           }
         }
       }

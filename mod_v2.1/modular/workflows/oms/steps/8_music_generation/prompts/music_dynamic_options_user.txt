@@ -1,1 +1,4 @@
 Generate 5 dynamic music options based on the project context provided.
+
+Ensure these options are musically distinct enough that a non-musician can meaningfully understand the differences.
+Avoid overlapping instrumental, emotional, or textural profiles across options.

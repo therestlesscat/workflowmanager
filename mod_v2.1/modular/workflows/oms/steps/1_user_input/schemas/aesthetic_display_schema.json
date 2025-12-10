@@ -5,6 +5,8 @@
       "type": "array",
       "display": true,
       "display_label": "Aesthetic",
+      "highlight": true,
+      "highlight_color": "#FF6B6B",
       "items": {
         "type": "object",
         "properties": {
@@ -28,6 +30,27 @@
             "type": "string",
             "display": true,
             "display_label": "Emotional Summary"
+          },
+          "aesthetic_type": {
+            "type": "string",
+            "display": true,
+            "highlight": true,
+            "highlight_color": "#7CFFB2",
+            "display_label": "Aesthetic type",
+            "enum": [
+              "mystical",
+              "real_world",
+              "futuristic"
+            ],
+            "description": "The world-category classification of the aesthetic concept"
+          },
+          "has_person": {
+            "type": "boolean",
+            "display": true,
+            "highlight": true,
+            "highlight_color": "#7CFFB2",
+            "display_label": "Contains Person",
+            "description": "Indicates whether a person is visually present and emotionally relevant in the scene"
           },
           "ideas": {
             "type": "array",

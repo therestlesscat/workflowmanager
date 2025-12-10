@@ -18,24 +18,63 @@ Components:
 Shared contracts (InteractionHandler, InteractionRequest, etc.) are in contracts/
 """
 
-from .interaction_handler import (
-    CLIInteractionHandler,
-    APIInteractionHandler,
-    EventRenderer,
-    Colors,
-    LEVEL_COLORS,
-    load_ai_config,
-    run_workflow_cli,
-    run_workflow_http
+# Import from extracted modules
+from .colors import Colors, LEVEL_COLORS, hex_to_ansi_fg, hex_to_ansi_swatch
+from .event_renderer import EventRenderer
+from .workflow_runner import run_workflow_cli, run_workflow_http, load_ai_config
+from .api_handler import APIInteractionHandler
+
+# Import the new strategy-based handler (preferred)
+from .handler import CLIInteractionHandler
+
+# Also import strategies for direct use if needed
+from .strategies import (
+    InteractionStrategy,
+    InputMixin,
+    ColorMixin,
+    SchemaRenderMixin,
+    RetryableMixin,
+    TextInputStrategy,
+    ConfirmStrategy,
+    SelectFromListStrategy,
+    SelectFromStructuredStrategy,
+    ReviewGroupedStrategy,
+    ResumeChoiceStrategy,
+    RetryOptionsStrategy,
+    FileInputStrategy,
 )
 
 __all__ = [
+    # Core handlers
     'CLIInteractionHandler',
     'APIInteractionHandler',
+
+    # Event rendering
     'EventRenderer',
+
+    # Colors and utilities
     'Colors',
     'LEVEL_COLORS',
+    'hex_to_ansi_fg',
+    'hex_to_ansi_swatch',
+
+    # Workflow runners
     'load_ai_config',
     'run_workflow_cli',
-    'run_workflow_http'
+    'run_workflow_http',
+
+    # Strategy pattern components
+    'InteractionStrategy',
+    'InputMixin',
+    'ColorMixin',
+    'SchemaRenderMixin',
+    'RetryableMixin',
+    'TextInputStrategy',
+    'ConfirmStrategy',
+    'SelectFromListStrategy',
+    'SelectFromStructuredStrategy',
+    'ReviewGroupedStrategy',
+    'ResumeChoiceStrategy',
+    'RetryOptionsStrategy',
+    'FileInputStrategy',
 ]

@@ -10,7 +10,7 @@
     "descriptions": {
       "type": "array",
       "selectable": true,
-      "display_format": "{label} {emojis}",
+      "display_format": "{{ label }} {{ emojis }}",
       "items": {
         "type": "object",
         "properties": {

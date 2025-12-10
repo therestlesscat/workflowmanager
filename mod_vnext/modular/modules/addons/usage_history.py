@@ -11,6 +11,21 @@ from typing import Dict, Any, List, Optional
 from .base import Addon, AddonRegistry
 
 
+# Conversion factors to hours
+UNIT_TO_HOURS = {
+    'minute': 1 / 60,
+    'minutes': 1 / 60,
+    'hour': 1,
+    'hours': 1,
+    'day': 24,
+    'days': 24,
+    'week': 24 * 7,
+    'weeks': 24 * 7,
+    'month': 24 * 30,
+    'months': 24 * 30,
+}
+
+
 @AddonRegistry.register
 class UsageHistoryAddon(Addon):
     """
@@ -18,13 +33,15 @@ class UsageHistoryAddon(Addon):
 
     Inputs:
         track_key_format: Format string for option key (e.g., '{label}', '{id}')
-        colors: List of time-based color rules:
+        colors: List of time-based color rules with explicit min/max ranges:
             [
-                {'max_hours': 24, 'color': '#FF00FF'},   # Recently used
-                {'max_hours': 72, 'color': '#FFFF00'},   # Moderately recent
-                {'max_hours': 120, 'color': '#00AA00'},  # Good to reuse
-                {'color': '#00FF00'}                      # Very old / never used
+                {'max': 12, 'unit': 'hour', 'color': '#9AA1A4'},   # 0-12 hours
+                {'min': 12, 'max': 24, 'unit': 'hour', 'color': '#BFC5C8'},  # 12-24 hours
+                {'min': 1, 'max': 2, 'unit': 'day', 'color': '#D9E7D0'},  # 1-2 days
+                {'min': 2, 'unit': 'day', 'color': '#7CFFB2'}   # 2+ days (no max = infinity)
             ]
+
+        Supported units: minute, hour, day, week, month
 
     Output per item:
         {
@@ -71,24 +88,96 @@ class UsageHistoryAddon(Addon):
 
             if last_used:
                 hours_ago = self._get_hours_ago(last_used)
-                color = self.get_color_for_value(hours_ago, colors, 'max_hours')
+                color = self._get_color_for_hours(hours_ago, colors)
                 result[idx] = {
                     'last_used': last_used,
                     'color': color
                 }
             else:
-                # Never used - get default color (rule without max_hours)
-                default_color = None
-                for rule in colors:
-                    if 'max_hours' not in rule and 'color' in rule:
-                        default_color = rule['color']
-                        break
+                # Never used - get default color (rule with only 'min' or no bounds)
+                default_color = self._get_never_used_color(colors)
                 result[idx] = {
                     'last_used': None,
                     'color': default_color
                 }
 
         return result
+
+    def _get_color_for_hours(self, hours: float, colors: List[Dict[str, Any]]) -> Optional[str]:
+        """
+        Get color for a given number of hours ago.
+
+        Supports both new format (min/max/unit) and legacy format (max_hours).
+        """
+        if not colors or hours is None:
+            return None
+
+        for rule in colors:
+            color = rule.get('color')
+
+            # New format: min/max with unit
+            if 'unit' in rule:
+                unit = rule['unit']
+                multiplier = UNIT_TO_HOURS.get(unit, 1)
+
+                min_val = rule.get('min')
+                max_val = rule.get('max')
+
+                min_hours = min_val * multiplier if min_val is not None else None
+                max_hours = max_val * multiplier if max_val is not None else None
+
+                # Check if hours falls within range
+                in_range = True
+                if min_hours is not None and hours < min_hours:
+                    in_range = False
+                if max_hours is not None and hours >= max_hours:
+                    in_range = False
+
+                if in_range:
+                    return color
+
+            # Legacy format: max_hours only
+            elif 'max_hours' in rule:
+                if hours <= rule['max_hours']:
+                    return color
+
+            # Default/fallback rule (no threshold)
+            elif color:
+                return color
+
+        return None
+
+    def _get_never_used_color(self, colors: List[Dict[str, Any]]) -> Optional[str]:
+        """Get color for items that have never been used (oldest category)."""
+        if not colors:
+            return None
+
+        # Find rule with highest min value or no bounds (the "oldest" category)
+        # Or a rule that only has 'min' without 'max' (infinity)
+        best_color = None
+        best_min_hours = -1
+
+        for rule in colors:
+            color = rule.get('color')
+
+            if 'unit' in rule:
+                unit = rule['unit']
+                multiplier = UNIT_TO_HOURS.get(unit, 1)
+                min_val = rule.get('min')
+                max_val = rule.get('max')
+
+                # Rule with min but no max = oldest category
+                if min_val is not None and max_val is None:
+                    min_hours = min_val * multiplier
+                    if min_hours > best_min_hours:
+                        best_min_hours = min_hours
+                        best_color = color
+
+            # Legacy: rule without max_hours is fallback
+            elif 'max_hours' not in rule and color:
+                return color
+
+        return best_color
 
     def on_selection(
         self,

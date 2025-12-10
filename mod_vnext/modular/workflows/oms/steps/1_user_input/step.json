@@ -3862,27 +3862,50 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
-                "color": "#9AA1A4"
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
               },
               {
-                "max_hours": 24,
-                "color": "#BFC5C8"
-              },
-              {
-                "max_hours": 36,
-                "color": "#D9E7D0"
-              },
-              {
-                "max_hours": 48,
-                "color": "#D1C2FF"
-              },
-              {
-                "max_hours": 60,
+                "min": 12,
+                "max": 14,
+                "unit": "day",
                 "color": "#A8E8FF"
               },
               {
-                "color": "#7CFFB2"
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
               }
             ]
           }
@@ -5788,27 +5811,50 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
-                "color": "#9AA1A4"
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
               },
               {
-                "max_hours": 24,
-                "color": "#BFC5C8"
-              },
-              {
-                "max_hours": 36,
-                "color": "#D9E7D0"
-              },
-              {
-                "max_hours": 48,
-                "color": "#D1C2FF"
-              },
-              {
-                "max_hours": 60,
+                "min": 12,
+                "max": 14,
+                "unit": "day",
                 "color": "#A8E8FF"
               },
               {
-                "color": "#7CFFB2"
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
               }
             ]
           }
@@ -6245,27 +6291,50 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
-                "color": "#9AA1A4"
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
               },
               {
-                "max_hours": 24,
-                "color": "#BFC5C8"
-              },
-              {
-                "max_hours": 36,
-                "color": "#D9E7D0"
-              },
-              {
-                "max_hours": 48,
-                "color": "#D1C2FF"
-              },
-              {
-                "max_hours": 60,
+                "min": 12,
+                "max": 14,
+                "unit": "day",
                 "color": "#A8E8FF"
               },
               {
-                "color": "#7CFFB2"
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
               }
             ]
           }
@@ -6721,27 +6790,50 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
-                "color": "#9AA1A4"
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
               },
               {
-                "max_hours": 24,
-                "color": "#BFC5C8"
-              },
-              {
-                "max_hours": 36,
-                "color": "#D9E7D0"
-              },
-              {
-                "max_hours": 48,
-                "color": "#D1C2FF"
-              },
-              {
-                "max_hours": 60,
+                "min": 12,
+                "max": 14,
+                "unit": "day",
                 "color": "#A8E8FF"
               },
               {
-                "color": "#7CFFB2"
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
               }
             ]
           }
@@ -7186,27 +7278,50 @@
             "key_format": "{label}",
             "colors": [
               {
-                "max_hours": 12,
-                "color": "#9AA1A4"
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
               },
               {
-                "max_hours": 24,
-                "color": "#BFC5C8"
-              },
-              {
-                "max_hours": 36,
-                "color": "#D9E7D0"
-              },
-              {
-                "max_hours": 48,
-                "color": "#D1C2FF"
-              },
-              {
-                "max_hours": 60,
+                "min": 12,
+                "max": 14,
+                "unit": "day",
                 "color": "#A8E8FF"
               },
               {
-                "color": "#7CFFB2"
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
               }
             ]
           }

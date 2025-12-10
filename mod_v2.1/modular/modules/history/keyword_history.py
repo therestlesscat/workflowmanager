@@ -243,10 +243,9 @@ class KeywordHistoryModule(ExecutableModule):
             selected_keywords = selected_keywords[:max_selected]
             generated_keywords = generated_keywords[:max_generated]
 
-            # Build exclusion list
+            # Build exclusion list (as array of keywords)
             all_excluded = selected_keywords + generated_keywords
-            exclusion_lines = [f"- {k['keyword']}" for k in all_excluded]
-            exclusion_list = "\n".join(exclusion_lines) if exclusion_lines else ""
+            exclusion_list = [k['keyword'] for k in all_excluded]
 
             # Calculate stats
             total_keywords = len(history_data.get('keyword_usage', {}))
@@ -287,7 +286,7 @@ class KeywordHistoryModule(ExecutableModule):
 
             if not aesthetics:
                 context.logger.debug("No aesthetics provided, skipping keyword save")
-                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+                return {"saved_count": 0, "keyword_exclusion_list": [], "keyword_stats": {}, "keyword_history": {}}
 
             # Get database access
             db = getattr(context, 'db', None)
@@ -328,7 +327,7 @@ class KeywordHistoryModule(ExecutableModule):
 
             context.logger.info(f"Saved {len(keywords_updated)} keywords from aesthetics")
 
-            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": [], "keyword_stats": {}, "keyword_history": {}}
 
         except Exception as e:
             raise ModuleExecutionError(
@@ -347,7 +346,7 @@ class KeywordHistoryModule(ExecutableModule):
             # Skip if no aesthetic/idea selected (e.g., retry was requested)
             if not aesthetic or not idea:
                 context.logger.debug("No aesthetic/idea selected, skipping keyword update")
-                return {"saved_count": 0, "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+                return {"saved_count": 0, "keyword_exclusion_list": [], "keyword_stats": {}, "keyword_history": {}}
 
             # Get database access
             db = getattr(context, 'db', None)
@@ -392,7 +391,7 @@ class KeywordHistoryModule(ExecutableModule):
                 f"(expires in {expiry_days} days)"
             )
 
-            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": "", "keyword_stats": {}, "keyword_history": {}}
+            return {"saved_count": len(keywords_updated), "keyword_exclusion_list": [], "keyword_stats": {}, "keyword_history": {}}
 
         except Exception as e:
             raise ModuleExecutionError(

@@ -1,67 +1,54 @@
 # ELEVENLABS PROMPT GENERATION
 
-Generate TWO ElevenLabs prompts for the same video - one technical, one theatrical.
+Generate TWO ElevenLabs prompts for the same video — one technical, one theatrical.
 
-IMPORTANT: Keep prompts SHORT. ElevenLabs works better with concise, intent-focused prompts.
-Longer prompts do NOT produce better results.
+# IMPORTANT
+Keep prompts SHORT. ElevenLabs works better with concise, intent-focused prompts.
 
-=== PROMPT 1: TECHNICAL VERSION ===
+# ADDED: MUSIC OPTION MAPPING (CRITICAL)
+Both prompts MUST directly reflect the selected music option’s sonic identity:
+- primary instrument family  
+- texture character (grainy, airy, mechanical, glassy, resonant)  
+- emotional lean (warm, cool, bittersweet, neutral)  
+- movement feel (steady, drifting, minimal, rhythmic)
 
-Target: 400-600 characters. Focus on what matters to ElevenLabs:
+Do NOT default to lofi unless the selected option implies it.
 
-TEMPLATE:
-```
-[GENRE]: [primary genre] + [secondary influence], [2-3 mood words]
-[DURATION]: [xx] seconds
-[TEMPO]: [xx] BPM in [key signature]
-[INSTRUMENTS]: [2-4 core instruments only]
-[MOOD]: [2-3 emotional descriptors]
+# PROMPT 1: TECHNICAL VERSION
+Target: 400–600 characters.
+
+Template:
+[GENRE]: [primary genre] + [secondary influence], [2–3 mood words]  
+[DURATION]: [xx] seconds  
+[TEMPO]: [xx] BPM in [key signature]  
+[INSTRUMENTS]: [2–4 core instruments only]  
+[MOOD]: [2–3 emotional descriptors]  
 [AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
-```
 
-EXAMPLE:
-```
-[GENRE]: lofi ambient + light jazz, warm and bittersweet
-[DURATION]: 45 seconds
-[TEMPO]: 68 BPM in A minor
-[INSTRUMENTS]: soft piano, warm pads, subtle vinyl texture
-[MOOD]: gentle nostalgia, quiet hope, cozy introspection
-[AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
-```
+## ADDED RULE:
+Genre, instrument list, mood, and tempo MUST be derived from the selected music option’s identity.
 
-KEY RULES:
-- Always include "instrumental only" or mention no vocals
-- Specify exact BPM (60-80 range for lofi)
-- Specify key signature
-- Specify exact duration
-- Keep instrument list to 2-4 items
-- Keep avoid list short and essential
+# PROMPT 2: THEATRICAL / CINEMATIC VERSION
+Target: 300–500 characters.
 
-=== PROMPT 2: THEATRICAL/CINEMATIC VERSION ===
+Do NOT mention:
+- instruments  
+- BPM  
+- tempo  
+- musical terminology  
 
-Target: 300-500 characters. High-level emotional intent.
+Describe:
+- visual atmosphere  
+- emotional arc  
+- sensory tone  
 
-DO NOT mention:
-- Instruments, BPM, tempo, musical notes
-- Technical audio terms (reverb, LUFS, EQ)
-- Musical terminology (chords, harmony, melody)
+## ADDED RULE: Music-Aware Behavior
+The theatrical prompt MUST subtly reflect:
+- pacing implied by the music option  
+- emotional coloration  
+- spatial/metaphorical feel  
 
-INSTEAD describe:
-- Visual atmosphere (light, space, time of day)
-- Emotional journey (how it feels, not how it sounds)
-- Sensory experience (warmth, softness, stillness)
-
-TEMPLATE:
-```
-[2-3 sentences describing the visual/emotional scene]
-[1 sentence on the feeling/mood arc]
-[Duration], instrumental only.
-```
-
-EXAMPLE:
-```
-A quiet moment at dusk. Soft golden light fades through a window as shadows lengthen.
-The feeling of looking back with gentle acceptance—bittersweet but peaceful.
-Warmth that doesn't overwhelm, stillness that breathes.
-45 seconds, instrumental only.
-```
+Format:
+[2–3 sentences visual/emotional]  
+[1 sentence shaped by music’s emotional/movement feel]  
+[duration], instrumental only.

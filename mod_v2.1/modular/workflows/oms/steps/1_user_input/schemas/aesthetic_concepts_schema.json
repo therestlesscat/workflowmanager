@@ -43,6 +43,19 @@
           "aesthetic_emotional_summary": {
             "type": "string"
           },
+          "aesthetic_type": {
+            "type": "string",
+            "enum": [
+              "mystical",
+              "real_world",
+              "futuristic"
+            ],
+            "description": "The world-category classification of the aesthetic concept"
+          },
+          "has_person": {
+            "type": "boolean",
+            "description": "Indicates whether a person is visually present and emotionally relevant in the scene"
+          },
           "ideas": {
             "type": "array",
             "items": {
@@ -119,6 +132,8 @@
           "aesthetic_keywords",
           "aesthetic_description",
           "aesthetic_emotional_summary",
+          "aesthetic_type",
+          "has_person",
           "ideas"
         ],
         "additionalProperties": false

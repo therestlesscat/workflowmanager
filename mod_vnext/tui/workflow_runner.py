@@ -1,0 +1,957 @@
+"""
+TUI Workflow Runners
+
+Functions for running workflows via CLI (direct) or HTTP API.
+"""
+
+import os
+import logging
+import time
+import threading
+import queue
+from typing import Dict, Any, Optional
+
+from contracts import (
+    InteractionType,
+    InteractionRequest,
+    InteractionResponse,
+    SelectOption,
+    EventType,
+)
+from .colors import Colors
+
+# Module logger
+_logger = logging.getLogger(__name__)
+
+# Add TRACE log level (below DEBUG)
+TRACE = 5
+logging.addLevelName(TRACE, "TRACE")
+
+
+# ============================================================================
+# Config Loading
+# ============================================================================
+
+def load_ai_config(config_path: str) -> dict:
+    """
+    Load AI configuration from JSON file.
+
+    Args:
+        config_path: Path to ai_config.json
+
+    Returns:
+        Dictionary containing AI config
+    """
+    import json
+
+    if not os.path.exists(config_path):
+        raise FileNotFoundError(f"AI config file not found: {config_path}")
+
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = json.load(f)
+
+    # Read API key from file if api_key_file is specified
+    if 'api_key_file' in config:
+        api_key_file = config['api_key_file']
+        if os.path.exists(api_key_file):
+            with open(api_key_file, 'r', encoding='utf-8') as f:
+                api_key = f.read().strip()
+
+            # Set the API key based on provider
+            provider = config.get('provider', 'openai')
+            if provider == 'openai':
+                config['openai_api_key'] = api_key
+            elif provider == 'anthropic':
+                config['anthropic_api_key'] = api_key
+        else:
+            print(f"Warning: API key file not found: {api_key_file}")
+
+    return config
+
+
+# ============================================================================
+# CLI Workflow Runner - Event-Driven
+# ============================================================================
+
+def run_workflow_cli(
+    workflow_path: str,
+    project_folder: str,
+    ai_config_path: Optional[str] = None,
+    status_port: Optional[int] = None,
+    verbose: bool = False,
+    use_colors: bool = True
+) -> bool:
+    """
+    Run a workflow using the event-driven CLI interface.
+
+    This function:
+    1. Creates a WorkflowManager
+    2. Gets the event generator via run_iter()
+    3. Iterates over events, rendering each one
+    4. Handles NEEDS_INPUT events by collecting user input
+    5. Returns the final success/failure status
+
+    Args:
+        workflow_path: Path to workflow JSON file
+        project_folder: Path to project output folder
+        ai_config_path: Path to AI config file (default: ai_config.json in project folder)
+        status_port: Optional port for status server
+        verbose: Enable verbose output
+        use_colors: Enable colored output
+
+    Returns:
+        True if workflow completed successfully, False otherwise
+    """
+    from datetime import datetime
+    from engine.workflow_manager import WorkflowManager
+    from tui.console_router import get_console_router
+    from .event_renderer import EventRenderer
+    from .handler import CLIInteractionHandler
+
+    # Create renderer and interaction handler
+    renderer = EventRenderer(use_colors=use_colors, verbose=verbose)
+    interaction_handler = CLIInteractionHandler()
+
+    # Start console router so timer display works during API calls
+    console_router = get_console_router()
+    console_router.start()
+
+    # Set up project folder
+    os.makedirs(project_folder, exist_ok=True)
+    ws_folder = os.path.join(project_folder, 'ws')
+    os.makedirs(ws_folder, exist_ok=True)
+
+    # Resolve AI config path
+    if ai_config_path is None:
+        ai_config_path = 'ai_config.json'
+
+    if not os.path.isabs(ai_config_path):
+        # Check if file exists in current directory first
+        if os.path.exists(ai_config_path):
+            ai_config_path = os.path.abspath(ai_config_path)
+        else:
+            # Fall back to project_folder
+            ai_config_path = os.path.join(project_folder, ai_config_path)
+
+    # Load AI configuration
+    try:
+        ai_config = load_ai_config(ai_config_path)
+        print(f"Loaded AI config from: {ai_config_path}")
+        print(f"  Provider: {ai_config.get('provider', 'unknown')}")
+        print(f"  Model: {ai_config.get('model', 'unknown')}")
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+        return False
+    except Exception as e:
+        print(f"Error loading AI config: {e}")
+        return False
+
+    # Set API keys as environment variables
+    if 'openai_api_key' in ai_config:
+        os.environ['OPENAI_API_KEY'] = ai_config['openai_api_key']
+    if 'anthropic_api_key' in ai_config:
+        os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
+
+    # Generate session timestamp
+    session_timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    # Create workflow manager
+    manager = WorkflowManager(
+        workflow_path=workflow_path,
+        state_path=os.path.join(ws_folder, 'workflow_state.json'),
+        services={
+            'ai_config': ai_config,
+            'project_folder': project_folder,
+            'ws_folder': ws_folder,
+            'session_timestamp': session_timestamp,
+            'verbose': verbose,
+        },
+        status_port=status_port,
+        project_folder=project_folder
+    )
+
+    # Get event generator
+    gen = manager.run_iter()
+
+    try:
+        event = next(gen)
+        while True:
+            if event is None:
+                # Generator yielded None, get next event
+                event = next(gen)
+                continue
+
+            if event.event_type == EventType.NEEDS_INPUT:
+                # Render any pending messages
+                renderer.render(event)
+
+                # Get interaction request from event
+                request = event.interaction_request
+                if request:
+                    # Use CLI handler to collect response
+                    response = interaction_handler.handle(request)
+
+                    # Send response back to generator and get next event
+                    event = gen.send(response)
+                else:
+                    # No request, just continue
+                    event = next(gen)
+            else:
+                # Render the event
+                renderer.render(event)
+                event = next(gen)
+
+    except StopIteration as e:
+        # Workflow completed
+        console_router.stop()
+        return e.value
+
+    except KeyboardInterrupt:
+        print("\nWorkflow interrupted by user")
+        console_router.stop()
+        manager.cleanup_status_client(success=False)
+        return False
+
+    except Exception as e:
+        print(f"\nError: {e}")
+        import traceback
+        traceback.print_exc()
+        console_router.stop()
+        return False
+
+
+# ============================================================================
+# HTTP API Client Workflow Runner
+# ============================================================================
+
+def _debug_log(message: str):
+    """Log debug message"""
+    _logger.debug(f"[DEBUG] {message}")
+
+
+def _debug_request(method: str, url: str, request_body: dict):
+    """Log API request details"""
+    import json
+    body_str = json.dumps(request_body, indent=2, default=str)
+    if len(body_str) > 2000:
+        body_str = body_str[:2000] + "\n... (truncated)"
+    _logger.debug(f"[API REQUEST] {method} {url}\nRequest body:\n{body_str}")
+
+
+def _debug_response(status_code: int, response_body: dict, elapsed_ms: float, time_since_user_ms: float):
+    """Log API response details"""
+    import json
+    body_str = json.dumps(response_body, indent=2, default=str)
+    if len(body_str) > 3000:
+        body_str = body_str[:3000] + "\n... (truncated)"
+    _logger.debug(f"[API RESPONSE] Status: {status_code} | Request time: {elapsed_ms:.0f}ms | Time since user: {time_since_user_ms:.0f}ms\nResponse body:\n{body_str}")
+
+
+def _make_request_with_timer(session, method: str, url: str, message: str = "Processing", **kwargs):
+    """
+    Make an HTTP request while showing a timer on the console.
+
+    Args:
+        session: requests.Session instance
+        method: 'get' or 'post'
+        url: URL to request
+        message: Message to show with timer
+        **kwargs: Additional arguments to pass to session.get/post
+
+    Returns:
+        Response object
+    """
+    start_time = time.time()
+    timer_running = threading.Event()
+    timer_running.set()
+    response_holder = [None]
+    error_holder = [None]
+
+    def show_timer():
+        while timer_running.is_set():
+            elapsed = time.time() - start_time
+            # Use carriage return to update the same line
+            print(f"\r{Colors.CYAN}{message}... {elapsed:.1f}s{Colors.RESET}", end='', flush=True)
+            time.sleep(0.1)
+
+    def make_request():
+        try:
+            if method.lower() == 'post':
+                response_holder[0] = session.post(url, **kwargs)
+            else:
+                response_holder[0] = session.get(url, **kwargs)
+        except Exception as e:
+            error_holder[0] = e
+
+    # Start timer thread
+    timer_thread = threading.Thread(target=show_timer, daemon=True)
+    timer_thread.start()
+
+    # Start request thread
+    request_thread = threading.Thread(target=make_request, daemon=True)
+    request_thread.start()
+
+    # Wait for request to complete
+    request_thread.join()
+
+    # Stop timer
+    timer_running.clear()
+    timer_thread.join(timeout=0.5)
+
+    # Clear the timer line
+    print("\r" + " " * 60 + "\r", end='', flush=True)
+
+    if error_holder[0]:
+        raise error_holder[0]
+
+    return response_holder[0]
+
+
+def _stream_sse_request(
+    session,
+    url: str,
+    method: str = 'get',
+    json_data: dict = None,
+    timeout: int = 300,
+    cancel_check_interval: float = 0.1
+) -> dict:
+    """
+    Make a streaming SSE request and process events.
+
+    Shows real-time progress (elapsed time, tokens) while streaming.
+    Returns the final result (interaction request, complete, or error).
+
+    Uses a background thread for reading to allow Ctrl+C interruption.
+
+    Args:
+        session: requests.Session instance
+        url: SSE endpoint URL
+        method: 'get' or 'post'
+        json_data: JSON body for POST requests
+        timeout: Request timeout in seconds
+        cancel_check_interval: How often to check for interrupts (seconds)
+
+    Returns:
+        Dict with 'type' and 'data' from the final event
+    """
+    import json as json_module
+
+    start_time = time.time()
+    last_progress = {"tokens": 0, "message": ""}
+    progress_line_active = False  # Track if we have an active progress line
+
+    def _log_debug(msg: str):
+        """Log debug message, clearing progress line first if needed."""
+        nonlocal progress_line_active
+        if progress_line_active:
+            # Clear the progress line before logging
+            print("\r" + " " * 80 + "\r", end='', flush=True)
+            progress_line_active = False
+        _logger.debug(msg)
+
+    def _log_trace(msg: str):
+        """Log trace message (very verbose), clearing progress line first if needed."""
+        nonlocal progress_line_active
+        if _logger.isEnabledFor(TRACE):
+            if progress_line_active:
+                print("\r" + " " * 80 + "\r", end='', flush=True)
+                progress_line_active = False
+            _logger.log(TRACE, msg)
+
+    _log_debug(f"[SSE] Starting request to {url}")
+
+    try:
+        # Make streaming request
+        t_before_request = time.time()
+        if method.lower() == 'post':
+            response = session.post(
+                url,
+                json=json_data,
+                stream=True,
+                headers={"Accept": "text/event-stream"},
+                timeout=timeout
+            )
+        else:
+            response = session.get(
+                url,
+                stream=True,
+                headers={"Accept": "text/event-stream"},
+                timeout=timeout
+            )
+        t_after_request = time.time()
+
+        _log_debug(f"[SSE] HTTP request completed in {(t_after_request - t_before_request)*1000:.0f}ms, status={response.status_code}")
+
+        if response.status_code != 200:
+            return {
+                "type": "error",
+                "data": {"message": f"HTTP {response.status_code}: {response.text}"}
+            }
+
+        _log_debug("[SSE] Connected, waiting for events...")
+
+        # Use a queue and reader thread to allow Ctrl+C interruption
+        # The main thread polls the queue and can be interrupted
+        chunk_queue = queue.Queue()
+        reader_done = threading.Event()
+        reader_error = [None]
+
+        def read_chunks():
+            """Background thread that reads chunks and puts them in queue."""
+            try:
+                for chunk in response.iter_content(chunk_size=None, decode_unicode=True):
+                    if chunk:
+                        chunk_queue.put(chunk)
+                chunk_queue.put(None)  # Signal end of stream
+            except Exception as e:
+                reader_error[0] = e
+                chunk_queue.put(None)
+            finally:
+                reader_done.set()
+
+        reader_thread = threading.Thread(target=read_chunks, daemon=True)
+        reader_thread.start()
+
+        # Parse SSE events from queue
+        buffer = ""
+        event_type = None
+        event_data = None
+
+        while True:
+            try:
+                # Poll queue with timeout to allow Ctrl+C
+                chunk = chunk_queue.get(timeout=cancel_check_interval)
+            except queue.Empty:
+                # No chunk yet, show waiting indicator and continue
+                elapsed = time.time() - start_time
+                if not progress_line_active:
+                    print(f"\r{Colors.CYAN}Waiting... {elapsed:.1f}s{Colors.RESET}", end='', flush=True)
+                continue
+
+            if chunk is None:
+                # End of stream
+                break
+
+            _log_trace(f"[SSE] Received chunk: {repr(chunk[:50]) if len(chunk) > 50 else repr(chunk)}")
+
+            buffer += chunk
+
+            # Process complete lines from buffer
+            while "\n" in buffer:
+                line, buffer = buffer.split("\n", 1)
+                line = line.rstrip("\r")  # Handle \r\n
+
+                # Skip SSE comments (ping messages)
+                if line.startswith(":"):
+                    _log_debug("[SSE] Received ping")
+                    continue
+
+                if line.startswith("event:"):
+                    event_type = line[6:].strip()
+                    _log_trace(f"[SSE] Event type: {event_type}")
+
+                elif line.startswith("data:"):
+                    try:
+                        event_data = json_module.loads(line[5:].strip())
+                    except json_module.JSONDecodeError:
+                        event_data = {"raw": line[5:].strip()}
+
+                    # Process the event
+                    if event_type == "progress":
+                        # Update progress display - clear line first, then print
+                        tokens = event_data.get("tokens", event_data.get("completion_tokens", 0))
+                        message = event_data.get("message", "Processing")
+                        elapsed_ms = event_data.get("elapsed_ms", int((time.time() - start_time) * 1000))
+
+                        # Clear entire line with ANSI escape, then print progress
+                        # \x1b[2K clears the line, \r moves cursor to start
+                        if tokens > 0:
+                            print(f"\x1b[2K\r{Colors.CYAN}{message}... {elapsed_ms/1000:.1f}s | Tokens: {tokens}{Colors.RESET}", end='', flush=True)
+                        else:
+                            print(f"\x1b[2K\r{Colors.CYAN}{message}... {elapsed_ms/1000:.1f}s{Colors.RESET}", end='', flush=True)
+                        progress_line_active = True
+
+                        last_progress = {"tokens": tokens, "message": message}
+
+                    elif event_type == "started":
+                        step_id = event_data.get("step_id", "")
+                        _log_debug(f"[SSE] Started: step={step_id}")
+
+                    elif event_type in ("interaction", "complete", "error", "cancelled"):
+                        # Clear the progress line
+                        if progress_line_active:
+                            print("\x1b[2K\r", end='', flush=True)
+                            progress_line_active = False
+
+                        _log_debug(f"[SSE] Received final event: {event_type}")
+
+                        # Close response and return
+                        try:
+                            response.close()
+                        except Exception:
+                            pass
+                        return {"type": event_type, "data": event_data}
+
+                elif line == "":
+                    # Empty line separates events, reset for next event
+                    event_type = None
+                    event_data = None
+
+        # Check for reader error
+        if reader_error[0]:
+            raise reader_error[0]
+
+        # If we exit the loop without a final event, something went wrong
+        if progress_line_active:
+            print("\r" + " " * 80 + "\r", end='', flush=True)
+        return {"type": "error", "data": {"message": "Stream ended unexpectedly"}}
+
+    except KeyboardInterrupt:
+        print("\r" + " " * 80 + "\r", end='', flush=True)
+        print(f"{Colors.YELLOW}Cancelling request...{Colors.RESET}")
+        # Close the response to signal server to stop
+        try:
+            response.close()
+        except Exception:
+            pass
+        return {"type": "cancelled", "data": {"reason": "user_interrupt"}}
+
+    except Exception as e:
+        print("\r" + " " * 80 + "\r", end='', flush=True)
+        # Close the response on error too
+        try:
+            response.close()
+        except Exception:
+            pass
+        return {"type": "error", "data": {"message": str(e)}}
+
+
+def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
+    """Convert API response dict to engine InteractionRequest.
+
+    Directly converts dict from API response to contracts dataclass,
+    avoiding any imports from modular/api.
+    """
+    # Map string interaction type to engine enum
+    type_str = data.get("interaction_type", "text_input")
+    type_map = {
+        "text_input": InteractionType.TEXT_INPUT,
+        "confirm": InteractionType.CONFIRM,
+        "select_from_list": InteractionType.SELECT_FROM_LIST,
+        "select_from_structured": InteractionType.SELECT_FROM_STRUCTURED,
+        "review_grouped": InteractionType.REVIEW_GROUPED,
+        "file_input": InteractionType.FILE_INPUT,
+    }
+    engine_type = type_map.get(type_str, InteractionType.TEXT_INPUT)
+
+    # Convert options from dicts to SelectOption dataclasses
+    options = [
+        SelectOption(
+            id=opt.get("id", ""),
+            label=opt.get("label", ""),
+            description=opt.get("description", ""),
+            metadata=opt.get("metadata", {})
+        )
+        for opt in data.get("options", [])
+    ]
+
+    extra_options = [
+        SelectOption(
+            id=opt.get("id", ""),
+            label=opt.get("label", ""),
+            description=opt.get("description", ""),
+            metadata=opt.get("metadata", {})
+        )
+        for opt in data.get("extra_options", [])
+    ]
+
+    return InteractionRequest(
+        interaction_type=engine_type,
+        interaction_id=data.get("interaction_id", ""),
+        title=data.get("title", ""),
+        prompt=data.get("prompt", ""),
+        description=data.get("description", ""),
+        options=options,
+        min_selections=data.get("min_selections", 1),
+        max_selections=data.get("max_selections", 1),
+        allow_custom=data.get("allow_custom", False),
+        default_selection=data.get("default_selection"),
+        groups=data.get("groups", {}),
+        display_data=data.get("display_data", {}),
+        multiline=data.get("multiline", False),
+        placeholder=data.get("placeholder", ""),
+        default_value=data.get("default_value", ""),
+        allow_empty=data.get("allow_empty", False),
+        context=data.get("context", {}),
+        extra_options=extra_options
+    )
+
+
+def _convert_engine_to_api_response(engine_response: InteractionResponse) -> Dict[str, Any]:
+    """Convert engine InteractionResponse to dict for API serialization.
+
+    Uses dataclasses.asdict() to avoid importing Pydantic models from the server.
+    The API server will validate/convert this dict to its Pydantic model.
+    """
+    from dataclasses import asdict
+
+    result = asdict(engine_response)
+    # Handle retry_feedback -> custom_value mapping for API compatibility
+    if engine_response.retry_feedback and not engine_response.custom_value:
+        result['custom_value'] = engine_response.retry_feedback
+    return result
+
+
+def run_workflow_http(
+    workflow_path: str,
+    project_folder: str,
+    server_url: str = "http://127.0.0.1:8000",
+    ai_config_path: Optional[str] = None,
+    verbose: bool = False,
+    use_colors: bool = True,
+    force_new: bool = False,
+    use_streaming: bool = True
+) -> bool:
+    """
+    Run a workflow using the HTTP REST API.
+
+    This function connects to a running server (started via server.py) and
+    interacts with it via HTTP calls. All workflow state is managed server-side.
+
+    Args:
+        workflow_path: Path to workflow JSON file
+        project_folder: Path to project output folder
+        server_url: URL of the workflow API server
+        ai_config_path: Path to AI config file
+        verbose: Enable verbose output (includes API request/response logging)
+        use_colors: Enable colored output
+        force_new: Force new workflow even if one exists
+        use_streaming: Use SSE streaming for real-time progress and cancellation support
+
+    Returns:
+        True if workflow completed successfully, False otherwise
+    """
+    import requests
+    import json
+    from urllib3.util.retry import Retry
+    from requests.adapters import HTTPAdapter
+    from .handler import CLIInteractionHandler
+
+    # Create a session with connection pooling and keep-alive
+    session = requests.Session()
+
+    # Configure connection pool with keep-alive to prevent dropped connections
+    # This reduces the ~2s delay from TCP reconnection when idle
+    adapter = HTTPAdapter(
+        pool_connections=1,
+        pool_maxsize=1,
+        max_retries=Retry(total=0),  # Don't retry on errors (we handle that ourselves)
+        pool_block=False
+    )
+    session.mount('http://', adapter)
+    session.mount('https://', adapter)
+
+    # Set keep-alive headers
+    session.headers.update({
+        'Connection': 'keep-alive',
+        'Keep-Alive': 'timeout=300'  # Request 5 min keep-alive from server
+    })
+
+    # Resolve paths
+    workflow_path = os.path.abspath(workflow_path)
+    project_folder = os.path.abspath(project_folder)
+
+    # Resolve AI config path
+    if ai_config_path is None:
+        ai_config_path = 'ai_config.json'
+    if not os.path.isabs(ai_config_path):
+        if os.path.exists(ai_config_path):
+            ai_config_path = os.path.abspath(ai_config_path)
+        else:
+            ai_config_path = os.path.join(project_folder, ai_config_path)
+
+    # Check server is running
+    try:
+        health = session.get(f"{server_url}/health", timeout=5)
+        if health.status_code != 200:
+            print(f"Error: Server at {server_url} returned status {health.status_code}")
+            return False
+        print(f"Connected to server at {server_url}")
+    except requests.exceptions.ConnectionError:
+        print(f"Error: Cannot connect to server at {server_url}")
+        print("Make sure the server is running: python server.py")
+        return False
+
+    # Create interaction handler
+    interaction_handler = CLIInteractionHandler()
+
+    try:
+        # Check for existing workflow if not forcing new
+        if not force_new:
+            try:
+                check_response = session.get(
+                    f"{server_url}/workflow/check",
+                    params={"project_path": project_folder},
+                    timeout=5
+                )
+                if check_response.status_code == 200:
+                    check_result = check_response.json()
+                    if check_result.get("exists"):
+                        wf_id = check_result.get("workflow_id", "")[:8]
+                        wf_status = check_result.get("status", "unknown")
+                        wf_step = check_result.get("current_step", "unknown")
+                        wf_module = check_result.get("current_module", "unknown")
+
+                        print()
+                        print("=" * 80)
+                        print(f"Resume detected - Workflow: {wf_id}...")
+                        print(f"  Status: {wf_status}")
+                        print(f"  Current step: {wf_step}")
+                        print(f"  Current module: {wf_module}")
+                        print("=" * 80)
+                        print()
+
+                        while True:
+                            choice = input("Enter 'r' to resume, 'f' for fresh start: ").strip().lower()
+                            if choice == 'r':
+                                print("Resuming workflow...")
+                                break
+                            elif choice == 'f':
+                                print("Starting fresh workflow...")
+                                force_new = True
+                                break
+                            else:
+                                print("Invalid choice. Please enter 'r' or 'f'.")
+            except Exception as e:
+                # If check fails, continue without prompting
+                _logger.debug(f"Could not check for existing workflow: {e}")
+
+        # Start workflow
+        print(f"\nStarting workflow for project: {project_folder}")
+        print("=" * 80)
+
+        start_request = {
+            "project_path": project_folder,
+            "workflow_path": workflow_path,
+            "ai_config_path": ai_config_path,
+            "force_new": force_new
+        }
+
+        # Track time since last user response (starts from workflow start)
+        last_user_response_time = time.time()
+
+        _debug_request("POST", f"{server_url}/workflow/start", start_request)
+        request_start = time.time()
+
+        response = _make_request_with_timer(
+            session, 'post', f"{server_url}/workflow/start",
+            message="Starting workflow",
+            json=start_request,
+            timeout=300  # 5 min timeout for long operations
+        )
+
+        elapsed_ms = (time.time() - request_start) * 1000
+        time_since_user_ms = (time.time() - last_user_response_time) * 1000
+
+        if response.status_code != 200:
+            _debug_response(response.status_code, {"error": response.text}, elapsed_ms, time_since_user_ms)
+            print(f"Error starting workflow: {response.text}")
+            return False
+
+        result = response.json()
+        _debug_response(response.status_code, result, elapsed_ms, time_since_user_ms)
+
+        workflow_id = result.get("workflow_id")
+        print(f"Workflow ID: {workflow_id}")
+        print()
+
+        # Main loop
+        while True:
+            status = result.get("status")
+
+            _logger.debug(f"[Status: {status}]")
+
+            if status == "completed":
+                print()
+                print("=" * 80)
+                print(f"{Colors.GREEN}Workflow completed successfully!{Colors.RESET}")
+                print("=" * 80)
+                return True
+
+            if status == "error":
+                error = result.get("error") or "Unknown error"
+                print()
+                print("=" * 80)
+                print(f"{Colors.RED}Workflow error: {error}{Colors.RESET}")
+                print("=" * 80)
+                return False
+
+            if status == "awaiting_input":
+                interaction = result.get("interaction_request")
+                if not interaction:
+                    print(f"{Colors.RED}No interaction request in response{Colors.RESET}")
+                    return False
+
+                # Convert API response dict directly to engine dataclass (no Pydantic imports needed)
+                engine_request = _convert_dict_to_engine_request(interaction)
+
+                # Handle interaction using existing CLI handler
+                try:
+                    user_response = interaction_handler.handle(engine_request)
+                    t_after_input = time.time()
+                    _logger.debug(f"[TIMING] User input received at {t_after_input}")
+                except KeyboardInterrupt:
+                    print("\n\nCancelled by user")
+                    return False
+
+                # Convert response to API format (returns dict, no Pydantic needed)
+                t0 = time.time()
+                api_response = _convert_engine_to_api_response(user_response)
+                t1 = time.time()
+                _logger.debug(f"[TIMING] _convert_engine_to_api_response: {(t1-t0)*1000:.0f}ms")
+
+                # Record time of user response for timing
+                last_user_response_time = time.time()
+
+                # Send response
+                respond_request = {
+                    "workflow_id": workflow_id,
+                    "interaction_id": interaction.get("interaction_id"),
+                    "response": api_response  # Already a dict
+                }
+                t2 = time.time()
+                _logger.debug(f"[TIMING] Build respond_request: {(t2-t1)*1000:.0f}ms")
+
+                _debug_request("POST", f"{server_url}/workflow/respond", respond_request)
+                request_start = time.time()
+                time_since_input = (request_start - t_after_input) * 1000
+                _logger.debug(f"[TIMING] About to send request - {time_since_input:.0f}ms since user input")
+
+                # Show immediate feedback that we're processing
+                print(f"\r{Colors.CYAN}Processing...{Colors.RESET}", end='', flush=True)
+
+                if use_streaming:
+                    # Use SSE streaming for real-time progress and cancellation support
+                    sse_result = _stream_sse_request(
+                        session,
+                        f"{server_url}/workflow/{workflow_id}/stream/respond",
+                        method='post',
+                        json_data=respond_request,
+                        timeout=300
+                    )
+
+                    t_post = time.time()
+                    elapsed_ms = (t_post - request_start) * 1000
+
+                    if sse_result["type"] == "error":
+                        print(f"{Colors.RED}Error: {sse_result['data'].get('message')}{Colors.RESET}")
+                        return False
+                    elif sse_result["type"] == "cancelled":
+                        print(f"{Colors.YELLOW}Request cancelled{Colors.RESET}")
+                        return False
+                    elif sse_result["type"] == "interaction":
+                        # Convert SSE response to expected format
+                        result = {
+                            "status": "awaiting_input",
+                            "workflow_id": workflow_id,
+                            "interaction_request": sse_result["data"]
+                        }
+                    elif sse_result["type"] == "complete":
+                        result = {
+                            "status": "completed",
+                            "workflow_id": workflow_id,
+                            "result": sse_result["data"]
+                        }
+                    else:
+                        result = {
+                            "status": sse_result["type"],
+                            "workflow_id": workflow_id
+                        }
+
+                    _logger.debug(f"[DEBUG] SSE request took: {elapsed_ms:.0f}ms")
+
+                else:
+                    # Use traditional blocking request
+                    resp = _make_request_with_timer(
+                        session, 'post', f"{server_url}/workflow/respond",
+                        message="Processing",
+                        json=respond_request,
+                        timeout=300
+                    )
+                    t_post = time.time()
+
+                    elapsed_ms = (t_post - request_start) * 1000
+                    time_since_user_ms = (t_post - last_user_response_time) * 1000
+
+                    _logger.debug(f"[DEBUG] request took: {elapsed_ms:.0f}ms")
+
+                    if resp.status_code != 200:
+                        _debug_response(resp.status_code, {"error": resp.text}, elapsed_ms, time_since_user_ms)
+                        print(f"{Colors.RED}Error sending response: {resp.text}{Colors.RESET}")
+                        return False
+
+                    t_json_start = time.time()
+                    result = resp.json()
+                    t_json_end = time.time()
+                    _logger.debug(f"[DEBUG] resp.json() took: {(t_json_end-t_json_start)*1000:.0f}ms")
+
+                    _debug_response(resp.status_code, result, elapsed_ms, time_since_user_ms)
+
+            elif status == "processing":
+                # Workflow is still processing in background - poll for status
+                print(f"{Colors.YELLOW}Workflow is processing...{Colors.RESET}")
+
+                # Poll for completion
+                poll_count = 0
+                max_polls = 600  # 10 minutes max at 1 second intervals
+                while poll_count < max_polls:
+                    time.sleep(1)
+                    poll_count += 1
+
+                    try:
+                        status_resp = session.get(
+                            f"{server_url}/workflow/{workflow_id}/status",
+                            timeout=30
+                        )
+                        if status_resp.status_code == 200:
+                            status_result = status_resp.json()
+                            new_status = status_result.get("status")
+
+                            if new_status != "processing":
+                                # Status changed - fetch full response with interaction_request
+                                _logger.debug(f"[Status changed to: {new_status}]")
+
+                                # The status endpoint returns limited info, so we need to
+                                # use the full status_result which should have all details
+                                result = status_result
+                                break
+                            else:
+                                # Still processing - show progress
+                                if poll_count % 10 == 0:  # Every 10 seconds
+                                    print(f"{Colors.DIM}Still processing... ({poll_count}s){Colors.RESET}")
+                        else:
+                            print(f"{Colors.RED}Status poll failed: {status_resp.status_code}{Colors.RESET}")
+                            break
+                    except Exception as e:
+                        print(f"{Colors.RED}Status poll error: {e}{Colors.RESET}")
+                        break
+                else:
+                    # Max polls reached
+                    print(f"{Colors.RED}Timeout waiting for workflow to complete{Colors.RESET}")
+                    return False
+
+                # Continue with the new status (result was updated in the poll loop)
+                continue
+
+            else:
+                print(f"{Colors.YELLOW}Unknown status: {status}{Colors.RESET}")
+                break
+
+    except KeyboardInterrupt:
+        print("\n\nWorkflow interrupted by user")
+        return False
+
+    except Exception as e:
+        print(f"\n{Colors.RED}Error: {e}{Colors.RESET}")
+        _logger.exception(f"Workflow error: {e}")
+        return False
