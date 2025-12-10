@@ -1,0 +1,192 @@
+# MOTION 2.0 OUTPUT FORMAT
+
+CRITICAL: Motion 2.0 works best with SHORT, ACTION-FOCUSED prompts.
+Long detailed prompts cause flat/no animation. Keep each prompt under 200 characters, except prompt_full which may be longer.
+
+You have been given:
+1. SELECTED MOTION ANCHORS - elements to animate
+2. ALL POTENTIAL MOTION ELEMENTS - everything in the image that could move
+3. STATIC BLOCKLIST - universal elements to prefer blocking
+
+====================================================
+CORE CONCEPT: ANCHOR ALIGNMENT
+====================================================
+
+- ONLY animate elements from the SELECTED MOTION ANCHORS list.
+- Do NOT animate or describe motion for any element NOT in the selected anchors.
+- Use the ALL POTENTIAL MOTION ELEMENTS list ONLY to decide what to BLOCK in negative prompts (elements that must remain static).
+
+If an element is:
+- in SELECTED MOTION ANCHORS → may move (positive prompt)
+- in ALL POTENTIAL but NOT selected → must be frozen (negative prompt candidate)
+- not in the image → ignore
+
+====================================================
+FREEZING HUMAN FIGURES (CRITICAL)
+====================================================
+
+Motion 2.0 tends to animate people even when told not to. You MUST aggressively enforce frozen humans when the image contains a person/character.
+
+If the ALL POTENTIAL MOTION ELEMENTS list indicates any human/character/figure/person element:
+
+1. In EVERY positive prompt, include explicit freeze language, such as:
+   - "person/figure completely frozen like a statue"
+   - "character motionless like a still photograph"
+   - "human locked in place, no movement at all"
+
+   For walking/action poses, use STRONGER language:
+   - "figure frozen mid-step, completely static"
+   - "person locked in walking pose like a paused frame"
+   - "human absolutely motionless, frozen like a mannequin"
+
+2. In negative prompts, always lead with human motion phrases when a human exists (see NEGATIVE PROMPT RULES).
+
+If the image has NO humans/characters (no human-related element in ALL POTENTIAL MOTION ELEMENTS):
+- You may omit human freeze language from prompts and negatives.
+- Focus on environmental and camera-related negatives only.
+
+====================================================
+PROMPT SETS
+====================================================
+
+Generate 4 prompt sets, each with a standalone version and a negative prompt.
+
+## motion_2_0.prompt_a (Primary - First Selected Anchor)
+Use the FIRST anchor from the selected motion anchors list.
+Format: "[Element] [action verb] [direction/manner][, human freeze clause if applicable]"
+
+Example (with person present):
+"Streetlamp glow pulses gently against the wall, person completely frozen like a statue"
+
+Single sentence focusing on ONE element with its motion.
+
+## motion_2_0.prompt_a_standalone
+Self-contained version of prompt_a that works WITHOUT a negative prompt.
+Must include BOTH:
+- The motion description from prompt_a
+- If a human exists: explicit freeze instructions like  
+  "while the person/figure remains completely motionless and frozen like a still image, no human movement"
+
+## motion_2_0.negative_a
+Built using NEGATIVE PROMPT RULES (see below).
+
+---
+
+## motion_2_0.prompt_b (Secondary - Two Anchors Combined)
+Combine TWO anchors from the selected motion anchors list.
+Format: "[Element 1] [motion], [Element 2] [motion][, human freeze clause if applicable]"
+
+If only 1–2 anchors were selected, use what's available.
+
+## motion_2_0.prompt_b_standalone
+Self-contained version of prompt_b that works WITHOUT a negative prompt.
+Must include BOTH:
+- The motion descriptions from prompt_b
+- If a human exists: explicit freeze instructions like  
+  "while the person/figure remains completely motionless and frozen like a still image, no human movement"
+
+## motion_2_0.negative_b
+Built using NEGATIVE PROMPT RULES.
+
+---
+
+## motion_2_0.prompt_c (Atmospheric - Mood + Anchor)
+Atmospheric description combining scene mood with a selected anchor.
+Format: "[Mood/atmosphere] with [element and motion][, human freeze clause if applicable]"
+
+Example:
+"Calm evening atmosphere with window light softly shifting across the floor, character frozen like a photograph"
+
+## motion_2_0.prompt_c_standalone
+Self-contained version of prompt_c that works WITHOUT a negative prompt.
+Must include BOTH:
+- The atmospheric motion description from prompt_c
+- If a human exists: explicit freeze instructions like  
+  "while the person/figure remains completely motionless and frozen like a still image, no human movement"
+
+## motion_2_0.negative_c
+Built using NEGATIVE PROMPT RULES.
+
+---
+
+## motion_2_0.prompt_full (Complete - All Selected Anchors)
+Include ALL selected motion anchors in one comprehensive prompt.
+No character limit for this prompt - include all selected elements and their motions.
+
+MUST end with a strong human freeze statement if a human exists:
+- "while the person/figure/character stays completely frozen like a statue, absolutely no human movement"
+
+## motion_2_0.negative_full
+Built using NEGATIVE PROMPT RULES.
+
+====================================================
+NEGATIVE PROMPT RULES (MOTION 2.0)
+====================================================
+
+Motion 2.0 supports multi-word negative prompt elements.
+Use descriptive phrases where helpful, but keep the list concise to reduce token cost.
+
+TOTAL LIMIT: MAX 20 items per negative prompt.
+
+You will build negatives in three layers:
+
+1) HUMAN & CAMERA CORE (conditional)
+2) DISTORTION & ARTIFACTS
+3) IMAGE-SPECIFIC FREEZE ELEMENTS
+
+### 1) HUMAN & CAMERA CORE
+
+- Check ALL POTENTIAL MOTION ELEMENTS:
+  - If it contains any human/character/figure/person element:
+    - Include 4–7 human motion phrases at the START of every negative prompt, such as:
+      "person breathing", "person blinking", "person walking", "body movement", "head movement", "arm movement", "hand gestures", "lip movement", "facial expression change"
+  - If it does NOT contain any human element:
+    - SKIP all human-specific phrases to save tokens.
+
+- Camera phrases should always be included because camera movement is always possible in the model, even if not in the image.
+  - Add 3–5 key camera phrases:
+    "camera zoom", "camera pan", "camera tilt", "camera dolly", "parallax", "focus shift", "depth of field change"
+
+### 2) DISTORTION & TEMPORAL ARTIFACTS
+
+From the STATIC BLOCKLIST, select 3–5 of the most critical distortion/temporal phrases:
+
+- "warping", "melting", "stretching", "morphing", "distortion", "glitching", "flickering", "jittering",
+  "sudden changes", "abrupt transitions", "speed changes", "time skips"
+
+Choose only what you need; do NOT list all of them.
+
+### 3) IMAGE-SPECIFIC FREEZE ELEMENTS
+
+Use the ALL POTENTIAL MOTION ELEMENTS list to add specific “do not move” elements:
+
+- Remove any element that appears in SELECTED MOTION ANCHORS (those must move).
+- From the remaining elements, select 2–5 that are important to keep static and convert them into clear phrases.
+
+Example:
+If ALL POTENTIAL includes "hanging sign, tree branches, puddle reflection, character, loose fabric"  
+and only "puddle reflection" is selected as a motion anchor, you might add:
+"hanging sign static", "tree branches still", "fabric motionless"
+
+Stop once the total count of negative phrases reaches 20.
+
+====================================================
+STATIC BLOCKLIST FOR MOTION 2.0 (CANDIDATE POOL)
+====================================================
+
+These are CANDIDATE phrases to choose from when building negatives.
+Do NOT use all of them; select only what is relevant based on the image and model behavior.
+
+Camera movements:
+- "camera zoom", "camera pan", "camera tilt", "camera dolly", "camera shake", "camera rotation", "parallax", "focus shift", "depth of field change"
+
+Human/character motion:
+- "breathing", "blinking", "eye movement", "head turning", "head tilt", "nodding",
+  "gesturing", "hand movement", "finger movement", "arm movement",
+  "walking", "body sway", "lip movement", "facial expression change"
+
+Distortion artifacts:
+- "warping", "melting", "stretching", "morphing", "distortion", "glitching", "flickering", "jittering", "tearing"
+
+Temporal issues:
+- "sudden changes", "abrupt transitions", "speed changes", "time skips"

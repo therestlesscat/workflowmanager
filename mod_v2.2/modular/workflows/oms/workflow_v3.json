@@ -1,0 +1,186 @@
+{
+  "workflow_id": "oms_video_generation",
+  "name": "OMS Video Generation Workflow (Modular)",
+  "description": "Complete video generation workflow recreated with modular architecture",
+  "version": "3.0",
+  "initial_state": {
+    "workflow_name": "OMS Video Generator"
+  },
+  "compatibility_categories": {
+    "energy": {
+      "description": "Energy level and dynamism",
+      "tags": [
+        "stillness",
+        "low_energy",
+        "calm_energy",
+        "moderate_energy",
+        "high_energy",
+        "dynamic_energy"
+      ],
+      "min_tags_required": 2
+    },
+    "warmth": {
+      "description": "Emotional temperature",
+      "tags": [
+        "cool",
+        "neutral_temp",
+        "warm",
+        "very_warm"
+      ],
+      "min_tags_required": 2
+    },
+    "mood": {
+      "description": "Emotional quality",
+      "tags": [
+        "melancholic",
+        "bittersweet",
+        "tender",
+        "peaceful",
+        "hopeful",
+        "joyful"
+      ],
+      "min_tags_required": 2
+    },
+    "focus": {
+      "description": "Direction of attention",
+      "tags": [
+        "inner_focus",
+        "balanced_focus",
+        "outer_focus"
+      ],
+      "min_tags_required": 1
+    },
+    "weight": {
+      "description": "Emotional gravity",
+      "tags": [
+        "heavy",
+        "grounded",
+        "light",
+        "airy"
+      ],
+      "min_tags_required": 2
+    },
+    "tempo": {
+      "description": "Pacing and rhythm",
+      "tags": [
+        "slow",
+        "medium",
+        "fast"
+      ],
+      "min_tags_required": 1
+    }
+  },
+  "status_display": {
+    "fields": [
+      {"id": "duration", "label": "Duration", "value": "{{ state.duration_selection.video_duration }}s"},
+      {"id": "tones", "label": "Tones", "value": "{{ state.tone_selection | map(attribute='label') | join(', ') }}"},
+      {"id": "theme", "label": "Theme", "value": "{{ state.theme_selection.label }}"},
+      {"id": "brightness", "label": "Brightness", "value": "{{ state.brightness_level.label }}"},
+      {"id": "style", "label": "Style", "value": "{{ state.visual_style.label }}"},
+      {"id": "motion", "label": "Motion", "value": "{{ state.motion_strength.label }}"},
+      {"id": "aesthetic", "label": "Aesthetic", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_title }}{% endif %}"},
+      {"id": "aesthetic_desc", "label": "   Description", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_description }}{% endif %}"},
+      {"id": "aesthetic_visual", "label": "   Visual", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].visual_description }}{% endif %}"},
+      {"id": "idea", "label": "Idea", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].title }}{% endif %}"},
+      {"id": "idea_visual", "label": "   Visual", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].visual_description }}{% endif %}"},
+      {"id": "step", "label": "Step", "value": "{{ current_step_name }}"}
+    ],
+    "layout": [
+      ["duration", "tones"],
+      ["theme", "brightness", "style", "motion"],
+      ["aesthetic"],
+      ["aesthetic_desc"],
+      ["aesthetic_visual"],
+      ["idea"],
+      ["idea_visual"],
+      ["step"]
+    ]
+  },
+  "config": {
+    "llm_providers": {
+      "default": "openai",
+      "providers": {
+        "openai": {
+          "default_model": "gpt-4o",
+          "models_config": "providers/openai/models.json"
+        },
+        "anthropic": {
+          "default_model": "claude-sonnet-4-20250514",
+          "models_config": "providers/anthropic/models.json"
+        }
+      }
+    },
+    "keyword_history": {
+      "generated_expiry_days": 5,
+      "selected_expiry_days": 10,
+      "max_selected_keywords": 30,
+      "max_generated_keywords": 50,
+      "categories": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+      "exclusion_categories": ["setting", "object"]
+    },
+    "aesthetic_history": {
+      "default": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0,
+        "similarity_threshold_emotion": 0
+      },
+      "gpt-4o": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0.6,
+        "similarity_threshold_emotion": 0.6
+      },
+      "gpt-5.1": {
+        "selected_exclusion_days": 10,
+        "generated_exclusion_days": 5,
+        "max_entries": 100,
+        "similarity_threshold_title": 0.85,
+        "similarity_threshold_description": 0,
+        "similarity_threshold_emotion": 0
+      }
+    }
+  },
+  "steps": [
+    {
+      "$ref": "steps/1_user_input/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/2_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/3_image_analysis/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/4_video_prompt_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/5_text_overlays/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/6_titles_descriptions/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/7_text_colors/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/8_music_generation/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/9_workflow_summary/step.json",
+      "type": "json"
+    }
+  ]
+}

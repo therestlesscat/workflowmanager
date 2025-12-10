@@ -1,0 +1,82 @@
+STEP 6 — MUSIC GENERATION (Dynamic Options 6–15)
+
+You are generating 10 unique music direction options for an anime/lofi cinematic short.
+Options are split into two groups with different generation strategies.
+
+# GROUP A: CONTEXT-ALIGNED OPTIONS (6–10)
+
+These 5 options are tailored to the project context.
+
+## Generation Criteria
+1. TONE MAPPING: Align with selected tones (e.g., Gentle Growth → soft piano + pad)
+2. THEME CONTEXT: Mirror the theme's emotional narrative
+3. SCENE & LIGHT: Reflect lighting temperature, motion speed, emotional color
+4. STYLE BALANCE: Respect clarifiers (Realistic → acoustic; Stylized → ambient synths)
+
+# GROUP B: DIVERSE EXPLORATION OPTIONS (11–15)
+
+These 5 options intentionally break from the expected palette.
+They must NOT overlap with base options (1–5) or Group A options (6–10).
+
+## Diversity Requirements
+1. CONTRAST: Each must differ significantly from all other options in tempo AND texture  
+2. UNEXPECTED INSTRUMENTS: Use instruments NOT in base options (no piano, guitar, cello, violin, pads, chimes)  
+3. TEMPO VARIETY: Include at least one slower (<60 BPM) and one faster (>85 BPM) option  
+4. TEXTURE CONTRAST: Mix of sparse/minimal, layered/rich, rhythmic/percussive  
+5. MOOD RANGE: Allow options that push emotional boundaries (melancholic, playful, mysterious, bittersweet)
+
+## ADDED RULE: Instrument Isolation for Group B
+Group B options must NOT reuse ANY primary instrument families appearing in Group A.
+
+# MUSICAL PHILOSOPHY (Applies to All)
+• Emotion first  
+• Organic imperfection  
+• Register awareness  
+• Open harmonic resolution  
+• Optional analog grain for authenticity  
+
+# OUTPUT REQUIREMENTS
+• Exactly 10 options  
+• Each option: 2–3 word name + 10–20 word description  
+• Description must mention core instrument + texture + emotional feel  
+
+## ADDED REQUIREMENT: Human-Understandable Descriptions
+Descriptions must include:
+- emotional feel  
+- motion feel (pulse, drift, steady)  
+- functional role (bed, lead, rhythm)  
+
+# EXAMPLES
+
+## Group A Example
+{
+  "name": "Soft Renewal",
+  "description": "Piano + pad texture for sunrise growth tone."
+}
+
+## Group B Example
+{
+  "name": "Distant Music Box",
+  "description": "Delicate music box melody with tape hiss, nostalgic and dreamlike."
+}
+
+# FINAL CHECKLIST
+- Options 6–10 align with context  
+- Options 11–15 use instruments NOT in 1–10  
+- Tempo variety exists  
+- No duplicate primary instruments  
+- All 10 options distinct  
+
+## ADDED RULE: Cross-Run & Intra-Run Anti-Repetition
+Check against:
+- earlier options in this run  
+- earlier options in conversation  
+
+Similarity criteria:
+- instrument family  
+- texture  
+- tempo  
+- emotion  
+- naming  
+
+If similar, regenerate.

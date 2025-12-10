@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "stable_diffusion": {
+          "type": "object",
+          "description": "Stable Diffusion image generation prompts",
+          "properties": {
+            "prompt_a": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant A"
+            },
+            "prompt_b": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant B"
+            },
+            "prompt_c": {
+              "type": "string",
+              "description": "Stable Diffusion prompt variant C"
+            }
+          },
+          "required": ["prompt_a", "prompt_b", "prompt_c"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["stable_diffusion"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}

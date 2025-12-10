@@ -1,0 +1,205 @@
+{
+  "step_id": "prompt_generation",
+  "name": "Step {step_number}: Text-to-Image Prompt Generation",
+  "description": "Generate model-optimized image prompts for selected model groups",
+  "model_groups": {
+    "sora": {
+      "models": [
+        "SORA_2_A",
+        "SORA_1_A"
+      ],
+      "label": "Sora (2.0 & 1.0)",
+      "description": "Ultra-cinematic anime realism",
+      "prompt_instructions": "steps/2_prompt_generation/prompts/sora_instructions.txt",
+      "schema": "steps/2_prompt_generation/schemas/sora_schema.json"
+    },
+    "leonardo": {
+      "models": [
+        "PHOENIX_1_0_A",
+        "LEONARDO_ANIME_XL_A"
+      ],
+      "label": "Leonardo & Phoenix",
+      "description": "Vivid anime illustrations + filmic depth",
+      "prompt_instructions": "steps/2_prompt_generation/prompts/leonardo_instructions.txt",
+      "schema": "steps/2_prompt_generation/schemas/leonardo_schema.json"
+    },
+    "midjourney": {
+      "models": [
+        "MIDJOURNEY_A",
+        "MIDJOURNEY_B",
+        "MIDJOURNEY_A_PROSE",
+        "MIDJOURNEY_B_PROSE"
+      ],
+      "label": "Midjourney (Weighted & Prose)",
+      "description": "Structured weighted + natural prose prompts",
+      "prompt_instructions": "steps/2_prompt_generation/prompts/midjourney_instructions.txt",
+      "schema": "steps/2_prompt_generation/schemas/midjourney_schema.json"
+    },
+    "stable_diffusion": {
+      "models": [
+        "STABLE_DIFFUSION_A",
+        "STABLE_DIFFUSION_B",
+        "STABLE_DIFFUSION_C"
+      ],
+      "label": "Stable Diffusion (3 variants)",
+      "description": "Open-source generation",
+      "prompt_instructions": "steps/2_prompt_generation/prompts/stable_diffusion_instructions.txt",
+      "schema": "steps/2_prompt_generation/schemas/stable_diffusion_schema.json"
+    }
+  },
+  "default_groups": "",
+  "modules": [
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$step.model_groups",
+        "schema": {
+          "$ref": "schemas/model_groups_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select image model groups to generate prompts for",
+        "multi_select": true,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "selected_image_groups"
+      },
+      "name": "select_image_groups"
+    },
+    {
+      "module_id": "prompt.build_grouped_prompt",
+      "inputs": {
+        "shared_instructions_path": "steps/2_prompt_generation/prompts/_shared_instructions.txt",
+        "data": "$step.model_groups",
+        "selected_indices": "$state.selected_image_groups"
+      },
+      "outputs_to_state": {
+        "merged_prompt": "dynamic_image_system_prompt"
+      },
+      "name": "build_image_prompt"
+    },
+    {
+      "module_id": "transform.build_dynamic_schema",
+      "inputs": {
+        "data": "$step.model_groups",
+        "selected_indices": "$state.selected_image_groups"
+      },
+      "outputs_to_state": {
+        "merged_schema": "dynamic_image_schema"
+      },
+      "name": "build_image_schema"
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/image_prompts_generation_user.txt",
+            "type": "jinja2"
+          }
+        ],
+        "output_schema": "$state.dynamic_image_schema",
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_prompt_engineer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "content": "$state.dynamic_image_system_prompt",
+            "type": "state"
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "jinja2"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "generated_prompts"
+      },
+      "name": "generate_prompts_api"
+    },
+    {
+      "module_id": "transform.build_dynamic_schema",
+      "inputs": {
+        "selected_indices": "$state.selected_image_groups",
+        "schema_paths": {
+          "sora": {"$ref": "schemas/sora_display_schema.json", "type": "json"},
+          "leonardo": {"$ref": "schemas/leonardo_display_schema.json", "type": "json"},
+          "midjourney": {"$ref": "schemas/midjourney_display_schema.json", "type": "json"},
+          "stable_diffusion": {"$ref": "schemas/stable_diffusion_display_schema.json", "type": "json"}
+        },
+        "wrapper_schema": {"$ref": "schemas/prompts_display_wrapper_schema.json", "type": "json"}
+      },
+      "outputs_to_state": {
+        "merged_schema": "dynamic_image_display_schema"
+      },
+      "name": "build_image_display_schema"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.generated_prompts",
+        "schema": "$state.dynamic_image_display_schema",
+        "prompt": "Review Generated Text-to-Image Prompts",
+        "mode": "review"
+      },
+      "outputs_to_state": {
+        "retry_requested": "prompts_retry_requested",
+        "retry_groups": "prompts_retry_groups"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept and continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate prompts",
+            "shortcut": "r",
+            "target_module": "generate_prompts_api",
+            "feedback": {
+              "enabled": true,
+              "per_group": true,
+              "single_feedback_for_all": false,
+              "prompt": "Provide feedback for regeneration:",
+              "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
+            }
+          },
+          {
+            "id": "pick_different_idea",
+            "mode": "jump",
+            "label": "Pick different idea from existing concepts",
+            "target_step": "user_input",
+            "target_module": "select_concept"
+          },
+          {
+            "id": "regenerate_aesthetic",
+            "mode": "jump",
+            "label": "Regenerate aesthetic concepts",
+            "target_step": "user_input",
+            "target_module": "aesthetic_concepts_api"
+          }
+        ]
+      },
+      "name": "review_prompts"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.generated_prompts",
+        "file_path": "generated_prompts.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+"""
+Interaction Contracts - Shared DTOs for user interactions.
+
+These dataclasses define the contract between:
+- Workflow engine (produces InteractionRequest, consumes InteractionResponse)
+- UI layer (consumes InteractionRequest, produces InteractionResponse)
+
+Both modular/ and tui/ import from here.
+"""
+
+from typing import Dict, Any, List, Optional, Union
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class InteractionType(Enum):
+    """Types of user interactions that modules can request"""
+    TEXT_INPUT = "text_input"
+    CONFIRM = "confirm"
+    SELECT_FROM_LIST = "select_from_list"
+    SELECT_FROM_STRUCTURED = "select_from_structured"
+    REVIEW_GROUPED = "review_grouped"
+    FILE_INPUT = "file_input"
+    # Workflow-level interactions (handled by workflow manager, not modules)
+    RESUME_CHOICE = "resume_choice"
+    RETRY_OPTIONS = "retry_options"
+
+
+@dataclass
+class SelectOption:
+    """A single option in a selection list"""
+    id: str
+    label: str
+    description: str = ""
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class InteractionRequest:
+    """
+    Request for user interaction from a module.
+
+    This is returned by modules that need user input, containing all the
+    information needed to render the UI without doing any rendering itself.
+    """
+    interaction_type: InteractionType
+    interaction_id: str  # Unique ID for this interaction (for response matching)
+
+    # Display information (what to show the user)
+    title: str = ""
+    prompt: str = ""
+    description: str = ""
+
+    # For SELECT_FROM_LIST / SELECT_FROM_STRUCTURED
+    options: List[SelectOption] = field(default_factory=list)
+    min_selections: int = 1
+    max_selections: int = 1
+    allow_custom: bool = False
+    default_selection: Optional[Union[int, List[int]]] = None
+
+    # For grouped/structured data display
+    groups: Dict[str, Any] = field(default_factory=dict)
+    display_data: Dict[str, Any] = field(default_factory=dict)
+
+    # For TEXT_INPUT
+    multiline: bool = False
+    placeholder: str = ""
+    default_value: str = ""
+    allow_empty: bool = False
+
+    # For CONFIRM
+    yes_label: str = "Yes"
+    no_label: str = "No"
+    default_confirm: Optional[bool] = None
+
+    # For FILE_INPUT
+    accepted_types: List[str] = field(default_factory=list)
+    multiple_files: bool = False
+    base_path: str = ""
+
+    # Context (for UI to show progress/location)
+    context: Dict[str, Any] = field(default_factory=dict)
+
+    # Additional options (jump back, retry, etc.)
+    extra_options: List[SelectOption] = field(default_factory=list)
+
+
+@dataclass
+class InteractionResponse:
+    """
+    User's response to an interaction request.
+
+    This is passed back to the module's execute_with_response() method.
+    """
+    interaction_id: str  # Must match the request's interaction_id
+
+    # Response data (varies by interaction type)
+    value: Any = None  # For TEXT_INPUT: string, CONFIRM: bool, SELECT: indices
+    selected_indices: List[int] = field(default_factory=list)
+    selected_options: List[Dict[str, Any]] = field(default_factory=list)
+
+    # For custom input
+    custom_value: Optional[str] = None
+
+    # Special actions
+    cancelled: bool = False
+    retry_requested: bool = False
+    retry_groups: List[str] = field(default_factory=list)
+    retry_feedback: str = ""  # User feedback for retry
+    jump_back_requested: bool = False
+    jump_back_target: str = ""

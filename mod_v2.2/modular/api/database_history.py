@@ -1,0 +1,416 @@
+"""
+Database History Operations
+
+Option usage and keyword history management for workflow templates.
+Extracted from database_provider.py for maintainability.
+"""
+
+from datetime import datetime
+from typing import Dict, Any, Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .database_provider import DatabaseProvider
+
+
+class DatabaseHistoryMixin:
+    """
+    Mixin providing option usage and keyword history operations.
+    """
+
+    # =========================================================================
+    # Workflow Templates (stable identity by workflow_template_name)
+    # =========================================================================
+
+    def get_or_create_workflow_template(self: "DatabaseProvider", workflow_template_name: str) -> str:
+        """
+        Get or create a workflow template by name.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
+
+        Returns:
+            workflow_template_id (random ID like tpl_xxxxxxxxxxxx)
+        """
+        import uuid
+
+        # Check if template exists for this name
+        existing = self.workflow_templates.find_one({"workflow_template_name": workflow_template_name})
+        if existing:
+            return existing["workflow_template_id"]
+
+        # Create new template
+        template_id = f"tpl_{uuid.uuid4().hex[:12]}"
+        self.workflow_templates.insert_one({
+            "workflow_template_id": template_id,
+            "workflow_template_name": workflow_template_name,
+            "created_at": datetime.utcnow()
+        })
+        return template_id
+
+    def get_workflow_template_by_name(self: "DatabaseProvider", workflow_template_name: str) -> Optional[Dict[str, Any]]:
+        """Get workflow template by name."""
+        return self.workflow_templates.find_one({"workflow_template_name": workflow_template_name})
+
+    def get_workflow_template_by_id(self: "DatabaseProvider", template_id: str) -> Optional[Dict[str, Any]]:
+        """Get workflow template by ID."""
+        return self.workflow_templates.find_one({"workflow_template_id": template_id})
+
+    # =========================================================================
+    # Workflow Versions (path-based, linked to templates)
+    # =========================================================================
+
+    def get_or_create_workflow_version(self: "DatabaseProvider", workflow_path: str, workflow_template_name: str) -> str:
+        """
+        Get or create a workflow version for a workflow path.
+
+        This also ensures the parent template exists.
+
+        Args:
+            workflow_path: Path to workflow JSON file
+            workflow_template_name: The workflow_id from workflow JSON
+
+        Returns:
+            workflow_version_id (random ID like ver_xxxxxxxxxxxx)
+        """
+        import os
+        import uuid
+
+        # Normalize path for consistent matching
+        normalized_path = os.path.normpath(os.path.abspath(workflow_path))
+        normalized_path = normalized_path.replace('\\', '/')
+
+        # Check if version exists for this path
+        existing = self.workflow_versions.find_one({"workflow_path": normalized_path})
+        if existing:
+            return existing["workflow_version_id"]
+
+        # Ensure template exists
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        # Create new version
+        version_id = f"ver_{uuid.uuid4().hex[:12]}"
+        self.workflow_versions.insert_one({
+            "workflow_version_id": version_id,
+            "workflow_template_id": template_id,
+            "workflow_path": normalized_path,
+            "created_at": datetime.utcnow()
+        })
+        return version_id
+
+    def get_workflow_version_by_path(self: "DatabaseProvider", workflow_path: str) -> Optional[Dict[str, Any]]:
+        """Get workflow version by path."""
+        import os
+        normalized_path = os.path.normpath(os.path.abspath(workflow_path)).replace('\\', '/')
+        return self.workflow_versions.find_one({"workflow_path": normalized_path})
+
+    def get_workflow_version_by_id(self: "DatabaseProvider", version_id: str) -> Optional[Dict[str, Any]]:
+        """Get workflow version by ID."""
+        return self.workflow_versions.find_one({"workflow_version_id": version_id})
+
+    # =========================================================================
+    # Option Usage History (normalized - one record per option)
+    # =========================================================================
+
+    def get_option_usage(self: "DatabaseProvider", workflow_template_name: str, step_id: str, module_name: str) -> Dict[str, str]:
+        """
+        Get option usage history for a specific step/module.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Step identifier
+            module_name: Module name
+
+        Returns:
+            Dict mapping option_key -> last_used timestamp (ISO format)
+        """
+        import logging
+        logger = logging.getLogger(__name__)
+
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        logger.info(f"[DB] get_option_usage: workflow_template_name={workflow_template_name}, "
+                   f"step_id={step_id}, module_name={module_name}, template_id={template_id}")
+
+        # Query normalized records for this module
+        cursor = self.option_usage.find({
+            "workflow_template_id": template_id,
+            "step_id": step_id,
+            "module_name": module_name
+        })
+
+        result = {}
+        for doc in cursor:
+            option = doc.get("option")
+            updated_at = doc.get("updated_at")
+            if option and updated_at:
+                if isinstance(updated_at, datetime):
+                    result[option] = updated_at.isoformat()
+                else:
+                    result[option] = str(updated_at)
+
+        logger.info(f"[DB] get_option_usage result: {len(result)} options found")
+        return result
+
+    def update_option_usage(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        step_id: str,
+        module_name: str,
+        option_key: str,
+        timestamp: str
+    ):
+        """
+        Update usage timestamp for an option.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Step identifier
+            module_name: Module name
+            option_key: Option key (from history_key_format)
+            timestamp: ISO format timestamp
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        # Parse timestamp
+        try:
+            updated_at = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+        except (ValueError, AttributeError):
+            updated_at = datetime.utcnow()
+
+        # Upsert normalized record
+        self.option_usage.update_one(
+            {
+                "workflow_template_id": template_id,
+                "step_id": step_id,
+                "module_name": module_name,
+                "option": option_key
+            },
+            {
+                "$set": {"updated_at": updated_at},
+                "$setOnInsert": {"created_at": updated_at}
+            },
+            upsert=True
+        )
+
+    def get_all_option_usage(self: "DatabaseProvider", workflow_template_name: str) -> Dict[str, Dict[str, Dict[str, str]]]:
+        """
+        Get all option usage history for a workflow.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+
+        Returns:
+            Nested dict: {step_id: {module_name: {option_key: timestamp}}}
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        result = {}
+        for doc in self.option_usage.find({"workflow_template_id": template_id}):
+            step_id = doc.get("step_id", "")
+            module_name = doc.get("module_name", "")
+            option = doc.get("option")
+            updated_at = doc.get("updated_at")
+
+            if step_id not in result:
+                result[step_id] = {}
+            if module_name not in result[step_id]:
+                result[step_id][module_name] = {}
+
+            if option and updated_at:
+                if isinstance(updated_at, datetime):
+                    result[step_id][module_name][option] = updated_at.isoformat()
+                else:
+                    result[step_id][module_name][option] = str(updated_at)
+
+        return result
+
+    # =========================================================================
+    # Keyword History (normalized - one record per keyword per module)
+    # =========================================================================
+
+    def get_keyword_history(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        step_id: str = None,
+        module_name: str = None
+    ) -> Dict[str, Any]:
+        """
+        Get keyword usage history for a workflow.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Optional step identifier to filter by
+            module_name: Optional module name to filter by
+
+        Returns:
+            Dict with 'keyword_usage' containing keyword -> usage data
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        query = {"workflow_template_id": template_id}
+        if step_id:
+            query["step_id"] = step_id
+        if module_name:
+            query["module_name"] = module_name
+
+        keyword_usage = {}
+        for doc in self.keyword_history.find(query):
+            keyword = doc.get("keyword")
+            if keyword:
+                keyword_usage[keyword] = {
+                    "total_weight": doc.get("total_weight", 0),
+                    "last_used": doc.get("last_used"),
+                    "expires": doc.get("expires"),
+                    "source": doc.get("source", "generated"),
+                    "category": doc.get("category")
+                }
+
+        return {"keyword_usage": keyword_usage}
+
+    def update_keyword(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        step_id: str,
+        module_name: str,
+        keyword: str,
+        weight: int,
+        source: str,
+        last_used: str,
+        expires: str,
+        category: Optional[str] = None
+    ):
+        """
+        Update or insert a keyword in history.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Step identifier
+            module_name: Module name
+            keyword: The keyword (lowercase)
+            weight: Weight to add to total
+            source: 'generated' or 'selected'
+            last_used: ISO timestamp
+            expires: ISO timestamp for expiry
+            category: Optional category
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        update_ops = {
+            "$inc": {"total_weight": weight},
+            "$set": {
+                "last_used": last_used,
+                "expires": expires,
+                "source": source
+            }
+        }
+
+        if category:
+            update_ops["$set"]["category"] = category
+
+        self.keyword_history.update_one(
+            {
+                "workflow_template_id": template_id,
+                "step_id": step_id,
+                "module_name": module_name,
+                "keyword": keyword
+            },
+            update_ops,
+            upsert=True
+        )
+
+    def update_keyword_to_selected(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        step_id: str,
+        module_name: str,
+        keyword: str,
+        last_used: str,
+        expires: str,
+        category: Optional[str] = None
+    ):
+        """
+        Update a keyword to 'selected' status with new expiry.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Step identifier
+            module_name: Module name
+            keyword: The keyword (lowercase)
+            last_used: ISO timestamp
+            expires: ISO timestamp for expiry
+            category: Optional category
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        update_ops = {
+            "$set": {
+                "source": "selected",
+                "last_used": last_used,
+                "expires": expires
+            },
+            "$setOnInsert": {
+                "total_weight": 50  # Default weight for new keywords
+            }
+        }
+
+        if category:
+            update_ops["$set"]["category"] = category
+
+        self.keyword_history.update_one(
+            {
+                "workflow_template_id": template_id,
+                "step_id": step_id,
+                "module_name": module_name,
+                "keyword": keyword
+            },
+            update_ops,
+            upsert=True
+        )
+
+    def save_keyword_history(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        step_id: str,
+        module_name: str,
+        keyword_usage: Dict[str, Any]
+    ):
+        """
+        Save full keyword history for a specific module (replaces existing).
+
+        This is a bulk operation that replaces all keywords for a specific module.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            step_id: Step identifier
+            module_name: Module name
+            keyword_usage: Dict of keyword -> usage data
+        """
+        template_id = self.get_or_create_workflow_template(workflow_template_name)
+
+        # Delete existing keywords for this module
+        self.keyword_history.delete_many({
+            "workflow_template_id": template_id,
+            "step_id": step_id,
+            "module_name": module_name
+        })
+
+        # Insert new records
+        if keyword_usage:
+            records = []
+            for keyword, data in keyword_usage.items():
+                if not isinstance(data, dict):
+                    continue
+                records.append({
+                    "workflow_template_id": template_id,
+                    "step_id": step_id,
+                    "module_name": module_name,
+                    "keyword": keyword,
+                    "total_weight": data.get("total_weight", 0),
+                    "last_used": data.get("last_used"),
+                    "expires": data.get("expires"),
+                    "source": data.get("source", "generated"),
+                    "category": data.get("category")
+                })
+
+            if records:
+                self.keyword_history.insert_many(records)

@@ -1,0 +1,129 @@
+{% set cidx = state.selected_concept_indices %}
+{% set concept = state.aesthetic_concepts_response[cidx[0]][cidx[1]] %}
+{% set idea = concept.ideas[cidx[2]] %}
+
+{% set colidx = state.selected_color_indices %}
+{% set color_theme = state.text_color_combinations[colidx[0]][colidx[1]] %}
+{% set color_option = color_theme.options[colidx[2]] %}
+
+{% set pidx = state.selected_paragraph_indices %}
+{% set paragraph = state.text_sets_response[pidx[0]][pidx[1]].paragraphs[pidx[2]] %}
+================================================================================
+WORKFLOW SUMMARY
+================================================================================
+
+=== PROJECT CONFIGURATION ===
+
+Video Duration: {{ state.duration_selection.video_duration }}s
+Audio Duration: {{ state.duration_selection.sound_track_duration }}s
+
+Tone: {{ state.tone_selection | map(attribute='label') | join(', ') }}
+Theme: {{ state.theme_selection.label }}
+Brightness: {{ state.brightness_level.label }}
+Visual Style: {{ state.visual_style.label }}
+Motion Strength: {{ state.motion_strength.label }}
+
+================================================================================
+STEP 1: USER INPUT & CONCEPT GENERATION
+================================================================================
+
+--- Selected Aesthetic Concept ---
+
+Title: {{ concept.aesthetic_title }}
+
+{{ concept.aesthetic_description }}
+
+Emotional Summary: {{ concept.aesthetic_emotional_summary }}
+
+--- Selected Idea ---
+
+Title: {{ idea.title }}
+
+Visual Description:
+{{ idea.visual_description }}
+
+Emotional Summary:
+{{ idea.emotional_summary }}
+
+Camera Framing: {{ idea.camera_framing }}
+Lighting Palette: {{ idea.lighting_palette }}
+Motion Emphasis: {{ idea.motion_emphasis }}
+
+--- Scene Summary ---
+
+{{ state.scene_summary_formatted }}
+
+================================================================================
+STEP 2: TEXT-TO-IMAGE PROMPT GENERATION
+================================================================================
+
+{{ state.generated_prompts_formatted }}
+
+================================================================================
+STEP 3: IMAGE-TO-VIDEO PROMPT GENERATION
+================================================================================
+
+{{ state.video_prompts_formatted }}
+
+================================================================================
+STEP 4: TEXT OVERLAY COLOR COMBINATIONS
+================================================================================
+
+--- Selected Color Combination ---
+
+Theme: {{ color_theme.theme_name }}
+Font: {{ color_option.font_name }}
+
+Colors:
+- Text Color: {{ color_option.text_color }}
+- Stroke Color: {{ color_option.stroke_color }}
+- Shadow Color: {{ color_option.shadow_color }}
+
+Shadow Settings:
+- Opacity: {{ color_option.shadow_opacity }}
+- Angle: {{ color_option.shadow_angle }}
+- Distance: {{ color_option.shadow_distance }}
+- Size: {{ color_option.shadow_size }}
+- Blur: {{ color_option.shadow_blur }}
+
+================================================================================
+STEP 5: NARRATIVE TEXT OVERLAYS
+================================================================================
+
+--- Selected Paragraph ---
+
+Type: {{ paragraph.type }}
+
+Text:
+{% for sentence in paragraph.sentences %}
+{{ sentence }}
+{% endfor %}
+
+================================================================================
+STEP 6: TITLES AND DESCRIPTIONS
+================================================================================
+
+{{ state.titles_descriptions_formatted }}
+
+================================================================================
+STEP 7: MUSIC GENERATION
+================================================================================
+
+--- Selected Music Option ---
+
+Option: {{ state.selected_music_option.name }}
+Description: {{ state.selected_music_option.description }}
+
+--- Generated Track ---
+
+Track Title: {{ state.elevenlabs_prompts_response.track_title }}
+
+ElevenLabs Prompt (Technical):
+{{ state.elevenlabs_prompts_response.elevenlabs_prompt_technical }}
+
+ElevenLabs Prompt (Theatrical):
+{{ state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical }}
+
+================================================================================
+END OF WORKFLOW SUMMARY
+================================================================================
