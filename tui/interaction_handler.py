@@ -1779,9 +1779,15 @@ class CLIInteractionHandler(InteractionHandler):
                             'label': f"{display_label} {item_idx + 1}"
                         })
                     elif has_nested_selectable:
-                        # Display parent header
+                        # Display parent header (with optional highlight)
                         self._log("")
-                        self._log(f"{Colors.BOLD}{display_label} {item_idx + 1}:{Colors.RESET}")
+                        header_text = f"{display_label} {item_idx + 1}:"
+                        if prop_schema.get('highlight', False):
+                            highlight_color = prop_schema.get('highlight_color')
+                            color = self._hex_to_ansi_fg(highlight_color) if highlight_color else Colors.BRIGHT_CYAN
+                            self._log(f"{color}{Colors.BOLD}{header_text}{Colors.RESET}")
+                        else:
+                            self._log(f"{Colors.BOLD}{header_text}{Colors.RESET}")
                         self._display_schema_fields(item, items_schema, indent=1)
                         # Find and display nested selectable items
                         child_items = self._display_nested_selectable(
@@ -1789,9 +1795,15 @@ class CLIInteractionHandler(InteractionHandler):
                         )
                         selectable_items.extend(child_items)
                     else:
-                        # Just display, not selectable
+                        # Just display, not selectable (with optional highlight)
                         self._log("")
-                        self._log(f"{Colors.BOLD}{display_label} {item_idx + 1}:{Colors.RESET}")
+                        header_text = f"{display_label} {item_idx + 1}:"
+                        if prop_schema.get('highlight', False):
+                            highlight_color = prop_schema.get('highlight_color')
+                            color = self._hex_to_ansi_fg(highlight_color) if highlight_color else Colors.BRIGHT_CYAN
+                            self._log(f"{color}{Colors.BOLD}{header_text}{Colors.RESET}")
+                        else:
+                            self._log(f"{Colors.BOLD}{header_text}{Colors.RESET}")
                         self._display_schema_fields(item, items_schema, indent=1)
 
         elif schema_type == 'array':
@@ -1920,7 +1932,9 @@ class CLIInteractionHandler(InteractionHandler):
                         # Join array items into a single line
                         joined = ' '.join(str(v) for v in array_data)
                         if prop_schema.get('highlight', False):
-                            self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {joined}{Colors.RESET}")
+                            highlight_color = prop_schema.get('highlight_color')
+                            color = self._hex_to_ansi_fg(highlight_color) if highlight_color else Colors.BRIGHT_CYAN
+                            self._log(f"{prefix}{color}► {display_label}: {joined}{Colors.RESET}")
                         else:
                             self._log(f"{prefix}{display_label}: {joined}")
                     else:
@@ -1935,7 +1949,9 @@ class CLIInteractionHandler(InteractionHandler):
                 display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
                 # Highlight if schema specifies highlight: true
                 if prop_schema.get('highlight', False):
-                    self._log(f"{prefix}{Colors.BRIGHT_CYAN}► {value}{Colors.RESET}")
+                    highlight_color = prop_schema.get('highlight_color')
+                    color = self._hex_to_ansi_fg(highlight_color) if highlight_color else Colors.BRIGHT_CYAN
+                    self._log(f"{prefix}{color}► {display_label}: {value}{Colors.RESET}")
                 else:
                     self._log(f"{prefix}{display_label}: {value}")
 

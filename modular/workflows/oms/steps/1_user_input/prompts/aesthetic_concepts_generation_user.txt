@@ -1,18 +1,21 @@
-Generate 7 distinct aesthetic concepts based on the following user selections:
+Generate 6 distinct aesthetic concepts following the REQUIRED CATEGORY DISTRIBUTION:
+- 2 mystical (1 with person, 1 without)
+- 2 real_world (1 with person, 1 without)
+- 2 futuristic (1 with person, 1 without)
 
 - Tone: [{% for t in state.tone_selection %}'{{ t.label }}'{% if not loop.last %}, {% endif %}{% endfor %}], impact to the video: [{% for t in state.tone_selection %}'{{ t.description }}'{% if not loop.last %}, {% endif %}{% endfor %}]
-- Theme: {{ state.theme_selection.label }}, impact to the video: {{ state.theme_selection.description }}
+- Theme: {{ state.theme_selection.label }}, impact: {{ state.theme_selection.description }}
 - Clarifiers
-  -- Brightness level: {{ state.brightness_level.label }}, impact to the video: {{ state.brightness_level.description }}
-  -- Visual style: {{ state.visual_style.label }}, impact to the video: {{ state.visual_style.description }}
-  -- Motion strength: {{ state.motion_strength.label }}, impact to the video: {{ state.motion_strength.description }}
+  -- Brightness level: {{ state.brightness_level.label }}, impact: {{ state.brightness_level.description }}
+  -- Visual style: {{ state.visual_style.label }}, impact: {{ state.visual_style.description }}
+  -- Motion strength: {{ state.motion_strength.label }}, impact: {{ state.motion_strength.description }}
 
 {{ state.user_direction_section }}
 
 The goal is to create fresh, visually rich, animation-friendly aesthetics for short, looping positive-thinking / emotional videos, while avoiding repetition of previously used ideas.
 
 DO NOT include aesthetics or ideas containing the following keywords or concept clusters:
-{{ state.keyword_exclusion_list }}
+{{ state.keyword_exclusion_list | join(',') }}
 
 Interpret the keyword exclusion list SEMANTICALLY, not just literally:
 - Treat it as a list of overused ideas and clusters.
@@ -20,3 +23,39 @@ Interpret the keyword exclusion list SEMANTICALLY, not just literally:
 - When in doubt, change the setting, core metaphor, or main object anchors so the concept clearly feels new.
 
 In addition, by default (unless explicitly requested in {{ state.user_direction_section }}), avoid the most common positive-thinking / cozy / mindful tropes (e.g., generic sunrise scenes, simple "cozy mug by window" setups, lantern/fairy-light clichés) and aim for at least ~70% of the concepts and ideas to feel uncommon or surprising for the genre.
+
+====================================================
+CROSS-RUN NOVELTY REQUIREMENT (CRITICAL)
+====================================================
+
+Assume that ALL aesthetic concepts you have generated previously in this conversation — even if the user asked again with similar Tone/Theme/Clarifiers — are ALREADY USED and must NOT be repeated or reinterpreted.
+
+This means:
+
+- Do NOT generate any aesthetic that resembles earlier outputs in its combination of:
+  • setting  
+  • atmosphere  
+  • subject_action  
+  • key objects  
+  • emotional frame  
+  • visual metaphor type  
+
+- If a new aesthetic feels like a variation, remix, or parallel arrangement of something produced earlier in this conversation, you must discard it and generate a more distinct one.
+
+Instead of repeating earlier concepts, explore:
+- shifts in architectural complexity (simple → intricate, open → compressed)
+- shifts in spatial structure (horizontal → vertical, grounded → elevated)
+- shifts in scale (micro-interior → vast exterior → intimate corner)
+- shifts in material world (organic → metallic → hybrid)
+- shifts in perspective (wide → telephoto → overhead → low-angle)
+- shifts in emotional metaphor (physical space expressing emotional tension, release, equilibrium, curiosity)
+
+The examples above are HIGH-LEVEL CREATIVE AXES, NOT templates or recommended settings. 
+You are NOT allowed to reuse these exact spaces (e.g., aquariums, greenhouses, observatories, underpasses, workshops, arcades, catwalks). 
+They are conceptual *directions*, not output candidates.
+
+Do NOT rely on previously generated conceptual structures, environments, or visual metaphors. Every run must explore NEW conceptual space.
+
+====================================================
+
+Your output MUST reflect all of the above constraints.
