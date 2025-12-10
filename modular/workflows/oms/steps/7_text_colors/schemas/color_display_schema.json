@@ -14,7 +14,7 @@
           "options": {
             "type": "array",
             "selectable": true,
-            "display_format": "{font_name:30} | [color:{text_color}] [color:{stroke_color}] [color:{shadow_color}] | {shadow_opacity:3}% ∠{shadow_angle:3}° {shadow_distance:2}px {shadow_size:2}px {shadow_blur:2}px",
+            "display_format": "{{ font_name.ljust(30)[:30] }} | [color:text_color] [color:stroke_color] [color:shadow_color] | {{ '%3d' % shadow_opacity }}% ∠{{ '%3d' % shadow_angle }}° {{ '%2d' % shadow_distance }}px {{ '%2d' % shadow_size }}px {{ '%2d' % shadow_blur }}px",
             "items": {
               "type": "object",
               "properties": {

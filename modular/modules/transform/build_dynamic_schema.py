@@ -15,8 +15,10 @@ class BuildDynamicSchemaModule(ExecutableModule):
     Merges schema files for each selected group into a single schema.
 
     Inputs:
-        - group_details: Group details from select_model_groups module
-        - selected_groups: Array of selected group keys
+        - data: Raw data object containing groups
+        - selected_indices: Array of selected keys/indices
+        - schema_key: Key in group config for schema path (default: 'schema')
+        - root_property: Wrapper property name (default: 'prompts')
 
     Outputs:
         - merged_schema: Combined schema with all selected models
@@ -46,6 +48,30 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 type="array",
                 required=False,
                 description="Array of selected group config objects (legacy)"
+            ),
+            ModuleInput(
+                name="schema_key",
+                type="string",
+                required=False,
+                description="Key in group config for schema path (default: 'schema')"
+            ),
+            ModuleInput(
+                name="root_property",
+                type="string",
+                required=False,
+                description="Wrapper property name in schema (default: 'prompts')"
+            ),
+            ModuleInput(
+                name="schema_paths",
+                type="object",
+                required=False,
+                description="Mapping of group keys to schema file paths (e.g., {'sora': 'path/to/sora.json'})"
+            ),
+            ModuleInput(
+                name="wrapper_schema",
+                type="object",
+                required=False,
+                description="Base wrapper schema - selected group schemas will be merged into properties.<root_property>.properties"
             )
         ]
 
@@ -65,6 +91,16 @@ class BuildDynamicSchemaModule(ExecutableModule):
             data = self.get_input_value(inputs, 'data')
             selected_indices = self.get_input_value(inputs, 'selected_indices')
             selected_group_configs = self.get_input_value(inputs, 'selected_group_configs')
+            schema_key = self.get_input_value(inputs, 'schema_key') or 'schema'
+            root_property = self.get_input_value(inputs, 'root_property') or 'prompts'
+            schema_paths = self.get_input_value(inputs, 'schema_paths') or {}
+            wrapper_schema = self.get_input_value(inputs, 'wrapper_schema')
+
+            context.logger.debug(f"inputs keys: {list(inputs.keys())}")
+            context.logger.debug(f"wrapper_schema: {wrapper_schema}")
+            context.logger.debug(f"schema_paths: {schema_paths}")
+            context.logger.debug(f"selected_indices: {selected_indices} (type: {type(selected_indices).__name__})")
+            context.logger.debug(f"data: {data}")
 
             # Get workflow directory from context
             workflow_dir = context.services.get('workflow_dir', '.')
@@ -76,8 +112,15 @@ class BuildDynamicSchemaModule(ExecutableModule):
             # Build list of groups to process
             groups_to_process = []
 
-            # Preferred: data + selected_indices
-            if data and selected_indices:
+            context.logger.debug(f"Building groups_to_process: schema_paths={bool(schema_paths)}, selected_indices={selected_indices}, data={bool(data)}")
+
+            # Option 1: schema_paths + selected_indices (no data needed)
+            if schema_paths and selected_indices:
+                for idx in selected_indices:
+                    if idx in schema_paths:
+                        groups_to_process.append((idx, None))  # group data not needed when using schema_paths
+            # Option 2: data + selected_indices
+            elif data and selected_indices:
                 for idx in selected_indices:
                     if isinstance(data, dict) and idx in data:
                         groups_to_process.append((idx, data[idx]))
@@ -89,55 +132,93 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 groups_to_process = [(g.get('label', 'unknown'), g) for g in configs]
 
             # Load and merge each group's schema
-            for group_label, group in groups_to_process:
-                schema_path = group.get('schema')
+            context.logger.debug(f"schema_paths keys: {list(schema_paths.keys()) if schema_paths else 'None'}")
+            context.logger.debug(f"groups_to_process: {[g[0] for g in groups_to_process]}")
 
-                if not schema_path:
-                    context.logger.warning(f"No schema defined for group '{group_label}', skipping")
+            for group_key, group in groups_to_process:
+                group_schema = None
+
+                # Check schema_paths first (can be pre-loaded dict or file path string)
+                if schema_paths and group_key in schema_paths:
+                    schema_source = schema_paths[group_key]
+                    context.logger.debug(f"schema_source for {group_key}: type={type(schema_source).__name__}, keys={list(schema_source.keys()) if isinstance(schema_source, dict) else 'N/A'}")
+                    if isinstance(schema_source, dict):
+                        # Already loaded (resolved via $ref)
+                        group_schema = schema_source
+                    elif isinstance(schema_source, str):
+                        # File path - load it
+                        schema_full_path = os.path.join(workflow_dir, schema_source)
+                        if not os.path.exists(schema_full_path):
+                            raise ModuleExecutionError(
+                                self.module_id,
+                                f"Schema file not found: {schema_full_path}"
+                            )
+                        with open(schema_full_path, 'r', encoding='utf-8') as f:
+                            group_schema = json.load(f)
+                elif isinstance(group, dict) and schema_key in group:
+                    # Get path from group config
+                    schema_path = group[schema_key]
+                    schema_full_path = os.path.join(workflow_dir, schema_path)
+                    if not os.path.exists(schema_full_path):
+                        raise ModuleExecutionError(
+                            self.module_id,
+                            f"Schema file not found: {schema_full_path}"
+                        )
+                    with open(schema_full_path, 'r', encoding='utf-8') as f:
+                        group_schema = json.load(f)
+
+                if not group_schema:
+                    context.logger.warning(f"No schema for group '{group_key}', skipping")
                     continue
 
-                schema_full_path = os.path.join(workflow_dir, schema_path)
-                if not os.path.exists(schema_full_path):
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        f"Schema file not found: {schema_full_path}"
-                    )
-
-                # Load schema file
-                with open(schema_full_path, 'r', encoding='utf-8') as f:
-                    group_schema = json.load(f)
-
                 # Extract properties and required from group schema
-                # Expected structure: { "properties": { "prompts": { "properties": {...}, "required": [...] } } }
-                prompts_schema = group_schema.get('properties', {}).get('prompts', {})
-                group_properties = prompts_schema.get('properties', {})
-                group_required = prompts_schema.get('required', [])
+                # Expected structure: { "properties": { "<root_property>": { "properties": {...}, "required": [...] } } }
+                context.logger.debug(f"group_schema keys: {list(group_schema.keys())}")
+                root_schema = group_schema.get('properties', {}).get(root_property, {})
+                context.logger.debug(f"root_schema keys for {root_property}: {list(root_schema.keys()) if root_schema else 'empty'}")
+                group_properties = root_schema.get('properties', {})
+                context.logger.debug(f"group_properties keys: {list(group_properties.keys())}")
+                group_required = root_schema.get('required', [])
 
                 # Merge into combined schema
                 merged_properties.update(group_properties)
                 merged_required.extend(group_required)
 
-                context.logger.info(
-                    f"Merged schema for group '{group_label}': "
+                context.logger.debug(
+                    f"Merged schema for group '{group_key}': "
                     f"{len(group_properties)} properties, {len(group_required)} required"
                 )
 
             # Build final merged schema
-            merged_schema = {
-                "type": "object",
-                "properties": {
-                    "prompts": {
-                        "type": "object",
-                        "properties": merged_properties,
-                        "required": merged_required,
-                        "additionalProperties": False
-                    }
-                },
-                "required": ["prompts"],
-                "additionalProperties": False
-            }
+            if wrapper_schema:
+                # Use provided wrapper schema and inject merged properties
+                merged_schema = json.loads(json.dumps(wrapper_schema))  # Deep copy
+                root_obj = merged_schema.get('properties', {}).get(root_property, {})
+                root_obj['properties'] = merged_properties
+                root_obj['required'] = merged_required
+            else:
+                # Build default wrapper (for API schemas)
+                merged_schema = {
+                    "type": "object",
+                    "properties": {
+                        root_property: {
+                            "type": "object",
+                            "properties": merged_properties,
+                            "required": merged_required,
+                            "additionalProperties": False
+                        }
+                    },
+                    "required": [root_property],
+                    "additionalProperties": False
+                }
+            context.logger.debug(f"Final merged_schema properties keys: {list(merged_properties.keys())}")
+            # Log a sample of the first property to verify structure
+            if merged_properties:
+                first_key = list(merged_properties.keys())[0]
+                first_val = merged_properties[first_key]
+                context.logger.debug(f"Sample property '{first_key}' keys: {list(first_val.keys()) if isinstance(first_val, dict) else 'not a dict'}")
 
-            context.logger.info(
+            context.logger.debug(
                 f"Built merged schema with {len(merged_properties)} total properties, "
                 f"{len(merged_required)} required fields"
             )

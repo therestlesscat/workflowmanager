@@ -126,13 +126,27 @@
       "name": "generate_prompts_api"
     },
     {
+      "module_id": "transform.build_dynamic_schema",
+      "inputs": {
+        "selected_indices": "$state.selected_image_groups",
+        "schema_paths": {
+          "sora": {"$ref": "schemas/sora_display_schema.json", "type": "json"},
+          "leonardo": {"$ref": "schemas/leonardo_display_schema.json", "type": "json"},
+          "midjourney": {"$ref": "schemas/midjourney_display_schema.json", "type": "json"},
+          "stable_diffusion": {"$ref": "schemas/stable_diffusion_display_schema.json", "type": "json"}
+        },
+        "wrapper_schema": {"$ref": "schemas/prompts_display_wrapper_schema.json", "type": "json"}
+      },
+      "outputs_to_state": {
+        "merged_schema": "dynamic_image_display_schema"
+      },
+      "name": "build_image_display_schema"
+    },
+    {
       "module_id": "user.select",
       "inputs": {
         "data": "$state.generated_prompts",
-        "schema": {
-          "$ref": "schemas/prompts_display_schema.json",
-          "type": "json"
-        },
+        "schema": "$state.dynamic_image_display_schema",
         "prompt": "Review Generated Text-to-Image Prompts",
         "mode": "review"
       },

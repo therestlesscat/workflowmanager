@@ -3,7 +3,7 @@
   "selectable": true,
   "items": {
     "type": "object",
-    "display_format": "{label} - {description}",
+    "display_format": "{{ label }} - {{ description }}",
     "properties": {
       "id": {
         "type": "number"
