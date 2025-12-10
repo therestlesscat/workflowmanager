@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "theme_name": {
+            "type": "string",
+            "display": true,
+            "display_label": "Theme"
+          },
+          "options": {
+            "type": "array",
+            "selectable": true,
+            "display_format": "{{ font_name.ljust(30)[:30] }} | [color:text_color] [color:stroke_color] [color:shadow_color] | {{ '%3d' % shadow_opacity }}% ∠{{ '%3d' % shadow_angle }}° {{ '%2d' % shadow_distance }}px {{ '%2d' % shadow_size }}px {{ '%2d' % shadow_blur }}px",
+            "items": {
+              "type": "object",
+              "properties": {
+                "font_name": {
+                  "type": "string"
+                },
+                "text_color": {
+                  "type": "string"
+                },
+                "stroke_color": {
+                  "type": "string"
+                },
+                "shadow_color": {
+                  "type": "string"
+                },
+                "shadow_opacity": {
+                  "type": "integer"
+                },
+                "shadow_angle": {
+                  "type": "integer"
+                },
+                "shadow_distance": {
+                  "type": "integer"
+                },
+                "shadow_size": {
+                  "type": "integer"
+                },
+                "shadow_blur": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

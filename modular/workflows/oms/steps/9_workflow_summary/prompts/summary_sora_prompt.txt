@@ -1,0 +1,23 @@
+SORA 2A Prompt:
+{{ state.generated_prompts.SORA_2_A }}
+
+SORA 1A Prompt:
+{{ state.generated_prompts.SORA_1_A }}
+
+Phoenix 1.0 Prompt:
+{{ state.generated_prompts.PHOENIX_1_0_A }}
+
+Leonardo Anime XL Prompt:
+{{ state.generated_prompts.LEONARDO_ANIME_XL_A }}
+
+Midjourney A (Weighted):
+{{ state.generated_prompts.MIDJOURNEY_A }}
+
+Midjourney B (Weighted):
+{{ state.generated_prompts.MIDJOURNEY_B }}
+
+Midjourney A (Prose):
+{{ state.generated_prompts.MIDJOURNEY_A_PROSE }}
+
+Midjourney B (Prose):
+{{ state.generated_prompts.MIDJOURNEY_B_PROSE }}

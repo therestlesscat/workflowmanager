@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "display_mode": "review",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "display": true,
+      "properties": {}
+    }
+  }
+}

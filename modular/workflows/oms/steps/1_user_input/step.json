@@ -1,0 +1,7541 @@
+{
+  "step_id": "user_input",
+  "name": "Step {step_number}: Gather User Input and Generate Concepts",
+  "description": "Collect user preferences, generate aesthetic concepts, and expand selected idea into scene summary",
+  "modules": [
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select video duration",
+        "data": [
+          {
+            "id": 1,
+            "label": "15 seconds",
+            "description": "3 sentences per paragraph, 20s soundtrack",
+            "video_duration": 15,
+            "paragraph_line_count": 3,
+            "sound_track_duration": 20
+          },
+          {
+            "id": 2,
+            "label": "30 seconds",
+            "description": "4 sentences per paragraph, 35s soundtrack",
+            "video_duration": 30,
+            "paragraph_line_count": 4,
+            "sound_track_duration": 40
+          },
+          {
+            "id": 3,
+            "label": "60 seconds",
+            "description": "4 sentences per paragraph, 65s soundtrack",
+            "video_duration": 60,
+            "paragraph_line_count": 4,
+            "sound_track_duration": 70
+          }
+        ],
+        "schema": {
+          "$ref": "schemas/duration_display_schema.json",
+          "type": "json"
+        },
+        "multi_select": false,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "duration_selection_indices",
+        "selected_data": "duration_selection"
+      },
+      "name": "select_duration"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select the emotional tone(s) for your video (you can select multiple)",
+        "multi_select": true,
+        "schema": {
+          "$ref": "schemas/tone_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "data": [
+          {
+            "id": 1,
+            "label": "Gratitude",
+            "description": "Warm light, golden hue, gentle composition",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "tender",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 2,
+            "label": "Peaceful",
+            "description": "Soft lighting, low motion, harmony through stillness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 3,
+            "label": "Centered",
+            "description": "Balanced framing, clear symmetry, calm rhythm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 100
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 4,
+            "label": "Mindful",
+            "description": "Subtle atmosphere, presence in details",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 5,
+            "label": "Letting Go",
+            "description": "Air movement, emotional release through motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "cool",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 6,
+            "label": "Acceptance",
+            "description": "Muted tones, consistent lighting, grounded calm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "heavy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 7,
+            "label": "Clarity",
+            "description": "Defined focus, minimal clutter, bright tone",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 8,
+            "label": "Gentle Growth",
+            "description": "Gradual increase in light and color energy",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 80
+                },
+                {
+                  "tag": "airy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 9,
+            "label": "Self-Compassion",
+            "description": "Pastel palette, tactile warmth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 70
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 10,
+            "label": "Renewal",
+            "description": "Sunrise tone, upward perspective",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 70
+                },
+                {
+                  "tag": "joyful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 11,
+            "label": "Serenity",
+            "description": "Low contrast, tonal harmony",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 12,
+            "label": "Reflection",
+            "description": "Water, mirrors, quiet duality",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 13,
+            "label": "Balance",
+            "description": "Visual symmetry, ambient motion equilibrium",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 100
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 14,
+            "label": "Stillness",
+            "description": "Static subject, moving environment",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 100
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "cool",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "melancholic",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "heavy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 15,
+            "label": "Presence",
+            "description": "Breathing rhythm, focused light",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "stillness",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 16,
+            "label": "Empowered",
+            "description": "Bright sunlight, confident warmth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 17,
+            "label": "Focused",
+            "description": "Subject isolation, narrow composition",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "cool",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 70
+                },
+                {
+                  "tag": "slow",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 18,
+            "label": "Resilient",
+            "description": "Post-storm tone, warm-cool balance",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "heavy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 70
+                },
+                {
+                  "tag": "slow",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 19,
+            "label": "Inspired",
+            "description": "Motion with intention, early-day energy",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 20,
+            "label": "Confident",
+            "description": "Clean geometry, upward composition",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                },
+                {
+                  "tag": "joyful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 70
+                },
+                {
+                  "tag": "fast",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 21,
+            "label": "Courageous",
+            "description": "Directional light, subtle wind motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 70
+                },
+                {
+                  "tag": "joyful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 22,
+            "label": "Driven",
+            "description": "Linear perspective, steady brightness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 23,
+            "label": "Hopeful",
+            "description": "Sun-touched whites, ascending feel",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 24,
+            "label": "Energetic",
+            "description": "Vivid palette, kinetic framing",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "dynamic_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 25,
+            "label": "Optimistic",
+            "description": "Open space, airy brightness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 26,
+            "label": "Creative",
+            "description": "Playful framing, mixed tones",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 50
+                },
+                {
+                  "tag": "fast",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 27,
+            "label": "Thriving",
+            "description": "Expanding color field, high harmony",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "dynamic_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 28,
+            "label": "Momentum",
+            "description": "Continuous visual flow",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "dynamic_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 29,
+            "label": "Achievement",
+            "description": "Crisp highlights, architectural tone",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "cool",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 30,
+            "label": "Visionary",
+            "description": "Wide scope, ethereal distance",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 31,
+            "label": "Nostalgic Warmth",
+            "description": "Soft haze, memory-glow, gentle emotional depth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 32,
+            "label": "Tender Ease",
+            "description": "Diffused warmth, delicate pacing",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 70
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 33,
+            "label": "Bittersweet Light",
+            "description": "Warm-cool harmony, reflective uplift",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "cool",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 34,
+            "label": "Vulnerably Open",
+            "description": "Soft emotional exposure with warm support",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 50
+                },
+                {
+                  "tag": "airy",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 35,
+            "label": "Comforted",
+            "description": "Cozy light, enveloping calm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 80
+                },
+                {
+                  "tag": "warm",
+                  "value": 20
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 36,
+            "label": "Gentle Longing",
+            "description": "Soft distance, warm pull, hopeful undertone",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "cool",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 50
+                },
+                {
+                  "tag": "airy",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 37,
+            "label": "Wistful Breeze",
+            "description": "Drifting motion, muted sky warmth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 38,
+            "label": "Sacred Calm",
+            "description": "Reverent quiet, gentle radiance",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 80
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 20
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 39,
+            "label": "Grounded Strength",
+            "description": "Earthy palette, steady reassurance",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "heavy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 40,
+            "label": "Soft Resilience",
+            "description": "Warm-neutral recovery, gentle lift",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                },
+                {
+                  "tag": "tender",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 41,
+            "label": "Quiet Joy",
+            "description": "Subtle brightness, warm emotional spark",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 80
+                },
+                {
+                  "tag": "airy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 42,
+            "label": "Warm Belonging",
+            "description": "Shared-space glow, supportive tones",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 43,
+            "label": "Subtle Awe",
+            "description": "Understated wonder, soft uplift",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 44,
+            "label": "Reassured",
+            "description": "Steady tone, grounded clarity",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 45,
+            "label": "Soft Determination",
+            "description": "Calm-forward energy, warm focus",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 46,
+            "label": "Uplifted",
+            "description": "Feathered brightness, rising softness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 47,
+            "label": "Healing Light",
+            "description": "Restorative warmth, gradual color return",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 48,
+            "label": "Inner Warmth",
+            "description": "Glow-from-within, comforting radiance",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 80
+                },
+                {
+                  "tag": "warm",
+                  "value": 20
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 49,
+            "label": "Gentle Courage",
+            "description": "Soft-bold presence, steady motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 50
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 50
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 50,
+            "label": "Quiet Triumph",
+            "description": "Subtle upward sparks, calm success",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 51,
+            "label": "Soft Awakening",
+            "description": "Pre-dawn glow, gentle arrival",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 52,
+            "label": "Lighthearted",
+            "description": "Airy motion, playful brightness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 53,
+            "label": "Soulful Calm",
+            "description": "Deep but warm emotional undercurrent",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 50
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 54,
+            "label": "Calm Resolve",
+            "description": "Steady persistence, softened contrasts",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 55,
+            "label": "Humbled Ease",
+            "description": "Quiet appreciation, gentle scale",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "stillness",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 56,
+            "label": "Sacred Stillness",
+            "description": "Suspended quietness, reverent light",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 100
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 50
+                },
+                {
+                  "tag": "heavy",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 57,
+            "label": "Quiet Hope",
+            "description": "Soft rising tones, understated brightness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 70
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 58,
+            "label": "Glowing Calm",
+            "description": "Diffused radiance, melt-soft shadows",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 59,
+            "label": "Embraced",
+            "description": "Protective warmth, held-in-light comfort",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 80
+                },
+                {
+                  "tag": "warm",
+                  "value": 20
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 60,
+            "label": "Inner Clarity",
+            "description": "Clean silhouettes, calm definition",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_indices": "tone_selection_indices",
+        "selected_data": "tone_selection"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 12,
+                "max": 14,
+                "unit": "day",
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_tone"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select the theme for your content",
+        "schema": {
+          "$ref": "schemas/theme_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          {
+            "id": 1,
+            "label": "Mindfulness / Meditation",
+            "description": "Steady rhythm, ambient breathing motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 2,
+            "label": "Motivation / Discipline",
+            "description": "Structured linear flow, focus imagery",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 3,
+            "label": "Healing / Letting Go",
+            "description": "Natural air release, water or light dispersal",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "cool",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 4,
+            "label": "Gratitude / Appreciation",
+            "description": "Warm tactile detail, soft foreground focus",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 5,
+            "label": "Creativity / Expression",
+            "description": "Color variation, expressive composition",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 6,
+            "label": "Self-Growth / Learning",
+            "description": "Gentle motion, steady progression",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 7,
+            "label": "Courage / Action",
+            "description": "Directional energy, wind or light momentum",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 8,
+            "label": "Positivity / Optimism",
+            "description": "Airy tones, open contrast, bright gradients",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 9,
+            "label": "Balance / Harmony",
+            "description": "Symmetrical composition, mirrored light",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 100
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 50
+                },
+                {
+                  "tag": "light",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 10,
+            "label": "Purpose / Meaning",
+            "description": "Deep focus, layered contrast, symbolic depth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "stillness",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "heavy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 11,
+            "label": "Calm Renewal",
+            "description": "Soft dawn ambience, gentle tonal reset",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 12,
+            "label": "Inner Strength",
+            "description": "Grounded compositions, steady upward cues",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 80
+                },
+                {
+                  "tag": "heavy",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 13,
+            "label": "Reflection / Introspection",
+            "description": "Mirrored surfaces, slow contemplative motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 14,
+            "label": "Emotional Clarity",
+            "description": "Minimal clutter, clean silhouettes",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 15,
+            "label": "Peaceful Living",
+            "description": "Domestic quiet, natural simplicity",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 16,
+            "label": "Overcoming Struggles",
+            "description": "Supportive light, upward direction",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 17,
+            "label": "Forgiveness / Release",
+            "description": "Soft drifting elements, dissolving tension",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "cool",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 18,
+            "label": "Connection / Belonging",
+            "description": "Shared glow, overlapping warmth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 19,
+            "label": "Calm Productivity",
+            "description": "Organized surfaces, gentle momentum",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 20,
+            "label": "Hope / Forward Light",
+            "description": "Ascending brightness, optimistic cues",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 50
+                },
+                {
+                  "tag": "medium",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          {
+            "id": 21,
+            "label": "Flow State",
+            "description": "Continuous motion, seamless rhythm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 22,
+            "label": "Slow Living",
+            "description": "Extended pacing, peaceful stillness",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 80
+                },
+                {
+                  "tag": "tender",
+                  "value": 20
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 23,
+            "label": "Self-Compassion / Kindness",
+            "description": "Pastel surfaces, soft supportive warmth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 70
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 24,
+            "label": "Dreaming / Imagination",
+            "description": "Soft surrealism, floating elements",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 50
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 50
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "cool",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 25,
+            "label": "Acceptance / Surrender",
+            "description": "Neutral flow, gentle descent of light",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 26,
+            "label": "Awakening Insight",
+            "description": "Clear edges, warm revelation",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "outer_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 27,
+            "label": "Comfort / Safety",
+            "description": "Protective framing, enveloping calm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 80
+                },
+                {
+                  "tag": "warm",
+                  "value": 20
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 28,
+            "label": "Purposeful Journey",
+            "description": "Path-like imagery, forward direction",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 70
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 29,
+            "label": "Soft Achievement",
+            "description": "Quiet milestones, warm growth",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 30,
+            "label": "Inner Peace",
+            "description": "Serene stability, still air",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 80
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 20
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 100
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 50
+                },
+                {
+                  "tag": "light",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_indices": "theme_selection_indices",
+        "selected_data": "theme_selection"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 12,
+                "max": 14,
+                "unit": "day",
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": "$state.tone_selection",
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_theme"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select brightness level",
+        "schema": {
+          "$ref": "schemas/brightness_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          {
+            "id": 1,
+            "label": "Bright Morning",
+            "description": "Higher exposure, crisp highlights, active light motion",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 2,
+            "label": "Balanced Neutral",
+            "description": "Soft contrast, medium exposure tone",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 100
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 50
+                },
+                {
+                  "tag": "light",
+                  "value": 50
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 3,
+            "label": "Warm Gentle",
+            "description": "Lower mid-high exposure, warm diffusion, comforting glow",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 70
+                },
+                {
+                  "tag": "medium",
+                  "value": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": 4,
+            "label": "Soft Dim",
+            "description": "Lower exposure, muted highlights, calm introspection",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "stillness",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "heavy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 5,
+            "label": "Low Light Calm",
+            "description": "Minimal exposure, smooth shadows, cinematic quiet",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "melancholic",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "heavy",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 6,
+            "label": "Shadowed Serenity",
+            "description": "Very low exposure, deep tonal atmosphere, reflective peace",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 100
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "melancholic",
+                  "value": 50
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "heavy",
+                  "value": 80
+                },
+                {
+                  "tag": "grounded",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_indices": "brightness_level_indices",
+        "selected_data": "brightness_level"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 12,
+                "max": 14,
+                "unit": "day",
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_brightness"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select visual style",
+        "schema": {
+          "$ref": "schemas/visual_style_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          {
+            "id": 1,
+            "label": "Realistic Grounded",
+            "description": "Photographic stability, crisp detail, natural surfaces",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 70
+                },
+                {
+                  "tag": "warm",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 100
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 2,
+            "label": "Stylized Ethereal",
+            "description": "Soft transitions, dream-like radiance, gentle haze",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 50
+                },
+                {
+                  "tag": "cool",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "tender",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 80
+                },
+                {
+                  "tag": "light",
+                  "value": 20
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 3,
+            "label": "Warm Cinematic",
+            "description": "Rich tones, controlled contrast, filmic glow",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "very_warm",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                },
+                {
+                  "tag": "tender",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 70
+                },
+                {
+                  "tag": "light",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 4,
+            "label": "Minimal Clean",
+            "description": "Reduced clutter, pure shapes, bright neutrals",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 50
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "slow",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 5,
+            "label": "Soft Painterly",
+            "description": "Blended edges, textured softness, artistic calm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 70
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 30
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "tender",
+                  "value": 60
+                },
+                {
+                  "tag": "peaceful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 6,
+            "label": "Moody Atmospheric",
+            "description": "Low-light texture, deep calm, introspective tone",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "cool",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "melancholic",
+                  "value": 50
+                },
+                {
+                  "tag": "bittersweet",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "heavy",
+                  "value": 70
+                },
+                {
+                  "tag": "grounded",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_indices": "visual_style_indices",
+        "selected_data": "visual_style"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 12,
+                "max": 14,
+                "unit": "day",
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection",
+              "$state.brightness_level"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_visual_style"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "prompt": "Select motion strength",
+        "schema": {
+          "$ref": "schemas/motion_strength_display_schema.json",
+          "type": "json"
+        },
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          {
+            "id": 1,
+            "label": "Barely Moving",
+            "description": "Near-still ambience, micro air shifts, meditative calm",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "stillness",
+                  "value": 100
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 60
+                },
+                {
+                  "tag": "warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 80
+                },
+                {
+                  "tag": "tender",
+                  "value": 20
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "grounded",
+                  "value": 60
+                },
+                {
+                  "tag": "heavy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 2,
+            "label": "Subtle",
+            "description": "Small air/light movement, gentle environmental drift",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "low_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "stillness",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 70
+                },
+                {
+                  "tag": "tender",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "inner_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 3,
+            "label": "Soft Flow",
+            "description": "Smooth continuous motion, mild but noticeable dynamics",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "calm_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "low_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 60
+                },
+                {
+                  "tag": "tender",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 60
+                },
+                {
+                  "tag": "inner_focus",
+                  "value": 40
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 70
+                },
+                {
+                  "tag": "airy",
+                  "value": 30
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "slow",
+                  "value": 60
+                },
+                {
+                  "tag": "medium",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 4,
+            "label": "Moderate",
+            "description": "Clear movement, visible rhythm without intensity",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "moderate_energy",
+                  "value": 70
+                },
+                {
+                  "tag": "calm_energy",
+                  "value": 30
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "neutral_temp",
+                  "value": 50
+                },
+                {
+                  "tag": "warm",
+                  "value": 50
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "peaceful",
+                  "value": 50
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 50
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "balanced_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "grounded",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 100
+                }
+              ]
+            }
+          },
+          {
+            "id": 5,
+            "label": "Pronounced",
+            "description": "Stronger environmental shift, confident motion cues",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "high_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "moderate_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "neutral_temp",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "hopeful",
+                  "value": 60
+                },
+                {
+                  "tag": "joyful",
+                  "value": 40
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 70
+                },
+                {
+                  "tag": "balanced_focus",
+                  "value": 30
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "light",
+                  "value": 60
+                },
+                {
+                  "tag": "airy",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "medium",
+                  "value": 60
+                },
+                {
+                  "tag": "fast",
+                  "value": 40
+                }
+              ]
+            }
+          },
+          {
+            "id": 6,
+            "label": "Dynamic",
+            "description": "High-energy motion, uplifting environmental change",
+            "tags": {
+              "energy": [
+                {
+                  "tag": "dynamic_energy",
+                  "value": 60
+                },
+                {
+                  "tag": "high_energy",
+                  "value": 40
+                }
+              ],
+              "warmth": [
+                {
+                  "tag": "warm",
+                  "value": 60
+                },
+                {
+                  "tag": "very_warm",
+                  "value": 40
+                }
+              ],
+              "mood": [
+                {
+                  "tag": "joyful",
+                  "value": 70
+                },
+                {
+                  "tag": "hopeful",
+                  "value": 30
+                }
+              ],
+              "focus": [
+                {
+                  "tag": "outer_focus",
+                  "value": 100
+                }
+              ],
+              "weight": [
+                {
+                  "tag": "airy",
+                  "value": 60
+                },
+                {
+                  "tag": "light",
+                  "value": 40
+                }
+              ],
+              "tempo": [
+                {
+                  "tag": "fast",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "selected_indices": "motion_strength_indices",
+        "selected_data": "motion_strength"
+      },
+      "addons": [
+        {
+          "addon_id": "addons.usage_history",
+          "inputs": {
+            "key_format": "{label}",
+            "colors": [
+              {
+                "min": 14,
+                "unit": "day",
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 12,
+                "max": 14,
+                "unit": "day",
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 10,
+                "max": 12,
+                "unit": "day",
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 8,
+                "max": 10,
+                "unit": "day",
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "unit": "day",
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 3,
+                "max": 6,
+                "unit": "day",
+                "color": "#9AA1A4"
+              },
+              {
+                "max": 3,
+                "min": 1,
+                "unit": "day",
+                "color": "#757A7C"
+              },
+              {
+                "max": 1,
+                "unit": "day",
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        },
+        {
+          "addon_id": "addons.compatibility",
+          "inputs": {
+            "source": [
+              "$state.tone_selection",
+              "$state.theme_selection",
+              "$state.brightness_level",
+              "$state.visual_style"
+            ],
+            "colors": [
+              {
+                "min": 95,
+                "color": "#7CFFB2"
+              },
+              {
+                "min": 85,
+                "color": "#A8E8FF"
+              },
+              {
+                "min": 75,
+                "color": "#D1C2FF"
+              },
+              {
+                "min": 60,
+                "color": "#D9E7D0"
+              },
+              {
+                "min": 45,
+                "color": "#BFC5C8"
+              },
+              {
+                "min": 30,
+                "color": "#9AA1A4"
+              },
+              {
+                "min": 15,
+                "color": "#757A7C"
+              },
+              {
+                "color": "#5B5F60"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "select_motion_strength"
+    },
+    {
+      "module_id": "user.text_input",
+      "inputs": {
+        "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
+        "allow_empty": true
+      },
+      "outputs_to_state": {
+        "value": "user_direction"
+      }
+    },
+    {
+      "module_id": "transform.conditional_text",
+      "inputs": {
+        "condition_value": "$state.user_direction",
+        "text_if_not_empty": "- User Direction: $$state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+        "text_if_empty": ""
+      },
+      "outputs_to_state": {
+        "result": "user_direction_section"
+      }
+    },
+    {
+      "module_id": "history.keyword_history",
+      "inputs": {
+        "mode": "load",
+        "source_step_id": "user_input",
+        "source_module_name": "save_keywords",
+        "selected_expiry_days": "$config.keyword_history.selected_expiry_days",
+        "generated_expiry_days": "$config.keyword_history.generated_expiry_days",
+        "max_selected_keywords": "$config.keyword_history.max_selected_keywords",
+        "max_generated_keywords": "$config.keyword_history.max_generated_keywords",
+        "exclusion_categories": "$config.keyword_history.exclusion_categories"
+      },
+      "outputs_to_state": {
+        "keyword_exclusion_list": "keyword_exclusion_list",
+        "keyword_stats": "keyword_stats",
+        "keyword_history": "keyword_history"
+      },
+      "name": "load_keywords"
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": {
+          "$ref": "prompts/aesthetic_concepts_generation_user.txt",
+          "type": "jinja2"
+        },
+        "output_schema": {
+          "$ref": "schemas/aesthetic_concepts_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": {
+          "$ref": "prompts/aesthetic_concepts_generation_system.txt",
+          "type": "text"
+        },
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "aesthetic_concepts_response"
+      },
+      "name": "aesthetic_concepts_api"
+    },
+    {
+      "module_id": "history.keyword_history",
+      "inputs": {
+        "mode": "save_generated",
+        "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
+        "generated_expiry_days": "$config.keyword_history.generated_expiry_days"
+      },
+      "outputs_to_state": {
+        "saved_count": "keywords_saved_count"
+      },
+      "name": "save_keywords"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.aesthetic_concepts_response",
+        "schema": {
+          "$ref": "schemas/aesthetic_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select an idea from the generated aesthetic concepts",
+        "multi_select": false,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "selected_concept_indices"
+      },
+      "retryable": {
+        "options": [
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate concepts",
+            "shortcut": "r",
+            "target_module": "aesthetic_concepts_api",
+            "feedback": {
+              "enabled": true,
+              "prompt": "Provide guidance for regeneration:",
+              "default_message": "The previous aesthetic concepts were not satisfactory. Please generate completely new and different aesthetic concepts. Do not repeat or reuse any concepts, titles, or ideas from the previous response."
+            }
+          }
+        ]
+      },
+      "name": "select_concept"
+    },
+    {
+      "module_id": "history.keyword_history",
+      "inputs": {
+        "mode": "save_selected",
+        "aesthetic": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]]",
+        "idea": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]].ideas[$state.selected_concept_indices[1]]",
+        "selected_expiry_days": "$config.keyword_history.selected_expiry_days"
+      },
+      "outputs_to_state": {
+        "updated_count": "keywords_updated_count"
+      },
+      "name": "update_selected_keywords"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.aesthetic_concepts_response",
+        "file_path": "aesthetic_concepts.json"
+      },
+      "comment": "Save concepts for user review. TODO: Implement proper selection UI"
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": {
+          "$ref": "prompts/scene_expansion_user.txt",
+          "type": "jinja2"
+        },
+        "output_schema": {
+          "$ref": "schemas/scene_expansion_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": {
+          "$ref": "prompts/scene_expansion_system.txt",
+          "type": "text"
+        },
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "scene_summary"
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.scene_summary",
+        "file_path": "scene_summary.json"
+      }
+    }
+  ]
+}

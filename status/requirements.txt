@@ -1,0 +1,5 @@
+# Status Server - Dependencies
+# Note: Use ../requirements.txt for the full project
+
+# === TUI Framework ===
+textual>=0.40.0

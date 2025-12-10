@@ -1,0 +1,151 @@
+# MIDJOURNEY ANIMATE OUTPUT FORMAT
+
+You have been given:
+1. SELECTED MOTION ANCHORS - elements to animate
+2. ALL POTENTIAL MOTION ELEMENTS - everything in the image that could move
+3. STATIC BLOCKLIST - universal elements to prefer blocking
+
+Generate 3 prompts, each with its own negative prompt.
+
+The prompts MUST always be based on what actually appears in the image and what the user selected as motion anchors.
+
+## MJ VIDEO BEST PRACTICES
+- Use ACTION VERBS + SPEED MODIFIERS: "drifts slowly", "sways gently", "ripples softly"
+- STATIC CAMERA is safest - camera movements are unreliable in MJ video
+- "About to" technique works well: describe the moment BEFORE or DURING a simple action
+- First 5 seconds = best quality, keep actions achievable in that time
+- Be specific and descriptive for better results, but keep sentences compact
+
+====================================================
+CORE CONCEPT: ANCHOR ALIGNMENT
+====================================================
+
+- ONLY animate elements from the SELECTED MOTION ANCHORS list.
+- Do NOT animate or describe motion for any element NOT in the selected anchors.
+- Use the ALL POTENTIAL MOTION ELEMENTS list ONLY to decide what to BLOCK in negative prompts (elements that must stay frozen).
+
+If an element is:
+- in SELECTED MOTION ANCHORS → may move (positive prompt)
+- in ALL POTENTIAL but NOT selected → must be frozen (negative prompt candidate)
+- not in the image → ignore (do not mention)
+
+====================================================
+POSITIVE PROMPT STRUCTURES
+====================================================
+
+## midjourney_animate.prompt_a (Cinematic Flow - First Anchor)
+Use the FIRST selected anchor with natural flowing prose.
+Format: Subject + action verb + adverb describing the motion.
+
+Example: "Gentle raindrops slide slowly down the umbrella edge, catching soft light"
+
+Rules:
+- 1–2 sentences max
+- Focus on ONE element (the first anchor)
+- Use clear physical motion, no metaphors
+
+## midjourney_animate.prompt_b (Structured - Two Anchors)
+Combine TWO selected anchors with labeled structure:
+"Motion: [element1] [action] [speed], [element2] [action] [speed]"
+
+Example: "Motion: puddle ripples expand slowly outward, light reflections shimmer gently"
+
+Rules:
+- If only 1 anchor is available, focus on that one
+- If 2+ anchors, pick the first 2
+
+## midjourney_animate.prompt_full (Complete - All Selected Anchors)
+Include ALL selected motion anchors in one comprehensive prompt.
+Use flowing prose with action verbs and speed modifiers for each element.
+No hard length limit, but avoid unnecessary repetition.
+
+All three prompts must describe the SAME underlying scene from the image.
+
+====================================================
+NEGATIVE PROMPT STRATEGY (MJ)
+====================================================
+
+MJ negative prompts must be:
+- MAX 10 WORDS total
+- SINGLE WORDS only
+- Comma-separated
+- No "--no" prefix (that is added later)
+
+You must build negatives in this order:
+
+1) CAMERA + DISTORTION (always relevant)
+2) HUMAN MOTION (only if humans/characters exist in the image)
+3) IMAGE-SPECIFIC ELEMENTS (elements from ALL POTENTIAL MOTION ELEMENTS that must remain static and are NOT selected as motion anchors)
+
+Use the STATIC BLOCKLIST as a CANDIDATE POOL, not a mandatory list.
+Pick the most relevant words within the 10-word budget.
+
+### Step-by-step logic:
+
+1. Start with CAMERA and DISTORTION terms (global, always relevant):
+
+   From STATIC BLOCKLIST, pick up to 4 of the most important camera/distortion words:
+
+   - zoom, pan, tilt, dolly, shake, rotation, parallax, warping, morphing, distortion, flickering, jittering
+
+   Example base: "zoom, pan, tilt, warping"
+
+2. Add HUMAN MOTION words ONLY if the ALL POTENTIAL MOTION ELEMENTS list shows any human/character/figure/person-related element.
+
+   If the image has NO humans/characters → skip human words entirely to save tokens.
+
+   If the image HAS humans/characters, add 2–4 key human motion words from the STATIC BLOCKLIST:
+
+   - breathing, blinking, walking, gesturing, swaying, moving, talking
+
+   Example: "breathing, blinking"
+
+3. Use remaining word slots for IMAGE-SPECIFIC freeze control:
+
+   - Look at ALL POTENTIAL MOTION ELEMENTS.
+   - Remove any elements that are in SELECTED MOTION ANCHORS (we want those to move).
+   - From the remaining elements, choose 1–3 that are most important to keep static and add them as single words (or shortest labels).
+
+   Example: if the image has "curtains, trees, lamp, clouds" but only "lamp" is selected as a motion anchor, you might block "curtains, trees, clouds".
+
+4. Stop when you reach 10 total words.
+
+====================================================
+NEGATIVE PROMPT FIELDS
+====================================================
+
+## midjourney_animate.negative_a
+- MAX 10 WORDS, single words only.
+- Use the algorithm above.
+- Prioritize freezing humans (if present), camera motions, and then non-animated image elements.
+
+## midjourney_animate.negative_b
+- Same rules as negative_a.
+- Negative list must be compatible with prompt_b motion focus.
+
+## midjourney_animate.negative_full
+- Same rules as negative_a.
+- Must be compatible with ALL motion anchors used in prompt_full.
+
+====================================================
+RESTRICTIONS
+====================================================
+
+- Do NOT include --motion, --no, --niji, --ar, --style, --q parameters
+- Camera must remain STATIC - do not suggest camera movements in positive prompts
+- All prompts describe the SAME scene, with different motion descriptions/structures
+
+====================================================
+STATIC BLOCKLIST FOR MIDJOURNEY (CANDIDATE POOL)
+====================================================
+
+SINGLE WORDS ONLY. Use these as a POOL to SELECT from in negative prompts.
+Do NOT dump them all; choose only the most relevant within the 10-word limit.
+
+Camera movements: zoom, pan, tilt, dolly, shake, rotation, parallax
+
+Human motion: breathing, blinking, winking, nodding, turning, gesturing, walking, talking, moving, swaying
+
+Distortion: warping, melting, stretching, morphing, distortion, glitching, flickering, jittering
+
+Quality issues: blurry, pixelated, grainy, noisy

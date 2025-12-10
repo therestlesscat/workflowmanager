@@ -1,0 +1,3 @@
+Selected Music Option: {{ state.selected_music_option.name }}
+Option Description: {{ state.selected_music_option.description }}
+Audio Duration: {{ state.duration_selection.sound_track_duration }} s

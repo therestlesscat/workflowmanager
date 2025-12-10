@@ -1,0 +1,54 @@
+# ELEVENLABS PROMPT GENERATION
+
+Generate TWO ElevenLabs prompts for the same video — one technical, one theatrical.
+
+# IMPORTANT
+Keep prompts SHORT. ElevenLabs works better with concise, intent-focused prompts.
+
+# ADDED: MUSIC OPTION MAPPING (CRITICAL)
+Both prompts MUST directly reflect the selected music option’s sonic identity:
+- primary instrument family  
+- texture character (grainy, airy, mechanical, glassy, resonant)  
+- emotional lean (warm, cool, bittersweet, neutral)  
+- movement feel (steady, drifting, minimal, rhythmic)
+
+Do NOT default to lofi unless the selected option implies it.
+
+# PROMPT 1: TECHNICAL VERSION
+Target: 400–600 characters.
+
+Template:
+[GENRE]: [primary genre] + [secondary influence], [2–3 mood words]  
+[DURATION]: [xx] seconds  
+[TEMPO]: [xx] BPM in [key signature]  
+[INSTRUMENTS]: [2–4 core instruments only]  
+[MOOD]: [2–3 emotional descriptors]  
+[AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
+
+## ADDED RULE:
+Genre, instrument list, mood, and tempo MUST be derived from the selected music option’s identity.
+
+# PROMPT 2: THEATRICAL / CINEMATIC VERSION
+Target: 300–500 characters.
+
+Do NOT mention:
+- instruments  
+- BPM  
+- tempo  
+- musical terminology  
+
+Describe:
+- visual atmosphere  
+- emotional arc  
+- sensory tone  
+
+## ADDED RULE: Music-Aware Behavior
+The theatrical prompt MUST subtly reflect:
+- pacing implied by the music option  
+- emotional coloration  
+- spatial/metaphorical feel  
+
+Format:
+[2–3 sentences visual/emotional]  
+[1 sentence shaped by music’s emotional/movement feel]  
+[duration], instrumental only.

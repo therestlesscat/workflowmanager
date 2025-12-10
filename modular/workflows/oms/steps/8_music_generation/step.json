@@ -1,0 +1,245 @@
+{
+  "step_id": "music_generation",
+  "name": "Step {step_number}: Music Generation",
+  "description": "Generate music options and ElevenLabs prompts for soundtrack",
+  "modules": [
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/music_dynamic_options_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/music_options_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "$ref": "prompts/music_dynamic_options_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "jinja2"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "music_options_response"
+      }
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": "$state.music_options_response",
+        "file_path": ".temp_music_options.json"
+      },
+      "outputs_to_state": {
+        "file_path": "temp_music_options_path"
+      }
+    },
+    {
+      "module_id": "io.load_json",
+      "inputs": {
+        "file_path": "$state.temp_music_options_path"
+      },
+      "outputs_to_state": {
+        "data": "music_options_parsed"
+      }
+    },
+    {
+      "module_id": "transform.concat_arrays",
+      "inputs": {
+        "arrays": [
+          [
+            {
+              "name": "Lo-Fi Warm Horizon",
+              "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+            },
+            {
+              "name": "Soft Piano Glow",
+              "description": "Felt piano resonance with slow decay and warm emotional clarity."
+            },
+            {
+              "name": "Acoustic Gentle Brightness",
+              "description": "Finger-picked guitar, open-air mix, hopeful calm."
+            },
+            {
+              "name": "Ambient Reflection",
+              "description": "Airy pads, slow harmonic movement, delicate chimes."
+            },
+            {
+              "name": "Minimal Strings of Hope",
+              "description": "Light cello and violin blend, gradual emotional rise."
+            }
+          ],
+          "$state.music_options_parsed.dynamic_options"
+        ]
+      },
+      "outputs_to_state": {
+        "result": "all_music_options"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.all_music_options",
+        "schema": {
+          "$ref": "schemas/music_options_display_schema.json",
+          "type": "json"
+        },
+        "prompt": "Select a music option:",
+        "multi_select": false,
+        "mode": "select"
+      },
+      "outputs_to_state": {
+        "selected_indices": "selected_music_option_indices",
+        "selected_data": "selected_music_option"
+      },
+      "name": "select_music_option"
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/elevenlabs_user.txt",
+            "type": "jinja2"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/elevenlabs_schemas_schema.json",
+          "type": "json"
+        },
+        "metadata": {
+          "step_id": "$step.step_id"
+        },
+        "system": [
+          {
+            "$ref": "prompts/elevenlabs_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/project_context.txt",
+            "type": "jinja2"
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "elevenlabs_prompts_response"
+      },
+      "name": "elevenlabs_api"
+    },
+    {
+      "module_id": "user.select",
+      "inputs": {
+        "data": "$state.elevenlabs_prompts_response",
+        "schema": {
+          "type": "object",
+          "display_mode": "review",
+          "properties": {
+            "track_title": {
+              "type": "string",
+              "display": true,
+              "display_label": "Track Title"
+            },
+            "elevenlabs_prompt_technical": {
+              "type": "string",
+              "display": true,
+              "display_label": "Technical Prompt"
+            },
+            "elevenlabs_prompt_theatrical": {
+              "type": "string",
+              "display": true,
+              "display_label": "Theatrical Prompt"
+            }
+          }
+        },
+        "prompt": "Review ElevenLabs prompts",
+        "mode": "review"
+      },
+      "outputs_to_state": {
+        "retry_requested": "elevenlabs_retry_requested",
+        "retry_groups": "elevenlabs_retry_groups"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept and continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate prompts",
+            "shortcut": "r",
+            "target_module": "elevenlabs_api",
+            "feedback": {
+              "enabled": true,
+              "prompt": "Provide feedback for regeneration:",
+              "default_message": "The previous music prompts were not satisfactory. Please generate completely new and different music generation prompts with improved variety."
+            }
+          },
+          {
+            "id": "restart_music",
+            "mode": "jump",
+            "label": "Go back to music selection",
+            "target_step": "music_generation",
+            "target_module": "select_music_option"
+          }
+        ]
+      },
+      "name": "review_elevenlabs"
+    },
+    {
+      "module_id": "io.save_json",
+      "inputs": {
+        "data": {
+          "base_options": [
+            {
+              "name": "Lo-Fi Warm Horizon",
+              "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+            },
+            {
+              "name": "Soft Piano Glow",
+              "description": "Felt piano resonance with slow decay and warm emotional clarity."
+            },
+            {
+              "name": "Acoustic Gentle Brightness",
+              "description": "Finger-picked guitar, open-air mix, hopeful calm."
+            },
+            {
+              "name": "Ambient Reflection",
+              "description": "Airy pads, slow harmonic movement, delicate chimes."
+            },
+            {
+              "name": "Minimal Strings of Hope",
+              "description": "Light cello and violin blend, gradual emotional rise."
+            }
+          ],
+          "dynamic_options": "$state.music_options_parsed.dynamic_options",
+          "selected_option_index": "$state.selected_music_option_index",
+          "selected_option": "$state.selected_music_option",
+          "track_title": "$state.elevenlabs_prompts_response.track_title",
+          "elevenlabs_prompt_technical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_technical",
+          "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical"
+        },
+        "file_path": "music_generation.json"
+      }
+    }
+  ]
+}

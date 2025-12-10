@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "leonardo": {
+          "type": "object",
+          "description": "Leonardo AI image generation prompts",
+          "properties": {
+            "phoenix_1_0": {
+              "type": "string",
+              "description": "Prompt for Phoenix 1.0 model"
+            },
+            "anime_xl": {
+              "type": "string",
+              "description": "Prompt for Leonardo Anime XL model"
+            }
+          },
+          "required": ["phoenix_1_0", "anime_xl"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["leonardo"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["prompts"],
+  "additionalProperties": false
+}
