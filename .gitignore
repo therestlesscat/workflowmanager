@@ -11,3 +11,4 @@ models.txt
 .pytest_cache
 *.log
 nul
+server-logs
