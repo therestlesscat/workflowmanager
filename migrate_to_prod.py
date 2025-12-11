@@ -221,7 +221,7 @@ def main():
     )
     parser.add_argument(
         "--workflow-template",
-        default=r"D:\openai\mod_vnext\modular\workflows\oms\workflow_v3.json",
+        default=r"D:\openai\mod_vnext\server\workflows\oms\workflow_v3.json",
         help="Path to workflow template JSON"
     )
     parser.add_argument(

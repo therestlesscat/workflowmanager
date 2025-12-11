@@ -26,7 +26,7 @@ The centralized status server allows you to monitor multiple workflow executions
 
 ┌─────────────────────────────────────────────────────────┐
 │  Workflow Terminals (Terminal 2, 3, ...)                │
-│  $ python modular/run_workflow.py \                     │
+│  $ python server/run_workflow.py \                     │
 │      --workflow-template workflow_v2.json \              │
 │      --project-folder D:\project1 \                      │
 │      --status-port 9876                                  │
@@ -69,14 +69,14 @@ The server is now running and waiting for commands and workflow connections.
 
 ```bash
 # Terminal 2: Run first workflow
-python modular/run_workflow.py \
-    --workflow-template modular/workflows/oms/workflow_v2.json \
+python server/run_workflow.py \
+    --workflow-template server/workflows/oms/workflow_v2.json \
     --project-folder D:\project1 \
     --status-port 9876
 
 # Terminal 3: Run second workflow
-python modular/run_workflow.py \
-    --workflow-template modular/workflows/cc/workflow_cc_v2.json \
+python server/run_workflow.py \
+    --workflow-template server/workflows/cc/workflow_cc_v2.json \
     --project-folder D:\project2 \
     --status-port 9876
 ```
@@ -89,8 +89,8 @@ Workflows work fine without the status server:
 
 ```bash
 # Server not needed - workflow runs normally
-python modular/run_workflow.py \
-    --workflow-template modular/workflows/oms/workflow_v2.json \
+python server/run_workflow.py \
+    --workflow-template server/workflows/oms/workflow_v2.json \
     --project-folder D:\project1
 ```
 
@@ -301,13 +301,13 @@ Ping interval: 10s, Timeout after 3 missed pings
 Press Ctrl+C to stop
 
 # Terminal 2: Run workflow 1
-$ python modular/run_workflow.py --workflow-template workflow_v2.json --project-folder D:\p1 --status-port 9876
+$ python server/run_workflow.py --workflow-template workflow_v2.json --project-folder D:\p1 --status-port 9876
 Connected to status server on port 9876
 Starting workflow: OMS Video Generator
 ...
 
 # Terminal 3: Run workflow 2
-$ python modular/run_workflow.py --workflow-template workflow_cc_v2.json --project-folder D:\p2 --status-port 9876
+$ python server/run_workflow.py --workflow-template workflow_cc_v2.json --project-folder D:\p2 --status-port 9876
 Connected to status server on port 9876
 Starting workflow: CC Workflow
 ...

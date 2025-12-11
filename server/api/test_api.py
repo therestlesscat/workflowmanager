@@ -14,7 +14,7 @@ import os
 if sys.platform == 'win32':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-# Add modular to path
+# Add server to path
 _script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)

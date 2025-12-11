@@ -1,5 +1,5 @@
 # mod_vnext - All Dependencies
-# Covers both modular/ and status/ folders
+# Covers server/, tui/, and status/ folders
 
 # === TUI & Terminal ===
 textual>=0.40.0

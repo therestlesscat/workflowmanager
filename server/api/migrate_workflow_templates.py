@@ -21,8 +21,8 @@ Migration steps:
 10. Rename collections
 
 Usage:
-    python -m modular.api.migrate_workflow_templates --db-name workflow_db_dev --dry-run
-    python -m modular.api.migrate_workflow_templates --db-name workflow_db_dev --execute
+    python -m server.api.migrate_workflow_templates --db-name workflow_db_dev --dry-run
+    python -m server.api.migrate_workflow_templates --db-name workflow_db_dev --execute
 """
 
 import argparse

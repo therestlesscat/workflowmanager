@@ -224,7 +224,7 @@ def find_dead_ends_csv(options: Dict[str, List[Dict]], output_path: str, thresho
 
 
 def main():
-    step_path = r"D:\openai\mod_vnext\modular\workflows\oms\steps\1_user_input\step.json"
+    step_path = r"D:\openai\mod_vnext\server\workflows\oms\steps\1_user_input\step.json"
     output_path = r"D:\openai\mod_vnext\compatibility_dead_ends.csv"
 
     print("Loading step 1 options...")

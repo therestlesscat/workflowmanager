@@ -1,7 +1,7 @@
 """
 Contracts - Shared interfaces and DTOs for the workflow system.
 
-This package contains the contracts that both the workflow engine (modular/)
+This package contains the contracts that both the workflow engine (server/)
 and UI layers (tui/) depend on. By extracting these to a separate package,
 we enable:
 

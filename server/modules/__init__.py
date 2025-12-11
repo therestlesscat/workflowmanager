@@ -1,5 +1,5 @@
 """
-Modular Workflow Modules
+Workflow Modules
 
 Plugin modules for building workflows.
 """

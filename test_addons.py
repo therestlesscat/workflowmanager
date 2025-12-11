@@ -11,7 +11,7 @@ import sys
 
 # Add paths
 sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'modular'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'server'))
 
 # Test addon registry
 from modules.addons import AddonRegistry, UsageHistoryAddon, CompatibilityAddon

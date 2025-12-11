@@ -5,7 +5,7 @@ These dataclasses define the contract between:
 - Workflow engine (produces InteractionRequest, consumes InteractionResponse)
 - UI layer (consumes InteractionRequest, produces InteractionResponse)
 
-Both modular/ and tui/ import from here.
+Both server/ and tui/ import from here.
 """
 
 from typing import Dict, Any, List, Optional, Union

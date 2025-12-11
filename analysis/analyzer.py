@@ -22,7 +22,7 @@ class ClassInfo:
     name: str
     file: str
     bases: List[str] = field(default_factory=list)
-    module_path: str = ""  # e.g., "modular" or "tui"
+    module_path: str = ""  # e.g., "server" or "tui"
 
 
 @dataclass
@@ -322,7 +322,7 @@ def analyze_codebase(paths: List[str]) -> Dict[str, Any]:
     Analyze multiple codebases and return combined class data.
 
     Args:
-        paths: List of paths to analyze (e.g., ['modular', 'tui'])
+        paths: List of paths to analyze (e.g., ['server', 'tui'])
 
     Returns:
         Dictionary with 'classes' and 'relationships' keys
@@ -517,7 +517,7 @@ if __name__ == '__main__':
     root_dir = os.path.dirname(script_dir)
 
     paths = [
-        os.path.join(root_dir, 'modular'),
+        os.path.join(root_dir, 'server'),
         os.path.join(root_dir, 'tui')
     ]
 

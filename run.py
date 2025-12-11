@@ -33,11 +33,6 @@ import sys
 # Add paths
 sys.path.insert(0, os.path.dirname(__file__))
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-modular_path = os.path.join(script_dir, 'modular')
-if modular_path not in sys.path:
-    sys.path.insert(0, modular_path)
-
 
 def main():
     parser = argparse.ArgumentParser(description="Run workflow via HTTP API")

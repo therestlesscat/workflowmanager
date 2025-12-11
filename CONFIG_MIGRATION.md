@@ -2,12 +2,12 @@
 
 ## Summary
 
-Moved aesthetic history configuration from per-workflow JSON file to centralized `modular/config.json` with per-model settings support.
+Moved aesthetic history configuration from per-workflow JSON file to centralized `server/config.json` with per-model settings support.
 
 ## Changes Made
 
 ### 1. Config Location
-**Before:** Configuration stored in `modular/workflows/oms/history/aesthetic_history.json`
+**Before:** Configuration stored in `server/workflows/oms/history/aesthetic_history.json`
 ```json
 {
   "aesthetics": [...],
@@ -19,7 +19,7 @@ Moved aesthetic history configuration from per-workflow JSON file to centralized
 }
 ```
 
-**After:** Configuration centralized in `modular/config.json`
+**After:** Configuration centralized in `server/config.json`
 ```json
 {
   "aesthetic_history": {
@@ -48,15 +48,15 @@ The new system supports different similarity thresholds per AI model:
 
 ### 3. Module Updates
 
-Updated `modular/modules/history/aesthetic_history.py`:
-- Added `_load_global_config()` method to read from `modular/config.json`
+Updated `server/modules/history/aesthetic_history.py`:
+- Added `_load_global_config()` method to read from `server/config.json`
 - Detects current AI model from `context.services['ai_config']['model']`
 - Falls back to "default" config if model not found
 - Overrides any config in history JSON file with global config
 
 ## Configuration Format
 
-### Full Config Schema (`modular/config.json`)
+### Full Config Schema (`server/config.json`)
 
 ```json
 {
@@ -101,7 +101,7 @@ The model name must match the `model` field in `ai_config.json`.
    - Old files with config section will have it ignored/overridden
    - New files created will still have a config section (populated from global config)
 
-2. **Backward compatibility**: If `modular/config.json` is missing or has no `aesthetic_history` section, the module falls back to hardcoded defaults
+2. **Backward compatibility**: If `server/config.json` is missing or has no `aesthetic_history` section, the module falls back to hardcoded defaults
 
 3. **Model detection**: The system reads the current model from `services.ai_config.model`, which comes from `ai_config.json`
 
@@ -120,9 +120,9 @@ Expected output:
 
 ## Files Modified
 
-1. `modular/config.json` - Added `aesthetic_history` section
-2. `modular/modules/history/aesthetic_history.py` - Updated to load from global config
-3. `modular/workflows/oms/history/aesthetic_history.json` - Removed config section
+1. `server/config.json` - Added `aesthetic_history` section
+2. `server/modules/history/aesthetic_history.py` - Updated to load from global config
+3. `server/workflows/oms/history/aesthetic_history.json` - Removed config section
 4. Created `test_config_loading.py` - Test script for config loading
 
 ## Benefits

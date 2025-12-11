@@ -4,7 +4,7 @@ Migrate old event IDs to UUID v7 format for proper chronological sorting.
 Old format: evt_xxxxxxxxxxxx (12 hex chars)
 New format: evt_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (32 hex chars, UUID v7)
 """
-from modular.api.database_provider import DatabaseProvider
+from server.api.database_provider import DatabaseProvider
 from datetime import datetime
 import time
 import os

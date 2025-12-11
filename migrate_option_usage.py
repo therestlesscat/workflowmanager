@@ -23,12 +23,12 @@ def migrate_option_usage():
     # Map of JSON files to workflow paths
     migrations = [
         {
-            "json_file": r"D:\openai\mod_vnext\modular\workflows\oms\history\option_usage.json",
-            "workflow_path": r"D:\openai\mod_vnext\modular\workflows\oms\workflow_v2.json"
+            "json_file": r"D:\openai\mod_vnext\server\workflows\oms\history\option_usage.json",
+            "workflow_path": r"D:\openai\mod_vnext\server\workflows\oms\workflow_v2.json"
         },
         {
-            "json_file": r"D:\openai\mod_vnext\modular\workflows\oms\history\option_usage.json",
-            "workflow_path": r"D:\openai\mod_vnext\modular\workflows\oms\workflow_v3.json"
+            "json_file": r"D:\openai\mod_vnext\server\workflows\oms\history\option_usage.json",
+            "workflow_path": r"D:\openai\mod_vnext\server\workflows\oms\workflow_v3.json"
         },
     ]
 
