@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check TUI dependencies on modular package."""
+"""Check TUI dependencies on server package."""
 
 import os
 import sys
@@ -10,7 +10,7 @@ sys.path.insert(0, script_dir)
 
 from analyzer import analyze_codebase
 
-data = analyze_codebase(['../contracts', '../modular', '../tui'])
+data = analyze_codebase(['../contracts', '../server', '../tui'])
 
 # Check where shared contract classes ended up
 contract_class_names = ['InteractionType', 'SelectOption', 'InteractionRequest',
@@ -25,17 +25,17 @@ for c in data['classes']:
 print("\n" + "="*60 + "\n")
 
 tui_classes = [c['name'] for c in data['classes'] if c['module'] == 'tui']
-modular_classes = [c['name'] for c in data['classes'] if c['module'] == 'modular']
+server_classes = [c['name'] for c in data['classes'] if c['module'] == 'server']
 contracts_classes = [c['name'] for c in data['classes'] if c['module'] == 'contracts']
 
 print(f"Contracts classes ({len(contracts_classes)}): {contracts_classes}")
 print(f"\nTUI classes: {tui_classes}")
-print(f"\nModular classes ({len(modular_classes)}): {modular_classes[:15]}...")
+print(f"\nServer classes ({len(server_classes)}): {server_classes[:15]}...")
 
 rels = [r for r in data['relationships']
-        if (r['from'] in tui_classes and r['to'] in modular_classes) or
-           (r['to'] in tui_classes and r['from'] in modular_classes)]
+        if (r['from'] in tui_classes and r['to'] in server_classes) or
+           (r['to'] in tui_classes and r['from'] in server_classes)]
 
-print(f"\nTUI <-> Modular relationships ({len(rels)}):")
+print(f"\nTUI <-> Server relationships ({len(rels)}):")
 for r in rels:
     print(f"  {r['from']} --{r['type']}--> {r['to']}")

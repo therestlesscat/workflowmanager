@@ -80,7 +80,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             ry: 10;
         }
         .package-box.contracts { stroke: #f9ed69; }
-        .package-box.modular { stroke: #e94560; }
+        .package-box.server { stroke: #e94560; }
         .package-box.tui { stroke: #4ecdc4; }
 
         .package-label {
@@ -89,7 +89,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             fill: #888;
         }
         .package-label.contracts { fill: #f9ed69; }
-        .package-label.modular { fill: #e94560; }
+        .package-label.server { fill: #e94560; }
         .package-label.tui { fill: #4ecdc4; }
 
         .package-drag-handle {
@@ -137,7 +137,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             margin-bottom: 5px;
         }
         .tooltip .module-contracts { background: #f9ed69; color: #000; }
-        .tooltip .module-modular { background: #e94560; }
+        .tooltip .module-server { background: #e94560; }
         .tooltip .module-tui { background: #4ecdc4; color: #000; }
 
         #controls {
@@ -232,7 +232,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             margin-bottom: 5px;
         }
         .package-header.contracts { background: rgba(249, 237, 105, 0.2); color: #f9ed69; }
-        .package-header.modular { background: rgba(233, 69, 96, 0.2); color: #e94560; }
+        .package-header.server { background: rgba(233, 69, 96, 0.2); color: #e94560; }
         .package-header.tui { background: rgba(78, 205, 196, 0.2); color: #4ecdc4; }
 
         .legend { margin-top: 20px; padding-top: 15px; border-top: 1px solid #0f3460; }
@@ -259,7 +259,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
                     </div>
                     <div class="legend-item">
                         <svg width="30" height="15"><rect x="1" y="1" width="28" height="13" fill="none" stroke="#e94560" stroke-width="2" stroke-dasharray="3,3" rx="3"/></svg>
-                        modular/
+                        server/
                     </div>
                     <div class="legend-item">
                         <svg width="30" height="15"><rect x="1" y="1" width="28" height="13" fill="none" stroke="#4ecdc4" stroke-width="2" stroke-dasharray="3,3" rx="3"/></svg>
@@ -339,7 +339,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         // Package colors
         const packageColors = {
             contracts: '#f9ed69',
-            modular: '#e94560',
+            server: '#e94560',
             tui: '#4ecdc4'
         };
 
@@ -421,7 +421,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             // Package boxes (drawn first, behind nodes)
             const packagesGroup = g.append('g').attr('class', 'packages');
 
-            const packages = ['contracts', 'modular', 'tui'];
+            const packages = ['contracts', 'server', 'tui'];
             packageBoxes = {};
             packageLabels = {};
             packageDragHandles = {};
@@ -480,7 +480,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             // Initial positions by package
             const packagePositions = {
                 contracts: { x: width * 0.15, y: height * 0.5 },
-                modular: { x: width * 0.5, y: height * 0.5 },
+                server: { x: width * 0.5, y: height * 0.5 },
                 tui: { x: width * 0.85, y: height * 0.5 }
             };
 
@@ -491,7 +491,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             });
 
             nodes.forEach(n => {
-                const pos = packagePositions[n.module] || packagePositions.modular;
+                const pos = packagePositions[n.module] || packagePositions.server;
                 n.x = pos.x + (Math.random() - 0.5) * 200;
                 n.y = pos.y + (Math.random() - 0.5) * 300;
             });
@@ -591,7 +591,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         function updatePackageBoxes() {
             const padding = 40;
 
-            ['contracts', 'modular', 'tui'].forEach(pkg => {
+            ['contracts', 'server', 'tui'].forEach(pkg => {
                 const pkgNodes = nodes.filter(n => n.module === pkg);
                 if (pkgNodes.length === 0) {
                     packageBoxes[pkg].attr('width', 0).attr('height', 0);
@@ -700,7 +700,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             const height = document.getElementById('graph').clientHeight;
             const basePositions = {
                 contracts: { x: width * 0.15, y: height * 0.5 },
-                modular: { x: width * 0.5, y: height * 0.5 },
+                server: { x: width * 0.5, y: height * 0.5 },
                 tui: { x: width * 0.85, y: height * 0.5 }
             };
             packageOffsets[pkg] = {
@@ -730,7 +730,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         }
 
         function findNonOverlappingPosition(pkg, targetX, targetY) {
-            const packages = ['contracts', 'modular', 'tui'];
+            const packages = ['contracts', 'server', 'tui'];
             const otherPackages = packages.filter(p => p !== pkg);
 
             // Get bounds of other packages
@@ -810,7 +810,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             const container = document.getElementById('class-list');
             container.innerHTML = '';
 
-            ['contracts', 'modular', 'tui'].forEach(pkg => {
+            ['contracts', 'server', 'tui'].forEach(pkg => {
                 const pkgClasses = classData.filter(c => c.module === pkg);
                 if (pkgClasses.length === 0) return;
 
@@ -936,7 +936,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             const height = document.getElementById('graph').clientHeight;
 
             // Group nodes by package
-            const packages = ['contracts', 'modular', 'tui'];
+            const packages = ['contracts', 'server', 'tui'];
             const packageNodes = {};
             packages.forEach(pkg => {
                 packageNodes[pkg] = nodes.filter(n => n.module === pkg);
@@ -1146,7 +1146,7 @@ def run_server(host: str = 'localhost', port: int = 8080, paths: list = None):
         root_dir = os.path.dirname(script_dir)
         paths = [
             os.path.join(root_dir, 'contracts'),
-            os.path.join(root_dir, 'modular'),
+            os.path.join(root_dir, 'server'),
             os.path.join(root_dir, 'tui')
         ]
 
@@ -1185,7 +1185,7 @@ def main():
         root_dir = os.path.dirname(script_dir)
         paths = [
             os.path.join(root_dir, 'contracts'),
-            os.path.join(root_dir, 'modular'),
+            os.path.join(root_dir, 'server'),
             os.path.join(root_dir, 'tui')
         ]
 

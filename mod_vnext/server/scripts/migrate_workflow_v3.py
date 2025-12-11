@@ -55,7 +55,7 @@ def migrate_workflow(workflow_dir: str):
     Migrate workflow_v2.json to workflow_v3.json with modular step files.
 
     Args:
-        workflow_dir: Path to workflow directory (e.g., modular/workflows/oms)
+        workflow_dir: Path to workflow directory (e.g., server/workflows/oms)
     """
     workflow_v2_path = os.path.join(workflow_dir, 'workflow_v2.json')
     workflow_v3_path = os.path.join(workflow_dir, 'workflow_v3.json')
@@ -161,8 +161,8 @@ def migrate_workflow(workflow_dir: str):
 if __name__ == '__main__':
     # Default to OMS workflow
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    modular_dir = os.path.dirname(script_dir)
-    workflow_dir = os.path.join(modular_dir, 'workflows', 'oms')
+    server_dir = os.path.dirname(script_dir)
+    workflow_dir = os.path.join(server_dir, 'workflows', 'oms')
 
     if not os.path.exists(os.path.join(workflow_dir, 'workflow_v2.json')):
         print(f"Error: workflow_v2.json not found in {workflow_dir}")

@@ -7,7 +7,7 @@ For events with the same timestamp, ordering is determined by:
 2. Logical constraints (MODULE_STARTED before MODULE_COMPLETED for same module)
 3. Sequential module execution (module N completes before module N+1 starts)
 """
-from modular.api.database_provider import DatabaseProvider, uuid7_str, EventType
+from server.api.database_provider import DatabaseProvider, uuid7_str, EventType
 import json
 import os
 

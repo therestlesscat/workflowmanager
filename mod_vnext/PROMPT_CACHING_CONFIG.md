@@ -2,11 +2,11 @@
 
 ## Overview
 
-Added model-based prompt caching configuration to `modular/config.json`, allowing you to enable/disable caching per AI model without modifying workflow JSON files.
+Added model-based prompt caching configuration to `server/config.json`, allowing you to enable/disable caching per AI model without modifying workflow JSON files.
 
 ## Configuration
 
-### Config Location: `modular/config.json`
+### Config Location: `server/config.json`
 
 ```json
 {
@@ -123,8 +123,8 @@ The model name must match the `model` field in your `ai_config.json`.
 
 ### Modified Files
 
-1. **`modular/config.json`**: Added `prompt_caching` section
-2. **`modular/modules/api/openai_call.py`**:
+1. **`server/config.json`**: Added `prompt_caching` section
+2. **`server/modules/api/openai_call.py`**:
    - Added `_load_caching_config()` method
    - Updated `execute()` to read from config
    - Maintains backward compatibility with input parameters
@@ -184,7 +184,7 @@ Expected results:
 
 ### After
 - Remove explicit cache parameters from workflow JSON (optional)
-- Configure once in `modular/config.json`
+- Configure once in `server/config.json`
 - All workflows using that model automatically get the config
 
 ### Backward Compatibility

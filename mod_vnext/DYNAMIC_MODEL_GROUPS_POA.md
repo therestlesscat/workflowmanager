@@ -6,13 +6,13 @@ Enable selective prompt generation by allowing users to choose which model group
 ## Implementation Plan
 
 ### Phase 1: Core Infrastructure ✅
-- [x] Add `model_groups` config to `modular/config.json`
+- [x] Add `model_groups` config to `server/config.json`
   - Image generation: sora, phoenix, leonardo, midjourney, stable_diffusion
   - Video generation: motion_2_0, midjourney_animate
   - Each group has: models[], label, description, default=""
 
 ### Phase 2: User Selection Module
-**File**: `modular/modules/user/select_model_groups.py`
+**File**: `server/modules/user/select_model_groups.py`
 
 **Features**:
 - Load groups from `config.json` based on category (image_generation | video_generation)
@@ -35,7 +35,7 @@ Enter selection (e.g., 1,3 or 1 3):
 ```
 
 ###Phase 3: Prompt Builder Module
-**File**: `modular/modules/prompt/build_grouped_prompt.py`
+**File**: `server/modules/prompt/build_grouped_prompt.py`
 
 **Logic**:
 1. Read shared instructions file (common rules for all models)
@@ -65,7 +65,7 @@ Output:
 ```
 
 ### Phase 4: Schema Builder Module
-**File**: `modular/modules/transform/build_dynamic_schema.py`
+**File**: `server/modules/transform/build_dynamic_schema.py`
 
 **Logic**:
 1. Load schema files for each selected group
@@ -133,13 +133,13 @@ Output (merged):
 #### Step 2 (Image Generation)
 
 **Create shared instructions**:
-`modular/workflows/oms/prompts/image_generation/_shared_instructions.txt`
+`server/workflows/oms/prompts/image_generation/_shared_instructions.txt`
 - Extract common rules from current `image_prompts_generation_system.txt`
 - Global rules, aspect ratio, composition hierarchy, etc.
 
 **Split group instructions**:
 ```
-modular/workflows/oms/prompts/image_generation/
+server/workflows/oms/prompts/image_generation/
 ├── _shared_instructions.txt
 ├── sora_instructions.txt          (SORA_2_A, SORA_1_A sections)
 ├── phoenix_instructions.txt       (PHOENIX_1_0_A section)
@@ -150,7 +150,7 @@ modular/workflows/oms/prompts/image_generation/
 
 **Split group schemas**:
 ```
-modular/workflows/oms/schemas/image_generation/
+server/workflows/oms/schemas/image_generation/
 ├── sora_schema.json
 ├── phoenix_schema.json
 ├── leonardo_schema.json
@@ -161,11 +161,11 @@ modular/workflows/oms/schemas/image_generation/
 #### Step 3 (Video Generation)
 
 **Create shared instructions**:
-`modular/workflows/oms/prompts/video_generation/_shared_instructions.txt`
+`server/workflows/oms/prompts/video_generation/_shared_instructions.txt`
 
 **Split group instructions**:
 ```
-modular/workflows/oms/prompts/video_generation/
+server/workflows/oms/prompts/video_generation/
 ├── _shared_instructions.txt
 ├── motion_2_0_instructions.txt
 └── midjourney_animate_instructions.txt
@@ -173,7 +173,7 @@ modular/workflows/oms/prompts/video_generation/
 
 **Split group schemas**:
 ```
-modular/workflows/oms/schemas/video_generation/
+server/workflows/oms/schemas/video_generation/
 ├── motion_2_0_schema.json
 └── midjourney_animate_schema.json
 ```

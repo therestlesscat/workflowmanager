@@ -1,5 +1,5 @@
 """
-Modular Workflow Engine
+Workflow Engine
 
 Core engine for executing JSON-defined workflows with pluggable modules.
 """

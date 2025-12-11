@@ -18,7 +18,7 @@ import sys
 import os
 import argparse
 
-# Add modular to path
+# Add project root to path
 sys.path.insert(0, os.path.dirname(__file__))
 
 from tui import run_workflow_cli

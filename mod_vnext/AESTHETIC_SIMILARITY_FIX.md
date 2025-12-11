@@ -6,7 +6,7 @@ The aesthetic history similarity detection stopped working correctly after switc
 
 ## Root Cause
 
-The `config` section in `modular/workflows/oms/history/aesthetic_history.json` had incorrect similarity thresholds:
+The `config` section in `server/workflows/oms/history/aesthetic_history.json` had incorrect similarity thresholds:
 
 ```json
 "config": {
@@ -18,7 +18,7 @@ The `config` section in `modular/workflows/oms/history/aesthetic_history.json` h
 
 ### How Similarity Detection Works
 
-The system uses a **cascading similarity check** (see `modular/modules/history/aesthetic_history.py:628-715`):
+The system uses a **cascading similarity check** (see `server/modules/history/aesthetic_history.py:628-715`):
 
 1. **Title similarity** must pass threshold (0.85 = 85% similar)
 2. **Description similarity** must pass threshold (should be 0.6 = 60% similar)
@@ -70,11 +70,11 @@ The similarity thresholds are stored in `aesthetic_history.json` config section.
 
 ## Related Files
 
-- **Module**: `modular/modules/history/aesthetic_history.py`
-- **Config**: `modular/workflows/oms/history/aesthetic_history.json` (config section at end)
-- **Embeddings**: `modular/workflows/oms/history/aesthetic_history_embeddings.pkl`
+- **Module**: `server/modules/history/aesthetic_history.py`
+- **Config**: `server/workflows/oms/history/aesthetic_history.json` (config section at end)
+- **Embeddings**: `server/workflows/oms/history/aesthetic_history_embeddings.pkl`
 - **Test Script**: `test_aesthetic_similarity.py`
-- **Workflow**: `modular/workflows/oms/workflow_v2.json` (loads history at step 1)
+- **Workflow**: `server/workflows/oms/workflow_v2.json` (loads history at step 1)
 
 ## Testing
 

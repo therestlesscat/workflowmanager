@@ -530,7 +530,7 @@ def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
     """Convert API response dict to engine InteractionRequest.
 
     Directly converts dict from API response to contracts dataclass,
-    avoiding any imports from modular/api.
+    avoiding any imports from server/api.
     """
     # Map string interaction type to engine enum
     type_str = data.get("interaction_type", "text_input")
