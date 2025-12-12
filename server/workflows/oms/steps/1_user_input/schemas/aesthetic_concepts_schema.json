@@ -25,7 +25,14 @@
                 },
                 "category": {
                   "type": "string",
-                  "enum": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+                  "enum": [
+                    "setting",
+                    "atmosphere",
+                    "subject_action",
+                    "object",
+                    "subject_type",
+                    "visual_style"
+                  ],
                   "description": "Category of the keyword"
                 },
                 "weight": {
@@ -33,7 +40,11 @@
                   "description": "Importance weight 1-100 (100 = core defining concept, 50 = supporting element)"
                 }
               },
-              "required": ["keyword", "category", "weight"],
+              "required": [
+                "keyword",
+                "category",
+                "weight"
+              ],
               "additionalProperties": false
             }
           },
@@ -80,7 +91,14 @@
                       },
                       "category": {
                         "type": "string",
-                        "enum": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
+                        "enum": [
+                          "setting",
+                          "atmosphere",
+                          "subject_action",
+                          "object",
+                          "subject_type",
+                          "visual_style"
+                        ],
                         "description": "Category of the keyword"
                       },
                       "weight": {
@@ -88,7 +106,11 @@
                         "description": "Importance weight 1-100 (100 = core defining concept, 50 = supporting element)"
                       }
                     },
-                    "required": ["keyword", "category", "weight"],
+                    "required": [
+                      "keyword",
+                      "category",
+                      "weight"
+                    ],
                     "additionalProperties": false
                   }
                 },

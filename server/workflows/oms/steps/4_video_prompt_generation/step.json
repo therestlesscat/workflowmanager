@@ -28,8 +28,8 @@
       "module_id": "user.select",
       "inputs": {
         "data": {
-          "planned": "$state.scene_summary.scene_summary.animation_plan",
-          "detected": "$state.image_analysis.motion_elements.detected_elements"
+          "planned": "{{ state.scene_summary.scene_summary.animation_plan }}",
+          "detected": "{{ state.image_analysis.motion_elements.detected_elements }}"
         },
         "schema": {
           "$ref": "schemas/motion_anchors_display_schema.json",
@@ -47,7 +47,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$step.model_groups",
+        "data": "{{ step.model_groups }}",
         "schema": {
           "$ref": "../2_prompt_generation/schemas/model_groups_display_schema.json",
           "type": "json"
@@ -65,8 +65,8 @@
       "module_id": "prompt.build_grouped_prompt",
       "inputs": {
         "shared_instructions_path": "steps/4_video_prompt_generation/prompts/_shared_instructions.txt",
-        "data": "$step.model_groups",
-        "selected_indices": "$state.selected_video_groups"
+        "data": "{{ step.model_groups }}",
+        "selected_indices": "{{ state.selected_video_groups }}"
       },
       "outputs_to_state": {
         "merged_prompt": "dynamic_video_system_prompt"
@@ -76,8 +76,8 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
-        "data": "$step.model_groups",
-        "selected_indices": "$state.selected_video_groups"
+        "data": "{{ step.model_groups }}",
+        "selected_indices": "{{ state.selected_video_groups }}"
       },
       "outputs_to_state": {
         "merged_schema": "dynamic_video_schema"
@@ -93,7 +93,7 @@
         },
         "input": [
           {
-            "content": "$state.image_path",
+            "content": "{{ state.image_path }}",
             "type": "image"
           },
           {
@@ -101,9 +101,9 @@
             "type": "text"
           }
         ],
-        "output_schema": "$state.dynamic_video_schema",
+        "output_schema": "{{ state.dynamic_video_schema }}",
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -116,11 +116,11 @@
             "type": "jinja2"
           },
           {
-            "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n$state.image_analysis.motion_elements.all_potential_elements",
+            "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n{{ state.image_analysis.motion_elements.all_potential_elements }}",
             "type": "state"
           },
           {
-            "content": "$state.dynamic_video_system_prompt",
+            "content": "{{ state.dynamic_video_system_prompt }}",
             "type": "state"
           }
         ],
@@ -134,12 +134,21 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
-        "selected_indices": "$state.selected_video_groups",
+        "selected_indices": "{{ state.selected_video_groups }}",
         "schema_paths": {
-          "motion_2_0": {"$ref": "schemas/motion_2_0_display_schema.json", "type": "json"},
-          "midjourney_animate": {"$ref": "schemas/midjourney_animate_display_schema.json", "type": "json"}
+          "motion_2_0": {
+            "$ref": "schemas/motion_2_0_display_schema.json",
+            "type": "json"
+          },
+          "midjourney_animate": {
+            "$ref": "schemas/midjourney_animate_display_schema.json",
+            "type": "json"
+          }
         },
-        "wrapper_schema": {"$ref": "schemas/video_prompts_display_wrapper_schema.json", "type": "json"}
+        "wrapper_schema": {
+          "$ref": "schemas/video_prompts_display_wrapper_schema.json",
+          "type": "json"
+        }
       },
       "outputs_to_state": {
         "merged_schema": "dynamic_video_display_schema"
@@ -149,8 +158,8 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.video_prompts",
-        "schema": "$state.dynamic_video_display_schema",
+        "data": "{{ state.video_prompts }}",
+        "schema": "{{ state.dynamic_video_display_schema }}",
         "prompt": "Generated Video Prompts",
         "mode": "review"
       },
@@ -216,7 +225,7 @@
     {
       "module_id": "io.save_json",
       "inputs": {
-        "data": "$state.video_prompts",
+        "data": "{{ state.video_prompts }}",
         "file_path": "video_prompts.json"
       }
     }

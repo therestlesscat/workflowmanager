@@ -21,8 +21,8 @@
               "type": "text"
             },
             "variables": {
-              "user_input": "$state.user_input",
-              "theme": "$state.theme"
+              "user_input": "{{ state.user_input }}",
+              "theme": "{{ state.theme }}"
             },
             "output_schema": {
               "$ref": "schemas/test_schema.json",
@@ -38,8 +38,8 @@
           "module_id": "display.print_json",
           "inputs": {
             "data": {
-              "rendered_prompt": "$state.test_prompt",
-              "schema": "$state.test_schema"
+              "rendered_prompt": "{{ state.test_prompt }}",
+              "schema": "{{ state.test_schema }}"
             },
             "title": "Test Results"
           }

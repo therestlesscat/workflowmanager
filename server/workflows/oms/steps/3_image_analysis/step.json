@@ -54,7 +54,7 @@
         },
         "input": [
           {
-            "content": "$state.image_path",
+            "content": "{{ state.image_path }}",
             "type": "image"
           },
           {
@@ -67,7 +67,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -85,7 +85,7 @@
     {
       "module_id": "io.save_json",
       "inputs": {
-        "data": "$state.image_analysis",
+        "data": "{{ state.image_analysis }}",
         "file_path": "image_analysis.json"
       }
     }

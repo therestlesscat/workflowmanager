@@ -39,7 +39,7 @@ if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)
 
 from engine.module_registry import ModuleRegistry
-from engine.parameter_resolver import ParameterResolver
+from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
 from engine.module_interface import (
     InteractiveModule,
     ExecutableModule,
@@ -117,12 +117,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 self.db.reset_workflow(existing["workflow_id"])
                 workflow_id = existing["workflow_id"]
                 is_new = False
+                # Get template_id for existing workflow
+                _, workflow_template_id = self.db.get_or_create_workflow_version(workflow_path, workflow_template_name)
             else:
-                workflow_id, is_new = self.db.get_or_create_workflow(
+                workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
                     project_path, workflow_name, workflow_path, workflow_template_name
                 )
         else:
-            workflow_id, is_new = self.db.get_or_create_workflow(
+            workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
                 project_path, workflow_name, workflow_path, workflow_template_name
             )
 
@@ -141,6 +143,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'workflow_dir': os.path.dirname(os.path.abspath(workflow_path)),
             'workflow_path': os.path.abspath(workflow_path),
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
+            'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -627,6 +630,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Create context
         workflow_template_name = services.get('workflow_template_name')
+        workflow_template_id = services.get('workflow_template_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -636,6 +640,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_dir=workflow_dir,
             workflow_path=workflow_path,
             workflow_template_name=workflow_template_name,
+            workflow_template_id=workflow_template_id,
             logger=self.logger
         )
         context.cancel_event = cancel_event  # For streaming cancellation support
@@ -826,6 +831,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         )
 
         workflow_template_name = services.get('workflow_template_name')
+        workflow_template_id = services.get('workflow_template_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -835,6 +841,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_dir=workflow_dir,
             workflow_path=workflow_path,
             workflow_template_name=workflow_template_name,
+            workflow_template_id=workflow_template_id,
             logger=self.logger
         )
         context.current_module_name = module_name
@@ -1212,6 +1219,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if not workflow_template_name:
             raise ValueError(f"Workflow JSON missing 'workflow_id' field: {workflow_path}")
 
+        # Get workflow_template_id for db.query context filtering
+        _, workflow_template_id = self.db.get_or_create_workflow_version(workflow_path, workflow_template_name)
+
         # Reload ai_config from stored path (using _load_ai_config to handle api_key_file)
         ai_config = {}
         ai_config_path = workflow.get('ai_config_path')
@@ -1233,6 +1243,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'workflow_dir': os.path.dirname(workflow_path),
             'workflow_path': workflow_path,
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
+            'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 

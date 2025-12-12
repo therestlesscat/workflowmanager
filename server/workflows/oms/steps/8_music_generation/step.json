@@ -18,7 +18,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -40,7 +40,7 @@
     {
       "module_id": "io.save_json",
       "inputs": {
-        "data": "$state.music_options_response",
+        "data": "{{ state.music_options_response }}",
         "file_path": ".temp_music_options.json"
       },
       "outputs_to_state": {
@@ -50,7 +50,7 @@
     {
       "module_id": "io.load_json",
       "inputs": {
-        "file_path": "$state.temp_music_options_path"
+        "file_path": "{{ state.temp_music_options_path }}"
       },
       "outputs_to_state": {
         "data": "music_options_parsed"
@@ -82,7 +82,7 @@
               "description": "Light cello and violin blend, gradual emotional rise."
             }
           ],
-          "$state.music_options_parsed.dynamic_options"
+          "{{ state.music_options_parsed.dynamic_options }}"
         ]
       },
       "outputs_to_state": {
@@ -92,7 +92,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.all_music_options",
+        "data": "{{ state.all_music_options }}",
         "schema": {
           "$ref": "schemas/music_options_display_schema.json",
           "type": "json"
@@ -122,7 +122,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -145,7 +145,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.elevenlabs_prompts_response",
+        "data": "{{ state.elevenlabs_prompts_response }}",
         "schema": {
           "type": "object",
           "display_mode": "review",
@@ -231,12 +231,12 @@
               "description": "Light cello and violin blend, gradual emotional rise."
             }
           ],
-          "dynamic_options": "$state.music_options_parsed.dynamic_options",
-          "selected_option_index": "$state.selected_music_option_index",
-          "selected_option": "$state.selected_music_option",
-          "track_title": "$state.elevenlabs_prompts_response.track_title",
-          "elevenlabs_prompt_technical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_technical",
-          "elevenlabs_prompt_theatrical": "$state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical"
+          "dynamic_options": "{{ state.music_options_parsed.dynamic_options }}",
+          "selected_option_index": "{{ state.selected_music_option_index }}",
+          "selected_option": "{{ state.selected_music_option }}",
+          "track_title": "{{ state.elevenlabs_prompts_response.track_title }}",
+          "elevenlabs_prompt_technical": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_technical }}",
+          "elevenlabs_prompt_theatrical": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical }}"
         },
         "file_path": "music_generation.json"
       }

@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from engine.state_manager import StateManager
-from engine.parameter_resolver import ParameterResolver
+from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
 from engine.module_registry import ModuleRegistry
 
 

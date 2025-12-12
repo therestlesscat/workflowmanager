@@ -54,11 +54,11 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
-            "content": "$state.image_path",
+            "content": "{{ state.image_path }}",
             "type": "image",
             "cache_ttl": 10800
           },
@@ -76,7 +76,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.text_color_combinations",
+        "data": "{{ state.text_color_combinations }}",
         "schema": {
           "$ref": "schemas/color_display_schema.json",
           "type": "json"
@@ -94,9 +94,9 @@
       "module_id": "io.save_json",
       "inputs": {
         "data": {
-          "all_combinations": "$state.text_color_combinations",
-          "text_placement": "$state.text_placement",
-          "selected_indices": "$state.selected_color_indices"
+          "all_combinations": "{{ state.text_color_combinations }}",
+          "text_placement": "{{ state.text_placement }}",
+          "selected_indices": "{{ state.selected_color_indices }}"
         },
         "file_path": "text_color_combinations.json"
       }

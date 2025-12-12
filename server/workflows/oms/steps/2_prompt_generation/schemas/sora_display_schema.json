@@ -10,8 +10,16 @@
           "display": true,
           "display_label": "Sora",
           "properties": {
-            "sora_1": {"type": "string", "display": true, "display_label": "Sora 1.0"},
-            "sora_2": {"type": "string", "display": true, "display_label": "Sora 2.0"}
+            "sora_1": {
+              "type": "string",
+              "display": true,
+              "display_label": "Sora 1.0"
+            },
+            "sora_2": {
+              "type": "string",
+              "display": true,
+              "display_label": "Sora 2.0"
+            }
           }
         }
       }

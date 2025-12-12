@@ -16,12 +16,36 @@
               "display_label": "Prompt A (Weighted)",
               "display_format": "Art style: anime/ghibli/lofi style, cel shading. {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
               "properties": {
-                "subject": {"type": "string", "display": true, "display_label": "Subject"},
-                "environment": {"type": "string", "display": true, "display_label": "Environment"},
-                "objects": {"type": "string", "display": true, "display_label": "Objects"},
-                "motion": {"type": "string", "display": true, "display_label": "Motion"},
-                "atmosphere": {"type": "string", "display": true, "display_label": "Atmosphere"},
-                "particles": {"type": "string", "display": true, "display_label": "Particles"}
+                "subject": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Subject"
+                },
+                "environment": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Environment"
+                },
+                "objects": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Objects"
+                },
+                "motion": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Motion"
+                },
+                "atmosphere": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Atmosphere"
+                },
+                "particles": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Particles"
+                }
               }
             },
             "prompt_b": {
@@ -30,16 +54,50 @@
               "display_label": "Prompt B (Weighted)",
               "display_format": "Art style: anime/ghibli/lofi style, cel shading. {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
               "properties": {
-                "subject": {"type": "string", "display": true, "display_label": "Subject"},
-                "environment": {"type": "string", "display": true, "display_label": "Environment"},
-                "objects": {"type": "string", "display": true, "display_label": "Objects"},
-                "motion": {"type": "string", "display": true, "display_label": "Motion"},
-                "atmosphere": {"type": "string", "display": true, "display_label": "Atmosphere"},
-                "particles": {"type": "string", "display": true, "display_label": "Particles"}
+                "subject": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Subject"
+                },
+                "environment": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Environment"
+                },
+                "objects": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Objects"
+                },
+                "motion": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Motion"
+                },
+                "atmosphere": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Atmosphere"
+                },
+                "particles": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Particles"
+                }
               }
             },
-            "prompt_a_prose": {"type": "string", "display": true, "display_label": "Prompt A (Prose)", "display_format": "{{ value | replace('\\n', ' ') }}"},
-            "prompt_b_prose": {"type": "string", "display": true, "display_label": "Prompt B (Prose)", "display_format": "{{ value | replace('\\n', ' ') }}"}
+            "prompt_a_prose": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt A (Prose)",
+              "display_format": "{{ value | replace('\\n', ' ') }}"
+            },
+            "prompt_b_prose": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt B (Prose)",
+              "display_format": "{{ value | replace('\\n', ' ') }}"
+            }
           }
         }
       }

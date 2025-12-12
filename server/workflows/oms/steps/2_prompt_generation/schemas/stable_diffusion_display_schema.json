@@ -10,9 +10,21 @@
           "display": true,
           "display_label": "Stable Diffusion",
           "properties": {
-            "prompt_a": {"type": "string", "display": true, "display_label": "Prompt A"},
-            "prompt_b": {"type": "string", "display": true, "display_label": "Prompt B"},
-            "prompt_c": {"type": "string", "display": true, "display_label": "Prompt C"}
+            "prompt_a": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt A"
+            },
+            "prompt_b": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt B"
+            },
+            "prompt_c": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt C"
+            }
           }
         }
       }

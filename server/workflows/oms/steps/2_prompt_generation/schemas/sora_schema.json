@@ -17,14 +17,21 @@
               "description": "Prompt for Sora 2.0"
             }
           },
-          "required": ["sora_1", "sora_2"],
+          "required": [
+            "sora_1",
+            "sora_2"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["sora"],
+      "required": [
+        "sora"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["prompts"],
+  "required": [
+    "prompts"
+  ],
   "additionalProperties": false
 }

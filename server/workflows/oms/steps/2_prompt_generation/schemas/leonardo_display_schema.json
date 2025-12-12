@@ -10,8 +10,16 @@
           "display": true,
           "display_label": "Leonardo",
           "properties": {
-            "phoenix_1_0": {"type": "string", "display": true, "display_label": "Phoenix 1.0"},
-            "anime_xl": {"type": "string", "display": true, "display_label": "Anime XL"}
+            "phoenix_1_0": {
+              "type": "string",
+              "display": true,
+              "display_label": "Phoenix 1.0"
+            },
+            "anime_xl": {
+              "type": "string",
+              "display": true,
+              "display_label": "Anime XL"
+            }
           }
         }
       }

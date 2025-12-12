@@ -14,13 +14,59 @@ Generate 6 distinct aesthetic concepts following the REQUIRED CATEGORY DISTRIBUT
 
 The goal is to create fresh, visually rich, animation-friendly aesthetics for short, looping positive-thinking / emotional videos, while avoiding repetition of previously used ideas.
 
-DO NOT include aesthetics or ideas containing the following keywords or concept clusters:
-{{ state.keyword_exclusion_list | join(',') }}
+You will receive TWO weighted keyword groups in the format:
 
-Interpret the keyword exclusion list SEMANTICALLY, not just literally:
-- Treat it as a list of overused ideas and clusters.
-- Avoid any aesthetic or idea whose core setting, atmosphere, subject_action, or key objects are too similar to items in this list, even if you describe them with different words or synonyms.
-- When in doubt, change the setting, core metaphor, or main object anchors so the concept clearly feels new.
+Critically prohibited keywords (total weight: X),
+keyword_a:W_a, keyword_b:W_b, ...
+
+Optionally prohibited keywords (total weight: Y),
+keyword_c:W_c, keyword_d:W_d, ...
+
+Each keyword has an associated weight. Higher weight means higher priority to avoid that concept.
+
+INTERPRETATION RULES (CRITICAL):
+
+1. Critically prohibited keywords
+   - Treat EVERY critically prohibited keyword as a hard semantic ban.
+   - Do NOT include aesthetics or ideas whose core concept, setting, atmosphere, subject_action, or key objects are equivalent to, or strong synonyms of, ANY critically prohibited keyword.
+   - This applies even if you rephrase or rename the concept.
+   - If you find yourself about to use a critically prohibited concept, you MUST change:
+     • the setting, or
+     • the core metaphor, or
+     • the primary object anchors, or
+     • the emotional frame
+     so that the idea is clearly different from that concept cluster.
+
+2. Optionally prohibited keywords
+   - These are “strongly discouraged” concepts, but not absolute bans.
+   - You should actively try to AVOID using them, especially those with higher weights.
+   - Only use an optionally prohibited keyword (or its close synonym) if:
+     • it is necessary to satisfy the required aesthetic_type / has_person distribution, OR
+     • it is clearly the best way to preserve novelty and clarity.
+   - If you MUST use an optionally prohibited concept:
+     • keep its influence minimal and non-central,
+     • do NOT make it the core defining hook for the aesthetic or idea,
+     • prefer lower-weight optional keywords over higher-weight ones.
+
+3. Semantic interpretation
+   - You MUST interpret both critical and optional keyword groups SEMANTICALLY, not just literally.
+   - If a keyword is “sunrise_meadow” with high weight, you must also avoid “dawn field”, “golden morning grass”, etc. as core ideas in the same cluster.
+   - When in doubt, treat high-weight critical keywords as “absolutely no” and high-weight optional keywords as “almost never, except in edge cases where structure demands it”.
+
+4. Priority and conflicts
+   - Critically prohibited keywords ALWAYS override optional keywords and any other considerations.
+   - If any conflict arises between a critically prohibited keyword and other instructions, you MUST obey the critical prohibition and find a different creative solution.
+
+Use the weights to prioritize avoidance:
+- First, avoid all critical keywords completely.
+- Second, avoid higher-weight optional keywords more aggressively than lower-weight ones.
+- Third, ensure that any optional keyword that slips through is not a core defining element of the aesthetic or idea.
+
+Critically prohibited keywords (total weight: {{ state.keyword_query_results_selected | sum(attribute='total_weight') }}),
+{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}
+
+Optionally prohibited keywords (total weight: {{ state.keyword_query_results_generated | sum(attribute='total_weight') }}),
+{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}
 
 In addition, by default (unless explicitly requested in {{ state.user_direction_section }}), avoid the most common positive-thinking / cozy / mindful tropes (e.g., generic sunrise scenes, simple "cozy mug by window" setups, lantern/fairy-light clichés) and aim for at least ~70% of the concepts and ideas to feel uncommon or surprising for the genre.
 

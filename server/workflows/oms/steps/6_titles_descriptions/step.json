@@ -17,7 +17,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -39,7 +39,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.titles_descriptions_response.titles",
+        "data": "{{ state.titles_descriptions_response.titles }}",
         "schema": {
           "$ref": "schemas/titles_display_schema.json",
           "type": "json"
@@ -56,7 +56,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.titles_descriptions_response",
+        "data": "{{ state.titles_descriptions_response }}",
         "schema": {
           "$ref": "schemas/descriptions_display_schema.json",
           "type": "json"
@@ -74,8 +74,8 @@
       "module_id": "io.save_json",
       "inputs": {
         "data": {
-          "titles": "$state.titles_descriptions_response.titles",
-          "descriptions": "$state.titles_descriptions_response.descriptions"
+          "titles": "{{ state.titles_descriptions_response.titles }}",
+          "descriptions": "{{ state.titles_descriptions_response.descriptions }}"
         },
         "file_path": "titles_descriptions.json"
       }

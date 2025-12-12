@@ -10,12 +10,36 @@
           "display": true,
           "display_label": "Midjourney Animate",
           "properties": {
-            "prompt_a": {"type": "string", "display": true, "display_label": "Prompt A"},
-            "negative_a": {"type": "string", "display": true, "display_label": "Negative A"},
-            "prompt_b": {"type": "string", "display": true, "display_label": "Prompt B"},
-            "negative_b": {"type": "string", "display": true, "display_label": "Negative B"},
-            "prompt_full": {"type": "string", "display": true, "display_label": "Full Prompt"},
-            "negative_full": {"type": "string", "display": true, "display_label": "Negative (Full)"}
+            "prompt_a": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt A"
+            },
+            "negative_a": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative A"
+            },
+            "prompt_b": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt B"
+            },
+            "negative_b": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative B"
+            },
+            "prompt_full": {
+              "type": "string",
+              "display": true,
+              "display_label": "Full Prompt"
+            },
+            "negative_full": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative (Full)"
+            }
           }
         }
       }

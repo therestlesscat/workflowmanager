@@ -48,7 +48,15 @@
           "description": "Lighting characteristics (e.g., 'soft ambient glow', 'harsh streetlights', 'diffused daylight')"
         }
       },
-      "required": ["setting", "time_of_day", "location_type", "key_subjects", "dominant_colors", "atmosphere", "lighting"],
+      "required": [
+        "setting",
+        "time_of_day",
+        "location_type",
+        "key_subjects",
+        "dominant_colors",
+        "atmosphere",
+        "lighting"
+      ],
       "additionalProperties": false
     },
     "motion_elements": {
@@ -74,7 +82,11 @@
                 "description": "Where in the image this element is located"
               }
             },
-            "required": ["element", "motion_type", "location"],
+            "required": [
+              "element",
+              "motion_type",
+              "location"
+            ],
             "additionalProperties": false
           },
           "minItems": 3,
@@ -91,10 +103,16 @@
           "maxItems": 20
         }
       },
-      "required": ["detected_elements", "all_potential_elements"],
+      "required": [
+        "detected_elements",
+        "all_potential_elements"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["environment", "motion_elements"],
+  "required": [
+    "environment",
+    "motion_elements"
+  ],
   "additionalProperties": false
 }

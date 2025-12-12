@@ -300,8 +300,7 @@ class KeywordHistoryModule(ExecutableModule):
                 raise ModuleExecutionError(self.module_id, "context.workflow_template_name is required for keyword history")
 
             now = datetime.now()
-            expires = (now + timedelta(days=expiry_days)).isoformat()
-            now_str = now.isoformat()
+            expires = now + timedelta(days=expiry_days)
             keywords_updated = set()
 
             # Extract keywords from all aesthetics and ideas
@@ -312,7 +311,7 @@ class KeywordHistoryModule(ExecutableModule):
                     weight = kw_data.get('weight', 50)
                     category = kw_data.get('category')
                     if keyword:
-                        db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
+                        db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now, expires, category)
                         keywords_updated.add(keyword)
 
                 # Idea-level keywords
@@ -322,7 +321,7 @@ class KeywordHistoryModule(ExecutableModule):
                         weight = kw_data.get('weight', 50)
                         category = kw_data.get('category')
                         if keyword:
-                            db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now_str, expires, category)
+                            db.update_keyword(workflow_template_name, step_id, module_name, keyword, weight, 'generated', now, expires, category)
                             keywords_updated.add(keyword)
 
             context.logger.info(f"Saved {len(keywords_updated)} keywords from aesthetics")
@@ -360,8 +359,7 @@ class KeywordHistoryModule(ExecutableModule):
                 raise ModuleExecutionError(self.module_id, "context.workflow_template_name is required for keyword history")
 
             now = datetime.now()
-            expires = (now + timedelta(days=expiry_days)).isoformat()
-            now_str = now.isoformat()
+            expires = now + timedelta(days=expiry_days)
             keywords_updated = set()
 
             # Collect keywords from selected aesthetic
@@ -383,7 +381,7 @@ class KeywordHistoryModule(ExecutableModule):
             for kw_entry in keywords_to_update:
                 keyword = kw_entry['keyword']
                 category = kw_entry['category']
-                db.update_keyword_to_selected(workflow_template_name, step_id, module_name, keyword, now_str, expires, category)
+                db.update_keyword_to_selected(workflow_template_name, step_id, module_name, keyword, now, expires, category)
                 keywords_updated.add(keyword)
 
             context.logger.info(
