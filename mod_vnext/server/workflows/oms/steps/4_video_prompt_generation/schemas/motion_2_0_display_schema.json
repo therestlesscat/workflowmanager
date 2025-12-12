@@ -10,17 +10,61 @@
           "display": true,
           "display_label": "Motion 2.0",
           "properties": {
-            "prompt_a": {"type": "string", "display": true, "display_label": "Prompt A"},
-            "prompt_a_standalone": {"type": "string", "display": true, "display_label": "Prompt A (Standalone)"},
-            "negative_a": {"type": "string", "display": true, "display_label": "Negative A"},
-            "prompt_b": {"type": "string", "display": true, "display_label": "Prompt B"},
-            "prompt_b_standalone": {"type": "string", "display": true, "display_label": "Prompt B (Standalone)"},
-            "negative_b": {"type": "string", "display": true, "display_label": "Negative B"},
-            "prompt_c": {"type": "string", "display": true, "display_label": "Prompt C"},
-            "prompt_c_standalone": {"type": "string", "display": true, "display_label": "Prompt C (Standalone)"},
-            "negative_c": {"type": "string", "display": true, "display_label": "Negative C"},
-            "prompt_full": {"type": "string", "display": true, "display_label": "Full Prompt"},
-            "negative_full": {"type": "string", "display": true, "display_label": "Negative (Full)"}
+            "prompt_a": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt A"
+            },
+            "prompt_a_standalone": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt A (Standalone)"
+            },
+            "negative_a": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative A"
+            },
+            "prompt_b": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt B"
+            },
+            "prompt_b_standalone": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt B (Standalone)"
+            },
+            "negative_b": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative B"
+            },
+            "prompt_c": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt C"
+            },
+            "prompt_c_standalone": {
+              "type": "string",
+              "display": true,
+              "display_label": "Prompt C (Standalone)"
+            },
+            "negative_c": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative C"
+            },
+            "prompt_full": {
+              "type": "string",
+              "display": true,
+              "display_label": "Full Prompt"
+            },
+            "negative_full": {
+              "type": "string",
+              "display": true,
+              "display_label": "Negative (Full)"
+            }
           }
         }
       }

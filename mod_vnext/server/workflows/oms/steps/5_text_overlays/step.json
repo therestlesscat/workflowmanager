@@ -18,7 +18,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": [
           {
@@ -45,7 +45,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.text_sets_response",
+        "data": "{{ state.text_sets_response }}",
         "schema": {
           "$ref": "schemas/paragraph_display_schema.json",
           "type": "json"
@@ -63,8 +63,8 @@
       "module_id": "io.save_json",
       "inputs": {
         "data": {
-          "text_sets": "$state.text_sets_response.text_sets",
-          "selected_indices": "$state.selected_paragraph_indices"
+          "text_sets": "{{ state.text_sets_response.text_sets }}",
+          "selected_indices": "{{ state.selected_paragraph_indices }}"
         },
         "file_path": "narrative_text_overlays.json"
       }

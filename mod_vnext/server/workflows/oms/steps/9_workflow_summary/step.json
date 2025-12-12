@@ -66,7 +66,7 @@
     {
       "module_id": "io.write_text",
       "inputs": {
-        "content": "$state.workflow_summary_text",
+        "content": "{{ state.workflow_summary_text }}",
         "file_path": "workflow_summary.txt",
         "encoding": "utf-8",
         "save_to_project_root": true

@@ -17,14 +17,21 @@
               "description": "Prompt for Leonardo Anime XL model"
             }
           },
-          "required": ["phoenix_1_0", "anime_xl"],
+          "required": [
+            "phoenix_1_0",
+            "anime_xl"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["leonardo"],
+      "required": [
+        "leonardo"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["prompts"],
+  "required": [
+    "prompts"
+  ],
   "additionalProperties": false
 }

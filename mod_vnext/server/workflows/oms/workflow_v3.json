@@ -72,28 +72,96 @@
   },
   "status_display": {
     "fields": [
-      {"id": "duration", "label": "Duration", "value": "{{ state.duration_selection.video_duration }}s"},
-      {"id": "tones", "label": "Tones", "value": "{{ state.tone_selection | map(attribute='label') | join(', ') }}"},
-      {"id": "theme", "label": "Theme", "value": "{{ state.theme_selection.label }}"},
-      {"id": "brightness", "label": "Brightness", "value": "{{ state.brightness_level.label }}"},
-      {"id": "style", "label": "Style", "value": "{{ state.visual_style.label }}"},
-      {"id": "motion", "label": "Motion", "value": "{{ state.motion_strength.label }}"},
-      {"id": "aesthetic", "label": "Aesthetic", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_title }}{% endif %}"},
-      {"id": "aesthetic_desc", "label": "   Description", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_description }}{% endif %}"},
-      {"id": "aesthetic_visual", "label": "   Visual", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].visual_description }}{% endif %}"},
-      {"id": "idea", "label": "Idea", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].title }}{% endif %}"},
-      {"id": "idea_visual", "label": "   Visual", "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].visual_description }}{% endif %}"},
-      {"id": "step", "label": "Step", "value": "{{ current_step_name }}"}
+      {
+        "id": "duration",
+        "label": "Duration",
+        "value": "{{ state.duration_selection.video_duration }}s"
+      },
+      {
+        "id": "tones",
+        "label": "Tones",
+        "value": "{{ state.tone_selection | map(attribute='label') | join(', ') }}"
+      },
+      {
+        "id": "theme",
+        "label": "Theme",
+        "value": "{{ state.theme_selection.label }}"
+      },
+      {
+        "id": "brightness",
+        "label": "Brightness",
+        "value": "{{ state.brightness_level.label }}"
+      },
+      {
+        "id": "style",
+        "label": "Style",
+        "value": "{{ state.visual_style.label }}"
+      },
+      {
+        "id": "motion",
+        "label": "Motion",
+        "value": "{{ state.motion_strength.label }}"
+      },
+      {
+        "id": "aesthetic",
+        "label": "Aesthetic",
+        "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_title }}{% endif %}"
+      },
+      {
+        "id": "aesthetic_desc",
+        "label": "   Description",
+        "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].aesthetic_description }}{% endif %}"
+      },
+      {
+        "id": "aesthetic_visual",
+        "label": "   Visual",
+        "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].visual_description }}{% endif %}"
+      },
+      {
+        "id": "idea",
+        "label": "Idea",
+        "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].title }}{% endif %}"
+      },
+      {
+        "id": "idea_visual",
+        "label": "   Visual",
+        "value": "{% if state.selected_concept_indices %}{% set idx = state.selected_concept_indices %}{{ state.aesthetic_concepts_response[idx[0]][idx[1]].ideas[idx[2]].visual_description }}{% endif %}"
+      },
+      {
+        "id": "step",
+        "label": "Step",
+        "value": "{{ current_step_name }}"
+      }
     ],
     "layout": [
-      ["duration", "tones"],
-      ["theme", "brightness", "style", "motion"],
-      ["aesthetic"],
-      ["aesthetic_desc"],
-      ["aesthetic_visual"],
-      ["idea"],
-      ["idea_visual"],
-      ["step"]
+      [
+        "duration",
+        "tones"
+      ],
+      [
+        "theme",
+        "brightness",
+        "style",
+        "motion"
+      ],
+      [
+        "aesthetic"
+      ],
+      [
+        "aesthetic_desc"
+      ],
+      [
+        "aesthetic_visual"
+      ],
+      [
+        "idea"
+      ],
+      [
+        "idea_visual"
+      ],
+      [
+        "step"
+      ]
     ]
   },
   "config": {
@@ -115,8 +183,18 @@
       "selected_expiry_days": 10,
       "max_selected_keywords": 30,
       "max_generated_keywords": 50,
-      "categories": ["setting", "atmosphere", "subject_action", "object", "subject_type", "visual_style"],
-      "exclusion_categories": ["setting", "object"]
+      "categories": [
+        "setting",
+        "atmosphere",
+        "subject_action",
+        "object",
+        "subject_type",
+        "visual_style"
+      ],
+      "exclusion_categories": [
+        "setting",
+        "object"
+      ]
     },
     "aesthetic_history": {
       "default": {

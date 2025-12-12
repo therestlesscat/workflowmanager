@@ -59,7 +59,7 @@ class DatabaseHistoryMixin:
     # Workflow Versions (path-based, linked to templates)
     # =========================================================================
 
-    def get_or_create_workflow_version(self: "DatabaseProvider", workflow_path: str, workflow_template_name: str) -> str:
+    def get_or_create_workflow_version(self: "DatabaseProvider", workflow_path: str, workflow_template_name: str) -> tuple[str, str]:
         """
         Get or create a workflow version for a workflow path.
 
@@ -70,7 +70,7 @@ class DatabaseHistoryMixin:
             workflow_template_name: The workflow_id from workflow JSON
 
         Returns:
-            workflow_version_id (random ID like ver_xxxxxxxxxxxx)
+            Tuple of (workflow_version_id, workflow_template_id)
         """
         import os
         import uuid
@@ -82,7 +82,7 @@ class DatabaseHistoryMixin:
         # Check if version exists for this path
         existing = self.workflow_versions.find_one({"workflow_path": normalized_path})
         if existing:
-            return existing["workflow_version_id"]
+            return existing["workflow_version_id"], existing["workflow_template_id"]
 
         # Ensure template exists
         template_id = self.get_or_create_workflow_template(workflow_template_name)
@@ -95,7 +95,7 @@ class DatabaseHistoryMixin:
             "workflow_path": normalized_path,
             "created_at": datetime.utcnow()
         })
-        return version_id
+        return version_id, template_id
 
     def get_workflow_version_by_path(self: "DatabaseProvider", workflow_path: str) -> Optional[Dict[str, Any]]:
         """Get workflow version by path."""
@@ -275,8 +275,8 @@ class DatabaseHistoryMixin:
         keyword: str,
         weight: int,
         source: str,
-        last_used: str,
-        expires: str,
+        last_used: datetime,
+        expires: datetime,
         category: Optional[str] = None
     ):
         """
@@ -289,8 +289,8 @@ class DatabaseHistoryMixin:
             keyword: The keyword (lowercase)
             weight: Weight to add to total
             source: 'generated' or 'selected'
-            last_used: ISO timestamp
-            expires: ISO timestamp for expiry
+            last_used: datetime object
+            expires: datetime object for expiry
             category: Optional category
         """
         template_id = self.get_or_create_workflow_template(workflow_template_name)
@@ -324,8 +324,8 @@ class DatabaseHistoryMixin:
         step_id: str,
         module_name: str,
         keyword: str,
-        last_used: str,
-        expires: str,
+        last_used: datetime,
+        expires: datetime,
         category: Optional[str] = None
     ):
         """
@@ -336,8 +336,8 @@ class DatabaseHistoryMixin:
             step_id: Step identifier
             module_name: Module name
             keyword: The keyword (lowercase)
-            last_used: ISO timestamp
-            expires: ISO timestamp for expiry
+            last_used: datetime object
+            expires: datetime object for expiry
             category: Optional category
         """
         template_id = self.get_or_create_workflow_template(workflow_template_name)

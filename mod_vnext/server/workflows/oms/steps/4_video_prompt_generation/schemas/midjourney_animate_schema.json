@@ -43,10 +43,14 @@
           "additionalProperties": false
         }
       },
-      "required": ["midjourney_animate"],
+      "required": [
+        "midjourney_animate"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["prompts"],
+  "required": [
+    "prompts"
+  ],
   "additionalProperties": false
 }

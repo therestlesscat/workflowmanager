@@ -10,6 +10,9 @@
       "description": "Test count field"
     }
   },
-  "required": ["result", "count"],
+  "required": [
+    "result",
+    "count"
+  ],
   "additionalProperties": false
 }

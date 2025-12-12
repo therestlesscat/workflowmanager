@@ -5862,7 +5862,7 @@
         {
           "addon_id": "addons.compatibility",
           "inputs": {
-            "source": "$state.tone_selection",
+            "source": "{{ state.tone_selection }}",
             "colors": [
               {
                 "min": 95,
@@ -6343,8 +6343,8 @@
           "addon_id": "addons.compatibility",
           "inputs": {
             "source": [
-              "$state.tone_selection",
-              "$state.theme_selection"
+              "{{ state.tone_selection }}",
+              "{{ state.theme_selection }}"
             ],
             "colors": [
               {
@@ -6842,9 +6842,9 @@
           "addon_id": "addons.compatibility",
           "inputs": {
             "source": [
-              "$state.tone_selection",
-              "$state.theme_selection",
-              "$state.brightness_level"
+              "{{ state.tone_selection }}",
+              "{{ state.theme_selection }}",
+              "{{ state.brightness_level }}"
             ],
             "colors": [
               {
@@ -7330,10 +7330,10 @@
           "addon_id": "addons.compatibility",
           "inputs": {
             "source": [
-              "$state.tone_selection",
-              "$state.theme_selection",
-              "$state.brightness_level",
-              "$state.visual_style"
+              "{{ state.tone_selection }}",
+              "{{ state.theme_selection }}",
+              "{{ state.brightness_level }}",
+              "{{ state.visual_style }}"
             ],
             "colors": [
               {
@@ -7386,8 +7386,8 @@
     {
       "module_id": "transform.conditional_text",
       "inputs": {
-        "condition_value": "$state.user_direction",
-        "text_if_not_empty": "- User Direction: $$state.condition_value\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+        "condition_value": "{{ state.user_direction }}",
+        "text_if_not_empty": "- User Direction: {{ state.condition_value }}\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
         "text_if_empty": ""
       },
       "outputs_to_state": {
@@ -7395,23 +7395,90 @@
       }
     },
     {
-      "module_id": "history.keyword_history",
+      "module_id": "db.query",
       "inputs": {
-        "mode": "load",
-        "source_step_id": "user_input",
-        "source_module_name": "save_keywords",
-        "selected_expiry_days": "$config.keyword_history.selected_expiry_days",
-        "generated_expiry_days": "$config.keyword_history.generated_expiry_days",
-        "max_selected_keywords": "$config.keyword_history.max_selected_keywords",
-        "max_generated_keywords": "$config.keyword_history.max_generated_keywords",
-        "exclusion_categories": "$config.keyword_history.exclusion_categories"
+        "table_schema": "keyword_history",
+        "query": {
+          "filter": {
+            "step_id": "user_input",
+            "module_name": "save_keywords",
+            "category": {
+              "$in": "{{ config.keyword_history.exclusion_categories }}"
+            },
+            "source": "generated",
+            "$expr": {
+              "$gte": [
+                "$last_used",
+                { "$dateSubtract": { "startDate": "$$NOW", "unit": "day", "amount": 7 } }
+              ]
+            }
+          },
+          "fields": [
+            "keyword",
+            "category",
+            "total_weight",
+            "source"
+          ],
+          "sort": {
+            "total_weight": -1
+          },
+          "limit": 50
+        }
       },
       "outputs_to_state": {
-        "keyword_exclusion_list": "keyword_exclusion_list",
-        "keyword_stats": "keyword_stats",
-        "keyword_history": "keyword_history"
+        "results": "keyword_query_results_generated",
+        "count": "keyword_count"
       },
-      "name": "load_keywords"
+      "name": "load_keywords_generated"
+    },
+    {
+      "module_id": "db.query",
+      "inputs": {
+        "table_schema": "keyword_history",
+        "query": {
+          "filter": {
+            "step_id": "user_input",
+            "module_name": "save_keywords",
+            "category": {
+              "$in": "{{ config.keyword_history.exclusion_categories }}"
+            },
+            "source": "selected",
+            "$expr": {
+              "$gte": [
+                "$last_used",
+                { "$dateSubtract": { "startDate": "$$NOW", "unit": "day", "amount": 7 } }
+              ]
+            }
+          },
+          "fields": [
+            "keyword",
+            "category",
+            "total_weight",
+            "source"
+          ],
+          "sort": {
+            "total_weight": -1
+          },
+          "limit": 50
+        }
+      },
+      "outputs_to_state": {
+        "results": "keyword_query_results_selected",
+        "count": "keyword_count_selected"
+      },
+      "name": "load_keywords_2"
+    },
+    {
+      "module_id": "user.pause",
+      "inputs": {
+        "message": "Press Enter to continue to LLM call...",
+        "show_state": [
+          "keyword_count",
+          "keyword_count_selected"
+        ],
+        "jinja2_test": "Critically prohibited keywords (total weight: {{ state.keyword_query_results_selected | sum(attribute='total_weight') }}),\n{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}\n\nOptionally prohibited keywords (total weight: {{ state.keyword_query_results_generated | sum(attribute='total_weight') }}),\n{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}"
+      },
+      "name": "debug_keyword_query"
     },
     {
       "module_id": "api.llm",
@@ -7426,7 +7493,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": {
           "$ref": "prompts/aesthetic_concepts_generation_system.txt",
@@ -7443,8 +7510,8 @@
       "module_id": "history.keyword_history",
       "inputs": {
         "mode": "save_generated",
-        "aesthetics": "$state.aesthetic_concepts_response.aesthetic_concepts",
-        "generated_expiry_days": "$config.keyword_history.generated_expiry_days"
+        "aesthetics": "{{ state.aesthetic_concepts_response.aesthetic_concepts }}",
+        "generated_expiry_days": "{{ config.keyword_history.generated_expiry_days }}"
       },
       "outputs_to_state": {
         "saved_count": "keywords_saved_count"
@@ -7454,7 +7521,7 @@
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "$state.aesthetic_concepts_response",
+        "data": "{{ state.aesthetic_concepts_response }}",
         "schema": {
           "$ref": "schemas/aesthetic_display_schema.json",
           "type": "json"
@@ -7488,9 +7555,9 @@
       "module_id": "history.keyword_history",
       "inputs": {
         "mode": "save_selected",
-        "aesthetic": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]]",
-        "idea": "$state.aesthetic_concepts_response.aesthetic_concepts[$state.selected_concept_indices[0]].ideas[$state.selected_concept_indices[1]]",
-        "selected_expiry_days": "$config.keyword_history.selected_expiry_days"
+        "aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
+        "idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
+        "selected_expiry_days": "{{ config.keyword_history.selected_expiry_days }}"
       },
       "outputs_to_state": {
         "updated_count": "keywords_updated_count"
@@ -7500,7 +7567,7 @@
     {
       "module_id": "io.save_json",
       "inputs": {
-        "data": "$state.aesthetic_concepts_response",
+        "data": "{{ state.aesthetic_concepts_response }}",
         "file_path": "aesthetic_concepts.json"
       },
       "comment": "Save concepts for user review. TODO: Implement proper selection UI"
@@ -7518,7 +7585,7 @@
           "type": "json"
         },
         "metadata": {
-          "step_id": "$step.step_id"
+          "step_id": "{{ step.step_id }}"
         },
         "system": {
           "$ref": "prompts/scene_expansion_system.txt",
@@ -7533,7 +7600,7 @@
     {
       "module_id": "io.save_json",
       "inputs": {
-        "data": "$state.scene_summary",
+        "data": "{{ state.scene_summary }}",
         "file_path": "scene_summary.json"
       }
     }

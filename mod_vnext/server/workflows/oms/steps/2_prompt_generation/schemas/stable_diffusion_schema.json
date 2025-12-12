@@ -21,14 +21,22 @@
               "description": "Stable Diffusion prompt variant C"
             }
           },
-          "required": ["prompt_a", "prompt_b", "prompt_c"],
+          "required": [
+            "prompt_a",
+            "prompt_b",
+            "prompt_c"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["stable_diffusion"],
+      "required": [
+        "stable_diffusion"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["prompts"],
+  "required": [
+    "prompts"
+  ],
   "additionalProperties": false
 }

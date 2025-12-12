@@ -37,7 +37,14 @@
                   "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
                 }
               },
-              "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
+              "required": [
+                "subject",
+                "environment",
+                "objects",
+                "motion",
+                "atmosphere",
+                "particles"
+              ],
               "additionalProperties": false
             },
             "prompt_b": {
@@ -69,7 +76,14 @@
                   "description": "10-20 words MAX. Particle effect with volumetric/backlit lighting context."
                 }
               },
-              "required": ["subject", "environment", "objects", "motion", "atmosphere", "particles"],
+              "required": [
+                "subject",
+                "environment",
+                "objects",
+                "motion",
+                "atmosphere",
+                "particles"
+              ],
               "additionalProperties": false
             },
             "prompt_a_prose": {
@@ -81,14 +95,23 @@
               "description": "Atmosphere-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
             }
           },
-          "required": ["prompt_a", "prompt_b", "prompt_a_prose", "prompt_b_prose"],
+          "required": [
+            "prompt_a",
+            "prompt_b",
+            "prompt_a_prose",
+            "prompt_b_prose"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["midjourney"],
+      "required": [
+        "midjourney"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["prompts"],
+  "required": [
+    "prompts"
+  ],
   "additionalProperties": false
 }

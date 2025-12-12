@@ -16,9 +16,10 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from pymongo.database import Database
 from pymongo.collection import Collection
 
-# Import mixins for history and migrations
+# Import mixins for history, migrations, and config
 from .database_history import DatabaseHistoryMixin
 from .database_migrations import DatabaseMigrationsMixin
+from .database_config import DatabaseConfigMixin
 
 
 def uuid7_str() -> str:
@@ -60,7 +61,7 @@ class DbEventType(str, Enum):
     OUTPUT_STORED = "output_stored"
 
 
-class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
+class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixin):
     """
     MongoDB-based event store for workflow state.
 
@@ -86,6 +87,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         self.workflow_versions: Collection = self.db.workflow_versions
         self.option_usage: Collection = self.db.option_usage
         self.keyword_history: Collection = self.db.keyword_history
+        self.config: Collection = self.db.config
 
         # Create indexes
         self._ensure_indexes()
@@ -157,6 +159,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         ], unique=True)
         self.keyword_history.create_index("expires")
 
+        # Config collection (unique constraint on type + name)
+        self.config.create_index([
+            ("type", ASCENDING),
+            ("name", ASCENDING)
+        ], unique=True)
+
     # =========================================================================
     # Workflow Management
     # =========================================================================
@@ -167,7 +175,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         workflow_name: str = "default",
         workflow_path: str = None,
         workflow_template_name: str = None
-    ) -> tuple[str, bool]:
+    ) -> tuple[str, bool, str]:
         """
         Get existing workflow for project or create new one.
 
@@ -178,7 +186,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
             workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
 
         Returns:
-            Tuple of (workflow_id, is_new)
+            Tuple of (workflow_id, is_new, workflow_template_id)
         """
         # Try to find existing workflow for this project
         existing = self.workflows.find_one({
@@ -190,10 +198,11 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
         import logging
         logger = logging.getLogger(__name__)
 
+        template_id = None
         if existing:
             # Update workflow_path and version_id if provided (in case it changed)
             if workflow_path and workflow_template_name:
-                version_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
+                version_id, template_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
                 self.workflows.update_one(
                     {"workflow_id": existing["workflow_id"]},
                     {"$set": {
@@ -202,12 +211,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
                     }}
                 )
                 logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_id']}, version_id={version_id}")
-            return existing["workflow_id"], False
+            return existing["workflow_id"], False, template_id
 
         # Get or create workflow version (which also creates template if needed)
         version_id = None
         if workflow_path and workflow_template_name:
-            version_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
+            version_id, template_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
 
         # Create new workflow with root branch
         workflow_id = f"wf_{uuid.uuid4().hex[:12]}"
@@ -248,7 +257,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin):
             }
         )
 
-        return workflow_id, True
+        return workflow_id, True, template_id
 
     def get_workflow(self, workflow_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID"""
