@@ -1,0 +1,12 @@
+# Core API clients
+openai>=1.0.0
+anthropic>=0.25.0
+
+# Terminal UI and formatting
+rich>=13.0.0
+blessed>=1.20.0
+prompt-toolkit>=3.0.0
+textual>=0.40.0
+
+# Testing
+pytest>=7.0.0

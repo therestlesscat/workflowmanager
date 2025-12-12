@@ -1,0 +1,24 @@
+{
+  "_comment": "Example configuration for Anthropic Claude provider",
+  "provider": "claude",
+  "model": "claude-sonnet-4-5-20250929",
+  "api_key_file": "CLAUDE_API_KEY.txt",
+  "max_completion_tokens": 100000,
+  "timeout": {
+    "connect": 30,
+    "read": 300
+  },
+  "_model_options": {
+    "_comment": "Other options: claude-opus-4-20250514, claude-sonnet-3-5-20241022, etc.",
+    "_note": "Claude doesn't support strict JSON schemas like OpenAI, but still provides excellent JSON responses"
+  },
+  "_timeout_options": {
+    "_comment": "timeout: Configure connection and read timeouts in seconds",
+    "_note": "connect: Time to establish connection (default: 30s), read: Time to receive response (default: 300s)"
+  },
+  "_per_execution_override": {
+    "_comment": "Any configuration can be overridden per execution step in workflow.json",
+    "_note": "Add 'ai_config' field to execution with any config keys to override, including provider and model",
+    "_example": "{ \"ai_config\": { \"provider\": \"claude\", \"model\": \"claude-opus-4-20250514\", \"max_completion_tokens\": 8192 } }"
+  }
+}
