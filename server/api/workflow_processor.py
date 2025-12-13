@@ -685,7 +685,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     # Pass addon configs if module supports them
                     if hasattr(module, 'set_addon_configs'):
                         addon_configs = module_config.get('addons', [])
-                        module.set_addon_configs(addon_configs)
+                        # Resolve Jinja2 expressions in addon configs
+                        resolved_addon_configs = resolver.resolve(addon_configs, module_outputs)
+                        module.set_addon_configs(resolved_addon_configs)
 
                     # Get interaction request
                     interaction_request = module.get_interaction_request(resolved_inputs, context)
@@ -861,7 +863,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Pass addon configs if module supports them (needed for on_selection callbacks)
             if hasattr(module, 'set_addon_configs'):
                 addon_configs = module_config.get('addons', [])
-                module.set_addon_configs(addon_configs)
+                # Resolve Jinja2 expressions in addon configs
+                resolved_addon_configs = resolver.resolve(addon_configs, module_outputs)
+                module.set_addon_configs(resolved_addon_configs)
 
             tc2 = time.time()
             # Use stored resolved_inputs from when interaction was first requested

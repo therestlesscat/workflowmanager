@@ -23,7 +23,7 @@ Usage in step.json:
             {
                 "addon_id": "addons.compatibility",
                 "inputs": {
-                    "source": "$state.previous_selections",
+                    "source": "{{ state.previous_selections }}",
                     "colors": [
                         {"min": 80, "color": "#00FF00"},
                         {"min": 60, "color": "#00FFFF"},

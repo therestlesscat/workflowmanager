@@ -16,7 +16,7 @@ class CompatibilityAddon(Addon):
     Addon that calculates compatibility scores based on tag matching.
 
     Inputs:
-        source: Reference to previous selections (e.g., '$state.previous_selections')
+        source: Reference to previous selections (e.g., '{{ state.previous_selections }}')
                 This should be resolved by the module before passing to addon.
         colors: List of score-based color rules:
             [

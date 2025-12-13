@@ -343,39 +343,36 @@ class SelectModule(InteractiveModule):
         module_inputs: Dict[str, Any],
         context: Any
     ) -> Dict[str, Any]:
-        """Resolve state references in addon inputs."""
+        """
+        Prepare addon inputs for processing.
+
+        Note: Jinja2 expressions in addon configs are now pre-resolved by the workflow processor.
+        This method handles the 'source' → 'source_resolved' mapping for the compatibility addon.
+        """
         resolved = dict(addon_inputs)
 
         # Handle 'source' field for compatibility addon
+        # After Jinja2 resolution, 'source' contains the actual data (not a template)
         if 'source' in resolved:
-            source_ref = resolved['source']
-            state = getattr(context, 'state', {})
-
-            def get_state_value(ref: str):
-                """Get value from state for a single $state.key reference."""
-                if isinstance(ref, str) and ref.startswith('$state.'):
-                    state_key = ref[7:]  # Remove '$state.' prefix
-                    if hasattr(state, 'get'):
-                        return state.get(state_key, [])
-                    elif isinstance(state, dict):
-                        return state.get(state_key, [])
-                return []
+            source_data = resolved['source']
 
             # Handle array of sources or single source
-            if isinstance(source_ref, list):
-                # Multiple sources - aggregate all resolved values
+            if isinstance(source_data, list):
+                # Multiple sources - aggregate all values
                 all_resolved = []
-                for ref in source_ref:
-                    val = get_state_value(ref)
-                    if val:
-                        if isinstance(val, list):
-                            all_resolved.extend(val)
+                for item in source_data:
+                    if item:
+                        if isinstance(item, list):
+                            all_resolved.extend(item)
                         else:
-                            all_resolved.append(val)
+                            all_resolved.append(item)
                 resolved['source_resolved'] = all_resolved
             else:
-                # Single source
-                resolved['source_resolved'] = get_state_value(source_ref)
+                # Single source - wrap in list if it's a dict
+                if isinstance(source_data, dict):
+                    resolved['source_resolved'] = [source_data]
+                else:
+                    resolved['source_resolved'] = source_data or []
 
         return resolved
 
