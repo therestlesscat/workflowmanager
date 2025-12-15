@@ -1,0 +1,251 @@
+[
+  {
+    "id": "futuristic",
+    "label": "Futuristic",
+    "category_group": "world",
+    "description": "Forward-looking, technology-driven or speculative environments that signal progress, ambition, and reinvention.",
+    "definition": "Advanced technology, speculative architecture, sci-fi cityscapes, near- or far-future interpretations, engineered environments, synthetic or cybernetic atmospheres.",
+    "motivational_fit": ["ambition", "momentum", "vision", "reinvention", "confidence"],
+    "visual_language": {
+      "materials": ["glass", "metal", "polished concrete", "carbon fiber", "holographic surfaces"],
+      "lighting": ["neon accents", "holographic glow", "cool rim light", "controlled high-contrast"],
+      "composition": ["strong geometry", "leading lines", "symmetry", "scale cues (mega-structures)"],
+      "motion_cues": ["slow light pulses", "subtle atmospheric drift", "gentle HUD shimmer (if present)"]
+    },
+    "constraints": {
+      "must_include": ["speculative tech or architecture", "clearly non-present-day environment"],
+      "must_avoid": [
+        "magical sigils",
+        "enchanted elements",
+        "ancient-mythic temples",
+        "present-day streets or interiors with only minor sci-fi props"
+      ],
+      "borderline_examples": [
+        "real-world city with only neon signs (too real-world unless architecture/tech is clearly futuristic)",
+        "fantasy crystals powering machines (drifts mystical)"
+      ]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "A person must be visually and emotionally meaningful (not incidental). No tiny irrelevant silhouettes.",
+      "when_has_person_false": "No people, silhouettes, shadows, reflections, implied figures, mannequins, or indirect human presence."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["speculative", "engineered", "synthetic", "precision", "clean geometry"],
+      "keywords_negative": ["fantasy", "enchanted", "spell", "ancient temple", "rustic", "cottagecore"]
+    }
+  },
+  {
+    "id": "mystical",
+    "label": "Mystical",
+    "category_group": "world",
+    "description": "Ethereal, symbolic, dreamlike realms that feel beyond physics—ideal for inner purpose, healing, and spiritual resolve.",
+    "definition": "Fantastical realms, supernatural or ethereal spaces, dreamlike or liminal worlds, enchanted domains, mythic architectures, symbolic environments not bound to real physics.",
+    "motivational_fit": ["purpose", "faith", "healing", "inner strength", "patience", "transcendence"],
+    "visual_language": {
+      "materials": ["stone and gold filigree", "crystal", "mist", "water mirror surfaces", "ancient carved motifs"],
+      "lighting": ["volumetric rays", "soft aura glow", "bioluminescence", "moonlit gradients"],
+      "composition": ["liminal thresholds", "portals", "floating structures", "cathedral scale"],
+      "motion_cues": ["slow drifting mist", "firefly-like motes", "gentle aura pulsing", "subtle ripple in light"]
+    },
+    "constraints": {
+      "must_include": ["impossible or symbolic elements", "non-real physics OR clearly supernatural atmosphere"],
+      "must_avoid": [
+        "ordinary real-world rooms with minor fantasy decor",
+        "present-day urban/rural realism",
+        "hard sci-fi tech interfaces (drifts futuristic)"
+      ],
+      "borderline_examples": [
+        "a normal forest with a few glowing mushrooms (too real-world unless the environment is clearly liminal/enchanted)",
+        "a cyberpunk city with magical particles (mixes futuristic/mystical)"
+      ]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should reinforce meaning (seeker, meditator, wanderer, guardian). Avoid generic posed models.",
+      "when_has_person_false": "No silhouettes, statues that read as human, shadows, or implied presence."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["liminal", "ethereal", "enchanted", "mythic", "symbolic"],
+      "keywords_negative": ["streetwear realism", "modern apartment", "office", "smartphone", "present-day traffic"]
+    }
+  },
+  {
+    "id": "real_world",
+    "label": "Real World",
+    "category_group": "world",
+    "description": "Grounded, recognizable Earth contexts that feel attainable—best for discipline, resilience, and everyday consistency.",
+    "definition": "Grounded physical settings based on recognizable Earth contexts (urban, rural, interior spaces, nature scenes, real materials, real physics).",
+    "motivational_fit": ["discipline", "resilience", "consistency", "grit", "clarity", "self-control"],
+    "visual_language": {
+      "materials": ["wood", "brick", "concrete", "cloth", "glass", "paper"],
+      "lighting": ["natural dawn/dusk", "soft window light", "practical lamps", "overcast diffusion"],
+      "composition": ["everyday spaces", "clean framing", "honest imperfection", "human scale"],
+      "motion_cues": ["subtle ambient drift (dust/mist)", "slow light change", "gentle rain streaks (realistic)"]
+    },
+    "constraints": {
+      "must_include": ["recognizable Earth setting", "realistic physics and materials"],
+      "must_avoid": [
+        "supernatural effects (glowing runes, levitation, portals)",
+        "impossible geometry",
+        "overt sci-fi architecture or cybernetic atmospheres"
+      ],
+      "borderline_examples": [
+        "a normal street with floating lanterns (drifts mystical)",
+        "a modern room with holograms (drifts futuristic)"
+      ]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should feel authentic and story-relevant (working, thinking, training, resting). Avoid glamour posing.",
+      "when_has_person_false": "No reflections, shadows, silhouettes, or implied occupants (e.g., visible footsteps, recently used items suggesting presence)."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["grounded", "authentic", "real materials", "natural light", "everyday"],
+      "keywords_negative": ["enchanted", "portal", "hologram", "floating island", "alien skyline"]
+    }
+  },
+  {
+    "id": "nature_elemental",
+    "label": "Nature / Elemental",
+    "category_group": "environment",
+    "description": "Big landscapes and elemental forces—perfect for endurance, perspective, and 'keep going' energy.",
+    "definition": "Nature-first environments emphasizing mountains, oceans, forests, storms, deserts, and seasonal cycles; realism or lightly stylized but physics-respecting unless paired with mystical.",
+    "motivational_fit": ["endurance", "strength", "perspective", "freedom", "renewal"],
+    "visual_language": {
+      "materials": ["stone", "water", "foliage", "sand", "snow", "cloud layers"],
+      "lighting": ["golden hour", "storm contrast", "soft sunrise", "moonlit calm"],
+      "composition": ["vast scale", "horizon emphasis", "pathways", "foreground framing"],
+      "motion_cues": ["slow cloud drift", "gentle water movement", "subtle foliage sway", "distant fog roll"]
+    },
+    "constraints": {
+      "must_include": ["nature is the dominant subject"],
+      "must_avoid": ["urban dominance", "sci-fi structures", "explicit magic unless intentionally mixing categories"]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should read as small-but-determined, interacting with the environment.",
+      "when_has_person_false": "No hikers, camps, footprints, or implied presence."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["vast", "wind", "horizon", "elements", "seasonal"],
+      "keywords_negative": ["neon city", "hologram", "runes", "portal"]
+    }
+  },
+  {
+    "id": "cozy_warmth",
+    "label": "Cozy / Warmth",
+    "category_group": "mood",
+    "description": "Soft, comforting spaces that support gentle motivation, self-compassion, and steady progress.",
+    "definition": "Intimate interiors or small safe spaces with warm light, texture, and calm routines (desk, window, rain ambience, quiet night lamps).",
+    "motivational_fit": ["self-compassion", "gentle discipline", "recovery", "calm focus", "gratitude"],
+    "visual_language": {
+      "materials": ["wood grain", "knit fabric", "paper stacks", "ceramic mugs", "soft curtains"],
+      "lighting": ["warm lamps", "window rain glow", "candle-like softness"],
+      "composition": ["close framing", "negative space for text", "organized clutter"],
+      "motion_cues": ["slow lamp pulse", "rain streaks", "steam drift", "dust motes"]
+    },
+    "constraints": {
+      "must_include": ["comfort cues", "intimate scale"],
+      "must_avoid": ["harsh neon sci-fi", "overt magical artifacts unless mystical is selected"]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should be doing a believable calming action (reading, journaling, studying).",
+      "when_has_person_false": "No implied occupant (recently used chair imprint, visible hands, reflections)."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["warm", "soft", "quiet", "safe", "rain ambience"],
+      "keywords_negative": ["crowd", "chaos", "aggressive action", "flashy neon"]
+    }
+  },
+  {
+    "id": "minimal_zen",
+    "label": "Minimal / Zen",
+    "category_group": "style",
+    "description": "Silence, clarity, and focus through simplicity—ideal for short quotes and high readability.",
+    "definition": "Minimal compositions with restrained palette and strong negative space; calm geometry; emphasis on stillness and clarity.",
+    "motivational_fit": ["focus", "clarity", "discipline", "calm confidence"],
+    "visual_language": {
+      "materials": ["smooth plaster", "simple wood", "stone", "matte paper"],
+      "lighting": ["soft directional light", "even exposure", "low contrast gradients"],
+      "composition": ["symmetry", "single focal object", "large negative space"],
+      "motion_cues": ["almost none", "very subtle light breathing", "barely perceptible dust drift"]
+    },
+    "constraints": {
+      "must_include": ["simplicity", "negative space"],
+      "must_avoid": ["busy detail", "visual noise", "complex cityscapes"]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should be still and purposeful (meditative posture, focused stance).",
+      "when_has_person_false": "No silhouettes/shadows/reflections; keep the scene truly empty."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["minimal", "stillness", "negative space", "clean"],
+      "keywords_negative": ["cluttered", "over-detailed", "crowded", "busy background"]
+    }
+  },
+  {
+    "id": "symbolic_abstract",
+    "label": "Symbolic / Abstract",
+    "category_group": "concept",
+    "description": "Visual metaphors that communicate transformation fast—great for motivational hooks and repeatability.",
+    "definition": "Metaphoric scenes and abstract motifs (paths into light, broken chains, growing through concrete) that prioritize meaning over realism.",
+    "motivational_fit": ["transformation", "hope", "breaking limits", "choice", "renewal"],
+    "visual_language": {
+      "materials": ["light shafts", "simple forms", "concept objects (doors, bridges, stairs)"],
+      "lighting": ["high-contrast symbolism", "glow as meaning"],
+      "composition": ["single dominant metaphor", "clear read in 1 second"],
+      "motion_cues": ["slow glow shift", "subtle reveal", "gentle light expansion"]
+    },
+    "constraints": {
+      "must_include": ["clear metaphor", "fast readability"],
+      "must_avoid": ["narrative clutter", "too many symbols at once"]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should interact with the metaphor (approaching door, stepping onto bridge).",
+      "when_has_person_false": "No implied observers; metaphor stands alone."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["metaphor", "symbolic", "choice", "threshold", "path"],
+      "keywords_negative": ["busy scenery", "random objects", "literal everyday room"]
+    }
+  },
+  {
+    "id": "retro_analog",
+    "label": "Retro / Analog",
+    "category_group": "time",
+    "description": "Nostalgia-driven grit and craft—useful for messages about patience, practice, and earned confidence.",
+    "definition": "Analog-era visuals (film grain, CRT glow, cassette culture, vintage interiors) emphasizing craft, time, and texture.",
+    "motivational_fit": ["patience", "craft", "practice", "earned confidence", "consistency"],
+    "visual_language": {
+      "materials": ["aged paper", "wood veneer", "plastic casings", "tape reels"],
+      "lighting": ["warm tungsten", "CRT bloom", "soft vignette"],
+      "composition": ["close detail shots", "workbench scenes", "intentional imperfection"],
+      "motion_cues": ["film dust drift", "CRT scan shimmer", "slow light flicker (subtle)"]
+    },
+    "constraints": {
+      "must_include": ["clearly analog/vintage cues"],
+      "must_avoid": ["overt sci-fi holograms", "fantasy magic unless mixed intentionally"]
+    },
+    "person_rule": {
+      "supported": true,
+      "user_selects_global": true,
+      "when_has_person_true": "Person should be doing something craft-oriented (tuning, writing, building).",
+      "when_has_person_false": "No hands in frame, no reflections, no implied operator."
+    },
+    "prompting_guidance": {
+      "keywords_positive": ["analog", "film grain", "vintage", "craft", "handmade"],
+      "keywords_negative": ["ultra modern", "holographic UI", "magic portal"]
+    }
+  }
+]

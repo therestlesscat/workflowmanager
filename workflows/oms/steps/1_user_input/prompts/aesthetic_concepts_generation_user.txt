@@ -1,7 +1,4 @@
-Generate 6 distinct aesthetic concepts following the REQUIRED CATEGORY DISTRIBUTION:
-- 2 mystical (1 with person, 1 without)
-- 2 real_world (1 with person, 1 without)
-- 2 futuristic (1 with person, 1 without)
+Generate {{ state.total_concepts_required }} distinct aesthetic concepts following the REQUIRED DISTRIBUTION specified in the system prompt.
 
 - Tone: [{% for t in state.tone_selection %}'{{ t.label }}'{% if not loop.last %}, {% endif %}{% endfor %}], impact to the video: [{% for t in state.tone_selection %}'{{ t.description }}'{% if not loop.last %}, {% endif %}{% endfor %}]
 - Theme: {{ state.theme_selection.label }}, impact: {{ state.theme_selection.description }}
@@ -41,7 +38,7 @@ INTERPRETATION RULES (CRITICAL):
    - These are “strongly discouraged” concepts, but not absolute bans.
    - You should actively try to AVOID using them, especially those with higher weights.
    - Only use an optionally prohibited keyword (or its close synonym) if:
-     • it is necessary to satisfy the required aesthetic_type / has_person distribution, OR
+     • it is necessary to satisfy the required aesthetic_id / has_person distribution, OR
      • it is clearly the best way to preserve novelty and clarity.
    - If you MUST use an optionally prohibited concept:
      • keep its influence minimal and non-central,

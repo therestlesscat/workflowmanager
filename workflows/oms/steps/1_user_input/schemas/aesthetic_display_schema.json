@@ -31,18 +31,23 @@
             "display": true,
             "display_label": "Emotional Summary"
           },
-          "aesthetic_type": {
+          "aesthetic_id": {
             "type": "string",
             "display": true,
             "highlight": true,
             "highlight_color": "#7CFFB2",
-            "display_label": "Aesthetic type",
+            "display_label": "Core Aesthetic",
             "enum": [
+              "futuristic",
               "mystical",
               "real_world",
-              "futuristic"
+              "nature_elemental",
+              "cozy_warmth",
+              "minimal_zen",
+              "symbolic_abstract",
+              "retro_analog"
             ],
-            "description": "The world-category classification of the aesthetic concept"
+            "description": "The core aesthetic ID this concept belongs to"
           },
           "has_person": {
             "type": "boolean",

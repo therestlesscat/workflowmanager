@@ -1,0 +1,48 @@
+----------------------------------------------------
+CORE AESTHETIC BLOCK: {{ aesthetic.label | upper }}
+----------------------------------------------------
+
+Aesthetic ID: {{ aesthetic.id }}
+Required Count: {{ total_count }} concept(s)
+
+PERSON MODE:
+{% if person_mode == "with_person" %}
+- ALL {{ total_count }} concepts MUST have has_person = true
+{% elif person_mode == "without_person" %}
+- ALL {{ total_count }} concepts MUST have has_person = false
+{% else %}
+- {{ with_count }} concept(s) MUST have has_person = true
+- {{ without_count }} concept(s) MUST have has_person = false
+{% endif %}
+
+DEFINITION:
+{{ aesthetic.definition }}
+
+DESCRIPTION:
+{{ aesthetic.description }}
+
+MOTIVATIONAL FIT:
+{{ aesthetic.motivational_fit | join(", ") }}
+
+VISUAL LANGUAGE:
+- Materials: {{ aesthetic.visual_language.materials | join(", ") }}
+- Lighting: {{ aesthetic.visual_language.lighting | join(", ") }}
+- Composition: {{ aesthetic.visual_language.composition | join(", ") }}
+- Motion Cues: {{ aesthetic.visual_language.motion_cues | join(", ") }}
+
+CONSTRAINTS:
+- MUST INCLUDE: {{ aesthetic.constraints.must_include | join("; ") }}
+- MUST AVOID: {{ aesthetic.constraints.must_avoid | join("; ") }}
+- Borderline (avoid): {{ aesthetic.constraints.borderline_examples | join("; ") }}
+
+PERSON RULES:
+{% if person_mode != "without_person" %}
+- When has_person = true: {{ aesthetic.person_rule.when_has_person_true }}
+{% endif %}
+{% if person_mode != "with_person" %}
+- When has_person = false: {{ aesthetic.person_rule.when_has_person_false }}
+{% endif %}
+
+PROMPTING GUIDANCE:
+- Positive keywords: {{ aesthetic.prompting_guidance.keywords_positive | join(", ") }}
+- Negative keywords: {{ aesthetic.prompting_guidance.keywords_negative | join(", ") }}

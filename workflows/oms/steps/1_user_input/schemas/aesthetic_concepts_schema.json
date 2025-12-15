@@ -54,14 +54,19 @@
           "aesthetic_emotional_summary": {
             "type": "string"
           },
-          "aesthetic_type": {
+          "aesthetic_id": {
             "type": "string",
             "enum": [
+              "futuristic",
               "mystical",
               "real_world",
-              "futuristic"
+              "nature_elemental",
+              "cozy_warmth",
+              "minimal_zen",
+              "symbolic_abstract",
+              "retro_analog"
             ],
-            "description": "The world-category classification of the aesthetic concept"
+            "description": "The core aesthetic ID this concept belongs to (must match the ID from the CORE AESTHETIC BLOCK)"
           },
           "has_person": {
             "type": "boolean",
@@ -154,7 +159,7 @@
           "aesthetic_keywords",
           "aesthetic_description",
           "aesthetic_emotional_summary",
-          "aesthetic_type",
+          "aesthetic_id",
           "has_person",
           "ideas"
         ],

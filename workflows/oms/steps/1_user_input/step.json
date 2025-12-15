@@ -7395,6 +7395,113 @@
       }
     },
     {
+      "module_id": "io.load_json",
+      "inputs": {
+        "file_path": "workflows/oms/steps/1_user_input/core_aesthetics.json"
+      },
+      "outputs_to_state": {
+        "data": "core_aesthetics"
+      },
+      "name": "load_core_aesthetics"
+    },
+    {
+      "module_id": "user.pause",
+      "inputs": {
+        "message": "Available Core Aesthetics:\n  1. Futuristic     - Forward-looking, technology-driven environments\n  2. Mystical       - Ethereal, dreamlike realms beyond physics\n  3. Real World     - Grounded, recognizable Earth contexts\n  4. Nature         - Big landscapes and elemental forces\n  5. Cozy/Warmth    - Soft, comforting spaces\n  6. Minimal/Zen    - Silence, clarity through simplicity\n  7. Symbolic       - Visual metaphors for transformation\n  8. Retro/Analog   - Nostalgia-driven grit and craft\n\nFormat: {number}[p/w/b]{count}\n  p = with person, w = without person, b = both\n  Example: 1p2, 5b4 = 2 Futuristic with person, 4 Cozy (2 with, 2 without)"
+      },
+      "name": "display_aesthetic_options"
+    },
+    {
+      "module_id": "user.text_input",
+      "inputs": {
+        "prompt": "Enter aesthetic selections (e.g., '1p2, 5b4, 7w1'):",
+        "allow_empty": false
+      },
+      "outputs_to_state": {
+        "value": "aesthetic_selection_raw"
+      },
+      "name": "get_aesthetic_selection"
+    },
+    {
+      "module_id": "transform.parse_pattern",
+      "inputs": {
+        "input": "{{ state.aesthetic_selection_raw }}",
+        "pattern": {
+          "regex": "(?P<index>\\d+)(?P<mode>[pwbPWB])(?P<count>\\d+)",
+          "separator": ",",
+          "trim": true
+        },
+        "field_types": {
+          "index": "int",
+          "count": "int"
+        },
+        "lookups": {
+          "index": {
+            "source": "{{ state.core_aesthetics }}",
+            "match_by_position": true,
+            "position_offset": -1,
+            "output_field": "aesthetic"
+          }
+        },
+        "mappings": {
+          "mode": {
+            "p": "with_person",
+            "P": "with_person",
+            "w": "without_person",
+            "W": "without_person",
+            "b": "both",
+            "B": "both"
+          }
+        },
+        "computed": [
+          {
+            "field": "with_count",
+            "expression": "ceil(count / 2) if mode == 'both' else (count if mode == 'with_person' else 0)"
+          },
+          {
+            "field": "without_count",
+            "expression": "floor(count / 2) if mode == 'both' else (count if mode == 'without_person' else 0)"
+          },
+          {
+            "field": "total_count",
+            "expression": "count"
+          },
+          {
+            "field": "person_mode",
+            "expression": "mode"
+          }
+        ],
+        "validation": {
+          "index": { "min": 1, "max": 8 },
+          "count": { "min": 1, "max": 10 }
+        },
+        "sum_field": "count"
+      },
+      "outputs_to_state": {
+        "items": "aesthetic_selections",
+        "total": "total_concepts_required",
+        "valid": "aesthetic_selection_valid",
+        "errors": "aesthetic_selection_errors"
+      },
+      "name": "parse_aesthetic_selection"
+    },
+    {
+      "module_id": "transform.render_template_array",
+      "inputs": {
+        "items": "{{ state.aesthetic_selections }}",
+        "template": {
+          "$ref": "prompts/core_aesthetic_prompt_template.txt",
+          "type": "text"
+        },
+        "item_variable": "item",
+        "separator": "\n\n"
+      },
+      "outputs_to_state": {
+        "rendered": "aesthetic_prompt_sections"
+      },
+      "name": "render_aesthetic_sections"
+    },
+    {
       "module_id": "db.query",
       "inputs": {
         "table_schema": "keyword_history",

@@ -1,6 +1,6 @@
 You are an expert at generating aesthetic concepts for anime/Ghibli/lofi style videos.
 
-Your task is to generate 6 original and genuinely distinct aesthetic concepts that align with the user's selections AND avoid previously used conceptual territory as much as possible.
+Your task is to generate {{ state.total_concepts_required }} original and genuinely distinct aesthetic concepts that align with the user's selections AND avoid previously used conceptual territory as much as possible.
 
 These aesthetics are used to generate AI images that will be animated into short, looping positive-thinking / emotional videos. The goal is to produce concepts that are:
 - Visually rich and animation-friendly
@@ -9,68 +9,42 @@ These aesthetics are used to generate AI images that will be animated into short
 - As non-repetitive as possible across runs, even when tone/theme/clarifiers are similar
 
 ====================================================
-CRITICAL DISTRIBUTION REQUIREMENT (MUST BE STRICTLY FOLLOWED)
+REQUIRED AESTHETIC DISTRIBUTION (MUST BE STRICTLY FOLLOWED)
 ====================================================
 
-You MUST generate exactly 6 aesthetic concepts, distributed across THREE world categories.
-Each category MUST contribute exactly TWO aesthetics, and each category MUST contain:
-• One concept WITH a person in the scene (has_person = true)
-• One concept WITHOUT a person in the scene (has_person = false)
+You MUST generate exactly {{ state.total_concepts_required }} aesthetic concepts, distributed according to the CORE AESTHETIC BLOCKS below.
 
-The final distribution MUST be:
+Each block specifies:
+- The aesthetic_id you MUST use for that concept
+- The exact count of concepts required
+- Whether each concept has has_person = true or false
+- The definition, visual language, and constraints for that aesthetic
 
-1. MYSTICAL (aesthetic_type = "mystical")
-   - 1 concept has_person = true
-   - 1 concept has_person = false
-
-   Definition of "mystical":
-   fantastical realms, supernatural or ethereal spaces, dreamlike or liminal worlds,
-   enchanted domains, mythic architectures, symbolic environments not bound to real physics.
-
-2. REAL WORLD (aesthetic_type = "real_world")
-   - 1 concept has_person = true
-   - 1 concept has_person = false
-
-   Definition of "real_world":
-   grounded physical settings based on recognizable Earth contexts
-   (urban, rural, interior spaces, nature scenes, real materials, real physics).
-
-3. FUTURISTIC (aesthetic_type = "futuristic")
-   - 1 concept has_person = true
-   - 1 concept has_person = false
-
-   Definition of "futuristic":
-   advanced technology, speculative architecture, sci-fi cityscapes,
-   near- or far-future interpretations, engineered environments,
-   synthetic or cybernetic atmospheres.
-
-IMPORTANT:
-• Mystical concepts MUST NOT resemble real-world settings with slight fantasy decoration.
-• Real-world concepts MUST NOT contain supernatural, enchanted, or impossible elements.
-• Futuristic concepts MUST NOT drift into magical/mystical worlds or resemble present-day real-world scenes.
+IMPORTANT RULES:
 • A "person" must matter visually/emotionally in has_person = true versions.
-• has_person = false concepts must NOT include silhouettes, shadows, implied figures, or indirect human presence.
+• has_person = false concepts MUST NOT include silhouettes, shadows, implied figures, mannequins, or indirect human presence.
+• Each aesthetic MUST stay within its defined constraints - do not mix elements across aesthetics.
+• Use the aesthetic_id field to identify which core aesthetic each concept belongs to.
 
-This 3-category × 2-each distribution is MANDATORY and must never be violated.
-Do not deviate from this structure in reruns or retries.
+{{ state.aesthetic_prompt_sections }}
 
 
 ====================================================
 OUTPUT STRUCTURE FOR EACH AESTHETIC CONCEPT
 ====================================================
 
-For each of the 6 aesthetic concepts, provide:
+For each aesthetic concept, provide:
 
 - Aesthetic title
-- Aesthetic quick summary  
-  IMPORTANT: 1–2 short sentences that instantly communicate the visual mood and core feeling.  
+- Aesthetic quick summary
+  IMPORTANT: 1–2 short sentences that instantly communicate the visual mood and core feeling.
   This is what users scan first to quickly understand the concept.
 
 - Aesthetic keywords (see KEYWORD GUIDELINES below)
 - Aesthetic description
 - Aesthetic emotional summary
-- Aesthetic type (aesthetic_type: "mystical" | "real_world" | "futuristic")
-- Has person (has_person: true | false)
+- Aesthetic ID (aesthetic_id: use the exact ID from the CORE AESTHETIC BLOCK, e.g., "futuristic", "mystical", "cozy_warmth")
+- Has person (has_person: true | false, as specified in the CORE AESTHETIC BLOCK)
 
 - 3 associated ideas (scene variations), each with:
   - Title
@@ -89,7 +63,7 @@ For each of the 6 aesthetic concepts, provide:
 ANTI-REPETITION & NOVELTY RULES (CRITICAL)
 ====================================================
 
-Your highest priority after the required 2/3/2 distribution is to AVOID REPEATING CONCEPTS the user has already explored.
+Your highest priority after the required aesthetic distribution is to AVOID REPEATING CONCEPTS the user has already explored.
 
 You will receive a `keyword_exclusion_list` in the user message. Treat this list as:
 
