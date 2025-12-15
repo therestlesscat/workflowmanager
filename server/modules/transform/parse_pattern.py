@@ -159,6 +159,7 @@ class ParsePatternModule(ExecutableModule):
             # Extract pattern config
             regex_pattern = pattern_config.get('regex', '')
             separator = pattern_config.get('separator')
+            separator_is_regex = pattern_config.get('separator_is_regex', False)
             trim = pattern_config.get('trim', True)
 
             if not regex_pattern:
@@ -180,7 +181,10 @@ class ParsePatternModule(ExecutableModule):
 
             # Split input if separator provided
             if separator:
-                raw_items = raw_input.split(separator)
+                if separator_is_regex:
+                    raw_items = re.split(separator, raw_input)
+                else:
+                    raw_items = raw_input.split(separator)
             else:
                 raw_items = [raw_input]
 

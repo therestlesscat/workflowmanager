@@ -50,12 +50,13 @@ def test_parse_pattern():
     # 5b4 = aesthetic index 5 (cozy_warmth), person mode 'b' (both), count 4
     # 7w1 = aesthetic index 7 (symbolic_abstract), person mode 'w' (without_person), count 1
 
-    # Use the same format as step.json
+    # Use the same format as step.json (with regex separator for comma/space)
     inputs = {
-        "input": "1p2, 5b4, 7w1",
+        "input": "1p2 5b4, 7w1",  # Mixed space and comma separators
         "pattern": {
             "regex": r"(?P<index>\d+)(?P<mode>[pwbPWB])(?P<count>\d+)",
-            "separator": ",",
+            "separator": r"[,\s]+",
+            "separator_is_regex": True,
             "trim": True
         },
         "field_types": {
@@ -107,7 +108,7 @@ def test_parse_pattern():
 
     result = module.execute(inputs, context)
 
-    print(f"\nInput: '1p2, 5b4, 7w1'")
+    print(f"\nInput: '1p2 5b4, 7w1' (mixed space and comma separators)")
     print(f"Parsed items: {result['count']}")
     print(f"Total concepts required: {result['total']}")
     print(f"Valid: {result['valid']}")

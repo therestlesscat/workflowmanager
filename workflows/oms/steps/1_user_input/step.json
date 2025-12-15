@@ -7428,7 +7428,8 @@
         "input": "{{ state.aesthetic_selection_raw }}",
         "pattern": {
           "regex": "(?P<index>\\d+)(?P<mode>[pwbPWB])(?P<count>\\d+)",
-          "separator": ",",
+          "separator": "[,\\s]+",
+          "separator_is_regex": true,
           "trim": true
         },
         "field_types": {
@@ -7500,6 +7501,13 @@
         "rendered": "aesthetic_prompt_sections"
       },
       "name": "render_aesthetic_sections"
+    },
+    {
+      "module_id": "user.pause",
+      "inputs": {
+        "message": "Generated Aesthetic Prompt Sections:\n\n{{ state.aesthetic_prompt_sections }}"
+      },
+      "name": "preview_aesthetic_prompt"
     },
     {
       "module_id": "db.query",
