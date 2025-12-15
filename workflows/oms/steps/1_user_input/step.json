@@ -7374,37 +7374,6 @@
       "name": "select_motion_strength"
     },
     {
-      "module_id": "user.text_input",
-      "inputs": {
-        "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
-        "allow_empty": true
-      },
-      "outputs_to_state": {
-        "value": "user_direction"
-      }
-    },
-    {
-      "module_id": "transform.conditional_text",
-      "inputs": {
-        "condition_value": "{{ state.user_direction }}",
-        "text_if_not_empty": "- User Direction: {{ state.condition_value }}\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
-        "text_if_empty": ""
-      },
-      "outputs_to_state": {
-        "result": "user_direction_section"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "workflows/oms/steps/1_user_input/core_aesthetics.json"
-      },
-      "outputs_to_state": {
-        "data": "core_aesthetics"
-      },
-      "name": "load_core_aesthetics"
-    },
-    {
       "module_id": "user.pause",
       "inputs": {
         "message": "Available Core Aesthetics:\n  1. Futuristic     - Forward-looking, technology-driven environments\n  2. Mystical       - Ethereal, dreamlike realms beyond physics\n  3. Real World     - Grounded, recognizable Earth contexts\n  4. Nature         - Big landscapes and elemental forces\n  5. Cozy/Warmth    - Soft, comforting spaces\n  6. Minimal/Zen    - Silence, clarity through simplicity\n  7. Symbolic       - Visual metaphors for transformation\n  8. Retro/Analog   - Nostalgia-driven grit and craft\n\nFormat: {number}[p/w/b]{count}\n  p = with person, w = without person, b = both\n  Example: 1p2, 5b4 = 2 Futuristic with person, 4 Cozy (2 with, 2 without)"
@@ -7438,7 +7407,10 @@
         },
         "lookups": {
           "index": {
-            "source": "{{ state.core_aesthetics }}",
+            "source": {
+              "$ref": "core_aesthetics.json",
+              "type": "json"
+            },
             "match_by_position": true,
             "position_offset": -1,
             "output_field": "aesthetic"
@@ -7508,6 +7480,27 @@
         "message": "Generated Aesthetic Prompt Sections:\n\n{{ state.aesthetic_prompt_sections }}"
       },
       "name": "preview_aesthetic_prompt"
+    },
+    {
+      "module_id": "user.text_input",
+      "inputs": {
+        "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
+        "allow_empty": true
+      },
+      "outputs_to_state": {
+        "value": "user_direction"
+      }
+    },
+    {
+      "module_id": "transform.conditional_text",
+      "inputs": {
+        "condition_value": "{{ state.user_direction }}",
+        "text_if_not_empty": "- User Direction: {{ state.condition_value }}\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
+        "text_if_empty": ""
+      },
+      "outputs_to_state": {
+        "result": "user_direction_section"
+      }
     },
     {
       "module_id": "db.query",
