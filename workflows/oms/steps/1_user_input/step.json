@@ -7457,7 +7457,7 @@
         "items": "{{ state.aesthetic_selections }}",
         "template": {
           "$ref": "prompts/core_aesthetic_prompt_template.txt",
-          "type": "text"
+          "type": "raw"
         },
         "item_variable": "item",
         "separator": "\n\n"

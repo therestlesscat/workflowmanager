@@ -141,9 +141,21 @@ class Jinja2Resolver:
         This allows {{ state.items[0] }} to return the actual dict/list,
         not just a string representation.
         """
+        import logging
+        logger = logging.getLogger(__name__)
         try:
             compiled = self._env.compile_expression(expr)
-            return compiled(**context)
+            result = compiled(**context)
+            # Debug logging for aesthetic_selections
+            if 'aesthetic_selections' in expr:
+                logger.info(f"[EVAL_EXPR] expr='{expr}', result type={type(result).__name__}")
+                if isinstance(result, list) and len(result) > 0:
+                    first = result[0]
+                    logger.info(f"[EVAL_EXPR] First item type={type(first).__name__}")
+                    if isinstance(first, dict):
+                        logger.info(f"[EVAL_EXPR] First item keys={list(first.keys())}")
+                        logger.info(f"[EVAL_EXPR] First item data={first}")
+            return result
         except Exception:
             # Fallback to string rendering
             template = self._env.from_string('{{ ' + expr + ' }}')
@@ -151,8 +163,21 @@ class Jinja2Resolver:
 
     def _build_context(self, module_outputs: Dict[str, Any]) -> Dict[str, Any]:
         """Build the Jinja2 template context."""
+        import logging
+        logger = logging.getLogger(__name__)
+
+        state_dict = self.state.get_all_state() if hasattr(self.state, 'get_all_state') else dict(self.state)
+
+        # Debug: check if aesthetic_selections is in state
+        if 'aesthetic_selections' in state_dict:
+            selections = state_dict['aesthetic_selections']
+            logger.info(f"[BUILD_CONTEXT] aesthetic_selections in state: type={type(selections).__name__}, len={len(selections) if isinstance(selections, list) else 'N/A'}")
+            if isinstance(selections, list) and len(selections) > 0:
+                first = selections[0]
+                logger.info(f"[BUILD_CONTEXT] First selection: type={type(first).__name__}, data={first}")
+
         return {
-            'state': self.state.get_all_state() if hasattr(self.state, 'get_all_state') else dict(self.state),
+            'state': state_dict,
             'module': module_outputs,
             'step': self.state.get_step_config() if hasattr(self.state, 'get_step_config') else {},
             'config': self.config
@@ -163,10 +188,16 @@ class Jinja2Resolver:
         ref_path = ref_config['$ref']
         ref_type = ref_config.get('type', 'text')
 
+        # Debug logging
+        import logging
+        logger = logging.getLogger(__name__)
+        full_path = self._resolve_path(ref_path) if isinstance(ref_path, str) else 'N/A'
+        logger.debug(f"[REF] Loading $ref: path='{ref_path}', type='{ref_type}', base_dir='{self.base_dir}', resolved='{full_path}'")
+
         if not isinstance(ref_path, str):
             raise ValueError(f"$ref value must be a string, got {type(ref_path).__name__}")
-        if ref_type not in ('text', 'json', 'template', 'jinja2'):
-            raise ValueError(f"$ref type must be 'text', 'json', 'template', or 'jinja2', got '{ref_type}'")
+        if ref_type not in ('text', 'json', 'template', 'jinja2', 'raw'):
+            raise ValueError(f"$ref type must be 'text', 'json', 'template', 'jinja2', or 'raw', got '{ref_type}'")
 
         if ref_type == 'jinja2':
             return self._load_jinja2_template(ref_path, ref_config, module_outputs)
@@ -178,6 +209,10 @@ class Jinja2Resolver:
     def _load_file(self, ref_path: str, ref_type: str, module_outputs: Dict[str, Any]) -> Any:
         """Load content from file."""
         full_path = self._resolve_path(ref_path)
+
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.info(f"[LOAD_FILE] Loading: {ref_path} -> {full_path} (exists: {os.path.exists(full_path)})")
 
         if not os.path.exists(full_path):
             raise FileNotFoundError(f"Referenced file not found: {ref_path} (resolved to: {full_path})")
@@ -200,6 +235,11 @@ class Jinja2Resolver:
                 raise json.JSONDecodeError(f"Invalid JSON in '{ref_path}': {e.msg}", e.doc, e.pos)
             self._file_cache[cache_key] = content
             return content
+        elif ref_type == 'raw':
+            # Return raw content without any Jinja2 processing
+            # Use this when the content is a template that should be processed later
+            self._file_cache[cache_key] = raw_content
+            return raw_content
         else:
             self._file_cache[cache_key] = raw_content
             return self._resolve_string(raw_content, module_outputs)

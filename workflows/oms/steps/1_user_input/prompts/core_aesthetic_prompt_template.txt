@@ -1,48 +1,57 @@
-----------------------------------------------------
-CORE AESTHETIC BLOCK: {{ aesthetic.label | upper }}
-----------------------------------------------------
+### {{ aesthetic.label }}
 
-Aesthetic ID: {{ aesthetic.id }}
-Required Count: {{ total_count }} concept(s)
+| Property | Value |
+|----------|-------|
+| `aesthetic_id` | `"{{ aesthetic.id }}"` |
+| Required aesthetics | {{ total_count }} |
+| `person_mode` | `"{{ person_mode }}"` |
 
-PERSON MODE:
+**Distribution:**
 {% if person_mode == "with_person" %}
-- ALL {{ total_count }} concepts MUST have has_person = true
+- {{ total_count }} with `has_person = true`
+- 0 with `has_person = false`
 {% elif person_mode == "without_person" %}
-- ALL {{ total_count }} concepts MUST have has_person = false
+- 0 with `has_person = true`
+- {{ total_count }} with `has_person = false`
 {% else %}
-- {{ with_count }} concept(s) MUST have has_person = true
-- {{ without_count }} concept(s) MUST have has_person = false
+- {{ with_count }} with `has_person = true`
+- {{ without_count }} with `has_person = false`
 {% endif %}
 
-DEFINITION:
+#### Definition
 {{ aesthetic.definition }}
 
-DESCRIPTION:
 {{ aesthetic.description }}
 
-MOTIVATIONAL FIT:
+#### Motivational Fit
 {{ aesthetic.motivational_fit | join(", ") }}
 
-VISUAL LANGUAGE:
-- Materials: {{ aesthetic.visual_language.materials | join(", ") }}
-- Lighting: {{ aesthetic.visual_language.lighting | join(", ") }}
-- Composition: {{ aesthetic.visual_language.composition | join(", ") }}
-- Motion Cues: {{ aesthetic.visual_language.motion_cues | join(", ") }}
+#### Visual Language
 
-CONSTRAINTS:
-- MUST INCLUDE: {{ aesthetic.constraints.must_include | join("; ") }}
-- MUST AVOID: {{ aesthetic.constraints.must_avoid | join("; ") }}
-- Borderline (avoid): {{ aesthetic.constraints.borderline_examples | join("; ") }}
+| Aspect | Elements |
+|--------|----------|
+| Materials | {{ aesthetic.visual_language.materials | join(", ") }} |
+| Lighting | {{ aesthetic.visual_language.lighting | join(", ") }} |
+| Composition | {{ aesthetic.visual_language.composition | join(", ") }} |
+| Motion | {{ aesthetic.visual_language.motion_cues | join(", ") }} |
 
-PERSON RULES:
+#### Person Rules
 {% if person_mode != "without_person" %}
-- When has_person = true: {{ aesthetic.person_rule.when_has_person_true }}
+**When `has_person = true`:** {{ aesthetic.person_rule.when_has_person_true }}
 {% endif %}
 {% if person_mode != "with_person" %}
-- When has_person = false: {{ aesthetic.person_rule.when_has_person_false }}
+**When `has_person = false`:** {{ aesthetic.person_rule.when_has_person_false }}
 {% endif %}
 
-PROMPTING GUIDANCE:
-- Positive keywords: {{ aesthetic.prompting_guidance.keywords_positive | join(", ") }}
-- Negative keywords: {{ aesthetic.prompting_guidance.keywords_negative | join(", ") }}
+#### Constraints
+
+**MUST INCLUDE:** {{ aesthetic.constraints.must_include | join("; ") }}
+
+**MUST AVOID:** {{ aesthetic.constraints.must_avoid | join("; ") }}
+
+**Borderline (avoid):** {{ aesthetic.constraints.borderline_examples | join("; ") }}
+
+#### Prompting Keywords
+- **Positive:** {{ aesthetic.prompting_guidance.keywords_positive | join(", ") }}
+- **Negative:** {{ aesthetic.prompting_guidance.keywords_negative | join(", ") }}
+

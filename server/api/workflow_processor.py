@@ -1091,6 +1091,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             value = self._get_nested_value(outputs, module_output_key)
             module_outputs[state_key] = value
             state_mapped[state_key] = value
+            # Debug logging for aesthetic selections
+            if state_key == 'aesthetic_selections':
+                self.logger.info(f"[STORE_OUTPUT] Storing {state_key}: type={type(value).__name__}, len={len(value) if isinstance(value, list) else 'N/A'}")
+                if isinstance(value, list) and len(value) > 0:
+                    first = value[0]
+                    self.logger.info(f"[STORE_OUTPUT] First item type={type(first).__name__}, keys={list(first.keys()) if isinstance(first, dict) else 'N/A'}")
+                    if isinstance(first, dict) and 'aesthetic' in first:
+                        self.logger.info(f"[STORE_OUTPUT] First item aesthetic: {first['aesthetic']}")
 
         # Store event with both raw outputs and state mappings
         event_data = outputs.copy()

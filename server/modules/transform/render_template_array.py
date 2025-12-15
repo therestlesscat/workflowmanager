@@ -108,6 +108,18 @@ class RenderTemplateArrayModule(ExecutableModule):
             separator = inputs.get('separator', '\n\n')
             extra_context = inputs.get('extra_context', {})
 
+            # Debug logging to trace data flow
+            context.logger.info(f"[RENDER_TEMPLATE_ARRAY] Received {len(items) if isinstance(items, list) else 'non-list'} items")
+            if items and isinstance(items, list) and len(items) > 0:
+                first_item = items[0]
+                context.logger.info(f"[RENDER_TEMPLATE_ARRAY] First item type: {type(first_item).__name__}")
+                if isinstance(first_item, dict):
+                    context.logger.info(f"[RENDER_TEMPLATE_ARRAY] First item keys: {list(first_item.keys())}")
+                    if 'aesthetic' in first_item:
+                        aesthetic = first_item['aesthetic']
+                        context.logger.info(f"[RENDER_TEMPLATE_ARRAY] aesthetic type: {type(aesthetic).__name__}, value: {aesthetic}")
+                    context.logger.info(f"[RENDER_TEMPLATE_ARRAY] First item data: {first_item}")
+
             if not template_str:
                 raise ModuleExecutionError(
                     self.module_id,

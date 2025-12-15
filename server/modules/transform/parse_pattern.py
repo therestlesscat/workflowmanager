@@ -231,6 +231,16 @@ class ParsePatternModule(ExecutableModule):
                 f"Parsed {len(items)} items from input, valid={valid}, errors={len(errors)}"
             )
 
+            # Debug: log item structure
+            if items:
+                first_item = items[0]
+                item_keys = list(first_item.keys()) if isinstance(first_item, dict) else 'not a dict'
+                has_aesthetic = 'aesthetic' in first_item if isinstance(first_item, dict) else False
+                aesthetic_type = type(first_item.get('aesthetic')).__name__ if isinstance(first_item, dict) else 'N/A'
+                context.logger.info(f"[PARSE_PATTERN] First item keys: {item_keys}, has_aesthetic: {has_aesthetic}, aesthetic_type: {aesthetic_type}")
+                if has_aesthetic and isinstance(first_item.get('aesthetic'), dict):
+                    context.logger.info(f"[PARSE_PATTERN] aesthetic keys: {list(first_item['aesthetic'].keys())}")
+
             return {
                 "items": items,
                 "count": len(items),
@@ -360,6 +370,11 @@ class ParsePatternModule(ExecutableModule):
     ) -> Optional[Any]:
         """Apply a lookup to resolve a value"""
         source = config.get('source', [])
+
+        # Debug logging
+        context.logger.debug(f"[LOOKUP] value={value}, source type={type(source).__name__}, source len={len(source) if isinstance(source, list) else 'N/A'}")
+        if isinstance(source, dict):
+            context.logger.warning(f"[LOOKUP] source is dict (unresolved $ref?): {list(source.keys())}")
 
         # Source should already be resolved by Jinja2 at this point
         if not isinstance(source, list):
