@@ -128,9 +128,13 @@ If an aesthetic resembles earlier output in its combination of setting + atmosph
 
 ---
 
-## 5. Structural Variety for Ideas
+## 5. Ideas Within Each Aesthetic
 
-Each aesthetic has 3 ideas. These MUST NOT be three variants of the same shot.
+> **NOTE:** Each aesthetic you generate contains exactly 3 ideas (scene variations).
+> This is DIFFERENT from the aesthetic count per category specified above.
+> Example: If a category requires 4 aesthetics, you generate 4 aesthetics × 3 ideas = 12 ideas total for that category.
+
+The 3 ideas within each aesthetic MUST NOT be three variants of the same shot.
 
 **Aim for structural diversity:**
 1. **Micro-story** — A 3-10 second narrative beat with before/after feeling

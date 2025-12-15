@@ -1,12 +1,14 @@
-### {{ aesthetic.label }}
+### {{ aesthetic.label }} — GENERATE {{ total_count }} AESTHETICS
+
+> **YOU MUST GENERATE EXACTLY {{ total_count }} AESTHETICS FOR THIS CATEGORY**
+> (Each aesthetic will have 3 ideas, but you need {{ total_count }} separate aesthetics here)
 
 | Property | Value |
 |----------|-------|
 | `aesthetic_id` | `"{{ aesthetic.id }}"` |
-| Required aesthetics | {{ total_count }} |
 | `person_mode` | `"{{ person_mode }}"` |
 
-**Distribution:**
+**Distribution of {{ total_count }} aesthetics:**
 {% if person_mode == "with_person" %}
 - {{ total_count }} with `has_person = true`
 - 0 with `has_person = false`
@@ -54,4 +56,6 @@
 #### Prompting Keywords
 - **Positive:** {{ aesthetic.prompting_guidance.keywords_positive | join(", ") }}
 - **Negative:** {{ aesthetic.prompting_guidance.keywords_negative | join(", ") }}
+
+**REMINDER: Generate {{ total_count }} aesthetics for {{ aesthetic.label }} (aesthetic_id: "{{ aesthetic.id }}")**
 
