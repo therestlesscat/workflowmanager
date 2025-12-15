@@ -396,12 +396,14 @@ class ParsePatternModule(ExecutableModule):
                 None
             )
 
-        # Create evaluator with math functions
+        # Create evaluator with math functions available directly
         evaluator = EvalWithCompoundTypes(
             names=variables,
             functions={
                 'ceil': math.ceil,
                 'floor': math.floor,
+                'sqrt': math.sqrt,
+                'pow': math.pow,
                 'min': min,
                 'max': max,
                 'abs': abs,
@@ -409,14 +411,6 @@ class ParsePatternModule(ExecutableModule):
                 'len': len,
             }
         )
-
-        # Also add math module functions with math. prefix
-        evaluator.names['math'] = {
-            'ceil': math.ceil,
-            'floor': math.floor,
-            'sqrt': math.sqrt,
-            'pow': math.pow,
-        }
 
         return evaluator.eval(expression)
 
