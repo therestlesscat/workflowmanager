@@ -2,6 +2,7 @@
 Text Input Module - Get text input from user
 """
 
+import re
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
@@ -62,6 +63,41 @@ class TextInputModule(InteractiveModule):
                 required=False,
                 default={},
                 description="Dict of retry/jump_back options to show when retry trigger is activated. Format: {option_id: {description, ...}}"
+            ),
+            ModuleInput(
+                name="validation_pattern",
+                type="string",
+                required=False,
+                default=None,
+                description="Regex pattern to validate input. If multi-value, validates each segment after splitting."
+            ),
+            ModuleInput(
+                name="validation_separator",
+                type="string",
+                required=False,
+                default=None,
+                description="Separator to split input before validation (e.g., ' ' or ','). If None, validates entire input as one."
+            ),
+            ModuleInput(
+                name="validation_separator_is_regex",
+                type="boolean",
+                required=False,
+                default=False,
+                description="Whether validation_separator is a regex pattern"
+            ),
+            ModuleInput(
+                name="validation_error",
+                type="string",
+                required=False,
+                default="Invalid format. Please check your input and try again.",
+                description="Custom error message when validation fails"
+            ),
+            ModuleInput(
+                name="require_at_least_one_match",
+                type="boolean",
+                required=False,
+                default=True,
+                description="Require at least one valid match when using multi-value validation"
             )
         ]
 
@@ -100,6 +136,13 @@ class TextInputModule(InteractiveModule):
         allow_empty = self.get_input_value(inputs, 'allow_empty')
         retry_options = self.get_input_value(inputs, 'retry_options')
 
+        # Validation config
+        validation_pattern = self.get_input_value(inputs, 'validation_pattern')
+        validation_separator = self.get_input_value(inputs, 'validation_separator')
+        validation_separator_is_regex = self.get_input_value(inputs, 'validation_separator_is_regex')
+        validation_error = self.get_input_value(inputs, 'validation_error')
+        require_at_least_one_match = self.get_input_value(inputs, 'require_at_least_one_match')
+
         # Build extra options from retry_options
         extra_opts = []
         if retry_options:
@@ -111,6 +154,20 @@ class TextInputModule(InteractiveModule):
                     metadata=opt_config
                 ))
 
+        # Build context with validation config
+        request_context = {
+            "module_id": self.module_id
+        }
+
+        if validation_pattern:
+            request_context["validation"] = {
+                "pattern": validation_pattern,
+                "separator": validation_separator,
+                "separator_is_regex": validation_separator_is_regex,
+                "error": validation_error,
+                "require_at_least_one_match": require_at_least_one_match
+            }
+
         return InteractionRequest(
             interaction_type=InteractionType.TEXT_INPUT,
             interaction_id=f"text_input_{id(self)}",
@@ -119,9 +176,7 @@ class TextInputModule(InteractiveModule):
             allow_empty=allow_empty,
             multiline=False,
             extra_options=extra_opts,
-            context={
-                "module_id": self.module_id
-            }
+            context=request_context
         )
 
     def execute_with_response(
@@ -154,11 +209,87 @@ class TextInputModule(InteractiveModule):
         if not value and default:
             value = default
 
+        # Validate if pattern provided
+        validation_pattern = self.get_input_value(inputs, 'validation_pattern')
+        if validation_pattern and value:
+            is_valid, error_msg, invalid_segments = self._validate_input(value, inputs)
+            if not is_valid:
+                # Build feedback message
+                feedback = error_msg
+                if invalid_segments:
+                    feedback += f" Invalid: {', '.join(invalid_segments)}"
+                context.logger.warning(f"Validation failed: {feedback}")
+
+                return {
+                    "value": value,
+                    "retry_requested": True,
+                    "retry_feedback": feedback,
+                    "jump_back_requested": False,
+                    "jump_back_target": ""
+                }
+
         return {
             "value": value,
+            "retry_requested": False,
+            "retry_feedback": "",
             "jump_back_requested": False,
             "jump_back_target": ""
         }
+
+    def _validate_input(self, user_input: str, inputs: Dict[str, Any]) -> tuple:
+        """
+        Validate user input against pattern.
+
+        Returns:
+            (is_valid, error_message, invalid_segments)
+        """
+        pattern = self.get_input_value(inputs, 'validation_pattern')
+        separator = self.get_input_value(inputs, 'validation_separator')
+        separator_is_regex = self.get_input_value(inputs, 'validation_separator_is_regex')
+        error_msg = self.get_input_value(inputs, 'validation_error')
+        require_at_least_one = self.get_input_value(inputs, 'require_at_least_one_match')
+
+        if not pattern:
+            return True, "", []
+
+        try:
+            compiled_pattern = re.compile(pattern)
+        except re.error:
+            # Invalid pattern - skip validation
+            return True, "", []
+
+        # Split input if separator provided
+        if separator:
+            if separator_is_regex:
+                segments = re.split(separator, user_input)
+            else:
+                segments = user_input.split(separator)
+            # Clean up segments
+            segments = [s.strip() for s in segments if s.strip()]
+        else:
+            segments = [user_input.strip()]
+
+        if not segments:
+            return False, error_msg, []
+
+        # Validate each segment
+        valid_count = 0
+        invalid_segments = []
+
+        for segment in segments:
+            if compiled_pattern.match(segment):
+                valid_count += 1
+            else:
+                invalid_segments.append(f"'{segment}'")
+
+        # Check validation result
+        if invalid_segments:
+            return False, error_msg, invalid_segments
+
+        if require_at_least_one and valid_count == 0:
+            return False, error_msg, []
+
+        return True, "", []
 
     def _show_retry_menu(self, retry_options: Dict[str, Dict[str, str]], context) -> Optional[str]:
         """

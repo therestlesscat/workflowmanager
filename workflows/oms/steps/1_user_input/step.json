@@ -7377,10 +7377,22 @@
       "module_id": "user.text_input",
       "inputs": {
         "prompt": "Select Core Aesthetics:\n  1. Futuristic     - Forward-looking, technology-driven environments\n  2. Mystical       - Ethereal, dreamlike realms beyond physics\n  3. Real World     - Grounded, recognizable Earth contexts\n  4. Nature         - Big landscapes and elemental forces\n  5. Cozy/Warmth    - Soft, comforting spaces\n  6. Minimal/Zen    - Silence, clarity through simplicity\n  7. Symbolic       - Visual metaphors for transformation\n  8. Retro/Analog   - Nostalgia-driven grit and craft\n\nFormat: {number}[q/w/e]{count}  (w=with person, q=quiet/none, e=either)\nExample: '1w2 5e4' = 2 Futuristic w/person + 4 Cozy (2 with, 2 without)\n\nEnter selection",
-        "allow_empty": false
+        "allow_empty": false,
+        "validation_pattern": "\\d+[qweQWE]\\d+",
+        "validation_separator": "[,\\s]+",
+        "validation_separator_is_regex": true,
+        "validation_error": "Invalid format. Use {number}[q/w/e]{count} (e.g., '1w2 5e4')."
       },
       "outputs_to_state": {
         "value": "aesthetic_selection_raw"
+      },
+      "retryable": {
+        "options": [
+          {
+            "mode": "retry",
+            "target_module": "get_aesthetic_selection"
+          }
+        ]
       },
       "name": "get_aesthetic_selection"
     },
