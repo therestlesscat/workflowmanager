@@ -7,11 +7,14 @@ via SSE state streaming. Provides state access for Jinja2 rendering.
 
 import json
 import logging
-import queue
 import threading
 from typing import Dict, Any, Optional, Callable
 
 _logger = logging.getLogger(__name__)
+
+# Custom TRACE level for very verbose logging (below DEBUG)
+TRACE = 5
+logging.addLevelName(TRACE, "TRACE")
 
 
 class StateManager:
@@ -148,7 +151,7 @@ class StateManager:
         """Background thread that maintains SSE connection and updates state."""
         import requests
 
-        _logger.debug(f"[StateManager] Starting sync for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[StateManager] Starting sync for workflow {self.workflow_id[:8]}...")
 
         while not self._stop_event.is_set():
             try:
@@ -165,7 +168,7 @@ class StateManager:
             # Wait before reconnecting
             self._stop_event.wait(timeout=2.0)
 
-        _logger.debug(f"[StateManager] Sync stopped for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[StateManager] Sync stopped for workflow {self.workflow_id[:8]}...")
 
     def _connect_and_stream(self):
         """Connect to SSE stream and process events."""
@@ -174,7 +177,7 @@ class StateManager:
         url = f"{self.server_url}/workflow/{self.workflow_id}/state/stream"
         params = {"poll_interval": self.poll_interval}
 
-        _logger.debug(f"[StateManager] Connecting to {url}")
+        _logger.log(TRACE, f"[StateManager] Connecting to {url}")
 
         try:
             response = requests.get(
@@ -190,7 +193,7 @@ class StateManager:
                 return
 
             self._connected = True
-            _logger.debug("[StateManager] Connected to state stream")
+            _logger.log(TRACE, "[StateManager] Connected to state stream")
 
             # Parse SSE events
             event_type = None
@@ -222,16 +225,16 @@ class StateManager:
                             event_data = json.loads(line[5:].strip())
                             self._process_event(event_type, event_data)
                         except json.JSONDecodeError as e:
-                            _logger.warning(f"[StateManager] Invalid JSON: {e}")
+                            _logger.log(TRACE, f"[StateManager] Invalid JSON: {e}")
 
                     elif line == "":
                         # Empty line marks end of event
                         event_type = None
 
         except requests.exceptions.Timeout:
-            _logger.debug("[StateManager] Connection timeout, will reconnect")
+            _logger.log(TRACE, "[StateManager] Connection timeout, will reconnect")
         except requests.exceptions.ConnectionError as e:
-            _logger.debug(f"[StateManager] Connection error: {e}")
+            _logger.log(TRACE, f"[StateManager] Connection error: {e}")
             self._last_error = str(e)
         finally:
             self._connected = False
@@ -244,7 +247,7 @@ class StateManager:
             with self._state_lock:
                 self._state = state
 
-            _logger.debug(f"[StateManager] Received state snapshot ({len(state)} keys)")
+            _logger.log(TRACE, f"[StateManager] Received state snapshot ({len(state)} keys)")
 
             if self.on_state_update:
                 self.on_state_update(state)
@@ -262,7 +265,7 @@ class StateManager:
                     else:
                         self._state[key] = value
 
-            _logger.debug(f"[StateManager] State updated: {changed_keys}")
+            _logger.log(TRACE, f"[StateManager] State updated: {changed_keys}")
 
             if self.on_state_update:
                 with self._state_lock:
