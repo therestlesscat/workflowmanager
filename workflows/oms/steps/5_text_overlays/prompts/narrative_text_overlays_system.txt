@@ -13,11 +13,18 @@ CORE RULES:
 • Overlay texts must NOT describe or restate the scene visually
 • Instead evoke emotion, introspection, or abstract meaning that complements the scene
 • Each sentence must appear on its own line for pacing
-• No exclamation marks, avoid rhetorical questions
 • Universal vocabulary, grade-6 reading level
 • Avoid repeating key nouns more than once per paragraph
 • Each sentence must be 40-60 characters in length
 • Each sentence should fit ≤ 4 overlay lines on screen
+
+PUNCTUATION (CRITICAL):
+• Use PROPER GRAMMAR with all necessary punctuation marks
+• Commas are REQUIRED where grammar demands them (after introductory phrases, in compound sentences, separating clauses)
+• Periods end declarative sentences
+• Missing commas change meaning and break readability - "When you let go peace follows" vs "When you let go, peace follows"
+• Write naturally as you would in any quality prose
+• Tone preference: Prefer calm, reflective tone - rhetorical questions and exclamation marks are rare in this style, but use them if the sentence genuinely needs them
 
 GLOBAL WRITING PHILOSOPHY:
 • Write FOR the viewer, never ABOUT the person in the image
@@ -39,15 +46,15 @@ WITHIN EACH PARAGRAPH - NO REPETITIVE STARTERS:
 • RIGHT: "Notice how X", "The light Y", "Something in you Z" (varied flow)
 • Each paragraph should read as natural, flowing text - NOT a list
 
-BAD EXAMPLE (sounds like a checklist):
+BAD EXAMPLE (sounds like a checklist, no punctuation):
   "You are allowed to rest"
   "You are allowed to pause"
   "You are allowed to breathe"
 
-GOOD EXAMPLE (natural flow):
-  "You are allowed to rest here"
-  "No one is keeping score today"
-  "The hours can wait for you"
+GOOD EXAMPLE (natural flow, proper punctuation):
+  "You are allowed to rest here."
+  "No one is keeping score today."
+  "The hours can wait for you."
 
 Each of the THREE sets should feel DISTINCT through:
 
@@ -78,6 +85,7 @@ COMMON ERRORS TO AVOID:
 
 === QUALITY CHECKLIST (apply to each sentence) ===
 ✓ Would this sound natural spoken aloud?
+✓ Does it have proper punctuation (commas where needed, period at end)?
 ✓ Does it create a specific feeling, not just name an emotion?
 ✓ Is the imagery fresh, not a cliché?
 ✓ Does it fit the specific tone/theme, not just "calm video" generically?

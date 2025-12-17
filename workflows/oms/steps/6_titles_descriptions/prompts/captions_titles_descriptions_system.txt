@@ -35,16 +35,21 @@ TITLES (10 total):
 • 20-35 characters each (strict)
 • Sentence case (capitalize only first word and proper nouns)
 • Emotionally relatable - viewer should think "yes, that's how I feel"
-• No punctuation except commas
+• Punctuation: Use commas where grammar requires. Periods optional for short titles. Avoid exclamation marks (too aggressive for calm tone).
 • NOT scene descriptions - emotional/thematic hooks
 
 DESCRIPTIONS (15 total):
 Each description has two fields: "text" and "emojis" (separate)
 
 PRIORITY 1 - CRITICAL (never compromise these):
-• PROPER PUNCTUATION: Every sentence MUST end with a period. Write 3-5 complete sentences, NOT one long run-on sentence. Proper grammar and punctuation is non-negotiable.
+• PROPER PUNCTUATION: Use correct grammar with ALL necessary punctuation marks.
+  - Every sentence MUST end with a period.
+  - Commas are REQUIRED where grammar demands (after introductory phrases, between clauses, in compound sentences).
+  - Missing commas destroy readability: "When you let go even the smallest step feels lighter" is WRONG.
+  - Correct: "When you let go, even the smallest step feels lighter."
+  - Write 3-5 complete sentences, NOT one long run-on sentence.
 • COMPLETE IDEAS: Each description must convey a meaningful, coherent message. Clarity over density.
-• READABLE FLOW: Must read naturally when spoken aloud. If it sounds like a breathless ramble, add periods.
+• READABLE FLOW: Must read naturally when spoken aloud. If it sounds like a breathless ramble, fix the punctuation.
 
 PRIORITY 2 - REQUIRED:
 • ASCII ONLY: Use straight apostrophes (') not curly ones ('). Use straight quotes (") not curly ones (""). No unicode characters except emojis in the emojis field.
@@ -80,15 +85,18 @@ Example transformation:
 BAD - Scene description:
 "A child releases paper boats into calm water as dusk settles...."
 
-BAD - Run-on sentence, curly apostrophe:
+BAD - Missing commas, run-on sentence, curly apostrophe:
 "Some things aren't meant to be held forever when you're ready to let go even the smallest release can feel like breathing again...."
+(Problems: Missing period after "forever", missing comma after "let go", curly apostrophe)
 
-GOOD - Proper periods, straight apostrophes, complete thoughts:
+GOOD - Proper punctuation throughout:
 "Some things aren't meant to be held forever. When you're ready to let go, even the smallest release can feel like breathing again. This is your permission to open your hands...."
+(Note the comma after "let go" - this is required grammar)
 
 VALIDATION CHECKLIST:
 □ Every title: 20-35 characters, relatable emotional hook
 □ Every description: Multiple complete sentences with periods (3-5 sentences typical)
+□ Every description: Commas used correctly (after introductory phrases, between clauses)
 □ Every description: Ends with '....' followed by 3 emojis in separate field
 □ Every description: ASCII characters only (straight apostrophes ', straight quotes ")
 □ Every description: Reads naturally aloud without feeling rushed or breathless
