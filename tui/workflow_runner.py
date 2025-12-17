@@ -636,6 +636,7 @@ def run_workflow_http(
     from urllib3.util.retry import Retry
     from requests.adapters import HTTPAdapter
     from .handler import CLIInteractionHandler
+    from .state_manager import StateManager, set_state_manager
 
     # Create a session with connection pooling and keep-alive
     session = requests.Session()
@@ -764,6 +765,16 @@ def run_workflow_http(
         workflow_id = result.get("workflow_id")
         print(f"Workflow ID: {workflow_id}")
         print()
+
+        # Start state manager for background state sync
+        state_manager = StateManager(
+            server_url=server_url,
+            workflow_id=workflow_id,
+            poll_interval=1.0
+        )
+        state_manager.start()
+        set_state_manager(state_manager)
+        _logger.debug("[StateManager] Started background state sync")
 
         # Main loop
         while True:
@@ -955,3 +966,10 @@ def run_workflow_http(
         print(f"\n{Colors.RED}Error: {e}{Colors.RESET}")
         _logger.exception(f"Workflow error: {e}")
         return False
+
+    finally:
+        # Cleanup state manager
+        if 'state_manager' in locals():
+            state_manager.stop()
+            set_state_manager(None)
+            _logger.debug("[StateManager] Stopped")

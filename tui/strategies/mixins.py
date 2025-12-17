@@ -208,6 +208,7 @@ class ColorMixin:
         - {{ field_name }} - Jinja2 variable substitution
         - {{ field_name | filter }} - Jinja2 filters (replace, join, etc.)
         - {{ value }} - for non-dict items, the item itself
+        - {{ state.key }} - access to workflow state (via StateManager)
         - [color:field_name] - color swatch + hex value (pre-processed before Jinja2)
         """
         import re
@@ -228,13 +229,26 @@ class ColorMixin:
                     replacement = "     "
                 result = result.replace(match.group(0), replacement)
 
+        # Build Jinja2 context
+        context = {}
+
+        # Add item fields to context
+        if isinstance(item, dict):
+            context.update(item)
+        else:
+            context['value'] = item
+
+        # Add state to context (if StateManager is available)
+        try:
+            from tui.state_manager import get_current_state
+            context['state'] = get_current_state()
+        except ImportError:
+            context['state'] = {}
+
         # Render Jinja2 template
         try:
             template = Template(result)
-            if isinstance(item, dict):
-                return template.render(**item)
-            else:
-                return template.render(value=item)
+            return template.render(**context)
         except Exception:
             return str(item) if not isinstance(item, dict) else str(item)
 

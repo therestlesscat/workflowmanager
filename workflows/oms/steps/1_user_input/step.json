@@ -7665,6 +7665,20 @@
       "name": "select_concept"
     },
     {
+      "module_id": "transform.extract",
+      "inputs": {
+        "selected_aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
+        "selected_idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
+        "selected_core_aesthetic": "{{ (state.aesthetic_selections | selectattr('aesthetic.id', 'equalto', state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].aesthetic_id) | list | first).aesthetic }}"
+      },
+      "outputs_to_state": {
+        "selected_aesthetic": "selected_aesthetic",
+        "selected_idea": "selected_idea",
+        "selected_core_aesthetic": "selected_core_aesthetic"
+      },
+      "name": "store_selected_concept"
+    },
+    {
       "module_id": "history.keyword_history",
       "inputs": {
         "mode": "save_selected",

@@ -2,6 +2,7 @@
   {
     "id": "futuristic",
     "label": "Futuristic",
+    "art_style_prefix": "Art style: futuristic cinematic, ultra modern, cyberpunk-influenced.",
     "category_group": "world",
     "description": "Forward-looking, technology-driven or speculative environments that signal progress, ambition, and reinvention.",
     "definition": "Advanced technology, speculative architecture, sci-fi cityscapes, near- or far-future interpretations, engineered environments, synthetic or cybernetic atmospheres.",
@@ -39,6 +40,7 @@
   {
     "id": "mystical",
     "label": "Mystical",
+    "art_style_prefix": "Art style: ethereal fantasy, dreamlike, magical realism.",
     "category_group": "world",
     "description": "Ethereal, symbolic, dreamlike realms that feel beyond physics—ideal for inner purpose, healing, and spiritual resolve.",
     "definition": "Fantastical realms, supernatural or ethereal spaces, dreamlike or liminal worlds, enchanted domains, mythic architectures, symbolic environments not bound to real physics.",
@@ -75,6 +77,7 @@
   {
     "id": "real_world",
     "label": "Real World",
+    "art_style_prefix": "Art style: photorealistic, natural lighting, documentary style.",
     "category_group": "world",
     "description": "Grounded, recognizable Earth contexts that feel attainable—best for discipline, resilience, and everyday consistency.",
     "definition": "Grounded physical settings based on recognizable Earth contexts (urban, rural, interior spaces, nature scenes, real materials, real physics).",
@@ -111,6 +114,7 @@
   {
     "id": "nature_elemental",
     "label": "Nature / Elemental",
+    "art_style_prefix": "Art style: landscape photography, earth tones, raw nature.",
     "category_group": "environment",
     "description": "Big landscapes and elemental forces—perfect for endurance, perspective, and 'keep going' energy.",
     "definition": "Nature-first environments emphasizing mountains, oceans, forests, storms, deserts, and seasonal cycles; realism or lightly stylized but physics-respecting unless paired with mystical.",
@@ -139,6 +143,7 @@
   {
     "id": "cozy_warmth",
     "label": "Cozy / Warmth",
+    "art_style_prefix": "Art style: anime/ghibli/lofi style, cel shading.",
     "category_group": "mood",
     "description": "Soft, comforting spaces that support gentle motivation, self-compassion, and steady progress.",
     "definition": "Intimate interiors or small safe spaces with warm light, texture, and calm routines (desk, window, rain ambience, quiet night lamps).",
@@ -167,6 +172,7 @@
   {
     "id": "minimal_zen",
     "label": "Minimal / Zen",
+    "art_style_prefix": "Art style: minimalist, negative space, clean composition.",
     "category_group": "style",
     "description": "Silence, clarity, and focus through simplicity—ideal for short quotes and high readability.",
     "definition": "Minimal compositions with restrained palette and strong negative space; calm geometry; emphasis on stillness and clarity.",
@@ -195,6 +201,7 @@
   {
     "id": "symbolic_abstract",
     "label": "Symbolic / Abstract",
+    "art_style_prefix": "Art style: conceptual art, surrealist, symbolic imagery.",
     "category_group": "concept",
     "description": "Visual metaphors that communicate transformation fast—great for motivational hooks and repeatability.",
     "definition": "Metaphoric scenes and abstract motifs (paths into light, broken chains, growing through concrete) that prioritize meaning over realism.",
@@ -223,6 +230,7 @@
   {
     "id": "retro_analog",
     "label": "Retro / Analog",
+    "art_style_prefix": "Art style: vintage film aesthetic, 70s/80s grain, nostalgic warmth.",
     "category_group": "time",
     "description": "Nostalgia-driven grit and craft—useful for messages about patience, practice, and earned confidence.",
     "definition": "Analog-era visuals (film grain, CRT glow, cassette culture, vintage interiors) emphasizing craft, time, and texture.",

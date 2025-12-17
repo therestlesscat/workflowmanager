@@ -380,6 +380,158 @@ async def cancel_workflow(workflow_id: str):
         return {"message": "No active stream found", "workflow_id": workflow_id}
 
 
+# =============================================================================
+# State Streaming Endpoints
+# =============================================================================
+
+# Track active state stream connections for incremental updates
+# Maps workflow_id -> {"last_state_hash": str, "cancel_event": threading.Event}
+active_state_streams: Dict[str, Dict] = {}
+
+
+@router.get("/{workflow_id}/state")
+async def get_workflow_state(workflow_id: str):
+    """
+    Get current workflow state (all module outputs and state-mapped values).
+
+    Returns the complete state as a dictionary.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    # Get all module outputs (includes state-mapped values)
+    state = db.get_module_outputs(workflow_id)
+
+    return {
+        "workflow_id": workflow_id,
+        "state": state
+    }
+
+
+@router.get("/{workflow_id}/state/stream")
+async def stream_workflow_state(
+    workflow_id: str,
+    poll_interval: float = Query(1.0, description="Polling interval in seconds")
+):
+    """
+    Stream workflow state updates via Server-Sent Events (SSE).
+
+    On connect: sends full state snapshot (state_snapshot event)
+    On changes: sends incremental updates (state_update event) with changed keys
+
+    The client should maintain a local copy of state and apply updates.
+
+    Events:
+    - state_snapshot: Full state (on connect and periodically for sync)
+    - state_update: Changed keys only (when state changes)
+    - error: Error occurred
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    logger.info(f"[STATE STREAM] Client connected for workflow {workflow_id[:8]}...")
+
+    # Create tracking for this stream
+    cancel_event = threading.Event()
+    stream_key = f"state_{workflow_id}"
+    active_state_streams[stream_key] = {
+        "last_state_hash": None,
+        "cancel_event": cancel_event
+    }
+
+    def _compute_state_hash(state: dict) -> str:
+        """Compute a hash of state for change detection."""
+        import hashlib
+        state_str = json.dumps(state, sort_keys=True, default=str)
+        return hashlib.md5(state_str.encode()).hexdigest()
+
+    def _compute_state_diff(old_state: dict, new_state: dict) -> dict:
+        """Compute which keys changed between old and new state."""
+        if old_state is None:
+            return new_state
+
+        diff = {}
+        all_keys = set(old_state.keys()) | set(new_state.keys())
+
+        for key in all_keys:
+            old_val = old_state.get(key)
+            new_val = new_state.get(key)
+
+            # Simple comparison - could be more sophisticated
+            if old_val != new_val:
+                diff[key] = new_val
+
+        return diff
+
+    async def event_generator():
+        last_state = None
+        last_hash = None
+
+        try:
+            # Send initial full state snapshot
+            initial_state = await asyncio.to_thread(db.get_module_outputs, workflow_id)
+            last_state = initial_state
+            last_hash = _compute_state_hash(initial_state)
+
+            yield {
+                "event": SSEEventType.STATE_SNAPSHOT.value,
+                "data": json.dumps({"state": initial_state})
+            }
+
+            # Poll for changes
+            while not cancel_event.is_set():
+                await asyncio.sleep(poll_interval)
+
+                if cancel_event.is_set():
+                    break
+
+                # Check for state changes
+                try:
+                    current_state = await asyncio.to_thread(db.get_module_outputs, workflow_id)
+                    current_hash = _compute_state_hash(current_state)
+
+                    if current_hash != last_hash:
+                        # State changed - compute diff and send update
+                        diff = _compute_state_diff(last_state, current_state)
+
+                        if diff:
+                            yield {
+                                "event": SSEEventType.STATE_UPDATE.value,
+                                "data": json.dumps({
+                                    "changed_keys": list(diff.keys()),
+                                    "updates": diff
+                                })
+                            }
+
+                        last_state = current_state
+                        last_hash = current_hash
+
+                except Exception as e:
+                    logger.error(f"[STATE STREAM] Error checking state: {e}")
+
+        except asyncio.CancelledError:
+            logger.info(f"[STATE STREAM] Client disconnected for workflow {workflow_id[:8]}...")
+        except Exception as e:
+            logger.error(f"[STATE STREAM] Error: {e}")
+            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+        finally:
+            if stream_key in active_state_streams:
+                del active_state_streams[stream_key]
+
+    return EventSourceResponse(
+        event_generator(),
+        send_timeout=5
+    )
+
+
 @router.get("/{workflow_id}/status", response_model=WorkflowStatusResponse)
 async def get_workflow_status(workflow_id: str):
     """Get current status of a workflow"""
