@@ -6,7 +6,9 @@
     {
       "module_id": "api.llm",
       "inputs": {
-        "ai_config": {},
+        "ai_config": {
+          "model": "gpt-5.1"
+        },
         "input": [
           {
             "$ref": "prompts/music_dynamic_options_user.txt",
@@ -110,7 +112,9 @@
     {
       "module_id": "api.llm",
       "inputs": {
-        "ai_config": {},
+        "ai_config": {
+          "model": "gpt-5.1"
+        },
         "input": [
           {
             "$ref": "prompts/elevenlabs_user.txt",
