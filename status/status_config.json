@@ -7,6 +7,21 @@
   "number_format": "",
   "token_cost": [
     {
+      "model": "gpt-5.2",
+      "prompt": {
+        "cost": 1.75,
+        "token_count": 1000000
+      },
+      "completion": {
+        "cost": 14,
+        "token_count": 1000000
+      },
+      "cached": {
+        "cost": 0.175,
+        "token_count": 1000000
+      }
+    },
+    {
       "model": "gpt-5.1",
       "prompt": {
         "cost": 1.25,

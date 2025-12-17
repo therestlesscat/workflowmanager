@@ -1,7 +1,7 @@
 import requests
 import json
 
-def load_api_key(api_key_file: str = "OPENAI_API_KEY.txt") -> str:
+def load_api_key(api_key_file: str = "D:\openai\OPENAI_API_KEY.txt") -> str:
     """Load OpenAI API key from file."""
     try:
         with open(api_key_file, 'r', encoding='utf-8') as f:
