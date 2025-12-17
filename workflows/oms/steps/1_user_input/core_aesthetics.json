@@ -4,7 +4,7 @@
     "label": "Futuristic",
     "mj": {
       "art_style_prefix": "Art style: cinematic futuristic, engineered geometry, clean materials, no magic.",
-      "params": "--v 7 --ar 2:3 --raw --s 150"
+      "params": "--niji 6 --aspect 2:3 --raw --stylize 150"
     },
     "category_group": "world",
     "description": "Forward-looking, technology-driven or speculative environments that signal progress, ambition, and reinvention.",
@@ -45,7 +45,7 @@
     "label": "Mystical",
     "mj": {
       "art_style_prefix": "Art style: mystical ethereal, liminal dream-realm, supernatural light, symbolic space.",
-      "params": "--v 7 --ar 2:3 --s 350"
+      "params": "--niji 6 --aspect 2:3 --stylize 350"
     },
     "category_group": "world",
     "description": "Ethereal, symbolic, dreamlike realms that feel beyond physics—ideal for inner purpose, healing, and spiritual resolve.",
@@ -85,7 +85,7 @@
     "label": "Real World",
     "mj": {
       "art_style_prefix": "Art style: grounded real-world cinematic, natural light, real materials, honest detail.",
-      "params": "--v 7 --ar 2:3 --raw --s 75"
+      "params": "--niji 6 --aspect 2:3 --raw --stylize 75"
     },
     "category_group": "world",
     "description": "Grounded, recognizable Earth contexts that feel attainable—best for discipline, resilience, and everyday consistency.",
@@ -125,7 +125,7 @@
     "label": "Nature / Elemental",
     "mj": {
       "art_style_prefix": "Art style: cinematic nature, vast scale, atmospheric depth, realistic terrain.",
-      "params": "--v 7 --ar 2:3 --s 200"
+      "params": "--niji 6 --aspect 2:3 --stylize 200"
     },
     "category_group": "environment",
     "description": "Big landscapes and elemental forces—perfect for endurance, perspective, and 'keep going' energy.",
@@ -157,7 +157,7 @@
     "label": "Cozy / Warmth",
     "mj": {
       "art_style_prefix": "Art style: cozy warm interior, soft lamplight, quiet calm, lofi mood.",
-      "params": "--niji 6 --ar 2:3 --s 250"
+      "params": "--niji 6 --aspect 2:3 --stylize 250"
     },
     "category_group": "mood",
     "description": "Soft, comforting spaces that support gentle motivation, self-compassion, and steady progress.",
@@ -189,7 +189,7 @@
     "label": "Minimal / Zen",
     "mj": {
       "art_style_prefix": "Art style: minimal zen, restrained palette, strong negative space, stillness.",
-      "params": "--v 7 --ar 2:3 --raw --s 25"
+      "params": "--niji 6 --aspect 2:3 --raw --stylize 25"
     },
     "category_group": "style",
     "description": "Silence, clarity, and focus through simplicity—ideal for short quotes and high readability.",
@@ -221,7 +221,7 @@
     "label": "Symbolic / Abstract",
     "mj": {
       "art_style_prefix": "Art style: symbolic abstract, single clear metaphor, simple forms, high readability.",
-      "params": "--v 7 --ar 2:3 --s 300"
+      "params": "--niji 6 --aspect 2:3 --stylize 300"
     },
     "category_group": "concept",
     "description": "Visual metaphors that communicate transformation fast—great for motivational hooks and repeatability.",
@@ -253,7 +253,7 @@
     "label": "Retro / Analog",
     "mj": {
       "art_style_prefix": "Art style: retro analog film, subtle grain, warm tungsten, tactile realism.",
-      "params": "--v 7 --ar 2:3 --raw --s 125"
+      "params": "--niji 6 --aspect 2:3 --raw --stylize 125"
     },
     "category_group": "time",
     "description": "Nostalgia-driven grit and craft—useful for messages about patience, practice, and earned confidence.",
