@@ -213,13 +213,13 @@ limit to these prompts, but that doesn't mean everything needs to be explained i
 
 **Format:**
 ```
-Art style: anime/ghibli/lofi style, cel shading. [natural description of scene including subject, environment, lighting, atmosphere, particles] --niji 6 --ar 2:3 --style raw --stylize 300
+[natural description of scene including subject, environment, lighting, atmosphere, particles]
 ```
+
+**NOTE:** The art style prefix (e.g., "Art style: anime/ghibli/lofi style, cel shading.") is automatically prepended based on the selected core aesthetic. Do NOT include it in your output.
 
 ### CRITICAL RULES
 
-- Start with the style prefix: "Art style: anime/ghibli/lofi style, cel shading."
-- End with MJ parameters: --niji 6 --ar 2:3 --style raw --stylize 300
 - Include ALL details: subject, environment, particles (REQUIRED), objects, atmosphere
 - Still follow the rule: focal element (subject) should appear early in the description
 - Include pose, orientation, position, and props for any person/character.
@@ -265,10 +265,10 @@ LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]
 
 LAYER 2 - ENVIRONMENT:
-[Setting], [composition/framing], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
+[Setting], [composition/framing], [motion anchors], [lighting]
 
 Example:
-"A street painter seen from behind, seated on a low stool, wearing a loose jacket and beret, back and shoulder filling the close foreground, right hand holding a brush touching the canvas surface, left hand steadying the easel edge, head slightly tilted studying their work. Large canvas on wooden easel directly ahead filling center of frame, canvas depicts a warm sunny version of the same alley, real rainy alley visible as soft blur beyond canvas edges, protective umbrella arching overhead, lamp glow shimmering on wet paint surface, raindrops sliding down umbrella edge, puddle ripples in blurred background, warm amber light on canvas contrasting cool blue rain in surroundings, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
+"A street painter seen from behind, seated on a low stool, wearing a loose jacket and beret, back and shoulder filling the close foreground, right hand holding a brush touching the canvas surface, left hand steadying the easel edge, head slightly tilted studying their work. Large canvas on wooden easel directly ahead filling center of frame, canvas depicts a warm sunny version of the same alley, real rainy alley visible as soft blur beyond canvas edges, protective umbrella arching overhead, lamp glow shimmering on wet paint surface, raindrops sliding down umbrella edge, puddle ripples in blurred background, warm amber light on canvas contrasting cool blue rain in surroundings."
 
 ---
 
@@ -278,10 +278,10 @@ LAYER 1 - SUBJECT:
 [Detailed subject description with pose, orientation, position, props]
 
 LAYER 2 - ENVIRONMENT:
-[Atmosphere/mood], [setting], [composition], [motion anchors], [lighting], anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300
+[Atmosphere/mood], [setting], [composition], [motion anchors], [lighting]
 
 Example:
-"A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere, anime ghibli lofi style --niji 6 --ar 2:3 --style raw --stylize 300"
+"A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere."
 
 
 ## EXAMPLES
@@ -324,12 +324,12 @@ Example:
 
 ### Example Prose A (Composition-Focused):
 ```
-"Art style: anime/ghibli/lofi style, cel shading. A street painter seen from behind sits on a low stool in a narrow rain-glazed alley, brush raised to canvas. Brick walls rise to the second floor, wet cobblestones receding into soft blur. Fine mist droplets glow in diffused overcast light as raindrops slide down the protective umbrella overhead. Warm amber canvas against cool blue rain. --niji 6 --ar 2:3 --style raw --stylize 300"
+"A street painter seen from behind sits on a low stool in a narrow rain-glazed alley, brush raised to canvas. Brick walls rise to the second floor, wet cobblestones receding into soft blur. Fine mist droplets glow in diffused overcast light as raindrops slide down the protective umbrella overhead. Warm amber canvas against cool blue rain."
 ```
 
 ### Example Prose B (Atmosphere-Focused):
 ```
-"Art style: anime/ghibli/lofi style, cel shading. Quiet rainy solitude surrounds a solitary painter hunched in peaceful concentration, weathered coat damp with mist. European alley corner with textured stone walls and glistening cobblestones. Volumetric fog wisps glow in soft ambient light, atmospheric haze filling the misty distance. Warm amber tones from the canvas contrast against cool blue-gray rain. --niji 6 --ar 2:3 --style raw --stylize 300"
+"Quiet rainy solitude surrounds a solitary painter hunched in peaceful concentration, weathered coat damp with mist. European alley corner with textured stone walls and glistening cobblestones. Volumetric fog wisps glow in soft ambient light, atmospheric haze filling the misty distance. Warm amber tones from the canvas contrast against cool blue-gray rain."
 ```
 
 ## PREVENTING WHITE/EMPTY BACKGROUNDS

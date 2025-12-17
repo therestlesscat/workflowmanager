@@ -88,11 +88,11 @@
             },
             "prompt_a_prose": {
               "type": "string",
-              "description": "Composition-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
+              "description": "Composition-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details."
             },
             "prompt_b_prose": {
               "type": "string",
-              "description": "Atmosphere-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details. Start with 'Art style: anime/ghibli/lofi style, cel shading.' and end with '--niji 6 --ar 2:3 --style raw --stylize 300'."
+              "description": "Atmosphere-focused FULL prose prompt. NO length limit - be thorough and complete. Natural flowing description with all details."
             }
           },
           "required": [
