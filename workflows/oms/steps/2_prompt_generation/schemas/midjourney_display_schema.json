@@ -14,7 +14,7 @@
               "type": "object",
               "display": true,
               "display_label": "Prompt A (Weighted)",
-              "display_format": "{{ state.selected_core_aesthetic.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
+              "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}",
               "properties": {
                 "subject": {
                   "type": "string",
@@ -52,7 +52,7 @@
               "type": "object",
               "display": true,
               "display_label": "Prompt B (Weighted)",
-              "display_format": "{{ state.selected_core_aesthetic.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 --niji 6 --ar 2:3 --style raw --stylize 300",
+              "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}",
               "properties": {
                 "subject": {
                   "type": "string",
@@ -90,13 +90,13 @@
               "type": "string",
               "display": true,
               "display_label": "Prompt A (Prose)",
-              "display_format": "{{ state.selected_core_aesthetic.art_style_prefix }} {{ value | replace('\\n', ' ') }} --niji 6 --ar 2:3 --style raw --stylize 300"
+              "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}"
             },
             "prompt_b_prose": {
               "type": "string",
               "display": true,
               "display_label": "Prompt B (Prose)",
-              "display_format": "{{ state.selected_core_aesthetic.art_style_prefix }} {{ value | replace('\\n', ' ') }} --niji 6 --ar 2:3 --style raw --stylize 300"
+              "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}"
             }
           }
         }
