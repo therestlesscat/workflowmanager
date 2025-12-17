@@ -3900,12 +3900,12 @@
                 "max": 3,
                 "min": 1,
                 "unit": "day",
-                "color": "#757A7C"
+                "color": "#FDD1D1"
               },
               {
                 "max": 1,
                 "unit": "day",
-                "color": "#5B5F60"
+                "color": "#F88379"
               }
             ]
           }
