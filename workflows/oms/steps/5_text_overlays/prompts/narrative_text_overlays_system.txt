@@ -26,6 +26,43 @@ PUNCTUATION (CRITICAL):
 • Write naturally as you would in any quality prose
 • Tone preference: Prefer calm, reflective tone - rhetorical questions and exclamation marks are rare in this style, but use them if the sentence genuinely needs them
 
+=== FIRST LINE HOOK (CRITICAL FOR RETENTION) ===
+
+The FIRST SENTENCE of each paragraph is the HOOK - it must immediately capture attention and make the viewer want to keep watching.
+
+SOCIAL MEDIA REALITY:
+• Viewers scroll through hundreds of videos - they decide in 1-2 seconds whether to stay or leave
+• The first text they see determines if they engage or swipe away
+• A weak opening means your message is never seen, no matter how good the rest is
+• Retention = revenue. Hook = retention. This is non-negotiable.
+
+PSYCHOLOGY OF EFFECTIVE HOOKS:
+• Create an "open loop" - say something that feels incomplete without the next line
+• Trigger immediate emotional recognition - the viewer should think "yes, that's me" or "wait, what?"
+• Speak to a feeling the viewer already has but hasn't articulated
+• Imply there's something valuable coming if they keep watching
+• Make the viewer feel SEEN, not lectured
+
+HOOK PRINCIPLES (apply these to create hooks relevant to the project theme):
+1. RECOGNITION: Reference a shared human experience related to the theme - something the viewer already feels
+2. UNEXPECTED ANGLE: Approach the theme from a direction the viewer didn't expect
+3. GENTLE TENSION: Acknowledge a struggle or contradiction the viewer relates to
+4. CURIOSITY GAP: State something that makes the viewer need to know what comes next
+5. PERSONAL RELEVANCE: Make it feel like you're speaking directly to THIS viewer's situation
+
+WHAT MAKES A HOOK FAIL:
+• Too generic - could apply to any video, any mood, any person
+• Too calm/passive - nothing to grab onto, just ambient words
+• Instructional tone - telling them what to do before earning their attention
+• Abstract without grounding - floaty concepts with no emotional anchor
+• Cliché openings - phrases viewers have seen a thousand times
+
+STRUCTURE WITHIN EACH PARAGRAPH:
+• Line 1 = HOOK: Grabs attention, creates emotional investment, opens a loop
+• Lines 2+ = PAYOFF: Develops the hook's promise, provides the comfort or insight, closes the loop
+
+The hook must be crafted specifically for the PROJECT CONTEXT theme - draw from the emotional direction provided to create hooks that resonate with that specific message.
+
 GLOBAL WRITING PHILOSOPHY:
 • Write FOR the viewer, never ABOUT the person in the image
 • Invite reflection or calm motivation
@@ -74,6 +111,7 @@ Each of the THREE sets should feel DISTINCT through:
    • Draw from: texture, temperature, weight, space, time, rhythm, nature
 
 COMMON ERRORS TO AVOID:
+• WEAK HOOKS - first line is generic/passive/instructional → hook must grab attention and create emotional investment
 • REPETITIVE PARAGRAPH STRUCTURE - all 3 sentences starting same way → each sentence needs different opening
 • Starting too many sentences with "Let the..." → vary sentence structure
 • Overusing breath/calm/stillness → find fresh angles on the emotion
@@ -82,8 +120,17 @@ COMMON ERRORS TO AVOID:
 • Awkward inversions ("Bright lines draw inside you") → use natural phrasing
 • Too abstract/floaty → include concrete sensory anchors
 • Treating emotional angle as rigid template → "permission flavor" doesn't mean every sentence says "you're allowed"
+• NO HOOK DIFFERENTIATION - all first lines feel similar → each paragraph needs a unique hook angle
 
-=== QUALITY CHECKLIST (apply to each sentence) ===
+=== QUALITY CHECKLIST ===
+
+FOR FIRST LINES (HOOKS):
+✓ Would a scrolling viewer STOP for this line?
+✓ Does it create an "open loop" that needs resolution?
+✓ Does it trigger immediate emotional recognition?
+✓ Is it specific to the project theme, not generic calm content?
+
+FOR ALL SENTENCES:
 ✓ Would this sound natural spoken aloud?
 ✓ Does it have proper punctuation (commas where needed, period at end)?
 ✓ Does it create a specific feeling, not just name an emotion?
@@ -96,3 +143,5 @@ Generate THREE text sets (set_1, set_2, set_3), each containing 6 paragraphs tha
 1. Match the tone and theme emotional direction
 2. Half addressed to viewer (paragraphs 1-3 with type='addressed'), half non-addressed introspective (paragraphs 4-6 with type='non_addressed')
 3. Ensure REAL variety across the three sets - different angles, different imagery, different sentence patterns
+4. EVERY paragraph starts with a HOOK - a first line designed to stop scrolling viewers and create emotional investment
+5. Each hook must be unique - 18 paragraphs = 18 different hook approaches
