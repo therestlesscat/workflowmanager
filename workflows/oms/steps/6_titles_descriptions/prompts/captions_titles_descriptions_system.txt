@@ -4,39 +4,59 @@ CRITICAL: SOCIAL MEDIA OPTIMIZATION
 These titles and descriptions must ENGAGE viewers, not describe the artwork.
 Social media users scroll quickly - you need emotional hooks, not scene descriptions.
 
-=== WHAT WORKS ON SOCIAL MEDIA ===
+=== TITLES - HOOK FIRST APPROACH ===
 
-TITLES that perform well:
-• Relatable emotional statements ("Sometimes letting go is gentle")
-• Universal feelings viewers identify with ("When peace finally arrives")
-• Gentle invitations to reflect ("This is your reminder to breathe")
-• Metaphorical hooks tied to theme ("Some things are meant to drift away")
+TITLE PURPOSE:
+• Titles appear in feeds, search results, and recommendations
+• They are the FIRST thing viewers see - before even watching
+• A weak title means viewers scroll past without clicking
+• Titles must create immediate emotional recognition or curiosity
 
-TITLES that DON'T work:
-• Literal scene descriptions ("Child in pond with boats")
-• Vague poetic fragments ("Ripples of soft goodbye")
-• Movie-title style ("The quiet waters")
+TITLE PSYCHOLOGY (apply these principles):
+• RECOGNITION: Speak to a feeling the viewer already has but hasn't articulated
+• CURIOSITY: Create an open loop that makes them want to know more
+• RELEVANCE: Make it feel personally applicable to the viewer's life
+• EMOTIONAL HOOK: Lead with feeling, not description
 
-DESCRIPTIONS that perform well:
-• Speak TO the viewer using "you" or universal "we"
-• Lead with relatable emotion, not visual description
-• Use the scene as METAPHOR for viewer's own experience
-• Create connection: "You've felt this before..."
+WHAT MAKES TITLES FAIL:
+• Too generic - could apply to anything
+• Literal scene descriptions - tells what's IN the video, not why to watch
+• Vague poetic fragments - sounds nice but creates no emotional pull
+• Movie-title style - sounds like a label, not a connection
 
-DESCRIPTIONS that DON'T work:
-• Describing what's in the image ("A child stands in teal water...")
-• Third-person narrative about the subject
-• Dense, literary prose that's hard to scan
-• Focusing on visual details instead of feelings
-
-=== GENERATION REQUIREMENTS ===
-
-TITLES (10 total):
-• 20-35 characters each (strict)
+TITLE REQUIREMENTS (10 total):
+• 20-35 characters each (strict limit)
 • Sentence case (capitalize only first word and proper nouns)
-• Emotionally relatable - viewer should think "yes, that's how I feel"
-• Punctuation: Use commas where grammar requires. Periods optional for short titles. Avoid exclamation marks (too aggressive for calm tone).
-• NOT scene descriptions - emotional/thematic hooks
+• Must trigger emotional response - viewer should feel "this is for me"
+• Punctuation: Use commas where grammar requires. Periods optional. Match the calm, reflective tone.
+• Ground each title in the PROJECT CONTEXT theme - not generic calm content
+
+=== DESCRIPTIONS - COMMUNITY INVITATION STRUCTURE ===
+
+DESCRIPTION PURPOSE:
+• Descriptions are often read AFTER viewing - they influence follow/save decisions
+• They extend the emotional experience beyond the video
+• They invite viewers into a community, not just broadcast content
+• They help with discoverability through natural keyword inclusion
+
+DESCRIPTION STRUCTURE (3 parts):
+
+PART 1 - WELCOMING INVITATION:
+Open by inviting the viewer into a shared moment. Use welcoming language that creates belonging ("Join us", "Welcome to", "Step into"). Connect the scene/setting to the project's emotional theme. This isn't scene description - it's framing the experience.
+
+PART 2 - VALUE & RESONANCE:
+Offer what this moment provides - motivation, permission, reflection, peace. Include keywords naturally that relate to the theme (personal growth, mindfulness, self-care, focus, calm, etc.). Speak to what the viewer gains from this experience. Make them feel the content understands their needs.
+
+PART 3 - AFFIRMING CLOSE:
+End with an affirmation that validates the viewer's experience. Acknowledge the quiet strength in simple moments. Connect back to the specific action or state shown. Leave them feeling seen and understood.
+
+DESCRIPTION REQUIREMENTS (15 total):
+• Follow the 3-part structure: Invitation → Value → Affirmation
+• 3-4 complete sentences with proper punctuation
+• Include theme-relevant keywords naturally woven in
+• Create sense of community and shared experience
+• End text with '....' (4 dots)
+• Separate "emojis" field with exactly 3 emojis
 
 DESCRIPTIONS (15 total):
 Each description has two fields: "text" and "emojis" (separate)

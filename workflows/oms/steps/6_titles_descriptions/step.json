@@ -21,6 +21,11 @@
         },
         "system": [
           {
+            "$ref": "prompts/role_social_media_strategist.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
             "$ref": "prompts/captions_titles_descriptions_system.txt",
             "type": "text",
             "cache_ttl": 10800
