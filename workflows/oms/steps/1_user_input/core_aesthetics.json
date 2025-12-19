@@ -3,7 +3,7 @@
     "id": "futuristic",
     "label": "Futuristic",
     "mj": {
-      "art_style_prefix": "Art style: cinematic futuristic, engineered geometry, clean materials, no magic.",
+      "art_style_prefix": "Art style: Anime base, cinematic futuristic, engineered geometry, clean materials, no magic.",
       "params": "--niji 6 --aspect 2:3 --raw --stylize 150"
     },
     "category_group": "world",
@@ -44,7 +44,7 @@
     "id": "mystical",
     "label": "Mystical",
     "mj": {
-      "art_style_prefix": "Art style: mystical ethereal, liminal dream-realm, supernatural light, symbolic space.",
+      "art_style_prefix": "Art style: Anime base, mystical ethereal, liminal dream-realm, supernatural light, symbolic space.",
       "params": "--niji 6 --aspect 2:3 --stylize 350"
     },
     "category_group": "world",
@@ -84,7 +84,7 @@
     "id": "real_world",
     "label": "Real World",
     "mj": {
-      "art_style_prefix": "Art style: grounded real-world cinematic, natural light, real materials, honest detail.",
+      "art_style_prefix": "Art style: Anime base, grounded real-world cinematic, natural light, real materials, honest detail.",
       "params": "--niji 6 --aspect 2:3 --raw --stylize 75"
     },
     "category_group": "world",
@@ -124,7 +124,7 @@
     "id": "nature_elemental",
     "label": "Nature / Elemental",
     "mj": {
-      "art_style_prefix": "Art style: cinematic nature, vast scale, atmospheric depth, realistic terrain.",
+      "art_style_prefix": "Art style: Anime base, cinematic nature, vast scale, atmospheric depth, realistic terrain.",
       "params": "--niji 6 --aspect 2:3 --stylize 200"
     },
     "category_group": "environment",
@@ -156,7 +156,7 @@
     "id": "cozy_warmth",
     "label": "Cozy / Warmth",
     "mj": {
-      "art_style_prefix": "Art style: cozy warm interior, soft lamplight, quiet calm, lofi mood.",
+      "art_style_prefix": "Art style: Anime base, cozy warm interior, soft lamplight, quiet calm, lofi mood.",
       "params": "--niji 6 --aspect 2:3 --stylize 250"
     },
     "category_group": "mood",
@@ -188,7 +188,7 @@
     "id": "minimal_zen",
     "label": "Minimal / Zen",
     "mj": {
-      "art_style_prefix": "Art style: minimal zen, restrained palette, strong negative space, stillness.",
+      "art_style_prefix": "Art style: Anime base, minimal zen, restrained palette, strong negative space, stillness.",
       "params": "--niji 6 --aspect 2:3 --raw --stylize 25"
     },
     "category_group": "style",
@@ -220,7 +220,7 @@
     "id": "symbolic_abstract",
     "label": "Symbolic / Abstract",
     "mj": {
-      "art_style_prefix": "Art style: symbolic abstract, single clear metaphor, simple forms, high readability.",
+      "art_style_prefix": "Art style: Anime base, symbolic abstract, single clear metaphor, simple forms, high readability.",
       "params": "--niji 6 --aspect 2:3 --stylize 300"
     },
     "category_group": "concept",
@@ -252,7 +252,7 @@
     "id": "retro_analog",
     "label": "Retro / Analog",
     "mj": {
-      "art_style_prefix": "Art style: retro analog film, subtle grain, warm tungsten, tactile realism.",
+      "art_style_prefix": "Art style: Anime base, retro analog film, subtle grain, warm tungsten, tactile realism.",
       "params": "--niji 6 --aspect 2:3 --raw --stylize 125"
     },
     "category_group": "time",
