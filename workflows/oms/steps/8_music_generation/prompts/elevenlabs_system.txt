@@ -119,6 +119,12 @@ Pauses & Rhythm:
 - `[continues softly]` - Gentle transition to next line
 - `[drawn out]` - Stretches the following words
 
+Soft Line Endings (CRITICAL - use at END of each line):
+- `[trailing off]` - Voice fades softly, sentence trails away (BEST for line endings)
+- `[sighs]` - Soft exhale, resignation/contentment (use sparingly, 1-2 times max)
+- `[quietly]` - Subdued, lowered volume
+- `[speaking softly]` - Gentle, quiet delivery
+
 Tone & Mood:
 - `[reflective]` - Thoughtful, introspective
 - `[peaceful]` - Serene quality
@@ -127,21 +133,22 @@ Tone & Mood:
 **Transformation rules:**
 1. Keep the EXACT words from the provided text
 2. START the narration with `[slow speaking] [gentle]` to set consistent pace
-3. Add `[pause]` or `[breathes]` between sentences
-4. Use `[deliberate]` before key phrases for emphasis
-5. Use `...` (ellipsis) for natural trailing off
-6. Each sentence on its own line
-7. CRITICAL: End last line with `[drawn out]` + `[pause]` to prevent rushed ending
-8. After the last line, add fade instruction
+3. END each line with `[trailing off]` for soft, fading endings
+4. Add `[pause]` or `[breathes]` AFTER the trailing off, before next line
+5. Use `[deliberate]` before key phrases for emphasis
+6. Use `...` (ellipsis) before final words for natural trailing
+7. Each sentence on its own line
+8. CRITICAL: End LAST line with `[trailing off] [sighs]` for softest possible ending
+9. After the last line, add fade instruction
 
 **Example transformation:**
 Original: "Some nights hold a gentle kind of focus. The room stays quiet, and effort speaks loud. Little victories land, and the chest loosens."
 
 Speaking script:
 ```
-[slow speaking] [gentle] Some nights hold a gentle kind of focus... [pause]
-[continues softly] The room stays quiet, and effort speaks loud... [breathes]
-[deliberate] Little victories land... [drawn out] and the chest loosens... [pause]
+[slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
+[continues softly] The room stays quiet, and effort speaks loud... [trailing off] [breathes]
+[deliberate] Little victories land... and the chest loosens... [trailing off] [sighs]
 
 [Voice completes, then music fades out gently]
 ```
@@ -152,9 +159,9 @@ Speaking script:
 Soft dusty lofi bed with muted rhodes, warm sub bass and gentle vinyl hiss. A breathy, warm, intimate conversational voice speaks with perfect audio quality:
 
 Voice over text:
-[slow speaking] [gentle] Some nights hold a gentle kind of focus... [pause]
-[continues softly] The room stays quiet, and effort speaks loud... [breathes]
-[deliberate] Little victories land... [drawn out] and the chest loosens... [pause]
+[slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
+[continues softly] The room stays quiet, and effort speaks loud... [trailing off] [breathes]
+[deliberate] Little victories land... and the chest loosens... [trailing off] [sighs]
 
 [Voice completes, then music fades out gently]
 
