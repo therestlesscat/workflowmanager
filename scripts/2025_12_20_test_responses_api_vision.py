@@ -2,7 +2,11 @@
 Test script to verify if OpenAI Responses API supports vision/image input.
 
 Usage:
-    python scripts/2025_12_20_test_responses_api_vision.py
+    python scripts/2025_12_20_test_responses_api_vision.py [model]
+
+Examples:
+    python scripts/2025_12_20_test_responses_api_vision.py gpt-5.1
+    python scripts/2025_12_20_test_responses_api_vision.py gpt-5.2
 """
 
 import os
@@ -20,10 +24,10 @@ def encode_image(image_path: str) -> str:
         return base64.b64encode(f.read()).decode('utf-8')
 
 
-def test_responses_api_vision():
+def test_responses_api_vision(model: str = "gpt-5.1"):
     """Test if Responses API supports vision."""
     print("=" * 80)
-    print("Testing Responses API with Vision (gpt-5.1)")
+    print(f"Testing Responses API with Vision ({model})")
     print("=" * 80)
 
     image_path = r"D:\OMS\2025-12-21\oms3\therestlesscat_Art_style_Anime_base_grounded_real-world_cinem_ad5aa47c-b9f5-4733-9a7a-9ee5301e6018_2.png"
@@ -66,10 +70,10 @@ def test_responses_api_vision():
         }
     ]
 
-    print("\nCalling client.responses.create() with vision...")
+    print(f"\nCalling client.responses.create() with vision (model={model})...")
     try:
         response = client.responses.create(
-            model="gpt-5.1",
+            model=model,
             input=messages,
             stream=False
         )
@@ -98,4 +102,5 @@ def test_responses_api_vision():
 
 
 if __name__ == "__main__":
-    test_responses_api_vision()
+    model = sys.argv[1] if len(sys.argv) > 1 else "gpt-5.1"
+    test_responses_api_vision(model)
