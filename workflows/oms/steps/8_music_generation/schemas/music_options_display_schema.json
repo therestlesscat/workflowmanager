@@ -3,7 +3,7 @@
   "selectable": true,
   "items": {
     "type": "object",
-    "display_format": "{{ name }} ({{ bpm }} BPM, {{ key }})\n{{ description }}\nInstruments: {{ instruments | join(', ') }} | Mood: {{ mood | join(', ') }} | Energy: {{ energy }}",
+    "display_format": "{{ name.ljust(22)[:22] }} | {{ '%3d' % bpm }} BPM | {{ key.ljust(10)[:10] }} | {{ (mood | join(', ')).ljust(28)[:28] }} | {{ energy.ljust(18)[:18] }}",
     "properties": {
       "name": {
         "type": "string",
