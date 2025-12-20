@@ -17,11 +17,11 @@ FOR VOICEOVER PROMPT:
 Video Duration (exact): {{ state.duration_selection.video_duration }} seconds
 
 Narration Text (selected paragraph from step 5):
-{% set selected_idx = state.selected_paragraph_indices[0] %}
-{% set selected_set = state.text_sets_response.text_sets[selected_idx] %}
-{% for para in selected_set.paragraphs %}
-{{ para.sentences | join(' ') }}
-{% endfor %}
+{% set set_idx = state.selected_paragraph_indices[1] %}
+{% set para_idx = state.selected_paragraph_indices[2] %}
+{% set selected_set = state.text_sets_response.text_sets[set_idx] %}
+{% set selected_para = selected_set.paragraphs[para_idx] %}
+{{ selected_para.sentences | join(' ') }}
 
 Theme/Mood Context:
 - Atmosphere: {{ state.image_analysis.audio_atmosphere.emotional_intensity }}
