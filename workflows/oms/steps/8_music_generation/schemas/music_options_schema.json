@@ -1,10 +1,10 @@
 {
   "type": "object",
   "properties": {
-    "dynamic_options": {
+    "options": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
+      "minItems": 15,
+      "maxItems": 15,
       "items": {
         "type": "object",
         "properties": {
@@ -63,7 +63,7 @@
     }
   },
   "required": [
-    "dynamic_options"
+    "options"
   ],
   "additionalProperties": false
 }

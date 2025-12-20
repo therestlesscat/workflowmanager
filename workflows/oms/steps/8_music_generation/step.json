@@ -37,89 +37,13 @@
       },
       "outputs_to_state": {
         "response": "music_options_response"
-      }
-    },
-    {
-      "module_id": "io.save_json",
-      "inputs": {
-        "data": "{{ state.music_options_response }}",
-        "file_path": ".temp_music_options.json"
       },
-      "outputs_to_state": {
-        "file_path": "temp_music_options_path"
-      }
-    },
-    {
-      "module_id": "io.load_json",
-      "inputs": {
-        "file_path": "{{ state.temp_music_options_path }}"
-      },
-      "outputs_to_state": {
-        "data": "music_options_parsed"
-      }
-    },
-    {
-      "module_id": "transform.concat_arrays",
-      "inputs": {
-        "arrays": [
-          [
-            {
-              "name": "Lo-Fi Warm Horizon",
-              "description": "Soft vinyl hum with slow swing rhythm and cozy nostalgic warmth. Dusty textures, gentle pulse.",
-              "bpm": 72,
-              "key": "D major",
-              "instruments": ["vinyl texture", "muted rhodes", "soft tape delay"],
-              "mood": ["cozy", "nostalgic", "warm"],
-              "energy": "gentle swing"
-            },
-            {
-              "name": "Soft Piano Glow",
-              "description": "Felt piano with slow decay over warm analog pads. Intimate and emotionally clear, steady breathing.",
-              "bpm": 68,
-              "key": "G major",
-              "instruments": ["felt piano with soft decay", "warm analog pad", "subtle room reverb"],
-              "mood": ["warm", "intimate", "clear"],
-              "energy": "steady gentle"
-            },
-            {
-              "name": "Acoustic Gentle Brightness",
-              "description": "Finger-picked nylon guitar with open-air mix and hopeful calm. Light and airy, minimal arrangement.",
-              "bpm": 78,
-              "key": "C major",
-              "instruments": ["finger-picked nylon guitar", "airy room ambience", "soft breath texture"],
-              "mood": ["hopeful", "calm", "airy"],
-              "energy": "gentle pulse"
-            },
-            {
-              "name": "Ambient Reflection",
-              "description": "Airy pads with slow harmonic movement and delicate wind chimes. Spacious and contemplative, drifting.",
-              "bpm": 60,
-              "key": "A minor",
-              "instruments": ["airy evolving pad", "delicate wind chimes", "soft sub bass"],
-              "mood": ["spacious", "contemplative", "delicate"],
-              "energy": "drifting"
-            },
-            {
-              "name": "Minimal Strings of Hope",
-              "description": "Light cello and violin blend with gradual emotional rise. Organic and tender, slowly building warmth.",
-              "bpm": 65,
-              "key": "F major",
-              "instruments": ["soft cello", "gentle violin", "warm room reverb"],
-              "mood": ["tender", "hopeful", "organic"],
-              "energy": "slowly building"
-            }
-          ],
-          "{{ state.music_options_parsed.dynamic_options }}"
-        ]
-      },
-      "outputs_to_state": {
-        "result": "all_music_options"
-      }
+      "name": "generate_music_options"
     },
     {
       "module_id": "user.select",
       "inputs": {
-        "data": "{{ state.all_music_options }}",
+        "data": "{{ state.music_options_response.options }}",
         "schema": {
           "$ref": "schemas/music_options_display_schema.json",
           "type": "json"
@@ -238,55 +162,8 @@
       "module_id": "io.save_json",
       "inputs": {
         "data": {
-          "base_options": [
-            {
-              "name": "Lo-Fi Warm Horizon",
-              "description": "Soft vinyl hum with slow swing rhythm and cozy nostalgic warmth. Dusty textures, gentle pulse.",
-              "bpm": 72,
-              "key": "D major",
-              "instruments": ["vinyl texture", "muted rhodes", "soft tape delay"],
-              "mood": ["cozy", "nostalgic", "warm"],
-              "energy": "gentle swing"
-            },
-            {
-              "name": "Soft Piano Glow",
-              "description": "Felt piano with slow decay over warm analog pads. Intimate and emotionally clear, steady breathing.",
-              "bpm": 68,
-              "key": "G major",
-              "instruments": ["felt piano with soft decay", "warm analog pad", "subtle room reverb"],
-              "mood": ["warm", "intimate", "clear"],
-              "energy": "steady gentle"
-            },
-            {
-              "name": "Acoustic Gentle Brightness",
-              "description": "Finger-picked nylon guitar with open-air mix and hopeful calm. Light and airy, minimal arrangement.",
-              "bpm": 78,
-              "key": "C major",
-              "instruments": ["finger-picked nylon guitar", "airy room ambience", "soft breath texture"],
-              "mood": ["hopeful", "calm", "airy"],
-              "energy": "gentle pulse"
-            },
-            {
-              "name": "Ambient Reflection",
-              "description": "Airy pads with slow harmonic movement and delicate wind chimes. Spacious and contemplative, drifting.",
-              "bpm": 60,
-              "key": "A minor",
-              "instruments": ["airy evolving pad", "delicate wind chimes", "soft sub bass"],
-              "mood": ["spacious", "contemplative", "delicate"],
-              "energy": "drifting"
-            },
-            {
-              "name": "Minimal Strings of Hope",
-              "description": "Light cello and violin blend with gradual emotional rise. Organic and tender, slowly building warmth.",
-              "bpm": 65,
-              "key": "F major",
-              "instruments": ["soft cello", "gentle violin", "warm room reverb"],
-              "mood": ["tender", "hopeful", "organic"],
-              "energy": "slowly building"
-            }
-          ],
-          "dynamic_options": "{{ state.music_options_parsed.dynamic_options }}",
-          "selected_option_index": "{{ state.selected_music_option_index }}",
+          "all_options": "{{ state.music_options_response.options }}",
+          "selected_option_index": "{{ state.selected_music_option_indices[0] }}",
           "selected_option": "{{ state.selected_music_option }}",
           "track_title": "{{ state.elevenlabs_prompts_response.track_title }}",
           "elevenlabs_prompt_precise": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_precise }}",
