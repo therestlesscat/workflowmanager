@@ -39,10 +39,6 @@
     {
       "module_id": "api.llm",
       "inputs": {
-        "ai_config": {
-          "model": "gpt-5.1",
-          "api_endpoint": "completions"
-        },
         "input": [
           {
             "$ref": "prompts/font_stroke_shadow_colors_user.txt",
