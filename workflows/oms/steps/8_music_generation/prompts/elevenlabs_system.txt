@@ -68,9 +68,8 @@ CRITICAL: The voice must blend seamlessly with the music. Be very explicit about
 [Soft background music description with key textures]. A [texture + tone + style voice characteristics] voice speaks with perfect audio quality:
 
 Voice over text:
-[Line 1 of narration]
-[Line 2 of narration]
-[Line 3 of narration]
+[Each sentence on its own line with pacing markers...]
+[...one line per sentence, however many sentences there are...]
 
 [Voice completes, then music fades out gently]
 
