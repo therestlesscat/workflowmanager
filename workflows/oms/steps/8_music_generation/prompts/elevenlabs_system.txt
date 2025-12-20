@@ -107,16 +107,33 @@ Transform the narration into a speaking script using ElevenLabs v3 Audio Tags fo
 
 **Audio Tags for Voice Control (use these!):**
 
-Delivery & Pacing:
-- `[slow speaking]` - Sets slower, deliberate pace (USE AT START of narration)
+Accent (USE AT VERY START - sets voice identity):
+- `[American accent]` - Standard American English (default, use for universal/no specific culture)
+- `[British accent]` - British English, refined quality
+- `[Australian accent]` - Australian English, relaxed feel
+- `[Irish accent]` or `[thick Irish accent]` - Irish lilt (use "thick" for stronger)
+- `[French accent]` - French-influenced English, romantic quality
+- `[Italian accent]` - Italian-influenced, warm expressive
+- `[Southern US accent]` - American South, warm and friendly
+- `[Indian English]` - Indian English cadence
+
+Tempo & Speed (controls overall speaking rate):
+- `[slow speaking]` - Slower, deliberate pace (RECOMMENDED for voiceovers)
+- `[slows down]` - Decreases pace mid-speech
+- `[deliberate]` - Measured, intentional pacing
+- `[rushed]` - Faster, urgent delivery (avoid for calm voiceovers)
+- `[rapid-fire]` - Very fast (avoid for calm voiceovers)
+
+Delivery Style:
 - `[gentle]` - Soft, tender delivery
 - `[calm]` - Peaceful, unhurried tone
-- `[deliberate]` - Measured, intentional pacing
+- `[timidly]` - Shy, hesitant quality
 
 Pauses & Rhythm:
 - `[pause]` - Natural pause between thoughts
 - `[breathes]` - Subtle breath pause
 - `[continues softly]` - Gentle transition to next line
+- `[continues after a beat]` - Slightly longer pause then continues
 - `[drawn out]` - Stretches the following words
 
 Soft Line Endings (CRITICAL - use at END of each line):
@@ -125,6 +142,11 @@ Soft Line Endings (CRITICAL - use at END of each line):
 - `[quietly]` - Subdued, lowered volume
 - `[speaking softly]` - Gentle, quiet delivery
 
+Emphasis:
+- `[emphasized]` - Stress on following word/phrase
+- `[stress on next word]` - Emphasize the next word
+- `[understated]` - Subtle, downplayed delivery
+
 Tone & Mood:
 - `[reflective]` - Thoughtful, introspective
 - `[peaceful]` - Serene quality
@@ -132,21 +154,32 @@ Tone & Mood:
 
 **Transformation rules:**
 1. Keep the EXACT words from the provided text
-2. START the narration with `[slow speaking] [gentle]` to set consistent pace
-3. END each line with `[trailing off]` for soft, fading endings
-4. Add `[pause]` or `[breathes]` AFTER the trailing off, before next line
-5. Use `[deliberate]` before key phrases for emphasis
-6. Use `...` (ellipsis) before final words for natural trailing
-7. Each sentence on its own line
-8. CRITICAL: End LAST line with `[trailing off] [sighs]` for softest possible ending
-9. After the last line, add fade instruction
+2. SELECT accent based on cultural context (see accent selection guide below)
+3. START the narration with `[accent] [slow speaking] [gentle]` to set voice identity and pace
+4. END each line with `[trailing off]` for soft, fading endings
+5. Add `[pause]` or `[breathes]` AFTER the trailing off, before next line
+6. Use `[deliberate]` before key phrases for emphasis
+7. Use `...` (ellipsis) before final words for natural trailing
+8. Each sentence on its own line
+9. CRITICAL: End LAST line with `[trailing off] [sighs]` for softest possible ending
+10. After the last line, add fade instruction
+
+**Accent Selection Guide (based on Theme/Mood Context):**
+- Universal/no specific culture → `[American accent]` (neutral, widely understood)
+- British/European refined feel → `[British accent]`
+- Warm, friendly, relaxed → `[Australian accent]` or `[Southern US accent]`
+- Romantic, artistic → `[French accent]` or `[Italian accent]`
+- Storytelling, folklore feel → `[Irish accent]`
+- Modern tech/startup vibe → `[American accent]`
+- Vintage/classic feel → `[British accent]`
 
 **Example transformation:**
 Original: "Some nights hold a gentle kind of focus. The room stays quiet, and effort speaks loud. Little victories land, and the chest loosens."
+Cultural Context: universal/no specific culture
 
 Speaking script:
 ```
-[slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
+[American accent] [slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
 [continues softly] The room stays quiet, and effort speaks loud... [trailing off] [breathes]
 [deliberate] Little victories land... and the chest loosens... [trailing off] [sighs]
 
@@ -159,7 +192,7 @@ Speaking script:
 Soft dusty lofi bed with muted rhodes, warm sub bass and gentle vinyl hiss. A breathy, warm, intimate conversational voice speaks with perfect audio quality:
 
 Voice over text:
-[slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
+[American accent] [slow speaking] [gentle] Some nights hold a gentle kind of focus... [trailing off] [pause]
 [continues softly] The room stays quiet, and effort speaks loud... [trailing off] [breathes]
 [deliberate] Little victories land... and the chest loosens... [trailing off] [sighs]
 
