@@ -1,7 +1,8 @@
 # ELEVENLABS PROMPT GENERATION
 
-Generate TWO ElevenLabs prompts from the structured music option data provided.
-Both prompts should produce similar music but approach the description differently.
+Generate THREE ElevenLabs prompts from the structured music option data provided.
+The first two prompts produce instrumental music with different approaches.
+The third prompt adds spoken narration over background music.
 
 ## ELEVENLABS BEST PRACTICES (Critical)
 
@@ -53,6 +54,36 @@ Example:
    - Listing formats or bullet points
    - Overly long descriptions (>250 characters)
    - Generic phrases that don't add musical meaning
+
+## PROMPT 3: VOICEOVER VERSION
+Target: 300-500 characters
+
+Background music with spoken narration overlay. This is for ElevenLabs "voiceover only" mode -
+the voice speaks the text, NOT sings it. The music plays softly underneath.
+
+CRITICAL REQUIREMENTS:
+1. Use EXACT video duration provided (not soundtrack duration)
+2. Use phrase "voiceover only" to ensure spoken word, not singing
+3. Include the narration text verbatim from the provided paragraph
+4. Generate voice characteristics that match the theme/mood context
+
+Format as natural prose:
+"[Background music description - simplified version of music option]. A [voice characteristics] voice speaks: '[exact narration text]'. [Duration] seconds, voiceover only."
+
+Voice Characteristics to Derive from Theme:
+- Emotional Intensity → voice energy (serene=soft whisper, dramatic=powerful resonant)
+- Warmth → voice tone (cold=crisp clear, warm=rich soothing)
+- Era Feel → voice style (vintage=classic narrator, modern=conversational)
+- Cultural Context → accent hints if appropriate (keep subtle)
+
+Example:
+"Soft ambient piano with warm pads playing gently. A warm, reflective male voice speaks: 'In the quiet hours of evening, memories surface like ripples on still water. Each moment preserved, each feeling remembered.' 45 seconds, voiceover only."
+
+IMPORTANT:
+- Keep background music description SHORT (focus on texture, not technical details)
+- Voice description should be 3-5 words capturing character
+- Narration text must be EXACT as provided - do not modify
+- Always end with: "[duration] seconds, voiceover only."
 
 ## TRACK TITLE
 

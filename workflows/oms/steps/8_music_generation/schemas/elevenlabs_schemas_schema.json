@@ -12,12 +12,17 @@
     "elevenlabs_prompt_evocative": {
       "type": "string",
       "description": "Evocative version focusing on mood and texture (150-200 chars)"
+    },
+    "elevenlabs_prompt_voiceover": {
+      "type": "string",
+      "description": "Voiceover version: background music + spoken narration (NOT singing). Includes voice description, narration text, and exact duration (300-500 chars)"
     }
   },
   "required": [
     "track_title",
     "elevenlabs_prompt_precise",
-    "elevenlabs_prompt_evocative"
+    "elevenlabs_prompt_evocative",
+    "elevenlabs_prompt_voiceover"
   ],
   "additionalProperties": false
 }

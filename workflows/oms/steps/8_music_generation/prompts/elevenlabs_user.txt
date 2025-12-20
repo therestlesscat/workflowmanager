@@ -1,4 +1,4 @@
-Generate an ElevenLabs prompt for this music option:
+Generate ElevenLabs prompts for this music option:
 
 Name: {{ state.selected_music_option.name }}
 Description: {{ state.selected_music_option.description }}
@@ -8,4 +8,23 @@ Instruments: {{ state.selected_music_option.instruments | join(', ') }}
 Mood: {{ state.selected_music_option.mood | join(', ') }}
 Energy: {{ state.selected_music_option.energy }}
 
-Audio Duration: {{ state.duration_selection.sound_track_duration }} seconds
+Background Music Duration: {{ state.duration_selection.sound_track_duration }} seconds
+
+---
+
+FOR VOICEOVER PROMPT:
+
+Video Duration (exact): {{ state.duration_selection.video_duration }} seconds
+
+Narration Text (selected paragraph from step 5):
+{% set selected_idx = state.selected_paragraph_indices[0] %}
+{% set selected_set = state.text_sets_response.text_sets[selected_idx] %}
+{% for para in selected_set.paragraphs %}
+{{ para.sentences | join(' ') }}
+{% endfor %}
+
+Theme/Mood Context:
+- Atmosphere: {{ state.image_analysis.audio_atmosphere.emotional_intensity }}
+- Warmth: {{ state.image_analysis.audio_atmosphere.warmth }}
+- Era Feel: {{ state.image_analysis.audio_atmosphere.era_feel }}
+- Cultural Context: {{ state.image_analysis.audio_atmosphere.cultural_context }}

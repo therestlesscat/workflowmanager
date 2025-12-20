@@ -127,6 +127,11 @@
               "type": "string",
               "display": true,
               "display_label": "Evocative Prompt"
+            },
+            "elevenlabs_prompt_voiceover": {
+              "type": "string",
+              "display": true,
+              "display_label": "Voiceover Prompt"
             }
           }
         },
@@ -177,7 +182,8 @@
           "selected_option": "{{ state.selected_music_option }}",
           "track_title": "{{ state.elevenlabs_prompts_response.track_title }}",
           "elevenlabs_prompt_precise": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_precise }}",
-          "elevenlabs_prompt_evocative": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_evocative }}"
+          "elevenlabs_prompt_evocative": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_evocative }}",
+          "elevenlabs_prompt_voiceover": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_voiceover }}"
         },
         "file_path": "music_generation.json"
       }
