@@ -99,22 +99,22 @@ def get_step_number(step_id: str, step_order: List[str]) -> int:
 
 
 def find_workflow_by_folder(db, project_folder: str) -> Optional[Dict[str, Any]]:
-    """Find workflow by project folder path."""
+    """Find workflow by project folder path (any status, most recent first)."""
     normalized = os.path.normpath(os.path.abspath(project_folder))
     normalized_forward = normalized.replace("\\", "/")
 
-    # Try different path formats
+    # Try different path formats - get most recently updated workflow
     for path in [normalized, normalized_forward]:
-        workflow = db.workflows.find_one({
-            "project_path": path,
-            "status": {"$nin": ["completed", "error"]}
-        })
+        workflow = db.workflows.find_one(
+            {"project_path": path},
+            sort=[("updated_at", DESCENDING)]
+        )
         if workflow:
             return workflow
 
-    # Try partial match
-    all_active = list(db.workflows.find({"status": {"$nin": ["completed", "error"]}}))
-    for wf in all_active:
+    # Try partial match on all workflows
+    all_workflows = list(db.workflows.find().sort("updated_at", DESCENDING))
+    for wf in all_workflows:
         wf_path = wf.get("project_path", "")
         wf_normalized = os.path.normpath(wf_path) if wf_path else ""
         if wf_normalized == normalized or wf_path == normalized_forward:
@@ -510,26 +510,37 @@ def execute_reset(
         previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
         db.workflows.update_one(
             {"workflow_id": workflow_id},
-            {"$set": {
-                "status": "running",
-                "current_step": previous_step_id,
-                "current_step_name": f"Step {previous_step_num}: {previous_step_name.replace('_', ' ').title()}",
-                "current_module": None,
-                "updated_at": datetime.utcnow()
-            }}
+            {
+                "$set": {
+                    "status": "running",
+                    "current_step": previous_step_id,
+                    "current_step_name": f"Step {previous_step_num}: {previous_step_name.replace('_', ' ').title()}",
+                    "current_module": None,
+                    "updated_at": datetime.utcnow()
+                },
+                "$unset": {
+                    "completed_at": ""  # Clear completed timestamp if it was set
+                }
+            }
         )
         print(f"  Set current step to {previous_step_num}: {previous_step_id}")
+        print("  Set status to 'running'")
     else:
         # Resetting from step 1 - workflow goes back to created state
         db.workflows.update_one(
             {"workflow_id": workflow_id},
-            {"$set": {
-                "status": "created",
-                "current_step": None,
-                "current_step_name": None,
-                "current_module": None,
-                "updated_at": datetime.utcnow()
-            }}
+            {
+                "$set": {
+                    "status": "created",
+                    "current_step": None,
+                    "current_step_name": None,
+                    "current_module": None,
+                    "updated_at": datetime.utcnow()
+                },
+                "$unset": {
+                    "completed_at": ""  # Clear completed timestamp if it was set
+                }
+            }
         )
         print("  Reset workflow to initial 'created' state")
 
@@ -583,18 +594,24 @@ def main():
     workflow = find_workflow_by_folder(db, project_folder)
 
     if not workflow:
-        print(f"\nError: No active workflow found for project folder: {project_folder}")
-        print("\nActive workflows in database:")
-        active = list(db.workflows.find({"status": {"$nin": ["completed", "error"]}}))
-        for wf in active:
-            print(f"  - {wf.get('project_path')} (ID: {wf.get('workflow_id')})")
+        print(f"\nError: No workflow found for project folder: {project_folder}")
+        print("\nAll workflows in database:")
+        all_wf = list(db.workflows.find().sort("updated_at", DESCENDING).limit(20))
+        for wf in all_wf:
+            status = wf.get('status', 'unknown')
+            print(f"  - [{status}] {wf.get('project_path')} (ID: {wf.get('workflow_id')})")
         client.close()
         sys.exit(1)
 
     workflow_id = workflow["workflow_id"]
     workflow_path = workflow.get("workflow_path")
+    workflow_status = workflow.get("status", "unknown")
     print(f"Found workflow: {workflow_id}")
+    print(f"Workflow status: {workflow_status}")
     print(f"Workflow path: {workflow_path}")
+
+    if workflow_status in ["completed", "error"]:
+        print(f"\nNote: This workflow has status '{workflow_status}'. Reset will change status to 'running'.")
 
     # Load steps from workflow JSON
     step_order, step_short_names = load_workflow_steps(workflow_path)
