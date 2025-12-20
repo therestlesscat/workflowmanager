@@ -2,19 +2,22 @@
   "type": "object",
   "properties": {
     "track_title": {
-      "type": "string"
+      "type": "string",
+      "description": "Short evocative title (2-4 words)"
     },
-    "elevenlabs_prompt_technical": {
-      "type": "string"
+    "elevenlabs_prompt_precise": {
+      "type": "string",
+      "description": "Precise version with BPM, key, instruments (150-200 chars)"
     },
-    "elevenlabs_prompt_theatrical": {
-      "type": "string"
+    "elevenlabs_prompt_evocative": {
+      "type": "string",
+      "description": "Evocative version focusing on mood and texture (150-200 chars)"
     }
   },
   "required": [
     "track_title",
-    "elevenlabs_prompt_technical",
-    "elevenlabs_prompt_theatrical"
+    "elevenlabs_prompt_precise",
+    "elevenlabs_prompt_evocative"
   ],
   "additionalProperties": false
 }

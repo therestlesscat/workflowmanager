@@ -1,3 +1,11 @@
-Selected Music Option: {{ state.selected_music_option.name }}
-Option Description: {{ state.selected_music_option.description }}
-Audio Duration: {{ state.duration_selection.sound_track_duration }} s
+Generate an ElevenLabs prompt for this music option:
+
+Name: {{ state.selected_music_option.name }}
+Description: {{ state.selected_music_option.description }}
+BPM: {{ state.selected_music_option.bpm }}
+Key: {{ state.selected_music_option.key }}
+Instruments: {{ state.selected_music_option.instruments | join(', ') }}
+Mood: {{ state.selected_music_option.mood | join(', ') }}
+Energy: {{ state.selected_music_option.energy }}
+
+Audio Duration: {{ state.duration_selection.sound_track_duration }} seconds

@@ -1,82 +1,113 @@
-STEP 6 — MUSIC GENERATION (Dynamic Options 6–15)
+# MUSIC OPTIONS GENERATION
 
-You are generating 10 unique music direction options for an anime/lofi cinematic short.
-Options are split into two groups with different generation strategies.
+Generate 10 unique music direction options for an anime/lofi cinematic short.
+Each option must include structured musical parameters for ElevenLabs prompt generation.
 
-# GROUP A: CONTEXT-ALIGNED OPTIONS (6–10)
+# OUTPUT STRUCTURE (Required for each option)
 
-These 5 options are tailored to the project context.
+```json
+{
+  "name": "2-3 word evocative name",
+  "description": "15-25 word human-readable summary of the sound",
+  "bpm": 68,
+  "key": "D major",
+  "instruments": ["felt piano", "warm analog pad", "subtle vinyl texture"],
+  "mood": ["warm", "intimate", "reflective"],
+  "energy": "steady gentle"
+}
+```
+
+## Field Guidelines
+
+**bpm**: Specific integer, not a range. Typical range 50-100 for ambient/lofi.
+- Slow/contemplative: 50-65
+- Gentle/flowing: 65-80
+- Moderate/grounded: 80-95
+- Uplifting/moving: 95-110
+
+**key**: Full key signature. Major keys feel warmer/brighter, minor keys feel introspective/melancholic.
+- Warm/hopeful: C major, G major, D major, F major
+- Gentle/intimate: A major, E major, Bb major
+- Reflective/melancholic: A minor, D minor, E minor
+- Bittersweet/complex: F# minor, C# minor, Eb minor
+
+**instruments**: 2-4 specific instruments WITH texture descriptors. Be specific, not generic.
+- Good: "felt piano with soft decay", "breathy pad", "muted acoustic guitar"
+- Bad: "piano", "synth", "guitar"
+
+**mood**: 2-3 expressive descriptors that describe texture and feeling.
+- Examples: warm, airy, intimate, raw, dusty, glowing, hazy, crisp, delicate, nostalgic
+
+**energy**: How the track moves/feels over time.
+- Examples: "steady gentle", "slowly building", "drifting", "minimal pulse", "breathing rhythm"
+
+# GROUP A: CONTEXT-ALIGNED OPTIONS (5 options)
+
+These options are tailored to the project context.
 
 ## Generation Criteria
-1. TONE MAPPING: Align with selected tones (e.g., Gentle Growth → soft piano + pad)
-2. THEME CONTEXT: Mirror the theme's emotional narrative
-3. SCENE & LIGHT: Reflect lighting temperature, motion speed, emotional color
-4. STYLE BALANCE: Respect clarifiers (Realistic → acoustic; Stylized → ambient synths)
+1. TONE MAPPING: Translate project tones into musical parameters
+   - Gentle Growth → major key, 65-75 BPM, soft piano/pads
+   - Quiet Resilience → minor key, 60-70 BPM, subtle strings/pads
+   - Hopeful Reflection → major key, 70-85 BPM, acoustic elements
 
-# GROUP B: DIVERSE EXPLORATION OPTIONS (11–15)
+2. SCENE & LIGHT: Reflect lighting and motion
+   - Warm lighting → warm keys (D, G, A major), warmer instruments
+   - Cool lighting → cooler keys (E minor, B minor), airy textures
+   - Slow motion → lower BPM (55-70)
+   - Gentle motion → moderate BPM (70-85)
 
-These 5 options intentionally break from the expected palette.
-They must NOT overlap with base options (1–5) or Group A options (6–10).
+3. STYLE BALANCE: Respect visual style clarifiers
+   - Realistic → acoustic instruments, natural textures
+   - Stylized → synth pads, processed textures, tape effects
+
+# GROUP B: DIVERSE EXPLORATION OPTIONS (5 options)
+
+These options intentionally break from the expected palette.
+They must NOT overlap with base options (1-5) or Group A options.
 
 ## Diversity Requirements
-1. CONTRAST: Each must differ significantly from all other options in tempo AND texture  
-2. UNEXPECTED INSTRUMENTS: Use instruments NOT in base options (no piano, guitar, cello, violin, pads, chimes)  
-3. TEMPO VARIETY: Include at least one slower (<60 BPM) and one faster (>85 BPM) option  
-4. TEXTURE CONTRAST: Mix of sparse/minimal, layered/rich, rhythmic/percussive  
-5. MOOD RANGE: Allow options that push emotional boundaries (melancholic, playful, mysterious, bittersweet)
-
-## ADDED RULE: Instrument Isolation for Group B
-Group B options must NOT reuse ANY primary instrument families appearing in Group A.
-
-# MUSICAL PHILOSOPHY (Applies to All)
-• Emotion first  
-• Organic imperfection  
-• Register awareness  
-• Open harmonic resolution  
-• Optional analog grain for authenticity  
-
-# OUTPUT REQUIREMENTS
-• Exactly 10 options  
-• Each option: 2–3 word name + 10–20 word description  
-• Description must mention core instrument + texture + emotional feel  
-
-## ADDED REQUIREMENT: Human-Understandable Descriptions
-Descriptions must include:
-- emotional feel  
-- motion feel (pulse, drift, steady)  
-- functional role (bed, lead, rhythm)  
+1. CONTRAST: Each must differ in tempo AND texture from all other options
+2. UNEXPECTED INSTRUMENTS: Avoid piano, guitar, cello, violin, pads, chimes
+   - Use: music box, kalimba, marimba, vibraphone, dulcimer, harp, accordion, harmonica, bells, glockenspiel, thumb piano, zither, prepared piano, bowed metal, glass textures
+3. TEMPO VARIETY: Include at least one slower (<60 BPM) and one faster (>90 BPM)
+4. KEY VARIETY: Use keys not in Group A
+5. TEXTURE CONTRAST: Mix of sparse/minimal, layered/rich, rhythmic/percussive
 
 # EXAMPLES
 
-## Group A Example
+## Group A Example (context-aligned)
+```json
 {
-  "name": "Soft Renewal",
-  "description": "Piano + pad texture for sunrise growth tone."
+  "name": "Morning Glow",
+  "description": "Soft felt piano over warm analog pads with gentle vinyl texture. Intimate and hopeful, steady breathing rhythm.",
+  "bpm": 72,
+  "key": "G major",
+  "instruments": ["felt piano with soft decay", "warm analog pad", "subtle vinyl crackle"],
+  "mood": ["warm", "intimate", "hopeful"],
+  "energy": "steady gentle"
 }
+```
 
-## Group B Example
+## Group B Example (unexpected)
+```json
 {
   "name": "Distant Music Box",
-  "description": "Delicate music box melody with tape hiss, nostalgic and dreamlike."
+  "description": "Delicate music box melody with tape hiss and distant room reverb. Nostalgic and dreamlike, drifting slowly.",
+  "bpm": 56,
+  "key": "Eb major",
+  "instruments": ["music box", "tape hiss texture", "distant room reverb"],
+  "mood": ["nostalgic", "dreamlike", "delicate"],
+  "energy": "drifting"
 }
+```
 
 # FINAL CHECKLIST
-- Options 6–10 align with context  
-- Options 11–15 use instruments NOT in 1–10  
-- Tempo variety exists  
-- No duplicate primary instruments  
-- All 10 options distinct  
-
-## ADDED RULE: Cross-Run & Intra-Run Anti-Repetition
-Check against:
-- earlier options in this run  
-- earlier options in conversation  
-
-Similarity criteria:
-- instrument family  
-- texture  
-- tempo  
-- emotion  
-- naming  
-
-If similar, regenerate.
+- All 10 options have complete structured data (name, description, bpm, key, instruments, mood, energy)
+- BPM values are specific integers, not ranges
+- Instruments include texture descriptors
+- Group A (5 options) aligns with project context
+- Group B (5 options) uses unexpected instruments not in base options or Group A
+- Tempo variety exists across all options
+- No duplicate primary instruments across options
+- All options are musically distinct

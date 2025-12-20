@@ -1,54 +1,60 @@
 # ELEVENLABS PROMPT GENERATION
 
-Generate TWO ElevenLabs prompts for the same video — one technical, one theatrical.
+Generate TWO ElevenLabs prompts from the structured music option data provided.
+Both prompts should produce similar music but approach the description differently.
 
-# IMPORTANT
-Keep prompts SHORT. ElevenLabs works better with concise, intent-focused prompts.
+## ELEVENLABS BEST PRACTICES (Critical)
 
-# ADDED: MUSIC OPTION MAPPING (CRITICAL)
-Both prompts MUST directly reflect the selected music option’s sonic identity:
-- primary instrument family  
-- texture character (grainy, airy, mechanical, glassy, resonant)  
-- emotional lean (warm, cool, bittersweet, neutral)  
-- movement feel (steady, drifting, minimal, rhythmic)
+Based on ElevenLabs documentation:
+- Use natural flowing language, NOT bracket templates or form-like structure
+- Shorter, evocative prompts often work better than long detailed ones
+- Include BPM and key signature inline naturally
+- Use expressive texture descriptors (warm, airy, breathy, raw, dusty, glowing)
+- Always end with duration and "instrumental only"
 
-Do NOT default to lofi unless the selected option implies it.
+## PROMPT 1: PRECISE VERSION
+Target: 150-200 characters
 
-# PROMPT 1: TECHNICAL VERSION
-Target: 400–600 characters.
+Assembles the structured data into a clear, precise prompt.
+Include: mood descriptors, BPM, key, instruments with textures, duration.
 
-Template:
-[GENRE]: [primary genre] + [secondary influence], [2–3 mood words]  
-[DURATION]: [xx] seconds  
-[TEMPO]: [xx] BPM in [key signature]  
-[INSTRUMENTS]: [2–4 core instruments only]  
-[MOOD]: [2–3 emotional descriptors]  
-[AVOID]: vocals, heavy drums, dramatic transitions, sudden stops
+Format as natural prose:
+"[Mood] [genre/style], [BPM] BPM in [key]. [Instruments with textures]. [Duration] seconds, instrumental only."
 
-## ADDED RULE:
-Genre, instrument list, mood, and tempo MUST be derived from the selected music option’s identity.
+Example:
+"Warm intimate lofi, 68 BPM in G major. Felt piano with soft decay over warm analog pads. Gentle and reflective. 75 seconds, instrumental only."
 
-# PROMPT 2: THEATRICAL / CINEMATIC VERSION
-Target: 300–500 characters.
+## PROMPT 2: EVOCATIVE VERSION
+Target: 150-200 characters
 
-Do NOT mention:
-- instruments  
-- BPM  
-- tempo  
-- musical terminology  
+More atmospheric and emotional, less technical.
+Focus on feeling, texture, and movement rather than listing instruments.
 
-Describe:
-- visual atmosphere  
-- emotional arc  
-- sensory tone  
+Format as natural prose:
+"[Emotional atmosphere] with [textural qualities]. [Energy/movement feel]. [Key] tonality, [tempo feel]. [Duration] seconds, instrumental only."
 
-## ADDED RULE: Music-Aware Behavior
-The theatrical prompt MUST subtly reflect:
-- pacing implied by the music option  
-- emotional coloration  
-- spatial/metaphorical feel  
+Example:
+"Soft nostalgic warmth drifting through dusty afternoon light. Gentle keys and warm textures breathing slowly. Major tonality, unhurried pace. 75 seconds, instrumental only."
 
-Format:
-[2–3 sentences visual/emotional]  
-[1 sentence shaped by music’s emotional/movement feel]  
-[duration], instrumental only.
+## ASSEMBLY RULES
+
+1. DO NOT invent or change musical parameters - use exactly what's provided:
+   - Use the exact BPM number given
+   - Use the exact key signature given
+   - Use the instruments list provided (can add texture descriptors)
+   - Use the mood descriptors provided
+
+2. Keep prompts CONCISE - ElevenLabs responds well to focused prompts
+
+3. Both prompts MUST end with: "[duration] seconds, instrumental only."
+
+4. Avoid:
+   - Bracket notation like [GENRE]: or [TEMPO]:
+   - Listing formats or bullet points
+   - Overly long descriptions (>250 characters)
+   - Generic phrases that don't add musical meaning
+
+## TRACK TITLE
+
+Generate a short evocative title (2-4 words) that captures the essence of the music.
+Should feel poetic but grounded in the mood/energy of the piece.

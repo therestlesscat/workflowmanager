@@ -3,6 +3,7 @@
   "selectable": true,
   "items": {
     "type": "object",
+    "display_format": "{{ name }} ({{ bpm }} BPM, {{ key }})\n{{ description }}\nInstruments: {{ instruments | join(', ') }} | Mood: {{ mood | join(', ') }} | Energy: {{ energy }}",
     "properties": {
       "name": {
         "type": "string",
@@ -12,7 +13,32 @@
       "description": {
         "type": "string",
         "display": true,
-        "display_label": "Music Style Description"
+        "display_label": "Description"
+      },
+      "bpm": {
+        "type": "integer",
+        "display": true,
+        "display_label": "BPM"
+      },
+      "key": {
+        "type": "string",
+        "display": true,
+        "display_label": "Key"
+      },
+      "instruments": {
+        "type": "array",
+        "display": true,
+        "display_label": "Instruments"
+      },
+      "mood": {
+        "type": "array",
+        "display": true,
+        "display_label": "Mood"
+      },
+      "energy": {
+        "type": "string",
+        "display": true,
+        "display_label": "Energy"
       }
     }
   }

@@ -65,23 +65,48 @@
           [
             {
               "name": "Lo-Fi Warm Horizon",
-              "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+              "description": "Soft vinyl hum with slow swing rhythm and cozy nostalgic warmth. Dusty textures, gentle pulse.",
+              "bpm": 72,
+              "key": "D major",
+              "instruments": ["vinyl texture", "muted rhodes", "soft tape delay"],
+              "mood": ["cozy", "nostalgic", "warm"],
+              "energy": "gentle swing"
             },
             {
               "name": "Soft Piano Glow",
-              "description": "Felt piano resonance with slow decay and warm emotional clarity."
+              "description": "Felt piano with slow decay over warm analog pads. Intimate and emotionally clear, steady breathing.",
+              "bpm": 68,
+              "key": "G major",
+              "instruments": ["felt piano with soft decay", "warm analog pad", "subtle room reverb"],
+              "mood": ["warm", "intimate", "clear"],
+              "energy": "steady gentle"
             },
             {
               "name": "Acoustic Gentle Brightness",
-              "description": "Finger-picked guitar, open-air mix, hopeful calm."
+              "description": "Finger-picked nylon guitar with open-air mix and hopeful calm. Light and airy, minimal arrangement.",
+              "bpm": 78,
+              "key": "C major",
+              "instruments": ["finger-picked nylon guitar", "airy room ambience", "soft breath texture"],
+              "mood": ["hopeful", "calm", "airy"],
+              "energy": "gentle pulse"
             },
             {
               "name": "Ambient Reflection",
-              "description": "Airy pads, slow harmonic movement, delicate chimes."
+              "description": "Airy pads with slow harmonic movement and delicate wind chimes. Spacious and contemplative, drifting.",
+              "bpm": 60,
+              "key": "A minor",
+              "instruments": ["airy evolving pad", "delicate wind chimes", "soft sub bass"],
+              "mood": ["spacious", "contemplative", "delicate"],
+              "energy": "drifting"
             },
             {
               "name": "Minimal Strings of Hope",
-              "description": "Light cello and violin blend, gradual emotional rise."
+              "description": "Light cello and violin blend with gradual emotional rise. Organic and tender, slowly building warmth.",
+              "bpm": 65,
+              "key": "F major",
+              "instruments": ["soft cello", "gentle violin", "warm room reverb"],
+              "mood": ["tender", "hopeful", "organic"],
+              "energy": "slowly building"
             }
           ],
           "{{ state.music_options_parsed.dynamic_options }}"
@@ -159,15 +184,15 @@
               "display": true,
               "display_label": "Track Title"
             },
-            "elevenlabs_prompt_technical": {
+            "elevenlabs_prompt_precise": {
               "type": "string",
               "display": true,
-              "display_label": "Technical Prompt"
+              "display_label": "Precise Prompt"
             },
-            "elevenlabs_prompt_theatrical": {
+            "elevenlabs_prompt_evocative": {
               "type": "string",
               "display": true,
-              "display_label": "Theatrical Prompt"
+              "display_label": "Evocative Prompt"
             }
           }
         },
@@ -216,31 +241,56 @@
           "base_options": [
             {
               "name": "Lo-Fi Warm Horizon",
-              "description": "Soft vinyl hum, slow swing rhythm, cozy nostalgia."
+              "description": "Soft vinyl hum with slow swing rhythm and cozy nostalgic warmth. Dusty textures, gentle pulse.",
+              "bpm": 72,
+              "key": "D major",
+              "instruments": ["vinyl texture", "muted rhodes", "soft tape delay"],
+              "mood": ["cozy", "nostalgic", "warm"],
+              "energy": "gentle swing"
             },
             {
               "name": "Soft Piano Glow",
-              "description": "Felt piano resonance with slow decay and warm emotional clarity."
+              "description": "Felt piano with slow decay over warm analog pads. Intimate and emotionally clear, steady breathing.",
+              "bpm": 68,
+              "key": "G major",
+              "instruments": ["felt piano with soft decay", "warm analog pad", "subtle room reverb"],
+              "mood": ["warm", "intimate", "clear"],
+              "energy": "steady gentle"
             },
             {
               "name": "Acoustic Gentle Brightness",
-              "description": "Finger-picked guitar, open-air mix, hopeful calm."
+              "description": "Finger-picked nylon guitar with open-air mix and hopeful calm. Light and airy, minimal arrangement.",
+              "bpm": 78,
+              "key": "C major",
+              "instruments": ["finger-picked nylon guitar", "airy room ambience", "soft breath texture"],
+              "mood": ["hopeful", "calm", "airy"],
+              "energy": "gentle pulse"
             },
             {
               "name": "Ambient Reflection",
-              "description": "Airy pads, slow harmonic movement, delicate chimes."
+              "description": "Airy pads with slow harmonic movement and delicate wind chimes. Spacious and contemplative, drifting.",
+              "bpm": 60,
+              "key": "A minor",
+              "instruments": ["airy evolving pad", "delicate wind chimes", "soft sub bass"],
+              "mood": ["spacious", "contemplative", "delicate"],
+              "energy": "drifting"
             },
             {
               "name": "Minimal Strings of Hope",
-              "description": "Light cello and violin blend, gradual emotional rise."
+              "description": "Light cello and violin blend with gradual emotional rise. Organic and tender, slowly building warmth.",
+              "bpm": 65,
+              "key": "F major",
+              "instruments": ["soft cello", "gentle violin", "warm room reverb"],
+              "mood": ["tender", "hopeful", "organic"],
+              "energy": "slowly building"
             }
           ],
           "dynamic_options": "{{ state.music_options_parsed.dynamic_options }}",
           "selected_option_index": "{{ state.selected_music_option_index }}",
           "selected_option": "{{ state.selected_music_option }}",
           "track_title": "{{ state.elevenlabs_prompts_response.track_title }}",
-          "elevenlabs_prompt_technical": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_technical }}",
-          "elevenlabs_prompt_theatrical": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical }}"
+          "elevenlabs_prompt_precise": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_precise }}",
+          "elevenlabs_prompt_evocative": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_evocative }}"
         },
         "file_path": "music_generation.json"
       }
