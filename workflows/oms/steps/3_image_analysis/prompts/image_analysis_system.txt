@@ -53,3 +53,43 @@ Include:
 - Any OTHER elements that could move but aren't recommended
 - Clothing/fabric on any people (e.g., "coat fabric", "hair strands")
 - Any background elements that might drift
+
+## PART 3: AUDIO ATMOSPHERE ANALYSIS
+
+Analyze the image for audio and music-relevant characteristics. This data will be used to generate appropriate background music.
+
+**What to analyze:**
+
+- **implied_sounds**: What sounds does this scene visually suggest? (2-5 sounds)
+  - Consider: weather sounds, ambient noise, environment-specific sounds
+  - Examples: "rain on window", "distant traffic hum", "quiet indoor silence", "wind through leaves", "coffee shop murmur"
+
+- **silence_level**: How quiet or noisy does the scene appear?
+  - Choose from: "very quiet", "quiet", "moderate", "busy", "loud"
+  - A library = "very quiet", a busy street = "busy"
+
+- **emotional_intensity**: What emotional intensity does the composition convey?
+  - Choose from: "serene", "calm", "neutral", "tense", "dramatic", "intense"
+  - Based on: contrast, composition, subject matter, visual tension
+
+- **temporal_feel**: What pace or rhythm does the scene imply?
+  - Choose from: "frozen/still", "slow/meditative", "gentle/flowing", "moderate/steady", "dynamic/energetic", "urgent/fast"
+  - A still lake = "frozen/still", wind-blown leaves = "gentle/flowing"
+
+- **warmth**: What emotional warmth do the colors and lighting convey?
+  - Choose from: "cold/clinical", "cool", "neutral", "warm", "very warm/intimate"
+  - Blue/grey tones = "cool", orange/amber tones = "warm"
+
+- **era_feel**: What time period or era does the scene evoke?
+  - Examples: "modern urban", "vintage 1960s", "timeless", "futuristic", "historical medieval", "retro 1980s"
+
+- **cultural_context**: What cultural or geographic context is apparent?
+  - Examples: "Japanese urban", "European countryside", "American diner", "universal/no specific culture"
+  - Be specific if clear, use "universal" if ambiguous
+
+- **suggested_music_genres**: What 2-3 music genres would complement this visual?
+  - Consider the mood, era, and cultural context
+  - Examples: "ambient electronic", "lo-fi hip hop", "soft jazz", "orchestral strings", "acoustic folk", "synthwave"
+
+- **musical_texture**: What musical texture fits the visual style?
+  - Examples: "sparse and minimal", "layered and rich", "raw and organic", "polished and synthetic", "warm and analog"

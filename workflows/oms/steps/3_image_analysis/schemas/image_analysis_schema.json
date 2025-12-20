@@ -108,11 +108,80 @@
         "all_potential_elements"
       ],
       "additionalProperties": false
+    },
+    "audio_atmosphere": {
+      "type": "object",
+      "description": "Audio and music-relevant characteristics inferred from the visual scene",
+      "properties": {
+        "implied_sounds": {
+          "type": "array",
+          "description": "Sounds the scene visually suggests (e.g., 'rain drops on pavement', 'distant traffic', 'wind through leaves', 'quiet indoor ambience', 'crackling fire')",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "silence_level": {
+          "type": "string",
+          "enum": ["very quiet", "quiet", "moderate", "busy", "loud"],
+          "description": "How quiet or noisy the scene appears to be"
+        },
+        "emotional_intensity": {
+          "type": "string",
+          "enum": ["serene", "calm", "neutral", "tense", "dramatic", "intense"],
+          "description": "The emotional intensity conveyed by the visual composition"
+        },
+        "temporal_feel": {
+          "type": "string",
+          "enum": ["frozen/still", "slow/meditative", "gentle/flowing", "moderate/steady", "dynamic/energetic", "urgent/fast"],
+          "description": "The implied pace or rhythm of the scene"
+        },
+        "warmth": {
+          "type": "string",
+          "enum": ["cold/clinical", "cool", "neutral", "warm", "very warm/intimate"],
+          "description": "Emotional warmth conveyed by colors and lighting"
+        },
+        "era_feel": {
+          "type": "string",
+          "description": "Time period or era the scene evokes (e.g., 'modern urban', 'vintage 1960s', 'timeless', 'futuristic', 'historical medieval')"
+        },
+        "cultural_context": {
+          "type": "string",
+          "description": "Cultural or geographic context if apparent (e.g., 'Japanese urban', 'European countryside', 'American diner', 'universal/no specific culture')"
+        },
+        "suggested_music_genres": {
+          "type": "array",
+          "description": "2-3 music genres that would complement this visual (e.g., 'ambient electronic', 'lo-fi hip hop', 'orchestral', 'jazz', 'acoustic folk')",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "musical_texture": {
+          "type": "string",
+          "description": "Suggested musical texture based on visuals (e.g., 'sparse and minimal', 'layered and rich', 'raw and organic', 'polished and synthetic')"
+        }
+      },
+      "required": [
+        "implied_sounds",
+        "silence_level",
+        "emotional_intensity",
+        "temporal_feel",
+        "warmth",
+        "era_feel",
+        "cultural_context",
+        "suggested_music_genres",
+        "musical_texture"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
     "environment",
-    "motion_elements"
+    "motion_elements",
+    "audio_atmosphere"
   ],
   "additionalProperties": false
 }

@@ -40,3 +40,29 @@ Image and motion plan,
 --- Motion: {{ anchor.motion }}
 --- Speed: {{ anchor.speed }}
 {% endfor %}
+
+Actual Image Analysis (from the generated image):
+{% set img = state.image_analysis %}
+{% set env = img.environment %}
+{% set audio = img.audio_atmosphere %}
+
+Visual Environment:
+- Setting: {{ env.setting }}
+- Time of Day: {{ env.time_of_day }}
+- Weather: {{ env.weather }}
+- Location Type: {{ env.location_type }}
+- Key Subjects: {{ env.key_subjects | join(', ') }}
+- Dominant Colors: {{ env.dominant_colors | join(', ') }}
+- Atmosphere: {{ env.atmosphere }}
+- Lighting: {{ env.lighting }}
+
+Audio & Music Characteristics (extracted from visual analysis):
+- Implied Sounds: {{ audio.implied_sounds | join(', ') }}
+- Silence Level: {{ audio.silence_level }}
+- Emotional Intensity: {{ audio.emotional_intensity }}
+- Temporal Feel: {{ audio.temporal_feel }}
+- Warmth: {{ audio.warmth }}
+- Era Feel: {{ audio.era_feel }}
+- Cultural Context: {{ audio.cultural_context }}
+- Suggested Music Genres: {{ audio.suggested_music_genres | join(', ') }}
+- Musical Texture: {{ audio.musical_texture }}
