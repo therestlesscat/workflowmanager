@@ -105,26 +105,28 @@ Examples of good voice descriptions:
 Transform the narration into a speaking script with pacing markers:
 
 **Pacing markers to use:**
-- `<break time="0.5s" />` - Natural breath pause between sentences (use sparingly, 1-2 max)
+- `<break time="0.5s" />` - Natural breath pause between sentences
+- `<break time="1.0s" />` - Longer pause for final line ending (let it breathe)
 - Single dash ` - ` - Brief pause for emphasis within a sentence
 - Ellipsis `...` - Thoughtful, reflective pause (adds slight hesitation)
 
 **Transformation rules:**
 1. Keep the EXACT words from the provided text
-2. Add `<break time="0.5s" />` between sentences for breathing room
+2. Add `<break time="0.5s" />` AFTER each sentence (including middle sentences)
 3. Add dashes ` - ` around key emotional words for emphasis
 4. Use ellipsis `...` before impactful final phrases
-5. DO NOT overuse markers - 2-3 pauses total is enough
+5. CRITICAL: End the LAST line with `... <break time="1.0s" />` to prevent rushed ending
 6. Each sentence on its own line
+7. Let lines breathe - don't rush to the next line
 
 **Example transformation:**
 Original: "Some nights hold a gentle kind of focus. The room stays quiet, and effort speaks loud. Little victories land, and the chest loosens."
 
 Speaking script:
 ```
-Some nights hold a gentle kind of focus. <break time="0.5s" />
-The room stays quiet - and effort speaks loud. <break time="0.5s" />
-Little victories land... and the chest loosens.
+Some nights hold a gentle kind of focus... <break time="0.5s" />
+The room stays quiet - and effort speaks loud... <break time="0.5s" />
+Little victories land... and the chest loosens... <break time="1.0s" />
 ```
 
 ### FULL PROMPT EXAMPLE:
@@ -133,9 +135,9 @@ Little victories land... and the chest loosens.
 Soft dusty lofi bed with muted rhodes, warm sub bass and gentle vinyl hiss. A breathy, warm, intimate conversational voice speaks with perfect audio quality:
 
 Voice over text:
-Some nights hold a gentle kind of focus. <break time="0.5s" />
-The room stays quiet - and effort speaks loud. <break time="0.5s" />
-Little victories land... and the chest loosens.
+Some nights hold a gentle kind of focus... <break time="0.5s" />
+The room stays quiet - and effort speaks loud... <break time="0.5s" />
+Little victories land... and the chest loosens... <break time="1.0s" />
 
 15 seconds, voiceover only.
 ```
