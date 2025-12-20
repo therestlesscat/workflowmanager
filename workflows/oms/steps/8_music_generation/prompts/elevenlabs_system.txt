@@ -72,6 +72,8 @@ Voice over text:
 [Line 2 of narration]
 [Line 3 of narration]
 
+[Voice completes, then music fades out gently]
+
 [Duration] seconds, voiceover only.
 ```
 
@@ -118,6 +120,7 @@ Transform the narration into a speaking script with pacing markers:
 5. CRITICAL: End the LAST line with `... <break time="1.0s" />` to prevent rushed ending
 6. Each sentence on its own line
 7. Let lines breathe - don't rush to the next line
+8. CRITICAL: After the last line, add fade instruction to prevent voice getting cut off
 
 **Example transformation:**
 Original: "Some nights hold a gentle kind of focus. The room stays quiet, and effort speaks loud. Little victories land, and the chest loosens."
@@ -127,6 +130,8 @@ Speaking script:
 Some nights hold a gentle kind of focus... <break time="0.5s" />
 The room stays quiet - and effort speaks loud... <break time="0.5s" />
 Little victories land... and the chest loosens... <break time="1.0s" />
+
+[Voice completes, then music fades out gently]
 ```
 
 ### FULL PROMPT EXAMPLE:
@@ -138,6 +143,8 @@ Voice over text:
 Some nights hold a gentle kind of focus... <break time="0.5s" />
 The room stays quiet - and effort speaks loud... <break time="0.5s" />
 Little victories land... and the chest loosens... <break time="1.0s" />
+
+[Voice completes, then music fades out gently]
 
 15 seconds, voiceover only.
 ```
