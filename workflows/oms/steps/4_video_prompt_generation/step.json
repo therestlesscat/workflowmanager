@@ -87,15 +87,7 @@
     {
       "module_id": "api.llm",
       "inputs": {
-        "ai_config": {
-          "model": "gpt-5.1",
-          "api_endpoint": "completions"
-        },
         "input": [
-          {
-            "content": "{{ state.image_path }}",
-            "type": "image"
-          },
           {
             "$ref": "prompts/video_animation_prompts_user.txt",
             "type": "text"
