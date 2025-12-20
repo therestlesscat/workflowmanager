@@ -97,20 +97,41 @@ Examples of good voice descriptions:
 - "gentle, calm with quiet confidence"
 - "hushed, thoughtful and measured"
 
-### NARRATION TEXT
-- Use the EXACT text provided - do not modify
-- Put each sentence on its own line for natural pacing
-- This helps ElevenLabs understand the breathing/pause points
+### NARRATION TEXT - SPEAKING SCRIPT FORMAT
+Transform the narration into a speaking script with pacing markers:
 
-### EXAMPLE:
+**Pacing markers to use:**
+- `<break time="0.5s" />` - Natural breath pause between sentences (use sparingly, 1-2 max)
+- Single dash ` - ` - Brief pause for emphasis within a sentence
+- Ellipsis `...` - Thoughtful, reflective pause (adds slight hesitation)
+
+**Transformation rules:**
+1. Keep the EXACT words from the provided text
+2. Add `<break time="0.5s" />` between sentences for breathing room
+3. Add dashes ` - ` around key emotional words for emphasis
+4. Use ellipsis `...` before impactful final phrases
+5. DO NOT overuse markers - 2-3 pauses total is enough
+6. Each sentence on its own line
+
+**Example transformation:**
+Original: "Some nights hold a gentle kind of focus. The room stays quiet, and effort speaks loud. Little victories land, and the chest loosens."
+
+Speaking script:
+```
+Some nights hold a gentle kind of focus. <break time="0.5s" />
+The room stays quiet - and effort speaks loud. <break time="0.5s" />
+Little victories land... and the chest loosens.
+```
+
+### FULL PROMPT EXAMPLE:
 
 ```
 Soft dusty lofi bed with muted rhodes, warm sub bass and gentle vinyl hiss. A warm, intimate conversational voice speaks:
 
 Voice over text:
-Some nights hold a gentle kind of focus.
-The room stays quiet, and effort speaks loud.
-Little victories land, and the chest loosens.
+Some nights hold a gentle kind of focus. <break time="0.5s" />
+The room stays quiet - and effort speaks loud. <break time="0.5s" />
+Little victories land... and the chest loosens.
 
 15 seconds, voiceover only.
 ```
