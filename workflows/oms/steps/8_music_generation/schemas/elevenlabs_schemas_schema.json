@@ -15,7 +15,7 @@
     },
     "elevenlabs_prompt_voiceover": {
       "type": "string",
-      "description": "Voiceover version: background music + spoken narration (NOT singing). Includes voice description, narration text, and exact duration (300-500 chars)"
+      "description": "Voiceover version: soft background music bed + detailed voice characteristics + narration text (each sentence on its own line) + duration. Ends with 'voiceover only'."
     }
   },
   "required": [

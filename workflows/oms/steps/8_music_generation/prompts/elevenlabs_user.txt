@@ -16,12 +16,14 @@ FOR VOICEOVER PROMPT:
 
 Video Duration (exact): {{ state.duration_selection.video_duration }} seconds
 
-Narration Text (selected paragraph from step 5):
+Narration Text (each sentence on its own line for natural pacing):
 {% set set_idx = state.selected_paragraph_indices[1] %}
 {% set para_idx = state.selected_paragraph_indices[2] %}
 {% set selected_set = state.text_sets_response.text_sets[set_idx] %}
 {% set selected_para = selected_set.paragraphs[para_idx] %}
-{{ selected_para.sentences | join(' ') }}
+{% for sentence in selected_para.sentences %}
+{{ sentence }}
+{% endfor %}
 
 Theme/Mood Context:
 - Atmosphere: {{ state.image_analysis.audio_atmosphere.emotional_intensity }}
