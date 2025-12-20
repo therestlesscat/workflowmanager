@@ -7684,7 +7684,8 @@
         "mode": "save_selected",
         "aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
         "idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
-        "selected_expiry_days": "{{ config.keyword_history.selected_expiry_days }}"
+        "selected_expiry_days": "{{ config.keyword_history.selected_expiry_days }}",
+        "target_module_name": "save_keywords"
       },
       "outputs_to_state": {
         "updated_count": "keywords_updated_count"

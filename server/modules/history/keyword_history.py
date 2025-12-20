@@ -83,6 +83,19 @@ class KeywordHistoryModule(ExecutableModule):
                 required=False,
                 description="Step ID where keywords were saved (for load mode). If not provided, uses current step ID."
             ),
+            # Save selected mode - target location (where keywords were originally saved)
+            ModuleInput(
+                name="target_module_name",
+                type="string",
+                required=False,
+                description="Module name where keywords were originally saved (for save_selected mode). Required to update correct records."
+            ),
+            ModuleInput(
+                name="target_step_id",
+                type="string",
+                required=False,
+                description="Step ID where keywords were originally saved (for save_selected mode). If not provided, uses current step ID."
+            ),
             # Save mode inputs
             ModuleInput(
                 name="aesthetics",
@@ -350,8 +363,15 @@ class KeywordHistoryModule(ExecutableModule):
             # Get database access
             db = getattr(context, 'db', None)
             workflow_template_name = getattr(context, 'workflow_template_name', None)
-            step_id = getattr(context, 'step_id', None)
-            module_name = getattr(context, 'current_module_name', self.module_id)
+
+            # Use target_step_id/target_module_name to update keywords where they were originally saved
+            # This is critical - keywords are saved by save_generated with one module_name,
+            # but we need to UPDATE those same records, not create new ones
+            target_step_id = inputs.get('target_step_id')
+            step_id = target_step_id or getattr(context, 'step_id', None)
+
+            target_module_name = inputs.get('target_module_name')
+            module_name = target_module_name or getattr(context, 'current_module_name', self.module_id)
 
             if not db:
                 raise ModuleExecutionError(self.module_id, "context.db is required for keyword history")
