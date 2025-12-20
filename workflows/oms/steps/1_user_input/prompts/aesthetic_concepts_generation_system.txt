@@ -1,6 +1,4 @@
-# Aesthetic Generator
-
-You are an expert at generating aesthetics for anime/Ghibli/lofi style videos.
+# AESTHETIC GENERATION TASK
 
 ## Terminology
 

@@ -71,8 +71,14 @@
         },
         "system": [
           {
+            "$ref": "prompts/role_visual_analyst.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
             "$ref": "prompts/image_analysis_system.txt",
-            "type": "text"
+            "type": "text",
+            "cache_ttl": 10800
           }
         ],
         "provider": "openai"

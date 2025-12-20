@@ -7608,10 +7608,18 @@
         "metadata": {
           "step_id": "{{ step.step_id }}"
         },
-        "system": {
-          "$ref": "prompts/aesthetic_concepts_generation_system.txt",
-          "type": "text"
-        },
+        "system": [
+          {
+            "$ref": "prompts/role_creative_director.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/aesthetic_concepts_generation_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          }
+        ],
         "provider": "openai"
       },
       "outputs_to_state": {
@@ -7715,10 +7723,18 @@
         "metadata": {
           "step_id": "{{ step.step_id }}"
         },
-        "system": {
-          "$ref": "prompts/scene_expansion_system.txt",
-          "type": "text"
-        },
+        "system": [
+          {
+            "$ref": "prompts/role_visual_artist.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/scene_expansion_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          }
+        ],
         "provider": "openai"
       },
       "outputs_to_state": {

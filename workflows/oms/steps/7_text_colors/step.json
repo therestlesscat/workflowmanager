@@ -58,13 +58,19 @@
         },
         "system": [
           {
+            "$ref": "prompts/role_typography_designer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
             "content": "{{ state.image_path }}",
             "type": "image",
             "cache_ttl": 10800
           },
           {
             "$ref": "prompts/font_stroke_shadow_colors_system.txt",
-            "type": "text"
+            "type": "text",
+            "cache_ttl": 10800
           }
         ],
         "provider": "openai"
