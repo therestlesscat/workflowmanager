@@ -2,9 +2,11 @@
 Reset Workflow to Step Script
 
 Interactive script to reset a workflow to a specific point by:
-1. Showing all branches and their hierarchy visually
-2. Letting you select a reset point using branch-step notation (e.g., a7, b3)
-3. Deleting all events from that point onwards (including child branches)
+1. Reading step structure from the workflow JSON
+2. Showing all branches and their hierarchy visually
+3. Letting you select a reset point using branch-step notation (e.g., a7, b3)
+4. Deleting all events from that point onwards (including child branches)
+5. Cleaning up any dangling data
 
 Usage:
     python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name>
@@ -13,24 +15,23 @@ Example:
     python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db
 
 The script will show a visual hierarchy like:
-    Branch a (root):
+    Branch A (root):
         a1: user_input ........... [4 events]
         a2: prompt_generation .... [12 events]
         a3: image_analysis ....... [8 events]
-            └─> Branch b (split at a3)
+            └─> Branch B (split at a3)
         a4: video_prompt ......... [6 events]
 
-    Branch b (from a3):
+    Branch B (from a3):
         b4: video_prompt ......... [6 events]
         b5: text_overlays ........ [10 events]
-            └─> Branch c (split at b5)
-        b6: titles_descriptions .. [4 events]
 
 Then you can enter a reset point like "a3" or "b5" to reset from that point.
 """
 
 import sys
 import os
+import json
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -39,36 +40,60 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
-# Step mapping for OMS workflow
-STEP_ORDER = [
-    "user_input",           # Step 1
-    "prompt_generation",    # Step 2
-    "image_analysis",       # Step 3
-    "video_prompt_generation",  # Step 4
-    "text_overlays",        # Step 5
-    "titles_descriptions",  # Step 6
-    "text_colors",          # Step 7
-    "music_generation",     # Step 8
-    "workflow_summary",     # Step 9
-]
 
-STEP_SHORT_NAMES = [
-    "user_input",
-    "prompt_gen",
-    "image_analysis",
-    "video_prompt",
-    "text_overlays",
-    "titles_desc",
-    "text_colors",
-    "music_gen",
-    "summary",
-]
+def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str]]:
+    """
+    Load step IDs and short names from workflow JSON.
 
+    Returns:
+        Tuple of (step_ids, step_short_names)
+    """
+    if not workflow_path or not os.path.exists(workflow_path):
+        print(f"Warning: Workflow path not found: {workflow_path}")
+        return [], []
 
-def get_step_number(step_id: str) -> int:
-    """Convert step_id to step number (1-9). Returns 0 if not found."""
     try:
-        return STEP_ORDER.index(step_id) + 1
+        with open(workflow_path, 'r', encoding='utf-8') as f:
+            workflow_data = json.load(f)
+    except Exception as e:
+        print(f"Warning: Failed to load workflow JSON: {e}")
+        return [], []
+
+    steps = workflow_data.get("steps", [])
+    step_ids = []
+    step_short_names = []
+
+    for step_ref in steps:
+        # Steps can be references like {"$ref": "steps/1_user_input/step.json", "type": "json"}
+        if isinstance(step_ref, dict) and "$ref" in step_ref:
+            ref_path = step_ref["$ref"]
+            # Load the referenced step JSON
+            step_full_path = os.path.join(os.path.dirname(workflow_path), ref_path)
+            try:
+                with open(step_full_path, 'r', encoding='utf-8') as f:
+                    step_data = json.load(f)
+                step_id = step_data.get("step_id", "")
+                if step_id:
+                    step_ids.append(step_id)
+                    # Create short name from step_id
+                    short_name = step_id.replace("_", " ")[:15]
+                    step_short_names.append(short_name)
+            except Exception as e:
+                print(f"Warning: Failed to load step {ref_path}: {e}")
+        elif isinstance(step_ref, dict) and "step_id" in step_ref:
+            # Inline step definition
+            step_id = step_ref["step_id"]
+            step_ids.append(step_id)
+            short_name = step_id.replace("_", " ")[:15]
+            step_short_names.append(short_name)
+
+    return step_ids, step_short_names
+
+
+def get_step_number(step_id: str, step_order: List[str]) -> int:
+    """Convert step_id to step number (1-N). Returns 0 if not found."""
+    try:
+        return step_order.index(step_id) + 1
     except ValueError:
         return 0
 
@@ -98,28 +123,9 @@ def find_workflow_by_folder(db, project_folder: str) -> Optional[Dict[str, Any]]
     return None
 
 
-def get_branch_tree(db, workflow_id: str) -> Dict[str, Any]:
+def get_branch_tree(db, workflow_id: str, step_order: List[str], step_short_names: List[str]) -> Dict[str, Any]:
     """
     Build a tree structure of branches with their steps and events.
-
-    Returns:
-        {
-            "branches": [
-                {
-                    "branch_id": "br_xxx",
-                    "letter": "a",
-                    "parent_letter": None,
-                    "parent_step": None,
-                    "steps": [
-                        {"step_num": 1, "step_id": "user_input", "event_count": 4, "first_event_id": "evt_xxx"},
-                        ...
-                    ],
-                    "is_current": True
-                },
-                ...
-            ],
-            "letter_map": {"br_xxx": "a", "br_yyy": "b", ...}
-        }
     """
     # Get all branches
     branches = list(db.branches.find({"workflow_id": workflow_id}))
@@ -177,7 +183,7 @@ def get_branch_tree(db, workflow_id: str) -> Dict[str, Any]:
             if cutoff_event_id:
                 cutoff_event = db.events.find_one({"event_id": cutoff_event_id})
                 if cutoff_event:
-                    parent_step = get_step_number(cutoff_event.get("step_id", ""))
+                    parent_step = get_step_number(cutoff_event.get("step_id", ""), step_order)
 
         # Get steps in this branch
         branch_events = list(db.events.find(
@@ -190,7 +196,7 @@ def get_branch_tree(db, workflow_id: str) -> Dict[str, Any]:
             step_id = event.get("step_id")
             if not step_id:
                 continue
-            step_num = get_step_number(step_id)
+            step_num = get_step_number(step_id, step_order)
             if step_num == 0:
                 continue
 
@@ -214,7 +220,7 @@ def get_branch_tree(db, workflow_id: str) -> Dict[str, Any]:
                     # Find the step where split occurred
                     cutoff_event = db.events.find_one({"event_id": entry["cutoff_event_id"]})
                     if cutoff_event:
-                        split_step = get_step_number(cutoff_event.get("step_id", ""))
+                        split_step = get_step_number(cutoff_event.get("step_id", ""), step_order)
                         child_letter = letter_map.get(other_branch["branch_id"])
                         child_splits.append({
                             "step_num": split_step,
@@ -236,7 +242,7 @@ def get_branch_tree(db, workflow_id: str) -> Dict[str, Any]:
     return result
 
 
-def print_branch_tree(tree: Dict[str, Any]):
+def print_branch_tree(tree: Dict[str, Any], step_short_names: List[str]):
     """Print the branch tree in a visual format."""
     print("\n" + "=" * 70)
     print("WORKFLOW BRANCH HIERARCHY")
@@ -258,7 +264,7 @@ def print_branch_tree(tree: Dict[str, Any]):
 
         for step in branch["steps"]:
             step_num = step["step_num"]
-            step_name = STEP_SHORT_NAMES[step_num - 1] if step_num <= len(STEP_SHORT_NAMES) else step["step_id"]
+            step_name = step_short_names[step_num - 1] if step_num <= len(step_short_names) else step["step_id"]
             event_count = step["event_count"]
 
             # Format: a1: user_input ........... [4 events]
@@ -291,9 +297,6 @@ def parse_reset_point(point: str, tree: Dict[str, Any]) -> Optional[Tuple[str, i
     except ValueError:
         return None
 
-    if step_num < 1 or step_num > 9:
-        return None
-
     # Find branch by letter
     for branch in tree["branches"]:
         if branch["letter"] == letter:
@@ -307,7 +310,8 @@ def get_affected_items(
     workflow_id: str,
     reset_branch_id: str,
     reset_step_num: int,
-    tree: Dict[str, Any]
+    tree: Dict[str, Any],
+    step_order: List[str]
 ) -> Dict[str, Any]:
     """
     Calculate what will be deleted if we reset from a specific point.
@@ -315,8 +319,11 @@ def get_affected_items(
     letter_map = tree["letter_map"]
     reset_letter = letter_map.get(reset_branch_id, "?")
 
-    # Steps to delete in the reset branch
-    steps_to_delete = STEP_ORDER[reset_step_num - 1:]  # This step and all after
+    # Steps to delete in the reset branch (from reset_step_num onwards)
+    if reset_step_num > len(step_order):
+        return {"error": f"Invalid step number: {reset_step_num}"}
+
+    steps_to_delete = step_order[reset_step_num - 1:]  # This step and all after
 
     # Events to delete in reset branch
     events_in_reset_branch = db.events.count_documents({
@@ -340,7 +347,7 @@ def get_affected_items(
                         if cutoff_event_id:
                             cutoff_event = db.events.find_one({"event_id": cutoff_event_id})
                             if cutoff_event:
-                                cutoff_step = get_step_number(cutoff_event.get("step_id", ""))
+                                cutoff_step = get_step_number(cutoff_event.get("step_id", ""), step_order)
                                 if cutoff_step >= reset_step_num:
                                     descendants.append(branch["branch_id"])
                                     # Recursively get descendants of this branch
@@ -377,10 +384,74 @@ def get_affected_items(
     }
 
 
+def cleanup_dangling_data(db, workflow_id: str) -> Dict[str, int]:
+    """
+    Clean up any dangling data after a reset.
+
+    Returns counts of cleaned up items.
+    """
+    cleaned = {}
+
+    # Get all valid branch IDs for this workflow
+    valid_branches = set()
+    for branch in db.branches.find({"workflow_id": workflow_id}):
+        valid_branches.add(branch["branch_id"])
+
+    # 1. Find events with invalid branch IDs
+    orphan_events = db.events.count_documents({
+        "workflow_id": workflow_id,
+        "branch_id": {"$nin": list(valid_branches)}
+    })
+    if orphan_events > 0:
+        result = db.events.delete_many({
+            "workflow_id": workflow_id,
+            "branch_id": {"$nin": list(valid_branches)}
+        })
+        cleaned["orphan_events"] = result.deleted_count
+
+    # 2. Find branches with invalid lineage references
+    all_branches = list(db.branches.find({"workflow_id": workflow_id}))
+    invalid_branches = []
+    for branch in all_branches:
+        lineage = branch.get("lineage", [])
+        for entry in lineage[:-1]:  # Check all except self (last entry)
+            ref_branch_id = entry.get("branch_id")
+            if ref_branch_id and ref_branch_id not in valid_branches:
+                invalid_branches.append(branch["branch_id"])
+                break
+
+    if invalid_branches:
+        # Delete these branches and their events
+        for branch_id in invalid_branches:
+            db.events.delete_many({"workflow_id": workflow_id, "branch_id": branch_id})
+            db.branches.delete_one({"branch_id": branch_id})
+        cleaned["invalid_branches"] = len(invalid_branches)
+
+    # 3. Find token records for non-existent steps
+    # Get all valid step IDs from events
+    valid_steps = set()
+    for event in db.events.find({"workflow_id": workflow_id}, {"step_id": 1}):
+        step_id = event.get("step_id")
+        if step_id:
+            valid_steps.add(step_id)
+
+    if valid_steps:
+        orphan_tokens = db.tokens.delete_many({
+            "workflow_id": workflow_id,
+            "step_id": {"$nin": list(valid_steps)}
+        })
+        if orphan_tokens.deleted_count > 0:
+            cleaned["orphan_tokens"] = orphan_tokens.deleted_count
+
+    return cleaned
+
+
 def execute_reset(
     db,
     workflow_id: str,
-    affected: Dict[str, Any]
+    affected: Dict[str, Any],
+    step_order: List[str],
+    step_short_names: List[str]
 ) -> Dict[str, Any]:
     """Execute the reset operation."""
     steps_to_delete = affected["steps_to_delete"]
@@ -420,7 +491,7 @@ def execute_reset(
         db.branches.delete_one({"branch_id": desc_id})
         print(f"  Deleted branch {desc_id}")
 
-    # 4. Delete token records
+    # 4. Delete token records for deleted steps
     for step_id in steps_to_delete:
         result = db.tokens.delete_many({
             "workflow_id": workflow_id,
@@ -431,21 +502,25 @@ def execute_reset(
     if total_tokens_deleted > 0:
         print(f"  Deleted {total_tokens_deleted} token records")
 
-    # 5. Update workflow status
-    reset_step_num = get_step_number(steps_to_delete[0])
+    # 5. Update workflow status - set to the step BEFORE the reset point
+    reset_step_num = get_step_number(steps_to_delete[0], step_order)
     if reset_step_num > 1:
-        previous_step_id = STEP_ORDER[reset_step_num - 2]
+        previous_step_num = reset_step_num - 1
+        previous_step_id = step_order[previous_step_num - 1]
+        previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
         db.workflows.update_one(
             {"workflow_id": workflow_id},
             {"$set": {
                 "status": "running",
-                "current_step": steps_to_delete[0],
-                "current_step_name": f"Step {reset_step_num}",
+                "current_step": previous_step_id,
+                "current_step_name": f"Step {previous_step_num}: {previous_step_name.replace('_', ' ').title()}",
                 "current_module": None,
                 "updated_at": datetime.utcnow()
             }}
         )
+        print(f"  Set current step to {previous_step_num}: {previous_step_id}")
     else:
+        # Resetting from step 1 - workflow goes back to created state
         db.workflows.update_one(
             {"workflow_id": workflow_id},
             {"$set": {
@@ -456,6 +531,7 @@ def execute_reset(
                 "updated_at": datetime.utcnow()
             }}
         )
+        print("  Reset workflow to initial 'created' state")
 
     # 6. Ensure current branch is set correctly
     workflow = db.workflows.find_one({"workflow_id": workflow_id})
@@ -467,6 +543,11 @@ def execute_reset(
             {"$set": {"current_branch_id": reset_branch_id}}
         )
         print(f"  Switched current branch to {reset_branch_id}")
+
+    # 7. Clean up any dangling data
+    dangling_cleaned = cleanup_dangling_data(db, workflow_id)
+    if dangling_cleaned:
+        print(f"  Cleaned up dangling data: {dangling_cleaned}")
 
     print("\n" + "=" * 70)
     print(f"RESET COMPLETE - Deleted {total_events_deleted} events, {len(descendant_branches)} branches")
@@ -511,11 +592,24 @@ def main():
         sys.exit(1)
 
     workflow_id = workflow["workflow_id"]
+    workflow_path = workflow.get("workflow_path")
     print(f"Found workflow: {workflow_id}")
+    print(f"Workflow path: {workflow_path}")
+
+    # Load steps from workflow JSON
+    step_order, step_short_names = load_workflow_steps(workflow_path)
+
+    if not step_order:
+        print("\nError: Could not load steps from workflow JSON")
+        print("Workflow path may be missing or invalid")
+        client.close()
+        sys.exit(1)
+
+    print(f"Loaded {len(step_order)} steps from workflow")
 
     # Build and display branch tree
-    tree = get_branch_tree(db, workflow_id)
-    print_branch_tree(tree)
+    tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+    print_branch_tree(tree, step_short_names)
 
     # Interactive loop
     while True:
@@ -538,13 +632,22 @@ def main():
 
         branch_id, step_num, branch_letter = parsed
 
+        # Validate step number
+        if step_num < 1 or step_num > len(step_order):
+            print(f"Invalid step number: {step_num}. Valid range is 1-{len(step_order)}")
+            continue
+
         # Calculate what will be affected
-        affected = get_affected_items(db, workflow_id, branch_id, step_num, tree)
+        affected = get_affected_items(db, workflow_id, branch_id, step_num, tree, step_order)
+
+        if "error" in affected:
+            print(f"Error: {affected['error']}")
+            continue
 
         print(f"\n" + "-" * 50)
         print(f"RESET PREVIEW: {affected['reset_point']}")
         print("-" * 50)
-        print(f"Steps to reset: {', '.join([f'{i+step_num}:{s}' for i, s in enumerate(affected['steps_to_delete'])])}")
+        print(f"Steps to reset: {', '.join([f'{get_step_number(s, step_order)}:{s}' for s in affected['steps_to_delete']])}")
         print(f"Events in this branch: {affected['events_in_reset_branch']}")
 
         if affected['descendant_branches']:
@@ -563,10 +666,10 @@ def main():
             continue
 
         if confirm == 'yes':
-            execute_reset(db, workflow_id, affected)
+            execute_reset(db, workflow_id, affected, step_order, step_short_names)
             # Refresh tree
-            tree = get_branch_tree(db, workflow_id)
-            print_branch_tree(tree)
+            tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+            print_branch_tree(tree, step_short_names)
         else:
             print("Reset cancelled.")
 
