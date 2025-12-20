@@ -361,6 +361,8 @@ class OpenAIProvider(LLMProviderBase):
                 model, api_messages, validated_kwargs, output_schema, supports, context
             )
             request_params["stream"] = True
+            # Include usage in streaming response - required for chat completions API
+            request_params["stream_options"] = {"include_usage": True}
 
         # Log request
         logger = get_api_call_logger()
