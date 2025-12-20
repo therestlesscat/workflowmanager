@@ -24,6 +24,11 @@
         },
         "system": [
           {
+            "$ref": "prompts/role_music_director.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
             "$ref": "prompts/music_dynamic_options_system.txt",
             "type": "text",
             "cache_ttl": 10800
@@ -78,6 +83,11 @@
           "step_id": "{{ step.step_id }}"
         },
         "system": [
+          {
+            "$ref": "prompts/role_music_prompt_engineer.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
           {
             "$ref": "prompts/elevenlabs_system.txt",
             "type": "text",
