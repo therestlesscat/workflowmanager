@@ -51,6 +51,7 @@
       "required": [
         "setting",
         "time_of_day",
+        "weather",
         "location_type",
         "key_subjects",
         "dominant_colors",
