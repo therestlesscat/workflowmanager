@@ -451,6 +451,12 @@ class LLMProviderBase(ABC):
 
             chunk = chunk_holder[0]
 
+            # Debug: log chunk type for troubleshooting vision streaming
+            chunk_type = getattr(chunk, 'type', None)
+            if chunk_type and chunk_type not in ('response.output_text.delta', 'response.content_part.delta'):
+                if hasattr(context, 'logger'):
+                    context.logger.debug(f"[STREAM_CHUNK] Processing chunk type: {chunk_type}")
+
             # Extract content from chunk
             chunk_content = extract_content(chunk)
             if chunk_content:
@@ -460,10 +466,16 @@ class LLMProviderBase(ABC):
             chunk_usage = extract_usage(chunk)
             if chunk_usage:
                 usage.update(chunk_usage)
+                if hasattr(context, 'logger'):
+                    context.logger.info(f"[STREAM_CHUNK] Usage extracted: {chunk_usage}")
 
             # Call progress callback if provided
             if progress_callback:
                 elapsed = time.time() - start_time
                 progress_callback(usage.get("completion_tokens", len(content_chunks)), elapsed)
+
+        # Debug: log final usage before returning
+        if hasattr(context, 'logger'):
+            context.logger.info(f"[STREAM_DONE] Final usage: {usage}")
 
         return content_chunks, usage, was_cancelled

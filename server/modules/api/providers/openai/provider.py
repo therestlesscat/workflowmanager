@@ -236,6 +236,13 @@ class OpenAIProvider(LLMProviderBase):
         # Save response
         logger.save_response(context, response, usage)
 
+        # Warn if usage is 0 (helps diagnose token extraction issues)
+        if usage.get("total_tokens", 0) == 0:
+            context.logger.warning(
+                f"[TOKEN_WARNING] API call completed but usage is 0! Model={model}. "
+                f"This may indicate the response did not include usage data."
+            )
+
         # Update totals
         OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
         OpenAIProvider.total_completion_tokens += usage.get("completion_tokens", 0)
@@ -378,7 +385,7 @@ class OpenAIProvider(LLMProviderBase):
             cancel_event=cancel_event,
             context=context,
             extract_content=lambda chunk: self._extract_stream_chunk_content(chunk, api_endpoint),
-            extract_usage=lambda chunk: self._extract_stream_chunk_usage(chunk, api_endpoint),
+            extract_usage=lambda chunk: self._extract_stream_chunk_usage(chunk, api_endpoint, context),
             progress_callback=progress_callback,
             close_stream=lambda: stream.close() if hasattr(stream, 'close') else None,
             provider_name="OpenAI"
@@ -415,6 +422,14 @@ class OpenAIProvider(LLMProviderBase):
             ]
         }
         logger.save_response(context, response_data, usage)
+
+        # Warn if usage is 0 after streaming (helps diagnose token extraction issues)
+        if usage.get("total_tokens", 0) == 0:
+            context.logger.warning(
+                f"[TOKEN_WARNING] Streaming completed but usage is 0! "
+                f"Model={model}, was_cancelled={was_cancelled}. "
+                f"This may indicate the response.completed event was not received or processed correctly."
+            )
 
         # Update usage totals
         OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
@@ -465,9 +480,17 @@ class OpenAIProvider(LLMProviderBase):
                     return delta.content
             return ""
 
-    def _extract_stream_chunk_usage(self, chunk, api_endpoint: str) -> Optional[Dict]:
+    def _extract_stream_chunk_usage(self, chunk, api_endpoint: str, context=None) -> Optional[Dict]:
         """Extract usage info from a streaming chunk (usually final chunk)."""
         if api_endpoint == "responses":
+            # Debug: log all chunk types to understand the stream structure
+            chunk_type = getattr(chunk, 'type', None)
+            if context and hasattr(context, 'logger') and chunk_type:
+                # Only log significant events, not content deltas
+                if chunk_type not in ('response.output_text.delta', 'response.content_part.delta'):
+                    context.logger.debug(f"[STREAM_DEBUG] chunk.type={chunk_type}")
+
+            # Check for response.completed event (primary)
             if hasattr(chunk, 'type') and chunk.type == 'response.completed':
                 if hasattr(chunk, 'response') and hasattr(chunk.response, 'usage'):
                     usage = chunk.response.usage
@@ -479,7 +502,46 @@ class OpenAIProvider(LLMProviderBase):
                     }
                     if hasattr(usage, 'input_tokens_details'):
                         result["cached_tokens"] = getattr(usage.input_tokens_details, 'cached_tokens', 0)
+                    if context and hasattr(context, 'logger'):
+                        context.logger.info(f"[STREAM_DEBUG] Extracted usage from response.completed: {result}")
                     return result
+                else:
+                    # Debug: response.completed but no usage
+                    if context and hasattr(context, 'logger'):
+                        has_response = hasattr(chunk, 'response')
+                        has_usage = hasattr(chunk.response, 'usage') if has_response else False
+                        context.logger.warning(f"[STREAM_DEBUG] response.completed but no usage! has_response={has_response}, has_usage={has_usage}")
+
+            # Fallback: check for response.done event (alternative event type)
+            if hasattr(chunk, 'type') and chunk.type == 'response.done':
+                if hasattr(chunk, 'response') and hasattr(chunk.response, 'usage'):
+                    usage = chunk.response.usage
+                    result = {
+                        "prompt_tokens": getattr(usage, 'input_tokens', 0),
+                        "completion_tokens": getattr(usage, 'output_tokens', 0),
+                        "total_tokens": getattr(usage, 'total_tokens', 0),
+                        "cached_tokens": 0
+                    }
+                    if hasattr(usage, 'input_tokens_details'):
+                        result["cached_tokens"] = getattr(usage.input_tokens_details, 'cached_tokens', 0)
+                    if context and hasattr(context, 'logger'):
+                        context.logger.info(f"[STREAM_DEBUG] Extracted usage from response.done: {result}")
+                    return result
+
+            # Fallback: check for direct usage attribute on chunk (some SDK versions)
+            if hasattr(chunk, 'usage') and chunk.usage:
+                usage = chunk.usage
+                result = {
+                    "prompt_tokens": getattr(usage, 'input_tokens', getattr(usage, 'prompt_tokens', 0)),
+                    "completion_tokens": getattr(usage, 'output_tokens', getattr(usage, 'completion_tokens', 0)),
+                    "total_tokens": getattr(usage, 'total_tokens', 0),
+                    "cached_tokens": 0
+                }
+                if hasattr(usage, 'input_tokens_details'):
+                    result["cached_tokens"] = getattr(usage.input_tokens_details, 'cached_tokens', 0)
+                if context and hasattr(context, 'logger'):
+                    context.logger.info(f"[STREAM_DEBUG] Extracted usage from chunk.usage directly: {result}")
+                return result
         else:
             # Chat completions - usage in final chunk
             if hasattr(chunk, 'usage') and chunk.usage:
