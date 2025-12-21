@@ -1,15 +1,15 @@
 """
 Reset Workflow to Step/Module Script
 
-Interactive script to reset a workflow to a specific point by:
-1. Reading step structure from the workflow JSON
-2. Showing all branches and their hierarchy visually
-3. Letting you select a reset point using branch-step notation (e.g., a7, b3)
-4. Deleting all events from that point onwards (including child branches)
-5. Cleaning up any dangling data
+Interactive script to reset a workflow to a specific point or cleanup orphan data.
+
+Modes:
+1. Step mode (default): Reset to a specific step
+2. Module mode: Reset to a specific module within a step
+3. Orphan mode: Detect and cleanup orphan events/branches
 
 Usage:
-    python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name> [--mode step|module]
+    python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name> [--mode step|module|orphan]
 
 Examples:
     # Step mode (default) - reset to a specific step
@@ -17,6 +17,9 @@ Examples:
 
     # Module mode - reset to a specific module within a step
     python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
+
+    # Orphan mode - detect and cleanup orphan events/branches
+    python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode orphan
 
 The script will show a visual hierarchy like:
     Branch A (root):
@@ -32,6 +35,15 @@ The script will show a visual hierarchy like:
 
 In step mode: Enter a reset point like "a3" or "b5" to reset from that step.
 In module mode: First select a step, then select a module within it to reset from.
+In orphan mode: Shows categorized orphan items and lets you selectively delete them.
+
+Orphan categories detected:
+- Extra step_started events (duplicates from buggy resume cycles)
+- Stale interactions (requests without responses)
+- Orphan module_started (modules that never completed)
+- Events after cutoff (events after last valid module_completed)
+- Orphan branches (branches with missing parent)
+- Unknown step events (events referencing non-existent steps)
 """
 
 import sys
@@ -953,10 +965,361 @@ def execute_reset_module(
     }
 
 
+# =============================================================================
+# ORPHAN DETECTION AND CLEANUP
+# =============================================================================
+
+def detect_orphans(db, workflow_id: str, step_order: List[str]) -> Dict[str, Any]:
+    """
+    Detect all orphan items in a workflow.
+
+    Returns dict with categorized orphans:
+    - extra_step_started: step_started events beyond the first per step
+    - stale_interactions: interaction_requested without matching response
+    - orphan_module_started: module_started without module_completed (not current)
+    - events_after_cutoff: events after the last valid module_completed
+    - orphan_branches: branches with invalid parent references
+    - unknown_step_events: events with step_id not in workflow definition
+    """
+    orphans = {
+        "extra_step_started": [],
+        "stale_interactions": [],
+        "orphan_module_started": [],
+        "events_after_cutoff": [],
+        "orphan_branches": [],
+        "unknown_step_events": []
+    }
+
+    # Get all events sorted
+    events = list(db.events.find({"workflow_id": workflow_id}).sort("event_id", ASCENDING))
+
+    if not events:
+        return orphans
+
+    # Get all branches
+    branches = list(db.branches.find({"workflow_id": workflow_id}))
+    branch_ids = {b["branch_id"] for b in branches}
+
+    # 1. Detect extra step_started events (more than one per step per branch)
+    step_started_by_step_branch = {}
+    for e in events:
+        if e.get("event_type") == "step_started":
+            key = (e.get("step_id"), e.get("branch_id"))
+            if key not in step_started_by_step_branch:
+                step_started_by_step_branch[key] = []
+            step_started_by_step_branch[key].append(e)
+
+    for key, step_events in step_started_by_step_branch.items():
+        if len(step_events) > 1:
+            # First one is valid, rest are orphans
+            for extra in step_events[1:]:
+                orphans["extra_step_started"].append({
+                    "event_id": extra["event_id"],
+                    "step_id": extra.get("step_id"),
+                    "branch_id": extra.get("branch_id"),
+                    "event_type": "step_started"
+                })
+
+    # 2. Detect stale interactions (interaction_requested without response after it)
+    # Build interaction pairs
+    last_interaction_req = None
+    for e in events:
+        if e.get("event_type") == "interaction_requested":
+            if last_interaction_req:
+                # Previous request never got a response
+                orphans["stale_interactions"].append({
+                    "event_id": last_interaction_req["event_id"],
+                    "module_name": last_interaction_req.get("module_name"),
+                    "step_id": last_interaction_req.get("step_id"),
+                    "event_type": "interaction_requested (no response)"
+                })
+            last_interaction_req = e
+        elif e.get("event_type") == "interaction_response":
+            last_interaction_req = None  # Matched
+
+    # Check if last request is still pending (might be valid current state)
+    # We'll mark it but note it might be valid
+    if last_interaction_req:
+        orphans["stale_interactions"].append({
+            "event_id": last_interaction_req["event_id"],
+            "module_name": last_interaction_req.get("module_name"),
+            "step_id": last_interaction_req.get("step_id"),
+            "event_type": "interaction_requested (pending - may be valid)"
+        })
+
+    # 3. Detect orphan module_started (started but never completed)
+    module_started_map = {}  # key: (step_id, module_name, branch_id) -> event
+    for e in events:
+        if e.get("event_type") == "module_started":
+            key = (e.get("step_id"), e.get("module_name"), e.get("branch_id"))
+            module_started_map[key] = e
+        elif e.get("event_type") in ["module_completed", "module_error"]:
+            key = (e.get("step_id"), e.get("module_name"), e.get("branch_id"))
+            if key in module_started_map:
+                del module_started_map[key]
+
+    # Remaining are orphans (except possibly the very last one which is current)
+    for key, e in module_started_map.items():
+        orphans["orphan_module_started"].append({
+            "event_id": e["event_id"],
+            "module_name": e.get("module_name"),
+            "step_id": e.get("step_id"),
+            "branch_id": e.get("branch_id"),
+            "event_type": "module_started (never completed)"
+        })
+
+    # 4. Detect events after the last valid module_completed
+    last_module_completed = None
+    for e in reversed(events):
+        if e.get("event_type") == "module_completed":
+            last_module_completed = e
+            break
+
+    if last_module_completed:
+        cutoff_id = last_module_completed["event_id"]
+        for e in events:
+            if e.get("event_id", "") > cutoff_id:
+                # Skip workflow_completed which is valid
+                if e.get("event_type") not in ["workflow_completed", "step_completed"]:
+                    orphans["events_after_cutoff"].append({
+                        "event_id": e["event_id"],
+                        "event_type": e.get("event_type"),
+                        "module_name": e.get("module_name"),
+                        "step_id": e.get("step_id")
+                    })
+
+    # 5. Detect orphan branches (parent doesn't exist)
+    for b in branches:
+        parent_id = b.get("parent_branch_id")
+        if parent_id and parent_id not in branch_ids:
+            orphans["orphan_branches"].append({
+                "branch_id": b["branch_id"],
+                "parent_branch_id": parent_id,
+                "reason": "parent branch does not exist"
+            })
+
+    # 6. Detect events with unknown step_id
+    step_set = set(step_order)
+    for e in events:
+        step_id = e.get("step_id")
+        if step_id and step_id not in step_set:
+            orphans["unknown_step_events"].append({
+                "event_id": e["event_id"],
+                "event_type": e.get("event_type"),
+                "step_id": step_id,
+                "module_name": e.get("module_name")
+            })
+
+    return orphans
+
+
+def display_orphans(orphans: Dict[str, Any]) -> None:
+    """Display orphans in a categorized format."""
+
+    print("\n" + "=" * 70)
+    print("ORPHAN ANALYSIS")
+    print("=" * 70)
+
+    total = sum(len(v) for v in orphans.values())
+    if total == 0:
+        print("\n  No orphans detected. Workflow is clean.")
+        return
+
+    print(f"\n  Total orphan items found: {total}")
+
+    # Category 1: Extra step_started
+    items = orphans["extra_step_started"]
+    print(f"\n[1] EXTRA STEP_STARTED EVENTS ({len(items)})")
+    print("    These are duplicate step_started events for the same step.")
+    print("    Usually caused by buggy resume cycles.")
+    if items:
+        for item in items[:10]:  # Show first 10
+            print(f"      - {item['event_id'][:30]}...  step={item['step_id']}")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    # Category 2: Stale interactions
+    items = orphans["stale_interactions"]
+    print(f"\n[2] STALE INTERACTION EVENTS ({len(items)})")
+    print("    Interaction requests without matching responses.")
+    print("    Last one might be valid (current pending interaction).")
+    if items:
+        for item in items[:10]:
+            print(f"      - {item['event_id'][:30]}...  module={item.get('module_name', 'N/A')}")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    # Category 3: Orphan module_started
+    items = orphans["orphan_module_started"]
+    print(f"\n[3] ORPHAN MODULE_STARTED ({len(items)})")
+    print("    Modules that started but never completed or errored.")
+    print("    Last one might be valid (current in-progress module).")
+    if items:
+        for item in items[:10]:
+            print(f"      - {item['event_id'][:30]}...  module={item.get('module_name', 'N/A')}")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    # Category 4: Events after cutoff
+    items = orphans["events_after_cutoff"]
+    print(f"\n[4] EVENTS AFTER LAST MODULE_COMPLETED ({len(items)})")
+    print("    Events that occurred after the last successful module completion.")
+    print("    These are typically from interrupted/buggy runs.")
+    if items:
+        for item in items[:10]:
+            print(f"      - {item['event_id'][:30]}...  type={item['event_type']}  module={item.get('module_name', 'N/A')}")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    # Category 5: Orphan branches
+    items = orphans["orphan_branches"]
+    print(f"\n[5] ORPHAN BRANCHES ({len(items)})")
+    print("    Branches whose parent branch no longer exists.")
+    if items:
+        for item in items[:10]:
+            print(f"      - {item['branch_id'][:30]}...  parent={item['parent_branch_id'][:20]}...")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    # Category 6: Unknown step events
+    items = orphans["unknown_step_events"]
+    print(f"\n[6] EVENTS WITH UNKNOWN STEP_ID ({len(items)})")
+    print("    Events referencing steps not in current workflow definition.")
+    print("    May be from old workflow versions.")
+    if items:
+        for item in items[:10]:
+            print(f"      - {item['event_id'][:30]}...  step={item['step_id']}  type={item['event_type']}")
+        if len(items) > 10:
+            print(f"      ... and {len(items) - 10} more")
+    else:
+        print("      (none)")
+
+    print("\n" + "-" * 70)
+
+
+def delete_orphan_category(db, workflow_id: str, orphans: Dict[str, Any], category: str) -> int:
+    """Delete orphans of a specific category. Returns count deleted."""
+
+    items = orphans.get(category, [])
+    if not items:
+        return 0
+
+    deleted = 0
+
+    if category == "orphan_branches":
+        # Delete branches
+        for item in items:
+            result = db.branches.delete_one({"branch_id": item["branch_id"]})
+            deleted += result.deleted_count
+            # Also delete events on this branch
+            db.events.delete_many({
+                "workflow_id": workflow_id,
+                "branch_id": item["branch_id"]
+            })
+    else:
+        # Delete events by event_id
+        event_ids = [item["event_id"] for item in items]
+        result = db.events.delete_many({
+            "workflow_id": workflow_id,
+            "event_id": {"$in": event_ids}
+        })
+        deleted = result.deleted_count
+
+    return deleted
+
+
+def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
+    """Run the interactive orphan detection and cleanup mode."""
+
+    category_map = {
+        "1": "extra_step_started",
+        "2": "stale_interactions",
+        "3": "orphan_module_started",
+        "4": "events_after_cutoff",
+        "5": "orphan_branches",
+        "6": "unknown_step_events"
+    }
+
+    category_names = {
+        "extra_step_started": "Extra step_started events",
+        "stale_interactions": "Stale interaction events",
+        "orphan_module_started": "Orphan module_started events",
+        "events_after_cutoff": "Events after last module_completed",
+        "orphan_branches": "Orphan branches",
+        "unknown_step_events": "Events with unknown step_id"
+    }
+
+    while True:
+        # Detect orphans fresh each loop
+        orphans = detect_orphans(db, workflow_id, step_order)
+        display_orphans(orphans)
+
+        total = sum(len(v) for v in orphans.values())
+        if total == 0:
+            print("\nNo orphans to clean up.")
+            break
+
+        print("\nOptions:")
+        print("  1-6: Delete specific category")
+        print("  a  : Delete ALL orphans")
+        print("  r  : Refresh/rescan")
+        print("  q  : Quit")
+
+        try:
+            choice = input("\n> ").strip().lower()
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting...")
+            break
+
+        if choice == 'q':
+            print("Exiting...")
+            break
+        elif choice == 'r':
+            continue
+        elif choice == 'a':
+            # Confirm before deleting all
+            confirm = input(f"\nDelete ALL {total} orphan items? Type 'yes' to confirm: ").strip().lower()
+            if confirm == 'yes':
+                total_deleted = 0
+                for cat_key in category_map.values():
+                    count = delete_orphan_category(db, workflow_id, orphans, cat_key)
+                    if count > 0:
+                        print(f"  Deleted {count} items from {category_names[cat_key]}")
+                        total_deleted += count
+                print(f"\nTotal deleted: {total_deleted}")
+            else:
+                print("Cancelled.")
+        elif choice in category_map:
+            cat_key = category_map[choice]
+            items = orphans.get(cat_key, [])
+            if not items:
+                print(f"\nNo items in category {choice}.")
+                continue
+
+            confirm = input(f"\nDelete {len(items)} items from '{category_names[cat_key]}'? Type 'yes' to confirm: ").strip().lower()
+            if confirm == 'yes':
+                count = delete_orphan_category(db, workflow_id, orphans, cat_key)
+                print(f"Deleted {count} items.")
+            else:
+                print("Cancelled.")
+        else:
+            print("Invalid option. Enter 1-6, 'a', 'r', or 'q'.")
+
+
 def main():
     # Parse arguments
     parser = argparse.ArgumentParser(
-        description="Reset a workflow to a specific step or module",
+        description="Reset a workflow to a specific step or module, or detect/cleanup orphan data",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -965,12 +1328,15 @@ Examples:
 
   # Module mode - reset to a specific module within a step
   python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
+
+  # Orphan mode - detect and cleanup orphan events/branches
+  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode orphan
         """
     )
     parser.add_argument("project_folder", help="Path to the project folder")
     parser.add_argument("db_name", help="Database name (e.g., workflow_db)")
-    parser.add_argument("--mode", choices=["step", "module"], default="step",
-                       help="Reset mode: 'step' (default) or 'module'")
+    parser.add_argument("--mode", choices=["step", "module", "orphan"], default="step",
+                       help="Mode: 'step' (default), 'module', or 'orphan'")
 
     args = parser.parse_args()
 
@@ -1027,9 +1393,12 @@ Examples:
         # Step mode - original behavior
         print_branch_tree(tree, step_short_names)
         run_step_mode(db, workflow_id, tree, step_order, step_short_names)
-    else:
+    elif mode == "module":
         # Module mode
         run_module_mode(db, workflow_id, tree, step_order, step_short_names, step_paths)
+    elif mode == "orphan":
+        # Orphan detection and cleanup mode
+        run_orphan_mode(db, workflow_id, step_order)
 
     client.close()
 
