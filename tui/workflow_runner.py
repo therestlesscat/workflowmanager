@@ -610,7 +610,8 @@ def run_workflow_http(
     verbose: bool = False,
     use_colors: bool = True,
     force_new: bool = False,
-    use_streaming: bool = True
+    use_streaming: bool = True,
+    access_key: Optional[str] = None
 ) -> bool:
     """
     Run a workflow using the HTTP REST API.
@@ -657,6 +658,12 @@ def run_workflow_http(
         'Connection': 'keep-alive',
         'Keep-Alive': 'timeout=300'  # Request 5 min keep-alive from server
     })
+
+    # Set access key header if provided
+    if access_key:
+        session.headers.update({
+            'X-Access-Key': access_key
+        })
 
     # Resolve paths
     workflow_path = os.path.abspath(workflow_path)

@@ -174,8 +174,22 @@ def migrate_database(db_name: str, dry_run: bool = False):
                     if result.modified_count > 0:
                         print(f"   Updated {result.modified_count} events for workflow {workflow_id[:16]}...")
 
-    # Step 5: Create indexes (if needed)
-    print("\n5. Ensuring indexes...")
+    # Step 5: Fix null content_hash in workflow_versions
+    print("\n5. Fixing null content_hash in workflow_versions...")
+    null_hash_versions = list(db.workflow_versions.find({"content_hash": None}))
+    print(f"   Found {len(null_hash_versions)} versions with null content_hash")
+    for version in null_hash_versions:
+        # Generate a placeholder hash that will be updated on next API call
+        placeholder_hash = f"placeholder_{uuid.uuid4().hex}"
+        if not dry_run:
+            db.workflow_versions.update_one(
+                {"workflow_version_id": version["workflow_version_id"]},
+                {"$set": {"content_hash": placeholder_hash}}
+            )
+        print(f"   Updated version: {version['workflow_version_id']} with placeholder hash")
+
+    # Step 6: Create indexes (if needed)
+    print("\n6. Ensuring indexes...")
     if not dry_run:
         # Users indexes
         db.users.create_index("user_id", unique=True)

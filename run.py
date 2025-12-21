@@ -77,6 +77,11 @@ def main():
         action="store_true",
         help="Disable colored output"
     )
+    parser.add_argument(
+        "--access-key",
+        default=os.environ.get("WORKFLOW_ACCESS_KEY"),
+        help="API access key (or set WORKFLOW_ACCESS_KEY env var)"
+    )
 
     args = parser.parse_args()
 
@@ -129,7 +134,8 @@ def main():
         ai_config_path=args.ai_config,
         verbose=args.verbose,
         use_colors=not args.no_color,
-        force_new=args.force_new
+        force_new=args.force_new,
+        access_key=args.access_key
     )
 
     sys.exit(0 if success else 1)
