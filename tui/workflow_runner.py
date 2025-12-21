@@ -157,7 +157,75 @@ def _display_version_diff(diff: Dict[str, Any]) -> None:
 # Workflow Packaging for Server Upload
 # ============================================================================
 
-def create_workflow_zip(workflow_path: str) -> Tuple[bytes, str]:
+# Default ignore patterns (used when server is not available)
+DEFAULT_IGNORE_PATTERNS = [
+    # macOS
+    '.DS_Store', '._*', '.Spotlight-V100', '.Trashes',
+    # Windows
+    'Thumbs.db', 'ehthumbs.db', 'Desktop.ini', '$RECYCLE.BIN',
+    # Linux
+    '*~', '.directory',
+    # IDE/Editor
+    '.idea/', '.vscode/', '*.swp', '*.swo', '.project', '.settings/',
+    # Python
+    '__pycache__/', '*.pyc', '*.pyo', '.Python', 'venv/', '.env',
+    # Git
+    '.git/', '.gitignore',
+]
+
+
+def fetch_ignore_patterns(server_url: str) -> List[str]:
+    """
+    Fetch ignore patterns from server config.
+
+    Falls back to default patterns if server is not available.
+
+    Args:
+        server_url: Base URL of the workflow server
+
+    Returns:
+        List of ignore patterns
+    """
+    import fnmatch as _fnmatch  # Local import to avoid confusion
+    try:
+        import requests
+        response = requests.get(f"{server_url}/config/ignore-patterns", timeout=5)
+        if response.status_code == 200:
+            data = response.json()
+            patterns = data.get("patterns", DEFAULT_IGNORE_PATTERNS)
+            _logger.debug(f"Fetched ignore patterns from server: {len(patterns)} patterns")
+            return patterns
+    except Exception as e:
+        _logger.debug(f"Could not fetch ignore patterns from server: {e}")
+
+    return DEFAULT_IGNORE_PATTERNS
+
+
+def _should_ignore_file(filename: str, patterns: List[str]) -> bool:
+    """Check if a file should be ignored based on patterns."""
+    import fnmatch as _fnmatch
+
+    for pattern in patterns:
+        if pattern.endswith('/'):
+            # Directory pattern
+            dir_pattern = pattern[:-1]
+            if filename == dir_pattern or filename.startswith(dir_pattern + '/'):
+                return True
+        else:
+            # File pattern - match against full path or basename
+            if _fnmatch.fnmatch(filename, pattern):
+                return True
+            basename = filename.split('/')[-1].split('\\')[-1]
+            if _fnmatch.fnmatch(basename, pattern):
+                return True
+
+    return False
+
+
+def create_workflow_zip(
+    workflow_path: str,
+    ignore_patterns: Optional[List[str]] = None
+) -> Tuple[bytes, str]:
     """
     Create a zip archive of the workflow folder.
 
@@ -166,48 +234,66 @@ def create_workflow_zip(workflow_path: str) -> Tuple[bytes, str]:
 
     Args:
         workflow_path: Path to the main workflow JSON file
+        ignore_patterns: Optional list of patterns to ignore (defaults to DEFAULT_IGNORE_PATTERNS)
 
     Returns:
         Tuple of (zip_bytes, entry_point) where entry_point is the
         relative path to the main workflow file within the zip.
     """
+    if ignore_patterns is None:
+        ignore_patterns = DEFAULT_IGNORE_PATTERNS
+
     workflow_path = os.path.abspath(workflow_path)
     workflow_dir = os.path.dirname(workflow_path)
     entry_point = os.path.basename(workflow_path)
 
     # Create in-memory zip
     zip_buffer = io.BytesIO()
+    files_added = 0
+
     with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
         for root, dirs, files in os.walk(workflow_dir):
-            # Skip hidden directories and __pycache__
-            dirs[:] = [d for d in dirs if not d.startswith('.') and d != '__pycache__']
+            # Filter directories based on ignore patterns
+            rel_root = os.path.relpath(root, workflow_dir)
+            dirs[:] = [d for d in dirs
+                       if not _should_ignore_file(
+                           os.path.join(rel_root, d).replace('\\', '/'),
+                           ignore_patterns
+                       )]
 
             for file in files:
-                # Skip hidden files and Python bytecode
-                if file.startswith('.') or file.endswith('.pyc'):
-                    continue
-
                 file_path = os.path.join(root, file)
                 # Calculate relative path from workflow_dir
-                arcname = os.path.relpath(file_path, workflow_dir)
+                arcname = os.path.relpath(file_path, workflow_dir).replace('\\', '/')
+
+                # Check if file should be ignored
+                if _should_ignore_file(arcname, ignore_patterns):
+                    _logger.debug(f"Ignoring file: {arcname}")
+                    continue
+
                 zf.write(file_path, arcname)
+                files_added += 1
 
     zip_bytes = zip_buffer.getvalue()
-    _logger.info(f"Created workflow zip: {len(zip_bytes)} bytes, entry_point: {entry_point}")
+    _logger.info(f"Created workflow zip: {len(zip_bytes)} bytes, {files_added} files, entry_point: {entry_point}")
     return zip_bytes, entry_point
 
 
-def encode_workflow_for_upload(workflow_path: str) -> Tuple[str, str]:
+def encode_workflow_for_upload(
+    workflow_path: str,
+    ignore_patterns: Optional[List[str]] = None
+) -> Tuple[str, str]:
     """
     Prepare workflow for server upload by zipping and base64 encoding.
 
     Args:
         workflow_path: Path to the main workflow JSON file
+        ignore_patterns: Optional list of patterns to ignore
 
     Returns:
         Tuple of (base64_content, entry_point)
     """
-    zip_bytes, entry_point = create_workflow_zip(workflow_path)
+    zip_bytes, entry_point = create_workflow_zip(workflow_path, ignore_patterns)
     base64_content = base64.b64encode(zip_bytes).decode('utf-8')
     return base64_content, entry_point
 
@@ -958,10 +1044,14 @@ def run_workflow_http(
                 # If check fails, continue without prompting
                 _logger.debug(f"Could not check for existing workflow: {e}")
 
+        # Fetch ignore patterns from server for consistent zip/hash generation
+        ignore_patterns = fetch_ignore_patterns(server_url)
+        _logger.debug(f"Using {len(ignore_patterns)} ignore patterns for workflow packaging")
+
         # Prepare workflow content for upload
         print(f"\nPreparing workflow for upload...")
         try:
-            workflow_content, entry_point = encode_workflow_for_upload(workflow_path)
+            workflow_content, entry_point = encode_workflow_for_upload(workflow_path, ignore_patterns)
             print(f"  Workflow packaged: {len(workflow_content)} bytes (base64)")
         except Exception as e:
             print(f"Error packaging workflow: {e}")

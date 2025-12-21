@@ -1117,6 +1117,34 @@ async def get_api_call_files(workflow_id: str, group_id: str):
 
 
 # =============================================================================
+# Config Endpoints
+# =============================================================================
+
+@app.get("/config/ignore-patterns")
+async def get_ignore_patterns():
+    """
+    Get file ignore patterns for workflow packaging and hash computation.
+
+    These patterns are used to exclude files from zip archives and hashing.
+    Returns default patterns if none are configured in the database.
+    """
+    from .workflow_diff import DEFAULT_IGNORE_PATTERNS
+
+    # Try to get from database config
+    config = db.get_config("workflow.patterns", "ignore_patterns") if db else None
+
+    if config and config.get("value"):
+        patterns = config["value"]
+    else:
+        patterns = DEFAULT_IGNORE_PATTERNS
+
+    return {
+        "patterns": patterns,
+        "source": "database" if config else "default"
+    }
+
+
+# =============================================================================
 # Health Check
 # =============================================================================
 
