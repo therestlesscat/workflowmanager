@@ -1238,6 +1238,94 @@ def delete_orphan_category(db, workflow_id: str, orphans: Dict[str, Any], catego
     return deleted
 
 
+def display_category_items(items: List[Dict[str, Any]], category: str, is_branch: bool = False) -> None:
+    """Display all items in a category with numbered indices."""
+    print(f"\n{'=' * 70}")
+    print(f"CATEGORY: {category.upper()}")
+    print(f"{'=' * 70}")
+    print(f"\nTotal items: {len(items)}\n")
+
+    for i, item in enumerate(items, 1):
+        if is_branch:
+            # Orphan branch
+            print(f"  [{i:3d}] Branch: {item['branch_id']}")
+            print(f"        Parent: {item.get('parent_branch_id', 'N/A')}")
+            print(f"        Reason: {item.get('reason', 'unknown')}")
+        else:
+            # Event
+            print(f"  [{i:3d}] {item['event_id']}")
+            print(f"        Type: {item.get('event_type', 'N/A')}")
+            if item.get('step_id'):
+                print(f"        Step: {item['step_id']}")
+            if item.get('module_name'):
+                print(f"        Module: {item['module_name']}")
+            if item.get('branch_id'):
+                print(f"        Branch: {item['branch_id'][:30]}...")
+        print()
+
+
+def parse_selection(selection: str, max_val: int) -> List[int]:
+    """
+    Parse user selection into list of indices.
+    Supports: "1", "1,3,5", "1-5", "1,3-5,7", "all"
+    Returns 1-based indices.
+    """
+    if selection.lower() == 'all':
+        return list(range(1, max_val + 1))
+
+    indices = []
+    parts = selection.replace(' ', '').split(',')
+
+    for part in parts:
+        if '-' in part:
+            # Range like "1-5"
+            try:
+                start, end = part.split('-')
+                start, end = int(start), int(end)
+                if 1 <= start <= end <= max_val:
+                    indices.extend(range(start, end + 1))
+            except ValueError:
+                pass
+        else:
+            # Single number
+            try:
+                num = int(part)
+                if 1 <= num <= max_val:
+                    indices.append(num)
+            except ValueError:
+                pass
+
+    return sorted(set(indices))
+
+
+def delete_selected_items(db, workflow_id: str, items: List[Dict[str, Any]], indices: List[int], is_branch: bool = False) -> int:
+    """Delete specific items by their indices (1-based). Returns count deleted."""
+    deleted = 0
+
+    for idx in indices:
+        if idx < 1 or idx > len(items):
+            continue
+
+        item = items[idx - 1]
+
+        if is_branch:
+            result = db.branches.delete_one({"branch_id": item["branch_id"]})
+            deleted += result.deleted_count
+            # Also delete events on this branch
+            db.events.delete_many({
+                "workflow_id": workflow_id,
+                "branch_id": item["branch_id"]
+            })
+        else:
+            result = db.events.delete_one({
+                "workflow_id": workflow_id,
+                "event_id": item["event_id"]
+            })
+            deleted += result.deleted_count
+
+    return deleted
+
+
 def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
     """Run the interactive orphan detection and cleanup mode."""
 
@@ -1270,7 +1358,7 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
             break
 
         print("\nOptions:")
-        print("  1-6: Delete specific category")
+        print("  1-6: View and manage specific category")
         print("  a  : Delete ALL orphans")
         print("  r  : Refresh/rescan")
         print("  q  : Quit")
@@ -1306,12 +1394,58 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
                 print(f"\nNo items in category {choice}.")
                 continue
 
-            confirm = input(f"\nDelete {len(items)} items from '{category_names[cat_key]}'? Type 'yes' to confirm: ").strip().lower()
-            if confirm == 'yes':
-                count = delete_orphan_category(db, workflow_id, orphans, cat_key)
-                print(f"Deleted {count} items.")
-            else:
-                print("Cancelled.")
+            # Enter category sub-menu
+            is_branch = (cat_key == "orphan_branches")
+
+            while True:
+                display_category_items(items, category_names[cat_key], is_branch)
+
+                print("Options:")
+                print("  <numbers> : Select items to delete (e.g., '1', '1,3,5', '1-5', 'all')")
+                print("  b         : Back to main menu")
+                print("  q         : Quit")
+
+                try:
+                    sub_choice = input("\n> ").strip().lower()
+                except (KeyboardInterrupt, EOFError):
+                    print("\nExiting...")
+                    return
+
+                if sub_choice == 'q':
+                    print("Exiting...")
+                    return
+                elif sub_choice == 'b':
+                    break
+                else:
+                    # Parse selection
+                    indices = parse_selection(sub_choice, len(items))
+                    if not indices:
+                        print("Invalid selection. Use numbers like '1', '1,3,5', '1-5', or 'all'.")
+                        continue
+
+                    # Show what will be deleted
+                    print(f"\nSelected {len(indices)} item(s) to delete:")
+                    for idx in indices[:10]:  # Show first 10
+                        item = items[idx - 1]
+                        if is_branch:
+                            print(f"  [{idx}] Branch: {item['branch_id'][:40]}...")
+                        else:
+                            print(f"  [{idx}] {item['event_id'][:40]}... ({item.get('event_type', 'N/A')})")
+                    if len(indices) > 10:
+                        print(f"  ... and {len(indices) - 10} more")
+
+                    confirm = input(f"\nDelete these {len(indices)} item(s)? Type 'yes' to confirm: ").strip().lower()
+                    if confirm == 'yes':
+                        count = delete_selected_items(db, workflow_id, items, indices, is_branch)
+                        print(f"Deleted {count} item(s).")
+                        # Refresh items for this category
+                        orphans = detect_orphans(db, workflow_id, step_order)
+                        items = orphans.get(cat_key, [])
+                        if not items:
+                            print("\nCategory is now empty.")
+                            break
+                    else:
+                        print("Cancelled.")
         else:
             print("Invalid option. Enter 1-6, 'a', 'r', or 'q'.")
 
