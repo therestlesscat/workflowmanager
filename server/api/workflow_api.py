@@ -18,7 +18,7 @@ import threading
 import logging
 from datetime import datetime, timedelta
 from typing import Optional, Dict
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 
@@ -93,6 +93,44 @@ async def shutdown():
 
 
 # =============================================================================
+# Authentication
+# =============================================================================
+
+async def get_current_user_id(
+    x_access_key: Optional[str] = Header(None, alias="X-Access-Key")
+) -> str:
+    """
+    Get user_id from access key header.
+
+    Args:
+        x_access_key: Access key from X-Access-Key header
+
+    Returns:
+        user_id
+
+    Raises:
+        HTTPException: If access key is missing or invalid
+    """
+    if not x_access_key:
+        raise HTTPException(
+            status_code=401,
+            detail="Missing X-Access-Key header"
+        )
+
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    user = db.get_user_by_access_key(x_access_key)
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid access key"
+        )
+
+    return user["user_id"]
+
+
+# =============================================================================
 # API Router
 # =============================================================================
 
@@ -101,7 +139,10 @@ router = APIRouter(prefix="/workflow", tags=["workflow"])
 
 
 @router.post("/start", response_model=WorkflowResponse)
-async def start_workflow(request: StartWorkflowRequest):
+async def start_workflow(
+    request: StartWorkflowRequest,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Start a new workflow or resume an existing one.
 
@@ -114,7 +155,7 @@ async def start_workflow(request: StartWorkflowRequest):
     - If error: status=error with error message
     """
     start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_path}, force_new={request.force_new}")
+    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_path}, force_new={request.force_new}, user_id={user_id}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -130,6 +171,7 @@ async def start_workflow(request: StartWorkflowRequest):
         processor.start_workflow,
         project_path=request.project_path,
         workflow_path=request.workflow_path,
+        user_id=user_id,
         workflow_name=request.workflow_name,
         ai_config=ai_config,
         ai_config_path=ai_config_path,

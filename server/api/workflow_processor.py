@@ -75,6 +75,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         self,
         project_path: str,
         workflow_path: str,
+        user_id: str,
         workflow_name: str = "default",
         ai_config: Dict[str, Any] = None,
         ai_config_path: str = None,
@@ -86,6 +87,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Args:
             project_path: Path to project folder
             workflow_path: Path to workflow JSON
+            user_id: User ID (required)
             workflow_name: Workflow identifier
             ai_config: AI configuration
             ai_config_path: Path to AI config file (stored for resume)
@@ -94,6 +96,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Returns:
             WorkflowResponse with status and optional interaction request
         """
+        import hashlib
+
         # Resolve workflow path to absolute
         workflow_path = os.path.abspath(workflow_path)
 
@@ -107,6 +111,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 error=f"Failed to load workflow: {str(e)}"
             )
 
+        # Compute content hash from the main workflow file
+        try:
+            with open(workflow_path, 'rb') as f:
+                content_hash = f"sha256:{hashlib.sha256(f.read()).hexdigest()}"
+        except Exception as e:
+            self.logger.warning(f"Could not compute workflow hash: {e}")
+            content_hash = None
+
         # Extract workflow_template_name from workflow JSON for stable history tracking
         workflow_template_name = workflow_def.get('workflow_id')
 
@@ -118,14 +130,35 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 workflow_id = existing["workflow_id"]
                 is_new = False
                 # Get template_id for existing workflow
-                _, workflow_template_id = self.db.get_or_create_workflow_version(workflow_path, workflow_template_name)
+                if content_hash and workflow_template_name:
+                    _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
+                        content_hash=content_hash,
+                        source_type="json",
+                        resolved_workflow=workflow_def,
+                        workflow_template_name=workflow_template_name,
+                        user_id=user_id
+                    )
+                else:
+                    workflow_template_id = None
             else:
                 workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
-                    project_path, workflow_name, workflow_path, workflow_template_name
+                    project_path=project_path,
+                    user_id=user_id,
+                    workflow_name=workflow_name,
+                    workflow_path=workflow_path,
+                    workflow_template_name=workflow_template_name,
+                    content_hash=content_hash,
+                    resolved_workflow=workflow_def
                 )
         else:
             workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
-                project_path, workflow_name, workflow_path, workflow_template_name
+                project_path=project_path,
+                user_id=user_id,
+                workflow_name=workflow_name,
+                workflow_path=workflow_path,
+                workflow_template_name=workflow_template_name,
+                content_hash=content_hash,
+                resolved_workflow=workflow_def
             )
 
         # Store ai_config_path in workflow document for resume
