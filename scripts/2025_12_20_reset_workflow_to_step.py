@@ -1,5 +1,5 @@
 """
-Reset Workflow to Step Script
+Reset Workflow to Step/Module Script
 
 Interactive script to reset a workflow to a specific point by:
 1. Reading step structure from the workflow JSON
@@ -9,10 +9,14 @@ Interactive script to reset a workflow to a specific point by:
 5. Cleaning up any dangling data
 
 Usage:
-    python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name>
+    python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name> [--mode step|module]
 
-Example:
+Examples:
+    # Step mode (default) - reset to a specific step
     python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db
+
+    # Module mode - reset to a specific module within a step
+    python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
 
 The script will show a visual hierarchy like:
     Branch A (root):
@@ -26,12 +30,14 @@ The script will show a visual hierarchy like:
         b4: video_prompt ......... [6 events]
         b5: text_overlays ........ [10 events]
 
-Then you can enter a reset point like "a3" or "b5" to reset from that point.
+In step mode: Enter a reset point like "a3" or "b5" to reset from that step.
+In module mode: First select a step, then select a module within it to reset from.
 """
 
 import sys
 import os
 import json
+import argparse
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -41,27 +47,28 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
 
-def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str]]:
+def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str], List[str]]:
     """
-    Load step IDs and short names from workflow JSON.
+    Load step IDs, short names, and step file paths from workflow JSON.
 
     Returns:
-        Tuple of (step_ids, step_short_names)
+        Tuple of (step_ids, step_short_names, step_paths)
     """
     if not workflow_path or not os.path.exists(workflow_path):
         print(f"Warning: Workflow path not found: {workflow_path}")
-        return [], []
+        return [], [], []
 
     try:
         with open(workflow_path, 'r', encoding='utf-8') as f:
             workflow_data = json.load(f)
     except Exception as e:
         print(f"Warning: Failed to load workflow JSON: {e}")
-        return [], []
+        return [], [], []
 
     steps = workflow_data.get("steps", [])
     step_ids = []
     step_short_names = []
+    step_paths = []
 
     for step_ref in steps:
         # Steps can be references like {"$ref": "steps/1_user_input/step.json", "type": "json"}
@@ -78,6 +85,7 @@ def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str]]:
                     # Create short name from step_id
                     short_name = step_id.replace("_", " ")[:15]
                     step_short_names.append(short_name)
+                    step_paths.append(step_full_path)
             except Exception as e:
                 print(f"Warning: Failed to load step {ref_path}: {e}")
         elif isinstance(step_ref, dict) and "step_id" in step_ref:
@@ -86,8 +94,41 @@ def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str]]:
             step_ids.append(step_id)
             short_name = step_id.replace("_", " ")[:15]
             step_short_names.append(short_name)
+            step_paths.append(None)  # No path for inline steps
 
-    return step_ids, step_short_names
+    return step_ids, step_short_names, step_paths
+
+
+def load_modules_from_step(step_path: str) -> List[Dict[str, Any]]:
+    """
+    Load module list from a step JSON file.
+
+    Returns:
+        List of module dicts with 'name', 'module_id', 'index'
+    """
+    if not step_path or not os.path.exists(step_path):
+        return []
+
+    try:
+        with open(step_path, 'r', encoding='utf-8') as f:
+            step_data = json.load(f)
+    except Exception as e:
+        print(f"Warning: Failed to load step JSON: {e}")
+        return []
+
+    modules = step_data.get("modules", [])
+    result = []
+
+    for i, module in enumerate(modules):
+        module_id = module.get("module_id", "")
+        module_name = module.get("name", module_id)
+        result.append({
+            "index": i,
+            "name": module_name,
+            "module_id": module_id
+        })
+
+    return result
 
 
 def get_step_number(step_id: str, step_order: List[str]) -> int:
@@ -571,17 +612,345 @@ def execute_reset(
     }
 
 
-def main():
-    if len(sys.argv) < 3:
-        print(__doc__)
-        print("\nError: Missing required arguments")
-        print("Usage: python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name>")
-        print("\nExample:")
-        print('  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db')
-        sys.exit(1)
+def print_step_selection(tree: Dict[str, Any], step_short_names: List[str]):
+    """Print steps for module mode selection."""
+    print("\n" + "=" * 70)
+    print("SELECT A STEP (Module Mode)")
+    print("=" * 70)
 
-    project_folder = sys.argv[1]
-    db_name = sys.argv[2]
+    for branch in tree["branches"]:
+        letter = branch["letter"]
+        is_current = branch["is_current"]
+        current_marker = " (CURRENT)" if is_current else ""
+
+        # Print branch header
+        if branch["parent_letter"]:
+            print(f"\nBranch {letter.upper()} (from {branch['parent_letter']}{branch['parent_step']}){current_marker}:")
+        else:
+            print(f"\nBranch {letter.upper()} (root){current_marker}:")
+
+        for step in branch["steps"]:
+            step_num = step["step_num"]
+            step_name = step_short_names[step_num - 1] if step_num <= len(step_short_names) else step["step_id"]
+            event_count = step["event_count"]
+
+            code = f"{letter}{step_num}"
+            step_display = f"{step_name}".ljust(18)
+            dots = "." * (20 - len(step_display))
+            print(f"    {code}: {step_display}{dots} [{event_count} events]")
+
+    print("\n" + "-" * 70)
+    print("Enter step (e.g., 'a1' or 'b3') to see modules, or 'q' to quit:")
+
+
+def print_modules(modules: List[Dict[str, Any]], step_code: str, step_name: str):
+    """Print modules in a step for selection."""
+    print("\n" + "=" * 70)
+    print(f"MODULES IN STEP {step_code.upper()}: {step_name}")
+    print("=" * 70)
+
+    for i, mod in enumerate(modules):
+        idx = i + 1  # 1-indexed for user display
+        name = mod["name"]
+        module_id = mod["module_id"]
+
+        # Show name and module_id if different
+        if name != module_id:
+            print(f"    {idx:2d}. {name} ({module_id})")
+        else:
+            print(f"    {idx:2d}. {name}")
+
+    print("\n" + "-" * 70)
+    print("Enter module number to reset from, 'b' to go back, or 'q' to quit:")
+
+
+def get_affected_items_module(
+    db,
+    workflow_id: str,
+    reset_branch_id: str,
+    reset_step_num: int,
+    reset_module_index: int,
+    reset_module_name: str,
+    modules: List[Dict[str, Any]],
+    tree: Dict[str, Any],
+    step_order: List[str]
+) -> Dict[str, Any]:
+    """
+    Calculate what will be deleted if we reset from a specific module.
+    """
+    letter_map = tree["letter_map"]
+    reset_letter = letter_map.get(reset_branch_id, "?")
+
+    reset_step_id = step_order[reset_step_num - 1]
+
+    # Steps after the reset step (all modules deleted)
+    steps_after = step_order[reset_step_num:]  # Steps after current
+
+    # Modules to delete in current step (from reset_module_index onwards)
+    modules_to_delete = [m["name"] for m in modules[reset_module_index:]]
+
+    # Count events in reset step for modules to delete
+    events_in_reset_step = 0
+    for module_name in modules_to_delete:
+        count = db.events.count_documents({
+            "workflow_id": workflow_id,
+            "branch_id": reset_branch_id,
+            "step_id": reset_step_id,
+            "module_name": module_name
+        })
+        events_in_reset_step += count
+
+    # Count events in steps after reset step
+    events_in_later_steps = 0
+    if steps_after:
+        events_in_later_steps = db.events.count_documents({
+            "workflow_id": workflow_id,
+            "branch_id": reset_branch_id,
+            "step_id": {"$in": steps_after}
+        })
+
+    # Find all descendant branches (same logic as step mode)
+    def get_descendants(branch_id: str) -> List[str]:
+        descendants = []
+        for branch in tree["branches"]:
+            if branch["branch_id"] == branch_id:
+                continue
+            lineage = [e.get("branch_id") for e in branch.get("lineage", [])]
+            if branch_id in lineage:
+                for entry in branch.get("lineage", []):
+                    if entry.get("branch_id") == branch_id:
+                        cutoff_event_id = entry.get("cutoff_event_id")
+                        if cutoff_event_id:
+                            cutoff_event = db.events.find_one({"event_id": cutoff_event_id})
+                            if cutoff_event:
+                                cutoff_step = get_step_number(cutoff_event.get("step_id", ""), step_order)
+                                if cutoff_step >= reset_step_num:
+                                    descendants.append(branch["branch_id"])
+                                    descendants.extend(get_descendants(branch["branch_id"]))
+                        break
+        return descendants
+
+    descendant_branches = get_descendants(reset_branch_id)
+
+    # Count events in descendant branches
+    descendant_events = 0
+    for desc_id in descendant_branches:
+        descendant_events += db.events.count_documents({
+            "workflow_id": workflow_id,
+            "branch_id": desc_id
+        })
+
+    # Token records for reset step and later steps
+    tokens_to_delete = db.tokens.count_documents({
+        "workflow_id": workflow_id,
+        "step_id": {"$in": [reset_step_id] + steps_after}
+    })
+
+    return {
+        "reset_point": f"{reset_letter}{reset_step_num}.{reset_module_index + 1}",
+        "reset_branch_id": reset_branch_id,
+        "reset_step_id": reset_step_id,
+        "reset_step_num": reset_step_num,
+        "reset_module_index": reset_module_index,
+        "reset_module_name": reset_module_name,
+        "modules_to_delete": modules_to_delete,
+        "steps_after": steps_after,
+        "events_in_reset_step": events_in_reset_step,
+        "events_in_later_steps": events_in_later_steps,
+        "descendant_branches": descendant_branches,
+        "descendant_branch_letters": [letter_map.get(b, "?") for b in descendant_branches],
+        "descendant_events": descendant_events,
+        "total_events": events_in_reset_step + events_in_later_steps + descendant_events,
+        "tokens_to_delete": tokens_to_delete
+    }
+
+
+def execute_reset_module(
+    db,
+    workflow_id: str,
+    affected: Dict[str, Any],
+    step_order: List[str],
+    step_short_names: List[str],
+    modules: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Execute the module-level reset operation."""
+    reset_branch_id = affected["reset_branch_id"]
+    reset_step_id = affected["reset_step_id"]
+    reset_step_num = affected["reset_step_num"]
+    reset_module_index = affected["reset_module_index"]
+    modules_to_delete = affected["modules_to_delete"]
+    steps_after = affected["steps_after"]
+    descendant_branches = affected["descendant_branches"]
+
+    print("\n" + "=" * 70)
+    print("EXECUTING MODULE RESET")
+    print("=" * 70)
+
+    total_events_deleted = 0
+    total_tokens_deleted = 0
+
+    # 1. Delete events for modules to delete in reset step
+    for module_name in modules_to_delete:
+        result = db.events.delete_many({
+            "workflow_id": workflow_id,
+            "branch_id": reset_branch_id,
+            "step_id": reset_step_id,
+            "module_name": module_name
+        })
+        if result.deleted_count > 0:
+            print(f"  Deleted {result.deleted_count} events from module {module_name}")
+            total_events_deleted += result.deleted_count
+
+    # 2. Delete all events in steps after reset step
+    for step_id in steps_after:
+        result = db.events.delete_many({
+            "workflow_id": workflow_id,
+            "branch_id": reset_branch_id,
+            "step_id": step_id
+        })
+        if result.deleted_count > 0:
+            print(f"  Deleted {result.deleted_count} events from step {step_id}")
+            total_events_deleted += result.deleted_count
+
+    # 3. Delete all events in descendant branches
+    for desc_id in descendant_branches:
+        result = db.events.delete_many({
+            "workflow_id": workflow_id,
+            "branch_id": desc_id
+        })
+        if result.deleted_count > 0:
+            print(f"  Deleted {result.deleted_count} events from descendant branch")
+            total_events_deleted += result.deleted_count
+
+    # 4. Delete descendant branches
+    for desc_id in descendant_branches:
+        db.branches.delete_one({"branch_id": desc_id})
+        print(f"  Deleted branch {desc_id}")
+
+    # 5. Delete token records
+    result = db.tokens.delete_many({
+        "workflow_id": workflow_id,
+        "step_id": {"$in": [reset_step_id] + steps_after}
+    })
+    total_tokens_deleted = result.deleted_count
+    if total_tokens_deleted > 0:
+        print(f"  Deleted {total_tokens_deleted} token records")
+
+    # 6. Update workflow status - set to the module BEFORE the reset point
+    step_name = step_short_names[reset_step_num - 1] if reset_step_num <= len(step_short_names) else reset_step_id
+
+    if reset_module_index > 0:
+        # Set to previous module in same step
+        previous_module = modules[reset_module_index - 1]
+        db.workflows.update_one(
+            {"workflow_id": workflow_id},
+            {
+                "$set": {
+                    "status": "running",
+                    "current_step": reset_step_id,
+                    "current_step_name": f"Step {reset_step_num}: {step_name.replace('_', ' ').title()}",
+                    "current_module": previous_module["name"],
+                    "updated_at": datetime.utcnow()
+                },
+                "$unset": {
+                    "completed_at": ""
+                }
+            }
+        )
+        print(f"  Set current step to {reset_step_num}: {reset_step_id}")
+        print(f"  Set current module to: {previous_module['name']}")
+    elif reset_step_num > 1:
+        # First module in step - go back to previous step's last completed state
+        previous_step_num = reset_step_num - 1
+        previous_step_id = step_order[previous_step_num - 1]
+        previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
+        db.workflows.update_one(
+            {"workflow_id": workflow_id},
+            {
+                "$set": {
+                    "status": "running",
+                    "current_step": previous_step_id,
+                    "current_step_name": f"Step {previous_step_num}: {previous_step_name.replace('_', ' ').title()}",
+                    "current_module": None,
+                    "updated_at": datetime.utcnow()
+                },
+                "$unset": {
+                    "completed_at": ""
+                }
+            }
+        )
+        print(f"  Set current step to {previous_step_num}: {previous_step_id}")
+    else:
+        # First module in first step - reset to created state
+        db.workflows.update_one(
+            {"workflow_id": workflow_id},
+            {
+                "$set": {
+                    "status": "created",
+                    "current_step": None,
+                    "current_step_name": None,
+                    "current_module": None,
+                    "updated_at": datetime.utcnow()
+                },
+                "$unset": {
+                    "completed_at": ""
+                }
+            }
+        )
+        print("  Reset workflow to initial 'created' state")
+
+    print("  Set status to 'running'")
+
+    # 7. Ensure current branch is set correctly
+    workflow = db.workflows.find_one({"workflow_id": workflow_id})
+    current_branch = workflow.get("current_branch_id")
+    if current_branch in descendant_branches:
+        db.workflows.update_one(
+            {"workflow_id": workflow_id},
+            {"$set": {"current_branch_id": reset_branch_id}}
+        )
+        print(f"  Switched current branch to {reset_branch_id}")
+
+    # 8. Clean up dangling data
+    dangling_cleaned = cleanup_dangling_data(db, workflow_id)
+    if dangling_cleaned:
+        print(f"  Cleaned up dangling data: {dangling_cleaned}")
+
+    print("\n" + "=" * 70)
+    print(f"RESET COMPLETE - Deleted {total_events_deleted} events, {len(descendant_branches)} branches")
+    print("=" * 70)
+
+    return {
+        "events_deleted": total_events_deleted,
+        "branches_deleted": len(descendant_branches),
+        "tokens_deleted": total_tokens_deleted
+    }
+
+
+def main():
+    # Parse arguments
+    parser = argparse.ArgumentParser(
+        description="Reset a workflow to a specific step or module",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Step mode (default) - reset to a specific step
+  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db
+
+  # Module mode - reset to a specific module within a step
+  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
+        """
+    )
+    parser.add_argument("project_folder", help="Path to the project folder")
+    parser.add_argument("db_name", help="Database name (e.g., workflow_db)")
+    parser.add_argument("--mode", choices=["step", "module"], default="step",
+                       help="Reset mode: 'step' (default) or 'module'")
+
+    args = parser.parse_args()
+
+    project_folder = args.project_folder
+    db_name = args.db_name
+    mode = args.mode
 
     # Connect to database
     client = MongoClient("mongodb://localhost:27017")
@@ -589,6 +958,7 @@ def main():
 
     print(f"\nConnected to database: {db_name}")
     print(f"Project folder: {project_folder}")
+    print(f"Mode: {mode}")
 
     # Find workflow
     workflow = find_workflow_by_folder(db, project_folder)
@@ -614,7 +984,7 @@ def main():
         print(f"\nNote: This workflow has status '{workflow_status}'. Reset will change status to 'running'.")
 
     # Load steps from workflow JSON
-    step_order, step_short_names = load_workflow_steps(workflow_path)
+    step_order, step_short_names, step_paths = load_workflow_steps(workflow_path)
 
     if not step_order:
         print("\nError: Could not load steps from workflow JSON")
@@ -624,9 +994,22 @@ def main():
 
     print(f"Loaded {len(step_order)} steps from workflow")
 
-    # Build and display branch tree
+    # Build branch tree
     tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
-    print_branch_tree(tree, step_short_names)
+
+    if mode == "step":
+        # Step mode - original behavior
+        print_branch_tree(tree, step_short_names)
+        run_step_mode(db, workflow_id, tree, step_order, step_short_names)
+    else:
+        # Module mode
+        run_module_mode(db, workflow_id, tree, step_order, step_short_names, step_paths)
+
+    client.close()
+
+
+def run_step_mode(db, workflow_id: str, tree: Dict[str, Any], step_order: List[str], step_short_names: List[str]):
+    """Run the interactive step mode."""
 
     # Interactive loop
     while True:
@@ -690,7 +1073,161 @@ def main():
         else:
             print("Reset cancelled.")
 
-    client.close()
+
+def run_module_mode(
+    db,
+    workflow_id: str,
+    tree: Dict[str, Any],
+    step_order: List[str],
+    step_short_names: List[str],
+    step_paths: List[str]
+):
+    """Run the interactive module mode."""
+    selected_step = None
+    selected_step_num = None
+    selected_branch_id = None
+    selected_branch_letter = None
+    modules = None
+
+    while True:
+        if selected_step is None:
+            # Step selection phase
+            print_step_selection(tree, step_short_names)
+            try:
+                user_input = input("\n> ").strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\nExiting...")
+                break
+
+            if user_input == 'q' or user_input == 'quit':
+                print("Exiting...")
+                break
+
+            # Parse step selection
+            parsed = parse_reset_point(user_input, tree)
+            if not parsed:
+                print(f"Invalid step: '{user_input}'")
+                print("Enter a valid step like 'a1' or 'b3', or 'q' to quit")
+                continue
+
+            branch_id, step_num, branch_letter = parsed
+
+            # Validate step number
+            if step_num < 1 or step_num > len(step_order):
+                print(f"Invalid step number: {step_num}. Valid range is 1-{len(step_order)}")
+                continue
+
+            # Load modules for this step
+            step_path = step_paths[step_num - 1] if step_num <= len(step_paths) else None
+            if not step_path:
+                print(f"Cannot load modules: step {step_num} has no step path")
+                continue
+
+            modules = load_modules_from_step(step_path)
+            if not modules:
+                print(f"No modules found in step {step_num}")
+                continue
+
+            selected_step = step_order[step_num - 1]
+            selected_step_num = step_num
+            selected_branch_id = branch_id
+            selected_branch_letter = branch_letter
+
+            # Show modules
+            step_code = f"{branch_letter}{step_num}"
+            step_name = step_short_names[step_num - 1] if step_num <= len(step_short_names) else selected_step
+            print_modules(modules, step_code, step_name)
+
+        else:
+            # Module selection phase
+            try:
+                user_input = input("\n> ").strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\nExiting...")
+                break
+
+            if user_input == 'q' or user_input == 'quit':
+                print("Exiting...")
+                break
+
+            if user_input == 'b' or user_input == 'back':
+                # Go back to step selection
+                selected_step = None
+                selected_step_num = None
+                selected_branch_id = None
+                selected_branch_letter = None
+                modules = None
+                continue
+
+            # Parse module number
+            try:
+                module_num = int(user_input)
+            except ValueError:
+                print(f"Invalid module number: '{user_input}'")
+                print("Enter a module number, 'b' to go back, or 'q' to quit")
+                continue
+
+            if module_num < 1 or module_num > len(modules):
+                print(f"Invalid module number: {module_num}. Valid range is 1-{len(modules)}")
+                continue
+
+            module_index = module_num - 1
+            module_name = modules[module_index]["name"]
+
+            # Calculate affected items
+            affected = get_affected_items_module(
+                db,
+                workflow_id,
+                selected_branch_id,
+                selected_step_num,
+                module_index,
+                module_name,
+                modules,
+                tree,
+                step_order
+            )
+
+            # Show preview
+            print(f"\n" + "-" * 50)
+            print(f"RESET PREVIEW: {affected['reset_point']} ({module_name})")
+            print("-" * 50)
+            print(f"Modules to reset in current step: {', '.join(affected['modules_to_delete'])}")
+            print(f"Events in reset step: {affected['events_in_reset_step']}")
+
+            if affected['steps_after']:
+                print(f"Steps after (all deleted): {', '.join([f'{get_step_number(s, step_order)}:{s}' for s in affected['steps_after']])}")
+                print(f"Events in later steps: {affected['events_in_later_steps']}")
+
+            if affected['descendant_branches']:
+                print(f"Child branches to delete: {', '.join([l.upper() for l in affected['descendant_branch_letters']])}")
+                print(f"Events in child branches: {affected['descendant_events']}")
+
+            print(f"Total events to delete: {affected['total_events']}")
+            print(f"Token records to delete: {affected['tokens_to_delete']}")
+
+            # Confirm
+            print("\nType 'yes' to confirm reset, or anything else to cancel:")
+            try:
+                confirm = input("> ").strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\nCancelled.")
+                continue
+
+            if confirm == 'yes':
+                execute_reset_module(db, workflow_id, affected, step_order, step_short_names, modules)
+                # Refresh and go back to step selection
+                tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+                selected_step = None
+                selected_step_num = None
+                selected_branch_id = None
+                selected_branch_letter = None
+                modules = None
+            else:
+                print("Reset cancelled.")
+                # Stay in module selection for this step
+                step_code = f"{selected_branch_letter}{selected_step_num}"
+                step_name = step_short_names[selected_step_num - 1] if selected_step_num <= len(step_short_names) else selected_step
+                print_modules(modules, step_code, step_name)
 
 
 if __name__ == "__main__":
