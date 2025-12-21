@@ -89,6 +89,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         # User management
         self.users: Collection = self.db.users
+        self.access_keys: Collection = self.db.access_keys
 
         # Core collections
         self.workflow_runs: Collection = self.db.workflow_runs  # Renamed from workflows
@@ -116,7 +117,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self.users.create_index("user_id", unique=True)
         self.users.create_index("username", unique=True)
         self.users.create_index("email", unique=True, sparse=True)  # sparse allows null
-        self.users.create_index("access_key", unique=True, sparse=True)  # for API auth
+
+        # Access keys collection (1-to-many with users)
+        self.access_keys.create_index("access_key_id", unique=True)
+        self.access_keys.create_index("access_key", unique=True)
+        self.access_keys.create_index("user_id")
+        self.access_keys.create_index([
+            ("user_id", ASCENDING),
+            ("is_active", ASCENDING)
+        ])
 
         # Workflow runs collection (renamed from workflows)
         self.workflow_runs.create_index("workflow_run_id", unique=True)
@@ -255,12 +264,88 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Get user by access key.
 
         Args:
-            access_key: The user's access key
+            access_key: The access key
 
         Returns:
-            User document or None if not found
+            User document or None if not found/inactive
         """
-        return self.users.find_one({"access_key": access_key})
+        # Find the access key
+        key_doc = self.access_keys.find_one({
+            "access_key": access_key,
+            "is_active": True
+        })
+        if not key_doc:
+            return None
+
+        # Update last_used_at
+        self.access_keys.update_one(
+            {"access_key_id": key_doc["access_key_id"]},
+            {"$set": {"last_used_at": datetime.utcnow()}}
+        )
+
+        # Get the user
+        return self.users.find_one({"user_id": key_doc["user_id"]})
+
+    # =========================================================================
+    # Access Key Management
+    # =========================================================================
+
+    def create_access_key(
+        self,
+        user_id: str,
+        name: str = "default",
+        expires_at: datetime = None
+    ) -> Dict[str, Any]:
+        """
+        Create a new access key for a user.
+
+        Args:
+            user_id: User ID
+            name: Optional name/description for the key
+            expires_at: Optional expiration datetime
+
+        Returns:
+            Access key document (includes the key value)
+        """
+        import secrets
+
+        access_key_id = f"key_{uuid.uuid4().hex[:12]}"
+        access_key = f"wfk_{secrets.token_urlsafe(32)}"
+
+        doc = {
+            "access_key_id": access_key_id,
+            "user_id": user_id,
+            "access_key": access_key,
+            "name": name,
+            "is_active": True,
+            "created_at": datetime.utcnow(),
+            "last_used_at": None,
+            "expires_at": expires_at
+        }
+        self.access_keys.insert_one(doc)
+        return doc
+
+    def get_user_access_keys(self, user_id: str, include_inactive: bool = False) -> List[Dict[str, Any]]:
+        """Get all access keys for a user."""
+        query = {"user_id": user_id}
+        if not include_inactive:
+            query["is_active"] = True
+        return list(self.access_keys.find(query, {"access_key": 0}))  # Don't return actual key
+
+    def revoke_access_key(self, access_key_id: str) -> bool:
+        """Revoke an access key."""
+        result = self.access_keys.update_one(
+            {"access_key_id": access_key_id},
+            {"$set": {"is_active": False, "revoked_at": datetime.utcnow()}}
+        )
+        return result.modified_count > 0
+
+    def get_access_key(self, access_key_id: str) -> Optional[Dict[str, Any]]:
+        """Get access key by ID (without the actual key value)."""
+        return self.access_keys.find_one(
+            {"access_key_id": access_key_id},
+            {"access_key": 0}
+        )
 
     # =========================================================================
     # Workflow Management

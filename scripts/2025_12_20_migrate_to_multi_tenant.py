@@ -2,7 +2,7 @@
 Database Migration Script: Multi-tenant Support
 
 This script migrates the database to support multi-tenant architecture:
-1. Creates the TUI user with access key
+1. Creates the TUI user with access key (in access_keys table)
 2. Updates workflow_templates with user_id
 3. Updates workflow_runs (workflows) with user_id and version tracking fields
 4. Updates events with workflow_version_id
@@ -47,36 +47,67 @@ def migrate_database(db_name: str, dry_run: bool = False):
     print(f"{'[DRY RUN] ' if dry_run else ''}Migrating database: {db_name}")
     print("=" * 60)
 
-    # Step 1: Create TUI user
-    print("\n1. Creating TUI user...")
+    # Step 1: Create TUI user and access key
+    print("\n1. Creating TUI user and access key...")
     tui_user = db.users.find_one({"username": "tui"})
+    tui_access_key = None
+
     if tui_user:
         print(f"   TUI user already exists: {tui_user['user_id']}")
         tui_user_id = tui_user["user_id"]
-        tui_access_key = tui_user.get("access_key")
-        if not tui_access_key:
+
+        # Check if user has an access key in the new table
+        existing_key = db.access_keys.find_one({"user_id": tui_user_id, "is_active": True})
+        if existing_key:
+            print(f"   Access key already exists: {existing_key['access_key_id']}")
+            # For display, we need to get the actual key (only shown during migration)
+            tui_access_key = existing_key["access_key"]
+        else:
+            # Create new access key
             tui_access_key = generate_access_key()
+            access_key_doc = {
+                "access_key_id": f"key_{uuid.uuid4().hex[:12]}",
+                "user_id": tui_user_id,
+                "access_key": tui_access_key,
+                "name": "TUI Default Key",
+                "is_active": True,
+                "created_at": datetime.utcnow(),
+                "last_used_at": None,
+                "expires_at": None
+            }
             if not dry_run:
-                db.users.update_one(
-                    {"user_id": tui_user_id},
-                    {"$set": {"access_key": tui_access_key}}
-                )
-            print(f"   Generated access key: {tui_access_key}")
+                db.access_keys.insert_one(access_key_doc)
+            print(f"   Created access key: {access_key_doc['access_key_id']}")
     else:
         tui_user_id = f"usr_{uuid.uuid4().hex[:12]}"
         tui_access_key = generate_access_key()
+
+        # Create user
         tui_user_doc = {
             "user_id": tui_user_id,
             "username": "tui",
             "email": None,
-            "access_key": tui_access_key,
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow()
         }
         if not dry_run:
             db.users.insert_one(tui_user_doc)
         print(f"   Created TUI user: {tui_user_id}")
-        print(f"   Access key: {tui_access_key}")
+
+        # Create access key
+        access_key_doc = {
+            "access_key_id": f"key_{uuid.uuid4().hex[:12]}",
+            "user_id": tui_user_id,
+            "access_key": tui_access_key,
+            "name": "TUI Default Key",
+            "is_active": True,
+            "created_at": datetime.utcnow(),
+            "last_used_at": None,
+            "expires_at": None
+        }
+        if not dry_run:
+            db.access_keys.insert_one(access_key_doc)
+        print(f"   Created access key: {access_key_doc['access_key_id']}")
 
     # Step 2: Update workflow_templates with user_id
     print("\n2. Updating workflow_templates with user_id...")
@@ -149,7 +180,16 @@ def migrate_database(db_name: str, dry_run: bool = False):
         # Users indexes
         db.users.create_index("user_id", unique=True)
         db.users.create_index("username", unique=True)
-        db.users.create_index("access_key", unique=True, sparse=True)
+        db.users.create_index("email", unique=True, sparse=True)
+
+        # Access keys indexes (1-to-many with users)
+        db.access_keys.create_index("access_key_id", unique=True)
+        db.access_keys.create_index("access_key", unique=True)
+        db.access_keys.create_index("user_id")
+        db.access_keys.create_index([
+            ("user_id", 1),
+            ("is_active", 1)
+        ])
 
         # Workflow templates - unique per user
         db.workflow_templates.create_index([

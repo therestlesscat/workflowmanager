@@ -71,6 +71,7 @@ class UsageHistoryAddon(Addon):
         module_name = getattr(context, 'current_module_name', None)
         db = getattr(context, 'db', None)
         workflow_template_name = getattr(context, 'workflow_template_name', None)
+        user_id = getattr(context, 'user_id', None)
 
         if not step_id:
             raise ValueError("UsageHistoryAddon: context.step_id is required")
@@ -78,9 +79,11 @@ class UsageHistoryAddon(Addon):
             raise ValueError("UsageHistoryAddon: context.db is required")
         if not workflow_template_name:
             raise ValueError("UsageHistoryAddon: context.workflow_template_name is required")
+        if not user_id:
+            raise ValueError("UsageHistoryAddon: context.user_id is required")
 
         # Load usage history from DB
-        usage_history = db.get_option_usage(workflow_template_name, step_id, module_name)
+        usage_history = db.get_option_usage(workflow_template_name, step_id, module_name, user_id)
 
         for idx, item in enumerate(items):
             option_key = self._get_option_key(item, track_key_format)
@@ -193,6 +196,7 @@ class UsageHistoryAddon(Addon):
         module_name = getattr(context, 'current_module_name', None)
         db = getattr(context, 'db', None)
         workflow_template_name = getattr(context, 'workflow_template_name', None)
+        user_id = getattr(context, 'user_id', None)
 
         if not step_id:
             raise ValueError("UsageHistoryAddon.on_selection: context.step_id is required")
@@ -200,6 +204,8 @@ class UsageHistoryAddon(Addon):
             raise ValueError("UsageHistoryAddon.on_selection: context.db is required")
         if not workflow_template_name:
             raise ValueError("UsageHistoryAddon.on_selection: context.workflow_template_name is required")
+        if not user_id:
+            raise ValueError("UsageHistoryAddon.on_selection: context.user_id is required")
 
         now = datetime.now().isoformat()
 
@@ -207,7 +213,7 @@ class UsageHistoryAddon(Addon):
             if idx < len(items):
                 item = items[idx]
                 option_key = self._get_option_key(item, track_key_format)
-                db.update_option_usage(workflow_template_name, step_id, module_name, option_key, now)
+                db.update_option_usage(workflow_template_name, step_id, module_name, option_key, now, user_id)
 
     def _get_option_key(self, item: Dict[str, Any], key_format: str) -> str:
         """Extract key from item using format string."""

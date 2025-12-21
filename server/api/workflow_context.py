@@ -96,6 +96,7 @@ class WorkflowExecutionContext:
         workflow_path: str = None,
         workflow_template_name: str = None,
         workflow_template_id: str = None,
+        user_id: str = None,
         logger: logging.Logger = None
     ):
         self.workflow_id = workflow_id
@@ -107,6 +108,7 @@ class WorkflowExecutionContext:
         self.workflow_path = workflow_path or workflow_dir
         self.workflow_template_name = workflow_template_name
         self.workflow_template_id = workflow_template_id  # DB ID for db.query context filtering
+        self.user_id = user_id  # User ID for multi-tenant scoping
         self.logger = logger or logging.getLogger('workflow')
         self.current_module_name = None
         self.current_module_index = None

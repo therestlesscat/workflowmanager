@@ -144,7 +144,7 @@ class DatabaseHistoryMixin:
     # Option Usage History (normalized - one record per option)
     # =========================================================================
 
-    def get_option_usage(self: "DatabaseProvider", workflow_template_name: str, step_id: str, module_name: str) -> Dict[str, str]:
+    def get_option_usage(self: "DatabaseProvider", workflow_template_name: str, step_id: str, module_name: str, user_id: str) -> Dict[str, str]:
         """
         Get option usage history for a specific step/module.
 
@@ -152,6 +152,7 @@ class DatabaseHistoryMixin:
             workflow_template_name: The workflow_id from workflow JSON
             step_id: Step identifier
             module_name: Module name
+            user_id: User ID for multi-tenant scoping
 
         Returns:
             Dict mapping option_key -> last_used timestamp (ISO format)
@@ -159,7 +160,7 @@ class DatabaseHistoryMixin:
         import logging
         logger = logging.getLogger(__name__)
 
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         logger.info(f"[DB] get_option_usage: workflow_template_name={workflow_template_name}, "
                    f"step_id={step_id}, module_name={module_name}, template_id={template_id}")
@@ -190,7 +191,8 @@ class DatabaseHistoryMixin:
         step_id: str,
         module_name: str,
         option_key: str,
-        timestamp: str
+        timestamp: str,
+        user_id: str
     ):
         """
         Update usage timestamp for an option.
@@ -201,8 +203,9 @@ class DatabaseHistoryMixin:
             module_name: Module name
             option_key: Option key (from history_key_format)
             timestamp: ISO format timestamp
+            user_id: User ID for multi-tenant scoping
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         # Parse timestamp
         try:
@@ -225,17 +228,18 @@ class DatabaseHistoryMixin:
             upsert=True
         )
 
-    def get_all_option_usage(self: "DatabaseProvider", workflow_template_name: str) -> Dict[str, Dict[str, Dict[str, str]]]:
+    def get_all_option_usage(self: "DatabaseProvider", workflow_template_name: str, user_id: str) -> Dict[str, Dict[str, Dict[str, str]]]:
         """
         Get all option usage history for a workflow.
 
         Args:
             workflow_template_name: The workflow_id from workflow JSON
+            user_id: User ID for multi-tenant scoping
 
         Returns:
             Nested dict: {step_id: {module_name: {option_key: timestamp}}}
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         result = {}
         for doc in self.option_usage.find({"workflow_template_id": template_id}):
@@ -265,7 +269,8 @@ class DatabaseHistoryMixin:
         self: "DatabaseProvider",
         workflow_template_name: str,
         step_id: str = None,
-        module_name: str = None
+        module_name: str = None,
+        user_id: str = None
     ) -> Dict[str, Any]:
         """
         Get keyword usage history for a workflow.
@@ -274,11 +279,12 @@ class DatabaseHistoryMixin:
             workflow_template_name: The workflow_id from workflow JSON
             step_id: Optional step identifier to filter by
             module_name: Optional module name to filter by
+            user_id: User ID for multi-tenant scoping
 
         Returns:
             Dict with 'keyword_usage' containing keyword -> usage data
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         query = {"workflow_template_id": template_id}
         if step_id:
@@ -310,7 +316,8 @@ class DatabaseHistoryMixin:
         source: str,
         last_used: datetime,
         expires: datetime,
-        category: Optional[str] = None
+        category: Optional[str] = None,
+        user_id: str = None
     ):
         """
         Update or insert a keyword in history.
@@ -325,8 +332,9 @@ class DatabaseHistoryMixin:
             last_used: datetime object
             expires: datetime object for expiry
             category: Optional category
+            user_id: User ID for multi-tenant scoping
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         update_ops = {
             "$inc": {"total_weight": weight},
@@ -359,7 +367,8 @@ class DatabaseHistoryMixin:
         keyword: str,
         last_used: datetime,
         expires: datetime,
-        category: Optional[str] = None
+        category: Optional[str] = None,
+        user_id: str = None
     ):
         """
         Update a keyword to 'selected' status with new expiry.
@@ -372,8 +381,9 @@ class DatabaseHistoryMixin:
             last_used: datetime object
             expires: datetime object for expiry
             category: Optional category
+            user_id: User ID for multi-tenant scoping
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         update_ops = {
             "$set": {
@@ -405,7 +415,8 @@ class DatabaseHistoryMixin:
         workflow_template_name: str,
         step_id: str,
         module_name: str,
-        keyword_usage: Dict[str, Any]
+        keyword_usage: Dict[str, Any],
+        user_id: str = None
     ):
         """
         Save full keyword history for a specific module (replaces existing).
@@ -417,8 +428,9 @@ class DatabaseHistoryMixin:
             step_id: Step identifier
             module_name: Module name
             keyword_usage: Dict of keyword -> usage data
+            user_id: User ID for multi-tenant scoping
         """
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
         # Delete existing keywords for this module
         self.keyword_history.delete_many({

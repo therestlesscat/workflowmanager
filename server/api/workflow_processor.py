@@ -177,6 +177,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'workflow_path': os.path.abspath(workflow_path),
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
+            'user_id': user_id,  # User ID for multi-tenant scoping
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -664,6 +665,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Create context
         workflow_template_name = services.get('workflow_template_name')
         workflow_template_id = services.get('workflow_template_id')
+        user_id = services.get('user_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -674,6 +676,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_path=workflow_path,
             workflow_template_name=workflow_template_name,
             workflow_template_id=workflow_template_id,
+            user_id=user_id,
             logger=self.logger
         )
         context.cancel_event = cancel_event  # For streaming cancellation support
@@ -867,6 +870,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         workflow_template_name = services.get('workflow_template_name')
         workflow_template_id = services.get('workflow_template_id')
+        user_id = services.get('user_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -877,6 +881,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_path=workflow_path,
             workflow_template_name=workflow_template_name,
             workflow_template_id=workflow_template_id,
+            user_id=user_id,
             logger=self.logger
         )
         context.current_module_name = module_name
