@@ -66,10 +66,17 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     MongoDB-based event store for workflow state.
 
     Collections:
-    - workflows: Workflow metadata (id, project_path, status, current_branch_id)
-    - branches: Branch metadata (branch_id, parent_branch_id, parent_event_id)
-    - events: Immutable event log with branch_id
+    - users: User accounts for multi-tenant support
+    - workflow_runs: Workflow execution instances (id, status, version tracking)
+    - workflow_templates: Stable identity for workflow types (scoped to user)
+    - workflow_versions: Content-hashed workflow definitions
+    - workflow_files: All ws/ folder files (API logs, outputs)
+    - branches: Branch metadata for retry/jump
+    - events: Immutable event log with branch_id and version_id
     - tokens: Token usage per API call
+    - option_usage: Option selection history
+    - keyword_history: Keyword usage tracking
+    - config: Application configuration
     """
 
     def __init__(
@@ -79,12 +86,23 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     ):
         self.client = MongoClient(connection_string)
         self.db: Database = self.client[database_name]
-        self.workflows: Collection = self.db.workflows
+
+        # User management
+        self.users: Collection = self.db.users
+
+        # Core collections
+        self.workflow_runs: Collection = self.db.workflow_runs  # Renamed from workflows
+        self.workflows: Collection = self.workflow_runs  # Alias for backwards compatibility
         self.branches: Collection = self.db.branches
         self.events: Collection = self.db.events
         self.tokens: Collection = self.db.tokens
+
+        # Workflow definition collections
         self.workflow_templates: Collection = self.db.workflow_templates
         self.workflow_versions: Collection = self.db.workflow_versions
+        self.workflow_files: Collection = self.db.workflow_files  # Stores ws/ folder files
+
+        # History collections
         self.option_usage: Collection = self.db.option_usage
         self.keyword_history: Collection = self.db.keyword_history
         self.config: Collection = self.db.config
@@ -94,9 +112,18 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
     def _ensure_indexes(self):
         """Create necessary indexes for efficient queries"""
-        # Workflows collection
-        self.workflows.create_index("workflow_id", unique=True)
-        self.workflows.create_index("project_path")
+        # Users collection
+        self.users.create_index("user_id", unique=True)
+        self.users.create_index("username", unique=True)
+        self.users.create_index("email", unique=True, sparse=True)  # sparse allows null
+        self.users.create_index("access_key", unique=True, sparse=True)  # for API auth
+
+        # Workflow runs collection (renamed from workflows)
+        self.workflow_runs.create_index("workflow_run_id", unique=True)
+        self.workflow_runs.create_index("workflow_id", unique=True)  # Alias for backwards compat
+        self.workflow_runs.create_index("workflow_template_id")
+        self.workflow_runs.create_index("current_version_id")
+        self.workflow_runs.create_index("user_id")
 
         # Branches collection
         self.branches.create_index("branch_id", unique=True)
@@ -121,11 +148,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             ("module_name", ASCENDING),
             ("event_id", DESCENDING)
         ])
-        # Legacy index for timestamp-based queries (migration support)
         self.events.create_index([
             ("workflow_id", ASCENDING),
             ("timestamp", ASCENDING)
         ])
+        # Index for version tracking
+        self.events.create_index("workflow_version_id")
 
         # Tokens collection
         self.tokens.create_index([
@@ -133,14 +161,34 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             ("timestamp", ASCENDING)
         ])
 
-        # Workflow templates (stable identity by workflow_template_name)
+        # Workflow templates (stable identity, unique per user)
         self.workflow_templates.create_index("workflow_template_id", unique=True)
-        self.workflow_templates.create_index("workflow_template_name", unique=True)
+        self.workflow_templates.create_index([
+            ("user_id", ASCENDING),
+            ("workflow_template_name", ASCENDING)
+        ], unique=True)
+        self.workflow_templates.create_index("user_id")
 
-        # Workflow versions (path-based, linked to templates)
+        # Workflow versions (content-hash unique per template)
         self.workflow_versions.create_index("workflow_version_id", unique=True)
-        self.workflow_versions.create_index("workflow_path", unique=True)
+        self.workflow_versions.create_index([
+            ("workflow_template_id", ASCENDING),
+            ("content_hash", ASCENDING)
+        ], unique=True)
         self.workflow_versions.create_index("workflow_template_id")
+
+        # Workflow files (stores ws/ folder files)
+        self.workflow_files.create_index("file_id", unique=True)
+        self.workflow_files.create_index("workflow_run_id")
+        self.workflow_files.create_index([
+            ("workflow_run_id", ASCENDING),
+            ("category", ASCENDING),
+            ("group_id", ASCENDING)
+        ])
+        self.workflow_files.create_index([
+            ("workflow_run_id", ASCENDING),
+            ("metadata.step_id", ASCENDING)
+        ])
 
         # Option usage (normalized - one record per option per module)
         self.option_usage.create_index([
@@ -166,24 +214,79 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         ], unique=True)
 
     # =========================================================================
+    # User Management
+    # =========================================================================
+
+    def get_or_create_user(self, username: str, email: str = None) -> str:
+        """
+        Get existing user or create new one.
+
+        Args:
+            username: Unique username
+            email: Optional email address
+
+        Returns:
+            user_id
+        """
+        existing = self.users.find_one({"username": username})
+        if existing:
+            return existing["user_id"]
+
+        user_id = f"usr_{uuid.uuid4().hex[:12]}"
+        self.users.insert_one({
+            "user_id": user_id,
+            "username": username,
+            "email": email,
+            "created_at": datetime.utcnow(),
+            "updated_at": datetime.utcnow()
+        })
+        return user_id
+
+    def get_user(self, user_id: str) -> Optional[Dict[str, Any]]:
+        """Get user by ID."""
+        return self.users.find_one({"user_id": user_id})
+
+    def get_user_by_username(self, username: str) -> Optional[Dict[str, Any]]:
+        """Get user by username."""
+        return self.users.find_one({"username": username})
+
+    def get_user_by_access_key(self, access_key: str) -> Optional[Dict[str, Any]]:
+        """
+        Get user by access key.
+
+        Args:
+            access_key: The user's access key
+
+        Returns:
+            User document or None if not found
+        """
+        return self.users.find_one({"access_key": access_key})
+
+    # =========================================================================
     # Workflow Management
     # =========================================================================
 
     def get_or_create_workflow(
         self,
         project_path: str,
+        user_id: str,
         workflow_name: str = "default",
         workflow_path: str = None,
-        workflow_template_name: str = None
+        workflow_template_name: str = None,
+        content_hash: str = None,
+        resolved_workflow: Dict[str, Any] = None
     ) -> tuple[str, bool, str]:
         """
         Get existing workflow for project or create new one.
 
         Args:
             project_path: Path to project folder
+            user_id: User ID (required)
             workflow_name: Workflow identifier
             workflow_path: Path to workflow JSON file
             workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
+            content_hash: SHA256 hash of workflow content (for version tracking)
+            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
 
         Returns:
             Tuple of (workflow_id, is_new, workflow_template_id)
@@ -199,26 +302,39 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         logger = logging.getLogger(__name__)
 
         template_id = None
+        version_id = None
+
         if existing:
-            # Update workflow_path and version_id if provided (in case it changed)
-            if workflow_path and workflow_template_name:
-                version_id, template_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
+            # Get or create version if we have content hash
+            if content_hash and workflow_template_name:
+                version_id, template_id, is_new_version = self.get_or_create_workflow_version(
+                    content_hash=content_hash,
+                    source_type="json",
+                    resolved_workflow=resolved_workflow or {},
+                    workflow_template_name=workflow_template_name,
+                    user_id=user_id
+                )
                 self.workflows.update_one(
                     {"workflow_id": existing["workflow_id"]},
                     {"$set": {
                         "workflow_path": workflow_path,
-                        "workflow_version_id": version_id
+                        "current_version_id": version_id
                     }}
                 )
                 logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_id']}, version_id={version_id}")
             return existing["workflow_id"], False, template_id
 
         # Get or create workflow version (which also creates template if needed)
-        version_id = None
-        if workflow_path and workflow_template_name:
-            version_id, template_id = self.get_or_create_workflow_version(workflow_path, workflow_template_name)
+        if content_hash and workflow_template_name:
+            version_id, template_id, is_new_version = self.get_or_create_workflow_version(
+                content_hash=content_hash,
+                source_type="json",
+                resolved_workflow=resolved_workflow or {},
+                workflow_template_name=workflow_template_name,
+                user_id=user_id
+            )
 
-        # Create new workflow with root branch
+        # Create new workflow run with root branch
         workflow_id = f"wf_{uuid.uuid4().hex[:12]}"
         branch_id = f"br_{uuid7_str()}"
 
@@ -232,13 +348,16 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "created_at": datetime.utcnow()
         })
 
-        # Create workflow with current_branch_id
+        # Create workflow run with version tracking
         self.workflows.insert_one({
             "workflow_id": workflow_id,
+            "user_id": user_id,
             "project_path": project_path,
             "workflow_name": workflow_name,
             "workflow_path": workflow_path,
-            "workflow_version_id": version_id,
+            "workflow_template_id": template_id,
+            "initial_version_id": version_id,
+            "current_version_id": version_id,
             "current_branch_id": branch_id,
             "status": "created",
             "created_at": datetime.utcnow(),
@@ -253,8 +372,10 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             data={
                 "project_path": project_path,
                 "workflow_name": workflow_name,
-                "workflow_path": workflow_path
-            }
+                "workflow_path": workflow_path,
+                "user_id": user_id
+            },
+            workflow_version_id=version_id
         )
 
         return workflow_id, True, template_id
@@ -317,7 +438,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         data: Dict[str, Any] = None,
         step_id: str = None,
         module_name: str = None,
-        branch_id: str = None
+        branch_id: str = None,
+        workflow_version_id: str = None
     ) -> str:
         """
         Store an immutable event.
@@ -329,6 +451,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             step_id: Step identifier
             module_name: Module name
             branch_id: Branch ID (if None, uses workflow's current_branch_id)
+            workflow_version_id: Version ID (if None, uses workflow's current_version_id)
 
         Returns:
             Event ID (UUID v7 for time-sortability)
@@ -336,15 +459,22 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # Use UUID v7 for time-sortable event IDs
         event_id = f"evt_{uuid7_str()}"
 
-        # Get branch_id from workflow if not provided
-        if branch_id is None:
+        # Get branch_id and version_id from workflow if not provided
+        workflow = None
+        if branch_id is None or workflow_version_id is None:
             workflow = self.get_workflow(workflow_id)
+
+        if branch_id is None:
             branch_id = workflow.get("current_branch_id") if workflow else None
+
+        if workflow_version_id is None:
+            workflow_version_id = workflow.get("current_version_id") if workflow else None
 
         event = {
             "event_id": event_id,
             "workflow_id": workflow_id,
             "branch_id": branch_id,
+            "workflow_version_id": workflow_version_id,
             "event_type": event_type.value if isinstance(event_type, DbEventType) else event_type,
             "timestamp": datetime.utcnow(),
             "data": data or {}
@@ -1073,6 +1203,150 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                 results.append(status_display)
 
         return results
+
+    # =========================================================================
+    # Workflow Files (stores ws/ folder files in MongoDB)
+    # =========================================================================
+
+    def store_workflow_file(
+        self,
+        workflow_run_id: str,
+        category: str,
+        group_id: Optional[str],
+        filename: str,
+        content: Any,
+        content_type: str = "text",
+        metadata: Dict[str, Any] = None
+    ) -> str:
+        """
+        Store a file in the workflow_files collection.
+
+        Args:
+            workflow_run_id: The workflow run this file belongs to
+            category: File category ("api_calls", "outputs", "root")
+            group_id: Group identifier (e.g., API call directory name)
+            filename: Original filename
+            content: File content (string for text, dict for json)
+            content_type: "json" or "text"
+            metadata: Additional metadata (step_id, provider, file_role, etc.)
+
+        Returns:
+            file_id of the stored file
+        """
+        file_id = f"wff_{uuid7_str()}"
+
+        doc = {
+            "file_id": file_id,
+            "workflow_run_id": workflow_run_id,
+            "category": category,
+            "group_id": group_id,
+            "filename": filename,
+            "content_type": content_type,
+            "content": content,
+            "metadata": metadata or {},
+            "created_at": datetime.utcnow()
+        }
+
+        self.workflow_files.insert_one(doc)
+        return file_id
+
+    def get_workflow_files(
+        self,
+        workflow_run_id: str,
+        category: str = None,
+        group_id: str = None
+    ) -> List[Dict[str, Any]]:
+        """
+        Get files for a workflow run.
+
+        Args:
+            workflow_run_id: The workflow run ID
+            category: Optional filter by category
+            group_id: Optional filter by group (e.g., API call directory)
+
+        Returns:
+            List of file documents
+        """
+        query = {"workflow_run_id": workflow_run_id}
+        if category:
+            query["category"] = category
+        if group_id:
+            query["group_id"] = group_id
+
+        return list(self.workflow_files.find(query).sort("created_at", ASCENDING))
+
+    def get_workflow_file(self, file_id: str) -> Optional[Dict[str, Any]]:
+        """Get a single file by ID."""
+        return self.workflow_files.find_one({"file_id": file_id})
+
+    def get_api_call_files(self, workflow_run_id: str, group_id: str) -> Dict[str, Any]:
+        """
+        Get all files for a specific API call, organized by file role.
+
+        Args:
+            workflow_run_id: The workflow run ID
+            group_id: The API call group ID (directory name)
+
+        Returns:
+            Dict with files organized by role: {
+                "request": {...},
+                "response": {...},
+                "schema": {...},
+                "metadata": {...},
+                "inputs": [...],
+                "outputs": [...]
+            }
+        """
+        files = self.get_workflow_files(workflow_run_id, "api_calls", group_id)
+
+        result = {
+            "request": None,
+            "response": None,
+            "schema": None,
+            "metadata": None,
+            "inputs": [],
+            "outputs": []
+        }
+
+        for f in files:
+            file_role = f.get("metadata", {}).get("file_role", "")
+            if file_role == "request":
+                result["request"] = f
+            elif file_role == "response":
+                result["response"] = f
+            elif file_role == "schema":
+                result["schema"] = f
+            elif file_role == "metadata":
+                result["metadata"] = f
+            elif file_role == "input":
+                result["inputs"].append(f)
+            elif file_role == "output":
+                result["outputs"].append(f)
+
+        return result
+
+    def list_api_calls(self, workflow_run_id: str) -> List[Dict[str, Any]]:
+        """
+        List all API calls for a workflow run.
+
+        Returns list of unique group_ids with basic metadata.
+        """
+        # Get distinct group_ids for api_calls category
+        pipeline = [
+            {"$match": {
+                "workflow_run_id": workflow_run_id,
+                "category": "api_calls",
+                "metadata.file_role": "metadata"
+            }},
+            {"$project": {
+                "group_id": 1,
+                "metadata": 1,
+                "created_at": 1
+            }},
+            {"$sort": {"created_at": ASCENDING}}
+        ]
+
+        return list(self.workflow_files.aggregate(pipeline))
 
     def close(self):
         """Close database connection"""

@@ -1,8 +1,12 @@
 """
-API Call Logger - Handles saving API requests and responses to filesystem
+API Call Logger - Handles saving API requests and responses to MongoDB
+
+Stores API call data in the workflow_files collection with category='api_calls'.
+Each API call gets a unique group_id (e.g., 'image_analysis_openai_20251220_144020_594802')
+and related files (request.json, response.json, schema.json, extracted content) are
+stored as separate documents linked by that group_id.
 """
 
-import os
 import json
 import copy
 from datetime import datetime
@@ -54,13 +58,14 @@ EXTRACTION_RULES = {
 
 class APICallLogger:
     """
-    Handles logging of API requests and responses to the filesystem.
+    Handles logging of API requests and responses to MongoDB.
 
     This class provides a centralized way to save API call data for debugging,
-    auditing, and analysis. It can be customized via subclassing or configuration.
+    auditing, and analysis. Stores data in the workflow_files collection.
 
     Features:
-    - Extracts large text content to separate .txt/.json files
+    - Stores request/response as documents in MongoDB workflow_files collection
+    - Extracts large text content to separate documents
     - Provider-aware extraction with nice file naming
     - Base64 image truncation for readable logs
 
@@ -78,25 +83,20 @@ class APICallLogger:
         Args:
             config: Optional configuration dict with settings like:
                 - enabled: bool - Whether logging is enabled (default: True)
-                - base_folder: str - Subfolder name within ws/ (default: 'api_calls')
                 - save_schema: bool - Whether to save output schema (default: True)
                 - truncate_base64: bool - Whether to truncate base64 images (default: True)
                 - extract_content: bool - Whether to extract large content to files (default: True)
         """
         self.config = config or {}
-        self._current_call_dir: Optional[str] = None
+        self._current_group_id: Optional[str] = None
         self._current_provider: Optional[str] = None
         self._current_metadata: Dict[str, Any] = {}
+        self._current_context = None  # Store context for save_response
 
     @property
     def enabled(self) -> bool:
         """Check if logging is enabled."""
         return self.config.get('enabled', True)
-
-    @property
-    def base_folder(self) -> str:
-        """Get the base folder name for API call logs."""
-        return self.config.get('base_folder', 'api_calls')
 
     @property
     def save_schema(self) -> bool:
@@ -125,10 +125,10 @@ class APICallLogger:
         metadata: Optional[Dict[str, Any]] = None
     ) -> Optional[str]:
         """
-        Save API request to filesystem.
+        Save API request to MongoDB workflow_files collection.
 
         Args:
-            context: Execution context with services (project_folder, logger)
+            context: Execution context with db and workflow_id
             step_id: Current workflow step ID
             provider: Provider name (e.g., 'openai', 'anthropic')
             model: Model name being used
@@ -137,29 +137,35 @@ class APICallLogger:
             metadata: Optional additional metadata to save
 
         Returns:
-            Path to the call directory, or None if saving failed/disabled
+            group_id for the API call, or None if saving failed/disabled
         """
         if not self.enabled:
             return None
 
         try:
-            project_folder = context.services.get('project_folder')
-            if hasattr(context, 'logger'):
-                context.logger.info(f"[CALL_LOGGER] save_request: project_folder={project_folder}")
-            if not project_folder:
+            # Check if we have database access
+            if not hasattr(context, 'db') or context.db is None:
                 if hasattr(context, 'logger'):
-                    context.logger.warning(f"[CALL_LOGGER] save_request: project_folder is empty/None, skipping save")
+                    context.logger.debug("[CALL_LOGGER] No database access, skipping save")
                 return None
 
-            # Generate call directory
+            workflow_run_id = getattr(context, 'workflow_id', None)
+            if not workflow_run_id:
+                if hasattr(context, 'logger'):
+                    context.logger.debug("[CALL_LOGGER] No workflow_id, skipping save")
+                return None
+
+            # Generate group_id for this API call
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-            call_dir_name = f"{step_id}_{provider}_{timestamp}"
-            call_dir = os.path.join(project_folder, 'ws', self.base_folder, call_dir_name)
-            os.makedirs(call_dir, exist_ok=True)
+            group_id = f"{step_id}_{provider}_{timestamp}"
+
+            if hasattr(context, 'logger'):
+                context.logger.info(f"[CALL_LOGGER] save_request: group_id={group_id}")
 
             # Store for save_response
-            self._current_call_dir = call_dir
+            self._current_group_id = group_id
             self._current_provider = provider
+            self._current_context = context
             self._current_metadata = {
                 'step_id': step_id,
                 'provider': provider,
@@ -175,30 +181,61 @@ class APICallLogger:
             if self.truncate_base64:
                 self._sanitize_recursive(params_copy)
 
-            # Extract large content to separate files
+            # Extract large content to separate documents
             if self.extract_content:
-                self._extract_and_replace_content(
-                    params_copy, call_dir, provider, "request"
+                self._extract_and_replace_content_db(
+                    params_copy, context, workflow_run_id, group_id, provider, "request"
                 )
 
-            # Save main request file
-            request_file = os.path.join(call_dir, 'request.json')
-            with open(request_file, 'w', encoding='utf-8') as f:
-                json.dump(params_copy, f, indent=2)
+            # Store main request document
+            context.db.store_workflow_file(
+                workflow_run_id=workflow_run_id,
+                category="api_calls",
+                group_id=group_id,
+                filename="request.json",
+                content=params_copy,
+                content_type="json",
+                metadata={
+                    "step_id": step_id,
+                    "provider": provider,
+                    "model": model,
+                    "file_role": "request"
+                }
+            )
 
             # Save schema if provided and enabled
             if output_schema and self.save_schema:
-                schema_file = os.path.join(call_dir, 'schema.json')
-                with open(schema_file, 'w', encoding='utf-8') as f:
-                    json.dump(output_schema, f, indent=2)
+                context.db.store_workflow_file(
+                    workflow_run_id=workflow_run_id,
+                    category="api_calls",
+                    group_id=group_id,
+                    filename="schema.json",
+                    content=output_schema,
+                    content_type="json",
+                    metadata={
+                        "step_id": step_id,
+                        "provider": provider,
+                        "file_role": "schema"
+                    }
+                )
 
             # Save metadata
             if self._current_metadata:
-                metadata_file = os.path.join(call_dir, 'metadata.json')
-                with open(metadata_file, 'w', encoding='utf-8') as f:
-                    json.dump(self._current_metadata, f, indent=2)
+                context.db.store_workflow_file(
+                    workflow_run_id=workflow_run_id,
+                    category="api_calls",
+                    group_id=group_id,
+                    filename="metadata.json",
+                    content=self._current_metadata,
+                    content_type="json",
+                    metadata={
+                        "step_id": step_id,
+                        "provider": provider,
+                        "file_role": "metadata"
+                    }
+                )
 
-            return call_dir
+            return group_id
 
         except Exception as e:
             if hasattr(context, 'logger'):
@@ -213,10 +250,10 @@ class APICallLogger:
         error: Optional[str] = None
     ) -> bool:
         """
-        Save API response to filesystem.
+        Save API response to MongoDB workflow_files collection.
 
         Args:
-            context: Execution context with logger
+            context: Execution context with db
             response: The API response object
             usage: Optional token usage information
             error: Optional error message if the call failed
@@ -227,12 +264,22 @@ class APICallLogger:
         if not self.enabled:
             return False
 
-        if not self._current_call_dir:
+        if not self._current_group_id:
             return False
 
         try:
-            call_dir = self._current_call_dir
+            # Use stored context if current context doesn't have db
+            ctx = context if hasattr(context, 'db') and context.db else self._current_context
+            if not ctx or not hasattr(ctx, 'db') or ctx.db is None:
+                return False
+
+            workflow_run_id = getattr(ctx, 'workflow_id', None)
+            if not workflow_run_id:
+                return False
+
+            group_id = self._current_group_id
             provider = self._current_provider or "unknown"
+            step_id = self._current_metadata.get('step_id', 'unknown')
 
             # Convert response to dict
             response_dict = self._serialize_response(response)
@@ -245,20 +292,32 @@ class APICallLogger:
             if error:
                 response_dict['_error'] = error
 
-            # Extract large content to separate files
+            # Extract large content to separate documents
             if self.extract_content:
-                self._extract_and_replace_content(
-                    response_dict, call_dir, provider, "response"
+                self._extract_and_replace_content_db(
+                    response_dict, ctx, workflow_run_id, group_id, provider, "response"
                 )
 
-            response_file = os.path.join(call_dir, 'response.json')
-            with open(response_file, 'w', encoding='utf-8') as f:
-                json.dump(response_dict, f, indent=2, default=str)
+            # Store response document
+            ctx.db.store_workflow_file(
+                workflow_run_id=workflow_run_id,
+                category="api_calls",
+                group_id=group_id,
+                filename="response.json",
+                content=response_dict,
+                content_type="json",
+                metadata={
+                    "step_id": step_id,
+                    "provider": provider,
+                    "file_role": "response"
+                }
+            )
 
             # Clear current call state
-            self._current_call_dir = None
+            self._current_group_id = None
             self._current_provider = None
             self._current_metadata = {}
+            self._current_context = None
 
             return True
 
@@ -267,26 +326,28 @@ class APICallLogger:
                 context.logger.debug(f"Failed to save API response: {e}")
             return False
 
-    def _extract_and_replace_content(
+    def _extract_and_replace_content_db(
         self,
         data: Dict[str, Any],
-        call_dir: str,
+        context,
+        workflow_run_id: str,
+        group_id: str,
         provider: str,
         data_type: str  # "request" or "response"
     ) -> None:
         """
-        Extract large text content to separate files and replace with $ref.
+        Extract large text content to separate MongoDB documents and replace with $ref.
 
         Args:
             data: The data dict to process (modified in place)
-            call_dir: Directory to save extracted files
+            context: Execution context with db access
+            workflow_run_id: Workflow run ID
+            group_id: API call group ID
             provider: Provider name for extraction rules
             data_type: "request" or "response"
         """
         rules = EXTRACTION_RULES.get(provider, {}).get(data_type, [])
-
-        # Track extracted files for unique naming
-        extracted_count = 0
+        step_id = self._current_metadata.get('step_id', 'unknown')
 
         for path_pattern, name_template in rules:
             extractions = self._find_content_by_pattern(data, path_pattern)
@@ -298,13 +359,26 @@ class APICallLogger:
                 # Generate filename from template
                 filename = self._generate_filename(name_template, path_indices, value)
 
-                # Write content to file
-                filepath = os.path.join(call_dir, filename)
-                self._write_content_file(filepath, value)
+                # Determine file role based on data_type
+                file_role = "input" if data_type == "request" else "output"
+
+                # Store content as separate document
+                context.db.store_workflow_file(
+                    workflow_run_id=workflow_run_id,
+                    category="api_calls",
+                    group_id=group_id,
+                    filename=filename,
+                    content=value,
+                    content_type="text",
+                    metadata={
+                        "step_id": step_id,
+                        "provider": provider,
+                        "file_role": file_role
+                    }
+                )
 
                 # Replace in data with $ref
                 parent[key] = {"$ref": filename, "type": "text"}
-                extracted_count += 1
 
     def _find_content_by_pattern(
         self,
@@ -411,72 +485,6 @@ class APICallLogger:
             return ".json"
         except (json.JSONDecodeError, TypeError):
             return ".txt"
-
-    def _write_content_file(self, filepath: str, content: str) -> None:
-        """
-        Write content to file, formatting JSON if applicable.
-
-        Args:
-            filepath: Full path to file
-            content: Content to write
-        """
-        if filepath.endswith(".json"):
-            # Pretty-print JSON
-            try:
-                parsed = json.loads(content)
-                with open(filepath, 'w', encoding='utf-8') as f:
-                    json.dump(parsed, f, indent=2, ensure_ascii=False)
-                return
-            except (json.JSONDecodeError, TypeError):
-                # Fall back to writing as text
-                filepath = filepath[:-5] + ".txt"
-
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(content)
-
-    def _extract_generic_large_text(
-        self,
-        data: Any,
-        call_dir: str,
-        prefix: str,
-        start_count: int
-    ) -> int:
-        """
-        Generic extraction for any remaining large text fields.
-
-        Args:
-            data: Data to search
-            call_dir: Directory to save files
-            prefix: Filename prefix
-            start_count: Starting counter for unique filenames
-
-        Returns:
-            Number of fields extracted
-        """
-        count = start_count
-
-        def extract_recursive(obj: Any, parent: Any = None, key: Any = None):
-            nonlocal count
-            if isinstance(obj, dict):
-                for k, v in list(obj.items()):
-                    if isinstance(v, str):
-                        # Check if not already replaced
-                        if not (isinstance(v, dict) and "$ref" in v):
-                            ext = self._get_content_extension(v)
-                            filename = f"{prefix}_{count}{ext}"
-                            filepath = os.path.join(call_dir, filename)
-                            self._write_content_file(filepath, v)
-                            obj[k] = {"$ref": filename, "type": "text"}
-                            count += 1
-                    elif isinstance(v, (dict, list)):
-                        extract_recursive(v, obj, k)
-            elif isinstance(obj, list):
-                for i, item in enumerate(obj):
-                    if isinstance(item, (dict, list)):
-                        extract_recursive(item, obj, i)
-
-        extract_recursive(data)
-        return count
 
     def _serialize_response(self, response: Any) -> Dict[str, Any]:
         """

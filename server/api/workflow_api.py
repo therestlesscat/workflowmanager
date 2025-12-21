@@ -865,6 +865,78 @@ async def get_all_workflows(
 
 
 # =============================================================================
+# Workflow Files API (for TUI debug mode)
+# =============================================================================
+
+@app.get("/workflow/{workflow_id}/files")
+async def get_workflow_files(
+    workflow_id: str,
+    category: Optional[str] = Query(None, description="Filter by category: api_calls, outputs, root"),
+    step_id: Optional[str] = Query(None, description="Filter by step_id")
+):
+    """
+    Get all files for a workflow run.
+
+    Used by TUI debug mode to sync files to local filesystem.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    # Get files from database
+    files = db.get_workflow_files(workflow_id, category=category)
+
+    # Filter by step_id if provided
+    if step_id:
+        files = [f for f in files if f.get('metadata', {}).get('step_id') == step_id]
+
+    return {"files": files, "count": len(files)}
+
+
+@app.get("/workflow/{workflow_id}/files/{file_id}")
+async def get_workflow_file(workflow_id: str, file_id: str):
+    """
+    Get a specific file by ID.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    file_doc = db.get_workflow_file(file_id)
+
+    if not file_doc:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    # Verify file belongs to this workflow
+    if file_doc.get('workflow_run_id') != workflow_id:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    return file_doc
+
+
+@app.get("/workflow/{workflow_id}/api-calls")
+async def list_api_calls(workflow_id: str):
+    """
+    List all API calls for a workflow run (grouped by group_id).
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    api_calls = db.list_api_calls(workflow_id)
+    return {"api_calls": api_calls, "count": len(api_calls)}
+
+
+@app.get("/workflow/{workflow_id}/api-calls/{group_id}")
+async def get_api_call_files(workflow_id: str, group_id: str):
+    """
+    Get all files for a specific API call.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    files = db.get_api_call_files(workflow_id, group_id)
+    return {"files": list(files.values()), "count": len(files)}
+
+
+# =============================================================================
 # Health Check
 # =============================================================================
 

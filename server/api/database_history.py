@@ -18,23 +18,31 @@ class DatabaseHistoryMixin:
     """
 
     # =========================================================================
-    # Workflow Templates (stable identity by workflow_template_name)
+    # Workflow Templates (stable identity by user_id + workflow_template_name)
     # =========================================================================
 
-    def get_or_create_workflow_template(self: "DatabaseProvider", workflow_template_name: str) -> str:
+    def get_or_create_workflow_template(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        user_id: str
+    ) -> str:
         """
-        Get or create a workflow template by name.
+        Get or create a workflow template by name (scoped to user).
 
         Args:
             workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
+            user_id: User ID (required)
 
         Returns:
             workflow_template_id (random ID like tpl_xxxxxxxxxxxx)
         """
         import uuid
 
-        # Check if template exists for this name
-        existing = self.workflow_templates.find_one({"workflow_template_name": workflow_template_name})
+        # Check if template exists for this user + name
+        existing = self.workflow_templates.find_one({
+            "user_id": user_id,
+            "workflow_template_name": workflow_template_name
+        })
         if existing:
             return existing["workflow_template_id"]
 
@@ -42,70 +50,95 @@ class DatabaseHistoryMixin:
         template_id = f"tpl_{uuid.uuid4().hex[:12]}"
         self.workflow_templates.insert_one({
             "workflow_template_id": template_id,
+            "user_id": user_id,
             "workflow_template_name": workflow_template_name,
-            "created_at": datetime.utcnow()
+            "created_at": datetime.utcnow(),
+            "updated_at": datetime.utcnow()
         })
         return template_id
 
-    def get_workflow_template_by_name(self: "DatabaseProvider", workflow_template_name: str) -> Optional[Dict[str, Any]]:
-        """Get workflow template by name."""
-        return self.workflow_templates.find_one({"workflow_template_name": workflow_template_name})
+    def get_workflow_template_by_name(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        user_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """Get workflow template by name (scoped to user)."""
+        return self.workflow_templates.find_one({
+            "user_id": user_id,
+            "workflow_template_name": workflow_template_name
+        })
 
     def get_workflow_template_by_id(self: "DatabaseProvider", template_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow template by ID."""
         return self.workflow_templates.find_one({"workflow_template_id": template_id})
 
     # =========================================================================
-    # Workflow Versions (path-based, linked to templates)
+    # Workflow Versions (content-hash based identity, unique per template)
     # =========================================================================
 
-    def get_or_create_workflow_version(self: "DatabaseProvider", workflow_path: str, workflow_template_name: str) -> tuple[str, str]:
+    def get_or_create_workflow_version(
+        self: "DatabaseProvider",
+        content_hash: str,
+        source_type: str,
+        resolved_workflow: Dict[str, Any],
+        workflow_template_name: str,
+        user_id: str
+    ) -> tuple[str, str, bool]:
         """
-        Get or create a workflow version for a workflow path.
+        Get or create a workflow version by content hash.
 
-        This also ensures the parent template exists.
+        If a version with the same content_hash exists for this template, returns it.
+        Otherwise creates a new version record.
 
         Args:
-            workflow_path: Path to workflow JSON file
+            content_hash: SHA256 hash of submitted content (e.g., "sha256:abc123...")
+            source_type: "zip" or "json"
+            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
             workflow_template_name: The workflow_id from workflow JSON
+            user_id: User ID (required)
 
         Returns:
-            Tuple of (workflow_version_id, workflow_template_id)
+            Tuple of (workflow_version_id, workflow_template_id, is_new)
         """
-        import os
-        import uuid
+        from .database_provider import uuid7_str
 
-        # Normalize path for consistent matching
-        normalized_path = os.path.normpath(os.path.abspath(workflow_path))
-        normalized_path = normalized_path.replace('\\', '/')
+        # Ensure template exists for this user
+        template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
-        # Check if version exists for this path
-        existing = self.workflow_versions.find_one({"workflow_path": normalized_path})
+        # Check if version exists with this content hash for this template
+        existing = self.workflow_versions.find_one({
+            "workflow_template_id": template_id,
+            "content_hash": content_hash
+        })
         if existing:
-            return existing["workflow_version_id"], existing["workflow_template_id"]
-
-        # Ensure template exists
-        template_id = self.get_or_create_workflow_template(workflow_template_name)
+            return existing["workflow_version_id"], template_id, False
 
         # Create new version
-        version_id = f"ver_{uuid.uuid4().hex[:12]}"
+        version_id = f"ver_{uuid7_str()}"
         self.workflow_versions.insert_one({
             "workflow_version_id": version_id,
             "workflow_template_id": template_id,
-            "workflow_path": normalized_path,
+            "content_hash": content_hash,
+            "source_type": source_type,
+            "resolved_workflow": resolved_workflow,
             "created_at": datetime.utcnow()
         })
-        return version_id, template_id
+        return version_id, template_id, True
 
-    def get_workflow_version_by_path(self: "DatabaseProvider", workflow_path: str) -> Optional[Dict[str, Any]]:
-        """Get workflow version by path."""
-        import os
-        normalized_path = os.path.normpath(os.path.abspath(workflow_path)).replace('\\', '/')
-        return self.workflow_versions.find_one({"workflow_path": normalized_path})
+    def get_workflow_version_by_hash(self: "DatabaseProvider", content_hash: str) -> Optional[Dict[str, Any]]:
+        """Get workflow version by content hash."""
+        return self.workflow_versions.find_one({"content_hash": content_hash})
 
     def get_workflow_version_by_id(self: "DatabaseProvider", version_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow version by ID."""
         return self.workflow_versions.find_one({"workflow_version_id": version_id})
+
+    def get_resolved_workflow(self: "DatabaseProvider", version_id: str) -> Optional[Dict[str, Any]]:
+        """Get the resolved workflow JSON for a version."""
+        version = self.get_workflow_version_by_id(version_id)
+        if version:
+            return version.get("resolved_workflow")
+        return None
 
     # =========================================================================
     # Option Usage History (normalized - one record per option)
