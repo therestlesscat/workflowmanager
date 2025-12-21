@@ -5,11 +5,15 @@ Functions for running workflows via CLI (direct) or HTTP API.
 """
 
 import os
+import io
+import json
+import base64
+import zipfile
 import logging
 import time
 import threading
 import queue
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Tuple
 
 from contracts import (
     InteractionType,
@@ -26,6 +30,81 @@ _logger = logging.getLogger(__name__)
 # Add TRACE log level (below DEBUG)
 TRACE = 5
 logging.addLevelName(TRACE, "TRACE")
+
+
+# ============================================================================
+# Workflow Packaging for Server Upload
+# ============================================================================
+
+def create_workflow_zip(workflow_path: str) -> Tuple[bytes, str]:
+    """
+    Create a zip archive of the workflow folder.
+
+    Given a workflow path like 'workflows/oms/workflow_v3.json',
+    zips the entire 'workflows/oms/' folder and returns the entry point.
+
+    Args:
+        workflow_path: Path to the main workflow JSON file
+
+    Returns:
+        Tuple of (zip_bytes, entry_point) where entry_point is the
+        relative path to the main workflow file within the zip.
+    """
+    workflow_path = os.path.abspath(workflow_path)
+    workflow_dir = os.path.dirname(workflow_path)
+    entry_point = os.path.basename(workflow_path)
+
+    # Create in-memory zip
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for root, dirs, files in os.walk(workflow_dir):
+            # Skip hidden directories and __pycache__
+            dirs[:] = [d for d in dirs if not d.startswith('.') and d != '__pycache__']
+
+            for file in files:
+                # Skip hidden files and Python bytecode
+                if file.startswith('.') or file.endswith('.pyc'):
+                    continue
+
+                file_path = os.path.join(root, file)
+                # Calculate relative path from workflow_dir
+                arcname = os.path.relpath(file_path, workflow_dir)
+                zf.write(file_path, arcname)
+
+    zip_bytes = zip_buffer.getvalue()
+    _logger.info(f"Created workflow zip: {len(zip_bytes)} bytes, entry_point: {entry_point}")
+    return zip_bytes, entry_point
+
+
+def encode_workflow_for_upload(workflow_path: str) -> Tuple[str, str]:
+    """
+    Prepare workflow for server upload by zipping and base64 encoding.
+
+    Args:
+        workflow_path: Path to the main workflow JSON file
+
+    Returns:
+        Tuple of (base64_content, entry_point)
+    """
+    zip_bytes, entry_point = create_workflow_zip(workflow_path)
+    base64_content = base64.b64encode(zip_bytes).decode('utf-8')
+    return base64_content, entry_point
+
+
+def extract_project_name(project_folder: str) -> str:
+    """
+    Extract project name from project folder path.
+
+    Uses the last component of the path as the project name.
+    E.g., '/home/user/projects/my-video' -> 'my-video'
+
+    Args:
+        project_folder: Path to project folder
+
+    Returns:
+        Project name string
+    """
+    return os.path.basename(os.path.normpath(project_folder))
 
 
 # ============================================================================
@@ -668,8 +747,9 @@ def run_workflow_http(
     # Resolve paths
     workflow_path = os.path.abspath(workflow_path)
     project_folder = os.path.abspath(project_folder)
+    project_name = extract_project_name(project_folder)
 
-    # Resolve AI config path
+    # Resolve AI config path and load config
     if ai_config_path is None:
         ai_config_path = 'ai_config.json'
     if not os.path.isabs(ai_config_path):
@@ -677,6 +757,26 @@ def run_workflow_http(
             ai_config_path = os.path.abspath(ai_config_path)
         else:
             ai_config_path = os.path.join(project_folder, ai_config_path)
+
+    # Load AI config as dict for inline sending
+    try:
+        ai_config = load_ai_config(ai_config_path)
+        print(f"Loaded AI config from: {ai_config_path}")
+    except FileNotFoundError:
+        print(f"Warning: AI config not found: {ai_config_path}")
+        ai_config = {}
+    except Exception as e:
+        print(f"Warning: Error loading AI config: {e}")
+        ai_config = {}
+
+    # Read workflow JSON to get workflow_template_name (workflow_id field)
+    try:
+        with open(workflow_path, 'r', encoding='utf-8') as f:
+            workflow_json = json.load(f)
+        workflow_template_name = workflow_json.get('workflow_id', os.path.basename(workflow_path))
+    except Exception as e:
+        print(f"Error reading workflow file: {e}")
+        return False
 
     # Check server is running
     try:
@@ -699,7 +799,10 @@ def run_workflow_http(
             try:
                 check_response = session.get(
                     f"{server_url}/workflow/check",
-                    params={"project_path": project_folder},
+                    params={
+                        "project_name": project_name,
+                        "workflow_template_name": workflow_template_name
+                    },
                     timeout=5
                 )
                 if check_response.status_code == 200:
@@ -734,14 +837,24 @@ def run_workflow_http(
                 # If check fails, continue without prompting
                 _logger.debug(f"Could not check for existing workflow: {e}")
 
+        # Prepare workflow content for upload
+        print(f"\nPreparing workflow for upload...")
+        try:
+            workflow_content, entry_point = encode_workflow_for_upload(workflow_path)
+            print(f"  Workflow packaged: {len(workflow_content)} bytes (base64)")
+        except Exception as e:
+            print(f"Error packaging workflow: {e}")
+            return False
+
         # Start workflow
-        print(f"\nStarting workflow for project: {project_folder}")
+        print(f"\nStarting workflow for project: {project_name}")
         print("=" * 80)
 
         start_request = {
-            "project_path": project_folder,
-            "workflow_path": workflow_path,
-            "ai_config_path": ai_config_path,
+            "project_name": project_name,
+            "workflow_content": workflow_content,
+            "workflow_entry_point": entry_point,
+            "ai_config": ai_config,
             "force_new": force_new
         }
 
@@ -768,6 +881,52 @@ def run_workflow_http(
 
         result = response.json()
         _debug_response(response.status_code, result, elapsed_ms, time_since_user_ms)
+
+        # Handle version confirmation if workflow content changed
+        result_data = result.get("result", {})
+        if result_data.get("requires_confirmation"):
+            print()
+            print("=" * 80)
+            print(f"{Colors.YELLOW}Workflow version change detected{Colors.RESET}")
+            print("=" * 80)
+
+            diff = result_data.get("version_diff", {})
+            details = diff.get("details", diff)  # Support both nested and flat structure
+
+            if diff.get("summary"):
+                print(f"  {diff['summary']}")
+                print()
+
+            if details.get("added_steps"):
+                print(f"  Added steps: {', '.join(details['added_steps'])}")
+            if details.get("removed_steps"):
+                print(f"  Removed steps: {', '.join(details['removed_steps'])}")
+            if details.get("modified_steps"):
+                print(f"  Modified steps: {', '.join(details['modified_steps'])}")
+            if details.get("config_changed"):
+                print("  Config changed: Yes")
+
+            print()
+            while True:
+                choice = input("Apply this version? (y/n): ").strip().lower()
+                if choice == 'y':
+                    # Confirm the version - resend the full request
+                    print("Confirming new version...")
+                    confirm_response = session.post(
+                        f"{server_url}/workflow/start/confirm",
+                        json=start_request,  # Resend the same request
+                        timeout=300
+                    )
+                    if confirm_response.status_code != 200:
+                        print(f"Error confirming version: {confirm_response.text}")
+                        return False
+                    result = confirm_response.json()
+                    break
+                elif choice == 'n':
+                    print("Cancelled by user")
+                    return False
+                else:
+                    print("Invalid choice. Please enter 'y' or 'n'.")
 
         workflow_id = result.get("workflow_id")
         print(f"Workflow ID: {workflow_id}")
