@@ -35,32 +35,81 @@ You MUST generate exactly **{{ state.total_concepts_required }}** aesthetics dis
 
 ### 2.1 Per Aesthetic
 
-| Field | Description |
-|-------|-------------|
-| `aesthetic_title` | Creative title |
-| `aesthetic_quick_summary` | 1-2 sentences capturing visual mood and core feeling (users scan this first) |
-| `aesthetic_keywords` | Key visual/thematic keywords (see format below) |
-| `aesthetic_description` | Detailed description |
-| `aesthetic_emotional_summary` | Emotional tone and feeling |
-| `aesthetic_id` | Exact ID from the core aesthetic category block (e.g., "futuristic", "cozy_warmth") |
-| `has_person` | Boolean, as specified in the category block |
-| `ideas` | Array of 3 scene variations (see below) |
+| Field | Priority | Description |
+|-------|----------|-------------|
+| `aesthetic_title` | — | Creative title |
+| `aesthetic_description` | **CRITICAL** | Detailed visual description — write this FIRST |
+| `aesthetic_emotional_summary` | **CRITICAL** | Emotional tone and feeling — write this SECOND |
+| `aesthetic_quick_summary` | Derived | **MUST faithfully condense** `aesthetic_description` + `aesthetic_emotional_summary` (see rules below) |
+| `aesthetic_keywords` | — | Key visual/thematic keywords (see format below) |
+| `aesthetic_id` | — | Exact ID from the core aesthetic category block (e.g., "futuristic", "cozy_warmth") |
+| `has_person` | — | Boolean, as specified in the category block |
+| `ideas` | — | Array of 3 scene variations (see below) |
 
 ### 2.2 Per Idea (3 per aesthetic)
 
-| Field | Description |
-|-------|-------------|
-| `title` | Scene title |
-| `idea_quick_summary` | 1-2 sentences capturing scene visual and emotional hook |
-| `idea_keywords` | Key keywords for this specific scene |
-| `visual_description` | Concrete visual details |
-| `emotional_summary` | Emotional tone |
-| `camera_framing` | Shot composition |
-| `lighting_palette` | Lighting characteristics |
-| `motion_emphasis` | Subtle, loop-friendly motion cues |
-| `loopability` | Boolean |
+| Field | Priority | Description |
+|-------|----------|-------------|
+| `title` | — | Scene title |
+| `visual_description` | **CRITICAL** | Concrete visual details — write this FIRST |
+| `emotional_summary` | **CRITICAL** | Emotional tone — write this SECOND |
+| `idea_quick_summary` | Derived | **MUST faithfully condense** `visual_description` + `emotional_summary` (see rules below) |
+| `idea_keywords` | — | Key keywords for this specific scene |
+| `camera_framing` | Brief | Shot composition (can be concise, e.g., "wide overhead", "intimate close-up") |
+| `lighting_palette` | Brief | Lighting characteristics (can be concise) |
+| `motion_emphasis` | Brief | Subtle, loop-friendly motion cues (can be concise) |
+| `loopability` | — | Boolean |
 
-### 2.3 Keyword Format
+### 2.3 Summary Field Rules (CRITICAL)
+
+The `aesthetic_quick_summary` and `idea_quick_summary` fields are **derived summaries** that users scan first when browsing options. They MUST accurately represent the full content.
+
+**Generation Order:**
+1. Write the full description and emotional summary FIRST
+2. THEN condense them into the quick summary
+3. The summary must be a faithful condensation, not an independent generation
+
+**Required Elements in Summaries:**
+
+For `aesthetic_quick_summary` — must include:
+- Primary setting/environment from `aesthetic_description`
+- Core visual element or hook from `aesthetic_description`
+- Dominant emotional tone from `aesthetic_emotional_summary`
+
+For `idea_quick_summary` — must include:
+- Key scene elements from `visual_description`
+- Primary action or focal point from `visual_description`
+- Emotional resonance from `emotional_summary`
+
+**Examples:**
+
+✅ **GOOD aesthetic_quick_summary:**
+> "A weathered greenhouse at twilight, where overgrown vines frame dusty glass panes catching the last amber light — evoking quiet resilience and the beauty of gentle decay."
+
+This works because it captures:
+- Setting: weathered greenhouse at twilight
+- Visual hook: overgrown vines, dusty glass, amber light
+- Emotion: quiet resilience, beauty of decay
+
+❌ **BAD aesthetic_quick_summary:**
+> "A peaceful natural setting with warm lighting and a contemplative mood."
+
+This fails because it's generic — could describe hundreds of different aesthetics. Missing specific visual details.
+
+✅ **GOOD idea_quick_summary:**
+> "Morning light catches suspended dust motes above an open journal, the pen mid-word as if the writer just stepped away — a frozen moment of creative solitude."
+
+This works because it captures:
+- Visual elements: dust motes, open journal, pen mid-word
+- Focal point: the frozen moment of interruption
+- Emotion: creative solitude
+
+❌ **BAD idea_quick_summary:**
+> "A cozy writing scene with nice lighting."
+
+This fails because it omits the specific visual details and emotional nuance that make this idea unique.
+
+### 2.4 Keyword Format
 
 Each keyword object must include:
 - `keyword`: 1-2 word concept (e.g., "rooftop", "golden hour")

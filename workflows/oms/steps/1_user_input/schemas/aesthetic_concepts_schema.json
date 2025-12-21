@@ -7,11 +7,20 @@
         "type": "object",
         "properties": {
           "aesthetic_title": {
-            "type": "string"
+            "type": "string",
+            "description": "Creative title for this aesthetic"
+          },
+          "aesthetic_description": {
+            "type": "string",
+            "description": "CRITICAL: Detailed visual description of the aesthetic. Write this FIRST - it is the primary content."
+          },
+          "aesthetic_emotional_summary": {
+            "type": "string",
+            "description": "CRITICAL: Emotional tone and feeling. Write this SECOND - captures the mood and resonance."
           },
           "aesthetic_quick_summary": {
             "type": "string",
-            "description": "A concise 1-2 sentence summary capturing the core visual mood and emotional essence"
+            "description": "DERIVED SUMMARY: 1-2 sentences that MUST faithfully condense aesthetic_description + aesthetic_emotional_summary. Must include: primary setting, core visual hook, and dominant emotion. Not an independent generation."
           },
           "aesthetic_keywords": {
             "type": "array",
@@ -48,12 +57,6 @@
               "additionalProperties": false
             }
           },
-          "aesthetic_description": {
-            "type": "string"
-          },
-          "aesthetic_emotional_summary": {
-            "type": "string"
-          },
           "aesthetic_id": {
             "type": "string",
             "enum": [
@@ -78,11 +81,20 @@
               "type": "object",
               "properties": {
                 "title": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Scene title"
+                },
+                "visual_description": {
+                  "type": "string",
+                  "description": "CRITICAL: Concrete visual details of the scene. Write this FIRST - it is the primary content."
+                },
+                "emotional_summary": {
+                  "type": "string",
+                  "description": "CRITICAL: Emotional tone and resonance. Write this SECOND - captures how the scene feels."
                 },
                 "idea_quick_summary": {
                   "type": "string",
-                  "description": "A concise 1-2 sentence summary of the scene's key visual and emotional elements"
+                  "description": "DERIVED SUMMARY: 1-2 sentences that MUST faithfully condense visual_description + emotional_summary. Must include: key scene elements, primary focal point, and emotional resonance. Not an independent generation."
                 },
                 "idea_keywords": {
                   "type": "array",
@@ -119,20 +131,17 @@
                     "additionalProperties": false
                   }
                 },
-                "visual_description": {
-                  "type": "string"
-                },
-                "emotional_summary": {
-                  "type": "string"
-                },
                 "camera_framing": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Shot composition (can be concise, e.g., 'wide overhead', 'intimate close-up')"
                 },
                 "lighting_palette": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Lighting characteristics (can be concise)"
                 },
                 "motion_emphasis": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Subtle, loop-friendly motion cues (can be concise)"
                 },
                 "loopability": {
                   "type": "boolean"
@@ -140,10 +149,10 @@
               },
               "required": [
                 "title",
-                "idea_quick_summary",
-                "idea_keywords",
                 "visual_description",
                 "emotional_summary",
+                "idea_quick_summary",
+                "idea_keywords",
                 "camera_framing",
                 "lighting_palette",
                 "motion_emphasis",
@@ -155,10 +164,10 @@
         },
         "required": [
           "aesthetic_title",
-          "aesthetic_quick_summary",
-          "aesthetic_keywords",
           "aesthetic_description",
           "aesthetic_emotional_summary",
+          "aesthetic_quick_summary",
+          "aesthetic_keywords",
           "aesthetic_id",
           "has_person",
           "ideas"
