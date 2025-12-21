@@ -7,7 +7,7 @@ Request and response models for all API endpoints.
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Union
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 # =============================================================================
@@ -94,12 +94,35 @@ class WorkflowProgress(BaseModel):
 # =============================================================================
 
 class StartWorkflowRequest(BaseModel):
-    """Request to start or resume a workflow"""
-    project_path: str
-    workflow_path: str  # Path to workflow JSON
-    workflow_name: str = "default"
-    ai_config_path: Optional[str] = None
+    """
+    Request to start or resume a workflow.
+
+    The client sends workflow content to the server:
+    - str: Base64 encoded zip file containing workflow folder
+    - dict: Pre-resolved workflow JSON (all $refs already expanded)
+
+    When using zip mode (string), workflow_entry_point specifies the main
+    workflow file path within the zip (e.g., "workflow_v3.json").
+
+    Workflow run is identified by: user_id (from access key) + project_name + workflow_name
+    - project_name: User-provided unique project identifier (e.g., "my_video_project")
+    - workflow_name: Identifies which workflow template to use (e.g., "oms_video")
+
+    All outputs are stored in the database, not filesystem.
+    AI config is provided as a dict with api_key directly (not file reference).
+    """
+    project_name: str  # Unique project identifier within user + template scope
+    workflow_content: Union[str, Dict[str, Any]]  # Workflow: base64 zip or JSON dict
+    workflow_entry_point: Optional[str] = None  # Path to main workflow file within zip
+    ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
     force_new: bool = False  # Force new workflow even if one exists
+
+    @model_validator(mode='after')
+    def check_zip_entry_point(self) -> 'StartWorkflowRequest':
+        """Validate that zip content has entry point specified."""
+        if isinstance(self.workflow_content, str) and not self.workflow_entry_point:
+            raise ValueError("workflow_entry_point is required when workflow_content is a zip (base64 string)")
+        return self
 
 
 class InteractionResponseData(BaseModel):

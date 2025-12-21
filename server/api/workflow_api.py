@@ -16,11 +16,22 @@ import time
 import asyncio
 import threading
 import logging
+import hashlib
+import zipfile
+import base64
+import io
 from datetime import datetime, timedelta
-from typing import Optional, Dict
+from typing import Optional, Dict, Any, Tuple
 from fastapi import FastAPI, HTTPException, Query, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
+
+# Import workflow resolver for $ref resolution
+import sys
+_engine_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _engine_dir not in sys.path:
+    sys.path.insert(0, _engine_dir)
+from engine.workflow_resolver import WorkflowResolver
 
 # Configure logger for API
 logger = logging.getLogger('workflow.api')
@@ -146,35 +157,93 @@ async def start_workflow(
     """
     Start a new workflow or resume an existing one.
 
-    If a workflow already exists for the project_path, it will be resumed
-    unless force_new=true is specified.
+    Accepts workflow content as:
+    - dict: Pre-resolved workflow JSON (all $refs already expanded)
+    - str: Base64-encoded zip file containing workflow folder
+
+    For zip content, workflow_entry_point specifies the main workflow file.
+    Workflow is identified by user_id (from access key) + workflow_name.
 
     Returns:
     - If workflow needs input: status=awaiting_input with interaction_request
     - If workflow completes: status=completed with result
     - If error: status=error with error message
+    - If version changed: status=created with version_diff for confirmation
     """
     start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_path}, force_new={request.force_new}, user_id={user_id}")
+    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, workflow={request.workflow_name}, force_new={request.force_new}, user_id={user_id}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
+    if not db:
+        raise HTTPException(status_code=503, detail="Database not initialized")
 
-    # Load AI config if path provided
-    ai_config = {}
-    ai_config_path = None
-    if request.ai_config_path:
-        ai_config = _load_ai_config(request.ai_config_path)
-        ai_config_path = os.path.abspath(request.ai_config_path)
+    # Resolve workflow content (zip or JSON)
+    try:
+        resolved_workflow, content_hash, source_type = _resolve_workflow_from_content(
+            request.workflow_content,
+            request.workflow_entry_point
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
+    # Extract workflow_template_name from resolved workflow
+    workflow_template_name = resolved_workflow.get('workflow_id')
+    if not workflow_template_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Workflow JSON missing 'workflow_id' field"
+        )
+
+    logger.info(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
+
+    # Check for existing version with different hash
+    existing_version = db.get_latest_workflow_version(workflow_template_name, user_id)
+    if existing_version and existing_version.get("content_hash") != content_hash:
+        # Different version exists - compute diff and return for confirmation
+        old_workflow = existing_version.get("resolved_workflow", {})
+        diff = _compute_workflow_diff(old_workflow, resolved_workflow)
+
+        logger.info(f"[WORKFLOW] Version change detected: {diff['summary']}")
+
+        # Return diff for TUI to confirm
+        return WorkflowResponse(
+            workflow_id="",  # No workflow created yet
+            status=WorkflowStatus.CREATED,
+            message="Workflow version changed - confirmation required",
+            result={
+                "requires_confirmation": True,
+                "version_diff": diff,
+                "old_hash": existing_version.get("content_hash"),
+                "new_hash": content_hash
+            }
+        )
+
+    # Get AI config from request
+    ai_config = request.ai_config or {}
+
+    # Set API keys in environment if provided
+    if 'api_key' in ai_config:
+        provider = ai_config.get('provider', 'openai')
+        if provider == 'openai':
+            ai_config['openai_api_key'] = ai_config['api_key']
+            os.environ['OPENAI_API_KEY'] = ai_config['api_key']
+        elif provider == 'anthropic':
+            ai_config['anthropic_api_key'] = ai_config['api_key']
+            os.environ['ANTHROPIC_API_KEY'] = ai_config['api_key']
+
+    # Start workflow with resolved content
     result = await asyncio.to_thread(
         processor.start_workflow,
-        project_path=request.project_path,
-        workflow_path=request.workflow_path,
+        project_name=request.project_name,
+        resolved_workflow=resolved_workflow,
+        workflow_template_name=workflow_template_name,
+        content_hash=content_hash,
+        source_type=source_type,
         user_id=user_id,
-        workflow_name=request.workflow_name,
         ai_config=ai_config,
-        ai_config_path=ai_config_path,
         force_new=request.force_new
     )
 
@@ -184,10 +253,78 @@ async def start_workflow(
     return result
 
 
-@router.get("/check")
-async def check_existing_workflow(project_path: str = Query(..., description="Project path to check")):
+@router.post("/start/confirm", response_model=WorkflowResponse)
+async def confirm_workflow_start(
+    request: StartWorkflowRequest,
+    user_id: str = Depends(get_current_user_id)
+):
     """
-    Check if an active workflow exists for a project path.
+    Confirm and start a workflow after version change was detected.
+
+    This is called after /start returns requires_confirmation=True.
+    The workflow will be started with the new version.
+    """
+    start_time = time.time()
+    logger.info(f"[API REQUEST] POST /workflow/start/confirm - project={request.project_name}, workflow={request.workflow_name}, user_id={user_id}")
+
+    if not processor:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+    if not db:
+        raise HTTPException(status_code=503, detail="Database not initialized")
+
+    # Resolve workflow content again
+    try:
+        resolved_workflow, content_hash, source_type = _resolve_workflow_from_content(
+            request.workflow_content,
+            request.workflow_entry_point
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    workflow_template_name = resolved_workflow.get('workflow_id')
+    if not workflow_template_name:
+        raise HTTPException(status_code=400, detail="Workflow JSON missing 'workflow_id' field")
+
+    # Get AI config
+    ai_config = request.ai_config or {}
+    if 'api_key' in ai_config:
+        provider = ai_config.get('provider', 'openai')
+        if provider == 'openai':
+            ai_config['openai_api_key'] = ai_config['api_key']
+            os.environ['OPENAI_API_KEY'] = ai_config['api_key']
+        elif provider == 'anthropic':
+            ai_config['anthropic_api_key'] = ai_config['api_key']
+            os.environ['ANTHROPIC_API_KEY'] = ai_config['api_key']
+
+    # Force new workflow with confirmed version
+    result = await asyncio.to_thread(
+        processor.start_workflow,
+        project_name=request.project_name,
+        resolved_workflow=resolved_workflow,
+        workflow_template_name=workflow_template_name,
+        content_hash=content_hash,
+        source_type=source_type,
+        user_id=user_id,
+        ai_config=ai_config,
+        force_new=True  # Force new since version changed
+    )
+
+    elapsed_ms = (time.time() - start_time) * 1000
+    logger.info(f"[API RESPONSE] POST /workflow/start/confirm - status={result.status}, workflow_id={result.workflow_id}, elapsed={elapsed_ms:.0f}ms")
+
+    return result
+
+
+@router.get("/check")
+async def check_existing_workflow(
+    project_name: str = Query(..., description="Project name to check"),
+    workflow_template_name: str = Query(..., description="Workflow template name (workflow_id from JSON)"),
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Check if an active workflow exists for user, project, and template.
+
+    Unique key: user_id + workflow_template_name + project_name
 
     Returns:
     - exists: True if an active workflow exists
@@ -199,7 +336,7 @@ async def check_existing_workflow(project_path: str = Query(..., description="Pr
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow_by_project(project_path)
+    workflow = db.get_workflow_by_project(user_id, project_name, workflow_template_name)
     if workflow:
         return {
             "exists": True,
@@ -994,6 +1131,186 @@ async def health_check():
 # =============================================================================
 # Helper Functions
 # =============================================================================
+
+def _extract_zip_to_virtual_fs(zip_bytes: bytes) -> Dict[str, str]:
+    """
+    Extract a zip file to an in-memory virtual filesystem.
+
+    Args:
+        zip_bytes: Raw bytes of the zip file
+
+    Returns:
+        Dictionary mapping file paths to their content (as strings)
+
+    Raises:
+        ValueError: If zip extraction fails or contains invalid content
+    """
+    virtual_fs = {}
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), 'r') as zf:
+            for name in zf.namelist():
+                # Skip directories
+                if name.endswith('/'):
+                    continue
+
+                # Normalize path (forward slashes, no leading ./)
+                normalized = name.replace('\\', '/')
+                while normalized.startswith('./'):
+                    normalized = normalized[2:]
+
+                # Read file content
+                try:
+                    content = zf.read(name)
+                    # Try to decode as UTF-8 text
+                    try:
+                        virtual_fs[normalized] = content.decode('utf-8')
+                    except UnicodeDecodeError:
+                        # Binary files are stored as base64
+                        virtual_fs[normalized] = base64.b64encode(content).decode('ascii')
+                        logger.debug(f"Stored binary file as base64: {normalized}")
+                except Exception as e:
+                    logger.warning(f"Could not read file {name} from zip: {e}")
+
+    except zipfile.BadZipFile as e:
+        raise ValueError(f"Invalid zip file: {e}")
+    except Exception as e:
+        raise ValueError(f"Failed to extract zip: {e}")
+
+    return virtual_fs
+
+
+def _resolve_workflow_from_content(
+    workflow_content: Any,
+    entry_point: Optional[str]
+) -> Tuple[Dict[str, Any], str, str]:
+    """
+    Resolve workflow from content (zip or JSON dict).
+
+    Args:
+        workflow_content: Either base64-encoded zip string or JSON dict
+        entry_point: Path to main workflow file (required for zip)
+
+    Returns:
+        Tuple of (resolved_workflow, content_hash, source_type)
+
+    Raises:
+        ValueError: If content is invalid
+        FileNotFoundError: If entry point not found in zip
+    """
+    if isinstance(workflow_content, dict):
+        # Already resolved JSON
+        # Compute hash from JSON string
+        json_str = json.dumps(workflow_content, sort_keys=True)
+        content_hash = f"sha256:{hashlib.sha256(json_str.encode()).hexdigest()}"
+        return workflow_content, content_hash, "json"
+
+    elif isinstance(workflow_content, str):
+        # Base64 encoded zip
+        try:
+            zip_bytes = base64.b64decode(workflow_content)
+        except Exception as e:
+            raise ValueError(f"Invalid base64 encoding: {e}")
+
+        # Compute hash from raw zip bytes
+        content_hash = f"sha256:{hashlib.sha256(zip_bytes).hexdigest()}"
+
+        # Extract to virtual filesystem
+        virtual_fs = _extract_zip_to_virtual_fs(zip_bytes)
+        logger.info(f"Extracted {len(virtual_fs)} files from zip")
+
+        if not entry_point:
+            raise ValueError("workflow_entry_point is required when workflow_content is a zip")
+
+        # Resolve all $refs
+        resolver = WorkflowResolver(virtual_fs)
+        try:
+            resolved_workflow = resolver.resolve(entry_point)
+        except FileNotFoundError as e:
+            raise ValueError(f"Entry point not found: {e}")
+        except Exception as e:
+            raise ValueError(f"Failed to resolve workflow: {e}")
+
+        return resolved_workflow, content_hash, "zip"
+
+    else:
+        raise ValueError(f"workflow_content must be string (base64 zip) or dict, got {type(workflow_content).__name__}")
+
+
+def _compute_workflow_diff(
+    old_workflow: Dict[str, Any],
+    new_workflow: Dict[str, Any]
+) -> Dict[str, Any]:
+    """
+    Compute differences between two workflow versions.
+
+    Returns a summary of changes suitable for display to the user.
+
+    Args:
+        old_workflow: Previous workflow version
+        new_workflow: New workflow version
+
+    Returns:
+        Dict with change summary:
+        {
+            "has_changes": True/False,
+            "summary": "Brief description of changes",
+            "details": {
+                "added_steps": [...],
+                "removed_steps": [...],
+                "modified_steps": [...],
+                "config_changed": True/False
+            }
+        }
+    """
+    details = {
+        "added_steps": [],
+        "removed_steps": [],
+        "modified_steps": [],
+        "config_changed": False
+    }
+
+    # Compare steps
+    old_steps = {s.get("step_id") or s.get("id"): s for s in old_workflow.get("steps", [])}
+    new_steps = {s.get("step_id") or s.get("id"): s for s in new_workflow.get("steps", [])}
+
+    for step_id in set(old_steps.keys()) | set(new_steps.keys()):
+        if step_id not in old_steps:
+            details["added_steps"].append(step_id)
+        elif step_id not in new_steps:
+            details["removed_steps"].append(step_id)
+        else:
+            # Check if step content differs
+            old_json = json.dumps(old_steps[step_id], sort_keys=True)
+            new_json = json.dumps(new_steps[step_id], sort_keys=True)
+            if old_json != new_json:
+                details["modified_steps"].append(step_id)
+
+    # Compare config
+    old_config = json.dumps(old_workflow.get("config", {}), sort_keys=True)
+    new_config = json.dumps(new_workflow.get("config", {}), sort_keys=True)
+    details["config_changed"] = old_config != new_config
+
+    # Build summary
+    changes = []
+    if details["added_steps"]:
+        changes.append(f"Added {len(details['added_steps'])} step(s)")
+    if details["removed_steps"]:
+        changes.append(f"Removed {len(details['removed_steps'])} step(s)")
+    if details["modified_steps"]:
+        changes.append(f"Modified {len(details['modified_steps'])} step(s)")
+    if details["config_changed"]:
+        changes.append("Config changed")
+
+    has_changes = bool(changes)
+    summary = "; ".join(changes) if changes else "No changes detected"
+
+    return {
+        "has_changes": has_changes,
+        "summary": summary,
+        "details": details
+    }
+
 
 def _summarize_response(response) -> str:
     """Create a brief summary of an interaction response for logging"""

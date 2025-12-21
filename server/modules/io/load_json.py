@@ -1,25 +1,30 @@
 """
-Load JSON Module - Load data from JSON file
+Load JSON Module - Load data from database
+
+Loads JSON data from the workflow_files collection.
 """
 
 import json
-import os
 from typing import Dict, Any, List
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
 class LoadJSONModule(ExecutableModule):
     """
-    Module for loading data from JSON file.
+    Module for loading data from database.
+
+    Loads JSON from workflow_files collection by filename.
 
     Inputs:
-        - file_path: Path to JSON file to load
+        - file_path: Filename to load (e.g., 'scene_summary.json')
+        - target_path: Where to look - 'root' for root, or a path like 'outputs/step1' (default: 'outputs')
         - default: Default value to return if file doesn't exist (optional)
         - required: Whether file must exist (default: True)
 
     Outputs:
         - data: Loaded JSON data
-        - file_exists: Boolean indicating if file existed
+        - file_exists: Boolean indicating if file was found
+        - file_id: Database file ID (if found)
     """
 
     @property
@@ -33,7 +38,14 @@ class LoadJSONModule(ExecutableModule):
                 name="file_path",
                 type="string",
                 required=True,
-                description="Path to JSON file to load"
+                description="Filename to load (e.g., 'scene_summary.json')"
+            ),
+            ModuleInput(
+                name="target_path",
+                type="string",
+                required=False,
+                default="outputs",
+                description="Where to look - 'root' for root, or a path like 'outputs/step1'"
             ),
             ModuleInput(
                 name="default",
@@ -62,55 +74,84 @@ class LoadJSONModule(ExecutableModule):
             ModuleOutput(
                 name="file_exists",
                 type="boolean",
-                description="Whether file existed"
+                description="Whether file was found"
+            ),
+            ModuleOutput(
+                name="file_id",
+                type="string",
+                description="Database file ID (if found)"
             )
         ]
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute JSON load"""
+        """Execute JSON load from database"""
         try:
             file_path = inputs['file_path']
+            target_path = self.get_input_value(inputs, 'target_path')
             default = self.get_input_value(inputs, 'default')
             required = self.get_input_value(inputs, 'required')
 
+            # Determine category and group_id from target_path
+            if target_path == "root":
+                category = "root"
+                group_id = None
+            else:
+                category = "outputs"
+                group_id = target_path if target_path != "outputs" else None
+
+            # Extract just the filename (in case file_path has path separators)
+            import os.path
+            filename = os.path.basename(file_path)
+
+            # Query database for the file
+            file_doc = context.db.get_workflow_file_by_name(
+                workflow_run_id=context.workflow_id,
+                filename=filename,
+                category=category,
+                group_id=group_id
+            )
+
             # Check if file exists
-            if not os.path.exists(file_path):
+            if not file_doc:
                 if required:
                     raise ModuleExecutionError(
                         self.module_id,
-                        f"Required file not found: {file_path}",
+                        f"Required file not found: {filename} (target_path={target_path})",
                         None
                     )
                 else:
-                    context.logger.debug(f"File not found, using default: {file_path}")
+                    context.logger.debug(f"File not found, using default: {filename}")
                     return {
                         "data": default,
-                        "file_exists": False
+                        "file_exists": False,
+                        "file_id": None
                     }
 
-            # Load JSON
-            with open(file_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
+            # Get data from document
+            data = file_doc.get("content")
+            file_id = file_doc.get("file_id")
 
-            context.logger.debug(f"✓ Loaded JSON from: {file_path}")
+            # If content_type is text but we expected JSON, parse it
+            if file_doc.get("content_type") == "text" and isinstance(data, str):
+                try:
+                    data = json.loads(data)
+                except json.JSONDecodeError as e:
+                    raise ModuleExecutionError(
+                        self.module_id,
+                        f"Content is not valid JSON: {str(e)}",
+                        e
+                    )
+
+            context.logger.debug(f"✓ Loaded JSON from database: {filename} (file_id={file_id})")
 
             return {
                 "data": data,
-                "file_exists": True
+                "file_exists": True,
+                "file_id": file_id
             }
 
-        except json.JSONDecodeError as e:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Invalid JSON in file {file_path}: {str(e)}",
-                e
-            )
-        except (IOError, OSError) as e:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Failed to read file: {str(e)}",
-                e
-            )
+        except ModuleExecutionError:
+            raise
         except Exception as e:
             raise ModuleExecutionError(
                 self.module_id,

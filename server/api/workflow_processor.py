@@ -73,116 +73,84 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def start_workflow(
         self,
-        project_path: str,
-        workflow_path: str,
+        project_name: str,
+        resolved_workflow: Dict[str, Any],
+        workflow_template_name: str,
+        content_hash: str,
+        source_type: str,
         user_id: str,
-        workflow_name: str = "default",
         ai_config: Dict[str, Any] = None,
-        ai_config_path: str = None,
         force_new: bool = False
     ) -> WorkflowResponse:
         """
         Start or resume a workflow.
 
         Args:
-            project_path: Path to project folder
-            workflow_path: Path to workflow JSON
+            project_name: User-provided project identifier (unique within user + template scope)
+            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
+            workflow_template_name: The workflow_id from workflow JSON
+            content_hash: SHA256 hash of the original content
+            source_type: "zip" or "json" (how content was submitted)
             user_id: User ID (required)
-            workflow_name: Workflow identifier
             ai_config: AI configuration
-            ai_config_path: Path to AI config file (stored for resume)
             force_new: Force new workflow even if one exists
 
         Returns:
             WorkflowResponse with status and optional interaction request
         """
-        import hashlib
-
-        # Resolve workflow path to absolute
-        workflow_path = os.path.abspath(workflow_path)
-
-        # Load workflow definition first to get workflow_template_name
-        try:
-            workflow_def = self._load_workflow(workflow_path)
-        except Exception as e:
-            return WorkflowResponse(
-                workflow_id="",
-                status=WorkflowStatus.ERROR,
-                error=f"Failed to load workflow: {str(e)}"
-            )
-
-        # Compute content hash from the main workflow file
-        try:
-            with open(workflow_path, 'rb') as f:
-                content_hash = f"sha256:{hashlib.sha256(f.read()).hexdigest()}"
-        except Exception as e:
-            self.logger.warning(f"Could not compute workflow hash: {e}")
-            content_hash = None
-
-        # Extract workflow_template_name from workflow JSON for stable history tracking
-        workflow_template_name = workflow_def.get('workflow_id')
+        # Use the resolved workflow directly
+        workflow_def = resolved_workflow
 
         # Check for existing workflow
         if force_new:
-            existing = self.db.get_workflow_by_project(project_path)
+            existing = self.db.get_workflow_by_project(user_id, project_name, workflow_template_name)
             if existing:
                 self.db.reset_workflow(existing["workflow_id"])
                 workflow_id = existing["workflow_id"]
                 is_new = False
                 # Get template_id for existing workflow
-                if content_hash and workflow_template_name:
-                    _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
-                        content_hash=content_hash,
-                        source_type="json",
-                        resolved_workflow=workflow_def,
-                        workflow_template_name=workflow_template_name,
-                        user_id=user_id
-                    )
-                else:
-                    workflow_template_id = None
+                _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
+                    content_hash=content_hash,
+                    source_type=source_type,
+                    resolved_workflow=workflow_def,
+                    workflow_template_name=workflow_template_name,
+                    user_id=user_id
+                )
             else:
                 workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
-                    project_path=project_path,
+                    project_name=project_name,
                     user_id=user_id,
-                    workflow_name=workflow_name,
-                    workflow_path=workflow_path,
                     workflow_template_name=workflow_template_name,
                     content_hash=content_hash,
                     resolved_workflow=workflow_def
                 )
         else:
             workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
-                project_path=project_path,
+                project_name=project_name,
                 user_id=user_id,
-                workflow_name=workflow_name,
-                workflow_path=workflow_path,
                 workflow_template_name=workflow_template_name,
                 content_hash=content_hash,
                 resolved_workflow=workflow_def
             )
 
-        # Store ai_config_path in workflow document for resume
-        if ai_config_path:
+        # Store ai_config in workflow document for resume
+        if ai_config:
             self.db.workflows.update_one(
                 {"workflow_id": workflow_id},
-                {"$set": {"ai_config_path": ai_config_path}}
+                {"$set": {"ai_config": ai_config}}
             )
 
         # Setup services
+        # No filesystem access - all outputs go to database
         services = {
             'ai_config': ai_config or {},
-            'project_folder': project_path,
-            'ws_folder': os.path.join(project_path, 'ws'),
-            'workflow_dir': os.path.dirname(os.path.abspath(workflow_path)),
-            'workflow_path': os.path.abspath(workflow_path),
+            'workflow_id': workflow_id,  # For storing files in DB
+            'project_name': project_name,  # User-provided project identifier
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
             'user_id': user_id,  # User ID for multi-tenant scoping
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
-
-        # Ensure ws folder exists
-        os.makedirs(services['ws_folder'], exist_ok=True)
 
         # Get current position
         position = self.db.get_workflow_position(workflow_id)
@@ -260,17 +228,22 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if self._is_retry_response(response):
             return self._handle_retry_from_response(workflow_id, workflow, response)
 
-        # Load workflow definition
+        # Get workflow definition from database
         t2 = time.time()
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
-        self.logger.info(f"[TIMING] load_workflow: {(time.time()-t2)*1000:.0f}ms")
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            return WorkflowResponse(
+                workflow_id=workflow_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow definition not found in database"
+            )
+        self.logger.info(f"[TIMING] get_workflow_def: {(time.time()-t2)*1000:.0f}ms")
 
         # Get position and rebuild services
         t3 = time.time()
         position = self.db.get_workflow_position(workflow_id)
         self.logger.info(f"[TIMING] get_workflow_position: {(time.time()-t3)*1000:.0f}ms")
-        services = self._rebuild_services(workflow)
+        services = self._rebuild_services(workflow, workflow_def)
 
         # Get module outputs from DB
         t4 = time.time()
@@ -327,9 +300,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             }
         )
 
-        # Load workflow and find target module
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
+        # Get workflow definition from database
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            return WorkflowResponse(
+                workflow_id=workflow_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow definition not found in database"
+            )
 
         # Find the step and module index for target
         step_id, module_index = self._find_module_in_workflow(workflow_def, target_module)
@@ -345,7 +323,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         retry_context = self.db.get_retry_context(workflow_id, target_module)
 
         # Rebuild services
-        services = self._rebuild_services(workflow)
+        services = self._rebuild_services(workflow, workflow_def)
 
         # Execute from target module with retry context
         return self._execute_from_module(
@@ -387,9 +365,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         self.logger.info(f"[JUMP] Jumping to step={target_step}, module={target_module}")
 
-        # Load workflow definition first to validate target exists
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
+        # Get workflow definition from database
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            return WorkflowResponse(
+                workflow_id=workflow_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow definition not found in database"
+            )
 
         # Find module index in target step
         module_index = None
@@ -446,7 +429,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         )
 
         # Rebuild services
-        services = self._rebuild_services(workflow)
+        services = self._rebuild_services(workflow, workflow_def)
 
         # Execute from target step/module (no retry context - clean jump)
         return self._execute_from_module(
@@ -479,56 +462,6 @@ class WorkflowProcessor(WorkflowStreamingMixin):
     # =========================================================================
     # Private Methods
     # =========================================================================
-
-    def _load_workflow(self, path: str) -> Dict[str, Any]:
-        """Load workflow JSON with step resolution.
-
-        The returned dict includes 'workflow_id' which is used as workflow_template_name
-        for stable history tracking (keyword_history, option_usage).
-        """
-        if not os.path.exists(path):
-            raise FileNotFoundError(f"Workflow not found: {path}")
-
-        with open(path, 'r', encoding='utf-8') as f:
-            workflow = json.load(f)
-
-        workflow_dir = os.path.dirname(os.path.abspath(path))
-        return self._resolve_step_references(workflow, workflow_dir)
-
-    def _resolve_step_references(self, workflow: Dict, workflow_dir: str) -> Dict:
-        """Resolve $ref in steps array"""
-        steps = workflow.get('steps', [])
-        resolved = []
-
-        for step in steps:
-            if isinstance(step, dict) and '$ref' in step:
-                step_path = os.path.join(workflow_dir, step['$ref'])
-                with open(step_path, 'r', encoding='utf-8') as f:
-                    step_content = json.load(f)
-                # Adjust paths in step
-                step_rel_dir = os.path.dirname(step['$ref'])
-                if step_rel_dir:
-                    step_content = self._adjust_ref_paths(step_content, step_rel_dir)
-                resolved.append(step_content)
-            else:
-                resolved.append(step)
-
-        workflow['steps'] = resolved
-        return workflow
-
-    def _adjust_ref_paths(self, obj: Any, prefix: str) -> Any:
-        """Recursively adjust $ref paths"""
-        if isinstance(obj, dict):
-            result = {}
-            for k, v in obj.items():
-                if k == '$ref' and isinstance(v, str) and not v.startswith('$'):
-                    result[k] = os.path.join(prefix, v).replace('\\', '/')
-                else:
-                    result[k] = self._adjust_ref_paths(v, prefix)
-            return result
-        elif isinstance(obj, list):
-            return [self._adjust_ref_paths(item, prefix) for item in obj]
-        return obj
 
     def _execute_from_position(
         self,
@@ -655,10 +588,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         state_proxy = StateProxy(module_outputs, workflow_id, workflow_path)
         state_proxy.set_step_config(step)  # Allow $step.xxx to access step-level config
 
-        # Create parameter resolver
+        # Create parameter resolver (Jinja2 expressions only, $refs resolved at upload)
         resolver = ParameterResolver(
             state_proxy,
-            base_dir=workflow_dir,
             config=config
         )
 
@@ -864,7 +796,6 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         state_proxy.set_step_config(step)  # Allow $step.xxx to access step-level config
         resolver = ParameterResolver(
             state_proxy,
-            base_dir=workflow_dir,
             config=config
         )
 
@@ -1250,50 +1181,82 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             step_index=len(position.get('completed_steps', []))
         )
 
-    def _get_workflow_path(self, workflow: Dict) -> str:
-        """Get workflow path from workflow metadata"""
-        workflow_path = workflow.get('workflow_path')
-        if workflow_path:
-            return workflow_path
-        raise ValueError("Workflow path not stored in database. Please restart the workflow.")
+    def _get_workflow_def(self, workflow: Dict) -> Optional[Dict[str, Any]]:
+        """
+        Get workflow definition from database.
 
-    def _rebuild_services(self, workflow: Dict) -> Dict:
-        """Rebuild services dict from workflow metadata"""
-        project_path = workflow.get('project_path', '')
-        self.logger.info(f"[REBUILD] project_path from workflow: {project_path}")
-        workflow_path = self._get_workflow_path(workflow)
+        Looks up the resolved_workflow from the workflow_versions collection
+        using the workflow's content_hash or version info.
 
-        # Load workflow JSON to get workflow_template_name (workflow_id from JSON)
-        workflow_def = self._load_workflow(workflow_path)
+        Args:
+            workflow: Workflow document from database
+
+        Returns:
+            Resolved workflow definition or None if not found
+        """
+        # Get workflow_template_name and content_hash from workflow
+        workflow_template_name = workflow.get('workflow_template_name')
+        user_id = workflow.get('user_id')
+
+        if not workflow_template_name or not user_id:
+            self.logger.error(f"[GET_WORKFLOW_DEF] Missing workflow_template_name or user_id")
+            return None
+
+        # Get the latest version for this template
+        version = self.db.get_latest_workflow_version(workflow_template_name, user_id)
+        if version and version.get('resolved_workflow'):
+            return version['resolved_workflow']
+
+        self.logger.error(f"[GET_WORKFLOW_DEF] No resolved workflow found for template: {workflow_template_name}")
+        return None
+
+    def _rebuild_services(self, workflow: Dict, workflow_def: Dict[str, Any]) -> Dict:
+        """
+        Rebuild services dict from workflow metadata and definition.
+
+        Args:
+            workflow: Workflow document from database
+            workflow_def: Resolved workflow definition
+
+        Returns:
+            Services dictionary for module execution
+        """
+        workflow_id = workflow.get('workflow_id', '')
+        project_name = workflow.get('project_name', '')
+        user_id = workflow.get('user_id', '')
+        self.logger.info(f"[REBUILD] project_name from workflow: {project_name}")
+
+        # Get workflow_template_name from the resolved workflow definition
         workflow_template_name = workflow_def.get('workflow_id')
         if not workflow_template_name:
-            raise ValueError(f"Workflow JSON missing 'workflow_id' field: {workflow_path}")
+            raise ValueError("Workflow definition missing 'workflow_id' field")
 
         # Get workflow_template_id for db.query context filtering
-        _, workflow_template_id = self.db.get_or_create_workflow_version(workflow_path, workflow_template_name)
+        template = self.db.get_workflow_template_by_name(workflow_template_name, user_id)
+        workflow_template_id = template['workflow_template_id'] if template else None
 
-        # Reload ai_config from stored path (using _load_ai_config to handle api_key_file)
-        ai_config = {}
-        ai_config_path = workflow.get('ai_config_path')
-        self.logger.info(f"[REBUILD] ai_config_path from workflow: {ai_config_path}")
-        if ai_config_path and os.path.exists(ai_config_path):
-            try:
-                from .workflow_api import _load_ai_config
-                ai_config = _load_ai_config(ai_config_path)
-                self.logger.info(f"[REBUILD] Loaded ai_config: model={ai_config.get('model')}, has_api_key={bool(ai_config.get('openai_api_key') or ai_config.get('anthropic_api_key'))}")
-            except Exception as e:
-                self.logger.warning(f"Failed to reload ai_config from {ai_config_path}: {e}")
-        else:
-            self.logger.warning(f"[REBUILD] ai_config_path not found or doesn't exist: {ai_config_path}")
+        # Get ai_config from stored workflow document
+        ai_config = workflow.get('ai_config', {})
+        self.logger.info(f"[REBUILD] ai_config from workflow: model={ai_config.get('model')}, "
+                        f"has_api_key={bool(ai_config.get('openai_api_key') or ai_config.get('anthropic_api_key') or ai_config.get('api_key'))}")
+
+        # Set API keys in environment if provided
+        if ai_config.get('api_key'):
+            provider = ai_config.get('provider', 'openai')
+            if provider == 'openai':
+                ai_config['openai_api_key'] = ai_config['api_key']
+                os.environ['OPENAI_API_KEY'] = ai_config['api_key']
+            elif provider == 'anthropic':
+                ai_config['anthropic_api_key'] = ai_config['api_key']
+                os.environ['ANTHROPIC_API_KEY'] = ai_config['api_key']
 
         return {
             'ai_config': ai_config,
-            'project_folder': project_path,
-            'ws_folder': os.path.join(project_path, 'ws'),
-            'workflow_dir': os.path.dirname(workflow_path),
-            'workflow_path': workflow_path,
+            'workflow_id': workflow_id,  # For storing files in DB
+            'project_name': project_name,  # User-provided project identifier
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
+            'user_id': user_id,  # User ID for multi-tenant scoping
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -1334,9 +1297,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         module_name = last_interaction.get('module_name')
 
-        # Load workflow to find retry target
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
+        # Get workflow definition from database
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            return WorkflowResponse(
+                workflow_id=workflow_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow definition not found in database"
+            )
 
         # Find the module's retryable config
         target_module = None

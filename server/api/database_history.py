@@ -140,6 +140,35 @@ class DatabaseHistoryMixin:
             return version.get("resolved_workflow")
         return None
 
+    def get_latest_workflow_version(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        user_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Get the latest workflow version for a template.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            user_id: User ID for multi-tenant scoping
+
+        Returns:
+            Latest workflow version document or None if no versions exist
+        """
+        # Get the template ID for this user
+        template = self.get_workflow_template_by_name(workflow_template_name, user_id)
+        if not template:
+            return None
+
+        template_id = template["workflow_template_id"]
+
+        # Get the most recent version for this template
+        version = self.workflow_versions.find_one(
+            {"workflow_template_id": template_id},
+            sort=[("created_at", -1)]
+        )
+        return version
+
     # =========================================================================
     # Option Usage History (normalized - one record per option)
     # =========================================================================

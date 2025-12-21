@@ -68,10 +68,10 @@
       "inputs": {
         "content": "{{ state.workflow_summary_text }}",
         "file_path": "workflow_summary.txt",
-        "encoding": "utf-8",
-        "save_to_project_root": true
+        "target_path": "root"
       },
       "outputs_to_state": {
+        "file_id": "summary_file_id",
         "file_path": "summary_file_path"
       }
     }

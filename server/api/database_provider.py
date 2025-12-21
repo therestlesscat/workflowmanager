@@ -353,11 +353,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
     def get_or_create_workflow(
         self,
-        project_path: str,
+        project_name: str,
         user_id: str,
-        workflow_name: str = "default",
-        workflow_path: str = None,
-        workflow_template_name: str = None,
+        workflow_template_name: str,
         content_hash: str = None,
         resolved_workflow: Dict[str, Any] = None
     ) -> tuple[str, bool, str]:
@@ -365,21 +363,22 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Get existing workflow for project or create new one.
 
         Args:
-            project_path: Path to project folder
+            project_name: User-provided project identifier (unique within user + template scope)
             user_id: User ID (required)
-            workflow_name: Workflow identifier
-            workflow_path: Path to workflow JSON file
             workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
             content_hash: SHA256 hash of workflow content (for version tracking)
             resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
 
         Returns:
             Tuple of (workflow_id, is_new, workflow_template_id)
+
+        Note: Unique key is (user_id, workflow_template_name, project_name)
         """
-        # Try to find existing workflow for this project
+        # Try to find existing workflow for this user + template + project
         existing = self.workflows.find_one({
-            "project_path": project_path,
-            "workflow_name": workflow_name,
+            "user_id": user_id,
+            "workflow_template_name": workflow_template_name,
+            "project_name": project_name,
             "status": {"$nin": ["completed", "error"]}  # Only active workflows
         })
 
@@ -391,7 +390,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         if existing:
             # Get or create version if we have content hash
-            if content_hash and workflow_template_name:
+            if content_hash:
                 version_id, template_id, is_new_version = self.get_or_create_workflow_version(
                     content_hash=content_hash,
                     source_type="json",
@@ -402,7 +401,6 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                 self.workflows.update_one(
                     {"workflow_id": existing["workflow_id"]},
                     {"$set": {
-                        "workflow_path": workflow_path,
                         "current_version_id": version_id
                     }}
                 )
@@ -410,7 +408,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             return existing["workflow_id"], False, template_id
 
         # Get or create workflow version (which also creates template if needed)
-        if content_hash and workflow_template_name:
+        if content_hash:
             version_id, template_id, is_new_version = self.get_or_create_workflow_version(
                 content_hash=content_hash,
                 source_type="json",
@@ -437,9 +435,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self.workflows.insert_one({
             "workflow_id": workflow_id,
             "user_id": user_id,
-            "project_path": project_path,
-            "workflow_name": workflow_name,
-            "workflow_path": workflow_path,
+            "project_name": project_name,
+            "workflow_template_name": workflow_template_name,
             "workflow_template_id": template_id,
             "initial_version_id": version_id,
             "current_version_id": version_id,
@@ -455,9 +452,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             workflow_id=workflow_id,
             event_type=DbEventType.WORKFLOW_CREATED,
             data={
-                "project_path": project_path,
-                "workflow_name": workflow_name,
-                "workflow_path": workflow_path,
+                "project_name": project_name,
+                "workflow_template_name": workflow_template_name,
                 "user_id": user_id
             },
             workflow_version_id=version_id
@@ -469,10 +465,17 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         """Get workflow metadata by ID"""
         return self.workflows.find_one({"workflow_id": workflow_id})
 
-    def get_workflow_by_project(self, project_path: str) -> Optional[Dict[str, Any]]:
-        """Get active workflow for a project path"""
+    def get_workflow_by_project(
+        self,
+        user_id: str,
+        project_name: str,
+        workflow_template_name: str
+    ) -> Optional[Dict[str, Any]]:
+        """Get active workflow for user + project + template"""
         return self.workflows.find_one({
-            "project_path": project_path,
+            "user_id": user_id,
+            "project_name": project_name,
+            "workflow_template_name": workflow_template_name,
             "status": {"$nin": ["completed", "error"]}
         })
 
@@ -1363,6 +1366,34 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     def get_workflow_file(self, file_id: str) -> Optional[Dict[str, Any]]:
         """Get a single file by ID."""
         return self.workflow_files.find_one({"file_id": file_id})
+
+    def get_workflow_file_by_name(
+        self,
+        workflow_run_id: str,
+        filename: str,
+        category: str = None,
+        group_id: str = None
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Get a file by filename within a workflow run.
+
+        Args:
+            workflow_run_id: The workflow run ID
+            filename: The filename to search for
+            category: Optional filter by category
+            group_id: Optional filter by group
+
+        Returns:
+            File document or None if not found
+        """
+        query = {"workflow_run_id": workflow_run_id, "filename": filename}
+        if category:
+            query["category"] = category
+        if group_id:
+            query["group_id"] = group_id
+
+        # Return the most recent if multiple exist
+        return self.workflow_files.find_one(query, sort=[("created_at", -1)])
 
     def get_api_call_files(self, workflow_run_id: str, group_id: str) -> Dict[str, Any]:
         """

@@ -1,24 +1,27 @@
 """
-Write Text Module - Write text content to a file
+Write Text Module - Write text content to database
+
+Stores text data in the workflow_files collection instead of filesystem.
 """
 
 from typing import Dict, Any, List
-import os
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
 
 
 class WriteTextModule(ExecutableModule):
     """
-    Module for writing text content to a file.
+    Module for writing text content to database.
+
+    Stores text in workflow_files collection.
 
     Inputs:
         - content: Text content to write
-        - file_path: Path to output file (relative to ws_folder or absolute)
-        - encoding: File encoding (default: utf-8)
-        - append: Whether to append to existing file (default: False)
+        - file_path: Filename to use (e.g., 'summary.txt')
+        - target_path: Where to save - 'root' for root, or a path like 'outputs/step1' (default: 'outputs')
 
     Outputs:
-        - file_path: Absolute path to written file
+        - file_id: Database file ID where content was saved
+        - file_path: The filename used (for backward compatibility)
         - bytes_written: Number of bytes written
     """
 
@@ -33,34 +36,20 @@ class WriteTextModule(ExecutableModule):
                 name="content",
                 type="string",
                 required=True,
-                description="Text content to write to file"
+                description="Text content to write"
             ),
             ModuleInput(
                 name="file_path",
                 type="string",
                 required=True,
-                description="Path to output file (relative to ws_folder or absolute)"
+                description="Filename to use (e.g., 'summary.txt')"
             ),
             ModuleInput(
-                name="encoding",
+                name="target_path",
                 type="string",
                 required=False,
-                default="utf-8",
-                description="File encoding (default: utf-8)"
-            ),
-            ModuleInput(
-                name="append",
-                type="boolean",
-                required=False,
-                default=False,
-                description="Whether to append to existing file (default: False)"
-            ),
-            ModuleInput(
-                name="save_to_project_root",
-                type="boolean",
-                required=False,
-                default=False,
-                description="Save to project root instead of ws subfolder (default: False)"
+                default="outputs",
+                description="Where to save - 'root' for root, or a path like 'outputs/step1'"
             )
         ]
 
@@ -68,9 +57,14 @@ class WriteTextModule(ExecutableModule):
     def outputs(self) -> List[ModuleOutput]:
         return [
             ModuleOutput(
+                name="file_id",
+                type="string",
+                description="Database file ID where content was saved"
+            ),
+            ModuleOutput(
                 name="file_path",
                 type="string",
-                description="Absolute path to written file"
+                description="The filename used (for backward compatibility)"
             ),
             ModuleOutput(
                 name="bytes_written",
@@ -80,50 +74,53 @@ class WriteTextModule(ExecutableModule):
         ]
 
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute text file writing"""
+        """Execute text write to database"""
         try:
             content = inputs['content']
             file_path = inputs['file_path']
-            encoding = self.get_input_value(inputs, 'encoding')
-            append = self.get_input_value(inputs, 'append')
-            save_to_project_root = self.get_input_value(inputs, 'save_to_project_root')
+            target_path = self.get_input_value(inputs, 'target_path')
 
-            # If file_path is relative, prepend appropriate folder
-            if not os.path.isabs(file_path):
-                if save_to_project_root:
-                    # Save to project root folder
-                    project_folder = context.services.get('project_folder', '.')
-                    file_path = os.path.join(project_folder, file_path)
-                else:
-                    # Save to ws subfolder (default behavior)
-                    ws_folder = context.services.get('ws_folder')
-                    if not ws_folder:
-                        # Fallback to project_folder/ws if ws_folder not provided
-                        project_folder = context.services.get('project_folder', '.')
-                        ws_folder = os.path.join(project_folder, 'ws')
-                    file_path = os.path.join(ws_folder, file_path)
+            # Determine category and group_id from target_path
+            if target_path == "root":
+                category = "root"
+                group_id = None
+            else:
+                category = "outputs"
+                group_id = target_path if target_path != "outputs" else None
 
-            # Ensure directory exists
-            directory = os.path.dirname(file_path)
-            if directory and not os.path.exists(directory):
-                os.makedirs(directory, exist_ok=True)
+            # Extract just the filename (in case file_path has path separators)
+            import os.path
+            filename = os.path.basename(file_path)
 
-            # Write file
-            mode = 'a' if append else 'w'
-            with open(file_path, mode, encoding=encoding) as f:
-                bytes_written = f.write(content)
+            # Calculate bytes
+            bytes_written = len(content.encode('utf-8'))
 
-            context.logger.info(f"Wrote text to: {file_path}")
+            # Store in database
+            file_id = context.db.store_workflow_file(
+                workflow_run_id=context.workflow_id,
+                category=category,
+                group_id=group_id,
+                filename=filename,
+                content=content,
+                content_type="text",
+                metadata={
+                    "step_id": getattr(context, 'step_id', None),
+                    "target_path": target_path
+                }
+            )
+
+            context.logger.info(f"Wrote text to database: {filename} (file_id={file_id})")
             context.logger.debug(f"Bytes written: {bytes_written}")
 
             return {
-                "file_path": file_path,
+                "file_id": file_id,
+                "file_path": filename,
                 "bytes_written": bytes_written
             }
 
         except Exception as e:
             raise ModuleExecutionError(
                 self.module_id,
-                f"Failed to write text file: {str(e)}",
+                f"Failed to write text: {str(e)}",
                 e
             )
