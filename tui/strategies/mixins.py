@@ -5,8 +5,12 @@ These mixins provide reusable methods that multiple strategies need,
 avoiding code duplication while maintaining the Strategy pattern.
 """
 
+import logging
 from typing import Any, List, Optional
 from ..colors import Colors
+from ..template_validator import TemplateValidator
+
+_logger = logging.getLogger(__name__)
 
 
 class InputMixin:
@@ -200,9 +204,9 @@ class ColorMixin:
         except:
             return "unknown"
 
-    def _format_display_string(self, display_format: str, item: Any) -> str:
+    def _format_display_string(self, display_format: str, item: Any, location: str = "unknown") -> str:
         """
-        Format a display string using Jinja2 templates.
+        Format a display string using Jinja2 templates with graceful error handling.
 
         Supports:
         - {{ field_name }} - Jinja2 variable substitution
@@ -210,9 +214,12 @@ class ColorMixin:
         - {{ value }} - for non-dict items, the item itself
         - {{ state.key }} - access to workflow state (via StateManager)
         - [color:field_name] - color swatch + hex value (pre-processed before Jinja2)
+
+        On error, returns a helpful error message instead of failing silently.
+        Part of Phase 1: Graceful Template Fallback.
         """
         import re
-        from jinja2 import Template
+        from jinja2 import Template, UndefinedError
 
         result = display_format
 
@@ -245,12 +252,48 @@ class ColorMixin:
         except ImportError:
             context['state'] = {}
 
+        # Validate template before rendering (Phase 1: Graceful Template Fallback)
+        validator = TemplateValidator()
+
+        # Log warnings for missing state references
+        missing_state_keys = validator.log_missing_refs(result, context, location)
+
+        # Validate the full template
+        validation = validator.validate_template(result, context, location)
+
+        if not validation.valid:
+            error_msg = validation.get_error_message()
+            _logger.warning(
+                f"[TemplateValidator] Template validation failed at {location}: {error_msg}"
+            )
+            # Return helpful error message instead of raw data
+            raw_display = self._get_raw_display(item)
+            return f"[TEMPLATE ERROR: {error_msg}] {raw_display}"
+
         # Render Jinja2 template
         try:
             template = Template(result)
             return template.render(**context)
-        except Exception:
-            return str(item) if not isinstance(item, dict) else str(item)
+        except UndefinedError as e:
+            _logger.warning(f"[TemplateValidator] Undefined error at {location}: {e}")
+            raw_display = self._get_raw_display(item)
+            return f"[RENDER ERROR: {e}] {raw_display}"
+        except Exception as e:
+            _logger.warning(f"[TemplateValidator] Render error at {location}: {e}")
+            raw_display = self._get_raw_display(item)
+            return f"[ERROR: {e}] {raw_display}"
+
+    def _get_raw_display(self, item: Any) -> str:
+        """Get a concise raw display of an item for error messages."""
+        if isinstance(item, dict):
+            # Show key fields if available
+            name = item.get('name') or item.get('label') or item.get('title')
+            if name:
+                return f"Raw: {name}"
+            # Show first few keys
+            keys = list(item.keys())[:3]
+            return f"Raw: {{{', '.join(keys)}...}}"
+        return f"Raw: {str(item)[:50]}"
 
 
 class SchemaRenderMixin(InputMixin, ColorMixin):
@@ -288,7 +331,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
         display_format = schema.get('display_format')
 
         if display_format and isinstance(data, dict):
-            formatted = self._format_display_string(display_format, data)
+            formatted = self._format_display_string(display_format, data, "review_content")
             self._log(f"{prefix}{formatted}")
             return
 
@@ -307,7 +350,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
                 if prop_type == 'object' and isinstance(value, dict):
                     if prop_display_format:
-                        formatted = self._format_display_string(prop_display_format, value)
+                        formatted = self._format_display_string(prop_display_format, value, f"property:{key}")
                         self._log(f"{prefix}{Colors.CYAN}{display_label}:{Colors.RESET}")
                         self._log(f"{prefix}  {formatted}")
                     else:
@@ -321,7 +364,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                     # Apply display_format if present (for Jinja2 templates like {{ value | replace('\n', ' ') }})
                     display_value = value
                     if prop_display_format:
-                        display_value = self._format_display_string(prop_display_format, value)
+                        display_value = self._format_display_string(prop_display_format, value, f"property:{key}")
 
                     if prop_schema.get('highlight', False):
                         highlight_color = prop_schema.get('highlight_color')
@@ -412,7 +455,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                     if is_selectable and not has_nested_selectable:
                         self._log(f"\n{Colors.YELLOW}{len(selectable_items) + 1}.{Colors.RESET}")
                         if display_format and isinstance(item, dict):
-                            formatted = self._format_display_string(display_format, item)
+                            formatted = self._format_display_string(display_format, item, f"array:{key}[{item_idx}]")
                             self._log(f"  {formatted}")
                         else:
                             self._display_schema_fields(item, items_schema, indent=1)
@@ -466,7 +509,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                         label = item.get('label') or item.get('name', '')
 
                     if display_format and isinstance(item, dict):
-                        formatted = self._format_display_string(display_format, item)
+                        formatted = self._format_display_string(display_format, item, f"array_item[{idx}]")
                         self._log(f"{addon_color}{len(selectable_items) + 1}. {formatted}{addon_suffix}{reset}")
                     elif label:
                         self._log(f"{addon_color}{len(selectable_items) + 1}. {label}{addon_suffix}{reset}")
@@ -525,7 +568,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                     item_num = start_number + len(selectable_items)
                     self._log(f"  {Colors.YELLOW}{item_num}.{Colors.RESET}")
                     if display_format and isinstance(child_item, dict):
-                        formatted = self._format_display_string(display_format, child_item)
+                        formatted = self._format_display_string(display_format, child_item, f"nested:{key}[{child_idx}]")
                         self._log(f"    {formatted}")
                     else:
                         self._display_schema_fields(child_item, items_schema, indent=2)
