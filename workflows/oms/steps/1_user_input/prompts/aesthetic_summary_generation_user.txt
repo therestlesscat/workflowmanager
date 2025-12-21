@@ -1,0 +1,3 @@
+Generate summaries for the aesthetic concepts and ideas provided in the JSON data above.
+
+Each item has an `id` and `content` field. Return a summary for each item, preserving the exact ID.

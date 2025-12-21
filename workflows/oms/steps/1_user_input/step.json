@@ -7623,9 +7623,61 @@
         "provider": "openai"
       },
       "outputs_to_state": {
-        "response": "aesthetic_concepts_response"
+        "response": "aesthetic_concepts_raw"
       },
       "name": "aesthetic_concepts_api"
+    },
+    {
+      "module_id": "api.llm",
+      "inputs": {
+        "ai_config": {},
+        "input": [
+          {
+            "$ref": "prompts/aesthetic_summary_generation_data.txt",
+            "type": "jinja2"
+          },
+          {
+            "$ref": "prompts/aesthetic_summary_generation_user.txt",
+            "type": "text"
+          }
+        ],
+        "output_schema": {
+          "$ref": "schemas/aesthetic_summaries_schema.json",
+          "type": "json"
+        },
+        "system": [
+          {
+            "$ref": "prompts/role_creative_director.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          },
+          {
+            "$ref": "prompts/aesthetic_summary_generation_system.txt",
+            "type": "text",
+            "cache_ttl": 10800
+          }
+        ],
+        "provider": "openai"
+      },
+      "outputs_to_state": {
+        "response": "aesthetic_summaries_response"
+      },
+      "name": "aesthetic_summaries_api"
+    },
+    {
+      "module_id": "transform.enrich",
+      "inputs": {
+        "data": "{{ state.aesthetic_concepts_raw }}",
+        "enrichments": "{{ state.aesthetic_summaries_response.summaries }}",
+        "mapping_schema": {
+          "$ref": "schemas/aesthetic_enrichment_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "enriched_data": "aesthetic_concepts_response"
+      },
+      "name": "enrich_with_summaries"
     },
     {
       "module_id": "history.keyword_history",
