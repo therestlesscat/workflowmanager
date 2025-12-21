@@ -3,6 +3,7 @@ Database Migration Script: Workflow Files Branch Isolation
 
 This script migrates the database to support branch-based file isolation:
 0. Renames 'workflows' collection to 'workflow_runs' (CRITICAL - fixes broken queries)
+0.5. Populates workflow_run_id from workflow_id (for unique index)
 1. Populates missing current_branch_id from branches collection
 2. Adds branch_id to existing workflow_files documents
 3. Creates new indexes for branch_id queries
@@ -68,6 +69,39 @@ def migrate_database(db_name: str, dry_run: bool = False):
             print("   [DRY RUN] Would rename 'workflows' -> 'workflow_runs'")
     else:
         print("   Neither collection exists (will be created on first use)")
+
+    # Step 0.5: Populate workflow_run_id from workflow_id (for unique index)
+    print("\n0.5. Populating workflow_run_id from workflow_id...")
+
+    # Find documents with workflow_id but missing/null workflow_run_id
+    workflows_without_run_id = db.workflow_runs.count_documents({
+        "workflow_id": {"$exists": True},
+        "$or": [
+            {"workflow_run_id": {"$exists": False}},
+            {"workflow_run_id": None}
+        ]
+    })
+
+    if workflows_without_run_id == 0:
+        print("   (already done)")
+    else:
+        print(f"   Found {workflows_without_run_id} documents without workflow_run_id")
+
+        if not dry_run:
+            # Use aggregation pipeline update to copy workflow_id to workflow_run_id
+            result = db.workflow_runs.update_many(
+                {
+                    "workflow_id": {"$exists": True},
+                    "$or": [
+                        {"workflow_run_id": {"$exists": False}},
+                        {"workflow_run_id": None}
+                    ]
+                },
+                [{"$set": {"workflow_run_id": "$workflow_id"}}]
+            )
+            print(f"   Updated {result.modified_count} documents with workflow_run_id")
+        else:
+            print(f"   [DRY RUN] Would copy workflow_id to workflow_run_id for {workflows_without_run_id} documents")
 
     # Step 1: Populate missing current_branch_id from branches collection
     print("\n1. Populating missing current_branch_id in workflow_runs...")
@@ -320,6 +354,7 @@ def migrate_database(db_name: str, dry_run: bool = False):
     print("\n" + "=" * 60)
     print("Migration Summary:")
     print(f"  - workflow_runs: {db.workflow_runs.count_documents({})} documents")
+    print(f"  - workflow_runs with workflow_run_id: {db.workflow_runs.count_documents({'workflow_run_id': {'$exists': True, '$ne': None}})}")
     print(f"  - workflow_runs with current_branch_id: {db.workflow_runs.count_documents({'current_branch_id': {'$exists': True}})}")
     print(f"  - workflow_runs with project_name: {db.workflow_runs.count_documents({'project_name': {'$exists': True}})}")
     print(f"  - workflow_files: {db.workflow_files.count_documents({})} documents")

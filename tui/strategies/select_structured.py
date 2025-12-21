@@ -42,6 +42,9 @@ class SelectFromStructuredStrategy(InteractionStrategy, SchemaRenderMixin, Retry
         display_data = request.display_data or {}
         retryable = display_data.get('retryable')
 
+        # Configure template resolution based on resolver_schema
+        self._set_resolver_context(request.resolver_schema)
+
         # Display title
         self._log("")
         self._log(request.title or request.prompt or "Make a selection")

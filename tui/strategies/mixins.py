@@ -215,9 +215,14 @@ class ColorMixin:
         - {{ state.key }} - access to workflow state (via StateManager)
         - [color:field_name] - color swatch + hex value (pre-processed before Jinja2)
 
+        Note: Resolution is controlled by _should_resolve instance variable.
+        Call _set_resolver_context() before rendering to configure.
+
         On error, returns a helpful error message instead of failing silently.
-        Part of Phase 1: Graceful Template Fallback.
         """
+        # If _should_resolve is False, pass through without resolution
+        if not self._should_resolve:
+            return display_format
         import re
         from jinja2 import Template, UndefinedError
 
@@ -302,7 +307,33 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
     Provides methods to display data according to JSON Schema with display hints.
     Inherits from InputMixin and ColorMixin as it uses their methods.
+
+    Template resolution is controlled by the resolver_schema from InteractionRequest.
+    Call _set_resolver_context() before rendering to configure resolution behavior.
     """
+
+    # Instance variable to track whether templates should be resolved
+    _should_resolve: bool = False
+
+    def _set_resolver_context(self, resolver_schema: Optional[dict]) -> None:
+        """
+        Configure template resolution based on resolver_schema.
+
+        Call this before rendering. Templates in display_format will only be
+        resolved if resolver_schema.properties.schema.resolver == "client".
+
+        If resolver_schema is None, nothing is resolved.
+
+        Args:
+            resolver_schema: The resolver_schema from InteractionRequest
+        """
+        if resolver_schema is None:
+            # No resolver_schema means nothing to resolve
+            self._should_resolve = False
+        else:
+            properties = resolver_schema.get('properties', {})
+            schema_config = properties.get('schema', {})
+            self._should_resolve = schema_config.get('resolver') == 'client'
 
     def _display_review_content(self, data: Any, schema: dict, indent: int = 0) -> None:
         """Recursively display content for review mode using schema."""
@@ -496,6 +527,12 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
             is_selectable = schema.get('selectable', False)
             display_format = schema.get('display_format') or items_schema.get('display_format')
             array_data = data if isinstance(data, list) else []
+
+            # DEBUG: Log schema and data info
+            _logger.debug(f"[SCHEMA] type=array, selectable={is_selectable}, display_format={display_format}")
+            _logger.debug(f"[DATA] array_data type={type(array_data)}, len={len(array_data) if isinstance(array_data, list) else 'N/A'}")
+            if array_data and len(array_data) > 0:
+                _logger.debug(f"[DATA] first item: {array_data[0]}")
 
             for idx, item in enumerate(array_data):
                 if is_selectable:

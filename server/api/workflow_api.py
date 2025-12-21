@@ -82,6 +82,10 @@ processor: Optional[WorkflowProcessor] = None
 # Using threading.Event because cancellation signal crosses from async to sync threads
 active_streams: Dict[str, threading.Event] = {}
 
+# Active state streams - for state polling cancellation
+# Maps stream_key -> {last_state_hash, cancel_event}
+active_state_streams: Dict[str, Dict] = {}
+
 
 @app.on_event("startup")
 async def startup():
@@ -98,10 +102,32 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    """Close database connection on shutdown"""
+    """Close all active connections and database on shutdown"""
     global db
+
+    # Signal all active SSE streams to close
+    logger.info(f"[SHUTDOWN] Closing {len(active_streams)} workflow streams and {len(active_state_streams)} state streams...")
+
+    # Cancel workflow execution streams
+    for workflow_id, cancel_event in list(active_streams.items()):
+        logger.info(f"[SHUTDOWN] Cancelling stream for workflow {workflow_id[:8]}...")
+        cancel_event.set()
+
+    # Cancel state streams
+    for stream_key, stream_info in list(active_state_streams.items()):
+        cancel_event = stream_info.get("cancel_event")
+        if cancel_event:
+            logger.info(f"[SHUTDOWN] Cancelling state stream {stream_key[:16]}...")
+            cancel_event.set()
+
+    # Give streams a moment to clean up
+    await asyncio.sleep(0.5)
+
+    # Close database connection
     if db:
         db.close()
+
+    logger.info("[SHUTDOWN] Server shutdown complete")
 
 
 # =============================================================================
@@ -172,7 +198,7 @@ async def start_workflow(
     - If version changed: status=created with version_diff for confirmation
     """
     start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, workflow={request.workflow_name}, force_new={request.force_new}, user_id={user_id}")
+    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, force_new={request.force_new}, user_id={user_id}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -266,7 +292,7 @@ async def confirm_workflow_start(
     The workflow will be started with the new version.
     """
     start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start/confirm - project={request.project_name}, workflow={request.workflow_name}, user_id={user_id}")
+    logger.info(f"[API REQUEST] POST /workflow/start/confirm - project={request.project_name}, force_new={request.force_new}, user_id={user_id}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -563,11 +589,6 @@ async def cancel_workflow(workflow_id: str):
 # =============================================================================
 # State Streaming Endpoints
 # =============================================================================
-
-# Track active state stream connections for incremental updates
-# Maps workflow_id -> {"last_state_hash": str, "cancel_event": threading.Event}
-active_state_streams: Dict[str, Dict] = {}
-
 
 @router.get("/{workflow_id}/state")
 async def get_workflow_state(workflow_id: str):

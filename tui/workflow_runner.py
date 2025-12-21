@@ -251,8 +251,16 @@ def create_workflow_zip(
     zip_buffer = io.BytesIO()
     files_added = 0
 
+    # Windows reserved device names that cause path issues
+    windows_reserved = {'con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4',
+                        'com5', 'com6', 'com7', 'com8', 'com9', 'lpt1', 'lpt2',
+                        'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9'}
+
     with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
         for root, dirs, files in os.walk(workflow_dir):
+            # Filter out Windows reserved device names (they cause path issues)
+            dirs[:] = [d for d in dirs if d.lower() not in windows_reserved]
+
             # Filter directories based on ignore patterns
             rel_root = os.path.relpath(root, workflow_dir)
             dirs[:] = [d for d in dirs
@@ -262,6 +270,11 @@ def create_workflow_zip(
                        )]
 
             for file in files:
+                # Skip Windows reserved device names
+                if file.lower() in windows_reserved:
+                    _logger.warning(f"Skipping Windows reserved name: {file}")
+                    continue
+
                 file_path = os.path.join(root, file)
                 # Calculate relative path from workflow_dir
                 arcname = os.path.relpath(file_path, workflow_dir).replace('\\', '/')
@@ -869,7 +882,8 @@ def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
         default_value=data.get("default_value", ""),
         allow_empty=data.get("allow_empty", False),
         context=data.get("context", {}),
-        extra_options=extra_options
+        extra_options=extra_options,
+        resolver_schema=data.get("resolver_schema")
     )
 
 

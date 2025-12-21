@@ -79,6 +79,9 @@ class ApiInteractionRequest(BaseModel):
     context: Dict[str, Any] = Field(default_factory=dict)
     extra_options: List[ApiSelectOption] = Field(default_factory=list)
 
+    # Schema for client-side resolution
+    resolver_schema: Optional[Dict[str, Any]] = None
+
 
 class WorkflowProgress(BaseModel):
     """Progress information"""

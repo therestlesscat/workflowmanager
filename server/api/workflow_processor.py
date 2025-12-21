@@ -643,8 +643,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 module = self.registry.get_module(module_id)
                 raw_inputs = module_config.get('inputs', {}).copy()
 
-                # Resolve inputs
-                resolved_inputs = resolver.resolve(raw_inputs, module_outputs)
+                # Extract resolver_schema before resolution (resolver strips it from result)
+                resolver_schema = raw_inputs.get('resolver_schema')
+
+                # Resolve inputs - resolver looks for embedded resolver_schema inside inputs
+                resolved_inputs = resolver.resolve_with_schema(raw_inputs, module_outputs)
 
                 # Validate inputs
                 is_valid, error_msg = module.validate_inputs(resolved_inputs)
@@ -660,9 +663,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     # Pass addon configs if module supports them
                     if hasattr(module, 'set_addon_configs'):
                         addon_configs = module_config.get('addons', [])
-                        # Resolve Jinja2 expressions in addon configs
-                        resolved_addon_configs = resolver.resolve(addon_configs, module_outputs)
-                        module.set_addon_configs(resolved_addon_configs)
+                        # Addons use their own template syntax ({label}), not Jinja2 - pass through unchanged
+                        module.set_addon_configs(addon_configs)
 
                     # Get interaction request
                     interaction_request = module.get_interaction_request(resolved_inputs, context)
@@ -670,6 +672,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     # Store interaction requested event with resolved_inputs for later use
                     request_data = self._serialize_interaction_request(interaction_request)
                     request_data['_resolved_inputs'] = resolved_inputs
+                    # Include resolver_schema so TUI knows which fields to resolve client-side
+                    if resolver_schema:
+                        request_data['resolver_schema'] = resolver_schema
                     self.db.store_event(
                         workflow_id=workflow_id,
                         event_type=DbEventType.INTERACTION_REQUESTED,
@@ -841,9 +846,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Pass addon configs if module supports them (needed for on_selection callbacks)
             if hasattr(module, 'set_addon_configs'):
                 addon_configs = module_config.get('addons', [])
-                # Resolve Jinja2 expressions in addon configs
-                resolved_addon_configs = resolver.resolve(addon_configs, module_outputs)
-                module.set_addon_configs(resolved_addon_configs)
+                # Addons use their own template syntax ({label}), not Jinja2 - pass through unchanged
+                module.set_addon_configs(addon_configs)
 
             tc2 = time.time()
             # Use stored resolved_inputs from when interaction was first requested
@@ -855,7 +859,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             else:
                 # Fallback to re-resolving (for backwards compatibility with old events)
                 raw_inputs = module_config.get('inputs', {}).copy()
-                resolved_inputs = resolver.resolve(raw_inputs, module_outputs)
+                resolved_inputs = resolver.resolve_with_schema(raw_inputs, module_outputs)
                 self.logger.info(f"[TIMING]   resolve_inputs (fallback): {(time.time()-tc2)*1000:.0f}ms")
 
             # Convert response to engine format

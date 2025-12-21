@@ -6,6 +6,14 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "schema": { "resolver": "client" },
+            "prompt": { "resolver": "server" }
+          }
+        },
         "prompt": "Select video duration",
         "data": [
           {

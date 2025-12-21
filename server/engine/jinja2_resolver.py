@@ -83,26 +83,119 @@ class Jinja2Resolver:
             lstrip_blocks=False
         )
 
-    def resolve(self, value: Any, module_outputs: Dict[str, Any] = None) -> Any:
+    def resolve_with_schema(
+        self,
+        value: Dict[str, Any],
+        module_outputs: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """
-        Recursively resolve Jinja2 expressions in parameter values.
+        Resolve inputs according to embedded resolver_schema.
+
+        Looks for resolver_schema field inside value to determine resolution behavior.
+        - Fields with resolver: "server" are resolved by this method
+        - Fields with resolver: "client" pass through for TUI to resolve
+        - Fields not in schema inherit from parent (if parent was resolved)
+
+        The resolver_schema field itself is removed from the result.
 
         Args:
-            value: Value to resolve (can be string, dict, list, or primitive)
-            module_outputs: Dictionary of outputs from previous modules in current step
+            value: Input dictionary to resolve (may contain resolver_schema)
+            module_outputs: Dictionary of outputs from previous modules
 
         Returns:
-            Resolved value with all Jinja2 expressions evaluated
+            Dictionary with server fields resolved, resolver_schema removed
         """
         if module_outputs is None:
             module_outputs = {}
 
+        return self._resolve_object(value, module_outputs, parent_resolved=False)
+
+    def _resolve_object(
+        self,
+        value: Any,
+        module_outputs: Dict[str, Any],
+        parent_resolved: bool
+    ) -> Any:
+        """
+        Recursively resolve an object, checking for embedded resolver_schema.
+
+        Args:
+            value: Value to resolve
+            module_outputs: Module outputs for Jinja2 context
+            parent_resolved: Whether parent field was marked for resolution
+        """
+        if not isinstance(value, dict):
+            # For non-dict values, resolve if parent was resolved
+            if parent_resolved and isinstance(value, str):
+                return self._resolve_string(value, module_outputs)
+            return value
+
+        # Check for embedded resolver_schema
+        resolver_schema = value.get('resolver_schema')
+        schema_properties = resolver_schema.get('properties', {}) if resolver_schema else {}
+
+        result = {}
+        for key, val in value.items():
+            # Skip resolver_schema itself - don't include in result
+            if key == 'resolver_schema':
+                continue
+
+            field_schema = schema_properties.get(key, {})
+            resolver_type = field_schema.get('resolver')
+
+            if resolver_type == 'server':
+                # Server-resolved: resolve recursively with parent_resolved=True
+                result[key] = self._resolve_field(val, module_outputs, parent_resolved=True)
+            elif resolver_type == 'client':
+                # Client-resolved: pass through unchanged
+                result[key] = val
+            elif parent_resolved:
+                # No resolver_schema for this field but parent was resolved - inherit
+                result[key] = self._resolve_field(val, module_outputs, parent_resolved=True)
+            else:
+                # Not in schema and parent not resolved - pass through
+                result[key] = val
+
+        return result
+
+    def _resolve_field(
+        self,
+        value: Any,
+        module_outputs: Dict[str, Any],
+        parent_resolved: bool
+    ) -> Any:
+        """
+        Resolve a field value based on parent resolution status.
+
+        Args:
+            value: Field value to resolve
+            module_outputs: Module outputs for Jinja2 context
+            parent_resolved: Whether to resolve this field
+        """
+        if isinstance(value, str):
+            return self._resolve_string(value, module_outputs) if parent_resolved else value
+        elif isinstance(value, dict):
+            return self._resolve_object(value, module_outputs, parent_resolved)
+        elif isinstance(value, list):
+            return [self._resolve_field(item, module_outputs, parent_resolved) for item in value]
+        else:
+            return value
+
+    def resolve_value(self, value: Any, module_outputs: Dict[str, Any] = None) -> Any:
+        """
+        Recursively resolve all Jinja2 expressions in a value.
+
+        Use this for values that should always be fully resolved (e.g., addons).
+        For module inputs, use resolve_with_schema() instead.
+        """
+        if module_outputs is None:
+            module_outputs = {}
         if isinstance(value, str):
             return self._resolve_string(value, module_outputs)
         elif isinstance(value, dict):
-            return {k: self.resolve(v, module_outputs) for k, v in value.items()}
+            return {k: self.resolve_value(v, module_outputs) for k, v in value.items()}
         elif isinstance(value, list):
-            return [self.resolve(item, module_outputs) for item in value]
+            return [self.resolve_value(item, module_outputs) for item in value]
         else:
             # Primitive types pass through
             return value
@@ -114,6 +207,9 @@ class Jinja2Resolver:
         Handles:
         1. Pure Jinja2 expression: "{{ state.key }}" -> returns actual value (any type)
         2. Mixed content: "Hello {{ state.name }}!" -> interpolated string
+
+        Note: Display templates (for TUI rendering) should be marked as resolver: "client"
+        in the resolver_schema so they are not passed to this method.
         """
         # Check if string contains any Jinja2 expressions
         if '{{' not in value and '{%' not in value:

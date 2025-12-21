@@ -26,6 +26,9 @@ class ReviewGroupedStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMix
             schema = display_data.get('schema', {})
             retryable = display_data.get('retryable')
 
+            # Configure template resolution based on resolver_schema
+            self._set_resolver_context(request.resolver_schema)
+
             # Find the root data and schema for groups
             root_data = data
             root_schema = schema

@@ -84,6 +84,10 @@ class InteractionRequest:
     # Additional options (jump back, retry, etc.)
     extra_options: List[SelectOption] = field(default_factory=list)
 
+    # Schema specifying which fields TUI should resolve with item-level data
+    # Format: {"type": "object", "properties": {"field": {"resolver": "client"}}}
+    resolver_schema: Optional[Dict[str, Any]] = None
+
 
 @dataclass
 class InteractionResponse:
