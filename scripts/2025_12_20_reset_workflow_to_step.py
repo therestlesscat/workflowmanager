@@ -836,6 +836,32 @@ def execute_reset_module(
     if total_tokens_deleted > 0:
         print(f"  Deleted {total_tokens_deleted} token records")
 
+    # 5.5 Clean up orphan events (extra step_started, stale interactions from buggy resumes)
+    # Find the last valid module_completed event for the module before reset point
+    if reset_module_index > 0:
+        previous_module_name = modules[reset_module_index - 1]["name"]
+        last_valid_event = db.events.find_one(
+            {
+                "workflow_id": workflow_id,
+                "branch_id": reset_branch_id,
+                "step_id": reset_step_id,
+                "module_name": previous_module_name,
+                "event_type": "module_completed"
+            },
+            sort=[("event_id", -1)]
+        )
+        if last_valid_event:
+            cutoff_event_id = last_valid_event["event_id"]
+            # Delete all events after this cutoff
+            result = db.events.delete_many({
+                "workflow_id": workflow_id,
+                "branch_id": reset_branch_id,
+                "event_id": {"$gt": cutoff_event_id}
+            })
+            if result.deleted_count > 0:
+                print(f"  Deleted {result.deleted_count} orphan events (stale step_started/interactions)")
+                total_events_deleted += result.deleted_count
+
     # 6. Update workflow status - set to the module BEFORE the reset point
     step_name = step_short_names[reset_step_num - 1] if reset_step_num <= len(step_short_names) else reset_step_id
 
