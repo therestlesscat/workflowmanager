@@ -8,7 +8,7 @@ avoiding code duplication while maintaining the Strategy pattern.
 import logging
 from typing import Any, List, Optional
 from ..colors import Colors
-from ..template_validator import TemplateValidator
+from shared.template_validator import TemplateValidator
 
 _logger = logging.getLogger(__name__)
 

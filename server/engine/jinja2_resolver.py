@@ -3,12 +3,19 @@ Jinja2 Parameter Resolver - Resolves parameter references using Jinja2 templatin
 
 Uses Jinja2's native {{ state.key }} syntax for all parameter references.
 Supports complex expressions including array indexing with dynamic indices.
+
+Part of Phase 1: Graceful Template Fallback - logs warnings for missing state keys.
+See: architecture/2025_12_17_workflow_state_validation_proposal.md
 """
 
 import os
 import json
+import logging
 from typing import Dict, Any
 from jinja2 import Environment, BaseLoader, TemplateSyntaxError, UndefinedError, Undefined
+from shared.template_validator import TemplateValidator
+
+_logger = logging.getLogger(__name__)
 
 
 class SilentUndefined(Undefined):
@@ -63,6 +70,9 @@ class Jinja2Resolver:
         self.config = config or {}
         self._file_cache = {}
 
+        # Template validator for logging warnings about missing state keys
+        self._validator = TemplateValidator()
+
         # Create Jinja2 environment
         # Note: trim_blocks and lstrip_blocks are False to preserve newlines in templates
         self._env = Environment(
@@ -101,7 +111,7 @@ class Jinja2Resolver:
             # Primitive types pass through
             return value
 
-    def _resolve_string(self, value: str, module_outputs: Dict[str, Any]) -> Any:
+    def _resolve_string(self, value: str, module_outputs: Dict[str, Any], location: str = "unknown") -> Any:
         """
         Resolve a string with Jinja2 expressions.
 
@@ -115,6 +125,9 @@ class Jinja2Resolver:
 
         # Build template context
         context = self._build_context(module_outputs)
+
+        # Log warnings for missing state references (Phase 1: Graceful Template Fallback)
+        self._validator.log_missing_refs(value, context, location)
 
         # Check if this is a pure expression (just {{ expr }})
         stripped = value.strip()
@@ -262,6 +275,9 @@ class Jinja2Resolver:
         if template_data:
             resolved_data = self.resolve(template_data, module_outputs)
             context.update(resolved_data)
+
+        # Log warnings for missing state references (Phase 1: Graceful Template Fallback)
+        self._validator.log_missing_refs(template_content, context, f"template:{ref_path}")
 
         try:
             template = self._env.from_string(template_content)

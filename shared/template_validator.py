@@ -4,6 +4,8 @@ Template Validator for Jinja2 Templates
 Validates Jinja2 templates against available context before rendering.
 Provides detailed error messages when templates reference missing variables.
 
+This module is shared between server and TUI components.
+
 Part of Phase 1: Graceful Template Fallback
 See: architecture/2025_12_17_workflow_state_validation_proposal.md
 """
@@ -40,6 +42,10 @@ class TemplateValidator:
     Provides pre-render validation to catch missing variables before
     the template is rendered, giving helpful error messages instead
     of silent failures.
+
+    Used by:
+    - TUI: mixins.py for display_format rendering
+    - Server: jinja2_resolver.py for module input resolution
     """
 
     def validate_template(
