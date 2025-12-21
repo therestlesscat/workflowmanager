@@ -13,7 +13,8 @@ import logging
 import time
 import threading
 import queue
-from typing import Dict, Any, Optional, Tuple
+import difflib
+from typing import Dict, Any, Optional, Tuple, List
 
 from contracts import (
     InteractionType,
@@ -30,6 +31,126 @@ _logger = logging.getLogger(__name__)
 # Add TRACE log level (below DEBUG)
 TRACE = 5
 logging.addLevelName(TRACE, "TRACE")
+
+
+# ============================================================================
+# Diff Display Helpers
+# ============================================================================
+
+def _format_diff_value(value: Any, max_length: int = 80) -> str:
+    """Format a value for display, truncating if needed."""
+    if value is None:
+        return "(none)"
+    if isinstance(value, str):
+        if len(value) > max_length:
+            return f"{value[:max_length]}..."
+        return value
+    if isinstance(value, (dict, list)):
+        s = json.dumps(value, indent=2)
+        lines = s.split('\n')
+        if len(lines) > 5:
+            return '\n'.join(lines[:5]) + '\n...'
+        return s
+    return str(value)
+
+
+def _create_inline_text_diff(old_text: str, new_text: str) -> List[str]:
+    """Create inline diff with -/+ markers for text changes."""
+    old_lines = old_text.splitlines(keepends=True)
+    new_lines = new_text.splitlines(keepends=True)
+
+    diff_lines = []
+    differ = difflib.unified_diff(old_lines, new_lines, lineterm='')
+
+    for line in differ:
+        if line.startswith('---') or line.startswith('+++'):
+            continue  # Skip file headers
+        if line.startswith('@@'):
+            diff_lines.append(f"  {Colors.CYAN}{line.rstrip()}{Colors.RESET}")
+        elif line.startswith('-'):
+            diff_lines.append(f"  {Colors.RED}{line.rstrip()}{Colors.RESET}")
+        elif line.startswith('+'):
+            diff_lines.append(f"  {Colors.GREEN}{line.rstrip()}{Colors.RESET}")
+        else:
+            diff_lines.append(f"  {line.rstrip()}")
+
+    return diff_lines
+
+
+def _display_version_diff(diff: Dict[str, Any]) -> None:
+    """Display workflow version diff with inline text diffs."""
+    changes = diff.get("changes", [])
+
+    if not changes:
+        print(f"  {Colors.DIM}No detailed changes{Colors.RESET}")
+        return
+
+    # Group changes by type
+    added = [c for c in changes if c.get("type") == "added"]
+    removed = [c for c in changes if c.get("type") == "removed"]
+    changed = [c for c in changes if c.get("type") == "changed"]
+
+    if added:
+        print(f"\n  {Colors.GREEN}Added ({len(added)}):{Colors.RESET}")
+        for change in added[:20]:  # Limit display
+            path = change.get("path", "?")
+            value = change.get("new_value")
+            print(f"    {Colors.GREEN}+ {path}{Colors.RESET}")
+            if isinstance(value, str) and len(value) < 200:
+                for line in value.split('\n')[:3]:
+                    print(f"      {Colors.DIM}{line[:100]}{Colors.RESET}")
+        if len(added) > 20:
+            print(f"    {Colors.DIM}... and {len(added) - 20} more{Colors.RESET}")
+
+    if removed:
+        print(f"\n  {Colors.RED}Removed ({len(removed)}):{Colors.RESET}")
+        for change in removed[:20]:
+            path = change.get("path", "?")
+            value = change.get("old_value")
+            print(f"    {Colors.RED}- {path}{Colors.RESET}")
+            if isinstance(value, str) and len(value) < 200:
+                for line in value.split('\n')[:3]:
+                    print(f"      {Colors.DIM}{line[:100]}{Colors.RESET}")
+        if len(removed) > 20:
+            print(f"    {Colors.DIM}... and {len(removed) - 20} more{Colors.RESET}")
+
+    if changed:
+        print(f"\n  {Colors.YELLOW}Changed ({len(changed)}):{Colors.RESET}")
+        for change in changed[:30]:  # Limit display
+            path = change.get("path", "?")
+            old_val = change.get("old_value")
+            new_val = change.get("new_value")
+
+            print(f"    {Colors.YELLOW}~ {path}{Colors.RESET}")
+
+            # For string values, show inline diff
+            if isinstance(old_val, str) and isinstance(new_val, str):
+                if len(old_val) < 1000 and len(new_val) < 1000:
+                    diff_lines = _create_inline_text_diff(old_val, new_val)
+                    if diff_lines:
+                        for line in diff_lines[:10]:
+                            print(line)
+                        if len(diff_lines) > 10:
+                            print(f"      {Colors.DIM}... ({len(diff_lines) - 10} more lines){Colors.RESET}")
+                    else:
+                        # No line-by-line diff, show values
+                        print(f"      {Colors.RED}- {old_val[:80]}{'...' if len(old_val) > 80 else ''}{Colors.RESET}")
+                        print(f"      {Colors.GREEN}+ {new_val[:80]}{'...' if len(new_val) > 80 else ''}{Colors.RESET}")
+                else:
+                    print(f"      {Colors.DIM}(large text, {len(old_val)} -> {len(new_val)} chars){Colors.RESET}")
+            else:
+                # For non-strings, show old/new values
+                old_str = _format_diff_value(old_val, 60)
+                new_str = _format_diff_value(new_val, 60)
+                if '\n' in old_str or '\n' in new_str:
+                    print(f"      {Colors.RED}- {old_str.split(chr(10))[0]}{Colors.RESET}")
+                    print(f"      {Colors.GREEN}+ {new_str.split(chr(10))[0]}{Colors.RESET}")
+                else:
+                    print(f"      {Colors.RED}- {old_str}{Colors.RESET}")
+                    print(f"      {Colors.GREEN}+ {new_str}{Colors.RESET}")
+
+        if len(changed) > 30:
+            print(f"    {Colors.DIM}... and {len(changed) - 30} more changes{Colors.RESET}")
 
 
 # ============================================================================
@@ -891,20 +1012,12 @@ def run_workflow_http(
             print("=" * 80)
 
             diff = result_data.get("version_diff", {})
-            details = diff.get("details", diff)  # Support both nested and flat structure
 
             if diff.get("summary"):
-                print(f"  {diff['summary']}")
-                print()
+                print(f"  {Colors.BOLD}{diff['summary']}{Colors.RESET}")
 
-            if details.get("added_steps"):
-                print(f"  Added steps: {', '.join(details['added_steps'])}")
-            if details.get("removed_steps"):
-                print(f"  Removed steps: {', '.join(details['removed_steps'])}")
-            if details.get("modified_steps"):
-                print(f"  Modified steps: {', '.join(details['modified_steps'])}")
-            if details.get("config_changed"):
-                print("  Config changed: Yes")
+            # Display detailed diff with inline text diffs
+            _display_version_diff(diff)
 
             print()
             while True:

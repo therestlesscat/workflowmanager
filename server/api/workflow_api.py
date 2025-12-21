@@ -32,6 +32,7 @@ _engine_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _engine_dir not in sys.path:
     sys.path.insert(0, _engine_dir)
 from engine.workflow_resolver import WorkflowResolver
+from .workflow_diff import compute_workflow_diff
 
 # Configure logger for API
 logger = logging.getLogger('workflow.api')
@@ -204,7 +205,7 @@ async def start_workflow(
     if existing_version and existing_version.get("content_hash") != content_hash:
         # Different version exists - compute diff and return for confirmation
         old_workflow = existing_version.get("resolved_workflow", {})
-        diff = _compute_workflow_diff(old_workflow, resolved_workflow)
+        diff = compute_workflow_diff(old_workflow, resolved_workflow)
 
         logger.info(f"[WORKFLOW] Version change detected: {diff['summary']}")
 
@@ -1235,81 +1236,6 @@ def _resolve_workflow_from_content(
 
     else:
         raise ValueError(f"workflow_content must be string (base64 zip) or dict, got {type(workflow_content).__name__}")
-
-
-def _compute_workflow_diff(
-    old_workflow: Dict[str, Any],
-    new_workflow: Dict[str, Any]
-) -> Dict[str, Any]:
-    """
-    Compute differences between two workflow versions.
-
-    Returns a summary of changes suitable for display to the user.
-
-    Args:
-        old_workflow: Previous workflow version
-        new_workflow: New workflow version
-
-    Returns:
-        Dict with change summary:
-        {
-            "has_changes": True/False,
-            "summary": "Brief description of changes",
-            "details": {
-                "added_steps": [...],
-                "removed_steps": [...],
-                "modified_steps": [...],
-                "config_changed": True/False
-            }
-        }
-    """
-    details = {
-        "added_steps": [],
-        "removed_steps": [],
-        "modified_steps": [],
-        "config_changed": False
-    }
-
-    # Compare steps
-    old_steps = {s.get("step_id") or s.get("id"): s for s in old_workflow.get("steps", [])}
-    new_steps = {s.get("step_id") or s.get("id"): s for s in new_workflow.get("steps", [])}
-
-    for step_id in set(old_steps.keys()) | set(new_steps.keys()):
-        if step_id not in old_steps:
-            details["added_steps"].append(step_id)
-        elif step_id not in new_steps:
-            details["removed_steps"].append(step_id)
-        else:
-            # Check if step content differs
-            old_json = json.dumps(old_steps[step_id], sort_keys=True)
-            new_json = json.dumps(new_steps[step_id], sort_keys=True)
-            if old_json != new_json:
-                details["modified_steps"].append(step_id)
-
-    # Compare config
-    old_config = json.dumps(old_workflow.get("config", {}), sort_keys=True)
-    new_config = json.dumps(new_workflow.get("config", {}), sort_keys=True)
-    details["config_changed"] = old_config != new_config
-
-    # Build summary
-    changes = []
-    if details["added_steps"]:
-        changes.append(f"Added {len(details['added_steps'])} step(s)")
-    if details["removed_steps"]:
-        changes.append(f"Removed {len(details['removed_steps'])} step(s)")
-    if details["modified_steps"]:
-        changes.append(f"Modified {len(details['modified_steps'])} step(s)")
-    if details["config_changed"]:
-        changes.append("Config changed")
-
-    has_changes = bool(changes)
-    summary = "; ".join(changes) if changes else "No changes detected"
-
-    return {
-        "has_changes": has_changes,
-        "summary": summary,
-        "details": details
-    }
 
 
 def _summarize_response(response) -> str:
