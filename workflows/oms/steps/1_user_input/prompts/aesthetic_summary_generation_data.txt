@@ -1,0 +1,8 @@
+{% set items = [] -%}
+{% for aesthetic in state.aesthetic_concepts_raw.aesthetic_concepts -%}
+{% set _ = items.append({'id': aesthetic.id, 'content': aesthetic.aesthetic_description ~ ' ' ~ aesthetic.aesthetic_emotional_summary}) -%}
+{% for idea in aesthetic.ideas -%}
+{% set _ = items.append({'id': idea.id, 'content': idea.visual_description ~ ' ' ~ idea.emotional_summary}) -%}
+{% endfor -%}
+{% endfor -%}
+{{ items | tojson }}

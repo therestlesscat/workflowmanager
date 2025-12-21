@@ -6,6 +6,10 @@
       "items": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this aesthetic (e.g., '1', '2', '3')"
+          },
           "aesthetic_title": {
             "type": "string",
             "description": "Creative title for this aesthetic"
@@ -17,10 +21,6 @@
           "aesthetic_emotional_summary": {
             "type": "string",
             "description": "CRITICAL: Emotional tone and feeling. Write this SECOND - captures the mood and resonance."
-          },
-          "aesthetic_quick_summary": {
-            "type": "string",
-            "description": "DERIVED SUMMARY: 1-2 sentences that MUST faithfully condense aesthetic_description + aesthetic_emotional_summary. Must include: primary setting, core visual hook, and dominant emotion. Not an independent generation."
           },
           "aesthetic_keywords": {
             "type": "array",
@@ -80,6 +80,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique identifier for this idea (e.g., '1_1', '1_2', '2_1')"
+                },
                 "title": {
                   "type": "string",
                   "description": "Scene title"
@@ -91,10 +95,6 @@
                 "emotional_summary": {
                   "type": "string",
                   "description": "CRITICAL: Emotional tone and resonance. Write this SECOND - captures how the scene feels."
-                },
-                "idea_quick_summary": {
-                  "type": "string",
-                  "description": "DERIVED SUMMARY: 1-2 sentences that MUST faithfully condense visual_description + emotional_summary. Must include: key scene elements, primary focal point, and emotional resonance. Not an independent generation."
                 },
                 "idea_keywords": {
                   "type": "array",
@@ -148,10 +148,10 @@
                 }
               },
               "required": [
+                "id",
                 "title",
                 "visual_description",
                 "emotional_summary",
-                "idea_quick_summary",
                 "idea_keywords",
                 "camera_framing",
                 "lighting_palette",
@@ -163,10 +163,10 @@
           }
         },
         "required": [
+          "id",
           "aesthetic_title",
           "aesthetic_description",
           "aesthetic_emotional_summary",
-          "aesthetic_quick_summary",
           "aesthetic_keywords",
           "aesthetic_id",
           "has_person",

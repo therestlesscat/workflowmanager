@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "aesthetic_concepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "aesthetic_quick_summary": {
+            "type": "enrichment_map",
+            "document_data_id_field": "id",
+            "enrichment_data_id_field": "id",
+            "source_field": "generated_summary"
+          },
+          "ideas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idea_quick_summary": {
+                  "type": "enrichment_map",
+                  "document_data_id_field": "id",
+                  "enrichment_data_id_field": "id",
+                  "source_field": "generated_summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

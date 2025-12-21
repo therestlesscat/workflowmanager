@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "summaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The exact ID from the input item"
+          },
+          "generated_summary": {
+            "type": "string",
+            "description": "Brief 2-3 sentence summary of the content"
+          }
+        },
+        "required": ["id", "generated_summary"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["summaries"],
+  "additionalProperties": false
+}
