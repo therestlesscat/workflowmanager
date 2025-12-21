@@ -189,10 +189,18 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # Workflow files (stores ws/ folder files)
         self.workflow_files.create_index("file_id", unique=True)
         self.workflow_files.create_index("workflow_run_id")
+        self.workflow_files.create_index("branch_id")
         self.workflow_files.create_index([
             ("workflow_run_id", ASCENDING),
+            ("branch_id", ASCENDING),
             ("category", ASCENDING),
             ("group_id", ASCENDING)
+        ])
+        self.workflow_files.create_index([
+            ("workflow_run_id", ASCENDING),
+            ("branch_id", ASCENDING),
+            ("category", ASCENDING),
+            ("filename", ASCENDING)
         ])
         self.workflow_files.create_index([
             ("workflow_run_id", ASCENDING),
@@ -1304,7 +1312,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         filename: str,
         content: Any,
         content_type: str = "text",
-        metadata: Dict[str, Any] = None
+        metadata: Dict[str, Any] = None,
+        branch_id: str = None
     ) -> str:
         """
         Store a file in the workflow_files collection.
@@ -1317,6 +1326,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             content: File content (string for text, dict for json)
             content_type: "json" or "text"
             metadata: Additional metadata (step_id, provider, file_role, etc.)
+            branch_id: Branch ID for file isolation (prevents overwrites on retry/jump)
 
         Returns:
             file_id of the stored file
@@ -1326,6 +1336,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         doc = {
             "file_id": file_id,
             "workflow_run_id": workflow_run_id,
+            "branch_id": branch_id,  # For file isolation across branches
             "category": category,
             "group_id": group_id,
             "filename": filename,
@@ -1342,7 +1353,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self,
         workflow_run_id: str,
         category: str = None,
-        group_id: str = None
+        group_id: str = None,
+        branch_id: str = None
     ) -> List[Dict[str, Any]]:
         """
         Get files for a workflow run.
@@ -1351,6 +1363,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             workflow_run_id: The workflow run ID
             category: Optional filter by category
             group_id: Optional filter by group (e.g., API call directory)
+            branch_id: Optional filter by branch (for isolated file access)
 
         Returns:
             List of file documents
@@ -1360,6 +1373,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             query["category"] = category
         if group_id:
             query["group_id"] = group_id
+        if branch_id:
+            query["branch_id"] = branch_id
 
         return list(self.workflow_files.find(query).sort("created_at", ASCENDING))
 
@@ -1372,7 +1387,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         workflow_run_id: str,
         filename: str,
         category: str = None,
-        group_id: str = None
+        group_id: str = None,
+        branch_id: str = None
     ) -> Optional[Dict[str, Any]]:
         """
         Get a file by filename within a workflow run.
@@ -1382,6 +1398,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             filename: The filename to search for
             category: Optional filter by category
             group_id: Optional filter by group
+            branch_id: Optional filter by branch (for isolated file access)
 
         Returns:
             File document or None if not found
@@ -1391,6 +1408,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             query["category"] = category
         if group_id:
             query["group_id"] = group_id
+        if branch_id:
+            query["branch_id"] = branch_id
 
         # Return the most recent if multiple exist
         return self.workflow_files.find_one(query, sort=[("created_at", -1)])

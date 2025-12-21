@@ -115,7 +115,8 @@ class SaveJSONModule(ExecutableModule):
                 metadata={
                     "step_id": getattr(context, 'step_id', None),
                     "target_path": target_path
-                }
+                },
+                branch_id=getattr(context, 'branch_id', None)
             )
 
             context.logger.info(f"Saved JSON to database: {filename} (file_id={file_id})")

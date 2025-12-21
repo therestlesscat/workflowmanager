@@ -140,6 +140,10 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 {"$set": {"ai_config": ai_config}}
             )
 
+        # Get current branch_id from workflow
+        workflow = self.db.get_workflow(workflow_id)
+        branch_id = workflow.get('current_branch_id', '') if workflow else ''
+
         # Setup services
         # No filesystem access - all outputs go to database
         services = {
@@ -149,6 +153,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
             'user_id': user_id,  # User ID for multi-tenant scoping
+            'branch_id': branch_id,  # Current branch for file isolation
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
@@ -598,6 +603,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_name = services.get('workflow_template_name')
         workflow_template_id = services.get('workflow_template_id')
         user_id = services.get('user_id')
+        branch_id = services.get('branch_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -609,6 +615,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_template_name=workflow_template_name,
             workflow_template_id=workflow_template_id,
             user_id=user_id,
+            branch_id=branch_id,
             logger=self.logger
         )
         context.cancel_event = cancel_event  # For streaming cancellation support
@@ -802,6 +809,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_name = services.get('workflow_template_name')
         workflow_template_id = services.get('workflow_template_id')
         user_id = services.get('user_id')
+        branch_id = services.get('branch_id')
         context = WorkflowExecutionContext(
             workflow_id=workflow_id,
             db=self.db,
@@ -813,6 +821,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_template_name=workflow_template_name,
             workflow_template_id=workflow_template_id,
             user_id=user_id,
+            branch_id=branch_id,
             logger=self.logger
         )
         context.current_module_name = module_name
@@ -1224,7 +1233,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_id = workflow.get('workflow_id', '')
         project_name = workflow.get('project_name', '')
         user_id = workflow.get('user_id', '')
-        self.logger.info(f"[REBUILD] project_name from workflow: {project_name}")
+        branch_id = workflow.get('current_branch_id', '')
+        self.logger.info(f"[REBUILD] project_name from workflow: {project_name}, branch_id: {branch_id}")
 
         # Get workflow_template_name from the resolved workflow definition
         workflow_template_name = workflow_def.get('workflow_id')
@@ -1257,6 +1267,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
             'user_id': user_id,  # User ID for multi-tenant scoping
+            'branch_id': branch_id,  # Current branch for file isolation
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 

@@ -187,6 +187,9 @@ class APICallLogger:
                     params_copy, context, workflow_run_id, group_id, provider, "request"
                 )
 
+            # Get branch_id for file isolation
+            branch_id = getattr(context, 'branch_id', None)
+
             # Store main request document
             context.db.store_workflow_file(
                 workflow_run_id=workflow_run_id,
@@ -200,7 +203,8 @@ class APICallLogger:
                     "provider": provider,
                     "model": model,
                     "file_role": "request"
-                }
+                },
+                branch_id=branch_id
             )
 
             # Save schema if provided and enabled
@@ -216,7 +220,8 @@ class APICallLogger:
                         "step_id": step_id,
                         "provider": provider,
                         "file_role": "schema"
-                    }
+                    },
+                    branch_id=branch_id
                 )
 
             # Save metadata
@@ -232,7 +237,8 @@ class APICallLogger:
                         "step_id": step_id,
                         "provider": provider,
                         "file_role": "metadata"
-                    }
+                    },
+                    branch_id=branch_id
                 )
 
             return group_id
@@ -298,6 +304,9 @@ class APICallLogger:
                     response_dict, ctx, workflow_run_id, group_id, provider, "response"
                 )
 
+            # Get branch_id for file isolation
+            branch_id = getattr(ctx, 'branch_id', None)
+
             # Store response document
             ctx.db.store_workflow_file(
                 workflow_run_id=workflow_run_id,
@@ -310,7 +319,8 @@ class APICallLogger:
                     "step_id": step_id,
                     "provider": provider,
                     "file_role": "response"
-                }
+                },
+                branch_id=branch_id
             )
 
             # Clear current call state
@@ -362,6 +372,9 @@ class APICallLogger:
                 # Determine file role based on data_type
                 file_role = "input" if data_type == "request" else "output"
 
+                # Get branch_id for file isolation
+                branch_id = getattr(context, 'branch_id', None)
+
                 # Store content as separate document
                 context.db.store_workflow_file(
                     workflow_run_id=workflow_run_id,
@@ -374,7 +387,8 @@ class APICallLogger:
                         "step_id": step_id,
                         "provider": provider,
                         "file_role": file_role
-                    }
+                    },
+                    branch_id=branch_id
                 )
 
                 # Replace in data with $ref

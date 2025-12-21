@@ -108,7 +108,8 @@ class LoadJSONModule(ExecutableModule):
                 workflow_run_id=context.workflow_id,
                 filename=filename,
                 category=category,
-                group_id=group_id
+                group_id=group_id,
+                branch_id=getattr(context, 'branch_id', None)
             )
 
             # Check if file exists
