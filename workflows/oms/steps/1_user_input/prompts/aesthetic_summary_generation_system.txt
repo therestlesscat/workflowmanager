@@ -10,7 +10,7 @@ For each item provided, generate a faithful summary that condenses the original 
 
 1. **Faithfulness**: Your summary MUST faithfully represent the original content. Do not add new details, interpretations, or creative embellishments.
 
-2. **Condensation**: Summaries should be 1-2 sentences that capture the essential visual and emotional elements.
+2. **Condensation**: Summaries should be 2-3 sentences that capture the essential visual and emotional elements.
 
 3. **No Paraphrasing**: Do not rewrite or rephrase using different concepts. Extract and condense what is already there.
 
@@ -32,15 +32,15 @@ Return summaries in this format:
 ```json
 {
   "summaries": [
-    {"id": "1", "generated_summary": "Brief 1-2 sentence summary..."},
-    {"id": "1_1", "generated_summary": "Brief 1-2 sentence summary..."}
+    {"id": "1", "generated_summary": "Brief 2-3 sentence summary..."},
+    {"id": "1_1", "generated_summary": "Brief 2-3 sentence summary..."}
   ]
 }
 ```
 
 ## Summary Guidelines
 
-- Keep summaries under 30 words
+- Keep summaries under 50 words
 - Start with the most distinctive visual element
 - Include emotional tone only if central to the concept
 - For aesthetic-level items (single digit IDs): Focus on the defining visual style and atmosphere

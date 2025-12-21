@@ -12,7 +12,7 @@
           },
           "generated_summary": {
             "type": "string",
-            "description": "Brief 1-2 sentence summary of the content"
+            "description": "Brief 2-3 sentence summary of the content"
           }
         },
         "required": ["id", "generated_summary"],

@@ -7645,6 +7645,9 @@
           "$ref": "schemas/aesthetic_summaries_schema.json",
           "type": "json"
         },
+        "metadata": {
+          "step_id": "{{ step.step_id }}"
+        },
         "system": [
           {
             "$ref": "prompts/role_creative_director.txt",
