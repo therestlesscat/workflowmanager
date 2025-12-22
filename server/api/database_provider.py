@@ -442,6 +442,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # Create workflow run with version tracking
         self.workflows.insert_one({
             "workflow_id": workflow_id,
+            "workflow_run_id": workflow_id,  # Same as workflow_id for compatibility
             "user_id": user_id,
             "project_name": project_name,
             "workflow_template_name": workflow_template_name,
