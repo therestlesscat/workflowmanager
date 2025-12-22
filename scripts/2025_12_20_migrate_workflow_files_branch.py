@@ -3,7 +3,8 @@ Database Migration Script: Workflow Files Branch Isolation
 
 This script migrates the database to support branch-based file isolation:
 0. Renames 'workflows' collection to 'workflow_runs' (CRITICAL - fixes broken queries)
-0.5. Populates workflow_run_id from workflow_id (for unique index)
+0.5. Renames workflow_id to workflow_run_id in workflow_runs collection
+0.6. Renames workflow_id to workflow_run_id in other collections (branches, events, tokens, workflow_files)
 1. Populates missing current_branch_id from branches collection
 2. Adds branch_id to existing workflow_files documents
 3. Creates new indexes for branch_id queries
@@ -105,6 +106,45 @@ def migrate_database(db_name: str, dry_run: bool = False):
             print(f"   Removed workflow_id field from {result2.modified_count} documents")
         else:
             print(f"   [DRY RUN] Would rename workflow_id to workflow_run_id for {docs_with_old_field} documents")
+
+    # Step 0.6: Rename workflow_id to workflow_run_id in other collections
+    print("\n0.6. Renaming workflow_id to workflow_run_id in other collections...")
+
+    collections_to_migrate = ["branches", "events", "tokens", "workflow_files"]
+
+    for collection_name in collections_to_migrate:
+        collection = db[collection_name]
+        docs_with_old_field = collection.count_documents({
+            "workflow_id": {"$exists": True}
+        })
+
+        if docs_with_old_field == 0:
+            print(f"   {collection_name}: (already done - no documents have workflow_id field)")
+        else:
+            print(f"   {collection_name}: Found {docs_with_old_field} documents with workflow_id field")
+
+            if not dry_run:
+                # First, copy workflow_id to workflow_run_id where missing
+                result1 = collection.update_many(
+                    {
+                        "workflow_id": {"$exists": True},
+                        "$or": [
+                            {"workflow_run_id": {"$exists": False}},
+                            {"workflow_run_id": None}
+                        ]
+                    },
+                    [{"$set": {"workflow_run_id": "$workflow_id"}}]
+                )
+                print(f"      Copied workflow_id to workflow_run_id for {result1.modified_count} documents")
+
+                # Then, remove the old workflow_id field
+                result2 = collection.update_many(
+                    {"workflow_id": {"$exists": True}},
+                    {"$unset": {"workflow_id": ""}}
+                )
+                print(f"      Removed workflow_id field from {result2.modified_count} documents")
+            else:
+                print(f"      [DRY RUN] Would rename workflow_id to workflow_run_id for {docs_with_old_field} documents")
 
     # Step 1: Populate missing current_branch_id from branches collection
     print("\n1. Populating missing current_branch_id in workflow_runs...")

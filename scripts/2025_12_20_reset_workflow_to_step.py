@@ -250,6 +250,14 @@ def get_branch_tree(db, workflow_run_id: str, step_order: List[str], step_short_
     # Get all branches
     branches = list(db.branches.find({"workflow_run_id": workflow_run_id}))
 
+    # Debug: Show branch count
+    if not branches:
+        # Check if there are events without branch_id
+        total_events = db.events.count_documents({"workflow_run_id": workflow_run_id})
+        events_with_branch = db.events.count_documents({"workflow_run_id": workflow_run_id, "branch_id": {"$exists": True, "$ne": None}})
+        print(f"\nDebug: No branches found in branches collection")
+        print(f"Debug: Total events: {total_events}, Events with branch_id: {events_with_branch}")
+
     # Get current branch
     workflow = db.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
     current_branch_id = workflow.get("current_branch_id") if workflow else None
@@ -368,6 +376,13 @@ def print_branch_tree(tree: Dict[str, Any], step_short_names: List[str]):
     print("WORKFLOW BRANCH HIERARCHY")
     print("=" * 70)
 
+    if not tree["branches"]:
+        print("\n  (No branches found - workflow may need migration)")
+        print("  Run the migration script to add branch_id to events:")
+        print("  py scripts/2025_12_20_migrate_workflow_files_branch.py")
+        print("\n" + "-" * 70)
+        return
+
     for branch in tree["branches"]:
         letter = branch["letter"]
         is_current = branch["is_current"]
@@ -381,6 +396,9 @@ def print_branch_tree(tree: Dict[str, Any], step_short_names: List[str]):
 
         # Print steps
         child_splits = {s["step_num"]: s["child_letter"] for s in branch["child_splits"]}
+
+        if not branch["steps"]:
+            print("        (no events with branch_id - run migration script)")
 
         for step in branch["steps"]:
             step_num = step["step_num"]
