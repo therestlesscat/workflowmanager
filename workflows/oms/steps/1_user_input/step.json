@@ -7674,6 +7674,7 @@
           "type": "object",
           "properties": {
             "input": { "resolver": "server" },
+            "system": { "resolver": "server" },
             "metadata": { "resolver": "server" }
           }
         },
@@ -7697,7 +7698,7 @@
           },
           {
             "$ref": "prompts/aesthetic_concepts_generation_system.txt",
-            "type": "text",
+            "type": "jinja2",
             "cache_ttl": 10800
           }
         ],
