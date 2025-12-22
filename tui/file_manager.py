@@ -209,9 +209,24 @@ class FileManager:
 
         # Write content
         try:
-            if content_type == "json":
-                with open(file_path, 'w', encoding='utf-8') as f:
-                    json.dump(content, f, indent=2, ensure_ascii=False)
+            # Determine if this is JSON content
+            is_json = content_type == "json" or filename.endswith(".json")
+
+            if is_json:
+                # If content is a string, parse it first
+                if isinstance(content, str):
+                    try:
+                        content = json.loads(content)
+                    except json.JSONDecodeError:
+                        pass  # Not valid JSON, write as-is
+
+                # Write with indentation if it's a dict/list
+                if isinstance(content, (dict, list)):
+                    with open(file_path, 'w', encoding='utf-8') as f:
+                        json.dump(content, f, indent=2, ensure_ascii=False)
+                else:
+                    with open(file_path, 'w', encoding='utf-8') as f:
+                        f.write(str(content))
             else:
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(str(content))
