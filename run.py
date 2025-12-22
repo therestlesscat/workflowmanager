@@ -82,6 +82,11 @@ def main():
         default=os.environ.get("WORKFLOW_ACCESS_KEY"),
         help="API access key (or set WORKFLOW_ACCESS_KEY env var)"
     )
+    parser.add_argument(
+        "--project-name",
+        default=None,
+        help="Project name for workflow identification (default: full project folder path)"
+    )
 
     args = parser.parse_args()
 
@@ -135,7 +140,8 @@ def main():
         verbose=args.verbose,
         use_colors=not args.no_color,
         force_new=args.force_new,
-        access_key=args.access_key
+        access_key=args.access_key,
+        project_name=args.project_name
     )
 
     sys.exit(0 if success else 1)

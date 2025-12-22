@@ -9,17 +9,20 @@ Modes:
 3. Orphan mode: Detect and cleanup orphan events/branches
 
 Usage:
-    python scripts/2025_12_20_reset_workflow_to_step.py <project_folder> <db_name> [--mode step|module|orphan]
+    python scripts/2025_12_20_reset_workflow_to_step.py <db_name> [--list] [--project-name <name>] [--mode step|module|orphan]
 
 Examples:
-    # Step mode (default) - reset to a specific step
-    python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db
+    # List mode (recommended) - show recent workflows and pick one
+    python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --list
+
+    # By project name - find workflow by project_name field
+    python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --project-name "D:\\openai\\test\\test53"
 
     # Module mode - reset to a specific module within a step
-    python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
+    python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --list --mode module
 
     # Orphan mode - detect and cleanup orphan events/branches
-    python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode orphan
+    python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --list --mode orphan
 
 The script will show a visual hierarchy like:
     Branch A (root):
@@ -1450,6 +1453,66 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
             print("Invalid option. Enter 1-6, 'a', 'r', or 'q'.")
 
 
+def list_and_select_workflow(db, limit: int = 10) -> Optional[Dict[str, Any]]:
+    """
+    Show list of recent workflows and let user select one.
+
+    Returns selected workflow or None if cancelled.
+    """
+    print("\n" + "=" * 80)
+    print("RECENT WORKFLOWS")
+    print("=" * 80)
+
+    workflows = list(db.workflows.find().sort("updated_at", DESCENDING).limit(limit))
+
+    if not workflows:
+        print("\nNo workflows found in database.")
+        return None
+
+    # Display workflows with index
+    for i, wf in enumerate(workflows, 1):
+        status = wf.get('status', 'unknown')
+        project_name = wf.get('project_name', 'N/A')
+        template = wf.get('workflow_template_name', 'N/A')
+        updated = wf.get('updated_at')
+        if updated:
+            if hasattr(updated, 'strftime'):
+                updated_str = updated.strftime('%Y-%m-%d %H:%M')
+            else:
+                updated_str = str(updated)[:16]
+        else:
+            updated_str = 'N/A'
+        workflow_id = wf.get('workflow_id', 'N/A')
+
+        # Truncate long project names
+        if len(project_name) > 40:
+            project_name = "..." + project_name[-37:]
+
+        print(f"  [{i:2d}] {status:12s} | {template:25s} | {updated_str} | {project_name}")
+
+    print("\n" + "-" * 80)
+    print("Enter number to select workflow, or 'q' to quit:")
+
+    while True:
+        try:
+            user_input = input("> ").strip().lower()
+        except (KeyboardInterrupt, EOFError):
+            print("\nCancelled.")
+            return None
+
+        if user_input == 'q' or user_input == 'quit':
+            return None
+
+        try:
+            idx = int(user_input)
+            if 1 <= idx <= len(workflows):
+                return workflows[idx - 1]
+            else:
+                print(f"Invalid number. Enter 1-{len(workflows)} or 'q' to quit.")
+        except ValueError:
+            print("Invalid input. Enter a number or 'q' to quit.")
+
+
 def main():
     # Parse arguments
     parser = argparse.ArgumentParser(
@@ -1457,24 +1520,29 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # List mode - show recent workflows and pick one
+  python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --list
+
   # Step mode (default) - reset to a specific step
-  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db
+  python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --project-name "D:\\openai\\test\\test53"
 
   # Module mode - reset to a specific module within a step
-  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode module
+  python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --project-name "test53" --mode module
 
   # Orphan mode - detect and cleanup orphan events/branches
-  python scripts/2025_12_20_reset_workflow_to_step.py "D:\\openai\\test\\test53" workflow_db --mode orphan
+  python scripts/2025_12_20_reset_workflow_to_step.py workflow_db --list --mode orphan
         """
     )
-    parser.add_argument("project_folder", help="Path to the project folder")
     parser.add_argument("db_name", help="Database name (e.g., workflow_db)")
+    parser.add_argument("--project-name", dest="project_name",
+                       help="Project name to find workflow (matches project_name field in DB)")
+    parser.add_argument("--list", action="store_true",
+                       help="Show list of recent workflows to select from")
     parser.add_argument("--mode", choices=["step", "module", "orphan"], default="step",
                        help="Mode: 'step' (default), 'module', or 'orphan'")
 
     args = parser.parse_args()
 
-    project_folder = args.project_folder
     db_name = args.db_name
     mode = args.mode
 
@@ -1483,27 +1551,45 @@ Examples:
     db = client[db_name]
 
     print(f"\nConnected to database: {db_name}")
-    print(f"Project folder: {project_folder}")
     print(f"Mode: {mode}")
 
-    # Find workflow
-    workflow = find_workflow_by_folder(db, project_folder)
+    # Find workflow - either by list selection or by project_name
+    workflow = None
 
-    if not workflow:
-        print(f"\nError: No workflow found for project folder: {project_folder}")
-        print("\nAll workflows in database:")
-        all_wf = list(db.workflows.find().sort("updated_at", DESCENDING).limit(20))
-        for wf in all_wf:
-            status = wf.get('status', 'unknown')
-            print(f"  - [{status}] {wf.get('project_path')} (ID: {wf.get('workflow_id')})")
-        client.close()
-        sys.exit(1)
+    if args.list or not args.project_name:
+        # Show list and let user select
+        workflow = list_and_select_workflow(db)
+        if not workflow:
+            print("No workflow selected.")
+            client.close()
+            sys.exit(0)
+    else:
+        # Find by project_name
+        project_name = args.project_name
+        print(f"Project name: {project_name}")
+
+        # Search by project_name field
+        workflow = db.workflows.find_one(
+            {"project_name": project_name},
+            sort=[("updated_at", DESCENDING)]
+        )
+
+        if not workflow:
+            print(f"\nError: No workflow found with project_name: {project_name}")
+            print("\nShowing recent workflows instead...")
+            workflow = list_and_select_workflow(db)
+            if not workflow:
+                print("No workflow selected.")
+                client.close()
+                sys.exit(0)
 
     workflow_id = workflow["workflow_id"]
     workflow_path = workflow.get("workflow_path")
     workflow_status = workflow.get("status", "unknown")
-    print(f"Found workflow: {workflow_id}")
-    print(f"Workflow status: {workflow_status}")
+    workflow_project_name = workflow.get("project_name", "N/A")
+    print(f"\nSelected workflow: {workflow_id}")
+    print(f"Project name: {workflow_project_name}")
+    print(f"Status: {workflow_status}")
     print(f"Workflow path: {workflow_path}")
 
     if workflow_status in ["completed", "error"]:

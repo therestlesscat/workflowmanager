@@ -912,7 +912,8 @@ def run_workflow_http(
     use_colors: bool = True,
     force_new: bool = False,
     use_streaming: bool = True,
-    access_key: Optional[str] = None
+    access_key: Optional[str] = None,
+    project_name: Optional[str] = None
 ) -> bool:
     """
     Run a workflow using the HTTP REST API.
@@ -929,6 +930,8 @@ def run_workflow_http(
         use_colors: Enable colored output
         force_new: Force new workflow even if one exists
         use_streaming: Use SSE streaming for real-time progress and cancellation support
+        access_key: API access key for authentication
+        project_name: Project name for workflow identification (default: full project folder path)
 
     Returns:
         True if workflow completed successfully, False otherwise
@@ -969,7 +972,10 @@ def run_workflow_http(
     # Resolve paths
     workflow_path = os.path.abspath(workflow_path)
     project_folder = os.path.abspath(project_folder)
-    project_name = extract_project_name(project_folder)
+
+    # Use provided project_name or default to full project_folder path
+    if project_name is None:
+        project_name = project_folder
 
     # Resolve AI config path and load config
     if ai_config_path is None:
