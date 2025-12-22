@@ -62,9 +62,48 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
 
+def load_workflow_steps_from_db(db, version_id: str) -> Tuple[List[str], List[str], List[Dict[str, Any]]]:
+    """
+    Load step IDs, short names, and step data from workflow version in database.
+
+    Args:
+        db: Database connection
+        version_id: The workflow_version_id to load
+
+    Returns:
+        Tuple of (step_ids, step_short_names, step_data_list)
+    """
+    version = db.workflow_versions.find_one({"workflow_version_id": version_id})
+    if not version:
+        print(f"Warning: Workflow version not found: {version_id}")
+        return [], [], []
+
+    resolved_workflow = version.get("resolved_workflow", {})
+    if not resolved_workflow:
+        print(f"Warning: No resolved_workflow in version: {version_id}")
+        return [], [], []
+
+    steps = resolved_workflow.get("steps", [])
+    step_ids = []
+    step_short_names = []
+    step_data_list = []
+
+    for step in steps:
+        if isinstance(step, dict) and "step_id" in step:
+            step_id = step["step_id"]
+            step_ids.append(step_id)
+            short_name = step_id.replace("_", " ")[:15]
+            step_short_names.append(short_name)
+            step_data_list.append(step)
+
+    return step_ids, step_short_names, step_data_list
+
+
 def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str], List[str]]:
     """
-    Load step IDs, short names, and step file paths from workflow JSON.
+    Load step IDs, short names, and step file paths from workflow JSON file.
+
+    DEPRECATED: Use load_workflow_steps_from_db instead.
 
     Returns:
         Tuple of (step_ids, step_short_names, step_paths)
@@ -112,6 +151,31 @@ def load_workflow_steps(workflow_path: str) -> Tuple[List[str], List[str], List[
             step_paths.append(None)  # No path for inline steps
 
     return step_ids, step_short_names, step_paths
+
+
+def load_modules_from_step_data(step_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Load module list from step data (from database).
+
+    Returns:
+        List of module dicts with 'name', 'module_id', 'index'
+    """
+    if not step_data:
+        return []
+
+    modules = step_data.get("modules", [])
+    result = []
+
+    for i, module in enumerate(modules):
+        module_id = module.get("module_id", "")
+        module_name = module.get("name", module_id)
+        result.append({
+            "index": i,
+            "name": module_name,
+            "module_id": module_id
+        })
+
+    return result
 
 
 def load_modules_from_step(step_path: str) -> List[Dict[str, Any]]:
@@ -1584,23 +1648,24 @@ Examples:
                 sys.exit(0)
 
     workflow_id = workflow["workflow_id"]
-    workflow_path = workflow.get("workflow_path")
     workflow_status = workflow.get("status", "unknown")
     workflow_project_name = workflow.get("project_name", "N/A")
+    version_id = workflow.get("current_version_id")
+
     print(f"\nSelected workflow: {workflow_id}")
     print(f"Project name: {workflow_project_name}")
     print(f"Status: {workflow_status}")
-    print(f"Workflow path: {workflow_path}")
+    print(f"Version: {version_id}")
 
     if workflow_status in ["completed", "error"]:
         print(f"\nNote: This workflow has status '{workflow_status}'. Reset will change status to 'running'.")
 
-    # Load steps from workflow JSON
-    step_order, step_short_names, step_paths = load_workflow_steps(workflow_path)
+    # Load steps from workflow version in database
+    step_order, step_short_names, step_data_list = load_workflow_steps_from_db(db, version_id)
 
     if not step_order:
-        print("\nError: Could not load steps from workflow JSON")
-        print("Workflow path may be missing or invalid")
+        print("\nError: Could not load steps from workflow version")
+        print(f"Version ID: {version_id}")
         client.close()
         sys.exit(1)
 
@@ -1615,7 +1680,7 @@ Examples:
         run_step_mode(db, workflow_id, tree, step_order, step_short_names)
     elif mode == "module":
         # Module mode
-        run_module_mode(db, workflow_id, tree, step_order, step_short_names, step_paths)
+        run_module_mode(db, workflow_id, tree, step_order, step_short_names, step_data_list)
     elif mode == "orphan":
         # Orphan detection and cleanup mode
         run_orphan_mode(db, workflow_id, step_order)
@@ -1695,7 +1760,7 @@ def run_module_mode(
     tree: Dict[str, Any],
     step_order: List[str],
     step_short_names: List[str],
-    step_paths: List[str]
+    step_data_list: List[Dict[str, Any]]
 ):
     """Run the interactive module mode."""
     selected_step = None
@@ -1733,12 +1798,12 @@ def run_module_mode(
                 continue
 
             # Load modules for this step
-            step_path = step_paths[step_num - 1] if step_num <= len(step_paths) else None
-            if not step_path:
-                print(f"Cannot load modules: step {step_num} has no step path")
+            step_data = step_data_list[step_num - 1] if step_num <= len(step_data_list) else None
+            if not step_data:
+                print(f"Cannot load modules: step {step_num} has no step data")
                 continue
 
-            modules = load_modules_from_step(step_path)
+            modules = load_modules_from_step_data(step_data)
             if not modules:
                 print(f"No modules found in step {step_num}")
                 continue
