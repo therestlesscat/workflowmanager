@@ -161,7 +161,7 @@ def find_workflow_by_folder(db, project_folder: str) -> Optional[Dict[str, Any]]
 
     # Try different path formats - get most recently updated workflow
     for path in [normalized, normalized_forward]:
-        workflow = db.workflows.find_one(
+        workflow = db.workflow_runs.find_one(
             {"project_path": path},
             sort=[("updated_at", DESCENDING)]
         )
@@ -169,7 +169,7 @@ def find_workflow_by_folder(db, project_folder: str) -> Optional[Dict[str, Any]]
             return workflow
 
     # Try partial match on all workflows
-    all_workflows = list(db.workflows.find().sort("updated_at", DESCENDING))
+    all_workflows = list(db.workflow_runs.find().sort("updated_at", DESCENDING))
     for wf in all_workflows:
         wf_path = wf.get("project_path", "")
         wf_normalized = os.path.normpath(wf_path) if wf_path else ""
@@ -187,7 +187,7 @@ def get_branch_tree(db, workflow_id: str, step_order: List[str], step_short_name
     branches = list(db.branches.find({"workflow_id": workflow_id}))
 
     # Get current branch
-    workflow = db.workflows.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
     current_branch_id = workflow.get("current_branch_id") if workflow else None
 
     # Sort branches by creation order (using branch_id which is UUID7-based, so time-sortable)
@@ -564,7 +564,7 @@ def execute_reset(
         previous_step_num = reset_step_num - 1
         previous_step_id = step_order[previous_step_num - 1]
         previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {
                 "$set": {
@@ -583,7 +583,7 @@ def execute_reset(
         print("  Set status to 'running'")
     else:
         # Resetting from step 1 - workflow goes back to created state
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {
                 "$set": {
@@ -601,11 +601,11 @@ def execute_reset(
         print("  Reset workflow to initial 'created' state")
 
     # 6. Ensure current branch is set correctly
-    workflow = db.workflows.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
     current_branch = workflow.get("current_branch_id")
     if current_branch in descendant_branches:
         # Switch to reset branch
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {"$set": {"current_branch_id": reset_branch_id}}
         )
@@ -883,7 +883,7 @@ def execute_reset_module(
     if reset_module_index > 0:
         # Set to previous module in same step
         previous_module = modules[reset_module_index - 1]
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {
                 "$set": {
@@ -905,7 +905,7 @@ def execute_reset_module(
         previous_step_num = reset_step_num - 1
         previous_step_id = step_order[previous_step_num - 1]
         previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {
                 "$set": {
@@ -923,7 +923,7 @@ def execute_reset_module(
         print(f"  Set current step to {previous_step_num}: {previous_step_id}")
     else:
         # First module in first step - reset to created state
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {
                 "$set": {
@@ -943,10 +943,10 @@ def execute_reset_module(
     print("  Set status to 'running'")
 
     # 7. Ensure current branch is set correctly
-    workflow = db.workflows.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
     current_branch = workflow.get("current_branch_id")
     if current_branch in descendant_branches:
-        db.workflows.update_one(
+        db.workflow_runs.update_one(
             {"workflow_id": workflow_id},
             {"$set": {"current_branch_id": reset_branch_id}}
         )
@@ -1463,7 +1463,7 @@ def list_and_select_workflow(db, limit: int = 10) -> Optional[Dict[str, Any]]:
     print("RECENT WORKFLOWS")
     print("=" * 80)
 
-    workflows = list(db.workflows.find().sort("updated_at", DESCENDING).limit(limit))
+    workflows = list(db.workflow_runs.find().sort("updated_at", DESCENDING).limit(limit))
 
     if not workflows:
         print("\nNo workflows found in database.")
@@ -1473,7 +1473,7 @@ def list_and_select_workflow(db, limit: int = 10) -> Optional[Dict[str, Any]]:
     for i, wf in enumerate(workflows, 1):
         status = wf.get('status', 'unknown')
         project_name = wf.get('project_name', 'N/A')
-        template = wf.get('workflow_template_name', 'N/A')
+        template = wf.get('workflow_name', wf.get('workflow_template_name', 'N/A'))
         updated = wf.get('updated_at')
         if updated:
             if hasattr(updated, 'strftime'):
@@ -1569,7 +1569,7 @@ Examples:
         print(f"Project name: {project_name}")
 
         # Search by project_name field
-        workflow = db.workflows.find_one(
+        workflow = db.workflow_runs.find_one(
             {"project_name": project_name},
             sort=[("updated_at", DESCENDING)]
         )
