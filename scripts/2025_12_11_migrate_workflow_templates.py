@@ -163,8 +163,8 @@ def migrate(db: Database, dry_run: bool = True) -> bool:
         print("\n  No templates to migrate.")
         return True
 
-    # Step 2: Group templates by workflow_id
-    print("\n[Step 2] Grouping templates by workflow_id...")
+    # Step 2: Group templates by workflow_run_id
+    print("\n[Step 2] Grouping templates by workflow_run_id...")
     workflow_id_to_templates: Dict[str, List[Dict]] = {}
 
     for template in valid_templates:
@@ -182,8 +182,8 @@ def migrate(db: Database, dry_run: bool = True) -> bool:
     # Step 3: Create mapping from old template_id to new template_id
     print("\n[Step 3] Creating ID mappings...")
 
-    # New template IDs (one per workflow_id)
-    new_template_ids: Dict[str, str] = {}  # workflow_id -> new template_id
+    # New template IDs (one per workflow_run_id)
+    new_template_ids: Dict[str, str] = {}  # workflow_run_id -> new template_id
     for wf_id in workflow_id_to_templates:
         new_template_ids[wf_id] = f"tpl_{uuid7_str()[:12]}"
 

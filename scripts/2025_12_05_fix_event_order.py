@@ -99,19 +99,19 @@ def get_event_sort_key(event: dict, module_order: dict) -> tuple:
     return (timestamp, step_order, mod_idx, event_type_order)
 
 
-def fix_workflow_event_order(workflow_id: str, workflow_path: str = None):
+def fix_workflow_event_order(workflow_run_id: str, workflow_path: str = None):
     """
     Fix event ordering for a workflow by regenerating event_ids.
 
     Args:
-        workflow_id: Workflow ID to fix
+        workflow_run_id: Workflow ID to fix
         workflow_path: Path to workflow JSON (for module order). If None, uses workflow's stored path.
     """
     db = DatabaseProvider()
 
     # Get workflow path if not provided
     if workflow_path is None:
-        workflow = db.get_workflow(workflow_id)
+        workflow = db.get_workflow(workflow_run_id)
         workflow_path = workflow.get('workflow_path')
         if not workflow_path:
             print("ERROR: No workflow_path found. Please provide it as argument.")
@@ -124,7 +124,7 @@ def fix_workflow_event_order(workflow_id: str, workflow_path: str = None):
         print(f"  {step_id}: {len(modules)} modules")
 
     # Get all events
-    events = list(db.events.find({'workflow_id': workflow_id}))
+    events = list(db.events.find({'workflow_run_id': workflow_run_id}))
     print(f'\nTotal events to fix: {len(events)}')
 
     # Sort events by logical execution order
@@ -161,7 +161,7 @@ def fix_workflow_event_order(workflow_id: str, workflow_path: str = None):
     print(f'Updated {updated} events')
 
     # Update branch lineage cutoff references
-    branches = list(db.branches.find({'workflow_id': workflow_id}))
+    branches = list(db.branches.find({'workflow_run_id': workflow_run_id}))
     print(f'\nUpdating {len(branches)} branches...')
 
     branch_updates = 0
@@ -194,7 +194,7 @@ def fix_workflow_event_order(workflow_id: str, workflow_path: str = None):
 
     # Verify ordering is now correct
     print('\nVerifying new ordering...')
-    new_events = list(db.events.find({'workflow_id': workflow_id}).sort('event_id', 1))
+    new_events = list(db.events.find({'workflow_run_id': workflow_run_id}).sort('event_id', 1))
 
     # Check music_generation step specifically
     music_events = [e for e in new_events if e.get('step_id') == 'music_generation']
@@ -228,6 +228,6 @@ def fix_workflow_event_order(workflow_id: str, workflow_path: str = None):
 
 if __name__ == '__main__':
     import sys
-    workflow_id = sys.argv[1] if len(sys.argv) > 1 else 'wf_0768dfd01473'
+    workflow_run_id = sys.argv[1] if len(sys.argv) > 1 else 'wf_0768dfd01473'
     workflow_path = sys.argv[2] if len(sys.argv) > 2 else None
-    fix_workflow_event_order(workflow_id, workflow_path)
+    fix_workflow_event_order(workflow_run_id, workflow_path)

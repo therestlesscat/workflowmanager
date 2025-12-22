@@ -997,7 +997,7 @@ def run_workflow_http(
         print(f"Warning: Error loading AI config: {e}")
         ai_config = {}
 
-    # Read workflow JSON to get workflow_template_name (workflow_id field)
+    # Read workflow JSON to get workflow_template_name (workflow_id field in JSON)
     try:
         with open(workflow_path, 'r', encoding='utf-8') as f:
             workflow_json = json.load(f)
@@ -1036,7 +1036,7 @@ def run_workflow_http(
                 if check_response.status_code == 200:
                     check_result = check_response.json()
                     if check_result.get("exists"):
-                        wf_id = check_result.get("workflow_id", "")[:8]
+                        wf_id = check_result.get("workflow_run_id", "")[:8]
                         wf_status = check_result.get("status", "unknown")
                         wf_step = check_result.get("current_step", "unknown")
                         wf_module = check_result.get("current_module", "unknown")
@@ -1152,14 +1152,14 @@ def run_workflow_http(
                 else:
                     print("Invalid choice. Please enter 'y' or 'n'.")
 
-        workflow_id = result.get("workflow_id")
-        print(f"Workflow ID: {workflow_id}")
+        workflow_run_id = result.get("workflow_run_id")
+        print(f"Workflow ID: {workflow_run_id}")
         print()
 
         # Start state manager for background state sync
         state_manager = StateManager(
             server_url=server_url,
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             poll_interval=1.0
         )
         state_manager.start()
@@ -1169,7 +1169,7 @@ def run_workflow_http(
         # Start file manager for background file sync
         file_manager = FileManager(
             server_url=server_url,
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             project_folder=project_folder,
             poll_interval=2.0
         )
@@ -1227,7 +1227,7 @@ def run_workflow_http(
 
                 # Send response
                 respond_request = {
-                    "workflow_id": workflow_id,
+                    "workflow_run_id": workflow_run_id,
                     "interaction_id": interaction.get("interaction_id"),
                     "response": api_response  # Already a dict
                 }
@@ -1246,7 +1246,7 @@ def run_workflow_http(
                     # Use SSE streaming for real-time progress and cancellation support
                     sse_result = _stream_sse_request(
                         session,
-                        f"{server_url}/workflow/{workflow_id}/stream/respond",
+                        f"{server_url}/workflow/{workflow_run_id}/stream/respond",
                         method='post',
                         json_data=respond_request,
                         timeout=300
@@ -1265,19 +1265,19 @@ def run_workflow_http(
                         # Convert SSE response to expected format
                         result = {
                             "status": "awaiting_input",
-                            "workflow_id": workflow_id,
+                            "workflow_run_id": workflow_run_id,
                             "interaction_request": sse_result["data"]
                         }
                     elif sse_result["type"] == "complete":
                         result = {
                             "status": "completed",
-                            "workflow_id": workflow_id,
+                            "workflow_run_id": workflow_run_id,
                             "result": sse_result["data"]
                         }
                     else:
                         result = {
                             "status": sse_result["type"],
-                            "workflow_id": workflow_id
+                            "workflow_run_id": workflow_run_id
                         }
 
                     _logger.debug(f"[DEBUG] SSE request took: {elapsed_ms:.0f}ms")
@@ -1322,7 +1322,7 @@ def run_workflow_http(
 
                     try:
                         status_resp = session.get(
-                            f"{server_url}/workflow/{workflow_id}/status",
+                            f"{server_url}/workflow/{workflow_run_id}/status",
                             timeout=30
                         )
                         if status_resp.status_code == 200:

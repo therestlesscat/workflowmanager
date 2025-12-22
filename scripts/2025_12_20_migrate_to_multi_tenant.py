@@ -144,10 +144,10 @@ def migrate_database(db_name: str, dry_run: bool = False):
 
         if not dry_run:
             workflows_collection.update_one(
-                {"workflow_id": workflow["workflow_id"]},
+                {"workflow_run_id": workflow["workflow_run_id"]},
                 {"$set": update_fields}
             )
-        print(f"   Updated workflow: {workflow['workflow_id'][:16]}...")
+        print(f"   Updated workflow: {workflow['workflow_run_id'][:16]}...")
 
     # Step 4: Update events with workflow_version_id
     print("\n4. Updating events with workflow_version_id...")
@@ -157,22 +157,22 @@ def migrate_database(db_name: str, dry_run: bool = False):
     if events_without_version > 0:
         # Get version mapping from workflows
         version_map = {}
-        for workflow in workflows_collection.find({}, {"workflow_id": 1, "current_version_id": 1}):
-            version_map[workflow["workflow_id"]] = workflow.get("current_version_id")
+        for workflow in workflows_collection.find({}, {"workflow_run_id": 1, "current_version_id": 1}):
+            version_map[workflow["workflow_run_id"]] = workflow.get("current_version_id")
 
         # Update events in batches
         if not dry_run:
-            for workflow_id, version_id in version_map.items():
+            for workflow_run_id, version_id in version_map.items():
                 if version_id:
                     result = db.events.update_many(
                         {
-                            "workflow_id": workflow_id,
+                            "workflow_run_id": workflow_run_id,
                             "workflow_version_id": {"$exists": False}
                         },
                         {"$set": {"workflow_version_id": version_id}}
                     )
                     if result.modified_count > 0:
-                        print(f"   Updated {result.modified_count} events for workflow {workflow_id[:16]}...")
+                        print(f"   Updated {result.modified_count} events for workflow {workflow_run_id[:16]}...")
 
     # Step 5: Fix null content_hash in workflow_versions
     print("\n5. Fixing null content_hash in workflow_versions...")

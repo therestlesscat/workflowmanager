@@ -25,11 +25,11 @@ def get_workflow_for_project(db, project_path: str):
     return workflow
 
 
-def get_completed_steps(db, workflow_id: str):
+def get_completed_steps(db, workflow_run_id: str):
     """Get list of completed steps in order."""
     # Find all STEP_COMPLETED events
     events = list(db.events.find({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "event_type": "step_completed"
     }).sort("timestamp", 1))
 
@@ -43,24 +43,24 @@ def get_completed_steps(db, workflow_id: str):
     return steps
 
 
-def get_step_start_timestamp(db, workflow_id: str, step_id: str):
+def get_step_start_timestamp(db, workflow_run_id: str, step_id: str):
     """Get the timestamp when a step started."""
     # step_id is at top level of event
     event = db.events.find_one({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "event_type": "step_started",
         "step_id": step_id
     })
     return event.get("timestamp") if event else None
 
 
-def clear_all_data(db, workflow_id: str):
+def clear_all_data(db, workflow_run_id: str):
     """Clear all events for a workflow."""
-    result = db.events.delete_many({"workflow_id": workflow_id})
+    result = db.events.delete_many({"workflow_run_id": workflow_run_id})
 
     # Reset workflow status
     db.workflows.update_one(
-        {"workflow_id": workflow_id},
+        {"workflow_run_id": workflow_run_id},
         {"$set": {
             "status": "created",
             "current_step": None,
@@ -71,10 +71,10 @@ def clear_all_data(db, workflow_id: str):
     return result.deleted_count
 
 
-def clear_from_step(db, workflow_id: str, step_id: str):
+def clear_from_step(db, workflow_run_id: str, step_id: str):
     """Clear events from a step onwards (including that step)."""
     # Get timestamp of step start
-    timestamp = get_step_start_timestamp(db, workflow_id, step_id)
+    timestamp = get_step_start_timestamp(db, workflow_run_id, step_id)
 
     if not timestamp:
         print(f"Could not find start of step '{step_id}'")
@@ -82,13 +82,13 @@ def clear_from_step(db, workflow_id: str, step_id: str):
 
     # Delete all events from that timestamp onwards
     result = db.events.delete_many({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "timestamp": {"$gte": timestamp}
     })
 
     # Update workflow status
     db.workflows.update_one(
-        {"workflow_id": workflow_id},
+        {"workflow_run_id": workflow_run_id},
         {"$set": {
             "status": "processing",
             "current_step": step_id,
@@ -133,14 +133,14 @@ def main():
         print(f"No workflow found for: {project_path}")
         sys.exit(1)
 
-    workflow_id = workflow["workflow_id"]
-    print(f"Found workflow: {workflow_id}")
+    workflow_run_id = workflow["workflow_run_id"]
+    print(f"Found workflow: {workflow_run_id}")
     print(f"Status: {workflow.get('status')}")
     print(f"Current step: {workflow.get('current_step')}")
     print()
 
     # Get completed steps
-    completed_steps = get_completed_steps(db, workflow_id)
+    completed_steps = get_completed_steps(db, workflow_run_id)
 
     if not completed_steps:
         print("No completed steps found.")
@@ -176,7 +176,7 @@ def main():
         # Clear all
         confirm = input("Are you sure you want to clear ALL data? (yes/no): ").strip().lower()
         if confirm == 'yes':
-            deleted = clear_all_data(db, workflow_id)
+            deleted = clear_all_data(db, workflow_run_id)
             print(f"Deleted {deleted} events. Workflow reset to initial state.")
         else:
             print("Cancelled.")
@@ -184,7 +184,7 @@ def main():
         step_id = completed_steps[choice_num - 1]
         confirm = input(f"Clear '{step_id}' and all steps after? (yes/no): ").strip().lower()
         if confirm == 'yes':
-            deleted = clear_from_step(db, workflow_id, step_id)
+            deleted = clear_from_step(db, workflow_run_id, step_id)
             print(f"Deleted {deleted} events. Workflow reset to before '{step_id}'.")
         else:
             print("Cancelled.")

@@ -4,20 +4,20 @@ Shows token usage by step and model to identify missing or low counts.
 
 Usage:
     python scripts/2025_12_19_diagnose_token_records.py "D:\OMS\2025-12-21\oms3"
-    python scripts/2025_12_19_diagnose_token_records.py --workflow-id <workflow_id>
+    python scripts/2025_12_19_diagnose_token_records.py --workflow-id <workflow_run_id>
 """
 
 import argparse
 from pymongo import MongoClient
 
 
-def diagnose_tokens(project_path: str = None, workflow_id: str = None, db_name: str = "workflow_db"):
+def diagnose_tokens(project_path: str = None, workflow_run_id: str = None, db_name: str = "workflow_db"):
     client = MongoClient('mongodb://localhost:27017/')
     db = client[db_name]
 
     # Find workflow
-    if workflow_id:
-        workflow = db.workflows.find_one({'workflow_id': workflow_id})
+    if workflow_run_id:
+        workflow = db.workflows.find_one({'workflow_run_id': workflow_run_id})
     elif project_path:
         # Try both slash formats
         workflow = db.workflows.find_one({'project_path': project_path})
@@ -30,20 +30,20 @@ def diagnose_tokens(project_path: str = None, workflow_id: str = None, db_name: 
         return
 
     if not workflow:
-        print(f"Workflow not found for: {project_path or workflow_id}")
+        print(f"Workflow not found for: {project_path or workflow_run_id}")
         print("\nRecent workflows:")
         for w in db.workflows.find().sort('created_at', -1).limit(10):
-            print(f"  {w.get('project_path')} - {w.get('workflow_id')}")
+            print(f"  {w.get('project_path')} - {w.get('workflow_run_id')}")
         return
 
-    wf_id = workflow['workflow_id']
+    wf_id = workflow['workflow_run_id']
     print(f"Workflow ID: {wf_id}")
     print(f"Project Path: {workflow.get('project_path')}")
     print(f"Status: {workflow.get('status')}")
     print()
 
     # Get all token records
-    tokens = list(db.tokens.find({'workflow_id': wf_id}).sort('timestamp', 1))
+    tokens = list(db.tokens.find({'workflow_run_id': wf_id}).sort('timestamp', 1))
     print(f"Total token records in database: {len(tokens)}")
     print()
 
@@ -114,6 +114,6 @@ if __name__ == "__main__":
 
     diagnose_tokens(
         project_path=args.project_path,
-        workflow_id=args.workflow_id,
+        workflow_run_id=args.workflow_run_id,
         db_name=args.db
     )

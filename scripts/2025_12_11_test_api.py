@@ -31,30 +31,30 @@ def test_database():
         print("  [OK] Connected to MongoDB")
 
         # Test workflow creation
-        workflow_id, is_new = db.get_or_create_workflow(
+        workflow_run_id, is_new = db.get_or_create_workflow(
             project_path="D:/test/api_test",
             workflow_name="test"
         )
-        print(f"  [OK] Created/found workflow: {workflow_id} (new: {is_new})")
+        print(f"  [OK] Created/found workflow: {workflow_run_id} (new: {is_new})")
 
         # Test event storage
         event_id = db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.WORKFLOW_CREATED,
             data={"test": True}
         )
         print(f"  [OK] Stored event: {event_id}")
 
         # Test event retrieval
-        events = db.get_events(workflow_id)
+        events = db.get_events(workflow_run_id)
         print(f"  [OK] Retrieved {len(events)} events")
 
         # Test position
-        position = db.get_workflow_position(workflow_id)
+        position = db.get_workflow_position(workflow_run_id)
         print(f"  [OK] Got workflow position: {position}")
 
         # Cleanup
-        db.delete_workflow(workflow_id)
+        db.delete_workflow(workflow_run_id)
         print(f"  [OK] Cleaned up test workflow")
 
         db.close()
@@ -116,7 +116,7 @@ def test_api_models():
 
         # Test response model
         resp = WorkflowResponse(
-            workflow_id="wf_test123",
+            workflow_run_id="wf_test123",
             status=WorkflowStatus.PROCESSING,
             message="Test"
         )

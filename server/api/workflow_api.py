@@ -78,7 +78,7 @@ db: Optional[DatabaseProvider] = None
 processor: Optional[WorkflowProcessor] = None
 
 # Active streaming requests - for cancellation support
-# Maps workflow_id -> threading.Event (set when cancelled)
+# Maps workflow_run_id -> threading.Event (set when cancelled)
 # Using threading.Event because cancellation signal crosses from async to sync threads
 active_streams: Dict[str, threading.Event] = {}
 
@@ -109,8 +109,8 @@ async def shutdown():
     logger.info(f"[SHUTDOWN] Closing {len(active_streams)} workflow streams and {len(active_state_streams)} state streams...")
 
     # Cancel workflow execution streams
-    for workflow_id, cancel_event in list(active_streams.items()):
-        logger.info(f"[SHUTDOWN] Cancelling stream for workflow {workflow_id[:8]}...")
+    for workflow_run_id, cancel_event in list(active_streams.items()):
+        logger.info(f"[SHUTDOWN] Cancelling stream for workflow {workflow_run_id[:8]}...")
         cancel_event.set()
 
     # Cancel state streams
@@ -237,7 +237,7 @@ async def start_workflow(
 
         # Return diff for TUI to confirm
         return WorkflowResponse(
-            workflow_id="",  # No workflow created yet
+            workflow_run_id="",  # No workflow created yet
             status=WorkflowStatus.CREATED,
             message="Workflow version changed - confirmation required",
             result={
@@ -280,7 +280,7 @@ async def start_workflow(
     )
 
     elapsed_ms = (time.time() - start_time) * 1000
-    logger.info(f"[API RESPONSE] POST /workflow/start - status={result.status}, workflow_id={result.workflow_id}, elapsed={elapsed_ms:.0f}ms")
+    logger.info(f"[API RESPONSE] POST /workflow/start - status={result.status}, workflow_run_id={result.workflow_run_id}, elapsed={elapsed_ms:.0f}ms")
 
     return result
 
@@ -347,7 +347,7 @@ async def confirm_workflow_start(
     )
 
     elapsed_ms = (time.time() - start_time) * 1000
-    logger.info(f"[API RESPONSE] POST /workflow/start/confirm - status={result.status}, workflow_id={result.workflow_id}, elapsed={elapsed_ms:.0f}ms")
+    logger.info(f"[API RESPONSE] POST /workflow/start/confirm - status={result.status}, workflow_run_id={result.workflow_run_id}, elapsed={elapsed_ms:.0f}ms")
 
     return result
 
@@ -355,7 +355,7 @@ async def confirm_workflow_start(
 @router.get("/check")
 async def check_existing_workflow(
     project_name: str = Query(..., description="Project name to check"),
-    workflow_template_name: str = Query(..., description="Workflow template name (workflow_id from JSON)"),
+    workflow_template_name: str = Query(..., description="Workflow template name (workflow_run_id from JSON)"),
     user_id: str = Depends(get_current_user_id)
 ):
     """
@@ -365,7 +365,7 @@ async def check_existing_workflow(
 
     Returns:
     - exists: True if an active workflow exists
-    - workflow_id: ID of the existing workflow (if exists)
+    - workflow_run_id: ID of the existing workflow (if exists)
     - status: Current status of the workflow (if exists)
     - current_step: Current step name (if exists)
     - current_module: Current module name (if exists)
@@ -377,7 +377,7 @@ async def check_existing_workflow(
     if workflow:
         return {
             "exists": True,
-            "workflow_id": workflow.get("workflow_id"),
+            "workflow_run_id": workflow.get("workflow_run_id"),
             "status": workflow.get("status"),
             "current_step": workflow.get("current_step"),
             "current_module": workflow.get("current_module"),
@@ -400,14 +400,14 @@ async def respond_to_interaction(request: RespondRequest):
 
     # Log request - summarize response content
     response_summary = _summarize_response(request.response)
-    logger.info(f"[API REQUEST] POST /workflow/respond - workflow={request.workflow_id[:8]}..., interaction={request.interaction_id}, response={response_summary}")
+    logger.info(f"[API REQUEST] POST /workflow/respond - workflow={request.workflow_run_id[:8]}..., interaction={request.interaction_id}, response={response_summary}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     result = await asyncio.to_thread(
         processor.respond,
-        workflow_id=request.workflow_id,
+        workflow_run_id=request.workflow_run_id,
         interaction_id=request.interaction_id,
         response=request.response
     )
@@ -433,14 +433,14 @@ async def retry_module(request: RetryRequest):
     """
     start_time = time.time()
     feedback_summary = request.feedback[:50] + "..." if request.feedback and len(request.feedback) > 50 else request.feedback
-    logger.info(f"[API REQUEST] POST /workflow/retry - workflow={request.workflow_id[:8]}..., target={request.target_module}, feedback={feedback_summary}")
+    logger.info(f"[API REQUEST] POST /workflow/retry - workflow={request.workflow_run_id[:8]}..., target={request.target_module}, feedback={feedback_summary}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     result = await asyncio.to_thread(
         processor.retry,
-        workflow_id=request.workflow_id,
+        workflow_run_id=request.workflow_run_id,
         target_module=request.target_module,
         feedback=request.feedback
     )
@@ -457,8 +457,8 @@ async def retry_module(request: RetryRequest):
 
 from fastapi.responses import StreamingResponse
 
-@router.get("/{workflow_id}/stream")
-async def stream_workflow(workflow_id: str):
+@router.get("/{workflow_run_id}/stream")
+async def stream_workflow(workflow_run_id: str):
     """
     Stream workflow execution events via Server-Sent Events (SSE).
 
@@ -476,36 +476,36 @@ async def stream_workflow(workflow_id: str):
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    logger.info(f"[SSE] Client connected for workflow {workflow_id[:8]}...")
+    logger.info(f"[SSE] Client connected for workflow {workflow_run_id[:8]}...")
 
     # Create cancellation event for this stream
     # Using threading.Event because it needs to be visible across async/sync boundary
     cancel_event = threading.Event()
-    active_streams[workflow_id] = cancel_event
+    active_streams[workflow_run_id] = cancel_event
 
     async def event_generator():
         try:
             # Get events from processor's streaming execution
-            async for event in processor.execute_stream(workflow_id, cancel_event):
+            async for event in processor.execute_stream(workflow_run_id, cancel_event):
                 if cancel_event.is_set():
                     yield {"event": "cancelled", "data": json.dumps({})}
                     break
                 yield {"event": event.type.value, "data": json.dumps(event.data)}
         except asyncio.CancelledError:
             # Client disconnected
-            logger.info(f"[SSE] Client disconnected for workflow {workflow_id[:8]}...")
+            logger.info(f"[SSE] Client disconnected for workflow {workflow_run_id[:8]}...")
             cancel_event.set()  # Signal cancellation to processor
         except Exception as e:
-            logger.error(f"[SSE] Error in stream for workflow {workflow_id[:8]}: {e}")
+            logger.error(f"[SSE] Error in stream for workflow {workflow_run_id[:8]}: {e}")
             yield {"event": "error", "data": json.dumps({"message": str(e)})}
         finally:
             # Cleanup
-            if workflow_id in active_streams:
-                del active_streams[workflow_id]
+            if workflow_run_id in active_streams:
+                del active_streams[workflow_run_id]
 
     return EventSourceResponse(
         event_generator(),
@@ -513,8 +513,8 @@ async def stream_workflow(workflow_id: str):
     )
 
 
-@router.post("/{workflow_id}/stream/respond")
-async def stream_respond(workflow_id: str, request: RespondRequest):
+@router.post("/{workflow_run_id}/stream/respond")
+async def stream_respond(workflow_run_id: str, request: RespondRequest):
     """
     Respond to an interaction and stream the resulting execution.
 
@@ -531,25 +531,25 @@ async def stream_respond(workflow_id: str, request: RespondRequest):
     t_after_processor_check = time.time()
     logger.info(f"[SSE TIMING] processor check: {(t_after_processor_check - t_start)*1000:.0f}ms")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     t_after_db = time.time()
     logger.info(f"[SSE TIMING] db.get_workflow: {(t_after_db - t_after_processor_check)*1000:.0f}ms")
 
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    logger.info(f"[SSE] Stream respond for workflow {workflow_id[:8]}..., interaction={request.interaction_id}")
+    logger.info(f"[SSE] Stream respond for workflow {workflow_run_id[:8]}..., interaction={request.interaction_id}")
 
     # Create cancellation event for this stream
     # Using threading.Event because it needs to be visible across async/sync boundary
     cancel_event = threading.Event()
-    active_streams[workflow_id] = cancel_event
+    active_streams[workflow_run_id] = cancel_event
 
     async def event_generator():
         try:
             # Process the response and stream execution
             async for event in processor.respond_stream(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 interaction_id=request.interaction_id,
                 response=request.response,
                 cancel_event=cancel_event
@@ -559,20 +559,20 @@ async def stream_respond(workflow_id: str, request: RespondRequest):
                     break
                 yield {"event": event.type.value, "data": json.dumps(event.data)}
         except asyncio.CancelledError:
-            logger.info(f"[SSE] Client disconnected (CancelledError) for workflow {workflow_id[:8]}...")
+            logger.info(f"[SSE] Client disconnected (CancelledError) for workflow {workflow_run_id[:8]}...")
             cancel_event.set()
             logger.info(f"[SSE] cancel_event.set() called, is_set={cancel_event.is_set()}")
         except GeneratorExit:
-            logger.info(f"[SSE] Client disconnected (GeneratorExit) for workflow {workflow_id[:8]}...")
+            logger.info(f"[SSE] Client disconnected (GeneratorExit) for workflow {workflow_run_id[:8]}...")
             cancel_event.set()
             logger.info(f"[SSE] cancel_event.set() called, is_set={cancel_event.is_set()}")
         except Exception as e:
-            logger.error(f"[SSE] Error in stream respond for workflow {workflow_id[:8]}: {e}")
+            logger.error(f"[SSE] Error in stream respond for workflow {workflow_run_id[:8]}: {e}")
             yield {"event": "error", "data": json.dumps({"message": str(e)})}
         finally:
-            logger.info(f"[SSE] Generator cleanup for workflow {workflow_id[:8]}, cancel_event.is_set={cancel_event.is_set()}")
-            if workflow_id in active_streams:
-                del active_streams[workflow_id]
+            logger.info(f"[SSE] Generator cleanup for workflow {workflow_run_id[:8]}, cancel_event.is_set={cancel_event.is_set()}")
+            if workflow_run_id in active_streams:
+                del active_streams[workflow_run_id]
 
     return EventSourceResponse(
         event_generator(),
@@ -580,28 +580,28 @@ async def stream_respond(workflow_id: str, request: RespondRequest):
     )
 
 
-@router.post("/{workflow_id}/cancel")
-async def cancel_workflow(workflow_id: str):
+@router.post("/{workflow_run_id}/cancel")
+async def cancel_workflow(workflow_run_id: str):
     """
     Cancel an active workflow execution.
 
     If the workflow has an active streaming connection, this will
     signal cancellation to abort any in-progress API calls.
     """
-    if workflow_id in active_streams:
-        active_streams[workflow_id].set()
-        logger.info(f"[SSE] Cancellation requested for workflow {workflow_id[:8]}...")
-        return {"message": "Cancellation requested", "workflow_id": workflow_id}
+    if workflow_run_id in active_streams:
+        active_streams[workflow_run_id].set()
+        logger.info(f"[SSE] Cancellation requested for workflow {workflow_run_id[:8]}...")
+        return {"message": "Cancellation requested", "workflow_run_id": workflow_run_id}
     else:
-        return {"message": "No active stream found", "workflow_id": workflow_id}
+        return {"message": "No active stream found", "workflow_run_id": workflow_run_id}
 
 
 # =============================================================================
 # State Streaming Endpoints
 # =============================================================================
 
-@router.get("/{workflow_id}/state")
-async def get_workflow_state(workflow_id: str):
+@router.get("/{workflow_run_id}/state")
+async def get_workflow_state(workflow_run_id: str):
     """
     Get current workflow state (all module outputs and state-mapped values).
 
@@ -610,22 +610,22 @@ async def get_workflow_state(workflow_id: str):
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     # Get all module outputs (includes state-mapped values)
-    state = db.get_module_outputs(workflow_id)
+    state = db.get_module_outputs(workflow_run_id)
 
     return {
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "state": state
     }
 
 
-@router.get("/{workflow_id}/state/stream")
+@router.get("/{workflow_run_id}/state/stream")
 async def stream_workflow_state(
-    workflow_id: str,
+    workflow_run_id: str,
     poll_interval: float = Query(1.0, description="Polling interval in seconds")
 ):
     """
@@ -644,15 +644,15 @@ async def stream_workflow_state(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    logger.info(f"[STATE STREAM] Client connected for workflow {workflow_id[:8]}...")
+    logger.info(f"[STATE STREAM] Client connected for workflow {workflow_run_id[:8]}...")
 
     # Create tracking for this stream
     cancel_event = threading.Event()
-    stream_key = f"state_{workflow_id}"
+    stream_key = f"state_{workflow_run_id}"
     active_state_streams[stream_key] = {
         "last_state_hash": None,
         "cancel_event": cancel_event
@@ -688,7 +688,7 @@ async def stream_workflow_state(
 
         try:
             # Send initial full state snapshot
-            initial_state = await asyncio.to_thread(db.get_module_outputs, workflow_id)
+            initial_state = await asyncio.to_thread(db.get_module_outputs, workflow_run_id)
             last_state = initial_state
             last_hash = _compute_state_hash(initial_state)
 
@@ -706,7 +706,7 @@ async def stream_workflow_state(
 
                 # Check for state changes
                 try:
-                    current_state = await asyncio.to_thread(db.get_module_outputs, workflow_id)
+                    current_state = await asyncio.to_thread(db.get_module_outputs, workflow_run_id)
                     current_hash = _compute_state_hash(current_state)
 
                     if current_hash != last_hash:
@@ -729,7 +729,7 @@ async def stream_workflow_state(
                     logger.error(f"[STATE STREAM] Error checking state: {e}")
 
         except asyncio.CancelledError:
-            logger.info(f"[STATE STREAM] Client disconnected for workflow {workflow_id[:8]}...")
+            logger.info(f"[STATE STREAM] Client disconnected for workflow {workflow_run_id[:8]}...")
         except Exception as e:
             logger.error(f"[STATE STREAM] Error: {e}")
             yield {"event": "error", "data": json.dumps({"message": str(e)})}
@@ -743,17 +743,17 @@ async def stream_workflow_state(
     )
 
 
-@router.get("/{workflow_id}/status", response_model=WorkflowStatusResponse)
-async def get_workflow_status(workflow_id: str):
+@router.get("/{workflow_run_id}/status", response_model=WorkflowStatusResponse)
+async def get_workflow_status(workflow_run_id: str):
     """Get current status of a workflow"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    position = db.get_workflow_position(workflow_id)
+    position = db.get_workflow_position(workflow_run_id)
     status = WorkflowStatus(workflow.get("status", "created"))
 
     # If awaiting input, get the pending interaction request
@@ -761,7 +761,7 @@ async def get_workflow_status(workflow_id: str):
     if status == WorkflowStatus.AWAITING_INPUT:
         # Get the latest INTERACTION_REQUESTED event
         events = db.get_events(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type="interaction_requested",
             limit=1
         )
@@ -771,7 +771,7 @@ async def get_workflow_status(workflow_id: str):
                 interaction_request = InteractionRequest(**interaction_data)
 
     return WorkflowStatusResponse(
-        workflow_id=workflow_id,
+        workflow_run_id=workflow_run_id,
         project_path=workflow.get("project_path", ""),
         workflow_name=workflow.get("workflow_name", "default"),
         status=status,
@@ -787,9 +787,9 @@ async def get_workflow_status(workflow_id: str):
     )
 
 
-@router.get("/{workflow_id}/events", response_model=EventsResponse)
+@router.get("/{workflow_run_id}/events", response_model=EventsResponse)
 async def get_workflow_events(
-    workflow_id: str,
+    workflow_run_id: str,
     event_type: Optional[str] = Query(None, description="Filter by event type"),
     module_name: Optional[str] = Query(None, description="Filter by module name"),
     limit: Optional[int] = Query(None, description="Limit number of events")
@@ -803,19 +803,19 @@ async def get_workflow_events(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     events = db.get_events(
-        workflow_id=workflow_id,
+        workflow_run_id=workflow_run_id,
         event_type=event_type,
         module_name=module_name,
         limit=limit
     )
 
     return EventsResponse(
-        workflow_id=workflow_id,
+        workflow_run_id=workflow_run_id,
         events=[
             EventResponse(
                 event_id=e.get("event_id", ""),
@@ -831,36 +831,36 @@ async def get_workflow_events(
     )
 
 
-@router.delete("/{workflow_id}")
-async def delete_workflow(workflow_id: str):
+@router.delete("/{workflow_run_id}")
+async def delete_workflow(workflow_run_id: str):
     """Delete a workflow and all its events"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    db.delete_workflow(workflow_id)
-    return {"message": "Workflow deleted", "workflow_id": workflow_id}
+    db.delete_workflow(workflow_run_id)
+    return {"message": "Workflow deleted", "workflow_run_id": workflow_run_id}
 
 
-@router.post("/{workflow_id}/reset")
-async def reset_workflow(workflow_id: str):
+@router.post("/{workflow_run_id}/reset")
+async def reset_workflow(workflow_run_id: str):
     """Reset a workflow - clear all events but keep workflow record"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    db.reset_workflow(workflow_id)
-    return {"message": "Workflow reset", "workflow_id": workflow_id}
+    db.reset_workflow(workflow_run_id)
+    return {"message": "Workflow reset", "workflow_run_id": workflow_run_id}
 
 
-@router.get("/{workflow_id}/tokens")
-async def get_workflow_tokens(workflow_id: str):
+@router.get("/{workflow_run_id}/tokens")
+async def get_workflow_tokens(workflow_run_id: str):
     """
     Get all token usage records for a workflow.
 
@@ -869,16 +869,16 @@ async def get_workflow_tokens(workflow_id: str):
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    tokens = db.get_token_usage(workflow_id)
-    return {"workflow_id": workflow_id, "tokens": tokens}
+    tokens = db.get_token_usage(workflow_run_id)
+    return {"workflow_run_id": workflow_run_id, "tokens": tokens}
 
 
-@router.get("/{workflow_id}/status-display")
-async def get_workflow_status_display(workflow_id: str):
+@router.get("/{workflow_run_id}/status-display")
+async def get_workflow_status_display(workflow_run_id: str):
     """
     Get status display data for a workflow.
 
@@ -891,16 +891,16 @@ async def get_workflow_status_display(workflow_id: str):
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     # Get basic workflow info
-    workflow_info = db.get_workflow_status_display(workflow_id)
+    workflow_info = db.get_workflow_status_display(workflow_run_id)
     if not workflow_info:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     # Get workflow config to find status_display settings
-    workflow = db.get_workflow(workflow_id)
+    workflow = db.get_workflow(workflow_run_id)
     workflow_path = workflow.get("workflow_path")
 
     # Get current state
-    module_outputs = db.get_module_outputs(workflow_id)
+    module_outputs = db.get_module_outputs(workflow_run_id)
 
     # Build display fields from config
     display_fields = []
@@ -922,7 +922,7 @@ async def get_workflow_status_display(workflow_id: str):
                 layout = status_display_config.get('layout', [])
 
                 # Get current step name
-                position = db.get_workflow_position(workflow_id)
+                position = db.get_workflow_position(workflow_run_id)
                 current_step_name = position.get('current_step', '')
 
                 # Create Jinja2 environment
@@ -1009,10 +1009,10 @@ async def get_all_workflows(
     # Enrich each workflow with display fields and tokens
     enriched = []
     for wf in workflows:
-        workflow_id = wf.get("workflow_id")
+        workflow_run_id = wf.get("workflow_run_id")
 
         # Get tokens
-        tokens = db.get_token_usage(workflow_id)
+        tokens = db.get_token_usage(workflow_run_id)
 
         # Get display fields from workflow config
         display_fields = []
@@ -1024,7 +1024,7 @@ async def get_all_workflows(
                 workflow_config_path = workflow_path
                 if not workflow_config_path:
                     # Try to get from DB
-                    workflow_doc = db.get_workflow(workflow_id)
+                    workflow_doc = db.get_workflow(workflow_run_id)
                     workflow_config_path = workflow_doc.get("workflow_path") if workflow_doc else None
 
                 if workflow_config_path and os.path.exists(workflow_config_path):
@@ -1036,7 +1036,7 @@ async def get_all_workflows(
                     layout = status_display_config.get('layout', [])
 
                     # Get module outputs for template resolution
-                    module_outputs = db.get_module_outputs(workflow_id)
+                    module_outputs = db.get_module_outputs(workflow_run_id)
                     current_step_name = wf.get('current_step_name', wf.get('current_step', ''))
 
                     # Create Jinja2 environment
@@ -1094,9 +1094,9 @@ def _serialize_file_doc(doc: Dict[str, Any]) -> Dict[str, Any]:
     return result
 
 
-@app.get("/workflow/{workflow_id}/files")
+@app.get("/workflow/{workflow_run_id}/files")
 async def get_workflow_files(
-    workflow_id: str,
+    workflow_run_id: str,
     category: Optional[str] = Query(None, description="Filter by category: api_calls, outputs, root"),
     step_id: Optional[str] = Query(None, description="Filter by step_id"),
     since: Optional[str] = Query(None, description="ISO timestamp to fetch files created after")
@@ -1111,7 +1111,7 @@ async def get_workflow_files(
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     # Get files from database with optional since filter
-    files = db.get_workflow_files(workflow_id, category=category, since=since)
+    files = db.get_workflow_files(workflow_run_id, category=category, since=since)
 
     # Filter by step_id if provided
     if step_id:
@@ -1123,8 +1123,8 @@ async def get_workflow_files(
     return {"files": serialized_files, "count": len(serialized_files)}
 
 
-@app.get("/workflow/{workflow_id}/files/{file_id}")
-async def get_workflow_file(workflow_id: str, file_id: str):
+@app.get("/workflow/{workflow_run_id}/files/{file_id}")
+async def get_workflow_file(workflow_run_id: str, file_id: str):
     """
     Get a specific file by ID.
     """
@@ -1137,33 +1137,33 @@ async def get_workflow_file(workflow_id: str, file_id: str):
         raise HTTPException(status_code=404, detail="File not found")
 
     # Verify file belongs to this workflow
-    if file_doc.get('workflow_run_id') != workflow_id:
+    if file_doc.get('workflow_run_id') != workflow_run_id:
         raise HTTPException(status_code=404, detail="File not found")
 
     return _serialize_file_doc(file_doc)
 
 
-@app.get("/workflow/{workflow_id}/api-calls")
-async def list_api_calls(workflow_id: str):
+@app.get("/workflow/{workflow_run_id}/api-calls")
+async def list_api_calls(workflow_run_id: str):
     """
     List all API calls for a workflow run (grouped by group_id).
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    api_calls = db.list_api_calls(workflow_id)
+    api_calls = db.list_api_calls(workflow_run_id)
     return {"api_calls": api_calls, "count": len(api_calls)}
 
 
-@app.get("/workflow/{workflow_id}/api-calls/{group_id}")
-async def get_api_call_files(workflow_id: str, group_id: str):
+@app.get("/workflow/{workflow_run_id}/api-calls/{group_id}")
+async def get_api_call_files(workflow_run_id: str, group_id: str):
     """
     Get all files for a specific API call.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    files = db.get_api_call_files(workflow_id, group_id)
+    files = db.get_api_call_files(workflow_run_id, group_id)
     return {"files": list(files.values()), "count": len(files)}
 
 

@@ -73,21 +73,21 @@ class KeywordMigration:
         """Process a single selection event."""
         self.stats['events_processed'] += 1
 
-        workflow_id = event.get('workflow_id')
+        workflow_run_id = event.get('workflow_run_id')
         timestamp = event.get('timestamp')
         step_id = event.get('step_id')
 
         # Get workflow to find project path
-        workflow = self.db.workflows.find_one({'workflow_id': workflow_id})
+        workflow = self.db.workflows.find_one({'workflow_run_id': workflow_run_id})
         if not workflow:
             self.stats['events_skipped'] += 1
-            self.stats['errors'].append(f"Workflow {workflow_id} not found")
+            self.stats['errors'].append(f"Workflow {workflow_run_id} not found")
             return
 
         project_path = workflow.get('project_path')
         if not project_path:
             self.stats['events_skipped'] += 1
-            self.stats['errors'].append(f"No project_path for workflow {workflow_id}")
+            self.stats['errors'].append(f"No project_path for workflow {workflow_run_id}")
             return
 
         # Get selected indices
@@ -97,7 +97,7 @@ class KeywordMigration:
 
         if not indices or len(indices) < 3:
             self.stats['events_skipped'] += 1
-            self.stats['errors'].append(f"Invalid indices for workflow {workflow_id}: {indices}")
+            self.stats['errors'].append(f"Invalid indices for workflow {workflow_run_id}: {indices}")
             return
 
         concept_idx = indices[1]

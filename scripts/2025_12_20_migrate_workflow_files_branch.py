@@ -70,26 +70,22 @@ def migrate_database(db_name: str, dry_run: bool = False):
     else:
         print("   Neither collection exists (will be created on first use)")
 
-    # Step 0.5: Populate workflow_run_id from workflow_id (for unique index)
-    print("\n0.5. Populating workflow_run_id from workflow_id...")
+    # Step 0.5: Rename workflow_id to workflow_run_id
+    print("\n0.5. Renaming workflow_id to workflow_run_id...")
 
-    # Find documents with workflow_id but missing/null workflow_run_id
-    workflows_without_run_id = db.workflow_runs.count_documents({
-        "workflow_id": {"$exists": True},
-        "$or": [
-            {"workflow_run_id": {"$exists": False}},
-            {"workflow_run_id": None}
-        ]
+    # Check if any documents still have the old workflow_id field
+    docs_with_old_field = db.workflow_runs.count_documents({
+        "workflow_id": {"$exists": True}
     })
 
-    if workflows_without_run_id == 0:
-        print("   (already done)")
+    if docs_with_old_field == 0:
+        print("   (already done - no documents have workflow_id field)")
     else:
-        print(f"   Found {workflows_without_run_id} documents without workflow_run_id")
+        print(f"   Found {docs_with_old_field} documents with workflow_id field")
 
         if not dry_run:
-            # Use aggregation pipeline update to copy workflow_id to workflow_run_id
-            result = db.workflow_runs.update_many(
+            # First, copy workflow_id to workflow_run_id where missing
+            result1 = db.workflow_runs.update_many(
                 {
                     "workflow_id": {"$exists": True},
                     "$or": [
@@ -99,16 +95,23 @@ def migrate_database(db_name: str, dry_run: bool = False):
                 },
                 [{"$set": {"workflow_run_id": "$workflow_id"}}]
             )
-            print(f"   Updated {result.modified_count} documents with workflow_run_id")
+            print(f"   Copied workflow_id to workflow_run_id for {result1.modified_count} documents")
+
+            # Then, remove the old workflow_id field
+            result2 = db.workflow_runs.update_many(
+                {"workflow_id": {"$exists": True}},
+                {"$unset": {"workflow_id": ""}}
+            )
+            print(f"   Removed workflow_id field from {result2.modified_count} documents")
         else:
-            print(f"   [DRY RUN] Would copy workflow_id to workflow_run_id for {workflows_without_run_id} documents")
+            print(f"   [DRY RUN] Would rename workflow_id to workflow_run_id for {docs_with_old_field} documents")
 
     # Step 1: Populate missing current_branch_id from branches collection
     print("\n1. Populating missing current_branch_id in workflow_runs...")
 
     workflows_without_branch = list(db.workflow_runs.find({
         "current_branch_id": {"$exists": False}
-    }, {"workflow_id": 1}))
+    }, {"workflow_run_id": 1}))
 
     if len(workflows_without_branch) == 0:
         print("   (already done)")
@@ -117,17 +120,17 @@ def migrate_database(db_name: str, dry_run: bool = False):
 
         updated_count = 0
         for wf in workflows_without_branch:
-            wf_id = wf["workflow_id"]
+            wf_id = wf["workflow_run_id"]
             # Find most recent branch for this workflow
             branch = db.branches.find_one(
-                {"workflow_id": wf_id},
+                {"workflow_run_id": wf_id},
                 sort=[("created_at", -1)]
             )
 
             if branch:
                 if not dry_run:
                     db.workflow_runs.update_one(
-                        {"workflow_id": wf_id},
+                        {"workflow_run_id": wf_id},
                         {"$set": {"current_branch_id": branch["branch_id"]}}
                     )
                     updated_count += 1
@@ -148,17 +151,17 @@ def migrate_database(db_name: str, dry_run: bool = False):
     if files_without_branch > 0:
         # Get branch mapping from workflows
         workflow_branches = {}
-        for workflow in db.workflow_runs.find({}, {"workflow_id": 1, "current_branch_id": 1}):
-            workflow_branches[workflow["workflow_id"]] = workflow.get("current_branch_id")
+        for workflow in db.workflow_runs.find({}, {"workflow_run_id": 1, "current_branch_id": 1}):
+            workflow_branches[workflow["workflow_run_id"]] = workflow.get("current_branch_id")
 
         if not dry_run:
             # Update files by workflow_run_id
             updated_count = 0
-            for workflow_id, branch_id in workflow_branches.items():
+            for workflow_run_id, branch_id in workflow_branches.items():
                 if branch_id:
                     result = db.workflow_files.update_many(
                         {
-                            "workflow_run_id": workflow_id,
+                            "workflow_run_id": workflow_run_id,
                             "branch_id": {"$exists": False}
                         },
                         {"$set": {"branch_id": branch_id}}
@@ -166,11 +169,11 @@ def migrate_database(db_name: str, dry_run: bool = False):
                     updated_count += result.modified_count
 
             # For files with null branch_id, also update
-            for workflow_id, branch_id in workflow_branches.items():
+            for workflow_run_id, branch_id in workflow_branches.items():
                 if branch_id:
                     result = db.workflow_files.update_many(
                         {
-                            "workflow_run_id": workflow_id,
+                            "workflow_run_id": workflow_run_id,
                             "branch_id": None
                         },
                         {"$set": {"branch_id": branch_id}}
@@ -273,7 +276,7 @@ def migrate_database(db_name: str, dry_run: bool = False):
 
             if not dry_run:
                 db.workflow_runs.update_one(
-                    {"workflow_id": workflow["workflow_id"]},
+                    {"workflow_run_id": workflow["workflow_run_id"]},
                     {"$set": {
                         "project_name": project_name,
                         "updated_at": datetime.now(timezone.utc)
@@ -281,9 +284,9 @@ def migrate_database(db_name: str, dry_run: bool = False):
                 )
 
             if project_name != base_name:
-                print(f"   Migrated: {workflow['workflow_id'][:16]}... -> project_name={project_name} (renamed from {base_name})")
+                print(f"   Migrated: {workflow['workflow_run_id'][:16]}... -> project_name={project_name} (renamed from {base_name})")
             else:
-                print(f"   Migrated: {workflow['workflow_id'][:16]}... -> project_name={project_name}")
+                print(f"   Migrated: {workflow['workflow_run_id'][:16]}... -> project_name={project_name}")
 
     # Step 6: Handle any existing duplicates in project_name
     print("\n6. Checking for duplicate project_names...")
@@ -293,7 +296,7 @@ def migrate_database(db_name: str, dry_run: bool = False):
         {"$group": {
             "_id": {"user_id": "$user_id", "workflow_template_name": "$workflow_template_name", "project_name": "$project_name"},
             "count": {"$sum": 1},
-            "workflow_ids": {"$push": "$workflow_id"}
+            "workflow_ids": {"$push": "$workflow_run_id"}
         }},
         {"$match": {"count": {"$gt": 1}}}
     ]
@@ -316,7 +319,7 @@ def migrate_database(db_name: str, dry_run: bool = False):
 
                 if not dry_run:
                     db.workflow_runs.update_one(
-                        {"workflow_id": wf_id},
+                        {"workflow_run_id": wf_id},
                         {"$set": {"project_name": new_name, "updated_at": datetime.now(timezone.utc)}}
                     )
                 print(f"      Renamed {wf_id[:20]}... -> {new_name}")

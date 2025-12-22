@@ -133,7 +133,7 @@ def migrate_workflow(workflow_dir: str):
 
     # Create workflow_v3.json
     workflow_v3 = {
-        "workflow_id": workflow.get("workflow_id", "unknown"),
+        "workflow_run_id": workflow.get("workflow_run_id", "unknown"),
         "name": workflow.get("name", "Unknown Workflow"),
         "description": workflow.get("description", ""),
         "version": "3.0",

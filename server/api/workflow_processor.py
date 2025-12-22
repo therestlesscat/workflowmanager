@@ -105,8 +105,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if force_new:
             existing = self.db.get_workflow_by_project(user_id, project_name, workflow_template_name)
             if existing:
-                self.db.reset_workflow(existing["workflow_id"])
-                workflow_id = existing["workflow_id"]
+                self.db.reset_workflow(existing["workflow_run_id"])
+                workflow_run_id = existing["workflow_run_id"]
                 is_new = False
                 # Get template_id for existing workflow
                 _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
@@ -117,7 +117,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     user_id=user_id
                 )
             else:
-                workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
+                workflow_run_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
                     project_name=project_name,
                     user_id=user_id,
                     workflow_template_name=workflow_template_name,
@@ -125,7 +125,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     resolved_workflow=workflow_def
                 )
         else:
-            workflow_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
+            workflow_run_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
                 project_name=project_name,
                 user_id=user_id,
                 workflow_template_name=workflow_template_name,
@@ -136,19 +136,19 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Store ai_config in workflow document for resume
         if ai_config:
             self.db.workflows.update_one(
-                {"workflow_id": workflow_id},
+                {"workflow_run_id": workflow_run_id},
                 {"$set": {"ai_config": ai_config}}
             )
 
         # Get current branch_id from workflow
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         branch_id = workflow.get('current_branch_id', '') if workflow else ''
 
         # Setup services
         # No filesystem access - all outputs go to database
         services = {
             'ai_config': ai_config or {},
-            'workflow_id': workflow_id,  # For storing files in DB
+            'workflow_run_id': workflow_run_id,  # For storing files in DB
             'project_name': project_name,  # User-provided project identifier
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
@@ -158,7 +158,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         }
 
         # Get current position
-        position = self.db.get_workflow_position(workflow_id)
+        position = self.db.get_workflow_position(workflow_run_id)
 
         self.logger.info(f"[RESUME] Position: current_step={position.get('current_step')}, "
                         f"completed_steps={position.get('completed_steps')}, "
@@ -169,7 +169,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # There's a pending interaction - return it
             self.logger.info(f"[RESUME] Returning pending interaction")
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.AWAITING_INPUT,
                 message="Pending interaction",
                 interaction_request=self._convert_interaction_request(
@@ -181,7 +181,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         self.logger.info(f"[RESUME] No pending interaction, executing from position")
         # Execute workflow from current position
         return self._execute_from_position(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             position=position,
             services=services
@@ -189,7 +189,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def respond(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         interaction_id: str,
         response: InteractionResponseData
     ) -> WorkflowResponse:
@@ -197,7 +197,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Process user response to an interaction.
 
         Args:
-            workflow_id: Workflow ID
+            workflow_run_id: Workflow ID
             interaction_id: Interaction ID being responded to
             response: User's response data
 
@@ -208,11 +208,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         t0 = time.time()
 
         # Get workflow info
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         self.logger.info(f"[TIMING] get_workflow: {(time.time()-t0)*1000:.0f}ms")
         if not workflow:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow not found"
             )
@@ -220,7 +220,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Store response event
         t1 = time.time()
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
             data={
                 "interaction_id": interaction_id,
@@ -231,14 +231,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Check if this is a retry request
         if self._is_retry_response(response):
-            return self._handle_retry_from_response(workflow_id, workflow, response)
+            return self._handle_retry_from_response(workflow_run_id, workflow, response)
 
         # Get workflow definition from database
         t2 = time.time()
         workflow_def = self._get_workflow_def(workflow)
         if workflow_def is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow definition not found in database"
             )
@@ -246,19 +246,19 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Get position and rebuild services
         t3 = time.time()
-        position = self.db.get_workflow_position(workflow_id)
+        position = self.db.get_workflow_position(workflow_run_id)
         self.logger.info(f"[TIMING] get_workflow_position: {(time.time()-t3)*1000:.0f}ms")
         services = self._rebuild_services(workflow, workflow_def)
 
         # Get module outputs from DB
         t4 = time.time()
-        module_outputs = self.db.get_module_outputs(workflow_id)
+        module_outputs = self.db.get_module_outputs(workflow_run_id)
         self.logger.info(f"[TIMING] get_module_outputs: {(time.time()-t4)*1000:.0f}ms")
 
         # Find the module that requested this interaction and continue
         t5 = time.time()
         result = self._continue_after_interaction(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             position=position,
             services=services,
@@ -272,7 +272,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def retry(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         target_module: str,
         feedback: Optional[str] = None
     ) -> WorkflowResponse:
@@ -280,24 +280,24 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Retry a module with optional feedback.
 
         Args:
-            workflow_id: Workflow ID
+            workflow_run_id: Workflow ID
             target_module: Module to re-execute
             feedback: Optional user feedback
 
         Returns:
             WorkflowResponse with status
         """
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow not found"
             )
 
         # Store retry event
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.RETRY_REQUESTED,
             data={
                 "target_module": target_module,
@@ -309,7 +309,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_def = self._get_workflow_def(workflow)
         if workflow_def is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow definition not found in database"
             )
@@ -319,20 +319,20 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if step_id is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"Target module '{target_module}' not found"
             )
 
         # Get previous response and build retry context
-        retry_context = self.db.get_retry_context(workflow_id, target_module)
+        retry_context = self.db.get_retry_context(workflow_run_id, target_module)
 
         # Rebuild services
         services = self._rebuild_services(workflow, workflow_def)
 
         # Execute from target module with retry context
         return self._execute_from_module(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             step_id=step_id,
             module_index=module_index,
@@ -342,7 +342,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def jump(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         target_step: str,
         target_module: str
     ) -> WorkflowResponse:
@@ -353,17 +353,17 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         target module. All state after the fork point is discarded on the new branch.
 
         Args:
-            workflow_id: Workflow ID
+            workflow_run_id: Workflow ID
             target_step: Step to jump to
             target_module: Module within the step to start from
 
         Returns:
             WorkflowResponse with status
         """
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow not found"
             )
@@ -374,7 +374,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_def = self._get_workflow_def(workflow)
         if workflow_def is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow definition not found in database"
             )
@@ -402,7 +402,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if module_index is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"Target module '{target_module}' not found in step '{target_step}'"
             )
@@ -411,7 +411,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # This invalidates all state from the target module onwards
         try:
             new_branch_id = self.db.jump_to_module(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 target_step=target_step,
                 target_module=target_module
             )
@@ -424,7 +424,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Store jump event on the new branch
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.JUMP_REQUESTED,
             data={
                 "target_step": target_step,
@@ -438,7 +438,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Execute from target step/module (no retry context - clean jump)
         return self._execute_from_module(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             step_id=target_step,
             module_index=module_index,
@@ -446,16 +446,16 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             retry_context=None
         )
 
-    def get_status(self, workflow_id: str) -> Optional[Dict[str, Any]]:
+    def get_status(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow status"""
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
             return None
 
-        position = self.db.get_workflow_position(workflow_id)
+        position = self.db.get_workflow_position(workflow_run_id)
 
         return {
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "project_path": workflow.get("project_path"),
             "status": workflow.get("status"),
             "current_step": position.get("current_step"),
@@ -470,7 +470,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def _execute_from_position(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -481,7 +481,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         config = workflow_def.get('config', {})
 
         # Load all module outputs from DB
-        module_outputs = self.db.get_module_outputs(workflow_id)
+        module_outputs = self.db.get_module_outputs(workflow_run_id)
 
         # Find starting point
         completed_steps = position.get('completed_steps', [])
@@ -513,7 +513,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
             # Store step started event
             self.db.store_event(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_STARTED,
                 step_id=step_id
             )
@@ -523,7 +523,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             step_name = step_name.replace('{step_number}', str(step_index + 1))
 
             self.db.update_workflow_status(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status="processing",
                 current_step=step_id,
                 current_step_name=step_name
@@ -534,7 +534,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
             # Execute modules in step
             result = self._execute_step_modules(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 step=step,
                 step_id=step_id,
                 module_start=module_start,
@@ -553,20 +553,20 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
             # Step completed
             self.db.store_event(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
             )
 
         # Workflow completed
-        self.db.update_workflow_status(workflow_id, "completed")
+        self.db.update_workflow_status(workflow_run_id, "completed")
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.WORKFLOW_COMPLETED
         )
 
         return WorkflowResponse(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             status=WorkflowStatus.COMPLETED,
             message="Workflow completed successfully",
             result=module_outputs
@@ -574,7 +574,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def _execute_step_modules(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         step: Dict,
         step_id: str,
         module_start: int,
@@ -590,7 +590,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_path = services.get('workflow_path', '')
 
         # Create state proxy and set step config for $step references
-        state_proxy = StateProxy(module_outputs, workflow_id, workflow_path)
+        state_proxy = StateProxy(module_outputs, workflow_run_id, workflow_path)
         state_proxy.set_step_config(step)  # Allow $step.xxx to access step-level config
 
         # Create parameter resolver (Jinja2 expressions only, $refs resolved at upload)
@@ -605,7 +605,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         user_id = services.get('user_id')
         branch_id = services.get('branch_id')
         context = WorkflowExecutionContext(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             db=self.db,
             module_outputs=module_outputs,
             services=services,
@@ -632,7 +632,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
             # Store module started event
             self.db.store_event(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 event_type=DbEventType.MODULE_STARTED,
                 step_id=step_id,
                 module_name=module_name,
@@ -653,7 +653,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 is_valid, error_msg = module.validate_inputs(resolved_inputs)
                 if not is_valid:
                     return WorkflowResponse(
-                        workflow_id=workflow_id,
+                        workflow_run_id=workflow_run_id,
                         status=WorkflowStatus.ERROR,
                         error=f"Module '{module_id}' validation failed: {error_msg}"
                     )
@@ -682,7 +682,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     if resolver_schema:
                         request_data['resolver_schema'] = resolver_schema
                     self.db.store_event(
-                        workflow_id=workflow_id,
+                        workflow_run_id=workflow_run_id,
                         event_type=DbEventType.INTERACTION_REQUESTED,
                         step_id=step_id,
                         module_name=module_name,
@@ -690,13 +690,13 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     )
 
                     self.db.update_workflow_status(
-                        workflow_id=workflow_id,
+                        workflow_run_id=workflow_run_id,
                         status="awaiting_input",
                         current_module=module_name
                     )
 
                     return WorkflowResponse(
-                        workflow_id=workflow_id,
+                        workflow_run_id=workflow_run_id,
                         status=WorkflowStatus.AWAITING_INPUT,
                         message=f"Waiting for input at {module_name}",
                         interaction_request=self._convert_interaction_request(request_data),
@@ -712,7 +712,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
                 # Store outputs
                 self._store_module_outputs(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     step_id=step_id,
                     module_name=module_name,
                     module_config=module_config,
@@ -723,27 +723,27 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             except Exception as e:
                 self.logger.error(f"Module {module_id} failed: {e}")
                 self.db.store_event(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     event_type=DbEventType.MODULE_ERROR,
                     step_id=step_id,
                     module_name=module_name,
                     data={"error": str(e)}
                 )
                 return WorkflowResponse(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     status=WorkflowStatus.ERROR,
                     error=f"Module '{module_id}' failed: {str(e)}"
                 )
 
         return WorkflowResponse(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             status=WorkflowStatus.PROCESSING,
             message=f"Step {step_id} completed"
         )
 
     def _continue_after_interaction(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -756,14 +756,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Find the module that was waiting for input
         last_interaction = self.db.get_latest_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_REQUESTED
         )
         self.logger.info(f"[TIMING]   get_latest_event: {(time.time()-tc0)*1000:.0f}ms")
 
         if not last_interaction:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="No pending interaction found"
             )
@@ -786,7 +786,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if not step:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"Step '{step_id}' not found"
             )
@@ -803,14 +803,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if module_index is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"Module '{module_name}' not found in step"
             )
 
         # Create context and resolver
         workflow_path = services.get('workflow_path', '')
-        state_proxy = StateProxy(module_outputs, workflow_id, workflow_path)
+        state_proxy = StateProxy(module_outputs, workflow_run_id, workflow_path)
         state_proxy.set_step_config(step)  # Allow $step.xxx to access step-level config
         resolver = ParameterResolver(
             state_proxy,
@@ -822,7 +822,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         user_id = services.get('user_id')
         branch_id = services.get('branch_id')
         context = WorkflowExecutionContext(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             db=self.db,
             module_outputs=module_outputs,
             services=services,
@@ -913,7 +913,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     feedback = default_feedback
 
                 if target_module:
-                    return self.retry(workflow_id, target_module, feedback)
+                    return self.retry(workflow_run_id, target_module, feedback)
 
             # Check for jump back request in outputs
             if outputs.get('jump_back_requested'):
@@ -935,14 +935,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
                 if target_step and target_module:
                     self.logger.info(f"[JUMP_BACK] User requested jump to step={target_step}, module={target_module}")
-                    return self.jump(workflow_id, target_step, target_module)
+                    return self.jump(workflow_run_id, target_step, target_module)
                 else:
                     self.logger.warning(f"[JUMP_BACK] Jump target '{jump_target}' not found in retryable options")
 
             # Store outputs
             tc4 = time.time()
             self._store_module_outputs(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 step_id=step_id,
                 module_name=module_name,
                 module_config=module_config,
@@ -954,7 +954,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         except Exception as e:
             self.logger.error(f"Module execution failed: {e}")
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=str(e)
             )
@@ -962,7 +962,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Continue with remaining modules in this step
         tc5 = time.time()
         result = self._execute_step_modules(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             step=step,
             step_id=step_id,
             module_start=module_index + 1,
@@ -978,7 +978,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if result.status == WorkflowStatus.PROCESSING:
             # Mark current step as completed
             self.db.store_event(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
             )
@@ -989,9 +989,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
             if next_step_index < len(steps):
                 # Get updated position
-                position = self.db.get_workflow_position(workflow_id)
+                position = self.db.get_workflow_position(workflow_run_id)
                 return self._execute_from_position(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     workflow_def=workflow_def,
                     position=position,
                     services=services,
@@ -999,13 +999,13 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 )
             else:
                 # Workflow completed
-                self.db.update_workflow_status(workflow_id, "completed")
+                self.db.update_workflow_status(workflow_run_id, "completed")
                 self.db.store_event(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     event_type=DbEventType.WORKFLOW_COMPLETED
                 )
                 return WorkflowResponse(
-                    workflow_id=workflow_id,
+                    workflow_run_id=workflow_run_id,
                     status=WorkflowStatus.COMPLETED,
                     message="Workflow completed successfully",
                     result=module_outputs
@@ -1015,7 +1015,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def _execute_from_module(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_def: Dict,
         step_id: str,
         module_index: int,
@@ -1036,13 +1036,13 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if not step:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"Step '{step_id}' not found"
             )
 
         # Get module outputs and inject retry context
-        module_outputs = self.db.get_module_outputs(workflow_id)
+        module_outputs = self.db.get_module_outputs(workflow_run_id)
 
         if retry_context:
             # Pass conversation history for multi-turn retry context
@@ -1058,7 +1058,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Execute from module
         return self._execute_step_modules(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             step=step,
             step_id=step_id,
             module_start=module_index,
@@ -1070,7 +1070,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def _store_module_outputs(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         step_id: str,
         module_name: str,
         module_config: Dict,
@@ -1099,7 +1099,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         event_data['_state_mapped'] = state_mapped
 
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.MODULE_COMPLETED,
             step_id=step_id,
             module_name=module_name,
@@ -1246,7 +1246,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Returns:
             Services dictionary for module execution
         """
-        workflow_id = workflow.get('workflow_id', '')
+        workflow_run_id = workflow.get('workflow_run_id', '')
         project_name = workflow.get('project_name', '')
         user_id = workflow.get('user_id', '')
         branch_id = workflow.get('current_branch_id', '')
@@ -1278,7 +1278,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         return {
             'ai_config': ai_config,
-            'workflow_id': workflow_id,  # For storing files in DB
+            'workflow_run_id': workflow_run_id,  # For storing files in DB
             'project_name': project_name,  # User-provided project identifier
             'workflow_template_name': workflow_template_name,  # Stable name for history tracking
             'workflow_template_id': workflow_template_id,  # DB ID for db.query context filtering
@@ -1304,20 +1304,20 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def _handle_retry_from_response(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         workflow: Dict,
         response: InteractionResponseData
     ) -> WorkflowResponse:
         """Handle retry when user selects retry option in interaction"""
         # Get the interaction that prompted this
         last_interaction = self.db.get_latest_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_REQUESTED
         )
 
         if not last_interaction:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="No interaction context for retry"
             )
@@ -1328,7 +1328,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_def = self._get_workflow_def(workflow)
         if workflow_def is None:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error="Workflow definition not found in database"
             )
@@ -1350,7 +1350,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         if not target_module:
             return WorkflowResponse(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
                 error=f"No retry target configured for {module_name}"
             )
@@ -1358,4 +1358,4 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Extract feedback from response if available, fall back to default
         feedback = response.custom_value or default_feedback
 
-        return self.retry(workflow_id, target_module, feedback)
+        return self.retry(workflow_run_id, target_module, feedback)

@@ -21,11 +21,11 @@ class StateProxy:
     def __init__(
         self,
         module_outputs: Dict[str, Any],
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_path: str = None
     ):
         self._outputs = module_outputs
-        self._workflow_id = workflow_id
+        self._workflow_run_id = workflow_run_id
         self._workflow_path = workflow_path
         self._step_config = {}  # Current step's configuration
         self._step_outputs = {}  # Outputs from completed steps
@@ -87,7 +87,7 @@ class WorkflowExecutionContext:
 
     def __init__(
         self,
-        workflow_id: str,
+        workflow_run_id: str,
         db: DatabaseProvider,
         module_outputs: Dict[str, Any],
         services: Dict[str, Any],
@@ -100,7 +100,7 @@ class WorkflowExecutionContext:
         branch_id: str = None,
         logger: logging.Logger = None
     ):
-        self.workflow_id = workflow_id
+        self.workflow_run_id = workflow_run_id
         self.db = db
         self._module_outputs = module_outputs
         self.services = services
@@ -120,7 +120,7 @@ class WorkflowExecutionContext:
         self.cancel_event = None  # threading.Event for cancellation support
 
         # Create state proxy - use workflow_path for option usage tracking
-        self.state = StateProxy(module_outputs, workflow_id, workflow_path or workflow_dir)
+        self.state = StateProxy(module_outputs, workflow_run_id, workflow_path or workflow_dir)
 
     def get_service(self, name: str) -> Any:
         if name not in self.services:

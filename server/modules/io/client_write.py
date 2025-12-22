@@ -110,7 +110,7 @@ class ClientWriteModule(ExecutableModule):
             # Store in database with special category "client_write"
             # TUI FileManager will detect this and write to project root
             file_id = context.db.store_workflow_file(
-                workflow_run_id=context.workflow_id,
+                workflow_run_id=context.workflow_run_id,
                 category="client_write",
                 group_id=None,
                 filename=filename,

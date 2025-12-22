@@ -143,14 +143,14 @@ class InteractionResponseData(BaseModel):
 
 class RespondRequest(BaseModel):
     """Request to respond to an interaction"""
-    workflow_id: str
+    workflow_run_id: str
     interaction_id: str
     response: InteractionResponseData
 
 
 class RetryRequest(BaseModel):
     """Request to retry a module with optional feedback"""
-    workflow_id: str
+    workflow_run_id: str
     target_module: str
     feedback: Optional[str] = None
 
@@ -161,7 +161,7 @@ class RetryRequest(BaseModel):
 
 class WorkflowResponse(BaseModel):
     """Standard workflow response"""
-    workflow_id: str
+    workflow_run_id: str
     status: WorkflowStatus
     message: str = ""
     progress: Optional[WorkflowProgress] = None
@@ -172,7 +172,7 @@ class WorkflowResponse(BaseModel):
 
 class WorkflowStatusResponse(BaseModel):
     """Response for status query"""
-    workflow_id: str
+    workflow_run_id: str
     project_path: str
     workflow_name: str
     status: WorkflowStatus
@@ -194,7 +194,7 @@ class EventResponse(BaseModel):
 
 class EventsResponse(BaseModel):
     """Response for events query"""
-    workflow_id: str
+    workflow_run_id: str
     events: List[EventResponse]
     total_count: int
 

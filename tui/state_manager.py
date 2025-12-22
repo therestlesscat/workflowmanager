@@ -22,7 +22,7 @@ class StateManager:
     Manages local workflow state synchronized with server.
 
     Usage:
-        state_manager = StateManager(server_url, workflow_id)
+        state_manager = StateManager(server_url, workflow_run_id)
         state_manager.start()  # Start background sync
 
         # Access state for Jinja2 rendering
@@ -34,7 +34,7 @@ class StateManager:
     def __init__(
         self,
         server_url: str,
-        workflow_id: str,
+        workflow_run_id: str,
         poll_interval: float = 1.0,
         on_state_update: Optional[Callable[[Dict[str, Any]], None]] = None
     ):
@@ -43,12 +43,12 @@ class StateManager:
 
         Args:
             server_url: Base URL of the workflow server
-            workflow_id: ID of the workflow to track
+            workflow_run_id: ID of the workflow to track
             poll_interval: How often server polls for changes (passed to server)
             on_state_update: Optional callback when state updates
         """
         self.server_url = server_url.rstrip('/')
-        self.workflow_id = workflow_id
+        self.workflow_run_id = workflow_run_id
         self.poll_interval = poll_interval
         self.on_state_update = on_state_update
 
@@ -127,7 +127,7 @@ class StateManager:
 
         try:
             response = requests.get(
-                f"{self.server_url}/workflow/{self.workflow_id}/state",
+                f"{self.server_url}/workflow/{self.workflow_run_id}/state",
                 timeout=10
             )
 
@@ -151,7 +151,7 @@ class StateManager:
         """Background thread that maintains SSE connection and updates state."""
         import requests
 
-        _logger.log(TRACE, f"[StateManager] Starting sync for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[StateManager] Starting sync for workflow {self.workflow_run_id[:8]}...")
 
         while not self._stop_event.is_set():
             try:
@@ -168,13 +168,13 @@ class StateManager:
             # Wait before reconnecting
             self._stop_event.wait(timeout=2.0)
 
-        _logger.log(TRACE, f"[StateManager] Sync stopped for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[StateManager] Sync stopped for workflow {self.workflow_run_id[:8]}...")
 
     def _connect_and_stream(self):
         """Connect to SSE stream and process events."""
         import requests
 
-        url = f"{self.server_url}/workflow/{self.workflow_id}/state/stream"
+        url = f"{self.server_url}/workflow/{self.workflow_run_id}/state/stream"
         params = {"poll_interval": self.poll_interval}
 
         _logger.log(TRACE, f"[StateManager] Connecting to {url}")

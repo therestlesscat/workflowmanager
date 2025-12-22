@@ -105,7 +105,7 @@ class LoadJSONModule(ExecutableModule):
 
             # Query database for the file
             file_doc = context.db.get_workflow_file_by_name(
-                workflow_run_id=context.workflow_id,
+                workflow_run_id=context.workflow_run_id,
                 filename=filename,
                 category=category,
                 group_id=group_id,

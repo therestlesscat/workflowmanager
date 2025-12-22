@@ -243,15 +243,15 @@ def find_workflow_by_folder(db, project_folder: str) -> Optional[Dict[str, Any]]
     return None
 
 
-def get_branch_tree(db, workflow_id: str, step_order: List[str], step_short_names: List[str]) -> Dict[str, Any]:
+def get_branch_tree(db, workflow_run_id: str, step_order: List[str], step_short_names: List[str]) -> Dict[str, Any]:
     """
     Build a tree structure of branches with their steps and events.
     """
     # Get all branches
-    branches = list(db.branches.find({"workflow_id": workflow_id}))
+    branches = list(db.branches.find({"workflow_run_id": workflow_run_id}))
 
     # Get current branch
-    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
     current_branch_id = workflow.get("current_branch_id") if workflow else None
 
     # Sort branches by creation order (using branch_id which is UUID7-based, so time-sortable)
@@ -307,7 +307,7 @@ def get_branch_tree(db, workflow_id: str, step_order: List[str], step_short_name
 
         # Get steps in this branch
         branch_events = list(db.events.find(
-            {"workflow_id": workflow_id, "branch_id": branch_id}
+            {"workflow_run_id": workflow_run_id, "branch_id": branch_id}
         ).sort("event_id", ASCENDING))
 
         # Group events by step
@@ -427,7 +427,7 @@ def parse_reset_point(point: str, tree: Dict[str, Any]) -> Optional[Tuple[str, i
 
 def get_affected_items(
     db,
-    workflow_id: str,
+    workflow_run_id: str,
     reset_branch_id: str,
     reset_step_num: int,
     tree: Dict[str, Any],
@@ -447,7 +447,7 @@ def get_affected_items(
 
     # Events to delete in reset branch
     events_in_reset_branch = db.events.count_documents({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "branch_id": reset_branch_id,
         "step_id": {"$in": steps_to_delete}
     })
@@ -481,13 +481,13 @@ def get_affected_items(
     descendant_events = 0
     for desc_id in descendant_branches:
         descendant_events += db.events.count_documents({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": desc_id
         })
 
     # Token records
     tokens_in_reset = db.tokens.count_documents({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "step_id": {"$in": steps_to_delete}
     })
 
@@ -504,7 +504,7 @@ def get_affected_items(
     }
 
 
-def cleanup_dangling_data(db, workflow_id: str) -> Dict[str, int]:
+def cleanup_dangling_data(db, workflow_run_id: str) -> Dict[str, int]:
     """
     Clean up any dangling data after a reset.
 
@@ -514,23 +514,23 @@ def cleanup_dangling_data(db, workflow_id: str) -> Dict[str, int]:
 
     # Get all valid branch IDs for this workflow
     valid_branches = set()
-    for branch in db.branches.find({"workflow_id": workflow_id}):
+    for branch in db.branches.find({"workflow_run_id": workflow_run_id}):
         valid_branches.add(branch["branch_id"])
 
     # 1. Find events with invalid branch IDs
     orphan_events = db.events.count_documents({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "branch_id": {"$nin": list(valid_branches)}
     })
     if orphan_events > 0:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": {"$nin": list(valid_branches)}
         })
         cleaned["orphan_events"] = result.deleted_count
 
     # 2. Find branches with invalid lineage references
-    all_branches = list(db.branches.find({"workflow_id": workflow_id}))
+    all_branches = list(db.branches.find({"workflow_run_id": workflow_run_id}))
     invalid_branches = []
     for branch in all_branches:
         lineage = branch.get("lineage", [])
@@ -543,21 +543,21 @@ def cleanup_dangling_data(db, workflow_id: str) -> Dict[str, int]:
     if invalid_branches:
         # Delete these branches and their events
         for branch_id in invalid_branches:
-            db.events.delete_many({"workflow_id": workflow_id, "branch_id": branch_id})
+            db.events.delete_many({"workflow_run_id": workflow_run_id, "branch_id": branch_id})
             db.branches.delete_one({"branch_id": branch_id})
         cleaned["invalid_branches"] = len(invalid_branches)
 
     # 3. Find token records for non-existent steps
     # Get all valid step IDs from events
     valid_steps = set()
-    for event in db.events.find({"workflow_id": workflow_id}, {"step_id": 1}):
+    for event in db.events.find({"workflow_run_id": workflow_run_id}, {"step_id": 1}):
         step_id = event.get("step_id")
         if step_id:
             valid_steps.add(step_id)
 
     if valid_steps:
         orphan_tokens = db.tokens.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "step_id": {"$nin": list(valid_steps)}
         })
         if orphan_tokens.deleted_count > 0:
@@ -568,7 +568,7 @@ def cleanup_dangling_data(db, workflow_id: str) -> Dict[str, int]:
 
 def execute_reset(
     db,
-    workflow_id: str,
+    workflow_run_id: str,
     affected: Dict[str, Any],
     step_order: List[str],
     step_short_names: List[str]
@@ -588,7 +588,7 @@ def execute_reset(
     # 1. Delete events in reset branch for target steps
     for step_id in steps_to_delete:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": step_id
         })
@@ -599,7 +599,7 @@ def execute_reset(
     # 2. Delete all events in descendant branches
     for desc_id in descendant_branches:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": desc_id
         })
         if result.deleted_count > 0:
@@ -614,7 +614,7 @@ def execute_reset(
     # 4. Delete token records for deleted steps
     for step_id in steps_to_delete:
         result = db.tokens.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "step_id": step_id
         })
         total_tokens_deleted += result.deleted_count
@@ -629,7 +629,7 @@ def execute_reset(
         previous_step_id = step_order[previous_step_num - 1]
         previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {
                 "$set": {
                     "status": "running",
@@ -648,7 +648,7 @@ def execute_reset(
     else:
         # Resetting from step 1 - workflow goes back to created state
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {
                 "$set": {
                     "status": "created",
@@ -665,18 +665,18 @@ def execute_reset(
         print("  Reset workflow to initial 'created' state")
 
     # 6. Ensure current branch is set correctly
-    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
     current_branch = workflow.get("current_branch_id")
     if current_branch in descendant_branches:
         # Switch to reset branch
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {"$set": {"current_branch_id": reset_branch_id}}
         )
         print(f"  Switched current branch to {reset_branch_id}")
 
     # 7. Clean up any dangling data
-    dangling_cleaned = cleanup_dangling_data(db, workflow_id)
+    dangling_cleaned = cleanup_dangling_data(db, workflow_run_id)
     if dangling_cleaned:
         print(f"  Cleaned up dangling data: {dangling_cleaned}")
 
@@ -745,7 +745,7 @@ def print_modules(modules: List[Dict[str, Any]], step_code: str, step_name: str)
 
 def get_affected_items_module(
     db,
-    workflow_id: str,
+    workflow_run_id: str,
     reset_branch_id: str,
     reset_step_num: int,
     reset_module_index: int,
@@ -772,7 +772,7 @@ def get_affected_items_module(
     events_in_reset_step = 0
     for module_name in modules_to_delete:
         count = db.events.count_documents({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": reset_step_id,
             "module_name": module_name
@@ -783,7 +783,7 @@ def get_affected_items_module(
     events_in_later_steps = 0
     if steps_after:
         events_in_later_steps = db.events.count_documents({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": {"$in": steps_after}
         })
@@ -815,13 +815,13 @@ def get_affected_items_module(
     descendant_events = 0
     for desc_id in descendant_branches:
         descendant_events += db.events.count_documents({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": desc_id
         })
 
     # Token records for reset step and later steps
     tokens_to_delete = db.tokens.count_documents({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "step_id": {"$in": [reset_step_id] + steps_after}
     })
 
@@ -846,7 +846,7 @@ def get_affected_items_module(
 
 def execute_reset_module(
     db,
-    workflow_id: str,
+    workflow_run_id: str,
     affected: Dict[str, Any],
     step_order: List[str],
     step_short_names: List[str],
@@ -871,7 +871,7 @@ def execute_reset_module(
     # 1. Delete events for modules to delete in reset step
     for module_name in modules_to_delete:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": reset_step_id,
             "module_name": module_name
@@ -883,7 +883,7 @@ def execute_reset_module(
     # 2. Delete all events in steps after reset step
     for step_id in steps_after:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": step_id
         })
@@ -894,7 +894,7 @@ def execute_reset_module(
     # 3. Delete all events in descendant branches
     for desc_id in descendant_branches:
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "branch_id": desc_id
         })
         if result.deleted_count > 0:
@@ -908,7 +908,7 @@ def execute_reset_module(
 
     # 5. Delete token records
     result = db.tokens.delete_many({
-        "workflow_id": workflow_id,
+        "workflow_run_id": workflow_run_id,
         "step_id": {"$in": [reset_step_id] + steps_after}
     })
     total_tokens_deleted = result.deleted_count
@@ -921,7 +921,7 @@ def execute_reset_module(
         previous_module_name = modules[reset_module_index - 1]["name"]
         last_valid_event = db.events.find_one(
             {
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "branch_id": reset_branch_id,
                 "step_id": reset_step_id,
                 "module_name": previous_module_name,
@@ -933,7 +933,7 @@ def execute_reset_module(
             cutoff_event_id = last_valid_event["event_id"]
             # Delete all events after this cutoff
             result = db.events.delete_many({
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "branch_id": reset_branch_id,
                 "event_id": {"$gt": cutoff_event_id}
             })
@@ -948,7 +948,7 @@ def execute_reset_module(
         # Set to previous module in same step
         previous_module = modules[reset_module_index - 1]
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {
                 "$set": {
                     "status": "running",
@@ -970,7 +970,7 @@ def execute_reset_module(
         previous_step_id = step_order[previous_step_num - 1]
         previous_step_name = step_short_names[previous_step_num - 1] if previous_step_num <= len(step_short_names) else previous_step_id
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {
                 "$set": {
                     "status": "running",
@@ -988,7 +988,7 @@ def execute_reset_module(
     else:
         # First module in first step - reset to created state
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {
                 "$set": {
                     "status": "created",
@@ -1007,17 +1007,17 @@ def execute_reset_module(
     print("  Set status to 'running'")
 
     # 7. Ensure current branch is set correctly
-    workflow = db.workflow_runs.find_one({"workflow_id": workflow_id})
+    workflow = db.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
     current_branch = workflow.get("current_branch_id")
     if current_branch in descendant_branches:
         db.workflow_runs.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {"$set": {"current_branch_id": reset_branch_id}}
         )
         print(f"  Switched current branch to {reset_branch_id}")
 
     # 8. Clean up dangling data
-    dangling_cleaned = cleanup_dangling_data(db, workflow_id)
+    dangling_cleaned = cleanup_dangling_data(db, workflow_run_id)
     if dangling_cleaned:
         print(f"  Cleaned up dangling data: {dangling_cleaned}")
 
@@ -1036,7 +1036,7 @@ def execute_reset_module(
 # ORPHAN DETECTION AND CLEANUP
 # =============================================================================
 
-def detect_orphans(db, workflow_id: str, step_order: List[str]) -> Dict[str, Any]:
+def detect_orphans(db, workflow_run_id: str, step_order: List[str]) -> Dict[str, Any]:
     """
     Detect all orphan items in a workflow.
 
@@ -1058,13 +1058,13 @@ def detect_orphans(db, workflow_id: str, step_order: List[str]) -> Dict[str, Any
     }
 
     # Get all events sorted
-    events = list(db.events.find({"workflow_id": workflow_id}).sort("event_id", ASCENDING))
+    events = list(db.events.find({"workflow_run_id": workflow_run_id}).sort("event_id", ASCENDING))
 
     if not events:
         return orphans
 
     # Get all branches
-    branches = list(db.branches.find({"workflow_id": workflow_id}))
+    branches = list(db.branches.find({"workflow_run_id": workflow_run_id}))
     branch_ids = {b["branch_id"] for b in branches}
 
     # 1. Detect extra step_started events (more than one per step per branch)
@@ -1274,7 +1274,7 @@ def display_orphans(orphans: Dict[str, Any]) -> None:
     print("\n" + "-" * 70)
 
 
-def delete_orphan_category(db, workflow_id: str, orphans: Dict[str, Any], category: str) -> int:
+def delete_orphan_category(db, workflow_run_id: str, orphans: Dict[str, Any], category: str) -> int:
     """Delete orphans of a specific category. Returns count deleted."""
 
     items = orphans.get(category, [])
@@ -1290,14 +1290,14 @@ def delete_orphan_category(db, workflow_id: str, orphans: Dict[str, Any], catego
             deleted += result.deleted_count
             # Also delete events on this branch
             db.events.delete_many({
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "branch_id": item["branch_id"]
             })
     else:
         # Delete events by event_id
         event_ids = [item["event_id"] for item in items]
         result = db.events.delete_many({
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "event_id": {"$in": event_ids}
         })
         deleted = result.deleted_count
@@ -1365,7 +1365,7 @@ def parse_selection(selection: str, max_val: int) -> List[int]:
     return sorted(set(indices))
 
 
-def delete_selected_items(db, workflow_id: str, items: List[Dict[str, Any]], indices: List[int], is_branch: bool = False) -> int:
+def delete_selected_items(db, workflow_run_id: str, items: List[Dict[str, Any]], indices: List[int], is_branch: bool = False) -> int:
     """Delete specific items by their indices (1-based). Returns count deleted."""
     deleted = 0
 
@@ -1380,12 +1380,12 @@ def delete_selected_items(db, workflow_id: str, items: List[Dict[str, Any]], ind
             deleted += result.deleted_count
             # Also delete events on this branch
             db.events.delete_many({
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "branch_id": item["branch_id"]
             })
         else:
             result = db.events.delete_one({
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "event_id": item["event_id"]
             })
             deleted += result.deleted_count
@@ -1393,7 +1393,7 @@ def delete_selected_items(db, workflow_id: str, items: List[Dict[str, Any]], ind
     return deleted
 
 
-def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
+def run_orphan_mode(db, workflow_run_id: str, step_order: List[str]) -> None:
     """Run the interactive orphan detection and cleanup mode."""
 
     category_map = {
@@ -1416,7 +1416,7 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
 
     while True:
         # Detect orphans fresh each loop
-        orphans = detect_orphans(db, workflow_id, step_order)
+        orphans = detect_orphans(db, workflow_run_id, step_order)
         display_orphans(orphans)
 
         total = sum(len(v) for v in orphans.values())
@@ -1447,7 +1447,7 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
             if confirm == 'yes':
                 total_deleted = 0
                 for cat_key in category_map.values():
-                    count = delete_orphan_category(db, workflow_id, orphans, cat_key)
+                    count = delete_orphan_category(db, workflow_run_id, orphans, cat_key)
                     if count > 0:
                         print(f"  Deleted {count} items from {category_names[cat_key]}")
                         total_deleted += count
@@ -1503,10 +1503,10 @@ def run_orphan_mode(db, workflow_id: str, step_order: List[str]) -> None:
 
                     confirm = input(f"\nDelete these {len(indices)} item(s)? Type 'yes' to confirm: ").strip().lower()
                     if confirm == 'yes':
-                        count = delete_selected_items(db, workflow_id, items, indices, is_branch)
+                        count = delete_selected_items(db, workflow_run_id, items, indices, is_branch)
                         print(f"Deleted {count} item(s).")
                         # Refresh items for this category
-                        orphans = detect_orphans(db, workflow_id, step_order)
+                        orphans = detect_orphans(db, workflow_run_id, step_order)
                         items = orphans.get(cat_key, [])
                         if not items:
                             print("\nCategory is now empty.")
@@ -1546,7 +1546,7 @@ def list_and_select_workflow(db, limit: int = 10) -> Optional[Dict[str, Any]]:
                 updated_str = str(updated)[:16]
         else:
             updated_str = 'N/A'
-        workflow_id = wf.get('workflow_id', 'N/A')
+        workflow_run_id = wf.get('workflow_run_id', 'N/A')
 
         # Truncate long project names
         if len(project_name) > 40:
@@ -1647,12 +1647,12 @@ Examples:
                 client.close()
                 sys.exit(0)
 
-    workflow_id = workflow["workflow_id"]
+    workflow_run_id = workflow["workflow_run_id"]
     workflow_status = workflow.get("status", "unknown")
     workflow_project_name = workflow.get("project_name", "N/A")
     version_id = workflow.get("current_version_id")
 
-    print(f"\nSelected workflow: {workflow_id}")
+    print(f"\nSelected workflow: {workflow_run_id}")
     print(f"Project name: {workflow_project_name}")
     print(f"Status: {workflow_status}")
     print(f"Version: {version_id}")
@@ -1672,23 +1672,23 @@ Examples:
     print(f"Loaded {len(step_order)} steps from workflow")
 
     # Build branch tree
-    tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+    tree = get_branch_tree(db, workflow_run_id, step_order, step_short_names)
 
     if mode == "step":
         # Step mode - original behavior
         print_branch_tree(tree, step_short_names)
-        run_step_mode(db, workflow_id, tree, step_order, step_short_names)
+        run_step_mode(db, workflow_run_id, tree, step_order, step_short_names)
     elif mode == "module":
         # Module mode
-        run_module_mode(db, workflow_id, tree, step_order, step_short_names, step_data_list)
+        run_module_mode(db, workflow_run_id, tree, step_order, step_short_names, step_data_list)
     elif mode == "orphan":
         # Orphan detection and cleanup mode
-        run_orphan_mode(db, workflow_id, step_order)
+        run_orphan_mode(db, workflow_run_id, step_order)
 
     client.close()
 
 
-def run_step_mode(db, workflow_id: str, tree: Dict[str, Any], step_order: List[str], step_short_names: List[str]):
+def run_step_mode(db, workflow_run_id: str, tree: Dict[str, Any], step_order: List[str], step_short_names: List[str]):
     """Run the interactive step mode."""
 
     # Interactive loop
@@ -1718,7 +1718,7 @@ def run_step_mode(db, workflow_id: str, tree: Dict[str, Any], step_order: List[s
             continue
 
         # Calculate what will be affected
-        affected = get_affected_items(db, workflow_id, branch_id, step_num, tree, step_order)
+        affected = get_affected_items(db, workflow_run_id, branch_id, step_num, tree, step_order)
 
         if "error" in affected:
             print(f"Error: {affected['error']}")
@@ -1746,9 +1746,9 @@ def run_step_mode(db, workflow_id: str, tree: Dict[str, Any], step_order: List[s
             continue
 
         if confirm == 'yes':
-            execute_reset(db, workflow_id, affected, step_order, step_short_names)
+            execute_reset(db, workflow_run_id, affected, step_order, step_short_names)
             # Refresh tree
-            tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+            tree = get_branch_tree(db, workflow_run_id, step_order, step_short_names)
             print_branch_tree(tree, step_short_names)
         else:
             print("Reset cancelled.")
@@ -1756,7 +1756,7 @@ def run_step_mode(db, workflow_id: str, tree: Dict[str, Any], step_order: List[s
 
 def run_module_mode(
     db,
-    workflow_id: str,
+    workflow_run_id: str,
     tree: Dict[str, Any],
     step_order: List[str],
     step_short_names: List[str],
@@ -1857,7 +1857,7 @@ def run_module_mode(
             # Calculate affected items
             affected = get_affected_items_module(
                 db,
-                workflow_id,
+                workflow_run_id,
                 selected_branch_id,
                 selected_step_num,
                 module_index,
@@ -1894,9 +1894,9 @@ def run_module_mode(
                 continue
 
             if confirm == 'yes':
-                execute_reset_module(db, workflow_id, affected, step_order, step_short_names, modules)
+                execute_reset_module(db, workflow_run_id, affected, step_order, step_short_names, modules)
                 # Refresh and go back to step selection
-                tree = get_branch_tree(db, workflow_id, step_order, step_short_names)
+                tree = get_branch_tree(db, workflow_run_id, step_order, step_short_names)
                 selected_step = None
                 selected_step_num = None
                 selected_branch_id = None

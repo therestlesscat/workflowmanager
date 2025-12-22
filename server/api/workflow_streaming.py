@@ -37,7 +37,7 @@ class WorkflowStreamingMixin:
 
     async def execute_stream(
         self: "WorkflowProcessor",
-        workflow_id: str,
+        workflow_run_id: str,
         cancel_event: asyncio.Event
     ):
         """
@@ -46,17 +46,17 @@ class WorkflowStreamingMixin:
         Yields SSEEvent objects as execution progresses.
         Checks cancel_event between operations to support cancellation.
         """
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
             yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
             return
 
         # Check for pending interaction first
-        position = self.db.get_workflow_position(workflow_id)
+        position = self.db.get_workflow_position(workflow_run_id)
         if position.get('has_pending_interaction'):
             # Return the pending interaction
             last_interaction = self.db.get_latest_event(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 event_type=DbEventType.INTERACTION_REQUESTED
             )
             if last_interaction:
@@ -78,7 +78,7 @@ class WorkflowStreamingMixin:
         yield SSEEvent(
             type=SSEEventType.STARTED,
             data={
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "step_id": position.get('current_step'),
                 "module_index": position.get('current_module_index', 0)
             }
@@ -86,7 +86,7 @@ class WorkflowStreamingMixin:
 
         # Execute with streaming
         async for event in self._execute_from_position_stream(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             position=position,
             services=services,
@@ -96,7 +96,7 @@ class WorkflowStreamingMixin:
 
     async def respond_stream(
         self: "WorkflowProcessor",
-        workflow_id: str,
+        workflow_run_id: str,
         interaction_id: str,
         response: InteractionResponseData,
         cancel_event: asyncio.Event
@@ -114,20 +114,20 @@ class WorkflowStreamingMixin:
             data={"elapsed_ms": 0, "message": "Processing response..."}
         )
 
-        workflow = self.db.get_workflow(workflow_id)
+        workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
             yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
             return
 
         # Check for retry response
         if self._is_retry_response(response):
-            async for event in self._handle_retry_stream(workflow_id, workflow, response):
+            async for event in self._handle_retry_stream(workflow_run_id, workflow, response):
                 yield event
             return
 
         # Store response event
         self.db.store_event(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
             data={
                 "interaction_id": interaction_id,
@@ -136,18 +136,18 @@ class WorkflowStreamingMixin:
         )
 
         # Get position and continue execution
-        position = self.db.get_workflow_position(workflow_id)
+        position = self.db.get_workflow_position(workflow_run_id)
         workflow_def = self._get_workflow_def(workflow)
         if workflow_def is None:
             yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
             return
         services = self._rebuild_services(workflow, workflow_def)
-        module_outputs = self.db.get_module_outputs(workflow_id)
+        module_outputs = self.db.get_module_outputs(workflow_run_id)
 
         yield SSEEvent(
             type=SSEEventType.STARTED,
             data={
-                "workflow_id": workflow_id,
+                "workflow_run_id": workflow_run_id,
                 "step_id": position.get('current_step'),
                 "module_index": position.get('current_module_index', 0)
             }
@@ -155,7 +155,7 @@ class WorkflowStreamingMixin:
 
         # Continue execution with streaming
         async for event in self._continue_after_interaction_stream(
-            workflow_id=workflow_id,
+            workflow_run_id=workflow_run_id,
             workflow_def=workflow_def,
             position=position,
             services=services,
@@ -167,12 +167,12 @@ class WorkflowStreamingMixin:
 
     async def _handle_retry_stream(
         self: "WorkflowProcessor",
-        workflow_id: str,
+        workflow_run_id: str,
         workflow: Dict,
         response: InteractionResponseData
     ):
         """Handle retry when user selects retry option - streaming version."""
-        result = self._handle_retry_from_response(workflow_id, workflow, response)
+        result = self._handle_retry_from_response(workflow_run_id, workflow, response)
 
         if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
             yield SSEEvent(
@@ -186,7 +186,7 @@ class WorkflowStreamingMixin:
 
     async def _continue_after_interaction_stream(
         self: "WorkflowProcessor",
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -213,7 +213,7 @@ class WorkflowStreamingMixin:
             start_time=start_time,
             cancel_event=cancel_event,
             sync_func=lambda: self._continue_after_interaction(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 workflow_def=workflow_def,
                 position=position,
                 services=services,
@@ -226,7 +226,7 @@ class WorkflowStreamingMixin:
 
     async def _execute_from_position_stream(
         self: "WorkflowProcessor",
-        workflow_id: str,
+        workflow_run_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -251,7 +251,7 @@ class WorkflowStreamingMixin:
             start_time=start_time,
             cancel_event=cancel_event,
             sync_func=lambda: self._execute_from_position(
-                workflow_id=workflow_id,
+                workflow_run_id=workflow_run_id,
                 workflow_def=workflow_def,
                 position=position,
                 services=services,

@@ -128,7 +128,7 @@ class APICallLogger:
         Save API request to MongoDB workflow_files collection.
 
         Args:
-            context: Execution context with db and workflow_id
+            context: Execution context with db and workflow_run_id
             step_id: Current workflow step ID
             provider: Provider name (e.g., 'openai', 'anthropic')
             model: Model name being used
@@ -149,10 +149,10 @@ class APICallLogger:
                     context.logger.debug("[CALL_LOGGER] No database access, skipping save")
                 return None
 
-            workflow_run_id = getattr(context, 'workflow_id', None)
+            workflow_run_id = getattr(context, 'workflow_run_id', None)
             if not workflow_run_id:
                 if hasattr(context, 'logger'):
-                    context.logger.debug("[CALL_LOGGER] No workflow_id, skipping save")
+                    context.logger.debug("[CALL_LOGGER] No workflow_run_id, skipping save")
                 return None
 
             # Generate group_id for this API call
@@ -279,7 +279,7 @@ class APICallLogger:
             if not ctx or not hasattr(ctx, 'db') or ctx.db is None:
                 return False
 
-            workflow_run_id = getattr(ctx, 'workflow_id', None)
+            workflow_run_id = getattr(ctx, 'workflow_run_id', None)
             if not workflow_run_id:
                 return False
 

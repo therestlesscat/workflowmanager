@@ -23,7 +23,7 @@ class FileManager:
     Syncs workflow files from server to local project folder.
 
     Usage:
-        file_manager = FileManager(server_url, workflow_id, project_folder)
+        file_manager = FileManager(server_url, workflow_run_id, project_folder)
         file_manager.start()  # Start background sync
 
         file_manager.stop()  # Stop when done
@@ -32,7 +32,7 @@ class FileManager:
     def __init__(
         self,
         server_url: str,
-        workflow_id: str,
+        workflow_run_id: str,
         project_folder: str,
         poll_interval: float = 2.0
     ):
@@ -41,12 +41,12 @@ class FileManager:
 
         Args:
             server_url: Base URL of the workflow server
-            workflow_id: ID of the workflow to track
+            workflow_run_id: ID of the workflow to track
             project_folder: Local project folder to save files to
             poll_interval: How often to check for new files (seconds)
         """
         self.server_url = server_url.rstrip('/')
-        self.workflow_id = workflow_id
+        self.workflow_run_id = workflow_run_id
         self.project_folder = project_folder
         self.poll_interval = poll_interval
 
@@ -113,7 +113,7 @@ class FileManager:
         # Suppress urllib3 debug logs for file sync requests
         logging.getLogger("urllib3").setLevel(logging.WARNING)
 
-        _logger.log(TRACE, f"[FileManager] Starting sync for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[FileManager] Starting sync for workflow {self.workflow_run_id[:8]}...")
 
         while not self._stop_event.is_set():
             try:
@@ -125,13 +125,13 @@ class FileManager:
             # Wait before next poll
             self._stop_event.wait(timeout=self.poll_interval)
 
-        _logger.log(TRACE, f"[FileManager] Sync stopped for workflow {self.workflow_id[:8]}...")
+        _logger.log(TRACE, f"[FileManager] Sync stopped for workflow {self.workflow_run_id[:8]}...")
 
     def _sync_files(self):
         """Fetch new files from server and save to local folder."""
         import requests
 
-        url = f"{self.server_url}/workflow/{self.workflow_id}/files"
+        url = f"{self.server_url}/workflow/{self.workflow_run_id}/files"
 
         # Use since parameter for incremental sync
         params = {}

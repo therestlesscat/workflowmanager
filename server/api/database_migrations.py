@@ -17,7 +17,7 @@ class DatabaseMigrationsMixin:
     Mixin providing migration utilities for database schema updates.
     """
 
-    def ensure_workflow_has_branch(self: "DatabaseProvider", workflow_id: str) -> str:
+    def ensure_workflow_has_branch(self: "DatabaseProvider", workflow_run_id: str) -> str:
         """
         Ensure a workflow has a branch. Creates a root branch if missing.
 
@@ -25,7 +25,7 @@ class DatabaseMigrationsMixin:
         the branch-based architecture was implemented.
 
         Args:
-            workflow_id: Workflow ID
+            workflow_run_id: Workflow ID
 
         Returns:
             Current branch ID (created if needed)
@@ -34,9 +34,9 @@ class DatabaseMigrationsMixin:
         import logging
         logger = logging.getLogger(__name__)
 
-        workflow = self.get_workflow(workflow_id)
+        workflow = self.get_workflow(workflow_run_id)
         if not workflow:
-            raise ValueError(f"Workflow {workflow_id} not found")
+            raise ValueError(f"Workflow {workflow_run_id} not found")
 
         # Check if workflow already has a branch
         current_branch_id = workflow.get("current_branch_id")
@@ -55,7 +55,7 @@ class DatabaseMigrationsMixin:
 
         self.branches.insert_one({
             "branch_id": branch_id,
-            "workflow_id": workflow_id,
+            "workflow_run_id": workflow_run_id,
             "lineage": [
                 {"branch_id": branch_id, "cutoff_event_id": None}
             ],
@@ -64,7 +64,7 @@ class DatabaseMigrationsMixin:
 
         # Update workflow with branch ID
         self.workflows.update_one(
-            {"workflow_id": workflow_id},
+            {"workflow_run_id": workflow_run_id},
             {"$set": {
                 "current_branch_id": branch_id,
                 "updated_at": datetime.utcnow()
@@ -73,17 +73,17 @@ class DatabaseMigrationsMixin:
 
         # Update existing events to belong to this branch
         self.events.update_many(
-            {"workflow_id": workflow_id, "branch_id": {"$exists": False}},
+            {"workflow_run_id": workflow_run_id, "branch_id": {"$exists": False}},
             {"$set": {"branch_id": branch_id}}
         )
 
         # Also update events that have branch_id: null
         self.events.update_many(
-            {"workflow_id": workflow_id, "branch_id": None},
+            {"workflow_run_id": workflow_run_id, "branch_id": None},
             {"$set": {"branch_id": branch_id}}
         )
 
-        logger.info(f"[MIGRATION] Created root branch {branch_id} for workflow {workflow_id}")
+        logger.info(f"[MIGRATION] Created root branch {branch_id} for workflow {workflow_run_id}")
         return branch_id
 
     def _migrate_branch_to_lineage(self: "DatabaseProvider", branch: Dict[str, Any]) -> None:
@@ -194,7 +194,7 @@ class DatabaseMigrationsMixin:
         stats["total"] = len(workflows)
 
         for workflow in workflows:
-            workflow_id = workflow.get("workflow_id")
+            workflow_run_id = workflow.get("workflow_run_id")
             try:
                 if workflow.get("current_branch_id"):
                     # Check if branch exists
@@ -204,12 +204,12 @@ class DatabaseMigrationsMixin:
                         continue
 
                 # Migrate this workflow
-                self.ensure_workflow_has_branch(workflow_id)
+                self.ensure_workflow_has_branch(workflow_run_id)
                 stats["migrated"] += 1
-                logger.info(f"[MIGRATION] Migrated workflow {workflow_id}")
+                logger.info(f"[MIGRATION] Migrated workflow {workflow_run_id}")
 
             except Exception as e:
-                error_msg = f"Failed to migrate {workflow_id}: {str(e)}"
+                error_msg = f"Failed to migrate {workflow_run_id}: {str(e)}"
                 stats["errors"].append(error_msg)
                 logger.error(f"[MIGRATION] {error_msg}")
 

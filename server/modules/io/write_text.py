@@ -97,7 +97,7 @@ class WriteTextModule(ExecutableModule):
 
             # Store in database
             file_id = context.db.store_workflow_file(
-                workflow_run_id=context.workflow_id,
+                workflow_run_id=context.workflow_run_id,
                 category=category,
                 group_id=group_id,
                 filename=filename,
