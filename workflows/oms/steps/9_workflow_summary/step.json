@@ -94,7 +94,7 @@
       }
     },
     {
-      "module_id": "io.write_text",
+      "module_id": "io.client_write",
       "inputs": {
         "resolver_schema": {
           "type": "object",
@@ -103,12 +103,12 @@
           }
         },
         "content": "{{ state.workflow_summary_text }}",
-        "file_path": "workflow_summary.txt",
-        "target_path": "root"
+        "filename": "workflow_summary.txt",
+        "format": "text"
       },
       "outputs_to_state": {
         "file_id": "summary_file_id",
-        "file_path": "summary_file_path"
+        "filename": "summary_filename"
       }
     }
   ]

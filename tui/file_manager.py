@@ -198,14 +198,20 @@ class FileManager:
         if not filename or content is None:
             return
 
-        # Build path: ws/{category}/{group_id}/{filename}
-        if group_id:
-            file_dir = os.path.join(self.ws_folder, category, group_id)
+        # Special handling for client_write category: write to project root
+        if category == "client_write":
+            file_dir = self.project_folder
+            file_path = os.path.join(file_dir, filename)
+            _logger.log(TRACE, f"[FileManager] Client write to project root: {filename}")
         else:
-            file_dir = os.path.join(self.ws_folder, category)
+            # Build path: ws/{category}/{group_id}/{filename}
+            if group_id:
+                file_dir = os.path.join(self.ws_folder, category, group_id)
+            else:
+                file_dir = os.path.join(self.ws_folder, category)
+            file_path = os.path.join(file_dir, filename)
 
         os.makedirs(file_dir, exist_ok=True)
-        file_path = os.path.join(file_dir, filename)
 
         # Write content
         try:
