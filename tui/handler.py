@@ -53,16 +53,18 @@ class CLIInteractionHandler(InteractionHandler, SchemaRenderMixin, RetryableMixi
     providing shared functionality through mixins.
     """
 
-    def __init__(self, context=None):
+    def __init__(self, context=None, project_folder: str = None):
         """
         Initialize CLI interaction handler.
 
         Args:
             context: ExecutionContext with router and logger
+            project_folder: Path to project folder for resolving relative file paths
         """
         self.context = context
         self.router = getattr(context, 'router', None) if context else None
         self.logger = getattr(context, 'logger', None) if context else None
+        self.project_folder = project_folder
 
         # Initialize strategies
         self._strategies = {

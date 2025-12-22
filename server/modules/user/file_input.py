@@ -152,18 +152,57 @@ class FileInputModule(InteractiveModule):
                     "value": "",
                     "filename": "",
                     "jump_back_requested": True,
-                    "jump_back_target": metadata.get('target', '')
+                    "jump_back_target": ""
                 }
 
-        # Get file path from response
-        file_path = response.value or response.custom_value or ""
+        # Get file value from response
+        file_value = response.value or response.custom_value or ""
 
-        if not file_path:
+        if not file_value:
             raise ModuleExecutionError(
                 self.module_id,
                 "No file path provided",
                 None
             )
+
+        # Check if this is a data URL (sent by TUI after reading file locally)
+        if file_value.startswith('data:'):
+            # Data URL format: data:mime/type;base64,{data}
+            # Extract mime type for extension validation if needed
+            if extensions:
+                # Parse mime type from data URL
+                mime_part = file_value.split(';')[0]  # "data:image/png"
+                mime_type = mime_part.replace('data:', '')  # "image/png"
+
+                # Map mime types to extensions
+                mime_to_ext = {
+                    'image/png': '.png',
+                    'image/jpeg': '.jpg',
+                    'image/gif': '.gif',
+                    'image/webp': '.webp',
+                    'image/bmp': '.bmp',
+                }
+                ext = mime_to_ext.get(mime_type, '')
+                ext_lower = ext.lower()
+                allowed_lower = [e.lower() for e in extensions]
+
+                if ext and ext_lower not in allowed_lower:
+                    raise ModuleExecutionError(
+                        self.module_id,
+                        f"Invalid file type: {ext}. Allowed: {', '.join(extensions)}",
+                        None
+                    )
+
+            context.logger.debug(f"Received base64 data URL (length: {len(file_value)})")
+            return {
+                "value": file_value,
+                "filename": "uploaded_file",  # No filename available for data URLs
+                "jump_back_requested": False,
+                "jump_back_target": ""
+            }
+
+        # Legacy path: file path string (for backwards compatibility)
+        file_path = file_value
 
         # Get project folder from context
         project_folder = None

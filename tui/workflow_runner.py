@@ -410,7 +410,7 @@ def run_workflow_cli(
 
     # Create renderer and interaction handler
     renderer = EventRenderer(use_colors=use_colors, verbose=verbose)
-    interaction_handler = CLIInteractionHandler()
+    interaction_handler = CLIInteractionHandler(project_folder=project_folder)
 
     # Start console router so timer display works during API calls
     console_router = get_console_router()
@@ -1013,7 +1013,7 @@ def run_workflow_http(
         return False
 
     # Create interaction handler
-    interaction_handler = CLIInteractionHandler()
+    interaction_handler = CLIInteractionHandler(project_folder=project_folder)
 
     try:
         # Check for existing workflow if not forcing new

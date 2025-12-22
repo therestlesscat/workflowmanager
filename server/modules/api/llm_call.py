@@ -406,15 +406,38 @@ class LLMCallModule(ExecutableModule):
             item_type = item.get('type', 'text')
 
             if item_type == 'image':
-                # Image reference - content is the path
-                image_path = item.get('content', '')
-                if not image_path:
+                # Image reference - content is path, URL, or data URL
+                image_value = item.get('content', '')
+                if not image_value:
                     return None
-                # Create a message with just the image
+
                 from .base import MessageContent, ContentType
+
+                # Check if it's a data URL (base64-encoded)
+                if image_value.startswith('data:'):
+                    # Extract base64 data from data URL
+                    # Format: data:image/png;base64,{base64_data}
+                    try:
+                        _, base64_part = image_value.split(';base64,', 1)
+                        return Message(
+                            role=default_role,
+                            content=[MessageContent(ContentType.IMAGE_BASE64, base64_part)]
+                        )
+                    except ValueError:
+                        # Invalid data URL format, treat as path
+                        pass
+
+                # Check if it's a remote URL
+                if image_value.startswith(('http://', 'https://')):
+                    return Message(
+                        role=default_role,
+                        content=[MessageContent(ContentType.IMAGE_URL, image_value)]
+                    )
+
+                # Otherwise treat as local file path
                 return Message(
                     role=default_role,
-                    content=[MessageContent(ContentType.IMAGE_PATH, image_path)]
+                    content=[MessageContent(ContentType.IMAGE_PATH, image_value)]
                 )
 
             # Text or state type - extract content
