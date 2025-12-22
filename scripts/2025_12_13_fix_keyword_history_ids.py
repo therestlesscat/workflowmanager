@@ -214,7 +214,7 @@ def cleanup_unused_templates(db_name: str = 'workflow_db', dry_run: bool = True)
         # Check usage across all collections
         kh_count = db.keyword_history.count_documents({'workflow_template_id': template_id})
         ou_count = db.option_usage.count_documents({'workflow_template_id': template_id})
-        wf_count = db.workflows.count_documents({'workflow_template_id': template_id})
+        wf_count = db.workflow_runs.count_documents({'workflow_template_id': template_id})
         wv_count = db.workflow_versions.count_documents({'workflow_template_id': template_id})
 
         total_usage = kh_count + ou_count + wf_count + wv_count

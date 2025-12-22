@@ -277,17 +277,17 @@ def migrate(db: Database, dry_run: bool = True) -> bool:
 
     # Step 8: Update workflows - change workflow_template_id to workflow_version_id
     print("\n[Step 8] Updating workflows...")
-    workflow_count = db.workflows.count_documents({})
+    workflow_count = db.workflow_runs.count_documents({})
     print(f"  Total documents: {workflow_count}")
 
     for old_tpl_id, ver_id in version_ids.items():
         # Find workflows that have this old template_id
         # and update to use workflow_version_id instead
-        count = db.workflows.count_documents({"workflow_template_id": old_tpl_id})
+        count = db.workflow_runs.count_documents({"workflow_template_id": old_tpl_id})
         if count > 0:
             print(f"  Updating {count} workflows: template {old_tpl_id} -> version {ver_id}")
             if not dry_run:
-                db.workflows.update_many(
+                db.workflow_runs.update_many(
                     {"workflow_template_id": old_tpl_id},
                     {
                         "$set": {"workflow_version_id": ver_id},

@@ -12,7 +12,7 @@ result = db.events.delete_many({
 print(f'Deleted {result.deleted_count} events')
 
 # Update workflow to end of text_colors step
-db.workflows.update_one(
+db.workflow_runs.update_one(
     {'workflow_run_id': workflow_run_id},
     {'$set': {'current_step': 'text_colors', 'status': 'processing'}}
 )

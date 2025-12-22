@@ -63,7 +63,7 @@ class DatabaseMigrationsMixin:
         })
 
         # Update workflow with branch ID
-        self.workflows.update_one(
+        self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
             {"$set": {
                 "current_branch_id": branch_id,
@@ -190,7 +190,7 @@ class DatabaseMigrationsMixin:
         }
 
         # Find all workflows
-        workflows = list(self.workflows.find({}))
+        workflows = list(self.workflow_runs.find({}))
         stats["total"] = len(workflows)
 
         for workflow in workflows:

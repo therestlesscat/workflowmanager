@@ -17,14 +17,14 @@ def diagnose_tokens(project_path: str = None, workflow_run_id: str = None, db_na
 
     # Find workflow
     if workflow_run_id:
-        workflow = db.workflows.find_one({'workflow_run_id': workflow_run_id})
+        workflow = db.workflow_runs.find_one({'workflow_run_id': workflow_run_id})
     elif project_path:
         # Try both slash formats
-        workflow = db.workflows.find_one({'project_path': project_path})
+        workflow = db.workflow_runs.find_one({'project_path': project_path})
         if not workflow:
-            workflow = db.workflows.find_one({'project_path': project_path.replace('\\', '/')})
+            workflow = db.workflow_runs.find_one({'project_path': project_path.replace('\\', '/')})
         if not workflow:
-            workflow = db.workflows.find_one({'project_path': project_path.replace('/', '\\')})
+            workflow = db.workflow_runs.find_one({'project_path': project_path.replace('/', '\\')})
     else:
         print("ERROR: Must provide either --project-path or --workflow-id")
         return
@@ -32,7 +32,7 @@ def diagnose_tokens(project_path: str = None, workflow_run_id: str = None, db_na
     if not workflow:
         print(f"Workflow not found for: {project_path or workflow_run_id}")
         print("\nRecent workflows:")
-        for w in db.workflows.find().sort('created_at', -1).limit(10):
+        for w in db.workflow_runs.find().sort('created_at', -1).limit(10):
             print(f"  {w.get('project_path')} - {w.get('workflow_run_id')}")
         return
 

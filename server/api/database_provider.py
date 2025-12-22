@@ -92,8 +92,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self.access_keys: Collection = self.db.access_keys
 
         # Core collections
-        self.workflow_runs: Collection = self.db.workflow_runs  # Renamed from workflows
-        self.workflows: Collection = self.workflow_runs  # Alias for backwards compatibility
+        self.workflow_runs: Collection = self.db.workflow_runs
         self.branches: Collection = self.db.branches
         self.events: Collection = self.db.events
         self.tokens: Collection = self.db.tokens
@@ -382,7 +381,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Note: Unique key is (user_id, workflow_template_name, project_name)
         """
         # Try to find existing workflow for this user + template + project
-        existing = self.workflows.find_one({
+        existing = self.workflow_runs.find_one({
             "user_id": user_id,
             "workflow_template_name": workflow_template_name,
             "project_name": project_name,
@@ -405,7 +404,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                     workflow_template_name=workflow_template_name,
                     user_id=user_id
                 )
-                self.workflows.update_one(
+                self.workflow_runs.update_one(
                     {"workflow_run_id": existing["workflow_run_id"]},
                     {"$set": {
                         "current_version_id": version_id
@@ -439,7 +438,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         })
 
         # Create workflow run with version tracking
-        self.workflows.insert_one({
+        self.workflow_runs.insert_one({
             "workflow_run_id": workflow_run_id,
             "user_id": user_id,
             "project_name": project_name,
@@ -470,7 +469,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
     def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID"""
-        return self.workflows.find_one({"workflow_run_id": workflow_run_id})
+        return self.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
 
     def get_workflow_by_project(
         self,
@@ -479,7 +478,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         workflow_template_name: str
     ) -> Optional[Dict[str, Any]]:
         """Get active workflow for user + project + template"""
-        return self.workflows.find_one({
+        return self.workflow_runs.find_one({
             "user_id": user_id,
             "project_name": project_name,
             "workflow_template_name": workflow_template_name,
@@ -515,7 +514,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         logger.info(f"[DB] update_workflow_status: workflow={workflow_run_id}, status={status}, update={update}")
 
-        result = self.workflows.update_one(
+        result = self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
             {"$set": update}
         )
@@ -798,7 +797,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         })
 
         # Update workflow's current branch
-        self.workflows.update_one(
+        self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
             {"$set": {
                 "current_branch_id": new_branch_id,
@@ -1139,13 +1138,13 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
     def delete_workflow(self, workflow_run_id: str):
         """Delete a workflow and all its events"""
-        self.workflows.delete_one({"workflow_run_id": workflow_run_id})
+        self.workflow_runs.delete_one({"workflow_run_id": workflow_run_id})
         self.events.delete_many({"workflow_run_id": workflow_run_id})
 
     def reset_workflow(self, workflow_run_id: str):
         """Reset a workflow - delete all events but keep workflow record"""
         self.events.delete_many({"workflow_run_id": workflow_run_id})
-        self.workflows.update_one(
+        self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
             {"$set": {
                 "status": "created",
@@ -1259,7 +1258,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Returns list of workflow status objects for status display.
         """
         # Find all active workflows
-        active_workflows = list(self.workflows.find({
+        active_workflows = list(self.workflow_runs.find({
             "status": {"$nin": ["completed", "error"]}
         }))
 
@@ -1286,7 +1285,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if updated_since:
             query["updated_at"] = {"$gte": updated_since}
 
-        workflows = list(self.workflows.find(query).sort("updated_at", DESCENDING).limit(limit))
+        workflows = list(self.workflow_runs.find(query).sort("updated_at", DESCENDING).limit(limit))
 
         results = []
         for wf in workflows:

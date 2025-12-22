@@ -135,7 +135,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Store ai_config in workflow document for resume
         if ai_config:
-            self.db.workflows.update_one(
+            self.db.workflow_runs.update_one(
                 {"workflow_run_id": workflow_run_id},
                 {"$set": {"ai_config": ai_config}}
             )

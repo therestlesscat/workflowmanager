@@ -21,7 +21,7 @@ def get_workflow_for_project(db, project_path: str):
     # Normalize path
     project_path = os.path.normpath(os.path.abspath(project_path))
 
-    workflow = db.workflows.find_one({"project_path": project_path})
+    workflow = db.workflow_runs.find_one({"project_path": project_path})
     return workflow
 
 
@@ -59,7 +59,7 @@ def clear_all_data(db, workflow_run_id: str):
     result = db.events.delete_many({"workflow_run_id": workflow_run_id})
 
     # Reset workflow status
-    db.workflows.update_one(
+    db.workflow_runs.update_one(
         {"workflow_run_id": workflow_run_id},
         {"$set": {
             "status": "created",
@@ -87,7 +87,7 @@ def clear_from_step(db, workflow_run_id: str, step_id: str):
     })
 
     # Update workflow status
-    db.workflows.update_one(
+    db.workflow_runs.update_one(
         {"workflow_run_id": workflow_run_id},
         {"$set": {
             "status": "processing",

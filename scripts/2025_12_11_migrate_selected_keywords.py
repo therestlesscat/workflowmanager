@@ -78,7 +78,7 @@ class KeywordMigration:
         step_id = event.get('step_id')
 
         # Get workflow to find project path
-        workflow = self.db.workflows.find_one({'workflow_run_id': workflow_run_id})
+        workflow = self.db.workflow_runs.find_one({'workflow_run_id': workflow_run_id})
         if not workflow:
             self.stats['events_skipped'] += 1
             self.stats['errors'].append(f"Workflow {workflow_run_id} not found")
