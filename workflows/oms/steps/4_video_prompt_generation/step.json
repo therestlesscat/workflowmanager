@@ -9,8 +9,8 @@
       ],
       "label": "Motion 2.0",
       "description": "Advanced motion synthesis (4 variants)",
-      "prompt_instructions": "steps/4_video_prompt_generation/prompts/motion_2_0_instructions.txt",
-      "schema": "steps/4_video_prompt_generation/schemas/motion_2_0_schema.json"
+      "prompt_instructions": { "$ref": "prompts/motion_2_0_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/motion_2_0_schema.json", "type": "json" }
     },
     "midjourney_animate": {
       "models": [
@@ -18,8 +18,8 @@
       ],
       "label": "Midjourney Animate",
       "description": "Midjourney video generation (2 variants)",
-      "prompt_instructions": "steps/4_video_prompt_generation/prompts/midjourney_animate_instructions.txt",
-      "schema": "steps/4_video_prompt_generation/schemas/midjourney_animate_schema.json"
+      "prompt_instructions": { "$ref": "prompts/midjourney_animate_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/midjourney_animate_schema.json", "type": "json" }
     }
   },
   "default_groups": "",
@@ -27,6 +27,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": {
           "planned": "{{ state.scene_summary.scene_summary.animation_plan }}",
           "detected": "{{ state.image_analysis.motion_elements.detected_elements }}"
@@ -47,6 +53,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ step.model_groups }}",
         "schema": {
           "$ref": "../2_prompt_generation/schemas/model_groups_display_schema.json",
@@ -64,7 +76,14 @@
     {
       "module_id": "prompt.build_grouped_prompt",
       "inputs": {
-        "shared_instructions_path": "steps/4_video_prompt_generation/prompts/_shared_instructions.txt",
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "selected_indices": { "resolver": "server" }
+          }
+        },
+        "shared_instructions": { "$ref": "prompts/_shared_instructions.txt", "type": "text" },
         "data": "{{ step.model_groups }}",
         "selected_indices": "{{ state.selected_video_groups }}"
       },
@@ -76,6 +95,13 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "selected_indices": { "resolver": "server" }
+          }
+        },
         "data": "{{ step.model_groups }}",
         "selected_indices": "{{ state.selected_video_groups }}"
       },
@@ -87,6 +113,14 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "output_schema": { "resolver": "server" },
+            "metadata": { "resolver": "server" },
+            "system": { "resolver": "server" }
+          }
+        },
         "input": [
           {
             "$ref": "prompts/video_animation_prompts_user.txt",
@@ -126,6 +160,12 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "selected_indices": { "resolver": "server" }
+          }
+        },
         "selected_indices": "{{ state.selected_video_groups }}",
         "schema_paths": {
           "motion_2_0": {
@@ -150,6 +190,13 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "schema": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.video_prompts }}",
         "schema": "{{ state.dynamic_video_display_schema }}",
         "prompt": "Generated Video Prompts",
@@ -217,6 +264,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.video_prompts }}",
         "file_path": "video_prompts.json"
       }

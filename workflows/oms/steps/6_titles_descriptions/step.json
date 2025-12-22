@@ -6,6 +6,14 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" },
+            "system": { "resolver": "server" }
+          }
+        },
         "input": [
           {
             "$ref": "prompts/captions_titles_descriptions_user.txt",
@@ -44,6 +52,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.titles_descriptions_response.titles }}",
         "schema": {
           "$ref": "schemas/titles_display_schema.json",
@@ -61,6 +75,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.titles_descriptions_response }}",
         "schema": {
           "$ref": "schemas/descriptions_display_schema.json",
@@ -78,6 +98,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": {
           "titles": "{{ state.titles_descriptions_response.titles }}",
           "descriptions": "{{ state.titles_descriptions_response.descriptions }}"

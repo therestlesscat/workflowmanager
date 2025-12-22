@@ -1354,7 +1354,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         workflow_run_id: str,
         category: str = None,
         group_id: str = None,
-        branch_id: str = None
+        branch_id: str = None,
+        since: str = None
     ) -> List[Dict[str, Any]]:
         """
         Get files for a workflow run.
@@ -1364,6 +1365,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             category: Optional filter by category
             group_id: Optional filter by group (e.g., API call directory)
             branch_id: Optional filter by branch (for isolated file access)
+            since: Optional ISO timestamp to filter files created after
 
         Returns:
             List of file documents
@@ -1375,6 +1377,13 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             query["group_id"] = group_id
         if branch_id:
             query["branch_id"] = branch_id
+        if since:
+            # Parse ISO timestamp and filter by created_at
+            try:
+                since_dt = datetime.fromisoformat(since.replace('Z', '+00:00'))
+                query["created_at"] = {"$gt": since_dt}
+            except ValueError:
+                pass  # Ignore invalid timestamp
 
         return list(self.workflow_files.find(query).sort("created_at", ASCENDING))
 

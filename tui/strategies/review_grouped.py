@@ -55,11 +55,6 @@ class ReviewGroupedStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMix
                 self._log("-" * 40)
 
                 # Display group content using schema
-                self._log(f"{Colors.DIM}DEBUG: group_prop_schema keys: {list(group_prop_schema.keys())}{Colors.RESET}")
-                if 'properties' in group_prop_schema:
-                    self._log(f"{Colors.DIM}DEBUG: properties keys: {list(group_prop_schema['properties'].keys())}{Colors.RESET}")
-                    for pk, pv in group_prop_schema['properties'].items():
-                        self._log(f"{Colors.DIM}DEBUG: {pk} has display_format: {'display_format' in pv}{Colors.RESET}")
                 self._display_review_content(group_data, group_prop_schema, indent=0)
 
             # Show options menu

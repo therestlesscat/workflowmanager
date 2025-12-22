@@ -48,6 +48,13 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" }
+          }
+        },
         "input": [
           {
             "content": "{{ state.image_path }}",
@@ -87,6 +94,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.image_analysis }}",
         "file_path": "image_analysis.json"
       }

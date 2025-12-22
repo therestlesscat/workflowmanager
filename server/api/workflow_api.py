@@ -260,6 +260,11 @@ async def start_workflow(
         elif provider == 'anthropic':
             ai_config['anthropic_api_key'] = ai_config['api_key']
             os.environ['ANTHROPIC_API_KEY'] = ai_config['api_key']
+    # Also check for provider-specific keys (set by client's load_ai_config)
+    if 'openai_api_key' in ai_config:
+        os.environ['OPENAI_API_KEY'] = ai_config['openai_api_key']
+    if 'anthropic_api_key' in ai_config:
+        os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
 
     # Start workflow with resolved content
     result = await asyncio.to_thread(
@@ -322,6 +327,11 @@ async def confirm_workflow_start(
         elif provider == 'anthropic':
             ai_config['anthropic_api_key'] = ai_config['api_key']
             os.environ['ANTHROPIC_API_KEY'] = ai_config['api_key']
+    # Also check for provider-specific keys (set by client's load_ai_config)
+    if 'openai_api_key' in ai_config:
+        os.environ['OPENAI_API_KEY'] = ai_config['openai_api_key']
+    if 'anthropic_api_key' in ai_config:
+        os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
 
     # Force new workflow with confirmed version
     result = await asyncio.to_thread(
@@ -1069,28 +1079,48 @@ async def get_all_workflows(
 # Workflow Files API (for TUI debug mode)
 # =============================================================================
 
+def _serialize_file_doc(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """Serialize MongoDB file document for JSON response."""
+    result = {}
+    for key, value in doc.items():
+        if key == '_id':
+            # Convert ObjectId to string
+            result['_id'] = str(value)
+        elif hasattr(value, 'isoformat'):
+            # Convert datetime to ISO string
+            result[key] = value.isoformat()
+        else:
+            result[key] = value
+    return result
+
+
 @app.get("/workflow/{workflow_id}/files")
 async def get_workflow_files(
     workflow_id: str,
     category: Optional[str] = Query(None, description="Filter by category: api_calls, outputs, root"),
-    step_id: Optional[str] = Query(None, description="Filter by step_id")
+    step_id: Optional[str] = Query(None, description="Filter by step_id"),
+    since: Optional[str] = Query(None, description="ISO timestamp to fetch files created after")
 ):
     """
     Get all files for a workflow run.
 
     Used by TUI debug mode to sync files to local filesystem.
+    Supports incremental sync via 'since' parameter.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    # Get files from database
-    files = db.get_workflow_files(workflow_id, category=category)
+    # Get files from database with optional since filter
+    files = db.get_workflow_files(workflow_id, category=category, since=since)
 
     # Filter by step_id if provided
     if step_id:
         files = [f for f in files if f.get('metadata', {}).get('step_id') == step_id]
 
-    return {"files": files, "count": len(files)}
+    # Serialize for JSON response
+    serialized_files = [_serialize_file_doc(f) for f in files]
+
+    return {"files": serialized_files, "count": len(serialized_files)}
 
 
 @app.get("/workflow/{workflow_id}/files/{file_id}")
@@ -1110,7 +1140,7 @@ async def get_workflow_file(workflow_id: str, file_id: str):
     if file_doc.get('workflow_run_id') != workflow_id:
         raise HTTPException(status_code=404, detail="File not found")
 
-    return file_doc
+    return _serialize_file_doc(file_doc)
 
 
 @app.get("/workflow/{workflow_id}/api-calls")

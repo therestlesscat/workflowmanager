@@ -318,7 +318,7 @@ def migrate(db: Database, dry_run: bool = True) -> bool:
 
         # workflow_versions indexes
         db.workflow_versions.create_index("workflow_version_id", unique=True)
-        db.workflow_versions.create_index("workflow_path", unique=True)
+        db.workflow_versions.create_index([("workflow_template_id", 1), ("content_hash", 1)], unique=True)
         db.workflow_versions.create_index("workflow_template_id")
 
         print("  Created indexes for workflow_templates and workflow_versions")

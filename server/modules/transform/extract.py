@@ -59,12 +59,15 @@ class ExtractModule(ExecutableModule):
                 if not key.startswith('_'):
                     outputs[key] = value
                     value_type = type(value).__name__
-                    if isinstance(value, dict):
-                        context.logger.debug(f"Extracted '{key}': {value_type} with {len(value)} keys")
+                    if value is None:
+                        context.logger.warning(f"Extracted '{key}': None (Jinja2 expression may have failed)")
+                    elif isinstance(value, dict):
+                        keys_preview = list(value.keys())[:5]
+                        context.logger.debug(f"Extracted '{key}': {value_type} with keys {keys_preview}")
                     elif isinstance(value, list):
                         context.logger.debug(f"Extracted '{key}': {value_type} with {len(value)} items")
                     else:
-                        context.logger.debug(f"Extracted '{key}': {value_type}")
+                        context.logger.debug(f"Extracted '{key}': {value_type} = {str(value)[:100]}")
 
             context.logger.info(f"Extracted {len(outputs)} value(s) for state storage")
 

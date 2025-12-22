@@ -39,6 +39,14 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" },
+            "system": { "resolver": "server" }
+          }
+        },
         "input": [
           {
             "content": "{{ state.image_path }}",
@@ -77,6 +85,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.text_color_combinations }}",
         "schema": {
           "$ref": "schemas/color_display_schema.json",
@@ -94,6 +108,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": {
           "all_combinations": "{{ state.text_color_combinations }}",
           "text_placement": "{{ state.text_placement }}",

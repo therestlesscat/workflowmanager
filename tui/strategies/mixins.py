@@ -215,14 +215,11 @@ class ColorMixin:
         - {{ state.key }} - access to workflow state (via StateManager)
         - [color:field_name] - color swatch + hex value (pre-processed before Jinja2)
 
-        Note: Resolution is controlled by _should_resolve instance variable.
-        Call _set_resolver_context() before rendering to configure.
+        Note: Display templates are ALWAYS resolved. This is a display mechanism,
+        separate from resolver_schema which controls Jinja2 resolution of field values.
 
         On error, returns a helpful error message instead of failing silently.
         """
-        # If _should_resolve is False, pass through without resolution
-        if not self._should_resolve:
-            return display_format
         import re
         from jinja2 import Template, UndefinedError
 
@@ -308,32 +305,30 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
     Provides methods to display data according to JSON Schema with display hints.
     Inherits from InputMixin and ColorMixin as it uses their methods.
 
-    Template resolution is controlled by the resolver_schema from InteractionRequest.
-    Call _set_resolver_context() before rendering to configure resolution behavior.
+    Display templates ({{ label }}, {{ description }}) are ALWAYS resolved by
+    _format_display_string(). This is a display mechanism, separate from resolver_schema.
+
+    The resolver_schema from InteractionRequest controls Jinja2 resolution of field
+    values (e.g., {{ state.x }}), not display templates.
     """
 
-    # Instance variable to track whether templates should be resolved
-    _should_resolve: bool = False
+    # Instance variable for client-side field resolution (resolver: "client")
+    _resolver_schema: Optional[dict] = None
 
     def _set_resolver_context(self, resolver_schema: Optional[dict]) -> None:
         """
-        Configure template resolution based on resolver_schema.
+        Store resolver_schema for client-side field resolution.
 
-        Call this before rendering. Templates in display_format will only be
-        resolved if resolver_schema.properties.schema.resolver == "client".
+        Fields with resolver: "client" should have their Jinja2 expressions
+        resolved by TUI with state context BEFORE using their values.
 
-        If resolver_schema is None, nothing is resolved.
+        Note: Display templates ({{ label }}) are handled separately by
+        _format_display_string() and always work regardless of resolver_schema.
 
         Args:
             resolver_schema: The resolver_schema from InteractionRequest
         """
-        if resolver_schema is None:
-            # No resolver_schema means nothing to resolve
-            self._should_resolve = False
-        else:
-            properties = resolver_schema.get('properties', {})
-            schema_config = properties.get('schema', {})
-            self._should_resolve = schema_config.get('resolver') == 'client'
+        self._resolver_schema = resolver_schema
 
     def _display_review_content(self, data: Any, schema: dict, indent: int = 0) -> None:
         """Recursively display content for review mode using schema."""

@@ -4,19 +4,18 @@ Build Grouped Prompt Module - Dynamically builds system prompt from selected gro
 
 from typing import Dict, Any, List
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
-import os
 
 
 class BuildGroupedPromptModule(ExecutableModule):
     """
     Module for building dynamic system prompts by merging group-specific instructions.
 
-    Reads shared instructions and appends instructions for each selected group.
+    Merges shared instructions with instructions for each selected group.
 
     Inputs:
-        - shared_instructions_path: Path to shared instructions file (relative to workflow dir)
-        - group_details: Group details from select_model_groups module
-        - selected_groups: Array of selected group keys
+        - shared_instructions: Shared instructions content (resolved via $ref)
+        - data: Group data object where each group has 'prompt_instructions' content
+        - selected_indices: Array of selected group keys
 
     Outputs:
         - merged_prompt: Combined prompt with shared + selected group instructions
@@ -30,16 +29,16 @@ class BuildGroupedPromptModule(ExecutableModule):
     def inputs(self) -> List[ModuleInput]:
         return [
             ModuleInput(
-                name="shared_instructions_path",
+                name="shared_instructions",
                 type="string",
                 required=True,
-                description="Path to shared instructions file (relative to workflow dir)"
+                description="Shared instructions content (resolved via $ref)"
             ),
             ModuleInput(
                 name="data",
                 type="object",
                 required=False,
-                description="Raw data object containing groups (preferred with selected_indices)"
+                description="Raw data object containing groups with prompt_instructions content"
             ),
             ModuleInput(
                 name="selected_indices",
@@ -68,26 +67,21 @@ class BuildGroupedPromptModule(ExecutableModule):
     def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
         """Execute prompt building"""
         try:
-            shared_path = self.get_input_value(inputs, 'shared_instructions_path')
+            shared_instructions = self.get_input_value(inputs, 'shared_instructions')
             data = self.get_input_value(inputs, 'data')
             selected_indices = self.get_input_value(inputs, 'selected_indices')
             selected_group_configs = self.get_input_value(inputs, 'selected_group_configs')
 
-            # Get workflow directory from context
-            workflow_dir = context.services.get('workflow_dir', '.')
-
-            # Read shared instructions
-            shared_full_path = os.path.join(workflow_dir, shared_path)
-            if not os.path.exists(shared_full_path):
+            if not shared_instructions:
                 raise ModuleExecutionError(
                     self.module_id,
-                    f"Shared instructions file not found: {shared_full_path}"
+                    "shared_instructions is required"
                 )
 
-            with open(shared_full_path, 'r', encoding='utf-8') as f:
-                merged_prompt = f.read()
+            # Start with shared instructions
+            merged_prompt = shared_instructions
 
-            context.logger.info(f"Loaded shared instructions from: {shared_path}")
+            context.logger.info(f"Starting with shared instructions ({len(shared_instructions)} chars)")
 
             # Build list of groups to process
             groups_to_process = []
@@ -107,22 +101,12 @@ class BuildGroupedPromptModule(ExecutableModule):
 
             # Process each group
             for group_key, group in groups_to_process:
-                prompt_instructions_path = group.get('prompt_instructions')
-                if not prompt_instructions_path:
+                prompt_instructions = group.get('prompt_instructions')
+                if not prompt_instructions:
                     context.logger.warning(f"No prompt_instructions for group '{group_key}', skipping")
                     continue
 
-                group_full_path = os.path.join(workflow_dir, prompt_instructions_path)
-                if not os.path.exists(group_full_path):
-                    raise ModuleExecutionError(
-                        self.module_id,
-                        f"Group instructions file not found: {group_full_path}"
-                    )
-
-                with open(group_full_path, 'r', encoding='utf-8') as f:
-                    group_instructions = f.read()
-
-                merged_prompt += f"\n\n{group_instructions}"
+                merged_prompt += f"\n\n{prompt_instructions}"
                 context.logger.info(f"Appended instructions for group: {group_key}")
 
             context.logger.info(

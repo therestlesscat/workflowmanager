@@ -6,6 +6,14 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" },
+            "system": { "resolver": "server" }
+          }
+        },
         "ai_config": {},
         "input": [
           {
@@ -45,6 +53,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.text_sets_response }}",
         "schema": {
           "$ref": "schemas/paragraph_display_schema.json",
@@ -62,6 +76,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": {
           "text_sets": "{{ state.text_sets_response.text_sets }}",
           "selected_indices": "{{ state.selected_paragraph_indices }}"

@@ -24,6 +24,7 @@ from contracts import (
     EventType,
 )
 from .colors import Colors
+from .file_manager import FileManager, set_file_manager
 
 # Module logger
 _logger = logging.getLogger(__name__)
@@ -1108,7 +1109,7 @@ def run_workflow_http(
         _debug_response(response.status_code, result, elapsed_ms, time_since_user_ms)
 
         # Handle version confirmation if workflow content changed
-        result_data = result.get("result", {})
+        result_data = result.get("result") or {}
         if result_data.get("requires_confirmation"):
             print()
             print("=" * 80)
@@ -1158,6 +1159,17 @@ def run_workflow_http(
         state_manager.start()
         set_state_manager(state_manager)
         _logger.debug("[StateManager] Started background state sync")
+
+        # Start file manager for background file sync
+        file_manager = FileManager(
+            server_url=server_url,
+            workflow_id=workflow_id,
+            project_folder=project_folder,
+            poll_interval=2.0
+        )
+        file_manager.start()
+        set_file_manager(file_manager)
+        _logger.log(TRACE, "[FileManager] Started background file sync")
 
         # Main loop
         while True:
@@ -1351,6 +1363,12 @@ def run_workflow_http(
         return False
 
     finally:
+        # Cleanup file manager
+        if 'file_manager' in locals():
+            file_manager.stop()
+            set_file_manager(None)
+            _logger.log(TRACE, f"[FileManager] Stopped (synced {file_manager.get_stats()['files_synced']} files)")
+
         # Cleanup state manager
         if 'state_manager' in locals():
             state_manager.stop()

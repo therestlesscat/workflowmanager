@@ -663,8 +663,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     # Pass addon configs if module supports them
                     if hasattr(module, 'set_addon_configs'):
                         addon_configs = module_config.get('addons', [])
-                        # Addons use their own template syntax ({label}), not Jinja2 - pass through unchanged
-                        module.set_addon_configs(addon_configs)
+                        # Resolve addon inputs using resolver_schema (same pattern as module inputs)
+                        resolved_addon_configs = []
+                        for addon in addon_configs:
+                            resolved_addon = addon.copy()
+                            if 'inputs' in addon:
+                                resolved_addon['inputs'] = resolver.resolve_with_schema(addon['inputs'], module_outputs)
+                            resolved_addon_configs.append(resolved_addon)
+                        module.set_addon_configs(resolved_addon_configs)
 
                     # Get interaction request
                     interaction_request = module.get_interaction_request(resolved_inputs, context)
@@ -846,8 +852,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             # Pass addon configs if module supports them (needed for on_selection callbacks)
             if hasattr(module, 'set_addon_configs'):
                 addon_configs = module_config.get('addons', [])
-                # Addons use their own template syntax ({label}), not Jinja2 - pass through unchanged
-                module.set_addon_configs(addon_configs)
+                # Resolve addon inputs using resolver_schema (same pattern as module inputs)
+                resolved_addon_configs = []
+                for addon in addon_configs:
+                    resolved_addon = addon.copy()
+                    if 'inputs' in addon:
+                        resolved_addon['inputs'] = resolver.resolve_with_schema(addon['inputs'], module_outputs)
+                    resolved_addon_configs.append(resolved_addon)
+                module.set_addon_configs(resolved_addon_configs)
 
             tc2 = time.time()
             # Use stored resolved_inputs from when interaction was first requested

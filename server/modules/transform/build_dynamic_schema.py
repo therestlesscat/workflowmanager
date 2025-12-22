@@ -4,7 +4,6 @@ Build Dynamic Schema Module - Dynamically builds JSON schema from selected group
 
 from typing import Dict, Any, List
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
-import os
 import json
 
 
@@ -12,12 +11,13 @@ class BuildDynamicSchemaModule(ExecutableModule):
     """
     Module for building dynamic JSON schemas by merging group-specific schemas.
 
-    Merges schema files for each selected group into a single schema.
+    Merges schema content for each selected group into a single schema.
+    All schemas must be resolved via $ref before execution.
 
     Inputs:
-        - data: Raw data object containing groups
+        - data: Raw data object containing groups with resolved 'schema' content
         - selected_indices: Array of selected keys/indices
-        - schema_key: Key in group config for schema path (default: 'schema')
+        - schema_key: Key in group config for schema content (default: 'schema')
         - root_property: Wrapper property name (default: 'prompts')
 
     Outputs:
@@ -35,7 +35,7 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 name="data",
                 type="object",
                 required=False,
-                description="Raw data object containing groups (preferred with selected_indices)"
+                description="Raw data object containing groups with resolved 'schema' content"
             ),
             ModuleInput(
                 name="selected_indices",
@@ -53,7 +53,7 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 name="schema_key",
                 type="string",
                 required=False,
-                description="Key in group config for schema path (default: 'schema')"
+                description="Key in group config for schema content (default: 'schema')"
             ),
             ModuleInput(
                 name="root_property",
@@ -65,7 +65,7 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 name="schema_paths",
                 type="object",
                 required=False,
-                description="Mapping of group keys to schema file paths (e.g., {'sora': 'path/to/sora.json'})"
+                description="Mapping of group keys to resolved schema objects (via $ref)"
             ),
             ModuleInput(
                 name="wrapper_schema",
@@ -102,9 +102,6 @@ class BuildDynamicSchemaModule(ExecutableModule):
             context.logger.debug(f"selected_indices: {selected_indices} (type: {type(selected_indices).__name__})")
             context.logger.debug(f"data: {data}")
 
-            # Get workflow directory from context
-            workflow_dir = context.services.get('workflow_dir', '.')
-
             # Initialize merged schema structure
             merged_properties = {}
             merged_required = []
@@ -131,41 +128,34 @@ class BuildDynamicSchemaModule(ExecutableModule):
                 configs = selected_group_configs if isinstance(selected_group_configs, list) else [selected_group_configs]
                 groups_to_process = [(g.get('label', 'unknown'), g) for g in configs]
 
-            # Load and merge each group's schema
+            # Merge each group's schema
             context.logger.debug(f"schema_paths keys: {list(schema_paths.keys()) if schema_paths else 'None'}")
             context.logger.debug(f"groups_to_process: {[g[0] for g in groups_to_process]}")
 
             for group_key, group in groups_to_process:
                 group_schema = None
 
-                # Check schema_paths first (can be pre-loaded dict or file path string)
+                # Check schema_paths first (must be pre-resolved dict via $ref)
                 if schema_paths and group_key in schema_paths:
                     schema_source = schema_paths[group_key]
                     context.logger.debug(f"schema_source for {group_key}: type={type(schema_source).__name__}, keys={list(schema_source.keys()) if isinstance(schema_source, dict) else 'N/A'}")
                     if isinstance(schema_source, dict):
-                        # Already loaded (resolved via $ref)
                         group_schema = schema_source
-                    elif isinstance(schema_source, str):
-                        # File path - load it
-                        schema_full_path = os.path.join(workflow_dir, schema_source)
-                        if not os.path.exists(schema_full_path):
-                            raise ModuleExecutionError(
-                                self.module_id,
-                                f"Schema file not found: {schema_full_path}"
-                            )
-                        with open(schema_full_path, 'r', encoding='utf-8') as f:
-                            group_schema = json.load(f)
-                elif isinstance(group, dict) and schema_key in group:
-                    # Get path from group config
-                    schema_path = group[schema_key]
-                    schema_full_path = os.path.join(workflow_dir, schema_path)
-                    if not os.path.exists(schema_full_path):
+                    else:
                         raise ModuleExecutionError(
                             self.module_id,
-                            f"Schema file not found: {schema_full_path}"
+                            f"schema_paths['{group_key}'] must be a resolved schema object, not {type(schema_source).__name__}. Use $ref to resolve."
                         )
-                    with open(schema_full_path, 'r', encoding='utf-8') as f:
-                        group_schema = json.load(f)
+                elif isinstance(group, dict) and schema_key in group:
+                    # Get schema from group config (must be pre-resolved via $ref)
+                    schema_content = group[schema_key]
+                    if isinstance(schema_content, dict):
+                        group_schema = schema_content
+                    else:
+                        raise ModuleExecutionError(
+                            self.module_id,
+                            f"group['{schema_key}'] must be a resolved schema object, not {type(schema_content).__name__}. Use $ref to resolve."
+                        )
 
                 if not group_schema:
                     context.logger.warning(f"No schema for group '{group_key}', skipping")

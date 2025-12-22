@@ -68,9 +68,11 @@ class WorkflowStreamingMixin:
                 return
 
         # Resume from current position
-        services = self._rebuild_services(workflow)
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
+            return
+        services = self._rebuild_services(workflow, workflow_def)
 
         # Yield started event
         yield SSEEvent(
@@ -135,9 +137,11 @@ class WorkflowStreamingMixin:
 
         # Get position and continue execution
         position = self.db.get_workflow_position(workflow_id)
-        services = self._rebuild_services(workflow)
-        workflow_path = self._get_workflow_path(workflow)
-        workflow_def = self._load_workflow(workflow_path)
+        workflow_def = self._get_workflow_def(workflow)
+        if workflow_def is None:
+            yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
+            return
+        services = self._rebuild_services(workflow, workflow_def)
         module_outputs = self.db.get_module_outputs(workflow_id)
 
         yield SSEEvent(

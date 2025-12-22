@@ -10,8 +10,8 @@
       ],
       "label": "Sora (2.0 & 1.0)",
       "description": "Ultra-cinematic anime realism",
-      "prompt_instructions": "steps/2_prompt_generation/prompts/sora_instructions.txt",
-      "schema": "steps/2_prompt_generation/schemas/sora_schema.json"
+      "prompt_instructions": { "$ref": "prompts/sora_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/sora_schema.json", "type": "json" }
     },
     "leonardo": {
       "models": [
@@ -20,8 +20,8 @@
       ],
       "label": "Leonardo & Phoenix",
       "description": "Vivid anime illustrations + filmic depth",
-      "prompt_instructions": "steps/2_prompt_generation/prompts/leonardo_instructions.txt",
-      "schema": "steps/2_prompt_generation/schemas/leonardo_schema.json"
+      "prompt_instructions": { "$ref": "prompts/leonardo_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/leonardo_schema.json", "type": "json" }
     },
     "midjourney": {
       "models": [
@@ -32,8 +32,8 @@
       ],
       "label": "Midjourney (Weighted & Prose)",
       "description": "Structured weighted + natural prose prompts",
-      "prompt_instructions": "steps/2_prompt_generation/prompts/midjourney_instructions.txt",
-      "schema": "steps/2_prompt_generation/schemas/midjourney_schema.json"
+      "prompt_instructions": { "$ref": "prompts/midjourney_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/midjourney_schema.json", "type": "json" }
     },
     "stable_diffusion": {
       "models": [
@@ -43,8 +43,8 @@
       ],
       "label": "Stable Diffusion (3 variants)",
       "description": "Open-source generation",
-      "prompt_instructions": "steps/2_prompt_generation/prompts/stable_diffusion_instructions.txt",
-      "schema": "steps/2_prompt_generation/schemas/stable_diffusion_schema.json"
+      "prompt_instructions": { "$ref": "prompts/stable_diffusion_instructions.txt", "type": "text" },
+      "schema": { "$ref": "schemas/stable_diffusion_schema.json", "type": "json" }
     }
   },
   "default_groups": "",
@@ -52,6 +52,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ step.model_groups }}",
         "schema": {
           "$ref": "schemas/model_groups_display_schema.json",
@@ -69,7 +75,14 @@
     {
       "module_id": "prompt.build_grouped_prompt",
       "inputs": {
-        "shared_instructions_path": "steps/2_prompt_generation/prompts/_shared_instructions.txt",
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "selected_indices": { "resolver": "server" }
+          }
+        },
+        "shared_instructions": { "$ref": "prompts/_shared_instructions.txt", "type": "text" },
         "data": "{{ step.model_groups }}",
         "selected_indices": "{{ state.selected_image_groups }}"
       },
@@ -81,6 +94,13 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "selected_indices": { "resolver": "server" }
+          }
+        },
         "data": "{{ step.model_groups }}",
         "selected_indices": "{{ state.selected_image_groups }}"
       },
@@ -92,6 +112,15 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "output_schema": { "resolver": "server" },
+            "metadata": { "resolver": "server" },
+            "system": { "resolver": "server" }
+          }
+        },
         "ai_config": {},
         "input": [
           {
@@ -128,6 +157,12 @@
     {
       "module_id": "transform.build_dynamic_schema",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "selected_indices": { "resolver": "server" }
+          }
+        },
         "selected_indices": "{{ state.selected_image_groups }}",
         "schema_paths": {
           "sora": {
@@ -160,6 +195,13 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "schema": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.generated_prompts }}",
         "schema": "{{ state.dynamic_image_display_schema }}",
         "prompt": "Review Generated Text-to-Image Prompts",
@@ -212,6 +254,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.generated_prompts }}",
         "file_path": "generated_prompts.json"
       }

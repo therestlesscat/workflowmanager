@@ -10,7 +10,6 @@
           "type": "object",
           "properties": {
             "data": { "resolver": "server" },
-            "schema": { "resolver": "client" },
             "prompt": { "resolver": "server" }
           }
         },
@@ -5870,6 +5869,12 @@
         {
           "addon_id": "addons.compatibility",
           "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "source": { "resolver": "server" }
+              }
+            },
             "source": "{{ state.tone_selection }}",
             "colors": [
               {
@@ -6350,6 +6355,12 @@
         {
           "addon_id": "addons.compatibility",
           "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "source": { "resolver": "server" }
+              }
+            },
             "source": [
               "{{ state.tone_selection }}",
               "{{ state.theme_selection }}"
@@ -6849,6 +6860,12 @@
         {
           "addon_id": "addons.compatibility",
           "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "source": { "resolver": "server" }
+              }
+            },
             "source": [
               "{{ state.tone_selection }}",
               "{{ state.theme_selection }}",
@@ -7337,6 +7354,12 @@
         {
           "addon_id": "addons.compatibility",
           "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "source": { "resolver": "server" }
+              }
+            },
             "source": [
               "{{ state.tone_selection }}",
               "{{ state.theme_selection }}",
@@ -7407,6 +7430,12 @@
     {
       "module_id": "transform.parse_pattern",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" }
+          }
+        },
         "input": "{{ state.aesthetic_selection_raw }}",
         "pattern": {
           "regex": "(?P<index>\\d+)(?P<mode>[qweQWE])(?P<count>\\d+)",
@@ -7474,6 +7503,12 @@
     {
       "module_id": "transform.render_template_array",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "items": { "resolver": "server" }
+          }
+        },
         "items": "{{ state.aesthetic_selections }}",
         "template": {
           "$ref": "prompts/core_aesthetic_prompt_template.txt",
@@ -7490,6 +7525,12 @@
     {
       "module_id": "user.pause",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "message": { "resolver": "server" }
+          }
+        },
         "message": "Generated Aesthetic Prompt Sections:\n\n{{ state.aesthetic_prompt_sections }}"
       },
       "name": "preview_aesthetic_prompt"
@@ -7507,6 +7548,13 @@
     {
       "module_id": "transform.conditional_text",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "condition_value": { "resolver": "server" },
+            "text_if_not_empty": { "resolver": "server" }
+          }
+        },
         "condition_value": "{{ state.user_direction }}",
         "text_if_not_empty": "- User Direction: {{ state.condition_value }}\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
         "text_if_empty": ""
@@ -7518,6 +7566,12 @@
     {
       "module_id": "db.query",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "query": { "resolver": "server" }
+          }
+        },
         "table_schema": "keyword_history",
         "query": {
           "filter": {
@@ -7555,6 +7609,12 @@
     {
       "module_id": "db.query",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "query": { "resolver": "server" }
+          }
+        },
         "table_schema": "keyword_history",
         "query": {
           "filter": {
@@ -7592,6 +7652,12 @@
     {
       "module_id": "user.pause",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "jinja2_test": { "resolver": "server" }
+          }
+        },
         "message": "Press Enter to continue to LLM call...",
         "show_state": [
           "keyword_count",
@@ -7604,6 +7670,13 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" }
+          }
+        },
         "ai_config": {},
         "input": {
           "$ref": "prompts/aesthetic_concepts_generation_user.txt",
@@ -7638,6 +7711,13 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" }
+          }
+        },
         "ai_config": {},
         "input": [
           {
@@ -7678,6 +7758,13 @@
     {
       "module_id": "transform.enrich",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" },
+            "enrichments": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.aesthetic_concepts_raw }}",
         "enrichments": "{{ state.aesthetic_summaries_response.summaries }}",
         "mapping_schema": {
@@ -7693,6 +7780,13 @@
     {
       "module_id": "history.keyword_history",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "aesthetics": { "resolver": "server" },
+            "generated_expiry_days": { "resolver": "server" }
+          }
+        },
         "mode": "save_generated",
         "aesthetics": "{{ state.aesthetic_concepts_response.aesthetic_concepts }}",
         "generated_expiry_days": "{{ config.keyword_history.generated_expiry_days }}"
@@ -7705,6 +7799,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.aesthetic_concepts_response }}",
         "schema": {
           "$ref": "schemas/aesthetic_display_schema.json",
@@ -7738,6 +7838,14 @@
     {
       "module_id": "transform.extract",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "selected_aesthetic": { "resolver": "server" },
+            "selected_idea": { "resolver": "server" },
+            "selected_core_aesthetic": { "resolver": "server" }
+          }
+        },
         "selected_aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
         "selected_idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
         "selected_core_aesthetic": "{{ (state.aesthetic_selections | selectattr('aesthetic.id', 'equalto', state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].aesthetic_id) | list | first).aesthetic }}"
@@ -7752,6 +7860,14 @@
     {
       "module_id": "history.keyword_history",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "aesthetic": { "resolver": "server" },
+            "idea": { "resolver": "server" },
+            "selected_expiry_days": { "resolver": "server" }
+          }
+        },
         "mode": "save_selected",
         "aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
         "idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
@@ -7766,6 +7882,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.aesthetic_concepts_response }}",
         "file_path": "aesthetic_concepts.json"
       },
@@ -7774,6 +7896,13 @@
     {
       "module_id": "api.llm",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "resolver": "server" },
+            "metadata": { "resolver": "server" }
+          }
+        },
         "ai_config": {},
         "input": {
           "$ref": "prompts/scene_expansion_user.txt",
@@ -7807,6 +7936,12 @@
     {
       "module_id": "io.save_json",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": "{{ state.scene_summary }}",
         "file_path": "scene_summary.json"
       }
