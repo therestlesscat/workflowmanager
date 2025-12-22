@@ -74,6 +74,18 @@ def migrate_database(db_name: str, dry_run: bool = False):
     # Step 0.5: Rename workflow_id to workflow_run_id
     print("\n0.5. Renaming workflow_id to workflow_run_id...")
 
+    # First, drop any old workflow_id index that might block the rename
+    try:
+        existing_indexes = db.workflow_runs.index_information()
+        if "workflow_id_1" in existing_indexes:
+            if not dry_run:
+                db.workflow_runs.drop_index("workflow_id_1")
+                print("   Dropped old workflow_id_1 index")
+            else:
+                print("   [DRY RUN] Would drop old workflow_id_1 index")
+    except Exception as e:
+        print(f"   Note: Could not check/drop workflow_id index: {e}")
+
     # Check if any documents still have the old workflow_id field
     docs_with_old_field = db.workflow_runs.count_documents({
         "workflow_id": {"$exists": True}
