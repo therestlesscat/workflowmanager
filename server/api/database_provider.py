@@ -1225,7 +1225,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Get basic workflow data for status display.
 
         Returns:
-        - Workflow metadata (id, project_path, status, timestamps)
+        - Workflow metadata (id, project_name, status, timestamps)
         - Current position (step, completed steps)
 
         Note: Token usage is fetched separately via get_token_usage().
@@ -1239,7 +1239,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         return {
             "workflow_run_id": workflow_run_id,
-            "project_path": workflow.get("project_path", ""),
+            "project_name": workflow.get("project_name", ""),
             "workflow_name": workflow.get("workflow_name", "default"),
             "status": workflow.get("status", "created"),
             "current_step": position.get("current_step"),
@@ -1293,8 +1293,6 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             workflow_run_id = wf.get("workflow_run_id")
             status_display = self.get_workflow_status_display(workflow_run_id)
             if status_display:
-                # Include workflow_path for display field resolution
-                status_display["workflow_path"] = wf.get("workflow_path")
                 results.append(status_display)
 
         return results

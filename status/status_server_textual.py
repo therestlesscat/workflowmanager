@@ -32,7 +32,7 @@ from textual.reactive import reactive
 class ProjectState:
     """State for a single project - uses dynamic display fields"""
     workflow_id: str
-    project_folder: str
+    project_name: str
     workflow_name: str
 
     # Status data
@@ -172,7 +172,7 @@ class ProjectWidget(Static):
         self.border_title = f"#{self.position} {project.workflow_name} ({project.workflow_id[:8]})"
 
         # Project info
-        lines.append(f"[dim]Folder:[/dim] {project.project_folder}")
+        lines.append(f"[dim]Project:[/dim] {project.project_name}")
 
         # Dynamic display fields from workflow config
         if project.display_fields and project.layout:
@@ -459,7 +459,7 @@ class StatusServerApp(App):
             self.notify("No projects")
             return
 
-        lines = [f"{p.workflow_id[:8]} - {p.project_folder} ({p.status})"
+        lines = [f"{p.workflow_id[:8]} - {p.project_name} ({p.status})"
                  for p in self.projects.values()]
         self.notify("\n".join(lines[:10]), timeout=10)
 
@@ -485,7 +485,7 @@ class StatusServerApp(App):
 
                         project = ProjectState(
                             workflow_id=wf_id,
-                            project_folder=wf.get("project_path", ""),
+                            project_name=wf.get("project_name", ""),
                             workflow_name=wf.get("workflow_name", "default"),
                             status=wf.get("status", "created"),
                             current_step=wf.get("current_step"),
