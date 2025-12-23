@@ -479,7 +479,7 @@ class StatusServerApp(App):
 
                     new_projects = {}
                     for wf in workflows:
-                        wf_id = wf.get("workflow_id")
+                        wf_id = wf.get("workflow_run_id")
                         if not wf_id:
                             continue
 
