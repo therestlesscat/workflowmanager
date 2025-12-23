@@ -1,0 +1,272 @@
+/**
+ * API client for communicating with the workflow server.
+ */
+
+import type {
+  StartWorkflowRequest,
+  WorkflowResponse,
+  RespondRequest,
+  WorkflowStatusResponse,
+  SSEEventType,
+} from "./types";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+
+interface ApiClientConfig {
+  baseUrl?: string;
+  accessKey?: string;
+}
+
+class ApiClient {
+  private baseUrl: string;
+  private accessKey: string | null = null;
+
+  constructor(config: ApiClientConfig = {}) {
+    this.baseUrl = config.baseUrl || API_URL;
+    this.accessKey = config.accessKey || null;
+  }
+
+  setAccessKey(key: string) {
+    this.accessKey = key;
+  }
+
+  private getHeaders(): HeadersInit {
+    const headers: HeadersInit = {
+      "Content-Type": "application/json",
+    };
+    if (this.accessKey) {
+      headers["X-Access-Key"] = this.accessKey;
+    }
+    return headers;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...this.getHeaders(),
+        ...options.headers,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new ApiError(
+        response.status,
+        errorData.detail || response.statusText
+      );
+    }
+
+    return response.json();
+  }
+
+  // ============================================================
+  // Workflow Endpoints
+  // ============================================================
+
+  async startWorkflow(request: StartWorkflowRequest): Promise<WorkflowResponse> {
+    return this.request<WorkflowResponse>("/workflow/start", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  async getStatus(workflowRunId: string): Promise<WorkflowStatusResponse> {
+    return this.request<WorkflowStatusResponse>(
+      `/workflow/${workflowRunId}/status`
+    );
+  }
+
+  async respond(request: RespondRequest): Promise<WorkflowResponse> {
+    return this.request<WorkflowResponse>("/workflow/respond", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  async cancel(workflowRunId: string): Promise<void> {
+    await this.request<void>(`/workflow/${workflowRunId}/cancel`, {
+      method: "POST",
+    });
+  }
+
+  async getState(workflowRunId: string): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>(
+      `/workflow/${workflowRunId}/state`
+    );
+  }
+
+  // ============================================================
+  // SSE Streaming
+  // ============================================================
+
+  streamWorkflow(
+    workflowRunId: string,
+    onEvent: (eventType: SSEEventType, data: Record<string, unknown>) => void,
+    onError?: (error: Error) => void
+  ): () => void {
+    const url = `${this.baseUrl}/workflow/${workflowRunId}/stream`;
+    const eventSource = new EventSource(url);
+
+    const eventTypes: SSEEventType[] = [
+      "started",
+      "progress",
+      "interaction",
+      "complete",
+      "error",
+      "cancelled",
+    ];
+
+    eventTypes.forEach((eventType) => {
+      eventSource.addEventListener(eventType, (event) => {
+        try {
+          const data = JSON.parse((event as MessageEvent).data);
+          onEvent(eventType, data);
+        } catch (e) {
+          console.error(`Failed to parse SSE event: ${eventType}`, e);
+        }
+      });
+    });
+
+    eventSource.onerror = (event) => {
+      console.error("SSE connection error:", event);
+      onError?.(new Error("SSE connection failed"));
+      eventSource.close();
+    };
+
+    // Return cleanup function
+    return () => {
+      eventSource.close();
+    };
+  }
+
+  streamState(
+    workflowRunId: string,
+    onSnapshot: (state: Record<string, unknown>) => void,
+    onUpdate: (changedKeys: string[], updates: Record<string, unknown>) => void,
+    onError?: (error: Error) => void
+  ): () => void {
+    const url = `${this.baseUrl}/workflow/${workflowRunId}/state/stream`;
+    const eventSource = new EventSource(url);
+
+    eventSource.addEventListener("state_snapshot", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data);
+        onSnapshot(data.state);
+      } catch (e) {
+        console.error("Failed to parse state_snapshot event", e);
+      }
+    });
+
+    eventSource.addEventListener("state_update", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data);
+        onUpdate(data.changed_keys, data.updates);
+      } catch (e) {
+        console.error("Failed to parse state_update event", e);
+      }
+    });
+
+    eventSource.onerror = (event) => {
+      console.error("State SSE connection error:", event);
+      onError?.(new Error("State SSE connection failed"));
+      eventSource.close();
+    };
+
+    return () => {
+      eventSource.close();
+    };
+  }
+
+  /**
+   * Respond to an interaction and stream the continuation.
+   * Uses the /stream/respond endpoint that combines respond + stream.
+   */
+  streamRespond(
+    request: RespondRequest,
+    onEvent: (eventType: SSEEventType, data: Record<string, unknown>) => void,
+    onError?: (error: Error) => void
+  ): () => void {
+    const url = `${this.baseUrl}/workflow/${request.workflow_run_id}/stream/respond`;
+
+    // For POST requests with SSE, we need to use fetch + ReadableStream
+    const controller = new AbortController();
+
+    (async () => {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: this.getHeaders(),
+          body: JSON.stringify(request),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+          throw new Error("No response body");
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          // Parse SSE events from buffer
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          let currentEventType: SSEEventType | null = null;
+          for (const line of lines) {
+            if (line.startsWith("event: ")) {
+              currentEventType = line.slice(7).trim() as SSEEventType;
+            } else if (line.startsWith("data: ") && currentEventType) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                onEvent(currentEventType, data);
+              } catch (e) {
+                console.error("Failed to parse SSE data", e);
+              }
+              currentEventType = null;
+            }
+          }
+        }
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") {
+          onError?.(error as Error);
+        }
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }
+}
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+// Export singleton instance
+export const api = new ApiClient();
+
+// Export class for custom instances
+export { ApiClient };

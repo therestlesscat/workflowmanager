@@ -1,0 +1,198 @@
+/**
+ * TypeScript types mirroring the server API models.
+ * These match the contracts in contracts/ and server/api/models.py
+ */
+
+// =============================================================================
+// Enums
+// =============================================================================
+
+export type WorkflowStatus =
+  | "created"
+  | "processing"
+  | "awaiting_input"
+  | "completed"
+  | "error";
+
+export type InteractionType =
+  | "text_input"
+  | "confirm"
+  | "select_from_list"
+  | "select_from_structured"
+  | "review_grouped"
+  | "file_input";
+
+export type MessageLevel =
+  | "debug"
+  | "info"
+  | "success"
+  | "warning"
+  | "error"
+  | "header"
+  | "muted";
+
+export type SSEEventType =
+  | "started"
+  | "progress"
+  | "interaction"
+  | "complete"
+  | "error"
+  | "cancelled"
+  | "state_snapshot"
+  | "state_update";
+
+// =============================================================================
+// Common Models
+// =============================================================================
+
+export interface SelectOption {
+  id: string;
+  label: string;
+  description?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface InteractionRequest {
+  interaction_id: string;
+  interaction_type: InteractionType;
+  title?: string;
+  prompt?: string;
+  description?: string;
+
+  // For selections
+  options?: SelectOption[];
+  min_selections?: number;
+  max_selections?: number;
+  allow_custom?: boolean;
+  default_selection?: number | number[];
+
+  // For structured display
+  groups?: Record<string, unknown>;
+  display_data?: Record<string, unknown>;
+
+  // For text input
+  multiline?: boolean;
+  placeholder?: string;
+  default_value?: string;
+  allow_empty?: boolean;
+
+  // For confirm
+  yes_label?: string;
+  no_label?: string;
+  default_confirm?: boolean;
+
+  // Context
+  context?: Record<string, unknown>;
+  extra_options?: SelectOption[];
+
+  // Schema for client-side resolution
+  resolver_schema?: Record<string, unknown>;
+}
+
+export interface WorkflowProgress {
+  current_step?: string;
+  current_module?: string;
+  completed_steps: string[];
+  total_steps: number;
+  step_index: number;
+}
+
+// =============================================================================
+// Request Models
+// =============================================================================
+
+export interface StartWorkflowRequest {
+  project_name: string;
+  workflow_content: string | Record<string, unknown>;
+  workflow_entry_point?: string;
+  ai_config?: {
+    api_key?: string;
+    provider?: string;
+    model?: string;
+    openai_api_key?: string;
+    anthropic_api_key?: string;
+  };
+  force_new?: boolean;
+}
+
+export interface InteractionResponseData {
+  value?: unknown;
+  selected_indices?: (number | string | unknown[])[];
+  selected_options?: Record<string, unknown>[];
+  custom_value?: string;
+  cancelled?: boolean;
+  retry_requested?: boolean;
+  retry_groups?: string[];
+  jump_back_requested?: boolean;
+  jump_back_target?: string;
+}
+
+export interface RespondRequest {
+  workflow_run_id: string;
+  interaction_id: string;
+  response: InteractionResponseData;
+}
+
+// =============================================================================
+// Response Models
+// =============================================================================
+
+export interface WorkflowResponse {
+  workflow_run_id: string;
+  status: WorkflowStatus;
+  message?: string;
+  progress?: WorkflowProgress;
+  interaction_request?: InteractionRequest;
+  result?: Record<string, unknown>;
+  error?: string;
+}
+
+export interface WorkflowStatusResponse {
+  workflow_run_id: string;
+  project_path: string;
+  workflow_name: string;
+  status: WorkflowStatus;
+  progress: WorkflowProgress;
+  interaction_request?: InteractionRequest;
+  created_at: string;
+  updated_at: string;
+}
+
+// =============================================================================
+// SSE Event Models
+// =============================================================================
+
+export interface SSEEventData {
+  type: SSEEventType;
+  data: Record<string, unknown>;
+}
+
+export interface SSEStartedData {
+  workflow_run_id: string;
+  step_id?: string;
+  module_index?: number;
+}
+
+export interface SSEProgressData {
+  elapsed_ms: number;
+  message?: string;
+}
+
+export interface SSEInteractionData extends InteractionRequest {}
+
+export interface SSECompleteData {
+  [key: string]: unknown;
+}
+
+export interface SSEErrorData {
+  message: string;
+}
+
+export interface SSEStateSnapshotData {
+  state: Record<string, unknown>;
+}
+
+export interface SSEStateUpdateData {
+  changed_keys: string[];
+  updates: Record<string, unknown>;
+}
