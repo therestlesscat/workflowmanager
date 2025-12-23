@@ -1014,23 +1014,16 @@ async def get_all_workflows(
         # Get tokens
         tokens = db.get_token_usage(workflow_run_id)
 
-        # Get display fields from workflow config
+        # Get display fields from workflow config (stored in workflow_versions)
         display_fields = []
         layout = []
-        workflow_path = wf.get("workflow_path")
+        version_id = wf.get("current_version_id")
 
-        if workflow_path:
+        if version_id:
             try:
-                workflow_config_path = workflow_path
-                if not workflow_config_path:
-                    # Try to get from DB
-                    workflow_doc = db.get_workflow(workflow_run_id)
-                    workflow_config_path = workflow_doc.get("workflow_path") if workflow_doc else None
+                workflow_config = db.get_resolved_workflow(version_id)
 
-                if workflow_config_path and os.path.exists(workflow_config_path):
-                    with open(workflow_config_path, 'r', encoding='utf-8') as f:
-                        workflow_config = json.load(f)
-
+                if workflow_config:
                     status_display_config = workflow_config.get('status_display', {})
                     fields_config = status_display_config.get('fields', [])
                     layout = status_display_config.get('layout', [])
