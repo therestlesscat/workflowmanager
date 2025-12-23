@@ -1,30 +1,35 @@
 """
 Client Write Module - Write files to client's project folder
 
-Stores file data in the workflow_files collection with category="client_write".
-The TUI FileManager detects this category and writes to the project folder root
-instead of the ws/ subfolder.
+Sends file content to TUI via FILE_DOWNLOAD interaction. The TUI writes the file
+to the project folder and responds with success/failure. This ensures the file
+is written before the workflow continues.
 """
 
 import json
-from typing import Dict, Any, List
-from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
+from typing import Dict, Any, List, Optional
+from engine.module_interface import (
+    InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
+    InteractionType, InteractionRequest, InteractionResponse
+)
 
 
-class ClientWriteModule(ExecutableModule):
+class ClientWriteModule(InteractiveModule):
     """
     Module for writing files to the client's project folder.
 
-    Unlike io.save_json which syncs to ws/ subfolder, this module's files
-    are written directly to the project folder root by the TUI.
+    Sends file content to TUI via FILE_DOWNLOAD interaction. TUI writes the file
+    and responds with confirmation, ensuring the file is written before workflow
+    continues.
 
     Inputs:
         - content: Data to write (string or object)
-        - filename: Target filename (e.g., 'workflow_summary.json')
+        - filename: Target filename (e.g., 'workflow_summary.txt')
         - format: Optional format hint - "json" or "text" (default: auto-detect)
+        - destination: Where to write - "root" (project folder) or "ws" (default: "root")
 
     Outputs:
-        - file_id: Database file ID
+        - file_path: Absolute path where file was written
         - filename: The filename used
         - success: Boolean indicating success
     """
@@ -46,7 +51,7 @@ class ClientWriteModule(ExecutableModule):
                 name="filename",
                 type="string",
                 required=True,
-                description="Target filename (e.g., 'workflow_summary.json')"
+                description="Target filename (e.g., 'workflow_summary.txt')"
             ),
             ModuleInput(
                 name="format",
@@ -54,6 +59,13 @@ class ClientWriteModule(ExecutableModule):
                 required=False,
                 default=None,
                 description="Format hint: 'json' or 'text' (default: auto-detect from filename)"
+            ),
+            ModuleInput(
+                name="destination",
+                type="string",
+                required=False,
+                default="root",
+                description="Where to write: 'root' (project folder) or 'ws' (ws subfolder)"
             )
         ]
 
@@ -61,9 +73,9 @@ class ClientWriteModule(ExecutableModule):
     def outputs(self) -> List[ModuleOutput]:
         return [
             ModuleOutput(
-                name="file_id",
+                name="file_path",
                 type="string",
-                description="Database file ID"
+                description="Absolute path where file was written"
             ),
             ModuleOutput(
                 name="filename",
@@ -77,63 +89,89 @@ class ClientWriteModule(ExecutableModule):
             )
         ]
 
-    def execute(self, inputs: Dict[str, Any], context) -> Dict[str, Any]:
-        """Execute client file write"""
-        try:
-            content = inputs['content']
-            filename = inputs['filename']
-            format_hint = self.get_input_value(inputs, 'format')
+    def requires_interaction(self) -> bool:
+        """This module always requires TUI interaction to write the file"""
+        return True
 
-            # Auto-detect format from filename if not specified
-            if format_hint is None:
-                if filename.endswith('.json'):
-                    format_hint = 'json'
-                else:
-                    format_hint = 'text'
+    def get_interaction_request(
+        self,
+        inputs: Dict[str, Any],
+        context
+    ) -> Optional[InteractionRequest]:
+        """Build the interaction request for file download"""
+        content = inputs['content']
+        filename = inputs['filename']
+        format_hint = self.get_input_value(inputs, 'format')
+        destination = self.get_input_value(inputs, 'destination')
 
-            # Process content based on format
-            if format_hint == 'json':
-                # Ensure content is JSON-serializable
-                if isinstance(content, str):
-                    try:
-                        content = json.loads(content)
-                    except json.JSONDecodeError:
-                        # Not valid JSON string, wrap it
-                        pass
-                content_type = "json"
+        # Auto-detect format from filename if not specified
+        if format_hint is None:
+            if filename.endswith('.json'):
+                format_hint = 'json'
             else:
-                # Convert to string if needed
-                if not isinstance(content, str):
-                    content = str(content)
-                content_type = "text"
+                format_hint = 'text'
 
-            # Store in database with special category "client_write"
-            # TUI FileManager will detect this and write to project root
-            file_id = context.db.store_workflow_file(
-                workflow_run_id=context.workflow_run_id,
-                category="client_write",
-                group_id=None,
-                filename=filename,
-                content=content,
-                content_type=content_type,
-                metadata={
-                    "step_id": getattr(context, 'step_id', None),
-                    "format": format_hint
-                },
-                branch_id=getattr(context, 'branch_id', None)
-            )
+        # Process content based on format
+        if format_hint == 'json':
+            # Ensure content is JSON-serializable
+            if isinstance(content, str):
+                try:
+                    content = json.loads(content)
+                except json.JSONDecodeError:
+                    # Not valid JSON string, keep as-is
+                    pass
+            content_type = "json"
+        else:
+            # Convert to string if needed
+            if not isinstance(content, str):
+                content = str(content)
+            content_type = "text"
 
-            context.logger.info(f"Stored client file: {filename} (file_id={file_id})")
+        context.logger.info(f"Requesting TUI to write file: {filename}")
 
-            return {
-                "file_id": file_id,
-                "filename": filename,
-                "success": True
+        return InteractionRequest(
+            interaction_type=InteractionType.FILE_DOWNLOAD,
+            interaction_id=f"file_download_{id(self)}",
+            title="Writing file",
+            prompt=f"Writing {filename} to project folder",
+            file_content=content,
+            file_name=filename,
+            file_content_type=content_type,
+            file_destination=destination,
+            context={
+                "module_id": self.module_id,
+                "step_id": getattr(context, 'step_id', None)
             }
+        )
 
-        except Exception as e:
+    def execute_with_response(
+        self,
+        inputs: Dict[str, Any],
+        context,
+        response: InteractionResponse
+    ) -> Dict[str, Any]:
+        """Execute with the TUI's file write response"""
+        filename = inputs['filename']
+
+        if response.cancelled:
             raise ModuleExecutionError(
                 self.module_id,
-                f"Failed to store client file: {str(e)}",
-                e
+                f"File write cancelled: {filename}",
+                None
             )
+
+        if not response.file_written:
+            error_msg = response.file_error or "Unknown error"
+            raise ModuleExecutionError(
+                self.module_id,
+                f"Failed to write file {filename}: {error_msg}",
+                None
+            )
+
+        context.logger.info(f"File written successfully: {response.file_path}")
+
+        return {
+            "file_path": response.file_path,
+            "filename": filename,
+            "success": True
+        }

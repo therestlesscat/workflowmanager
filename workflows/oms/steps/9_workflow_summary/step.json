@@ -107,7 +107,7 @@
         "format": "text"
       },
       "outputs_to_state": {
-        "file_id": "summary_file_id",
+        "file_path": "summary_file_path",
         "filename": "summary_filename"
       }
     }

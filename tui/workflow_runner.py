@@ -1184,6 +1184,12 @@ def run_workflow_http(
             _logger.debug(f"[Status: {status}]")
 
             if status == "completed":
+                # Final sync to ensure all files are downloaded
+                if 'file_manager' in locals():
+                    file_manager.final_sync()
+                    file_manager.stop()
+                    set_file_manager(None)
+
                 print()
                 print("=" * 80)
                 print(f"{Colors.GREEN}Workflow completed successfully!{Colors.RESET}")
@@ -1191,6 +1197,12 @@ def run_workflow_http(
                 return True
 
             if status == "error":
+                # Final sync to ensure all files are downloaded
+                if 'file_manager' in locals():
+                    file_manager.final_sync()
+                    file_manager.stop()
+                    set_file_manager(None)
+
                 error = result.get("error") or "Unknown error"
                 print()
                 print("=" * 80)
@@ -1369,8 +1381,9 @@ def run_workflow_http(
         return False
 
     finally:
-        # Cleanup file manager
-        if 'file_manager' in locals():
+        # Cleanup file manager (may already be stopped in completed/error handlers)
+        if 'file_manager' in locals() and file_manager._running:
+            file_manager.final_sync()
             file_manager.stop()
             set_file_manager(None)
             _logger.log(TRACE, f"[FileManager] Stopped (synced {file_manager.get_stats()['files_synced']} files)")

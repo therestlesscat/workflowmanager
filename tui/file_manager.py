@@ -2,14 +2,15 @@
 TUI File Manager
 
 Syncs workflow files from the server's workflow_files collection
-to the local project folder in the background.
+to the local project folder (ws/ subfolder) in the background.
+
+Monitors workflow_state from the files API to know when to stop polling.
 """
 
 import json
 import logging
 import os
 import threading
-from datetime import datetime, timezone
 from typing import Dict, Any, Optional, Set
 
 _logger = logging.getLogger(__name__)
@@ -22,9 +23,15 @@ class FileManager:
     """
     Syncs workflow files from server to local project folder.
 
+    Monitors workflow_state from the files API response to automatically
+    stop polling when the workflow completes and all files are synced.
+
     Usage:
         file_manager = FileManager(server_url, workflow_run_id, project_folder)
         file_manager.start()  # Start background sync
+
+        # Wait for sync to complete (workflow done + no more files)
+        file_manager.wait_for_completion(timeout=10.0)
 
         file_manager.stop()  # Stop when done
     """
@@ -57,6 +64,10 @@ class FileManager:
         # Track last sync time for incremental fetching
         self._last_sync_time: Optional[str] = None
 
+        # Workflow state from API
+        self._workflow_state: Optional[Dict[str, Any]] = None
+        self._sync_complete = threading.Event()
+
         # Connection management
         self._running = False
         self._thread: Optional[threading.Thread] = None
@@ -81,6 +92,7 @@ class FileManager:
 
         self._running = True
         self._stop_event.clear()
+        self._sync_complete.clear()
         self._thread = threading.Thread(target=self._run_sync, daemon=True)
         self._thread.start()
 
@@ -97,13 +109,49 @@ class FileManager:
 
         _logger.log(TRACE, f"[FileManager] Stopped (synced {self._files_synced} files)")
 
+    def final_sync(self):
+        """
+        Do a final sync to ensure all files are downloaded.
+
+        Call this before stop() when workflow completes to ensure
+        no files are missed due to polling timing.
+        """
+        try:
+            _logger.log(TRACE, "[FileManager] Running final sync...")
+            self._sync_files()
+            _logger.log(TRACE, f"[FileManager] Final sync complete (total: {self._files_synced} files)")
+        except Exception as e:
+            _logger.log(TRACE, f"[FileManager] Final sync error: {e}")
+
+    def wait_for_completion(self, timeout: float = 10.0) -> bool:
+        """
+        Wait for sync to complete (workflow done + all files synced).
+
+        Args:
+            timeout: Maximum time to wait in seconds
+
+        Returns:
+            True if sync completed, False if timeout
+        """
+        return self._sync_complete.wait(timeout=timeout)
+
+    def is_sync_complete(self) -> bool:
+        """Check if sync is complete."""
+        return self._sync_complete.is_set()
+
+    def get_workflow_state(self) -> Optional[Dict[str, Any]]:
+        """Get the last known workflow state."""
+        return self._workflow_state
+
     def get_stats(self) -> Dict[str, Any]:
         """Get sync statistics."""
         with self._sync_lock:
             return {
                 "files_synced": self._files_synced,
                 "tracked_files": len(self._synced_files),
-                "last_error": self._last_error
+                "last_error": self._last_error,
+                "sync_complete": self._sync_complete.is_set(),
+                "workflow_state": self._workflow_state
             }
 
     def _run_sync(self):
@@ -117,7 +165,14 @@ class FileManager:
 
         while not self._stop_event.is_set():
             try:
-                self._sync_files()
+                had_new_files = self._sync_files()
+
+                # Check if we should stop
+                if self._should_stop_polling(had_new_files):
+                    _logger.log(TRACE, "[FileManager] Sync complete - workflow done and no more files")
+                    self._sync_complete.set()
+                    break
+
             except Exception as e:
                 self._last_error = str(e)
                 _logger.log(TRACE, f"[FileManager] Error in sync: {e}")
@@ -127,8 +182,33 @@ class FileManager:
 
         _logger.log(TRACE, f"[FileManager] Sync stopped for workflow {self.workflow_run_id[:8]}...")
 
-    def _sync_files(self):
-        """Fetch new files from server and save to local folder."""
+    def _should_stop_polling(self, had_new_files: bool) -> bool:
+        """
+        Determine if we should stop polling.
+
+        Stop when:
+        1. Workflow status is "completed" or "error"
+        2. No new files in this poll cycle
+        """
+        if not self._workflow_state:
+            return False
+
+        status = self._workflow_state.get("status", "running")
+
+        if status in ("completed", "error"):
+            # Workflow is done - if no new files, we're caught up
+            if not had_new_files:
+                return True
+
+        return False
+
+    def _sync_files(self) -> bool:
+        """
+        Fetch new files from server and save to local folder.
+
+        Returns:
+            True if new files were synced, False otherwise
+        """
         import requests
 
         url = f"{self.server_url}/workflow/{self.workflow_run_id}/files"
@@ -143,16 +223,20 @@ class FileManager:
 
             if response.status_code != 200:
                 self._last_error = f"HTTP {response.status_code}"
-                return
+                return False
 
             data = response.json()
             files = data.get("files", [])
 
+            # Update workflow state
+            self._workflow_state = data.get("workflow_state")
+
             if not files:
-                return
+                return False
 
             # Track the latest created_at for next incremental fetch
             latest_time = None
+            new_files_count = 0
 
             for file_doc in files:
                 file_id = file_doc.get("file_id")
@@ -169,6 +253,7 @@ class FileManager:
                 with self._sync_lock:
                     self._synced_files.add(file_id)
                     self._files_synced += 1
+                    new_files_count += 1
 
                 # Track latest created_at
                 created_at = file_doc.get("created_at")
@@ -179,16 +264,21 @@ class FileManager:
             if latest_time:
                 self._last_sync_time = latest_time
 
-            _logger.log(TRACE, f"[FileManager] Synced {len(files)} new files")
+            if new_files_count > 0:
+                _logger.log(TRACE, f"[FileManager] Synced {new_files_count} new files")
+
+            return new_files_count > 0
 
         except requests.exceptions.Timeout:
             _logger.log(TRACE, "[FileManager] Request timeout")
+            return False
         except requests.exceptions.ConnectionError as e:
             _logger.log(TRACE, f"[FileManager] Connection error: {e}")
             self._last_error = str(e)
+            return False
 
     def _save_file(self, file_doc: Dict[str, Any]):
-        """Save a file document to the local filesystem."""
+        """Save a file document to the local filesystem (ws/ subfolder)."""
         category = file_doc.get("category", "outputs")
         group_id = file_doc.get("group_id")
         filename = file_doc.get("filename")
@@ -198,18 +288,12 @@ class FileManager:
         if not filename or content is None:
             return
 
-        # Special handling for client_write category: write to project root
-        if category == "client_write":
-            file_dir = self.project_folder
-            file_path = os.path.join(file_dir, filename)
-            _logger.log(TRACE, f"[FileManager] Client write to project root: {filename}")
+        # Build path: ws/{category}/{group_id}/{filename}
+        if group_id:
+            file_dir = os.path.join(self.ws_folder, category, group_id)
         else:
-            # Build path: ws/{category}/{group_id}/{filename}
-            if group_id:
-                file_dir = os.path.join(self.ws_folder, category, group_id)
-            else:
-                file_dir = os.path.join(self.ws_folder, category)
-            file_path = os.path.join(file_dir, filename)
+            file_dir = os.path.join(self.ws_folder, category)
+        file_path = os.path.join(file_dir, filename)
 
         os.makedirs(file_dir, exist_ok=True)
 

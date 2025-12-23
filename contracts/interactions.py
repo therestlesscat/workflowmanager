@@ -21,6 +21,7 @@ class InteractionType(Enum):
     SELECT_FROM_STRUCTURED = "select_from_structured"
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
+    FILE_DOWNLOAD = "file_download"  # Server sends file content for TUI to write
     # Workflow-level interactions (handled by workflow manager, not modules)
     RESUME_CHOICE = "resume_choice"
     RETRY_OPTIONS = "retry_options"
@@ -78,6 +79,12 @@ class InteractionRequest:
     multiple_files: bool = False
     base_path: str = ""
 
+    # For FILE_DOWNLOAD (server sends file for TUI to write)
+    file_content: Any = None  # Content to write (string or dict/list for JSON)
+    file_name: str = ""  # Target filename
+    file_content_type: str = "text"  # "json" or "text"
+    file_destination: str = "root"  # "root" (project folder) or "ws" (ws subfolder)
+
     # Context (for UI to show progress/location)
     context: Dict[str, Any] = field(default_factory=dict)
 
@@ -113,3 +120,8 @@ class InteractionResponse:
     retry_feedback: str = ""  # User feedback for retry
     jump_back_requested: bool = False
     jump_back_target: str = ""
+
+    # For FILE_DOWNLOAD response
+    file_written: bool = False  # True if file was successfully written
+    file_path: str = ""  # Absolute path where file was written
+    file_error: str = ""  # Error message if write failed

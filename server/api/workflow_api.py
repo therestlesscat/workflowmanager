@@ -1104,8 +1104,10 @@ async def get_workflow_files(
     """
     Get all files for a workflow run.
 
-    Used by TUI debug mode to sync files to local filesystem.
+    Used by TUI FileManager to sync files to local filesystem.
     Supports incremental sync via 'since' parameter.
+
+    Response includes workflow_state for FileManager to know when to stop polling.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -1120,7 +1122,22 @@ async def get_workflow_files(
     # Serialize for JSON response
     serialized_files = [_serialize_file_doc(f) for f in files]
 
-    return {"files": serialized_files, "count": len(serialized_files)}
+    # Get workflow state for FileManager to know when to stop polling
+    workflow = db.get_workflow(workflow_run_id)
+    workflow_state = None
+    if workflow:
+        status = workflow.get("status", "running")
+        workflow_state = {
+            "status": status,
+            "current_step": workflow.get("current_step", ""),
+            "current_step_name": workflow.get("current_step_name", "")
+        }
+
+    return {
+        "files": serialized_files,
+        "count": len(serialized_files),
+        "workflow_state": workflow_state
+    }
 
 
 @app.get("/workflow/{workflow_run_id}/files/{file_id}")

@@ -15,6 +15,7 @@ from .review_grouped import ReviewGroupedStrategy
 from .resume_choice import ResumeChoiceStrategy
 from .retry_options import RetryOptionsStrategy
 from .file_input import FileInputStrategy
+from .file_download import FileDownloadStrategy
 
 __all__ = [
     # Base
@@ -35,4 +36,5 @@ __all__ = [
     'ResumeChoiceStrategy',
     'RetryOptionsStrategy',
     'FileInputStrategy',
+    'FileDownloadStrategy',
 ]

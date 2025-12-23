@@ -34,6 +34,7 @@ from .strategies import (
     ResumeChoiceStrategy,
     RetryOptionsStrategy,
     FileInputStrategy,
+    FileDownloadStrategy,
 )
 
 # Import mixins for shared functionality
@@ -76,6 +77,7 @@ class CLIInteractionHandler(InteractionHandler, SchemaRenderMixin, RetryableMixi
             InteractionType.RESUME_CHOICE: ResumeChoiceStrategy(self),
             InteractionType.RETRY_OPTIONS: RetryOptionsStrategy(self),
             InteractionType.FILE_INPUT: FileInputStrategy(self),
+            InteractionType.FILE_DOWNLOAD: FileDownloadStrategy(self),
         }
 
     def handle(self, request: InteractionRequest) -> InteractionResponse:
