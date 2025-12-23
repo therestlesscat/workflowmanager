@@ -1248,7 +1248,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "completed_steps": position.get("completed_steps", []),
             "created_at": workflow.get("created_at"),
             "updated_at": workflow.get("updated_at"),
-            "completed_at": workflow.get("completed_at")
+            "completed_at": workflow.get("completed_at"),
+            "current_version_id": workflow.get("current_version_id")
         }
 
     def get_active_workflows(self) -> List[Dict[str, Any]]:
