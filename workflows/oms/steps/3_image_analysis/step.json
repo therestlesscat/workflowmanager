@@ -55,6 +55,9 @@
             "metadata": { "resolver": "server" }
           }
         },
+        "ai_config": {
+          "model": "gpt-5.1"
+        },
         "input": [
           {
             "content": "{{ state.image_path }}",
