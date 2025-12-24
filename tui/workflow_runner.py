@@ -841,6 +841,7 @@ def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
         "select_from_structured": InteractionType.SELECT_FROM_STRUCTURED,
         "review_grouped": InteractionType.REVIEW_GROUPED,
         "file_input": InteractionType.FILE_INPUT,
+        "file_download": InteractionType.FILE_DOWNLOAD,
     }
     engine_type = type_map.get(type_str, InteractionType.TEXT_INPUT)
 
@@ -884,7 +885,12 @@ def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
         allow_empty=data.get("allow_empty", False),
         context=data.get("context", {}),
         extra_options=extra_options,
-        resolver_schema=data.get("resolver_schema")
+        resolver_schema=data.get("resolver_schema"),
+        # FILE_DOWNLOAD fields
+        file_content=data.get("file_content"),
+        file_name=data.get("file_name", ""),
+        file_content_type=data.get("file_content_type", "text"),
+        file_destination=data.get("file_destination", "root"),
     )
 
 

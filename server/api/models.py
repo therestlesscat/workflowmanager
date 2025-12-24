@@ -83,6 +83,12 @@ class ApiInteractionRequest(BaseModel):
     # Schema for client-side resolution
     resolver_schema: Optional[Dict[str, Any]] = None
 
+    # For FILE_DOWNLOAD (server sends file for TUI to write)
+    file_content: Optional[Any] = None
+    file_name: str = ""
+    file_content_type: str = "text"
+    file_destination: str = "root"
+
 
 class WorkflowProgress(BaseModel):
     """Progress information"""
@@ -140,6 +146,10 @@ class InteractionResponseData(BaseModel):
     retry_groups: List[str] = Field(default_factory=list)
     jump_back_requested: bool = False
     jump_back_target: str = ""
+    # FILE_DOWNLOAD response fields
+    file_written: bool = False
+    file_path: str = ""
+    file_error: str = ""
 
 
 class RespondRequest(BaseModel):
