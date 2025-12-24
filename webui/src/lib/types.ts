@@ -123,6 +123,7 @@ export interface InteractionResponseData {
   cancelled?: boolean;
   retry_requested?: boolean;
   retry_groups?: string[];
+  retry_feedback?: string;
   jump_back_requested?: boolean;
   jump_back_target?: string;
 }

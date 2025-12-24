@@ -3,8 +3,23 @@
  */
 
 import type { InteractionRequest, InteractionResponseData, SelectOption } from "@/lib/types";
+import type {
+  SelectListState,
+  TextInputState,
+  ConfirmState,
+  StructuredSelectState,
+  ReviewGroupedState,
+  FileInputState,
+} from "@/lib/interaction-state";
 
-// Base props all interaction components receive
+// =============================================================================
+// Base Props (Uncontrolled - with submit button)
+// =============================================================================
+
+/**
+ * Props for uncontrolled interaction components.
+ * Component manages its own state and calls onSubmit when done.
+ */
 export interface BaseInteractionProps {
   request: InteractionRequest;
   onSubmit: (response: InteractionResponseData) => void;
@@ -12,17 +27,92 @@ export interface BaseInteractionProps {
   disabled?: boolean;
 }
 
-// For multi-select interactions
+// =============================================================================
+// Controlled Props (State lifted to parent)
+// =============================================================================
+
+/**
+ * Props for controlled interaction components.
+ * State is managed by parent, component receives state and emits changes.
+ */
+export interface ControlledInteractionProps<TState> {
+  request: InteractionRequest;
+  state: TState;
+  onStateChange: (state: TState) => void;
+  disabled?: boolean;
+  // Display options
+  showSubmitButton?: boolean;
+  onSubmit?: () => void;
+}
+
+// Specific controlled props for each interaction type
+export type ControlledSelectListProps = ControlledInteractionProps<SelectListState>;
+export type ControlledTextInputProps = ControlledInteractionProps<TextInputState>;
+export type ControlledConfirmProps = ControlledInteractionProps<ConfirmState>;
+export type ControlledStructuredSelectProps = ControlledInteractionProps<StructuredSelectState>;
+export type ControlledReviewGroupedProps = ControlledInteractionProps<ReviewGroupedState>;
+export type ControlledFileInputProps = ControlledInteractionProps<FileInputState>;
+
+// =============================================================================
+// Variant Types
+// =============================================================================
+
+/**
+ * Variant definition for uncontrolled components.
+ */
+export interface ComponentVariant<TProps = BaseInteractionProps> {
+  id: string;
+  name: string;
+  description: string;
+  component: React.ComponentType<TProps>;
+}
+
+/**
+ * Variant definition for controlled components.
+ */
+export interface ControlledVariant<TState> {
+  id: string;
+  name: string;
+  description: string;
+  component: React.ComponentType<ControlledInteractionProps<TState>>;
+}
+
+// =============================================================================
+// Interaction Host Types
+// =============================================================================
+
+export type InteractionTypeId =
+  | "text_input"
+  | "confirm"
+  | "select_from_list"
+  | "select_from_structured"
+  | "review_grouped"
+  | "file_input"
+  | "file_download"
+  | "resume_choice"
+  | "retry_options";
+
+/**
+ * Settings for dev mode variant comparison.
+ */
+export interface DevModeSettings {
+  enabled: boolean;
+  visibleVariants: Record<InteractionTypeId, string[]>;
+}
+
+/**
+ * Production mode settings - which variant to use.
+ */
+export interface ProductionSettings {
+  variantByType: Record<InteractionTypeId, string>;
+}
+
+// =============================================================================
+// Legacy Selection State (for backward compatibility)
+// =============================================================================
+
 export interface SelectionState {
   selectedIndices: number[];
   selectedOptions: SelectOption[];
   customValue?: string;
 }
-
-// Variant type for component showcase
-export type ComponentVariant = {
-  id: string;
-  name: string;
-  description: string;
-  component: React.ComponentType<BaseInteractionProps>;
-};
