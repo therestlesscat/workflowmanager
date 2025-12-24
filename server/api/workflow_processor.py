@@ -1193,7 +1193,12 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             context=data.get("context", {}),
             extra_options=[
                 ApiSelectOption(**opt) for opt in data.get("extra_options", [])
-            ]
+            ],
+            # FILE_DOWNLOAD fields
+            file_content=data.get("file_content"),
+            file_name=data.get("file_name", ""),
+            file_content_type=data.get("file_content_type", "text"),
+            file_destination=data.get("file_destination", "root"),
         )
 
     def _build_progress(self, workflow_def: Dict, position: Dict) -> WorkflowProgress:
