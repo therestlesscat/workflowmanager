@@ -121,6 +121,9 @@
             "system": { "resolver": "server" }
           }
         },
+        "ai_config": {
+          "model": "gpt-5.1"
+        },
         "input": [
           {
             "$ref": "prompts/video_animation_prompts_user.txt",
