@@ -885,7 +885,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 retry_requested=interaction_response.retry_requested,
                 retry_groups=interaction_response.retry_groups,
                 jump_back_requested=interaction_response.jump_back_requested,
-                jump_back_target=interaction_response.jump_back_target
+                jump_back_target=interaction_response.jump_back_target,
+                # FILE_DOWNLOAD response fields
+                file_written=interaction_response.file_written,
+                file_path=interaction_response.file_path,
+                file_error=interaction_response.file_error,
             )
 
             tc3 = time.time()
