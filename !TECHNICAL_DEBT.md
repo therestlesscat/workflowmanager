@@ -46,16 +46,18 @@ class InteractionRequest:
 
 1. **Redundant Data in API Calls**: Every interaction request serializes ALL fields, even irrelevant ones. A simple CONFIRM interaction still sends `file_content`, `multiline`, `options`, etc. with default values.
 
-2. **Maintenance Burden**: Three places must stay in sync when adding new interaction types:
-   - `contracts/interactions.py` - `InteractionRequest` dataclass
-   - `server/api/models.py` - `ApiInteractionRequest` Pydantic model
+2. **Maintenance Burden**: Multiple places must stay in sync when adding new interaction types:
+   - `contracts/interactions.py` - `InteractionRequest` and `InteractionResponse` dataclasses
+   - `server/api/models.py` - `ApiInteractionRequest`, `InteractionResponseData` Pydantic models, `ApiInteractionType` enum
    - `server/api/workflow_processor.py` - `_serialize_interaction_request()` method
+   - `server/api/workflow_processor.py` - `EngineInteractionResponse` construction (line ~878)
    - `tui/workflow_runner.py` - `_convert_dict_to_engine_request()` function
 
-3. **Easy to Miss Fields**: The FILE_DOWNLOAD bug occurred because fields were added to `contracts/interactions.py` but not propagated to:
-   - `_serialize_interaction_request()` - caused fields not to be sent
+3. **Easy to Miss Fields**: The FILE_DOWNLOAD bugs occurred because fields were added to `contracts/interactions.py` but not propagated to:
+   - `_serialize_interaction_request()` - caused request fields not to be sent via SSE
    - `ApiInteractionType` enum - caused serialization error
    - `_convert_dict_to_engine_request()` type_map - caused wrong strategy selection
+   - `EngineInteractionResponse` construction - caused response fields (file_written, file_path, file_error) not passed to module
 
 ### Files Affected
 
