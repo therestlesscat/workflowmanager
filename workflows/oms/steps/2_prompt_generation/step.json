@@ -121,7 +121,9 @@
             "system": { "resolver": "server" }
           }
         },
-        "ai_config": {},
+        "ai_config": {
+          "model": "gpt-5.1"
+        },
         "input": [
           {
             "$ref": "prompts/image_prompts_generation_user.txt",
