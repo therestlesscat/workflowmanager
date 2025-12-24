@@ -31,6 +31,7 @@ class ApiInteractionType(str, Enum):
     SELECT_FROM_STRUCTURED = "select_from_structured"
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
+    FILE_DOWNLOAD = "file_download"
 
 
 # =============================================================================
