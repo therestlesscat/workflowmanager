@@ -1166,7 +1166,12 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     "metadata": opt.metadata
                 }
                 for opt in request.extra_options
-            ]
+            ],
+            # FILE_DOWNLOAD fields
+            "file_content": request.file_content,
+            "file_name": request.file_name,
+            "file_content_type": request.file_content_type,
+            "file_destination": request.file_destination,
         }
 
     def _convert_interaction_request(self, data: Dict) -> ApiInteractionRequest:
