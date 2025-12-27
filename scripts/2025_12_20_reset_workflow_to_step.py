@@ -885,29 +885,43 @@ def execute_reset_module(
 
     total_events_deleted = 0
     total_tokens_deleted = 0
+    reset_module_name = affected["reset_module_name"]
 
-    # 1. Delete events for modules to delete in reset step
-    for module_name in modules_to_delete:
-        result = db.events.delete_many({
+    # 1. Find the first event of the selected module (module_started)
+    first_module_event = db.events.find_one(
+        {
             "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
             "step_id": reset_step_id,
-            "module_name": module_name
-        })
-        if result.deleted_count > 0:
-            print(f"  Deleted {result.deleted_count} events from module {module_name}")
-            total_events_deleted += result.deleted_count
+            "module_name": reset_module_name,
+            "event_type": "module_started"
+        },
+        sort=[("event_id", 1)]  # Oldest first
+    )
 
-    # 2. Delete all events in steps after reset step
-    for step_id in steps_after:
+    if not first_module_event:
+        print(f"  Warning: No module_started event found for module {reset_module_name}")
+        print("  Falling back to step-based deletion...")
+        # Fallback: delete all events for this step and later
         result = db.events.delete_many({
             "workflow_run_id": workflow_run_id,
             "branch_id": reset_branch_id,
-            "step_id": step_id
+            "step_id": {"$in": [reset_step_id] + steps_after}
         })
-        if result.deleted_count > 0:
-            print(f"  Deleted {result.deleted_count} events from step {step_id}")
-            total_events_deleted += result.deleted_count
+        total_events_deleted = result.deleted_count
+        print(f"  Deleted {total_events_deleted} events from step {reset_step_id} and later")
+    else:
+        cutoff_event_id = first_module_event["event_id"]
+        print(f"  Found cutoff event_id: {cutoff_event_id}")
+
+        # 2. Delete all events with event_id >= cutoff for this branch
+        result = db.events.delete_many({
+            "workflow_run_id": workflow_run_id,
+            "branch_id": reset_branch_id,
+            "event_id": {"$gte": cutoff_event_id}
+        })
+        total_events_deleted = result.deleted_count
+        print(f"  Deleted {total_events_deleted} events (event_id >= {cutoff_event_id})")
 
     # 3. Delete all events in descendant branches
     for desc_id in descendant_branches:
@@ -932,32 +946,6 @@ def execute_reset_module(
     total_tokens_deleted = result.deleted_count
     if total_tokens_deleted > 0:
         print(f"  Deleted {total_tokens_deleted} token records")
-
-    # 5.5 Clean up orphan events (extra step_started, stale interactions from buggy resumes)
-    # Find the last valid module_completed event for the module before reset point
-    if reset_module_index > 0:
-        previous_module_name = modules[reset_module_index - 1]["name"]
-        last_valid_event = db.events.find_one(
-            {
-                "workflow_run_id": workflow_run_id,
-                "branch_id": reset_branch_id,
-                "step_id": reset_step_id,
-                "module_name": previous_module_name,
-                "event_type": "module_completed"
-            },
-            sort=[("event_id", -1)]
-        )
-        if last_valid_event:
-            cutoff_event_id = last_valid_event["event_id"]
-            # Delete all events after this cutoff
-            result = db.events.delete_many({
-                "workflow_run_id": workflow_run_id,
-                "branch_id": reset_branch_id,
-                "event_id": {"$gt": cutoff_event_id}
-            })
-            if result.deleted_count > 0:
-                print(f"  Deleted {result.deleted_count} orphan events (stale step_started/interactions)")
-                total_events_deleted += result.deleted_count
 
     # 6. Update workflow status - set to the module BEFORE the reset point
     step_name = step_short_names[reset_step_num - 1] if reset_step_num <= len(step_short_names) else reset_step_id
