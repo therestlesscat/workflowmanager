@@ -16,6 +16,13 @@
             "display_label": "Summary",
             "highlight": true
           },
+          "aesthetic_subject_framing": {
+            "type": "string",
+            "display": true,
+            "display_label": "Subject Framing",
+            "highlight": true,
+            "highlight_color": "#FFD93D"
+          },
           "aesthetic_title": {
             "type": "string",
             "display": true,
@@ -70,6 +77,13 @@
                   "display": true,
                   "display_label": "Summary",
                   "highlight": true
+                },
+                "idea_subject_framing": {
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Subject Framing",
+                  "highlight": true,
+                  "highlight_color": "#FFD93D"
                 },
                 "title": {
                   "type": "string",

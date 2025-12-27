@@ -13,9 +13,13 @@
           "generated_summary": {
             "type": "string",
             "description": "Brief 2-3 sentence summary of the content"
+          },
+          "subject_framing": {
+            "type": "string",
+            "description": "What is visible of the main subject: body visibility (full body, chest up, hands only), facial expression if relevant, or main focal point for non-person scenes"
           }
         },
-        "required": ["id", "generated_summary"],
+        "required": ["id", "generated_summary", "subject_framing"],
         "additionalProperties": false
       }
     }

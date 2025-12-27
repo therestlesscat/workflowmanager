@@ -29,6 +29,7 @@ Idea:
 -- Title: {{ idea.title }}
 -- Visual description: {{ idea.visual_description }}
 -- Emotional summary: {{ idea.emotional_summary }}
+-- Subject framing: {{ idea.idea_subject_framing }}
 -- Camera framing: {{ idea.camera_framing }}
 -- Lighting palette: {{ idea.lighting_palette }}
 -- Motion emphasis: {{ idea.motion_emphasis }}
