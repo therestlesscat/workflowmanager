@@ -1,14 +1,14 @@
 # SUMMARY GENERATION TASK
 
-You are generating concise summaries for aesthetic concepts and their scene ideas.
+You are generating concise summaries for visual concepts.
 
 ## Task
 
-For each item provided, generate a faithful summary that condenses the original content into a brief, scannable format.
+For each item provided, generate a faithful summary and subject framing description that condenses the original content into a brief, scannable format.
 
 ## Critical Rules
 
-1. **Faithfulness**: Your summary MUST faithfully represent the original content. Do not add new details, interpretations, or creative embellishments.
+1. **Faithfulness**: Your output MUST faithfully represent the original content. Do not add new details, interpretations, or creative embellishments.
 
 2. **Condensation**: Summaries should be 2-3 sentences that capture the essential visual and emotional elements.
 
@@ -18,30 +18,52 @@ For each item provided, generate a faithful summary that condenses the original 
 
 ## Input Format
 
-You will receive items in this format:
-```json
-[
-  {"id": "1", "content": "Full description and emotional content combined..."},
-  {"id": "1_1", "content": "Full description and emotional content combined..."}
-]
-```
+Each item contains a `content` field with labeled sections:
+
+- **Aesthetic Foundation**: The overarching visual theme, style, and emotional atmosphere.
+- **Scene Details**: (when present) The specific visual composition, subject positioning, and action within this scene.
+
+When both sections are present, use them together to understand the complete visual picture - the Aesthetic Foundation provides context, and Scene Details provides specifics.
 
 ## Output Format
 
-Return summaries in this format:
+Return output in this format:
 ```json
 {
   "summaries": [
-    {"id": "1", "generated_summary": "Brief 2-3 sentence summary..."},
-    {"id": "1_1", "generated_summary": "Brief 2-3 sentence summary..."}
+    {
+      "id": "...",
+      "generated_summary": "Brief 2-3 sentence summary...",
+      "subject_framing": "What is visible of the main subject..."
+    }
   ]
 }
 ```
 
-## Summary Guidelines
+## Summary Guidelines (generated_summary)
 
 - Keep summaries under 50 words
 - Start with the most distinctive visual element
 - Include emotional tone only if central to the concept
-- For aesthetic-level items (single digit IDs): Focus on the defining visual style and atmosphere
-- For idea-level items (IDs with underscore): Focus on the key scene elements and action/motion
+- For items with only Aesthetic Foundation: Focus on the defining visual style and atmosphere
+- For items with Scene Details: Focus on the key scene elements and action/motion
+
+## Subject Framing Guidelines (subject_framing)
+
+Describes exactly what is visible of the main subject in the frame. This helps visualize the composition at a glance.
+
+**For scenes with people:**
+- Body visibility: full body, upper body, chest up, waist up, face close-up, hands only, silhouette, etc.
+- Facial expression if visible and relevant
+- Subject position/orientation: from behind, profile view, facing camera, etc.
+
+**For scenes without people:**
+- Main focal point and how much of it is visible
+- Composition focus: wide establishing shot, close-up on object, macro detail, etc.
+
+**Examples:**
+- "Full body from behind, walking toward horizon"
+- "Chest up, contemplative expression, looking down at hands"
+- "Hands only, holding glowing orb"
+- "Close-up on weathered journal, pages filling frame"
+- "Wide shot, entire landscape visible with central tree as focal point"

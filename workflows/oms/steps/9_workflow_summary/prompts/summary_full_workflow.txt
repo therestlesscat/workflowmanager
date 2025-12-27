@@ -45,6 +45,7 @@ Visual Description:
 Emotional Summary:
 {{ idea.emotional_summary }}
 
+Subject Framing: {{ idea.idea_subject_framing }}
 Camera Framing: {{ idea.camera_framing }}
 Lighting Palette: {{ idea.lighting_palette }}
 Motion Emphasis: {{ idea.motion_emphasis }}

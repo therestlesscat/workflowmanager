@@ -12,6 +12,12 @@
             "enrichment_data_id_field": "id",
             "source_field": "generated_summary"
           },
+          "aesthetic_subject_framing": {
+            "type": "enrichment_map",
+            "document_data_id_field": "id",
+            "enrichment_data_id_field": "id",
+            "source_field": "subject_framing"
+          },
           "ideas": {
             "type": "array",
             "items": {
@@ -22,6 +28,12 @@
                   "document_data_id_field": "id",
                   "enrichment_data_id_field": "id",
                   "source_field": "generated_summary"
+                },
+                "idea_subject_framing": {
+                  "type": "enrichment_map",
+                  "document_data_id_field": "id",
+                  "enrichment_data_id_field": "id",
+                  "source_field": "subject_framing"
                 }
               }
             }
