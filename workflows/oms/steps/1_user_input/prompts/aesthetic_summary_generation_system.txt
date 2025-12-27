@@ -50,20 +50,27 @@ Return output in this format:
 
 ## Subject Framing Guidelines (subject_framing)
 
-Describes exactly what is visible of the main subject in the frame. This helps visualize the composition at a glance.
+Describes exactly what is visible of the main subject in the frame. By the end of reading this field, the reader must be able to imagine how the image looks.
 
-**For scenes with people:**
-- Body visibility: full body, upper body, chest up, waist up, face close-up, hands only, silhouette, etc.
-- Facial expression if visible and relevant
-- Subject position/orientation: from behind, profile view, facing camera, etc.
+**Structure**: You may use technical/cinematography terms, but ALWAYS follow them with concrete details that explain what is actually visible.
+
+**For scenes with people, include:**
+1. **Body visibility**: Which parts are in frame (head, shoulders, torso, arms, hands, waist, legs, feet)
+2. **Face details**: Is face visible? Orientation (frontal, 3/4, profile, from behind), expression, eyes (open/closed/looking where)
+3. **Pose/Action**: What is the body doing (seated, standing, leaning, hands position)
+4. **Frame position**: Where in the frame (centered, at edge, foreground/background)
 
 **For scenes without people:**
-- Main focal point and how much of it is visible
-- Composition focus: wide establishing shot, close-up on object, macro detail, etc.
+- What is the main focal object and how much of it is visible
+- Surrounding elements and their relationship to the focal point
 
-**Examples:**
-- "Full body from behind, walking toward horizon"
-- "Chest up, contemplative expression, looking down at hands"
-- "Hands only, holding glowing orb"
-- "Close-up on weathered journal, pages filling frame"
-- "Wide shot, entire landscape visible with central tree as focal point"
+**Good examples (technical term + concrete explanation):**
+- "Medium shot showing waist up; face in 3/4 profile looking left, eyes gently closed, hands raised holding teacup at chest level"
+- "Wide establishing shot; full silhouette visible at right edge of frame, facing away toward bright window, no facial details"
+- "Close-up on hands and forearms only; fingers delicately gripping pen, writing on paper, shirt cuffs visible at wrists"
+- "Still-life composition; weathered journal fills most of frame with open pages, wooden desk corner visible in background"
+
+**Avoid (missing concrete details):**
+- "Medium shot of person" — missing: which body parts, face orientation, pose
+- "Partially visible at edge" — missing: which parts visible, doing what
+- "Emotional close-up" — missing: what expression exactly, eyes open/closed
