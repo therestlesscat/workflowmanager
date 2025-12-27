@@ -149,12 +149,26 @@ export interface StructuredSelectState extends BaseInteractionState {
   selectedData: Record<string, unknown>[];
 }
 
-export function createStructuredSelectState(): StructuredSelectState {
+export function createStructuredSelectState(
+  defaultIndices?: StructuredIndex[]
+): StructuredSelectState {
   return {
-    selectedIndices: [],
+    selectedIndices: defaultIndices || [],
     selectedData: [],
     isDirty: false,
     isValid: false,
+  };
+}
+
+export function validateStructuredSelectState(
+  state: StructuredSelectState,
+  minSelections: number,
+  maxSelections: number
+): StructuredSelectState {
+  const count = state.selectedIndices.length;
+  return {
+    ...state,
+    isValid: count >= minSelections && count <= maxSelections,
   };
 }
 
