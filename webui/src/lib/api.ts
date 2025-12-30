@@ -166,7 +166,7 @@ class ApiClient {
     onError?: (error: Error) => void
   ): () => void {
     const url = `${this.baseUrl}/workflow/${workflowRunId}/stream`;
-    const eventSource = new EventSource(url);
+    const eventSource = new EventSource(url, { withCredentials: true });
 
     const eventTypes: SSEEventType[] = [
       "started",
@@ -207,7 +207,7 @@ class ApiClient {
     onError?: (error: Error) => void
   ): () => void {
     const url = `${this.baseUrl}/workflow/${workflowRunId}/state/stream`;
-    const eventSource = new EventSource(url);
+    const eventSource = new EventSource(url, { withCredentials: true });
 
     eventSource.addEventListener("state_snapshot", (event) => {
       try {
