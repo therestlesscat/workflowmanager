@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Play, StopCircle, RefreshCw } from "lucide-react";
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { ExecutionStatus } from "@/components/workflow/ExecutionStatus";
@@ -26,14 +27,44 @@ interface StatusDisplayField {
 
 type PageState = "start" | "running" | "completed" | "error";
 
+interface WorkflowTemplate {
+  template_name: string;
+  template_id: string;
+  last_updated: string;
+  content_hash: string;
+}
+
 export function WorkflowExecutionPage() {
   // Form state
   const [projectName, setProjectName] = useState("");
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [templates, setTemplates] = useState<WorkflowTemplate[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
   // Status display fields from workflow config
   const [statusDisplayFields, setStatusDisplayFields] = useState<StatusDisplayField[]>([]);
+
+  // Fetch available templates on mount
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        const response = await api.listWorkflowTemplates();
+        setTemplates(response.templates);
+        // Auto-select first template if available
+        if (response.templates.length > 0) {
+          setSelectedTemplate(response.templates[0].template_name);
+        }
+      } catch (e) {
+        console.error("Failed to fetch templates", e);
+        setStartError("Failed to load workflow templates. Run a workflow via TUI first to create a template.");
+      } finally {
+        setIsLoadingTemplates(false);
+      }
+    };
+    fetchTemplates();
+  }, []);
 
   // Workflow execution hook
   const {
@@ -91,15 +122,18 @@ export function WorkflowExecutionPage() {
       return;
     }
 
+    if (!selectedTemplate) {
+      setStartError("Please select a workflow template");
+      return;
+    }
+
     setIsStarting(true);
     setStartError(null);
 
     try {
-      // For now, we'll start with minimal config
-      // In production, this would include workflow content and AI config
       await startWorkflow({
         project_name: projectName.trim(),
-        workflow_content: {}, // Server will use default or stored workflow
+        workflow_template_name: selectedTemplate,
         force_new: false,
       });
     } catch (e) {
@@ -107,7 +141,7 @@ export function WorkflowExecutionPage() {
     } finally {
       setIsStarting(false);
     }
-  }, [projectName, startWorkflow]);
+  }, [projectName, selectedTemplate, startWorkflow]);
 
   // Handle interaction response
   const handleInteractionSubmit = useCallback(
@@ -141,28 +175,62 @@ export function WorkflowExecutionPage() {
           <CardHeader>
             <CardTitle>Start Workflow</CardTitle>
             <CardDescription>
-              Enter a project name to start a new workflow execution
+              Select a workflow template and enter a project name to start
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="project-name">Project Name</Label>
-              <Input
-                id="project-name"
-                placeholder="my-project-001"
-                value={projectName}
-                onChange={(e) => setProjectName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !isStarting) {
-                    handleStart();
-                  }
-                }}
-                disabled={isStarting}
-              />
-              <p className="text-xs text-muted-foreground">
-                A unique identifier for this workflow run
-              </p>
-            </div>
+            {isLoadingTemplates ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-muted-foreground">Loading templates...</span>
+              </div>
+            ) : templates.length === 0 ? (
+              <Alert>
+                <AlertDescription>
+                  No workflow templates found. Run a workflow via TUI first to create a template that can be used here.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="template">Workflow Template</Label>
+                  <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a workflow template" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {templates.map((template) => (
+                        <SelectItem key={template.template_id} value={template.template_name}>
+                          {template.template_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    The workflow definition to execute
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="project-name">Project Name</Label>
+                  <Input
+                    id="project-name"
+                    placeholder="my-project-001"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !isStarting) {
+                        handleStart();
+                      }
+                    }}
+                    disabled={isStarting}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    A unique identifier for this workflow run
+                  </p>
+                </div>
+              </>
+            )}
 
             {startError && (
               <Alert variant="destructive">
@@ -171,7 +239,10 @@ export function WorkflowExecutionPage() {
             )}
 
             <div className="flex gap-2">
-              <Button onClick={handleStart} disabled={isStarting}>
+              <Button
+                onClick={handleStart}
+                disabled={isStarting || isLoadingTemplates || templates.length === 0}
+              >
                 {isStarting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

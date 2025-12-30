@@ -107,9 +107,13 @@ class StartWorkflowRequest(BaseModel):
     """
     Request to start or resume a workflow.
 
-    The client sends workflow content to the server:
-    - str: Base64 encoded zip file containing workflow folder
-    - dict: Pre-resolved workflow JSON (all $refs already expanded)
+    Two modes of operation:
+    1. Provide workflow content (TUI mode):
+       - str: Base64 encoded zip file containing workflow folder
+       - dict: Pre-resolved workflow JSON (all $refs already expanded)
+    2. Use stored template (Web UI mode):
+       - Provide workflow_template_name with empty/None content
+       - Server loads from most recent stored version
 
     When using zip mode (string), workflow_entry_point specifies the main
     workflow file path within the zip (e.g., "workflow_v3.json").
@@ -122,16 +126,27 @@ class StartWorkflowRequest(BaseModel):
     AI config is provided as a dict with api_key directly (not file reference).
     """
     project_name: str  # Unique project identifier within user + template scope
-    workflow_content: Union[str, Dict[str, Any]]  # Workflow: base64 zip or JSON dict
+    workflow_content: Optional[Union[str, Dict[str, Any]]] = None  # Workflow: base64 zip or JSON dict
+    workflow_template_name: Optional[str] = None  # Template name to load from stored version
     workflow_entry_point: Optional[str] = None  # Path to main workflow file within zip
     ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
     force_new: bool = False  # Force new workflow even if one exists
 
     @model_validator(mode='after')
-    def check_zip_entry_point(self) -> 'StartWorkflowRequest':
-        """Validate that zip content has entry point specified."""
+    def check_workflow_source(self) -> 'StartWorkflowRequest':
+        """Validate workflow source is provided."""
+        has_content = self.workflow_content and (
+            isinstance(self.workflow_content, str) or
+            (isinstance(self.workflow_content, dict) and self.workflow_content)
+        )
+        has_template = bool(self.workflow_template_name)
+
+        if not has_content and not has_template:
+            raise ValueError("Either workflow_content or workflow_template_name must be provided")
+
         if isinstance(self.workflow_content, str) and not self.workflow_entry_point:
             raise ValueError("workflow_entry_point is required when workflow_content is a zip (base64 string)")
+
         return self
 
 

@@ -103,7 +103,8 @@ export interface WorkflowProgress {
 
 export interface StartWorkflowRequest {
   project_name: string;
-  workflow_content: string | Record<string, unknown>;
+  workflow_content?: string | Record<string, unknown>;
+  workflow_template_name?: string;
   workflow_entry_point?: string;
   ai_config?: {
     api_key?: string;

@@ -111,6 +111,26 @@ class ApiClient {
     }>(`/workflow/${workflowRunId}/status-display`);
   }
 
+  async listWorkflowTemplates(): Promise<{
+    templates: Array<{
+      template_name: string;
+      template_id: string;
+      last_updated: string;
+      content_hash: string;
+    }>;
+    count: number;
+  }> {
+    return this.request<{
+      templates: Array<{
+        template_name: string;
+        template_id: string;
+        last_updated: string;
+        content_hash: string;
+      }>;
+      count: number;
+    }>("/workflow-templates");
+  }
+
   // ============================================================
   // Authentication Endpoints
   // ============================================================

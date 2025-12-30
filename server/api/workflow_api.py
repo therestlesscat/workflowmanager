@@ -227,24 +227,59 @@ async def start_workflow(
     if not db:
         raise HTTPException(status_code=503, detail="Database not initialized")
 
-    # Resolve workflow content (zip or JSON)
-    try:
-        resolved_workflow, content_hash, source_type = _resolve_workflow_from_content(
-            request.workflow_content,
-            request.workflow_entry_point
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    # Determine if we have content or need to load from template
+    has_content = request.workflow_content and (
+        isinstance(request.workflow_content, str) or
+        (isinstance(request.workflow_content, dict) and request.workflow_content)
+    )
 
-    # Extract workflow_template_name from resolved workflow
-    workflow_template_name = resolved_workflow.get('workflow_id')
-    if not workflow_template_name:
-        raise HTTPException(
-            status_code=400,
-            detail="Workflow JSON missing 'workflow_id' field"
-        )
+    if has_content:
+        # Mode 1: Resolve workflow content (zip or JSON)
+        try:
+            resolved_workflow, content_hash, source_type = _resolve_workflow_from_content(
+                request.workflow_content,
+                request.workflow_entry_point
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+        # Extract workflow_template_name from resolved workflow
+        workflow_template_name = resolved_workflow.get('workflow_id')
+        if not workflow_template_name:
+            raise HTTPException(
+                status_code=400,
+                detail="Workflow JSON missing 'workflow_id' field"
+            )
+    else:
+        # Mode 2: Load from stored template
+        if not request.workflow_template_name:
+            raise HTTPException(
+                status_code=400,
+                detail="Either workflow_content or workflow_template_name must be provided"
+            )
+
+        workflow_template_name = request.workflow_template_name
+        stored_version = db.get_latest_workflow_version(workflow_template_name, user_id)
+
+        if not stored_version:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No stored workflow found for template '{workflow_template_name}'"
+            )
+
+        resolved_workflow = stored_version.get("resolved_workflow")
+        content_hash = stored_version.get("content_hash")
+        source_type = "stored"
+
+        if not resolved_workflow:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Stored workflow version is missing resolved_workflow content"
+            )
+
+        logger.info(f"[WORKFLOW] Loaded from stored template: {workflow_template_name}")
 
     logger.info(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
 
@@ -986,6 +1021,53 @@ async def get_workflow_status_display(workflow_run_id: str):
 # Include routers in app
 app.include_router(router)
 app.include_router(auth_routes.router)
+
+
+# =============================================================================
+# Workflow Template Endpoints
+# =============================================================================
+
+@app.get("/workflow-templates")
+async def list_workflow_templates(
+    request: Request,
+    x_access_key: Optional[str] = Header(None, alias="X-Access-Key")
+):
+    """
+    List available workflow templates for the current user.
+
+    Returns templates that have at least one stored version.
+    Used by web UI for template selection.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    # Get user_id from auth
+    user_id = await get_current_user_id(request, x_access_key)
+
+    # Get all templates for this user
+    templates = list(db.workflow_templates.find(
+        {"user_id": user_id},
+        {"_id": 0, "workflow_template_id": 1, "workflow_template_name": 1, "created_at": 1}
+    ))
+
+    # For each template, check if it has a stored version
+    result = []
+    for template in templates:
+        template_id = template.get("workflow_template_id")
+        # Get latest version to confirm it exists
+        version = db.workflow_versions.find_one(
+            {"workflow_template_id": template_id},
+            sort=[("created_at", -1)]
+        )
+        if version:
+            result.append({
+                "template_name": template.get("workflow_template_name"),
+                "template_id": template_id,
+                "last_updated": version.get("created_at"),
+                "content_hash": version.get("content_hash", "")[:16] + "..."
+            })
+
+    return {"templates": result, "count": len(result)}
 
 
 # =============================================================================
