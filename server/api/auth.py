@@ -30,7 +30,7 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 
 # Cookie settings
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"  # Set True in production (HTTPS)
-COOKIE_SAMESITE = "strict"
+COOKIE_SAMESITE = os.environ.get("COOKIE_SAMESITE", "lax")  # "lax" for dev (cross-port), "strict" for prod
 COOKIE_DOMAIN = os.environ.get("COOKIE_DOMAIN", None)  # None = current domain only
 
 
