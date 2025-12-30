@@ -90,6 +90,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # User management
         self.users: Collection = self.db.users
         self.access_keys: Collection = self.db.access_keys
+        self.refresh_tokens: Collection = self.db.refresh_tokens
 
         # Core collections
         self.workflow_runs: Collection = self.db.workflow_runs
@@ -125,6 +126,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             ("user_id", ASCENDING),
             ("is_active", ASCENDING)
         ])
+
+        # Refresh tokens collection (web sessions)
+        self.refresh_tokens.create_index("token_id", unique=True)
+        self.refresh_tokens.create_index("user_id")
+        self.refresh_tokens.create_index("token_hash")
+        self.refresh_tokens.create_index(
+            "expires_at",
+            expireAfterSeconds=0  # TTL index - MongoDB auto-deletes expired docs
+        )
 
         # Workflow runs collection (renamed from workflows)
         self.workflow_runs.create_index("workflow_run_id", unique=True)
@@ -352,6 +362,124 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             {"access_key_id": access_key_id},
             {"access_key": 0}
         )
+
+    # =========================================================================
+    # Refresh Token Management (Web Sessions)
+    # =========================================================================
+
+    def store_refresh_token(
+        self,
+        token_id: str,
+        user_id: str,
+        token_hash: str,
+        expires_at: datetime,
+        user_agent: str = None,
+        ip_address: str = None
+    ) -> Dict[str, Any]:
+        """
+        Store a refresh token in the database.
+
+        Args:
+            token_id: Unique identifier for this token (from JWT)
+            user_id: User this token belongs to
+            token_hash: SHA256 hash of the token (not plaintext)
+            expires_at: When the token expires
+            user_agent: Optional browser/client info
+            ip_address: Optional client IP
+
+        Returns:
+            The stored document
+        """
+        doc = {
+            "token_id": token_id,
+            "user_id": user_id,
+            "token_hash": token_hash,
+            "expires_at": expires_at,
+            "created_at": datetime.utcnow(),
+            "last_used_at": datetime.utcnow(),
+            "revoked_at": None,
+            "user_agent": user_agent,
+            "ip_address": ip_address
+        }
+        self.refresh_tokens.insert_one(doc)
+        return doc
+
+    def get_refresh_token(self, token_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Get a refresh token by its ID.
+
+        Only returns active (non-revoked, non-expired) tokens.
+
+        Args:
+            token_id: The token ID from the JWT
+
+        Returns:
+            Token document or None
+        """
+        return self.refresh_tokens.find_one({
+            "token_id": token_id,
+            "revoked_at": None,
+            "expires_at": {"$gt": datetime.utcnow()}
+        })
+
+    def update_refresh_token_usage(self, token_id: str) -> bool:
+        """Update the last_used_at timestamp for a refresh token."""
+        result = self.refresh_tokens.update_one(
+            {"token_id": token_id},
+            {"$set": {"last_used_at": datetime.utcnow()}}
+        )
+        return result.modified_count > 0
+
+    def revoke_refresh_token(self, token_id: str) -> bool:
+        """
+        Revoke a refresh token (logout).
+
+        Args:
+            token_id: The token ID to revoke
+
+        Returns:
+            True if token was revoked, False if not found
+        """
+        result = self.refresh_tokens.update_one(
+            {"token_id": token_id},
+            {"$set": {"revoked_at": datetime.utcnow()}}
+        )
+        return result.modified_count > 0
+
+    def revoke_all_user_refresh_tokens(self, user_id: str) -> int:
+        """
+        Revoke all refresh tokens for a user (logout everywhere).
+
+        Args:
+            user_id: The user ID
+
+        Returns:
+            Number of tokens revoked
+        """
+        result = self.refresh_tokens.update_many(
+            {"user_id": user_id, "revoked_at": None},
+            {"$set": {"revoked_at": datetime.utcnow()}}
+        )
+        return result.modified_count
+
+    def get_user_active_sessions(self, user_id: str) -> List[Dict[str, Any]]:
+        """
+        Get all active sessions for a user.
+
+        Args:
+            user_id: The user ID
+
+        Returns:
+            List of active session info (without token hashes)
+        """
+        return list(self.refresh_tokens.find(
+            {
+                "user_id": user_id,
+                "revoked_at": None,
+                "expires_at": {"$gt": datetime.utcnow()}
+            },
+            {"token_hash": 0}  # Don't return hash
+        ))
 
     # =========================================================================
     # Workflow Management

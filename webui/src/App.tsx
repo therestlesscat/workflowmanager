@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 import { ComponentShowcase } from "@/pages/ComponentShowcase";
 import { WorkflowExecutionPage } from "@/pages/WorkflowExecutionPage";
+import { LoginPage } from "@/pages/LoginPage";
+import { api } from "@/lib/api";
 
 type Page = "home" | "showcase" | "execute";
+
+interface User {
+  user_id: string;
+  email: string;
+  username: string;
+}
 
 function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   return (
@@ -43,12 +52,61 @@ function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>("home");
+  const [user, setUser] = useState<User | null>(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
+  // Check if user is already logged in on mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const currentUser = await api.getCurrentUser();
+        setUser(currentUser);
+      } catch {
+        // Not logged in or token expired
+        setUser(null);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
+  const handleLoginSuccess = useCallback((loggedInUser: User) => {
+    setUser(loggedInUser);
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      // Ignore errors - we'll clear local state anyway
+    }
+    setUser(null);
+    setCurrentPage("home");
+  }, []);
+
+  // Show loading while checking auth
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // Show login page if not authenticated
+  if (!user) {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  // Authenticated - show main app
   return (
     <div className="min-h-screen bg-background">
       <Header
         showBackButton={currentPage !== "home"}
         onBack={() => setCurrentPage("home")}
+        user={user}
+        onLogout={handleLogout}
       />
       <main>
         {currentPage === "home" && <HomePage onNavigate={setCurrentPage} />}

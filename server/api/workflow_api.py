@@ -22,9 +22,12 @@ import base64
 import io
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any, Tuple
-from fastapi import FastAPI, HTTPException, Query, Header, Depends
+from fastapi import FastAPI, HTTPException, Query, Header, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
+
+from .auth import verify_access_token
+from . import auth_routes
 
 # Import workflow resolver for $ref resolution
 import sys
@@ -99,6 +102,9 @@ async def startup():
     db = DatabaseProvider(connection_string=mongo_uri, database_name=db_name)
     processor = WorkflowProcessor(db)
 
+    # Set database for auth routes
+    auth_routes.set_database(db)
+
 
 @app.on_event("shutdown")
 async def shutdown():
@@ -135,37 +141,48 @@ async def shutdown():
 # =============================================================================
 
 async def get_current_user_id(
+    request: Request,
     x_access_key: Optional[str] = Header(None, alias="X-Access-Key")
 ) -> str:
     """
-    Get user_id from access key header.
+    Get user_id from either:
+    1. httpOnly cookie (access_token) - for web UI
+    2. X-Access-Key header - for CLI/API
 
     Args:
+        request: FastAPI Request object
         x_access_key: Access key from X-Access-Key header
 
     Returns:
         user_id
 
     Raises:
-        HTTPException: If access key is missing or invalid
+        HTTPException: If authentication fails
     """
-    if not x_access_key:
-        raise HTTPException(
-            status_code=401,
-            detail="Missing X-Access-Key header"
-        )
-
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    user = db.get_user_by_access_key(x_access_key)
-    if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid access key"
-        )
+    # Option 1: Check for access token cookie (web UI)
+    access_token = request.cookies.get("access_token")
+    if access_token:
+        try:
+            payload = verify_access_token(access_token)
+            return payload["user_id"]
+        except HTTPException:
+            # Token invalid/expired - fall through to check access key
+            pass
 
-    return user["user_id"]
+    # Option 2: Check for X-Access-Key header (CLI/API)
+    if x_access_key:
+        user = db.get_user_by_access_key(x_access_key)
+        if user:
+            return user["user_id"]
+
+    # Neither method worked
+    raise HTTPException(
+        status_code=401,
+        detail="Unauthorized - provide access_token cookie or X-Access-Key header"
+    )
 
 
 # =============================================================================
@@ -961,8 +978,9 @@ async def get_workflow_status_display(workflow_run_id: str):
     }
 
 
-# Include router in app
+# Include routers in app
 app.include_router(router)
+app.include_router(auth_routes.router)
 
 
 # =============================================================================

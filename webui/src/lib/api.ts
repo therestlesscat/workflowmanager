@@ -47,6 +47,7 @@ class ApiClient {
     const url = `${this.baseUrl}${endpoint}`;
     const response = await fetch(url, {
       ...options,
+      credentials: "include", // Include cookies for auth
       headers: {
         ...this.getHeaders(),
         ...options.headers,
@@ -108,6 +109,51 @@ class ApiClient {
       display_fields: Array<{ id: string; label: string; value: string }>;
       layout?: string[][];
     }>(`/workflow/${workflowRunId}/status-display`);
+  }
+
+  // ============================================================
+  // Authentication Endpoints
+  // ============================================================
+
+  async login(email: string, password: string): Promise<{
+    user_id: string;
+    email: string;
+    username: string;
+    message: string;
+  }> {
+    return this.request<{
+      user_id: string;
+      email: string;
+      username: string;
+      message: string;
+    }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  async logout(): Promise<{ message: string }> {
+    return this.request<{ message: string }>("/auth/logout", {
+      method: "POST",
+    });
+  }
+
+  async refreshToken(): Promise<{ message: string }> {
+    return this.request<{ message: string }>("/auth/refresh", {
+      method: "POST",
+    });
+  }
+
+  async getCurrentUser(): Promise<{
+    user_id: string;
+    email: string;
+    username: string;
+  }> {
+    return this.request<{
+      user_id: string;
+      email: string;
+      username: string;
+    }>("/auth/me");
   }
 
   // ============================================================
