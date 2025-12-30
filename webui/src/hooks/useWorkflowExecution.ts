@@ -94,6 +94,7 @@ export function useWorkflowExecution() {
         const response = await fetch(`${API_URL}/workflow/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(request),
         });
 
@@ -136,7 +137,7 @@ export function useWorkflowExecution() {
       disconnect();
 
       const url = `${API_URL}/workflow/${workflowRunId}/stream`;
-      const eventSource = new EventSource(url);
+      const eventSource = new EventSource(url, { withCredentials: true });
       eventSourceRef.current = eventSource;
 
       eventSource.onopen = () => {
@@ -195,6 +196,7 @@ export function useWorkflowExecution() {
         const fetchResponse = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({
             workflow_run_id: workflowRunId,
             interaction_id: currentInteraction.interaction_id,
@@ -262,6 +264,7 @@ export function useWorkflowExecution() {
     try {
       await fetch(`${API_URL}/workflow/${workflowRunId}/cancel`, {
         method: "POST",
+        credentials: "include",
       });
     } catch (e) {
       console.error("Failed to cancel workflow", e);
