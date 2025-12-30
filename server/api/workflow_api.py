@@ -68,9 +68,14 @@ app = FastAPI(
 )
 
 # CORS middleware for web clients
+# Note: When using credentials (cookies), we must specify exact origins, not "*"
+# Set CORS_ORIGINS env var as comma-separated list, e.g., "http://localhost:5173,http://localhost:3000"
+cors_origins_str = os.environ.get("CORS_ORIGINS", "")
+CORS_ORIGINS = [origin.strip() for origin in cors_origins_str.split(",") if origin.strip()] if cors_origins_str else ["http://localhost:5173", "http://localhost:3000"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
