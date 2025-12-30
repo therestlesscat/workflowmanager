@@ -3,8 +3,9 @@ import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ComponentShowcase } from "@/pages/ComponentShowcase";
+import { WorkflowExecutionPage } from "@/pages/WorkflowExecutionPage";
 
-type Page = "home" | "showcase";
+type Page = "home" | "showcase" | "execute";
 
 function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   return (
@@ -27,11 +28,11 @@ function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <li>Dark mode with system preference</li>
           </ul>
           <div className="pt-4 flex gap-2">
-            <Button onClick={() => onNavigate("showcase")}>
-              View Component Showcase
+            <Button onClick={() => onNavigate("execute")}>
+              Start Workflow
             </Button>
-            <Button variant="outline" disabled>
-              Start Workflow (Coming Soon)
+            <Button variant="outline" onClick={() => onNavigate("showcase")}>
+              View Component Showcase
             </Button>
           </div>
         </CardContent>
@@ -52,6 +53,7 @@ function App() {
       <main>
         {currentPage === "home" && <HomePage onNavigate={setCurrentPage} />}
         {currentPage === "showcase" && <ComponentShowcase />}
+        {currentPage === "execute" && <WorkflowExecutionPage />}
       </main>
     </div>
   );

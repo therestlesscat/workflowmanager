@@ -100,6 +100,16 @@ class ApiClient {
     );
   }
 
+  async getStatusDisplay(workflowRunId: string): Promise<{
+    display_fields: Array<{ id: string; label: string; value: string }>;
+    layout?: string[][];
+  }> {
+    return this.request<{
+      display_fields: Array<{ id: string; label: string; value: string }>;
+      layout?: string[][];
+    }>(`/workflow/${workflowRunId}/status-display`);
+  }
+
   // ============================================================
   // SSE Streaming
   // ============================================================
