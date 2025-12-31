@@ -108,135 +108,33 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self.keyword_history: Collection = self.db.keyword_history
         self.config: Collection = self.db.config
 
-        # Create indexes
-        self._ensure_indexes()
+        # Run migrations (creates schema, indexes, handles cleanup)
+        self._run_migrations()
 
-    def _ensure_indexes(self):
-        """Create necessary indexes for efficient queries"""
-        # Users collection
-        self.users.create_index("user_id", unique=True)
-        self.users.create_index("username", unique=True)
-        self.users.create_index("email", unique=True, sparse=True)  # sparse allows null
+    def _run_migrations(self):
+        """
+        Run database migrations on startup.
 
-        # Access keys collection (1-to-many with users)
-        self.access_keys.create_index("access_key_id", unique=True)
-        self.access_keys.create_index("access_key", unique=True)
-        self.access_keys.create_index("user_id")
-        self.access_keys.create_index([
-            ("user_id", ASCENDING),
-            ("is_active", ASCENDING)
-        ])
+        Migrations are stored in the migrations/ folder as individual Python files
+        (m_0.py, m_1.py, etc.). Each migration is applied once and recorded in
+        the schema_migrations collection.
 
-        # Refresh tokens collection (web sessions)
-        self.refresh_tokens.create_index("token_id", unique=True)
-        self.refresh_tokens.create_index("user_id")
-        self.refresh_tokens.create_index("token_hash")
-        self.refresh_tokens.create_index(
-            "expires_at",
-            expireAfterSeconds=0  # TTL index - MongoDB auto-deletes expired docs
-        )
+        This method is idempotent - safe to run multiple times.
+        """
+        import logging
+        from .migrations import run_migrations
 
-        # Workflow runs collection (renamed from workflows)
-        self.workflow_runs.create_index("workflow_run_id", unique=True)
-        self.workflow_runs.create_index("workflow_template_id")
-        self.workflow_runs.create_index("current_version_id")
-        self.workflow_runs.create_index("user_id")
+        logger = logging.getLogger("workflow.db.migrations")
 
-        # Branches collection
-        self.branches.create_index("branch_id", unique=True)
-        self.branches.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("branch_id", ASCENDING)
-        ])
-        self.branches.create_index("parent_branch_id")
-
-        # Events collection - primary query path for branch lineage
-        self.events.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("branch_id", ASCENDING),
-            ("event_id", ASCENDING)
-        ])
-        self.events.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("event_type", ASCENDING)
-        ])
-        self.events.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("module_name", ASCENDING),
-            ("event_id", DESCENDING)
-        ])
-        self.events.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("timestamp", ASCENDING)
-        ])
-        # Index for version tracking
-        self.events.create_index("workflow_version_id")
-
-        # Tokens collection
-        self.tokens.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("timestamp", ASCENDING)
-        ])
-
-        # Workflow templates (stable identity, unique per user)
-        self.workflow_templates.create_index("workflow_template_id", unique=True)
-        self.workflow_templates.create_index([
-            ("user_id", ASCENDING),
-            ("workflow_template_name", ASCENDING)
-        ], unique=True)
-        self.workflow_templates.create_index("user_id")
-
-        # Workflow versions (content-hash unique per template)
-        self.workflow_versions.create_index("workflow_version_id", unique=True)
-        self.workflow_versions.create_index([
-            ("workflow_template_id", ASCENDING),
-            ("content_hash", ASCENDING)
-        ], unique=True)
-        self.workflow_versions.create_index("workflow_template_id")
-
-        # Workflow files (stores ws/ folder files)
-        self.workflow_files.create_index("file_id", unique=True)
-        self.workflow_files.create_index("workflow_run_id")
-        self.workflow_files.create_index("branch_id")
-        self.workflow_files.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("branch_id", ASCENDING),
-            ("category", ASCENDING),
-            ("group_id", ASCENDING)
-        ])
-        self.workflow_files.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("branch_id", ASCENDING),
-            ("category", ASCENDING),
-            ("filename", ASCENDING)
-        ])
-        self.workflow_files.create_index([
-            ("workflow_run_id", ASCENDING),
-            ("metadata.step_id", ASCENDING)
-        ])
-
-        # Option usage (normalized - one record per option per module)
-        self.option_usage.create_index([
-            ("workflow_template_id", ASCENDING),
-            ("step_id", ASCENDING),
-            ("module_name", ASCENDING),
-            ("option", ASCENDING)
-        ], unique=True)
-
-        # Keyword history (normalized - one record per keyword per module)
-        self.keyword_history.create_index([
-            ("workflow_template_id", ASCENDING),
-            ("step_id", ASCENDING),
-            ("module_name", ASCENDING),
-            ("keyword", ASCENDING)
-        ], unique=True)
-        self.keyword_history.create_index("expires")
-
-        # Config collection (unique constraint on type + name)
-        self.config.create_index([
-            ("type", ASCENDING),
-            ("name", ASCENDING)
-        ], unique=True)
+        try:
+            stats = run_migrations(self.db)
+            if stats["applied"]:
+                logger.info(f"Applied migrations: {stats['applied']}")
+            if stats["already_applied"]:
+                logger.debug(f"Already applied: {stats['already_applied']}")
+        except Exception as e:
+            logger.error(f"Migration failed: {e}")
+            raise
 
     # =========================================================================
     # User Management
@@ -1380,16 +1278,22 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "current_version_id": workflow.get("current_version_id")
         }
 
-    def get_active_workflows(self) -> List[Dict[str, Any]]:
+    def get_active_workflows(self, user_id: str = None) -> List[Dict[str, Any]]:
         """
         Get all active (non-completed, non-error) workflows with status data.
 
+        Args:
+            user_id: If provided, only return workflows for this user
+
         Returns list of workflow status objects for status display.
         """
+        # Build query
+        query = {"status": {"$nin": ["completed", "error"]}}
+        if user_id:
+            query["user_id"] = user_id
+
         # Find all active workflows
-        active_workflows = list(self.workflow_runs.find({
-            "status": {"$nin": ["completed", "error"]}
-        }))
+        active_workflows = list(self.workflow_runs.find(query))
 
         results = []
         for wf in active_workflows:
@@ -1400,19 +1304,22 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         return results
 
-    def get_all_workflows(self, limit: int = 50, updated_since: datetime = None) -> List[Dict[str, Any]]:
+    def get_all_workflows(self, limit: int = 50, updated_since: datetime = None, user_id: str = None) -> List[Dict[str, Any]]:
         """
         Get all workflows with status data (for status display).
 
         Args:
             limit: Maximum number of workflows to return
             updated_since: Only return workflows updated after this time
+            user_id: If provided, only return workflows for this user
 
         Returns list ordered by updated_at descending.
         """
         query = {}
         if updated_since:
             query["updated_at"] = {"$gte": updated_since}
+        if user_id:
+            query["user_id"] = user_id
 
         workflows = list(self.workflow_runs.find(query).sort("updated_at", DESCENDING).limit(limit))
 

@@ -7,107 +7,19 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ControlledStructuredSelectProps } from "../types";
 import type { StructuredIndex } from "@/lib/interaction-state";
-
-interface SelectableItem {
-  indices: StructuredIndex;
-  data: Record<string, unknown>;
-  groupKey: string;
-  groupLabel: string;
-}
-
-/**
- * Parse display_data according to schema to extract selectable items.
- */
-function parseSchemaData(
-  data: unknown,
-  schema: Record<string, unknown>
-): SelectableItem[] {
-  const items: SelectableItem[] = [];
-
-  if (!data || typeof data !== "object") {
-    return items;
-  }
-
-  const schemaProps = (schema.properties || {}) as Record<string, unknown>;
-  const dataObj = data as Record<string, unknown>;
-
-  for (const [key, propSchema] of Object.entries(schemaProps)) {
-    const prop = propSchema as Record<string, unknown>;
-    const propData = dataObj[key];
-
-    if (!propData) continue;
-
-    if (prop.type === "array" && Array.isArray(propData)) {
-      const displayLabel = (prop.display_label as string) || key;
-
-      propData.forEach((item, idx) => {
-        items.push({
-          indices: [key, idx],
-          data: item as Record<string, unknown>,
-          groupKey: key,
-          groupLabel: displayLabel,
-        });
-      });
-    } else if (prop.type === "object" && prop.properties) {
-      const nestedProps = prop.properties as Record<string, unknown>;
-      const nestedData = propData as Record<string, unknown>;
-
-      for (const [nestedKey, nestedSchema] of Object.entries(nestedProps)) {
-        const nested = nestedSchema as Record<string, unknown>;
-        const nestedItems = nestedData[nestedKey];
-
-        if (nested.type === "array" && Array.isArray(nestedItems)) {
-          const displayLabel =
-            (nested.display_label as string) || `${key} / ${nestedKey}`;
-
-          nestedItems.forEach((item, idx) => {
-            items.push({
-              indices: [key, nestedKey, idx],
-              data: item as Record<string, unknown>,
-              groupKey: `${key}.${nestedKey}`,
-              groupLabel: displayLabel,
-            });
-          });
-        }
-      }
-    }
-  }
-
-  return items;
-}
-
-function indicesEqual(a: StructuredIndex, b: StructuredIndex): boolean {
-  const arrA = Array.isArray(a) ? a : [a];
-  const arrB = Array.isArray(b) ? b : [b];
-  if (arrA.length !== arrB.length) return false;
-  return arrA.every((v, i) => v === arrB[i]);
-}
-
-function getItemLabel(item: Record<string, unknown>): string {
-  for (const field of ["label", "name", "title", "id", "value"]) {
-    if (typeof item[field] === "string") {
-      return item[field] as string;
-    }
-  }
-  for (const value of Object.values(item)) {
-    if (typeof value === "string" && value.length < 100) {
-      return value;
-    }
-  }
-  return "Item";
-}
-
-function getItemDescription(item: Record<string, unknown>): string | undefined {
-  for (const field of ["description", "summary", "details"]) {
-    if (typeof item[field] === "string") {
-      return item[field] as string;
-    }
-  }
-  return undefined;
-}
+import {
+  parseSchemaData,
+  indicesEqual,
+  getItemLabel,
+  getItemDescription,
+  getItemAddon,
+  formatTimeAgo,
+  type SelectableItem,
+} from "./schema-utils";
 
 export function StructuredSelectListControlled({
   request,
@@ -120,11 +32,13 @@ export function StructuredSelectListControlled({
   const displayData = request.display_data || {};
   const schema = (displayData.schema || {}) as Record<string, unknown>;
   const data = displayData.data;
-  const multiSelect = displayData.multi_select ?? false;
+  // multi_select from display_data is the source of truth
+  // Server defaults max_selections to 1, so we override based on multi_select
+  const multiSelect = displayData.multi_select === true;
   const minSelections = request.min_selections || 1;
-  const maxSelections = request.max_selections || (multiSelect ? 999 : 1);
+  const maxSelections = multiSelect ? 999 : (request.max_selections || 1);
 
-  const items = parseSchemaData(data, schema);
+  const { flatItems: items } = parseSchemaData(data, schema);
 
   // Group items by groupKey for section headers
   const groupedItems: Map<string, { label: string; items: SelectableItem[] }> = new Map();
@@ -149,7 +63,8 @@ export function StructuredSelectListControlled({
       );
       newIndices = state.selectedIndices.filter((_, i) => i !== filterIdx);
       newData = state.selectedData.filter((_, i) => i !== filterIdx);
-    } else if (!multiSelect || maxSelections === 1) {
+    } else if (!multiSelect) {
+      // Single select - replace current selection
       newIndices = [item.indices];
       newData = [item.data];
     } else if (state.selectedIndices.length < maxSelections) {
@@ -178,7 +93,7 @@ export function StructuredSelectListControlled({
         <h3 className="text-lg font-semibold">{request.title}</h3>
       )}
       {request.prompt && (
-        <p className="text-sm text-muted-foreground">{request.prompt}</p>
+        <p className="text-base text-foreground/80 whitespace-pre-line">{request.prompt}</p>
       )}
 
       <ScrollArea className="h-[400px] pr-4">
@@ -198,8 +113,11 @@ export function StructuredSelectListControlled({
                   const isSelected = state.selectedIndices.some((i) =>
                     indicesEqual(i, item.indices)
                   );
-                  const atMax =
+                  // Only block selection at max for multi-select
+                  // In single-select, clicking another item replaces the selection
+                  const atMax = multiSelect &&
                     !isSelected && state.selectedIndices.length >= maxSelections;
+                  const addon = getItemAddon(item.data);
 
                   return (
                     <div
@@ -212,6 +130,7 @@ export function StructuredSelectListControlled({
                         (disabled || atMax) && !isSelected && "opacity-50 cursor-not-allowed"
                       )}
                       onClick={() => !disabled && !atMax && handleSelect(item)}
+                      style={addon?.color ? { borderLeftColor: addon.color, borderLeftWidth: '3px' } : undefined}
                     >
                       <div
                         className={cn(
@@ -220,16 +139,35 @@ export function StructuredSelectListControlled({
                             ? "border-primary bg-primary"
                             : "border-muted-foreground/30"
                         )}
+                        style={addon?.color && !isSelected ? { borderColor: addon.color } : undefined}
                       >
                         {isSelected && (
                           <Check className="h-3 w-3 text-primary-foreground" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium">{getItemLabel(item.data)}</div>
+                        <div className="flex items-center gap-2">
+                          {addon?.color && (
+                            <div
+                              className="w-3 h-3 rounded-full flex-shrink-0"
+                              style={{ backgroundColor: addon.color }}
+                            />
+                          )}
+                          <span className="font-medium">{getItemLabel(item.data)}</span>
+                          {addon?.score !== undefined && (
+                            <Badge variant="outline" className="text-xs ml-auto">
+                              {addon.score}%
+                            </Badge>
+                          )}
+                        </div>
                         {getItemDescription(item.data) && (
                           <div className="text-sm text-muted-foreground mt-0.5 line-clamp-2">
                             {getItemDescription(item.data)}
+                          </div>
+                        )}
+                        {addon?.last_used && (
+                          <div className="text-xs text-muted-foreground mt-1">
+                            Last used: {formatTimeAgo(addon.last_used)}
                           </div>
                         )}
                       </div>

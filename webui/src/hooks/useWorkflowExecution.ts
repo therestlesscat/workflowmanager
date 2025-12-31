@@ -33,6 +33,7 @@ export function useWorkflowExecution() {
 
   const handleSSEEvent = useCallback(
     (eventType: SSEEventType, data: Record<string, unknown>) => {
+      console.log(`[SSE] Received event: ${eventType}`, data);
       store.addEvent(eventType, data);
 
       switch (eventType) {
@@ -50,6 +51,7 @@ export function useWorkflowExecution() {
           break;
 
         case "interaction":
+          console.log("[SSE] Setting new interaction:", data);
           store.setStatus("awaiting_input");
           store.setCurrentInteraction(data as unknown as InteractionRequest);
           store.addToInteractionHistory(data as unknown as InteractionRequest);
@@ -271,6 +273,25 @@ export function useWorkflowExecution() {
     }
   }, [store, disconnect]);
 
+  /**
+   * Resume an existing workflow by connecting to its SSE stream.
+   * The stream will emit the current state:
+   * - If awaiting_input: emits the pending interaction
+   * - If processing: emits progress events
+   * - If completed/error: emits complete/error event
+   */
+  const resumeWorkflow = useCallback(
+    (workflowRunId: string, projectName: string) => {
+      disconnect();
+      store.reset();
+      store.startWorkflow(workflowRunId, projectName);
+      store.setStatus("processing");
+      // Connect to stream - it will emit current state (pending interaction or progress)
+      connectToStream(workflowRunId);
+    },
+    [store, disconnect, connectToStream]
+  );
+
   return {
     // State (from store)
     workflowRunId: store.workflowRunId,
@@ -289,6 +310,7 @@ export function useWorkflowExecution() {
 
     // Actions
     startWorkflow,
+    resumeWorkflow,
     respond,
     cancel,
     disconnect,

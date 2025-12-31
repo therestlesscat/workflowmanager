@@ -12,134 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ControlledStructuredSelectProps } from "../types";
 import type { StructuredIndex } from "@/lib/interaction-state";
-
-interface SelectableItem {
-  indices: StructuredIndex;
-  data: Record<string, unknown>;
-  parentKey?: string;
-  parentData?: Record<string, unknown>;
-}
-
-interface ParsedData {
-  groups: Array<{
-    key: string;
-    label: string;
-    description?: string;
-    items: SelectableItem[];
-  }>;
-  flatItems: SelectableItem[];
-}
-
-/**
- * Parse display_data according to schema to extract selectable items.
- */
-function parseSchemaData(
-  data: unknown,
-  schema: Record<string, unknown>
-): ParsedData {
-  const groups: ParsedData["groups"] = [];
-  const flatItems: SelectableItem[] = [];
-
-  if (!data || typeof data !== "object") {
-    return { groups, flatItems };
-  }
-
-  const schemaProps = (schema.properties || {}) as Record<string, unknown>;
-  const dataObj = data as Record<string, unknown>;
-
-  // Iterate through schema properties to find selectable groups
-  for (const [key, propSchema] of Object.entries(schemaProps)) {
-    const prop = propSchema as Record<string, unknown>;
-    const propData = dataObj[key];
-
-    if (!propData) continue;
-
-    // Check if this is an array of selectable items
-    if (prop.type === "array" && prop.items) {
-      const items = propData as unknown[];
-      const displayLabel = (prop.display_label as string) || key;
-
-      const groupItems: SelectableItem[] = items.map((item, idx) => ({
-        indices: [key, idx],
-        data: item as Record<string, unknown>,
-        parentKey: key,
-      }));
-
-      groups.push({
-        key,
-        label: displayLabel,
-        description: prop.description as string | undefined,
-        items: groupItems,
-      });
-
-      flatItems.push(...groupItems);
-    }
-    // Check if this is an object with nested selectable arrays
-    else if (prop.type === "object" && prop.properties) {
-      const nestedProps = prop.properties as Record<string, unknown>;
-      const nestedData = propData as Record<string, unknown>;
-
-      for (const [nestedKey, nestedSchema] of Object.entries(nestedProps)) {
-        const nested = nestedSchema as Record<string, unknown>;
-        const nestedItems = nestedData[nestedKey];
-
-        if (nested.type === "array" && Array.isArray(nestedItems)) {
-          const displayLabel =
-            (nested.display_label as string) || `${key} / ${nestedKey}`;
-
-          const groupItems: SelectableItem[] = nestedItems.map((item, idx) => ({
-            indices: [key, nestedKey, idx],
-            data: item as Record<string, unknown>,
-            parentKey: `${key}.${nestedKey}`,
-          }));
-
-          groups.push({
-            key: `${key}.${nestedKey}`,
-            label: displayLabel,
-            description: nested.description as string | undefined,
-            items: groupItems,
-          });
-
-          flatItems.push(...groupItems);
-        }
-      }
-    }
-  }
-
-  return { groups, flatItems };
-}
-
-function indicesEqual(a: StructuredIndex, b: StructuredIndex): boolean {
-  const arrA = Array.isArray(a) ? a : [a];
-  const arrB = Array.isArray(b) ? b : [b];
-  if (arrA.length !== arrB.length) return false;
-  return arrA.every((v, i) => v === arrB[i]);
-}
-
-function getItemLabel(item: Record<string, unknown>): string {
-  // Try common label fields
-  for (const field of ["label", "name", "title", "id", "value"]) {
-    if (typeof item[field] === "string") {
-      return item[field] as string;
-    }
-  }
-  // Fallback to first string field
-  for (const value of Object.values(item)) {
-    if (typeof value === "string" && value.length < 100) {
-      return value;
-    }
-  }
-  return "Item";
-}
-
-function getItemDescription(item: Record<string, unknown>): string | undefined {
-  for (const field of ["description", "summary", "details"]) {
-    if (typeof item[field] === "string") {
-      return item[field] as string;
-    }
-  }
-  return undefined;
-}
+import {
+  parseSchemaData,
+  indicesEqual,
+  getItemLabel,
+  getItemDescription,
+  getItemAddon,
+  formatTimeAgo,
+  type SelectableItem,
+} from "./schema-utils";
 
 export function StructuredSelectCardsControlled({
   request,
@@ -152,9 +33,20 @@ export function StructuredSelectCardsControlled({
   const displayData = request.display_data || {};
   const schema = (displayData.schema || {}) as Record<string, unknown>;
   const data = displayData.data;
-  const multiSelect = displayData.multi_select ?? false;
+  // multi_select from display_data is the source of truth
+  // Server defaults max_selections to 1, so we override based on multi_select
+  const multiSelect = displayData.multi_select === true;
   const minSelections = request.min_selections || 1;
-  const maxSelections = request.max_selections || (multiSelect ? 999 : 1);
+  const maxSelections = multiSelect ? 999 : (request.max_selections || 1);
+
+  // Debug: log what Cards receives
+  console.log("[StructuredSelectCards] Config:", {
+    multiSelect,
+    minSelections,
+    maxSelections,
+    display_data_multi_select: displayData.multi_select,
+    request_max_selections: request.max_selections,
+  });
 
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
     new Set()
@@ -189,8 +81,8 @@ export function StructuredSelectCardsControlled({
       );
       newIndices = state.selectedIndices.filter((_, i) => i !== filterIdx);
       newData = state.selectedData.filter((_, i) => i !== filterIdx);
-    } else if (!multiSelect || maxSelections === 1) {
-      // Single select - replace
+    } else if (!multiSelect) {
+      // Single select - replace current selection
       newIndices = [item.indices];
       newData = [item.data];
     } else if (state.selectedIndices.length < maxSelections) {
@@ -224,7 +116,7 @@ export function StructuredSelectCardsControlled({
         <h3 className="text-lg font-semibold">{request.title}</h3>
       )}
       {request.prompt && (
-        <p className="text-sm text-muted-foreground">{request.prompt}</p>
+        <p className="text-base text-foreground/80 whitespace-pre-line">{request.prompt}</p>
       )}
 
       <ScrollArea className="h-[400px] pr-4">
@@ -270,8 +162,11 @@ export function StructuredSelectCardsControlled({
                       const isSelected = state.selectedIndices.some((i) =>
                         indicesEqual(i, item.indices)
                       );
-                      const atMax =
+                      // Only block selection at max for multi-select
+                      // In single-select, clicking another item replaces the selection
+                      const atMax = multiSelect &&
                         !isSelected && state.selectedIndices.length >= maxSelections;
+                      const addon = getItemAddon(item.data);
 
                       return (
                         <div
@@ -284,6 +179,7 @@ export function StructuredSelectCardsControlled({
                             (disabled || atMax) && !isSelected && "opacity-50 cursor-not-allowed"
                           )}
                           onClick={() => !disabled && !atMax && handleSelect(item)}
+                          style={addon?.color ? { borderLeftColor: addon.color, borderLeftWidth: '3px' } : undefined}
                         >
                           {isSelected && (
                             <div className="absolute top-2 right-2">
@@ -293,12 +189,30 @@ export function StructuredSelectCardsControlled({
                             </div>
                           )}
                           <div className="pr-8">
-                            <div className="font-medium">
-                              {getItemLabel(item.data)}
+                            <div className="flex items-center gap-2">
+                              {addon?.color && (
+                                <div
+                                  className="w-3 h-3 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: addon.color }}
+                                />
+                              )}
+                              <span className="font-medium">
+                                {getItemLabel(item.data)}
+                              </span>
+                              {addon?.score !== undefined && (
+                                <Badge variant="outline" className="text-xs ml-auto">
+                                  {addon.score}%
+                                </Badge>
+                              )}
                             </div>
                             {getItemDescription(item.data) && (
                               <div className="text-sm text-muted-foreground mt-1 line-clamp-2">
                                 {getItemDescription(item.data)}
+                              </div>
+                            )}
+                            {addon?.last_used && (
+                              <div className="text-xs text-muted-foreground mt-1">
+                                Last used: {formatTimeAgo(addon.last_used)}
                               </div>
                             )}
                           </div>

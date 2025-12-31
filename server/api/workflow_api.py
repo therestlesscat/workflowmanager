@@ -11,6 +11,13 @@ Endpoints:
 """
 
 import os
+
+# Load .env file if it exists (before other imports that might use env vars)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv not installed, skip
 import json
 import time
 import asyncio
@@ -596,6 +603,7 @@ async def stream_respond(workflow_run_id: str, request: RespondRequest):
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     logger.info(f"[SSE] Stream respond for workflow {workflow_run_id[:8]}..., interaction={request.interaction_id}")
+    logger.info(f"[SSE] Response data: value={request.response.value}, selected_indices={request.response.selected_indices}")
 
     # Create cancellation event for this stream
     # Using threading.Event because it needs to be visible across async/sync boundary
@@ -614,6 +622,7 @@ async def stream_respond(workflow_run_id: str, request: RespondRequest):
                 if cancel_event.is_set():
                     yield {"event": "cancelled", "data": json.dumps({})}
                     break
+                logger.info(f"[SSE] Yielding event: {event.type.value}")
                 yield {"event": event.type.value, "data": json.dumps(event.data)}
         except asyncio.CancelledError:
             logger.info(f"[SSE] Client disconnected (CancelledError) for workflow {workflow_run_id[:8]}...")
@@ -1029,20 +1038,17 @@ app.include_router(auth_routes.router)
 
 @app.get("/workflow-templates")
 async def list_workflow_templates(
-    request: Request,
-    x_access_key: Optional[str] = Header(None, alias="X-Access-Key")
+    user_id: str = Depends(get_current_user_id)
 ):
     """
     List available workflow templates for the current user.
 
     Returns templates that have at least one stored version.
     Used by web UI for template selection.
+    Supports both WebUI (cookie auth) and CLI (X-Access-Key header).
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
-
-    # Get user_id from auth
-    user_id = await get_current_user_id(request, x_access_key)
 
     # Get all templates for this user
     templates = list(db.workflow_templates.find(
@@ -1075,29 +1081,34 @@ async def list_workflow_templates(
 # =============================================================================
 
 @app.get("/workflows/active")
-async def get_active_workflows():
+async def get_active_workflows(
+    user_id: str = Depends(get_current_user_id)
+):
     """
-    Get all active (running) workflows with status data.
+    Get all active (running) workflows with status data for the current user.
 
     Used by status display app to show running workflows.
+    Supports both WebUI (cookie auth) and CLI (X-Access-Key header).
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflows = db.get_active_workflows()
+    workflows = db.get_active_workflows(user_id=user_id)
     return {"workflows": workflows, "count": len(workflows)}
 
 
 @app.get("/workflows/all")
 async def get_all_workflows(
+    user_id: str = Depends(get_current_user_id),
     limit: int = 50,
     updated_since_hours: Optional[int] = Query(None, description="Filter to workflows updated in last N hours")
 ):
     """
-    Get all workflows with full status data including display fields and tokens.
+    Get all workflows with full status data including display fields and tokens for the current user.
 
     Used by status display app to show all workflows (including completed).
     Returns complete data to avoid multiple API calls per workflow.
+    Supports both WebUI (cookie auth) and CLI (X-Access-Key header).
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -1109,7 +1120,7 @@ async def get_all_workflows(
     if updated_since_hours:
         updated_since = datetime.utcnow() - timedelta(hours=updated_since_hours)
 
-    workflows = db.get_all_workflows(limit=limit, updated_since=updated_since)
+    workflows = db.get_all_workflows(limit=limit, updated_since=updated_since, user_id=user_id)
 
     # Enrich each workflow with display fields and tokens
     enriched = []
@@ -1413,15 +1424,25 @@ def _resolve_workflow_from_content(
         # Extract to virtual filesystem
         virtual_fs = _extract_zip_to_virtual_fs(zip_bytes)
         logger.info(f"Extracted {len(virtual_fs)} files from zip")
+        logger.info(f"Files in zip: {list(virtual_fs.keys())[:20]}...")  # Show first 20 files
 
         if not entry_point:
             raise ValueError("workflow_entry_point is required when workflow_content is a zip")
+
+        logger.info(f"Entry point requested: '{entry_point}'")
+
+        # Check if entry point exists in virtual_fs
+        if entry_point in virtual_fs:
+            logger.info(f"Entry point found directly: {entry_point}")
+        else:
+            logger.warning(f"Entry point NOT found directly. Available: {list(virtual_fs.keys())[:10]}")
 
         # Resolve all $refs
         resolver = WorkflowResolver(virtual_fs)
         try:
             resolved_workflow = resolver.resolve(entry_point)
         except FileNotFoundError as e:
+            logger.error(f"FileNotFoundError resolving entry point: {e}")
             raise ValueError(f"Entry point not found: {e}")
         except Exception as e:
             raise ValueError(f"Failed to resolve workflow: {e}")

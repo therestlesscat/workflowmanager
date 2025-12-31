@@ -180,7 +180,7 @@ export function SelectListHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button
@@ -438,7 +438,7 @@ export function TextInputHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button
@@ -691,7 +691,7 @@ export function ConfirmHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button
@@ -851,9 +851,25 @@ export function StructuredSelectHost({
   disabled,
 }: StructuredSelectHostProps) {
   const displayData = request.display_data || {};
-  const multiSelect = displayData.multi_select ?? false;
+  // multi_select from display_data is the source of truth
+  // Server defaults max_selections to 1, so we override based on multi_select
+  const multiSelect = displayData.multi_select === true;
   const minSelections = request.min_selections || 1;
-  const maxSelections = request.max_selections || (multiSelect ? 999 : 1);
+  const maxSelections = multiSelect ? 999 : (request.max_selections || 1);
+
+  // Debug: log interaction data
+  console.log("[StructuredSelectHost] Request:", {
+    interaction_type: request.interaction_type,
+    title: request.title,
+    multiSelect,
+    minSelections,
+    maxSelections,
+    displayData_keys: Object.keys(displayData),
+    display_data_multi_select: displayData.multi_select,
+    request_max_selections: request.max_selections,
+    schema_type: (displayData.schema as Record<string, unknown>)?.type,
+    data_length: Array.isArray(displayData.data) ? displayData.data.length : "not array",
+  });
 
   // Settings
   const [settings, setSettings] = useState<InteractionHostSettings>(() => {
@@ -949,7 +965,7 @@ export function StructuredSelectHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button
@@ -1213,7 +1229,7 @@ export function ReviewGroupedHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button
@@ -1462,7 +1478,7 @@ export function FileInputHost({
             <h3 className="text-lg font-semibold">{request.title}</h3>
           )}
           {request.prompt && (
-            <p className="text-sm text-muted-foreground mt-1">{request.prompt}</p>
+            <p className="text-base text-foreground/80 whitespace-pre-line mt-1">{request.prompt}</p>
           )}
         </div>
         <Button

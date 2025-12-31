@@ -895,6 +895,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             tc3 = time.time()
             outputs = module.execute_with_response(resolved_inputs, context, engine_response)
             self.logger.info(f"[TIMING]   execute_with_response: {(time.time()-tc3)*1000:.0f}ms")
+            self.logger.info(f"[MODULE_OUTPUT] {module_name}: {outputs}")
 
             # Check for retry request in outputs
             if outputs.get('retry_requested'):

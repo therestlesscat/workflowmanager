@@ -131,6 +131,36 @@ class ApiClient {
     }>("/workflow-templates");
   }
 
+  async listWorkflowRuns(limit: number = 50): Promise<{
+    workflows: Array<{
+      workflow_run_id: string;
+      project_name: string;
+      workflow_name: string;
+      status: string;
+      current_step: string | null;
+      current_step_name: string | null;
+      created_at: string;
+      updated_at: string;
+      completed_at: string | null;
+    }>;
+    count: number;
+  }> {
+    return this.request<{
+      workflows: Array<{
+        workflow_run_id: string;
+        project_name: string;
+        workflow_name: string;
+        status: string;
+        current_step: string | null;
+        current_step_name: string | null;
+        created_at: string;
+        updated_at: string;
+        completed_at: string | null;
+      }>;
+      count: number;
+    }>(`/workflows/all?limit=${limit}`);
+  }
+
   // ============================================================
   // Authentication Endpoints
   // ============================================================

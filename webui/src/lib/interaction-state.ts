@@ -233,9 +233,11 @@ export function textInputStateToResponse(
   state: TextInputState,
   _interactionId: string
 ): InteractionResponseData {
+  // Only set value, NOT custom_value
+  // custom_value is for "custom/other" responses in selection interactions
+  // Setting it here causes server to treat this as a retry request
   return {
     value: state.value,
-    custom_value: state.value,
   };
 }
 

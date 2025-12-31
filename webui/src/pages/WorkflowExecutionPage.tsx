@@ -5,19 +5,21 @@
  * the server sends without knowing the specific workflow being executed.
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Play, StopCircle, RefreshCw } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Play, StopCircle, RefreshCw, Upload, FileJson, Archive, History, Clock, CheckCircle2, XCircle, AlertCircle, Pause } from "lucide-react";
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { ExecutionStatus } from "@/components/workflow/ExecutionStatus";
 import { InteractionHost } from "@/components/workflow/interactions/InteractionHost";
 import { api } from "@/lib/api";
 import type { InteractionResponseData } from "@/lib/types";
+import JSZip from "jszip";
 
 interface StatusDisplayField {
   id: string;
@@ -26,6 +28,8 @@ interface StatusDisplayField {
 }
 
 type PageState = "start" | "running" | "completed" | "error";
+type WorkflowSource = "template" | "upload" | "runs";
+type UploadedFileType = "json" | "zip" | null;
 
 interface WorkflowTemplate {
   template_name: string;
@@ -34,12 +38,41 @@ interface WorkflowTemplate {
   content_hash: string;
 }
 
+interface WorkflowRun {
+  workflow_run_id: string;
+  project_name: string;
+  workflow_name: string;
+  status: string;
+  current_step: string | null;
+  current_step_name: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+}
+
 export function WorkflowExecutionPage() {
   // Form state
   const [projectName, setProjectName] = useState("");
+  const [workflowSource, setWorkflowSource] = useState<WorkflowSource>("upload");
+
+  // Template selection state
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [templates, setTemplates] = useState<WorkflowTemplate[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+
+  // Workflow runs state
+  const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[]>([]);
+  const [isLoadingRuns, setIsLoadingRuns] = useState(true);
+
+  // File upload state
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedFileType, setUploadedFileType] = useState<UploadedFileType>(null);
+  const [uploadedContent, setUploadedContent] = useState<string | null>(null); // base64 for zip, JSON string for json
+  const [zipJsonFiles, setZipJsonFiles] = useState<string[]>([]); // .json files at root of zip
+  const [entryPoint, setEntryPoint] = useState<string>("");
+  const [isProcessingFile, setIsProcessingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
@@ -58,12 +91,154 @@ export function WorkflowExecutionPage() {
         }
       } catch (e) {
         console.error("Failed to fetch templates", e);
-        setStartError("Failed to load workflow templates. Run a workflow via TUI first to create a template.");
+        // Don't show error - templates are optional if uploading
       } finally {
         setIsLoadingTemplates(false);
       }
     };
     fetchTemplates();
+  }, []);
+
+  // Fetch workflow runs on mount
+  useEffect(() => {
+    const fetchWorkflowRuns = async () => {
+      try {
+        const response = await api.listWorkflowRuns(50);
+        setWorkflowRuns(response.workflows);
+      } catch (e) {
+        console.error("Failed to fetch workflow runs", e);
+      } finally {
+        setIsLoadingRuns(false);
+      }
+    };
+    fetchWorkflowRuns();
+  }, []);
+
+  // Drag state
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Process uploaded file (shared by input and drag/drop)
+  const processFile = useCallback(async (file: File) => {
+    setStartError(null);
+    setIsProcessingFile(true);
+    setUploadedFile(file);
+    setZipJsonFiles([]);
+    setEntryPoint("");
+
+    try {
+      if (file.name.endsWith(".json")) {
+        // JSON file - read as text
+        const text = await file.text();
+        // Validate it's valid JSON
+        JSON.parse(text);
+        setUploadedFileType("json");
+        setUploadedContent(text);
+      } else if (file.name.endsWith(".zip")) {
+        // ZIP file - read and find root .json files
+        const arrayBuffer = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(arrayBuffer);
+
+        // Collect all file paths (normalize to forward slashes)
+        const allFiles: string[] = [];
+        zip.forEach((relativePath, zipEntry) => {
+          if (!zipEntry.dir) {
+            const normalizedPath = relativePath.replace(/\\/g, "/");
+            allFiles.push(normalizedPath);
+          }
+        });
+
+        // Find .json files at root level (no "/" in path)
+        let rootJsonFiles = allFiles.filter(
+          (path) => path.endsWith(".json") && !path.includes("/")
+        );
+
+        // If no root json files, check if zip has a single parent folder wrapping everything
+        if (rootJsonFiles.length === 0 && allFiles.length > 0) {
+          const firstFile = allFiles[0];
+          const firstSlashIndex = firstFile.indexOf("/");
+          if (firstSlashIndex > 0) {
+            const possiblePrefix = firstFile.substring(0, firstSlashIndex + 1);
+            const allSharePrefix = allFiles.every((f) => f.startsWith(possiblePrefix));
+
+            if (allSharePrefix) {
+              // Find json files at first level inside this parent folder
+              // Keep the full path (with prefix) so server can find the file
+              rootJsonFiles = allFiles.filter((path) => {
+                const relPath = path.substring(possiblePrefix.length);
+                return relPath.endsWith(".json") && !relPath.includes("/");
+              });
+            }
+          }
+        }
+
+        // Convert to base64
+        const base64 = btoa(
+          new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
+        );
+
+        setUploadedFileType("zip");
+        setUploadedContent(base64);
+        setZipJsonFiles(rootJsonFiles);
+
+        // Auto-select if only one json file
+        if (rootJsonFiles.length === 1) {
+          setEntryPoint(rootJsonFiles[0]);
+        }
+      } else {
+        throw new Error("Please upload a .json or .zip file");
+      }
+    } catch (err) {
+      setStartError((err as Error).message);
+      setUploadedFile(null);
+      setUploadedFileType(null);
+      setUploadedContent(null);
+    } finally {
+      setIsProcessingFile(false);
+    }
+  }, []);
+
+  // Handle file input change
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processFile(file);
+    }
+  }, [processFile]);
+
+  // Drag and drop handlers
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      processFile(file);
+    }
+  }, [processFile]);
+
+  // Clear uploaded file
+  const clearUploadedFile = useCallback(() => {
+    setUploadedFile(null);
+    setUploadedFileType(null);
+    setUploadedContent(null);
+    setZipJsonFiles([]);
+    setEntryPoint("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   }, []);
 
   // Workflow execution hook
@@ -77,6 +252,7 @@ export function WorkflowExecutionPage() {
     elapsedMs,
     lastMessage,
     startWorkflow,
+    resumeWorkflow,
     respond,
     cancel,
     reset,
@@ -122,26 +298,59 @@ export function WorkflowExecutionPage() {
       return;
     }
 
-    if (!selectedTemplate) {
-      setStartError("Please select a workflow template");
-      return;
+    if (workflowSource === "template") {
+      if (!selectedTemplate) {
+        setStartError("Please select a workflow template");
+        return;
+      }
+    } else {
+      // Upload mode
+      if (!uploadedContent) {
+        setStartError("Please upload a workflow file");
+        return;
+      }
+      if (uploadedFileType === "zip" && !entryPoint.trim()) {
+        setStartError("Please select or enter an entry point for the zip file");
+        return;
+      }
     }
 
     setIsStarting(true);
     setStartError(null);
 
     try {
-      await startWorkflow({
-        project_name: projectName.trim(),
-        workflow_template_name: selectedTemplate,
-        force_new: false,
-      });
+      if (workflowSource === "template") {
+        await startWorkflow({
+          project_name: projectName.trim(),
+          workflow_template_name: selectedTemplate,
+          force_new: false,
+        });
+      } else {
+        // Upload mode
+        if (uploadedFileType === "json") {
+          // Send parsed JSON object
+          const jsonContent = JSON.parse(uploadedContent!);
+          await startWorkflow({
+            project_name: projectName.trim(),
+            workflow_content: jsonContent,
+            force_new: false,
+          });
+        } else {
+          // Send base64 zip with entry point
+          await startWorkflow({
+            project_name: projectName.trim(),
+            workflow_content: uploadedContent!,
+            workflow_entry_point: entryPoint.trim(),
+            force_new: false,
+          });
+        }
+      }
     } catch (e) {
       setStartError((e as Error).message);
     } finally {
       setIsStarting(false);
     }
-  }, [projectName, selectedTemplate, startWorkflow]);
+  }, [projectName, workflowSource, selectedTemplate, uploadedContent, uploadedFileType, entryPoint, startWorkflow]);
 
   // Handle interaction response
   const handleInteractionSubmit = useCallback(
@@ -165,7 +374,21 @@ export function WorkflowExecutionPage() {
     reset();
     setStatusDisplayFields([]);
     setProjectName("");
-  }, [reset]);
+    clearUploadedFile();
+  }, [reset, clearUploadedFile]);
+
+  // Check if start button should be disabled
+  const isStartDisabled = (() => {
+    if (isStarting || isProcessingFile) return true;
+    if (!projectName.trim()) return true;
+    if (workflowSource === "template") {
+      return !selectedTemplate;
+    } else {
+      if (!uploadedContent) return true;
+      if (uploadedFileType === "zip" && !entryPoint.trim()) return true;
+      return false;
+    }
+  })();
 
   // Render start form
   if (pageState === "start") {
@@ -175,43 +398,236 @@ export function WorkflowExecutionPage() {
           <CardHeader>
             <CardTitle>Start Workflow</CardTitle>
             <CardDescription>
-              Select a workflow template and enter a project name to start
+              Upload a workflow file or select an existing template
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isLoadingTemplates ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-muted-foreground">Loading templates...</span>
-              </div>
-            ) : templates.length === 0 ? (
-              <Alert>
-                <AlertDescription>
-                  No workflow templates found. Run a workflow via TUI first to create a template that can be used here.
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="template">Workflow Template</Label>
-                  <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a workflow template" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {templates.map((template) => (
-                        <SelectItem key={template.template_id} value={template.template_name}>
-                          {template.template_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    The workflow definition to execute
-                  </p>
-                </div>
+            <Tabs value={workflowSource} onValueChange={(v) => setWorkflowSource(v as WorkflowSource)}>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="upload" className="flex items-center gap-2">
+                  <Upload className="h-4 w-4" />
+                  Upload
+                </TabsTrigger>
+                <TabsTrigger value="template" className="flex items-center gap-2">
+                  <FileJson className="h-4 w-4" />
+                  Template
+                </TabsTrigger>
+                <TabsTrigger value="runs" className="flex items-center gap-2">
+                  <History className="h-4 w-4" />
+                  History
+                </TabsTrigger>
+              </TabsList>
 
-                <div className="space-y-2">
+              {/* Upload Tab */}
+              <TabsContent value="upload" className="space-y-4 mt-4">
+                {/* File dropzone */}
+                {!uploadedFile ? (
+                  <div
+                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                      isDragging
+                        ? "border-primary bg-primary/5"
+                        : "border-muted-foreground/25 hover:border-muted-foreground/50"
+                    }`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,.zip"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                    />
+                    <div className="flex flex-col items-center gap-2">
+                      <Upload className={`h-10 w-10 ${isDragging ? "text-primary" : "text-muted-foreground"}`} />
+                      <p className="font-medium">
+                        {isDragging ? "Drop file here" : "Drag & drop or click to upload"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        .json (resolved workflow) or .zip (workflow folder)
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* File info */}
+                    <div className="flex items-center gap-3 p-4 rounded-lg border bg-muted/30">
+                      {uploadedFileType === "zip" ? (
+                        <Archive className="h-8 w-8 text-muted-foreground" />
+                      ) : (
+                        <FileJson className="h-8 w-8 text-muted-foreground" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{uploadedFile.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {uploadedFileType === "zip" ? "ZIP Archive" : "JSON File"}
+                          {uploadedFileType === "zip" && zipJsonFiles.length > 0 && (
+                            <span> • {zipJsonFiles.length} JSON file(s) at root</span>
+                          )}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearUploadedFile}
+                        disabled={isStarting}
+                      >
+                        Change
+                      </Button>
+                    </div>
+
+                    {/* Entry point selection for zip files */}
+                    {uploadedFileType === "zip" && (
+                      <div className="space-y-2">
+                        <Label htmlFor="entry-point">Entry Point (main workflow file)</Label>
+                        <Input
+                          id="entry-point"
+                          list="json-files-list"
+                          placeholder="e.g., workflow.json"
+                          value={entryPoint}
+                          onChange={(e) => setEntryPoint(e.target.value)}
+                          disabled={isStarting}
+                        />
+                        {zipJsonFiles.length > 0 && (
+                          <datalist id="json-files-list">
+                            {zipJsonFiles.map((file) => (
+                              <option key={file} value={file} />
+                            ))}
+                          </datalist>
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          {zipJsonFiles.length > 0
+                            ? "Select from detected files or type a custom path"
+                            : "Enter the path to the main workflow file"}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {isProcessingFile && (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    <span className="ml-2 text-muted-foreground">Processing file...</span>
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Template Tab */}
+              <TabsContent value="template" className="space-y-4 mt-4">
+                {isLoadingTemplates ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <span className="ml-2 text-muted-foreground">Loading templates...</span>
+                  </div>
+                ) : templates.length === 0 ? (
+                  <Alert>
+                    <AlertDescription>
+                      No workflow templates found. Upload a workflow first, or run one via TUI to create a template.
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <div className="space-y-2">
+                    <Label htmlFor="template">Workflow Template</Label>
+                    <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a workflow template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templates.map((template) => (
+                          <SelectItem key={template.template_id} value={template.template_name}>
+                            {template.template_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">
+                      Previously uploaded workflow definitions
+                    </p>
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Workflow Runs Tab */}
+              <TabsContent value="runs" className="space-y-4 mt-4">
+                {isLoadingRuns ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <span className="ml-2 text-muted-foreground">Loading workflow runs...</span>
+                  </div>
+                ) : workflowRuns.length === 0 ? (
+                  <Alert>
+                    <AlertDescription>
+                      No workflow runs found. Start a new workflow to see it here.
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                    {workflowRuns.map((run) => {
+                      const statusIcon = (() => {
+                        switch (run.status) {
+                          case "completed":
+                            return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+                          case "error":
+                            return <XCircle className="h-4 w-4 text-red-500" />;
+                          case "running":
+                            return <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />;
+                          case "awaiting_input":
+                            return <Pause className="h-4 w-4 text-yellow-500" />;
+                          default:
+                            return <AlertCircle className="h-4 w-4 text-muted-foreground" />;
+                        }
+                      })();
+
+                      const timeAgo = (() => {
+                        const date = new Date(run.updated_at);
+                        const now = new Date();
+                        const diffMs = now.getTime() - date.getTime();
+                        const diffMins = Math.floor(diffMs / 60000);
+                        const diffHours = Math.floor(diffMins / 60);
+                        const diffDays = Math.floor(diffHours / 24);
+
+                        if (diffDays > 0) return `${diffDays}d ago`;
+                        if (diffHours > 0) return `${diffHours}h ago`;
+                        if (diffMins > 0) return `${diffMins}m ago`;
+                        return "just now";
+                      })();
+
+                      return (
+                        <div
+                          key={run.workflow_run_id}
+                          className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors"
+                          onClick={() => {
+                            setProjectName(run.project_name);
+                            resumeWorkflow(run.workflow_run_id, run.project_name);
+                          }}
+                        >
+                          {statusIcon}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium truncate">{run.project_name}</p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {run.workflow_name}
+                              {run.current_step_name && ` • ${run.current_step_name}`}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Clock className="h-3 w-3" />
+                            {timeAgo}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
+
+            {/* Project name and start button - only for upload/template tabs */}
+            {workflowSource !== "runs" && (
+              <>
+                <div className="space-y-2 pt-2 border-t">
                   <Label htmlFor="project-name">Project Name</Label>
                   <Input
                     id="project-name"
@@ -219,7 +635,7 @@ export function WorkflowExecutionPage() {
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && !isStarting) {
+                      if (e.key === "Enter" && !isStartDisabled) {
                         handleStart();
                       }
                     }}
@@ -229,33 +645,33 @@ export function WorkflowExecutionPage() {
                     A unique identifier for this workflow run
                   </p>
                 </div>
+
+                {startError && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{startError}</AlertDescription>
+                  </Alert>
+                )}
+
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleStart}
+                    disabled={isStartDisabled}
+                  >
+                    {isStarting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Starting...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="mr-2 h-4 w-4" />
+                        Start Workflow
+                      </>
+                    )}
+                  </Button>
+                </div>
               </>
             )}
-
-            {startError && (
-              <Alert variant="destructive">
-                <AlertDescription>{startError}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="flex gap-2">
-              <Button
-                onClick={handleStart}
-                disabled={isStarting || isLoadingTemplates || templates.length === 0}
-              >
-                {isStarting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Starting...
-                  </>
-                ) : (
-                  <>
-                    <Play className="mr-2 h-4 w-4" />
-                    Start Workflow
-                  </>
-                )}
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </div>
@@ -327,12 +743,12 @@ export function WorkflowExecutionPage() {
             </Card>
           )}
 
-          {pageState === "running" && !currentInteraction && isProcessing && (
+          {pageState === "running" && !currentInteraction && (
             <Card>
               <CardContent className="pt-6">
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                   <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                  <p>Processing...</p>
+                  <p>{isProcessing ? "Processing..." : "Waiting for workflow..."}</p>
                   {lastMessage && (
                     <p className="text-sm mt-2">{lastMessage}</p>
                   )}
