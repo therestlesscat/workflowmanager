@@ -224,6 +224,7 @@ export function useWorkflowExecution() {
 
         const decoder = new TextDecoder();
         let buffer = "";
+        let currentEventType: SSEEventType | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -233,8 +234,6 @@ export function useWorkflowExecution() {
 
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
-
-          let currentEventType: SSEEventType | null = null;
           for (const line of lines) {
             if (line.startsWith("event: ")) {
               currentEventType = line.slice(7).trim() as SSEEventType;
