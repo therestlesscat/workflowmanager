@@ -20,7 +20,8 @@ export type InteractionType =
   | "select_from_list"
   | "select_from_structured"
   | "review_grouped"
-  | "file_input";
+  | "file_input"
+  | "file_download";
 
 export type MessageLevel =
   | "debug"
@@ -87,6 +88,17 @@ export interface InteractionRequest {
 
   // Schema for client-side resolution
   resolver_schema?: Record<string, unknown>;
+
+  // For file_input
+  accepted_types?: string[];
+  multiple_files?: boolean;
+  base_path?: string;
+
+  // For file_download
+  file_content?: string;
+  file_name?: string;
+  file_content_type?: string; // "text", "json", "binary"
+  file_destination?: string; // "root" or "ws"
 }
 
 export interface WorkflowProgress {
@@ -127,6 +139,10 @@ export interface InteractionResponseData {
   retry_feedback?: string;
   jump_back_requested?: boolean;
   jump_back_target?: string;
+  // FILE_DOWNLOAD response fields
+  file_written?: boolean;
+  file_path?: string;
+  file_error?: string;
 }
 
 export interface RespondRequest {

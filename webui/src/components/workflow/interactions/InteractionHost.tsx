@@ -23,6 +23,7 @@ import type {
   StructuredSelectState,
   ReviewGroupedState,
   FileInputState,
+  FileDownloadState,
 } from "@/lib/interaction-state";
 import {
   createSelectListState,
@@ -41,6 +42,9 @@ import {
   reviewGroupedStateToResponse,
   createFileInputState,
   fileInputStateToResponse,
+  createFileDownloadState,
+  fileDownloadStateToResponse,
+  validateFileDownloadState,
 } from "@/lib/interaction-state";
 import { selectListControlledVariants } from "./select-list";
 import { textInputControlledVariants } from "./text-input";
@@ -48,6 +52,7 @@ import { confirmControlledVariants } from "./confirm";
 import { structuredSelectControlledVariants } from "./structured-select";
 import { reviewGroupedControlledVariants } from "./review-grouped";
 import { fileInputControlledVariants } from "./file-input";
+import { fileDownloadControlledVariants } from "./file-download";
 
 // =============================================================================
 // Settings
@@ -1615,6 +1620,77 @@ export function FileInputHost({
 }
 
 // =============================================================================
+// File Download Host (simplified - single variant)
+// =============================================================================
+
+interface FileDownloadHostProps {
+  request: InteractionRequest;
+  onSubmit: (response: InteractionResponseData) => void;
+  onCancel?: () => void;
+  disabled?: boolean;
+}
+
+export function FileDownloadHost({
+  request,
+  onSubmit,
+  onCancel,
+  disabled,
+}: FileDownloadHostProps) {
+  const [state, setState] = useState<FileDownloadState>(() =>
+    createFileDownloadState()
+  );
+
+  const handleStateChange = useCallback((newState: FileDownloadState) => {
+    setState(validateFileDownloadState(newState));
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    const response = fileDownloadStateToResponse(state, request.interaction_id);
+    onSubmit(response);
+  }, [state, request.interaction_id, onSubmit]);
+
+  // Get the single variant component
+  const VariantComponent = fileDownloadControlledVariants[0].component;
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div>
+        {request.title && (
+          <h3 className="text-lg font-semibold">{request.title}</h3>
+        )}
+        {request.prompt && (
+          <p className="text-base text-foreground/80 whitespace-pre-line mt-1">
+            {request.prompt}
+          </p>
+        )}
+      </div>
+
+      {/* File download component */}
+      <VariantComponent
+        request={{ ...request, title: undefined, prompt: undefined }}
+        state={state}
+        onStateChange={handleStateChange}
+        disabled={disabled}
+        showSubmitButton={false}
+      />
+
+      {/* Submit/Cancel buttons */}
+      <div className="flex gap-2 justify-end pt-2">
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel} disabled={disabled}>
+            Cancel
+          </Button>
+        )}
+        <Button onClick={handleSubmit} disabled={disabled || !state.isValid}>
+          Continue
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// =============================================================================
 // Generic Interaction Host (routes to specific hosts)
 // =============================================================================
 
@@ -1685,6 +1761,16 @@ export function InteractionHost({
     case "file_input":
       return (
         <FileInputHost
+          request={request}
+          onSubmit={onSubmit}
+          onCancel={onCancel}
+          disabled={disabled}
+        />
+      );
+
+    case "file_download":
+      return (
+        <FileDownloadHost
           request={request}
           onSubmit={onSubmit}
           onCancel={onCancel}

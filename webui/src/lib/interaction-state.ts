@@ -214,6 +214,32 @@ export function createFileInputState(): FileInputState {
 }
 
 // =============================================================================
+// File Download State
+// =============================================================================
+
+export interface FileDownloadState extends BaseInteractionState {
+  downloaded: boolean;
+  filePath: string;
+  error?: string;
+}
+
+export function createFileDownloadState(): FileDownloadState {
+  return {
+    downloaded: false,
+    filePath: "",
+    isDirty: false,
+    isValid: false,
+  };
+}
+
+export function validateFileDownloadState(state: FileDownloadState): FileDownloadState {
+  return {
+    ...state,
+    isValid: state.downloaded,
+  };
+}
+
+// =============================================================================
 // Union Type
 // =============================================================================
 
@@ -223,7 +249,8 @@ export type InteractionState =
   | SelectListState
   | StructuredSelectState
   | ReviewGroupedState
-  | FileInputState;
+  | FileInputState
+  | FileDownloadState;
 
 // =============================================================================
 // State to Response Conversion
@@ -315,5 +342,16 @@ export function fileInputStateToResponse(
   return {
     value: state.fileData || state.filePath,
     custom_value: state.filePath,
+  };
+}
+
+export function fileDownloadStateToResponse(
+  state: FileDownloadState,
+  _interactionId: string
+): InteractionResponseData {
+  return {
+    file_written: state.downloaded,
+    file_path: state.filePath,
+    file_error: state.error || "",
   };
 }
