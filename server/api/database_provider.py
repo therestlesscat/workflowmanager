@@ -84,7 +84,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         connection_string: str = "mongodb://localhost:27017",
         database_name: str = "workflow_db"
     ):
-        self.client = MongoClient(connection_string)
+        self.client = MongoClient(
+            connection_string,
+            serverSelectionTimeoutMS=5000,  # 5s to find a server
+            connectTimeoutMS=5000,          # 5s to establish connection
+            socketTimeoutMS=10000,          # 10s for operations
+        )
         self.db: Database = self.client[database_name]
 
         # User management
