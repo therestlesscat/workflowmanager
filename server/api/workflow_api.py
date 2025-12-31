@@ -452,7 +452,10 @@ async def check_existing_workflow(
 
 
 @router.post("/respond")  # Removed response_model to skip Pydantic validation
-async def respond_to_interaction(request: RespondRequest):
+async def respond_to_interaction(
+    request: RespondRequest,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Respond to a pending interaction.
 
@@ -488,7 +491,10 @@ async def respond_to_interaction(request: RespondRequest):
 
 
 @router.post("/retry", response_model=WorkflowResponse)
-async def retry_module(request: RetryRequest):
+async def retry_module(
+    request: RetryRequest,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Retry a specific module with optional feedback.
 
@@ -522,7 +528,10 @@ async def retry_module(request: RetryRequest):
 from fastapi.responses import StreamingResponse
 
 @router.get("/{workflow_run_id}/stream")
-async def stream_workflow(workflow_run_id: str):
+async def stream_workflow(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Stream workflow execution events via Server-Sent Events (SSE).
 
@@ -578,7 +587,11 @@ async def stream_workflow(workflow_run_id: str):
 
 
 @router.post("/{workflow_run_id}/stream/respond")
-async def stream_respond(workflow_run_id: str, request: RespondRequest):
+async def stream_respond(
+    workflow_run_id: str,
+    request: RespondRequest,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Respond to an interaction and stream the resulting execution.
 
@@ -647,7 +660,10 @@ async def stream_respond(workflow_run_id: str, request: RespondRequest):
 
 
 @router.post("/{workflow_run_id}/cancel")
-async def cancel_workflow(workflow_run_id: str):
+async def cancel_workflow(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Cancel an active workflow execution.
 
@@ -667,7 +683,10 @@ async def cancel_workflow(workflow_run_id: str):
 # =============================================================================
 
 @router.get("/{workflow_run_id}/state")
-async def get_workflow_state(workflow_run_id: str):
+async def get_workflow_state(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Get current workflow state (all module outputs and state-mapped values).
 
@@ -692,7 +711,8 @@ async def get_workflow_state(workflow_run_id: str):
 @router.get("/{workflow_run_id}/state/stream")
 async def stream_workflow_state(
     workflow_run_id: str,
-    poll_interval: float = Query(1.0, description="Polling interval in seconds")
+    poll_interval: float = Query(1.0, description="Polling interval in seconds"),
+    user_id: str = Depends(get_current_user_id)
 ):
     """
     Stream workflow state updates via Server-Sent Events (SSE).
@@ -810,7 +830,10 @@ async def stream_workflow_state(
 
 
 @router.get("/{workflow_run_id}/status", response_model=WorkflowStatusResponse)
-async def get_workflow_status(workflow_run_id: str):
+async def get_workflow_status(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """Get current status of a workflow"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -858,7 +881,8 @@ async def get_workflow_events(
     workflow_run_id: str,
     event_type: Optional[str] = Query(None, description="Filter by event type"),
     module_name: Optional[str] = Query(None, description="Filter by module name"),
-    limit: Optional[int] = Query(None, description="Limit number of events")
+    limit: Optional[int] = Query(None, description="Limit number of events"),
+    user_id: str = Depends(get_current_user_id)
 ):
     """
     Get events for a workflow.
@@ -898,7 +922,10 @@ async def get_workflow_events(
 
 
 @router.delete("/{workflow_run_id}")
-async def delete_workflow(workflow_run_id: str):
+async def delete_workflow(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """Delete a workflow and all its events"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -912,7 +939,10 @@ async def delete_workflow(workflow_run_id: str):
 
 
 @router.post("/{workflow_run_id}/reset")
-async def reset_workflow(workflow_run_id: str):
+async def reset_workflow(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """Reset a workflow - clear all events but keep workflow record"""
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -926,7 +956,10 @@ async def reset_workflow(workflow_run_id: str):
 
 
 @router.get("/{workflow_run_id}/tokens")
-async def get_workflow_tokens(workflow_run_id: str):
+async def get_workflow_tokens(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Get all token usage records for a workflow.
 
@@ -944,7 +977,10 @@ async def get_workflow_tokens(workflow_run_id: str):
 
 
 @router.get("/{workflow_run_id}/status-display")
-async def get_workflow_status_display(workflow_run_id: str):
+async def get_workflow_status_display(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Get status display data for a workflow.
 
@@ -1208,7 +1244,8 @@ async def get_workflow_files(
     workflow_run_id: str,
     category: Optional[str] = Query(None, description="Filter by category: api_calls, outputs, root"),
     step_id: Optional[str] = Query(None, description="Filter by step_id"),
-    since: Optional[str] = Query(None, description="ISO timestamp to fetch files created after")
+    since: Optional[str] = Query(None, description="ISO timestamp to fetch files created after"),
+    user_id: str = Depends(get_current_user_id)
 ):
     """
     Get all files for a workflow run.
@@ -1250,7 +1287,11 @@ async def get_workflow_files(
 
 
 @app.get("/workflow/{workflow_run_id}/files/{file_id}")
-async def get_workflow_file(workflow_run_id: str, file_id: str):
+async def get_workflow_file(
+    workflow_run_id: str,
+    file_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Get a specific file by ID.
     """
@@ -1270,7 +1311,10 @@ async def get_workflow_file(workflow_run_id: str, file_id: str):
 
 
 @app.get("/workflow/{workflow_run_id}/api-calls")
-async def list_api_calls(workflow_run_id: str):
+async def list_api_calls(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     List all API calls for a workflow run (grouped by group_id).
     """
@@ -1282,7 +1326,11 @@ async def list_api_calls(workflow_run_id: str):
 
 
 @app.get("/workflow/{workflow_run_id}/api-calls/{group_id}")
-async def get_api_call_files(workflow_run_id: str, group_id: str):
+async def get_api_call_files(
+    workflow_run_id: str,
+    group_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
     """
     Get all files for a specific API call.
     """
