@@ -161,7 +161,7 @@ export function useWorkflowStream(options: UseWorkflowStreamOptions = {}) {
       disconnect();
 
       const url = `${baseUrl}/workflow/${workflowRunId}/stream`;
-      const eventSource = new EventSource(url);
+      const eventSource = new EventSource(url, { withCredentials: true });
       eventSourceRef.current = eventSource;
 
       eventSource.onopen = () => {
@@ -192,11 +192,12 @@ export function useWorkflowStream(options: UseWorkflowStreamOptions = {}) {
         });
       });
 
-      eventSource.onerror = () => {
+      eventSource.onerror = (event) => {
+        console.error("[SSE] Connection error:", event);
         setState((prev) => ({
           ...prev,
           isConnected: false,
-          error: "Connection lost",
+          error: "SSE connection lost. Please try again.",
         }));
         disconnect();
       };
@@ -233,6 +234,7 @@ export function useWorkflowStream(options: UseWorkflowStreamOptions = {}) {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             workflow_run_id: workflowRunId,
             interaction_id: interactionId,

@@ -40,6 +40,8 @@ export function useWorkflowExecution() {
         case "started":
           store.setStatus("processing");
           store.setProcessing(true);
+          // Clear interaction only after server confirms it's processing
+          // This ensures we don't lose state if the request fails
           store.setCurrentInteraction(null);
           break;
 
@@ -166,8 +168,10 @@ export function useWorkflowExecution() {
         });
       });
 
-      eventSource.onerror = () => {
+      eventSource.onerror = (event) => {
+        console.error("[SSE] Connection error:", event);
         store.setConnected(false);
+        store.setError("SSE connection lost. Please try again.");
         disconnect();
       };
     },
@@ -185,8 +189,10 @@ export function useWorkflowExecution() {
         throw new Error("No active interaction to respond to");
       }
 
+      // Keep the interaction until we confirm the request succeeded
+      // This prevents losing state if the request fails
+      const previousInteraction = currentInteraction;
       store.setProcessing(true);
-      store.setCurrentInteraction(null);
 
       const url = `${API_URL}/workflow/${workflowRunId}/stream/respond`;
       const controller = new AbortController();
@@ -246,6 +252,9 @@ export function useWorkflowExecution() {
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
           store.setError((error as Error).message);
+          // Restore the interaction so user can retry
+          store.setCurrentInteraction(previousInteraction);
+          store.setProcessing(false);
         }
       } finally {
         store.setConnected(false);

@@ -10,13 +10,20 @@ import { cn } from "@/lib/utils";
 import type { ControlledFileInputProps } from "../types";
 import type { FileInputState } from "@/lib/interaction-state";
 
-const SUPPORTED_IMAGE_TYPES = [
+// Default image types if none specified in request
+const DEFAULT_ACCEPTED_TYPES = [
   "image/png",
   "image/jpeg",
   "image/gif",
   "image/webp",
   "image/bmp",
 ];
+
+function getAcceptedTypesDisplay(types: string[]): string {
+  return types
+    .map((t) => t.replace("image/", "").toUpperCase())
+    .join(", ");
+}
 
 export function FileInputDropzoneControlled({
   request,
@@ -29,13 +36,20 @@ export function FileInputDropzoneControlled({
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Use accepted_types from request, or fall back to defaults
+  const acceptedTypes = request.accepted_types?.length
+    ? request.accepted_types
+    : DEFAULT_ACCEPTED_TYPES;
+
   const handleFile = useCallback(
     (file: File) => {
       setError(null);
 
-      // Check file type
-      if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-        setError(`Unsupported file type: ${file.type}. Supported: PNG, JPEG, GIF, WebP, BMP`);
+      // Check file type against accepted types (if any restrictions)
+      if (acceptedTypes.length > 0 && !acceptedTypes.includes(file.type)) {
+        setError(
+          `Unsupported file type: ${file.type}. Supported: ${getAcceptedTypesDisplay(acceptedTypes)}`
+        );
         return;
       }
 
@@ -58,7 +72,7 @@ export function FileInputDropzoneControlled({
       };
       reader.readAsDataURL(file);
     },
-    [state, onStateChange]
+    [state, onStateChange, acceptedTypes]
   );
 
   const handleDrop = useCallback(
@@ -91,7 +105,7 @@ export function FileInputDropzoneControlled({
 
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = SUPPORTED_IMAGE_TYPES.join(",");
+    input.accept = acceptedTypes.join(",");
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
@@ -99,7 +113,7 @@ export function FileInputDropzoneControlled({
       }
     };
     input.click();
-  }, [disabled, handleFile]);
+  }, [disabled, handleFile, acceptedTypes]);
 
   const handleClear = useCallback(() => {
     onStateChange({
@@ -189,7 +203,7 @@ export function FileInputDropzoneControlled({
               {isDragging ? "Drop file here" : "Click or drag to upload"}
             </p>
             <p className="text-sm text-muted-foreground">
-              PNG, JPEG, GIF, WebP, or BMP
+              {getAcceptedTypesDisplay(acceptedTypes)}
             </p>
           </div>
         </div>
