@@ -1,11 +1,36 @@
 #!/bin/bash
 # Start the workflow API server in WSL with virtual environment
 #
-# Usage: ./scripts/start_server.sh [--port PORT] [--db DATABASE]
+# Usage: ./scripts/start_server.sh [OPTIONS]
 #
-# Defaults:
-#   PORT: 9000
-#   DATABASE: workflow_db (use workflow_prod_db for production)
+# Server Options:
+#   --port PORT                Server port (default: 9000)
+#   --db DATABASE              MongoDB database name (default: workflow_db)
+#   --mongo URI                MongoDB connection URI (default: mongodb://localhost:27017)
+#
+# SSE/Streaming Options:
+#   --progress-interval SECS   How often to emit SSE progress events (server default: 0.1)
+#   --poll-interval SECS       Internal loop poll interval (server default: 0.05)
+#   --cancel-check-interval SECS  AI provider cancel check interval (server default: 0.1)
+#
+# Auth/Cookie Options:
+#   --jwt-secret KEY           JWT secret key (default: dev-secret-key-change-in-production)
+#   --cookie-secure            Enable secure cookies (default: false, set for HTTPS)
+#   --cookie-samesite VALUE    Cookie SameSite policy: lax|strict|none (default: lax)
+#   --cookie-domain DOMAIN     Cookie domain (default: current domain)
+#
+# CORS Options:
+#   --cors-origins ORIGINS     Comma-separated allowed origins (default: auto-detect)
+#
+# Logging Options:
+#   -v, --verbose              Enable verbose logging (DEBUG level)
+#   --trace                    Enable trace logging (very verbose)
+#
+# Examples:
+#   ./scripts/start_server.sh
+#   ./scripts/start_server.sh --port 8000 --db workflow_prod_db
+#   ./scripts/start_server.sh --progress-interval 1.0 --poll-interval 0.2
+#   ./scripts/start_server.sh --cors-origins "http://localhost:3000,http://localhost:5173"
 
 set -e
 
@@ -14,10 +39,28 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
-# Default values
+# Default values - Server
 PORT="${PORT:-9000}"
 DB="${DB:-workflow_db}"
 MONGO_URI="${MONGO_URI:-mongodb://localhost:27017}"
+
+# SSE/Streaming - only set if provided (server.py has its own defaults)
+PROGRESS_INTERVAL="${PROGRESS_INTERVAL:-}"
+POLL_INTERVAL="${POLL_INTERVAL:-}"
+CANCEL_CHECK_INTERVAL="${CANCEL_CHECK_INTERVAL:-}"
+
+# Default values - Auth (use env vars if set)
+JWT_SECRET="${JWT_SECRET_KEY:-}"
+COOKIE_SECURE="${COOKIE_SECURE:-false}"
+COOKIE_SAMESITE="${COOKIE_SAMESITE:-lax}"
+COOKIE_DOMAIN="${COOKIE_DOMAIN:-}"
+
+# Default values - CORS
+CORS_ORIGINS="${CORS_ORIGINS:-}"
+
+# Logging flags
+VERBOSE=""
+TRACE=""
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
@@ -34,8 +77,53 @@ while [[ $# -gt 0 ]]; do
             MONGO_URI="$2"
             shift 2
             ;;
+        --progress-interval)
+            PROGRESS_INTERVAL="$2"
+            shift 2
+            ;;
+        --poll-interval)
+            POLL_INTERVAL="$2"
+            shift 2
+            ;;
+        --cancel-check-interval)
+            CANCEL_CHECK_INTERVAL="$2"
+            shift 2
+            ;;
+        --jwt-secret)
+            JWT_SECRET="$2"
+            shift 2
+            ;;
+        --cookie-secure)
+            COOKIE_SECURE="true"
+            shift
+            ;;
+        --cookie-samesite)
+            COOKIE_SAMESITE="$2"
+            shift 2
+            ;;
+        --cookie-domain)
+            COOKIE_DOMAIN="$2"
+            shift 2
+            ;;
+        --cors-origins)
+            CORS_ORIGINS="$2"
+            shift 2
+            ;;
+        -v|--verbose)
+            VERBOSE="-v"
+            shift
+            ;;
+        --trace)
+            TRACE="--trace"
+            shift
+            ;;
+        -h|--help)
+            head -40 "$0" | tail -n +2 | sed 's/^# //' | sed 's/^#//'
+            exit 0
+            ;;
         *)
             echo "Unknown option: $1"
+            echo "Use --help for usage information"
             exit 1
             ;;
     esac
@@ -43,10 +131,28 @@ done
 
 echo "=== Workflow API Server ==="
 echo "Project root: $PROJECT_ROOT"
-echo "Port: $PORT"
-echo "Database: $DB"
-echo "MongoDB URI: $MONGO_URI"
 echo ""
+echo "Server:"
+echo "  Port: $PORT"
+echo "  Database: $DB"
+echo "  MongoDB URI: $MONGO_URI"
+
+# Only show SSE settings if any are customized
+if [ -n "$PROGRESS_INTERVAL" ] || [ -n "$POLL_INTERVAL" ] || [ -n "$CANCEL_CHECK_INTERVAL" ]; then
+    echo ""
+    echo "SSE/Streaming:"
+    [ -n "$PROGRESS_INTERVAL" ] && echo "  Progress interval: ${PROGRESS_INTERVAL}s"
+    [ -n "$POLL_INTERVAL" ] && echo "  Poll interval: ${POLL_INTERVAL}s"
+    [ -n "$CANCEL_CHECK_INTERVAL" ] && echo "  Cancel check interval: ${CANCEL_CHECK_INTERVAL}s"
+fi
+echo ""
+
+# Export environment variables for settings read via os.environ
+[ -n "$JWT_SECRET" ] && export JWT_SECRET_KEY="$JWT_SECRET"
+[ -n "$COOKIE_DOMAIN" ] && export COOKIE_DOMAIN="$COOKIE_DOMAIN"
+[ "$COOKIE_SECURE" = "true" ] && export COOKIE_SECURE="true"
+[ "$COOKIE_SAMESITE" != "lax" ] && export COOKIE_SAMESITE="$COOKIE_SAMESITE"
+[ -n "$CORS_ORIGINS" ] && export CORS_ORIGINS="$CORS_ORIGINS"
 
 # Create virtual environment if it doesn't exist
 VENV_DIR="$PROJECT_ROOT/.venv"
@@ -74,5 +180,17 @@ echo "Starting server on http://0.0.0.0:$PORT ..."
 echo "Press Ctrl+C to stop"
 echo ""
 
+# Build command with required arguments
+CMD=(python server.py --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB")
+
+# Add optional SSE/streaming arguments only if provided
+[ -n "$PROGRESS_INTERVAL" ] && CMD+=(--progress-interval "$PROGRESS_INTERVAL")
+[ -n "$POLL_INTERVAL" ] && CMD+=(--poll-interval "$POLL_INTERVAL")
+[ -n "$CANCEL_CHECK_INTERVAL" ] && CMD+=(--cancel-check-interval "$CANCEL_CHECK_INTERVAL")
+
+# Add logging flags
+[ -n "$VERBOSE" ] && CMD+=($VERBOSE)
+[ -n "$TRACE" ] && CMD+=($TRACE)
+
 # Run the server
-python server.py --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB" -v
+"${CMD[@]}"
