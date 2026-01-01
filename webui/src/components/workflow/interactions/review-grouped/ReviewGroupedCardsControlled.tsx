@@ -14,12 +14,14 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 import type { ControlledReviewGroupedProps } from "../types";
 import type { ReviewGroupedState } from "@/lib/interaction-state";
+import { SchemaFields } from "../structured-select/schema-renderer";
+import type { SchemaProperty } from "../structured-select/types";
 
 interface GroupData {
   key: string;
   label: string;
-  data: unknown;
-  schema?: Record<string, unknown>;
+  data: Record<string, unknown>;
+  schema: SchemaProperty;
 }
 
 interface RetryableOption {
@@ -39,7 +41,7 @@ interface RetryableOption {
 
 function parseGroups(
   data: unknown,
-  schema: Record<string, unknown>
+  schema: SchemaProperty
 ): GroupData[] {
   const groups: GroupData[] = [];
 
@@ -48,7 +50,7 @@ function parseGroups(
   }
 
   const dataObj = data as Record<string, unknown>;
-  const schemaProps = (schema.properties || {}) as Record<string, Record<string, unknown>>;
+  const schemaProps = (schema.properties || {}) as Record<string, SchemaProperty>;
 
   // Find root data - may be wrapped in a container object
   let rootData = dataObj;
@@ -58,7 +60,7 @@ function parseGroups(
     if (propSchema.type === "object" && propSchema.display !== false) {
       if (key in dataObj && typeof dataObj[key] === "object") {
         rootData = dataObj[key] as Record<string, unknown>;
-        rootSchema = (propSchema.properties || {}) as Record<string, Record<string, unknown>>;
+        rootSchema = (propSchema.properties || {}) as Record<string, SchemaProperty>;
         break;
       }
     }
@@ -66,13 +68,14 @@ function parseGroups(
 
   // Extract groups from root data
   for (const [key, value] of Object.entries(rootData)) {
-    const propSchema = rootSchema[key] || {};
-    const displayLabel = (propSchema.display_label as string) || key.replace(/_/g, " ");
+    if (typeof value !== "object" || value === null) continue;
+    const propSchema = rootSchema[key] || { type: "object" as const };
+    const displayLabel = propSchema.display_label || key.replace(/_/g, " ");
 
     groups.push({
       key,
       label: displayLabel,
-      data: value,
+      data: value as Record<string, unknown>,
       schema: propSchema,
     });
   }
@@ -80,63 +83,6 @@ function parseGroups(
   return groups;
 }
 
-function renderValue(value: unknown, indent = 0): React.ReactNode {
-  if (value === null || value === undefined) {
-    return <span className="text-muted-foreground italic">—</span>;
-  }
-
-  if (typeof value === "string") {
-    // Check if it's a long string that should be rendered as a block
-    if (value.length > 100 || value.includes("\n")) {
-      return (
-        <pre className="text-sm whitespace-pre-wrap bg-muted/50 p-2 rounded mt-1 max-h-[200px] overflow-y-auto">
-          {value}
-        </pre>
-      );
-    }
-    return <span>{value}</span>;
-  }
-
-  if (typeof value === "number" || typeof value === "boolean") {
-    return <span className="font-mono">{String(value)}</span>;
-  }
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) {
-      return <span className="text-muted-foreground italic">Empty list</span>;
-    }
-    return (
-      <ul className="list-disc list-inside space-y-1 ml-2">
-        {value.map((item, idx) => (
-          <li key={idx} className="text-sm">
-            {renderValue(item, indent + 1)}
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length === 0) {
-      return <span className="text-muted-foreground italic">Empty object</span>;
-    }
-    return (
-      <div className="space-y-2 ml-2">
-        {entries.map(([k, v]) => (
-          <div key={k}>
-            <span className="font-medium text-muted-foreground">
-              {k.replace(/_/g, " ")}:
-            </span>{" "}
-            {renderValue(v, indent + 1)}
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  return <span>{String(value)}</span>;
-}
 
 export function ReviewGroupedCardsControlled({
   request,
@@ -147,7 +93,7 @@ export function ReviewGroupedCardsControlled({
   onSubmit,
 }: ControlledReviewGroupedProps) {
   const displayData = request.display_data || {};
-  const schema = (displayData.schema || {}) as Record<string, unknown>;
+  const schema = (displayData.schema || {}) as SchemaProperty;
   const data = displayData.data;
   const retryable = displayData.retryable as { options?: RetryableOption[] } | undefined;
 
@@ -257,7 +203,7 @@ export function ReviewGroupedCardsControlled({
                   <CollapsibleContent>
                     <CardContent className="pt-0 pb-4 px-4">
                       {/* Group content */}
-                      <div className="text-sm">{renderValue(group.data)}</div>
+                      <SchemaFields data={group.data} schema={group.schema} />
 
                       {/* Per-group feedback section */}
                       {perGroupFeedback && (

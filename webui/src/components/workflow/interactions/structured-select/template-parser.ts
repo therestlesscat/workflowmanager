@@ -5,11 +5,13 @@
  * Supports:
  * - {{ field_name }} - variable substitution
  * - {{ field_name | filter }} - Jinja2 filters
+ * - {{ state.key }} - workflow state access
  * - [color:field_name] - color swatch + hex value (pre-processed)
  */
 
 import nunjucks from "nunjucks";
 import type { TemplateContext } from "./types";
+import { getCurrentWorkflowState } from "@/contexts/WorkflowStateContext";
 
 // Configure Nunjucks environment
 const env = new nunjucks.Environment(null, {
@@ -45,11 +47,17 @@ export function renderTemplate(
   context: TemplateContext
 ): string {
   try {
+    // Build full context with workflow state
+    const fullContext = {
+      ...context,
+      state: getCurrentWorkflowState(),
+    };
+
     // Step 1: Pre-process [color:field] syntax
-    const processed = processColorSyntax(template, context);
+    const processed = processColorSyntax(template, fullContext);
 
     // Step 2: Render with Nunjucks
-    return env.renderString(processed, context);
+    return env.renderString(processed, fullContext);
   } catch (error) {
     throw new TemplateRenderError(
       `Failed to render template: ${error instanceof Error ? error.message : String(error)}`,

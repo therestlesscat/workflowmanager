@@ -13,11 +13,14 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ControlledReviewGroupedProps } from "../types";
 import type { ReviewGroupedState } from "@/lib/interaction-state";
+import { SchemaFields } from "../structured-select/schema-renderer";
+import type { SchemaProperty } from "../structured-select/types";
 
 interface GroupData {
   key: string;
   label: string;
-  data: unknown;
+  data: Record<string, unknown>;
+  schema: SchemaProperty;
 }
 
 interface RetryableOption {
@@ -34,7 +37,7 @@ interface RetryableOption {
 
 function parseGroups(
   data: unknown,
-  schema: Record<string, unknown>
+  schema: SchemaProperty
 ): GroupData[] {
   const groups: GroupData[] = [];
 
@@ -43,7 +46,7 @@ function parseGroups(
   }
 
   const dataObj = data as Record<string, unknown>;
-  const schemaProps = (schema.properties || {}) as Record<string, Record<string, unknown>>;
+  const schemaProps = (schema.properties || {}) as Record<string, SchemaProperty>;
 
   let rootData = dataObj;
   let rootSchema = schemaProps;
@@ -52,43 +55,26 @@ function parseGroups(
     if (propSchema.type === "object" && propSchema.display !== false) {
       if (key in dataObj && typeof dataObj[key] === "object") {
         rootData = dataObj[key] as Record<string, unknown>;
-        rootSchema = (propSchema.properties || {}) as Record<string, Record<string, unknown>>;
+        rootSchema = (propSchema.properties || {}) as Record<string, SchemaProperty>;
         break;
       }
     }
   }
 
   for (const [key, value] of Object.entries(rootData)) {
-    const propSchema = rootSchema[key] || {};
-    const displayLabel = (propSchema.display_label as string) || key.replace(/_/g, " ");
+    if (typeof value !== "object" || value === null) continue;
+    const propSchema = rootSchema[key] || { type: "object" as const };
+    const displayLabel = propSchema.display_label || key.replace(/_/g, " ");
 
     groups.push({
       key,
       label: displayLabel,
-      data: value,
+      data: value as Record<string, unknown>,
+      schema: propSchema,
     });
   }
 
   return groups;
-}
-
-function renderCompactValue(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  if (typeof value === "string") {
-    return value.length > 150 ? value.slice(0, 150) + "..." : value;
-  }
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-  if (Array.isArray(value)) {
-    return `[${value.length} items]`;
-  }
-  if (typeof value === "object") {
-    return `{${Object.keys(value as object).length} fields}`;
-  }
-  return String(value);
 }
 
 export function ReviewGroupedListControlled({
@@ -100,7 +86,7 @@ export function ReviewGroupedListControlled({
   onSubmit,
 }: ControlledReviewGroupedProps) {
   const displayData = request.display_data || {};
-  const schema = (displayData.schema || {}) as Record<string, unknown>;
+  const schema = (displayData.schema || {}) as SchemaProperty;
   const data = displayData.data;
   const retryable = displayData.retryable as { options?: RetryableOption[] } | undefined;
 
@@ -172,8 +158,8 @@ export function ReviewGroupedListControlled({
                     )}
                   </div>
 
-                  <div className="text-sm text-muted-foreground pl-2 border-l-2">
-                    {renderCompactValue(group.data)}
+                  <div className="text-sm pl-2 border-l-2">
+                    <SchemaFields data={group.data} schema={group.schema} />
                   </div>
 
                   {perGroupFeedback && (

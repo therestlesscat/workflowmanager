@@ -127,8 +127,38 @@ function SchemaField({ fieldKey, schema, value, context }: SchemaFieldProps) {
     );
   }
 
-  // Handle display_format template
-  let displayValue = String(value);
+  // Handle nested objects - recurse if no display_format
+  if (schema.type === "object" && typeof value === "object" && value !== null) {
+    if (schema.display_format) {
+      // Spread object fields into context (like TUI does)
+      const displayValue = renderTemplate(schema.display_format, {
+        ...context,
+        ...(value as Record<string, unknown>),
+      });
+      return (
+        <div className="text-sm">
+          <span className={cn("font-medium", textColorClass)} style={textStyle}>
+            {label}:
+          </span>
+          <div className="ml-4 text-foreground">{displayValue}</div>
+        </div>
+      );
+    }
+    // No display_format - recurse into nested object
+    return (
+      <div className="text-sm">
+        <span className={cn("font-medium", textColorClass)} style={textStyle}>
+          {label}:
+        </span>
+        <div className="ml-4">
+          <SchemaFields data={value as Record<string, unknown>} schema={schema} indent={1} />
+        </div>
+      </div>
+    );
+  }
+
+  // Handle primitives
+  let displayValue = String(value ?? "");
   if (schema.display_format) {
     displayValue = renderTemplate(schema.display_format, {
       ...context,

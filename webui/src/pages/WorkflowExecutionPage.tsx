@@ -17,6 +17,7 @@ import { Loader2, Play, StopCircle, RefreshCw, Upload, FileJson, Archive, Histor
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { ExecutionStatus } from "@/components/workflow/ExecutionStatus";
 import { InteractionHost } from "@/components/workflow/interactions/InteractionHost";
+import { WorkflowStateProvider } from "@/contexts/WorkflowStateContext";
 import { api } from "@/lib/api";
 import type { InteractionResponseData } from "@/lib/types";
 import JSZip from "jszip";
@@ -732,15 +733,17 @@ export function WorkflowExecutionPage() {
         {/* Main content - Interaction or completion */}
         <div className="lg:col-span-2">
           {pageState === "running" && currentInteraction && (
-            <Card>
-              <CardContent className="pt-6">
-                <InteractionHost
-                  request={currentInteraction}
-                  onSubmit={handleInteractionSubmit}
-                  disabled={isProcessing}
-                />
-              </CardContent>
-            </Card>
+            <WorkflowStateProvider workflowRunId={workflowRunId}>
+              <Card>
+                <CardContent className="pt-6">
+                  <InteractionHost
+                    request={currentInteraction}
+                    onSubmit={handleInteractionSubmit}
+                    disabled={isProcessing}
+                  />
+                </CardContent>
+              </Card>
+            </WorkflowStateProvider>
           )}
 
           {pageState === "running" && !currentInteraction && (
