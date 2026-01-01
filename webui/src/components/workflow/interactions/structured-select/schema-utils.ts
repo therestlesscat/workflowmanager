@@ -114,7 +114,7 @@ export function parseSchemaData(
 
     const groupItems: SelectableItem[] = Object.entries(dataObj).map(
       ([key, itemData]) => ({
-        indices: [key],
+        indices: key,  // TUI uses just the key string for dict entries
         data: itemData as Record<string, unknown>,
         schema: itemSchema,
         groupKey: "_root",
