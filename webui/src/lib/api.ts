@@ -40,14 +40,60 @@ class ApiClient {
     return headers;
   }
 
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private isRefreshing = false;
+  private refreshPromise: Promise<boolean> | null = null;
+
+  /**
+   * Wrap any async method with auth retry logic.
+   * If the method throws a 401, refresh token and retry once.
+   */
+  private async withAuth<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        const refreshed = await this.tryRefreshToken();
+        if (refreshed) {
+          return await fn();
+        }
+      }
+      throw err;
+    }
+  }
+
+  private async tryRefreshToken(): Promise<boolean> {
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.isRefreshing = true;
+    this.refreshPromise = (async () => {
+      try {
+        const response = await fetch(`${this.baseUrl}/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+          headers: this.getHeaders(),
+        });
+        return response.ok;
+      } catch {
+        return false;
+      }
+    })();
+
+    try {
+      return await this.refreshPromise;
+    } finally {
+      this.isRefreshing = false;
+      this.refreshPromise = null;
+    }
+  }
+
+  /** Raw request without auth retry - use for auth endpoints */
+  async requestRaw<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const response = await fetch(url, {
       ...options,
-      credentials: "include", // Include cookies for auth
+      credentials: "include",
       headers: {
         ...this.getHeaders(),
         ...options.headers,
@@ -63,6 +109,11 @@ class ApiClient {
     }
 
     return response.json();
+  }
+
+  /** Request with auth retry */
+  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    return this.withAuth(() => this.requestRaw<T>(endpoint, options));
   }
 
   // ============================================================
@@ -171,7 +222,7 @@ class ApiClient {
     username: string;
     message: string;
   }> {
-    return this.request<{
+    return this.requestRaw<{
       user_id: string;
       email: string;
       username: string;
@@ -183,13 +234,13 @@ class ApiClient {
   }
 
   async logout(): Promise<{ message: string }> {
-    return this.request<{ message: string }>("/auth/logout", {
+    return this.requestRaw<{ message: string }>("/auth/logout", {
       method: "POST",
     });
   }
 
   async refreshToken(): Promise<{ message: string }> {
-    return this.request<{ message: string }>("/auth/refresh", {
+    return this.requestRaw<{ message: string }>("/auth/refresh", {
       method: "POST",
     });
   }
@@ -199,7 +250,7 @@ class ApiClient {
     email: string;
     username: string;
   }> {
-    return this.request<{
+    return this.requestRaw<{
       user_id: string;
       email: string;
       username: string;
@@ -304,17 +355,22 @@ class ApiClient {
 
     (async () => {
       try {
-        const response = await fetch(url, {
-          method: "POST",
-          headers: this.getHeaders(),
-          body: JSON.stringify(request),
-          signal: controller.signal,
-          credentials: "include",
-        });
+        const doFetch = async () => {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: this.getHeaders(),
+            body: JSON.stringify(request),
+            signal: controller.signal,
+            credentials: "include",
+          });
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
+          if (!response.ok) {
+            throw new ApiError(response.status, response.statusText);
+          }
+          return response;
+        };
+
+        const response = await this.withAuth(doFetch);
 
         const reader = response.body?.getReader();
         if (!reader) {
