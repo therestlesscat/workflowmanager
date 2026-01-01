@@ -43,7 +43,7 @@ export function useWorkflowState(
     disconnect();
 
     const url = `${baseUrl}/workflow/${workflowRunId}/state/stream`;
-    const eventSource = new EventSource(url);
+    const eventSource = new EventSource(url, { withCredentials: true });
     eventSourceRef.current = eventSource;
 
     eventSource.onopen = () => {
@@ -119,7 +119,9 @@ export function useWorkflowState(
     if (!workflowRunId) return;
 
     try {
-      const response = await fetch(`${baseUrl}/workflow/${workflowRunId}/state`);
+      const response = await fetch(`${baseUrl}/workflow/${workflowRunId}/state`, {
+        credentials: "include",
+      });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }

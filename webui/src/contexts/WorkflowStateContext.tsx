@@ -29,9 +29,16 @@ export function WorkflowStateProvider({
   workflowRunId,
   children,
 }: WorkflowStateProviderProps) {
-  const { state, isConnected, error, getValue } = useWorkflowState(workflowRunId, {
+  const { state, isConnected, error, getValue, fetchState } = useWorkflowState(workflowRunId, {
     autoConnect: true,
   });
+
+  // Fetch initial state immediately (SSE may take time to connect)
+  useEffect(() => {
+    if (workflowRunId) {
+      fetchState();
+    }
+  }, [workflowRunId, fetchState]);
 
   // Keep module-level state in sync for non-React access
   useEffect(() => {
