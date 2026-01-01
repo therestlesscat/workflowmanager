@@ -295,17 +295,31 @@ export function selectListStateToResponse(
 
 export function structuredSelectStateToResponse(
   state: StructuredSelectState,
-  _interactionId: string
+  _interactionId: string,
+  multiSelect: boolean = false
 ): InteractionResponseData {
+  let resultIndices: (string | number | (string | number)[])[] = [...state.selectedIndices];
+
+  // Flatten indices for single select (match TUI behavior)
+  // For single select with one result, unwrap: [['key']] -> ['key']
+  if (!multiSelect && resultIndices.length === 1) {
+    const itemIndices = resultIndices[0];
+    if (Array.isArray(itemIndices)) {
+      resultIndices = itemIndices as (string | number)[];
+    } else {
+      resultIndices = [itemIndices];
+    }
+  }
+
   return {
-    selected_indices: state.selectedIndices as (number | string | unknown[])[],
+    selected_indices: resultIndices,
     selected_options: state.selectedData.map((data, i) => ({
       metadata: {
         indices: state.selectedIndices[i],
         data,
       },
     })),
-    value: JSON.stringify(state.selectedIndices),
+    value: JSON.stringify(resultIndices),
   };
 }
 

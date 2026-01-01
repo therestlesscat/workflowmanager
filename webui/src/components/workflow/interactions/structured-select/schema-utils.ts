@@ -1,23 +1,40 @@
 /**
- * Shared utilities for parsing structured select schemas.
- * Used by both Cards and List variants.
+ * Schema parsing utilities for structured select.
+ * Port of TUI's schema parsing from SchemaRenderMixin.
+ *
+ * Key TUI functions ported:
+ * - _display_schema_data (mixins.py:425-560)
+ * - _has_nested_selectable (mixins.py:562-575)
+ * - _display_nested_selectable (mixins.py:577-615)
  */
 
 import type { StructuredIndex } from "@/lib/interaction-state";
+import type { SchemaProperty, AddonData } from "./types";
+
+// =============================================================================
+// Interfaces
+// =============================================================================
 
 export interface SelectableItem {
   indices: StructuredIndex;
   data: Record<string, unknown>;
+  schema: SchemaProperty;
   groupKey: string;
   groupLabel: string;
-  parentKey?: string;
+  parentData?: Record<string, unknown>;
+  parentSchema?: SchemaProperty;
 }
 
 export interface SelectableGroup {
   key: string;
   label: string;
   description?: string;
+  schema: SchemaProperty;
+  parentData?: Record<string, unknown>;
+  parentSchema?: SchemaProperty;
   items: SelectableItem[];
+  highlight?: boolean;
+  highlightColor?: string;
 }
 
 export interface ParsedSchemaData {
@@ -25,15 +42,23 @@ export interface ParsedSchemaData {
   flatItems: SelectableItem[];
 }
 
+// =============================================================================
+// Main Parsing Function
+// =============================================================================
+
 /**
  * Parse display_data according to schema to extract selectable items.
- * Handles two main cases:
- * 1. Root-level array: schema.type === "array" with items (flat selection)
- * 2. Root-level object: schema.type === "object" with properties containing arrays
+ * Port of TUI's _display_schema_data (mixins.py:425-560).
+ *
+ * Handles:
+ * 1. Root-level array with selectable items
+ * 2. Root-level object with selectable additionalProperties
+ * 3. Object properties containing selectable arrays
+ * 4. Nested structures where parent arrays contain objects with selectable child arrays
  */
 export function parseSchemaData(
   data: unknown,
-  schema: Record<string, unknown>
+  schema: SchemaProperty
 ): ParsedSchemaData {
   const groups: SelectableGroup[] = [];
   const flatItems: SelectableItem[] = [];
@@ -42,17 +67,20 @@ export function parseSchemaData(
     return { groups, flatItems };
   }
 
-  const schemaType = schema.type as string;
+  const schemaType = schema.type;
 
-  // Case 1: Root-level array (flat selection like duration, tone, etc.)
+  // Case 1: Root-level array
   if (schemaType === "array" && Array.isArray(data)) {
-    const isSelectable = schema.selectable !== false; // Default to true for arrays
+    const isSelectable = schema.selectable !== false; // Default true for root arrays
+    const itemsSchema = schema.items || {};
+
     if (isSelectable) {
-      const displayLabel = (schema.display_label as string) || "Items";
+      const displayLabel = schema.display_label || "Items";
 
       const groupItems: SelectableItem[] = data.map((item, idx) => ({
         indices: [idx],
         data: item as Record<string, unknown>,
+        schema: itemsSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
       }));
@@ -60,8 +88,11 @@ export function parseSchemaData(
       groups.push({
         key: "_root",
         label: displayLabel,
-        description: schema.description as string | undefined,
+        description: schema.description,
+        schema: itemsSchema,
         items: groupItems,
+        highlight: schema.highlight,
+        highlightColor: schema.highlight_color,
       });
 
       flatItems.push(...groupItems);
@@ -69,34 +100,33 @@ export function parseSchemaData(
     return { groups, flatItems };
   }
 
-  // Case 2: Root-level object
-  if (typeof data !== "object") {
+  // Case 2+: Root-level object
+  if (schemaType !== "object" || typeof data !== "object") {
     return { groups, flatItems };
   }
 
   const dataObj = data as Record<string, unknown>;
-  const isRootSelectable = schema.selectable === true;
-  const additionalProps = schema.additionalProperties as Record<string, unknown> | undefined;
 
-  // Case 2a: Root-level selectable object with additionalProperties
-  // Each key in the data object becomes a selectable item
-  if (isRootSelectable && additionalProps && schemaType === "object") {
-    const displayLabel = (schema.display_label as string) || "Items";
+  // Case 2a: Root object with selectable additionalProperties
+  if (schema.selectable === true && schema.additionalProperties) {
+    const itemSchema = schema.additionalProperties;
+    const displayLabel = schema.display_label || "Items";
 
-    const groupItems: SelectableItem[] = Object.entries(dataObj).map(([key, itemData]) => {
-      const item = itemData as Record<string, unknown>;
-      return {
-        indices: [key], // Use key as index for objects
-        data: item,
+    const groupItems: SelectableItem[] = Object.entries(dataObj).map(
+      ([key, itemData]) => ({
+        indices: [key],
+        data: itemData as Record<string, unknown>,
+        schema: itemSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
-      };
-    });
+      })
+    );
 
     groups.push({
       key: "_root",
       label: displayLabel,
-      description: schema.description as string | undefined,
+      description: schema.description,
+      schema: itemSchema,
       items: groupItems,
     });
 
@@ -104,28 +134,26 @@ export function parseSchemaData(
     return { groups, flatItems };
   }
 
-  const schemaProps = (schema.properties || {}) as Record<string, unknown>;
+  // Case 2b: Object with properties - iterate to find selectable arrays
+  const schemaProps = schema.properties || {};
 
-  // Iterate through schema properties to find selectable groups
   for (const [key, propSchema] of Object.entries(schemaProps)) {
-    const prop = propSchema as Record<string, unknown>;
     const propData = dataObj[key];
-
     if (!propData) continue;
 
-    // Check if this is an array
-    if (prop.type === "array" && prop.items) {
+    if (propSchema.type === "array" && propSchema.items) {
       const items = propData as unknown[];
-      const itemsSchema = prop.items as Record<string, unknown>;
-      const isSelectable = prop.selectable === true;
-      const displayLabel = (prop.display_label as string) || key;
+      const itemsSchema = propSchema.items;
+      const isSelectable = propSchema.selectable === true;
+      const displayLabel = propSchema.display_label || formatLabel(key);
+      const hasNested = hasNestedSelectable(itemsSchema);
 
-      // Case 3a: Array with selectable: true - each item is selectable
-      if (isSelectable) {
+      if (isSelectable && !hasNested) {
+        // Case 3a: Direct selectable array
         const groupItems: SelectableItem[] = items.map((item, idx) => ({
           indices: [key, idx],
           data: item as Record<string, unknown>,
-          parentKey: key,
+          schema: itemsSchema,
           groupKey: key,
           groupLabel: displayLabel,
         }));
@@ -133,30 +161,66 @@ export function parseSchemaData(
         groups.push({
           key,
           label: displayLabel,
-          description: prop.description as string | undefined,
+          description: propSchema.description,
+          schema: itemsSchema,
           items: groupItems,
+          highlight: propSchema.highlight,
+          highlightColor: propSchema.highlight_color,
         });
 
         flatItems.push(...groupItems);
+      } else if (hasNested) {
+        // Case 3b: Array with nested selectable arrays
+        // Each parent item becomes a group
+        items.forEach((parentItem, parentIdx) => {
+          const parentObj = parentItem as Record<string, unknown>;
+          const parentItemSchema = propSchema.items!;  // Schema for parent object
+
+          const childResults = parseNestedSelectable(
+            parentObj,
+            parentItemSchema,
+            [key, parentIdx],
+            flatItems.length + 1
+          );
+
+          if (childResults.items.length > 0) {
+            const parentLabel = getItemLabel(parentObj);
+            const parentDescription = getItemDescription(parentObj);
+            const groupKey = `${key}[${parentIdx}]`;
+
+            groups.push({
+              key: groupKey,
+              label: parentLabel,
+              description: parentDescription,
+              schema: parentItemSchema,
+              parentData: parentObj,
+              parentSchema: parentItemSchema,
+              items: childResults.items,
+              highlight: propSchema.highlight,
+              highlightColor: propSchema.highlight_color,
+            });
+
+            flatItems.push(...childResults.items);
+          }
+        });
       }
-    }
-    // Check if this is an object with nested selectable arrays
-    else if (prop.type === "object" && prop.properties) {
-      const nestedProps = prop.properties as Record<string, unknown>;
+    } else if (propSchema.type === "object" && propSchema.properties) {
+      // Case 3c: Nested object with selectable arrays
       const nestedData = propData as Record<string, unknown>;
+      const nestedProps = propSchema.properties;
 
       for (const [nestedKey, nestedSchema] of Object.entries(nestedProps)) {
-        const nested = nestedSchema as Record<string, unknown>;
-        const nestedItems = nestedData[nestedKey];
+        if (nestedSchema.type === "array" && nestedSchema.selectable === true) {
+          const nestedItems = nestedData[nestedKey];
+          if (!Array.isArray(nestedItems)) continue;
 
-        if (nested.type === "array" && nested.selectable === true && Array.isArray(nestedItems)) {
-          const displayLabel =
-            (nested.display_label as string) || `${key} / ${nestedKey}`;
+          const nestedItemsSchema = nestedSchema.items || {};
+          const displayLabel = nestedSchema.display_label || `${formatLabel(key)} / ${formatLabel(nestedKey)}`;
 
           const groupItems: SelectableItem[] = nestedItems.map((item, idx) => ({
             indices: [key, nestedKey, idx],
             data: item as Record<string, unknown>,
-            parentKey: `${key}.${nestedKey}`,
+            schema: nestedItemsSchema,
             groupKey: `${key}.${nestedKey}`,
             groupLabel: displayLabel,
           }));
@@ -164,8 +228,11 @@ export function parseSchemaData(
           groups.push({
             key: `${key}.${nestedKey}`,
             label: displayLabel,
-            description: nested.description as string | undefined,
+            description: nestedSchema.description,
+            schema: nestedItemsSchema,
             items: groupItems,
+            highlight: nestedSchema.highlight,
+            highlightColor: nestedSchema.highlight_color,
           });
 
           flatItems.push(...groupItems);
@@ -176,6 +243,94 @@ export function parseSchemaData(
 
   return { groups, flatItems };
 }
+
+// =============================================================================
+// Nested Selectable Detection
+// =============================================================================
+
+/**
+ * Check if schema has any nested selectable arrays.
+ * Port of TUI's _has_nested_selectable (mixins.py:562-575).
+ */
+export function hasNestedSelectable(schema: SchemaProperty): boolean {
+  if (schema.type !== "object") {
+    return false;
+  }
+
+  const properties = schema.properties || {};
+
+  for (const propSchema of Object.values(properties)) {
+    if (propSchema.type === "array") {
+      if (propSchema.selectable === true) {
+        return true;
+      }
+      // Recursively check array items
+      if (propSchema.items && hasNestedSelectable(propSchema.items)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+// =============================================================================
+// Nested Selectable Parsing
+// =============================================================================
+
+interface NestedSelectableResult {
+  items: SelectableItem[];
+}
+
+/**
+ * Parse nested selectable arrays from a parent object.
+ * Port of TUI's _display_nested_selectable (mixins.py:577-615).
+ */
+function parseNestedSelectable(
+  parentData: Record<string, unknown>,
+  parentSchema: SchemaProperty,
+  parentIndices: (string | number)[],
+  _startNumber: number
+): NestedSelectableResult {
+  const items: SelectableItem[] = [];
+
+  if (parentSchema.type !== "object" || !parentSchema.properties) {
+    return { items };
+  }
+
+  const properties = parentSchema.properties;
+
+  for (const [key, propSchema] of Object.entries(properties)) {
+    if (propSchema.type !== "array") continue;
+
+    const arrayData = parentData[key];
+    if (!Array.isArray(arrayData)) continue;
+
+    const itemsSchema = propSchema.items || {};
+    const isSelectable = propSchema.selectable === true;
+    const displayLabel = propSchema.display_label || formatLabel(key);
+
+    if (isSelectable) {
+      arrayData.forEach((childItem, childIdx) => {
+        items.push({
+          indices: [...parentIndices, childIdx],
+          data: childItem as Record<string, unknown>,
+          schema: itemsSchema,
+          groupKey: `${parentIndices.join(".")}.${key}`,
+          groupLabel: displayLabel,
+          parentData,
+          parentSchema,
+        });
+      });
+    }
+  }
+
+  return { items };
+}
+
+// =============================================================================
+// Utility Functions
+// =============================================================================
 
 /**
  * Check if two structured indices are equal.
@@ -189,15 +344,18 @@ export function indicesEqual(a: StructuredIndex, b: StructuredIndex): boolean {
 
 /**
  * Get a display label from an item by checking common label fields.
+ * Matches TUI's label extraction behavior.
  */
 export function getItemLabel(item: Record<string, unknown>): string {
-  for (const field of ["label", "name", "title", "id", "value"]) {
-    if (typeof item[field] === "string") {
+  // Check common label fields in order of preference
+  for (const field of ["label", "name", "title", "aesthetic_title", "id", "value"]) {
+    if (typeof item[field] === "string" && item[field]) {
       return item[field] as string;
     }
   }
+  // Fallback: use first short string value
   for (const value of Object.values(item)) {
-    if (typeof value === "string" && value.length < 100) {
+    if (typeof value === "string" && value.length > 0 && value.length < 100) {
       return value;
     }
   }
@@ -207,9 +365,17 @@ export function getItemLabel(item: Record<string, unknown>): string {
 /**
  * Get a description from an item by checking common description fields.
  */
-export function getItemDescription(item: Record<string, unknown>): string | undefined {
-  for (const field of ["description", "summary", "details"]) {
-    if (typeof item[field] === "string") {
+export function getItemDescription(
+  item: Record<string, unknown>
+): string | undefined {
+  for (const field of [
+    "description",
+    "aesthetic_description",
+    "visual_description",
+    "summary",
+    "details",
+  ]) {
+    if (typeof item[field] === "string" && item[field]) {
       return item[field] as string;
     }
   }
@@ -217,20 +383,21 @@ export function getItemDescription(item: Record<string, unknown>): string | unde
 }
 
 /**
- * Addon data embedded in items by the server.
+ * Format a schema key as a display label.
  */
-export interface AddonData {
-  color?: string;      // Hex color for styling
-  score?: number;      // Compatibility score (0-100)
-  last_used?: string;  // ISO timestamp of last usage
+export function formatLabel(key: string): string {
+  return key
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /**
- * Get addon data from an item.
+ * Get addon data from an item's _addon field.
  */
-export function getItemAddon(item: Record<string, unknown>): AddonData | undefined {
-  const addon = item._addon as AddonData | undefined;
-  return addon;
+export function getItemAddon(
+  item: Record<string, unknown>
+): AddonData | undefined {
+  return item._addon as AddonData | undefined;
 }
 
 /**
@@ -256,3 +423,6 @@ export function formatTimeAgo(timestamp: string): string {
     return "unknown";
   }
 }
+
+// Re-export AddonData for backwards compatibility
+export type { AddonData } from "./types";

@@ -309,6 +309,7 @@ class ApiClient {
           headers: this.getHeaders(),
           body: JSON.stringify(request),
           signal: controller.signal,
+          credentials: "include",
         });
 
         if (!response.ok) {

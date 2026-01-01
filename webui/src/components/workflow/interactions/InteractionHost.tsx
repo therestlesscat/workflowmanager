@@ -905,9 +905,9 @@ export function StructuredSelectHost({
   }, []);
 
   const handleSubmit = useCallback(() => {
-    const response = structuredSelectStateToResponse(validatedState, request.interaction_id);
+    const response = structuredSelectStateToResponse(validatedState, request.interaction_id, multiSelect);
     onSubmit(response);
-  }, [validatedState, request.interaction_id, onSubmit]);
+  }, [validatedState, request.interaction_id, multiSelect, onSubmit]);
 
   const toggleVariant = useCallback((variantId: string) => {
     setSettings((prev) => {

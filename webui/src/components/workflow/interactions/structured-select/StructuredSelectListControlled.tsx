@@ -1,6 +1,11 @@
 /**
  * Controlled structured select using a flat list view.
  * Displays all items in a flat list with group labels as section headers.
+ *
+ * Now uses schema-aware field rendering matching TUI behavior:
+ * - Displays all fields with display: true
+ * - Supports highlight and highlight_color
+ * - Supports display_format templates
  */
 
 import { Check } from "lucide-react";
@@ -11,15 +16,21 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ControlledStructuredSelectProps } from "../types";
 import type { StructuredIndex } from "@/lib/interaction-state";
+import type { SchemaProperty } from "./types";
 import {
   parseSchemaData,
   indicesEqual,
   getItemLabel,
-  getItemDescription,
   getItemAddon,
-  formatTimeAgo,
   type SelectableItem,
+  type SelectableGroup,
 } from "./schema-utils";
+import {
+  SchemaFields,
+  ColorSwatch,
+  formatTimeAgo,
+} from "./schema-renderer";
+import { renderTemplate } from "./template-parser";
 
 export function StructuredSelectListControlled({
   request,
@@ -30,24 +41,13 @@ export function StructuredSelectListControlled({
   onSubmit,
 }: ControlledStructuredSelectProps) {
   const displayData = request.display_data || {};
-  const schema = (displayData.schema || {}) as Record<string, unknown>;
+  const schema = (displayData.schema || {}) as SchemaProperty;
   const data = displayData.data;
-  // multi_select from display_data is the source of truth
-  // Server defaults max_selections to 1, so we override based on multi_select
   const multiSelect = displayData.multi_select === true;
   const minSelections = request.min_selections || 1;
   const maxSelections = multiSelect ? 999 : (request.max_selections || 1);
 
-  const { flatItems: items } = parseSchemaData(data, schema);
-
-  // Group items by groupKey for section headers
-  const groupedItems: Map<string, { label: string; items: SelectableItem[] }> = new Map();
-  for (const item of items) {
-    if (!groupedItems.has(item.groupKey)) {
-      groupedItems.set(item.groupKey, { label: item.groupLabel, items: [] });
-    }
-    groupedItems.get(item.groupKey)!.items.push(item);
-  }
+  const { groups, flatItems: items } = parseSchemaData(data, schema);
 
   const handleSelect = (item: SelectableItem) => {
     const isSelected = state.selectedIndices.some((idx) =>
@@ -64,7 +64,6 @@ export function StructuredSelectListControlled({
       newIndices = state.selectedIndices.filter((_, i) => i !== filterIdx);
       newData = state.selectedData.filter((_, i) => i !== filterIdx);
     } else if (!multiSelect) {
-      // Single select - replace current selection
       newIndices = [item.indices];
       newData = [item.data];
     } else if (state.selectedIndices.length < maxSelections) {
@@ -74,7 +73,8 @@ export function StructuredSelectListControlled({
       return;
     }
 
-    const isValid = newIndices.length >= minSelections && newIndices.length <= maxSelections;
+    const isValid =
+      newIndices.length >= minSelections && newIndices.length <= maxSelections;
 
     onStateChange({
       ...state,
@@ -85,97 +85,31 @@ export function StructuredSelectListControlled({
     });
   };
 
-  const groupEntries = Array.from(groupedItems.entries());
-
   return (
     <div className="space-y-4">
       {request.title && (
         <h3 className="text-lg font-semibold">{request.title}</h3>
       )}
       {request.prompt && (
-        <p className="text-base text-foreground/80 whitespace-pre-line">{request.prompt}</p>
+        <p className="text-base text-foreground/80 whitespace-pre-line">
+          {request.prompt}
+        </p>
       )}
 
-      <ScrollArea className="h-[400px] pr-4">
+      <ScrollArea className="h-[500px] pr-4">
         <div className="space-y-4">
-          {groupEntries.map(([groupKey, group], groupIdx) => (
-            <div key={groupKey}>
-              {groupEntries.length > 1 && (
-                <>
-                  {groupIdx > 0 && <Separator className="my-4" />}
-                  <h4 className="text-sm font-medium text-muted-foreground mb-2">
-                    {group.label}
-                  </h4>
-                </>
-              )}
-              <div className="space-y-2">
-                {group.items.map((item, idx) => {
-                  const isSelected = state.selectedIndices.some((i) =>
-                    indicesEqual(i, item.indices)
-                  );
-                  // Only block selection at max for multi-select
-                  // In single-select, clicking another item replaces the selection
-                  const atMax = multiSelect &&
-                    !isSelected && state.selectedIndices.length >= maxSelections;
-                  const addon = getItemAddon(item.data);
-
-                  return (
-                    <div
-                      key={idx}
-                      className={cn(
-                        "relative flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all",
-                        isSelected
-                          ? "border-primary bg-primary/5"
-                          : "hover:border-muted-foreground/50 hover:bg-muted/30",
-                        (disabled || atMax) && !isSelected && "opacity-50 cursor-not-allowed"
-                      )}
-                      onClick={() => !disabled && !atMax && handleSelect(item)}
-                      style={addon?.color ? { borderLeftColor: addon.color, borderLeftWidth: '3px' } : undefined}
-                    >
-                      <div
-                        className={cn(
-                          "flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5",
-                          isSelected
-                            ? "border-primary bg-primary"
-                            : "border-muted-foreground/30"
-                        )}
-                        style={addon?.color && !isSelected ? { borderColor: addon.color } : undefined}
-                      >
-                        {isSelected && (
-                          <Check className="h-3 w-3 text-primary-foreground" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          {addon?.color && (
-                            <div
-                              className="w-3 h-3 rounded-full flex-shrink-0"
-                              style={{ backgroundColor: addon.color }}
-                            />
-                          )}
-                          <span className="font-medium">{getItemLabel(item.data)}</span>
-                          {addon?.score !== undefined && (
-                            <Badge variant="outline" className="text-xs ml-auto">
-                              {addon.score}%
-                            </Badge>
-                          )}
-                        </div>
-                        {getItemDescription(item.data) && (
-                          <div className="text-sm text-muted-foreground mt-0.5 line-clamp-2">
-                            {getItemDescription(item.data)}
-                          </div>
-                        )}
-                        {addon?.last_used && (
-                          <div className="text-xs text-muted-foreground mt-1">
-                            Last used: {formatTimeAgo(addon.last_used)}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          {groups.map((group, groupIdx) => (
+            <GroupSection
+              key={group.key}
+              group={group}
+              showHeader={groups.length > 1}
+              showSeparator={groupIdx > 0}
+              selectedIndices={state.selectedIndices}
+              onSelect={handleSelect}
+              disabled={disabled}
+              multiSelect={multiSelect}
+              maxSelections={maxSelections}
+            />
           ))}
 
           {items.length === 0 && (
@@ -195,6 +129,168 @@ export function StructuredSelectListControlled({
           <Button onClick={onSubmit} disabled={disabled || !state.isValid}>
             Continue
           </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// =============================================================================
+// Group Section Component
+// =============================================================================
+
+interface GroupSectionProps {
+  group: SelectableGroup;
+  showHeader: boolean;
+  showSeparator: boolean;
+  selectedIndices: StructuredIndex[];
+  onSelect: (item: SelectableItem) => void;
+  disabled?: boolean;
+  multiSelect: boolean;
+  maxSelections: number;
+}
+
+function GroupSection({
+  group,
+  showHeader,
+  showSeparator,
+  selectedIndices,
+  onSelect,
+  disabled,
+  multiSelect,
+  maxSelections,
+}: GroupSectionProps) {
+  // Determine header color from highlight settings
+  const headerStyle = group.highlightColor
+    ? { color: group.highlightColor }
+    : undefined;
+  const headerClass = group.highlight && !group.highlightColor
+    ? "text-cyan-400"
+    : "text-muted-foreground";
+
+  return (
+    <div>
+      {showHeader && (
+        <>
+          {showSeparator && <Separator className="my-4" />}
+          <h4
+            className={cn("text-sm font-medium mb-2", headerClass)}
+            style={headerStyle}
+          >
+            {group.label}
+          </h4>
+          {/* Show parent fields if available */}
+          {group.parentData && group.parentSchema && (
+            <div className="mb-3 pl-2 border-l-2 border-muted">
+              <SchemaFields
+                data={group.parentData}
+                schema={group.parentSchema}
+              />
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="space-y-2">
+        {group.items.map((item, idx) => (
+          <SelectableListItem
+            key={idx}
+            item={item}
+            isSelected={selectedIndices.some((i) =>
+              indicesEqual(i, item.indices)
+            )}
+            onSelect={() => onSelect(item)}
+            disabled={disabled}
+            atMax={
+              multiSelect &&
+              !selectedIndices.some((i) => indicesEqual(i, item.indices)) &&
+              selectedIndices.length >= maxSelections
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// =============================================================================
+// Selectable List Item Component
+// =============================================================================
+
+interface SelectableListItemProps {
+  item: SelectableItem;
+  isSelected: boolean;
+  onSelect: () => void;
+  disabled?: boolean;
+  atMax: boolean;
+}
+
+function SelectableListItem({
+  item,
+  isSelected,
+  onSelect,
+  disabled,
+  atMax,
+}: SelectableListItemProps) {
+  const addon = getItemAddon(item.data);
+  const label = getItemLabel(item.data);
+  const displayFormat = item.schema.display_format;
+
+  return (
+    <div
+      className={cn(
+        "relative flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all",
+        isSelected
+          ? "border-primary bg-primary/5"
+          : "hover:border-muted-foreground/50 hover:bg-muted/30",
+        (disabled || atMax) && !isSelected && "opacity-50 cursor-not-allowed"
+      )}
+      onClick={() => !disabled && !atMax && onSelect()}
+      style={
+        addon?.color
+          ? { borderLeftColor: addon.color, borderLeftWidth: "3px" }
+          : undefined
+      }
+    >
+      {/* Selection indicator */}
+      <div
+        className={cn(
+          "flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5",
+          isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+        )}
+        style={addon?.color && !isSelected ? { borderColor: addon.color } : undefined}
+      >
+        {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        {/* Header with label and addon */}
+        <div className="flex items-center gap-2">
+          {addon?.color && <ColorSwatch color={addon.color} size="sm" />}
+          <span className="font-medium">{label}</span>
+          {addon?.score !== undefined && (
+            <Badge variant="outline" className="text-xs ml-auto">
+              {Math.round(addon.score)}%
+            </Badge>
+          )}
+        </div>
+
+        {/* Render item fields using schema */}
+        {displayFormat ? (
+          <div className="text-sm text-muted-foreground mt-1">
+            {renderTemplate(displayFormat, item.data)}
+          </div>
+        ) : (
+          <div className="mt-1">
+            <SchemaFields data={item.data} schema={item.schema} />
+          </div>
+        )}
+
+        {/* Addon metadata */}
+        {addon?.last_used && (
+          <div className="text-xs text-muted-foreground mt-1">
+            Last used: {formatTimeAgo(addon.last_used)}
+          </div>
         )}
       </div>
     </div>

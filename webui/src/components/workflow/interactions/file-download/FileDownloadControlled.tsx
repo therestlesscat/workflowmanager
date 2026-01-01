@@ -6,7 +6,6 @@
 import { useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { InteractionRequest } from "@/lib/types";
 import type { FileDownloadState } from "@/lib/interaction-state";
 import type { ControlledInteractionProps } from "../types";
 
