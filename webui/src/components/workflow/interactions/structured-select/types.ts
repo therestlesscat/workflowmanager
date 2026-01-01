@@ -4,6 +4,28 @@
  */
 
 /**
+ * Display component definition for platform-agnostic rendering.
+ * Used within display_components array to define how fields are rendered.
+ */
+export interface DisplayComponent {
+  /** Data field to display (mutually exclusive with display_format for value source) */
+  field?: string;
+  /** Label shown to user */
+  display_label?: string;
+  /** Rendering type hint: color, image, url, or default text */
+  type?: "color" | "image" | "url";
+  /** Text prepended to value */
+  prefix?: string;
+  /** Text appended to value */
+  suffix?: string;
+  /** Jinja2 template for complex rendering (alternative to field) */
+  display_format?: string;
+}
+
+/** UX nudge hints for preferred display mode */
+export type UxNudge = "list" | "table" | "cards" | "compact" | "dropdown";
+
+/**
  * JSON Schema property definition with display hints.
  * Used throughout the schema rendering system.
  */
@@ -12,6 +34,10 @@ export interface SchemaProperty {
   display?: boolean;
   display_label?: string;
   display_format?: string;
+  /** Platform-agnostic display components (takes precedence over display_format) */
+  display_components?: DisplayComponent[];
+  /** UX hint for preferred display mode */
+  ux_nudge?: UxNudge;
   highlight?: boolean;
   highlight_color?: string;
   selectable?: boolean;

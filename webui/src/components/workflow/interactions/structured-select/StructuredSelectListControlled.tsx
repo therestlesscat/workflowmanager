@@ -27,6 +27,7 @@ import {
 } from "./schema-utils";
 import {
   SchemaFields,
+  DisplayComponents,
   ColorSwatch,
   formatTimeAgo,
 } from "./schema-renderer";
@@ -234,7 +235,36 @@ function SelectableListItem({
 }: SelectableListItemProps) {
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
+
+  // Rendering priority: displayComponents > displayFormat > SchemaFields
+  const displayComponents = item.displayComponents;
   const displayFormat = item.displayFormat;
+
+  // Determine what to render for item content
+  const renderContent = () => {
+    // 1. display_components takes precedence
+    if (displayComponents && displayComponents.length > 0) {
+      return (
+        <div className="mt-1">
+          <DisplayComponents components={displayComponents} data={item.data} />
+        </div>
+      );
+    }
+    // 2. display_format template
+    if (typeof displayFormat === "string" && displayFormat) {
+      return (
+        <div className="text-sm text-muted-foreground mt-1">
+          {renderTemplate(displayFormat, item.data)}
+        </div>
+      );
+    }
+    // 3. Fall back to display:true fields from schema
+    return (
+      <div className="mt-1">
+        <SchemaFields data={item.data} schema={item.schema} />
+      </div>
+    );
+  };
 
   return (
     <div
@@ -275,16 +305,8 @@ function SelectableListItem({
           )}
         </div>
 
-        {/* Render item fields using schema */}
-        {displayFormat ? (
-          <div className="text-sm text-muted-foreground mt-1">
-            {renderTemplate(displayFormat, item.data)}
-          </div>
-        ) : (
-          <div className="mt-1">
-            <SchemaFields data={item.data} schema={item.schema} />
-          </div>
-        )}
+        {/* Render item content */}
+        {renderContent()}
 
         {/* Addon metadata */}
         {addon?.last_used && (

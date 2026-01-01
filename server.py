@@ -31,6 +31,36 @@ import sys
 import re
 
 # Add paths
+
+
+def sanitize_base64(message: str, max_base64_len: int = 50) -> str:
+    """Truncate base64 strings in messages to prevent huge outputs."""
+    pattern = r'(data:[^;]+;base64,)?([A-Za-z0-9+/=]{100,})'
+
+    def truncate(match):
+        prefix = match.group(1) or ''
+        data = match.group(2)
+        if len(data) > max_base64_len:
+            return f"{prefix}[base64 data, {len(data)} chars truncated]"
+        return match.group(0)
+
+    return re.sub(pattern, truncate, message)
+
+
+class Base64SanitizingFilter(logging.Filter):
+    """Logging filter that truncates base64 strings in all log messages."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.msg:
+            record.msg = sanitize_base64(str(record.msg))
+        if record.args:
+            record.args = tuple(
+                sanitize_base64(str(arg)) if isinstance(arg, str) else arg
+                for arg in record.args
+            )
+        return True
+
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -183,9 +213,13 @@ Examples:
         '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S'
     ))
+    file_handler.addFilter(Base64SanitizingFilter())
 
     # Configure root logger
     logging.basicConfig(level=console_level)
+
+    # Add base64 sanitizing filter to root logger (applies to all handlers)
+    logging.getLogger().addFilter(Base64SanitizingFilter())
 
     # Add file handler to workflow logger - always INFO level
     workflow_logger = logging.getLogger('workflow')

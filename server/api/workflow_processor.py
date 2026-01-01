@@ -51,6 +51,7 @@ from engine.module_interface import (
 
 
 from .workflow_streaming import WorkflowStreamingMixin
+from .utils import sanitize_error_message
 
 
 class WorkflowProcessor(WorkflowStreamingMixin):
@@ -656,7 +657,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     return WorkflowResponse(
                         workflow_run_id=workflow_run_id,
                         status=WorkflowStatus.ERROR,
-                        error=f"Module '{module_id}' validation failed: {error_msg}"
+                        error=f"Module '{module_id}' validation failed: {sanitize_error_message(str(error_msg))}"
                     )
 
                 # Execute module
@@ -728,12 +729,12 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     event_type=DbEventType.MODULE_ERROR,
                     step_id=step_id,
                     module_name=module_name,
-                    data={"error": str(e)}
+                    data={"error": sanitize_error_message(str(e))}
                 )
                 return WorkflowResponse(
                     workflow_run_id=workflow_run_id,
                     status=WorkflowStatus.ERROR,
-                    error=f"Module '{module_id}' failed: {str(e)}"
+                    error=f"Module '{module_id}' failed: {sanitize_error_message(str(e))}"
                 )
 
         return WorkflowResponse(
@@ -962,7 +963,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
-                error=str(e)
+                error=f"Module execution failed: {sanitize_error_message(str(e))}"
             )
 
         # Continue with remaining modules in this step

@@ -19,6 +19,7 @@ from .models import (
     SSEEventType,
 )
 from .database_provider import DbEventType
+from .utils import sanitize_error_message
 
 if TYPE_CHECKING:
     from .workflow_processor import WorkflowProcessor
@@ -324,7 +325,7 @@ class WorkflowStreamingMixin:
             self.logger.error(f"[SSE STREAM] Error: {e}")
             yield SSEEvent(
                 type=SSEEventType.ERROR,
-                data={"message": str(e)}
+                data={"message": sanitize_error_message(str(e))}
             )
         finally:
             executor.shutdown(wait=False)

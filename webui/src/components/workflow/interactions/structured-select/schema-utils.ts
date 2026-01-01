@@ -9,7 +9,7 @@
  */
 
 import type { StructuredIndex } from "@/lib/interaction-state";
-import type { SchemaProperty, AddonData } from "./types";
+import type { SchemaProperty, AddonData, DisplayComponent } from "./types";
 
 // =============================================================================
 // Interfaces
@@ -23,8 +23,10 @@ export interface SelectableItem {
   groupLabel: string;
   parentData?: Record<string, unknown>;
   parentSchema?: SchemaProperty;
-  /** Array-level display_format for rendering this item */
+  /** Jinja2 template for rendering this item */
   displayFormat?: string;
+  /** Structured display components for rich rendering (takes precedence when present) */
+  displayComponents?: DisplayComponent[];
 }
 
 export interface SelectableGroup {
@@ -81,11 +83,16 @@ export function parseSchemaData(
 
       const groupItems: SelectableItem[] = data.map((item, idx) => ({
         indices: [idx],
-        data: item as Record<string, unknown>,
+        // Wrap primitive items (string/number/boolean) as {value: item}
+        // so getItemLabel and rendering work correctly
+        data: (typeof item === "object" && item !== null)
+          ? item as Record<string, unknown>
+          : { value: item },
         schema: itemsSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
         displayFormat: schema.display_format,
+        displayComponents: schema.display_components,
       }));
 
       groups.push({
@@ -123,6 +130,7 @@ export function parseSchemaData(
         groupKey: "_root",
         groupLabel: displayLabel,
         displayFormat: schema.display_format,
+        displayComponents: schema.display_components,
       })
     );
 
@@ -156,11 +164,15 @@ export function parseSchemaData(
         // Case 3a: Direct selectable array
         const groupItems: SelectableItem[] = items.map((item, idx) => ({
           indices: [key, idx],
-          data: item as Record<string, unknown>,
+          // Wrap primitive items as {value: item}
+          data: (typeof item === "object" && item !== null)
+            ? item as Record<string, unknown>
+            : { value: item },
           schema: itemsSchema,
           groupKey: key,
           groupLabel: displayLabel,
           displayFormat: propSchema.display_format,
+          displayComponents: propSchema.display_components,
         }));
 
         groups.push({
@@ -224,11 +236,15 @@ export function parseSchemaData(
 
           const groupItems: SelectableItem[] = nestedItems.map((item, idx) => ({
             indices: [key, nestedKey, idx],
-            data: item as Record<string, unknown>,
+            // Wrap primitive items as {value: item}
+            data: (typeof item === "object" && item !== null)
+              ? item as Record<string, unknown>
+              : { value: item },
             schema: nestedItemsSchema,
             groupKey: `${key}.${nestedKey}`,
             groupLabel: displayLabel,
             displayFormat: nestedSchema.display_format,
+            displayComponents: nestedSchema.display_components,
           }));
 
           groups.push({
@@ -320,13 +336,17 @@ function parseNestedSelectable(
       arrayData.forEach((childItem, childIdx) => {
         items.push({
           indices: [...parentIndices, childIdx],
-          data: childItem as Record<string, unknown>,
+          // Wrap primitive items as {value: item}
+          data: (typeof childItem === "object" && childItem !== null)
+            ? childItem as Record<string, unknown>
+            : { value: childItem },
           schema: itemsSchema,
           groupKey: `${parentIndices.join(".")}.${key}`,
           groupLabel: displayLabel,
           parentData,
           parentSchema,
           displayFormat: propSchema.display_format,
+          displayComponents: propSchema.display_components,
         });
       });
     }

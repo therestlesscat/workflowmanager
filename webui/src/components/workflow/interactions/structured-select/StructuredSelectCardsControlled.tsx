@@ -29,6 +29,7 @@ import {
 } from "./schema-utils";
 import {
   SchemaFields,
+  DisplayComponents,
   ColorSwatch,
   formatTimeAgo,
 } from "./schema-renderer";
@@ -291,8 +292,27 @@ function SelectableItemCard({
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
 
-  // Use array-level display_format for rendering items
+  // Rendering priority: displayComponents > displayFormat > SchemaFields
+  const displayComponents = item.displayComponents;
   const displayFormat = item.displayFormat;
+
+  // Determine what to render for item content
+  const renderContent = () => {
+    // 1. display_components takes precedence
+    if (displayComponents && displayComponents.length > 0) {
+      return <DisplayComponents components={displayComponents} data={item.data} />;
+    }
+    // 2. display_format template
+    if (typeof displayFormat === "string" && displayFormat) {
+      return (
+        <div className="text-sm text-muted-foreground">
+          {renderTemplate(displayFormat, item.data)}
+        </div>
+      );
+    }
+    // 3. Fall back to display:true fields from schema
+    return <SchemaFields data={item.data} schema={item.schema} />;
+  };
 
   return (
     <div
@@ -331,16 +351,8 @@ function SelectableItemCard({
           )}
         </div>
 
-        {/* Render item fields using schema */}
-        {displayFormat ? (
-          // Use display_format template if specified
-          <div className="text-sm text-muted-foreground">
-            {renderTemplate(displayFormat, item.data)}
-          </div>
-        ) : (
-          // Render all display:true fields from schema
-          <SchemaFields data={item.data} schema={item.schema} />
-        )}
+        {/* Render item content */}
+        {renderContent()}
 
         {/* Addon metadata */}
         {addon?.last_used && (

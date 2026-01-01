@@ -353,9 +353,11 @@ export function fileInputStateToResponse(
   state: FileInputState,
   _interactionId: string
 ): InteractionResponseData {
+  // Only set value, NOT custom_value
+  // custom_value is for "custom/other" responses in selection interactions
+  // Setting it here causes server to treat this as a retry request
   return {
     value: state.fileData || state.filePath,
-    custom_value: state.filePath,
   };
 }
 

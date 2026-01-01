@@ -62,6 +62,7 @@ from .models import (
 )
 from .database_provider import DatabaseProvider
 from .workflow_processor import WorkflowProcessor
+from .utils import sanitize_error_message
 
 
 # =============================================================================
@@ -574,7 +575,7 @@ async def stream_workflow(
             cancel_event.set()  # Signal cancellation to processor
         except Exception as e:
             logger.error(f"[SSE] Error in stream for workflow {workflow_run_id[:8]}: {e}")
-            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
         finally:
             # Cleanup
             if workflow_run_id in active_streams:
@@ -647,7 +648,7 @@ async def stream_respond(
             logger.info(f"[SSE] cancel_event.set() called, is_set={cancel_event.is_set()}")
         except Exception as e:
             logger.error(f"[SSE] Error in stream respond for workflow {workflow_run_id[:8]}: {e}")
-            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
         finally:
             logger.info(f"[SSE] Generator cleanup for workflow {workflow_run_id[:8]}, cancel_event.is_set={cancel_event.is_set()}")
             if workflow_run_id in active_streams:
@@ -818,7 +819,7 @@ async def stream_workflow_state(
             logger.info(f"[STATE STREAM] Client disconnected for workflow {workflow_run_id[:8]}...")
         except Exception as e:
             logger.error(f"[STATE STREAM] Error: {e}")
-            yield {"event": "error", "data": json.dumps({"message": str(e)})}
+            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
         finally:
             if stream_key in active_state_streams:
                 del active_state_streams[stream_key]
