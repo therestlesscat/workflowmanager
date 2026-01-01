@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Play, StopCircle, RefreshCw, Upload, FileJson, Archive, History, Clock, CheckCircle2, XCircle, AlertCircle, Pause } from "lucide-react";
+import { Loader2, Play, StopCircle, RefreshCw, Upload, FileJson, Archive, History, Clock, CheckCircle2, XCircle, AlertCircle, Pause, ChevronDown } from "lucide-react";
+import { VersionDiffDialog } from "@/components/workflow/VersionDiffDialog";
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { ExecutionStatus } from "@/components/workflow/ExecutionStatus";
 import { InteractionHost } from "@/components/workflow/interactions/InteractionHost";
@@ -64,6 +65,18 @@ export function WorkflowExecutionPage() {
   // Workflow runs state
   const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[]>([]);
   const [isLoadingRuns, setIsLoadingRuns] = useState(true);
+
+  // Expanded run state (for "resume with update" feature)
+  const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
+  const [runUploadedFile, setRunUploadedFile] = useState<File | null>(null);
+  const [runUploadedFileType, setRunUploadedFileType] = useState<UploadedFileType>(null);
+  const [runUploadedContent, setRunUploadedContent] = useState<string | null>(null);
+  const [runZipJsonFiles, setRunZipJsonFiles] = useState<string[]>([]);
+  const [runEntryPoint, setRunEntryPoint] = useState<string>("");
+  const [isProcessingRunFile, setIsProcessingRunFile] = useState(false);
+  const [isResumingWithUpdate, setIsResumingWithUpdate] = useState(false);
+  const [isRunDragging, setIsRunDragging] = useState(false);
+  const runFileInputRef = useRef<HTMLInputElement>(null);
 
   // File upload state
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -242,6 +255,129 @@ export function WorkflowExecutionPage() {
     }
   }, []);
 
+  // Process uploaded file for run update (reuses same logic as main upload)
+  const processRunFile = useCallback(async (file: File) => {
+    setStartError(null);
+    setIsProcessingRunFile(true);
+    setRunUploadedFile(file);
+    setRunZipJsonFiles([]);
+    setRunEntryPoint("");
+
+    try {
+      if (file.name.endsWith(".json")) {
+        const text = await file.text();
+        JSON.parse(text); // Validate JSON
+        setRunUploadedFileType("json");
+        setRunUploadedContent(text);
+      } else if (file.name.endsWith(".zip")) {
+        const arrayBuffer = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(arrayBuffer);
+
+        const allFiles: string[] = [];
+        zip.forEach((relativePath, zipEntry) => {
+          if (!zipEntry.dir) {
+            allFiles.push(relativePath.replace(/\\/g, "/"));
+          }
+        });
+
+        let rootJsonFiles = allFiles.filter(
+          (path) => path.endsWith(".json") && !path.includes("/")
+        );
+
+        if (rootJsonFiles.length === 0 && allFiles.length > 0) {
+          const firstFile = allFiles[0];
+          const firstSlashIndex = firstFile.indexOf("/");
+          if (firstSlashIndex > 0) {
+            const possiblePrefix = firstFile.substring(0, firstSlashIndex + 1);
+            const allSharePrefix = allFiles.every((f) => f.startsWith(possiblePrefix));
+            if (allSharePrefix) {
+              rootJsonFiles = allFiles.filter((path) => {
+                const relPath = path.substring(possiblePrefix.length);
+                return relPath.endsWith(".json") && !relPath.includes("/");
+              });
+            }
+          }
+        }
+
+        const base64 = btoa(
+          new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
+        );
+
+        setRunUploadedFileType("zip");
+        setRunUploadedContent(base64);
+        setRunZipJsonFiles(rootJsonFiles);
+
+        if (rootJsonFiles.length === 1) {
+          setRunEntryPoint(rootJsonFiles[0]);
+        }
+      } else {
+        throw new Error("Please upload a .json or .zip file");
+      }
+    } catch (err) {
+      setStartError((err as Error).message);
+      setRunUploadedFile(null);
+      setRunUploadedFileType(null);
+      setRunUploadedContent(null);
+    } finally {
+      setIsProcessingRunFile(false);
+    }
+  }, []);
+
+  // Handle file input change for run update
+  const handleRunFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processRunFile(file);
+    }
+  }, [processRunFile]);
+
+  // Clear run upload state
+  const clearRunUpload = useCallback(() => {
+    setRunUploadedFile(null);
+    setRunUploadedFileType(null);
+    setRunUploadedContent(null);
+    setRunZipJsonFiles([]);
+    setRunEntryPoint("");
+    if (runFileInputRef.current) {
+      runFileInputRef.current.value = "";
+    }
+  }, []);
+
+  // Toggle run expansion
+  const toggleRunExpand = useCallback((runId: string) => {
+    if (expandedRunId === runId) {
+      setExpandedRunId(null);
+      clearRunUpload();
+    } else {
+      setExpandedRunId(runId);
+      clearRunUpload();
+    }
+  }, [expandedRunId, clearRunUpload]);
+
+  // Drag and drop handlers for run upload
+  const handleRunDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsRunDragging(true);
+  }, []);
+
+  const handleRunDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsRunDragging(false);
+  }, []);
+
+  const handleRunDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsRunDragging(false);
+
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      processRunFile(file);
+    }
+  }, [processRunFile]);
+
   // Workflow execution hook
   const {
     workflowRunId,
@@ -257,7 +393,14 @@ export function WorkflowExecutionPage() {
     respond,
     cancel,
     reset,
+    // Version confirmation
+    versionConfirmation,
+    confirmVersionAndStart,
+    cancelVersionConfirmation,
   } = useWorkflowExecution();
+
+  // Track loading state for version confirmation
+  const [isConfirmingVersion, setIsConfirmingVersion] = useState(false);
 
   // Determine page state
   const pageState: PageState = (() => {
@@ -377,6 +520,63 @@ export function WorkflowExecutionPage() {
     setProjectName("");
     clearUploadedFile();
   }, [reset, clearUploadedFile]);
+
+  // Handle version confirmation
+  const handleConfirmVersion = useCallback(async () => {
+    setIsConfirmingVersion(true);
+    try {
+      await confirmVersionAndStart();
+    } catch (e) {
+      setStartError((e as Error).message);
+    } finally {
+      setIsConfirmingVersion(false);
+    }
+  }, [confirmVersionAndStart]);
+
+  // Handle version confirmation cancel
+  const handleCancelVersion = useCallback(() => {
+    cancelVersionConfirmation();
+  }, [cancelVersionConfirmation]);
+
+  // Handle resume with updated template
+  const handleResumeWithUpdate = useCallback(async (run: WorkflowRun) => {
+    if (!runUploadedContent) {
+      setStartError("Please upload a workflow file");
+      return;
+    }
+    if (runUploadedFileType === "zip" && !runEntryPoint.trim()) {
+      setStartError("Please select or enter an entry point for the zip file");
+      return;
+    }
+
+    setIsResumingWithUpdate(true);
+    setStartError(null);
+
+    try {
+      if (runUploadedFileType === "json") {
+        const jsonContent = JSON.parse(runUploadedContent);
+        await startWorkflow({
+          project_name: run.project_name,
+          workflow_content: jsonContent,
+          force_new: false,
+        });
+      } else {
+        await startWorkflow({
+          project_name: run.project_name,
+          workflow_content: runUploadedContent,
+          workflow_entry_point: runEntryPoint.trim(),
+          force_new: false,
+        });
+      }
+      // Clear state on success
+      setExpandedRunId(null);
+      clearRunUpload();
+    } catch (e) {
+      setStartError((e as Error).message);
+    } finally {
+      setIsResumingWithUpdate(false);
+    }
+  }, [runUploadedContent, runUploadedFileType, runEntryPoint, startWorkflow, clearRunUpload]);
 
   // Check if start button should be disabled
   const isStartDisabled = (() => {
@@ -596,27 +796,174 @@ export function WorkflowExecutionPage() {
                         return "just now";
                       })();
 
+                      const isExpanded = expandedRunId === run.workflow_run_id;
+
                       return (
-                        <div
-                          key={run.workflow_run_id}
-                          className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors"
-                          onClick={() => {
-                            setProjectName(run.project_name);
-                            resumeWorkflow(run.workflow_run_id, run.project_name);
-                          }}
-                        >
-                          {statusIcon}
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{run.project_name}</p>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {run.workflow_name}
-                              {run.current_step_name && ` • ${run.current_step_name}`}
-                            </p>
+                        <div key={run.workflow_run_id} className="rounded-lg border">
+                          {/* Run info row */}
+                          <div className="flex items-center gap-3 p-3">
+                            {statusIcon}
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium truncate">{run.project_name}</p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {run.workflow_name}
+                                {run.current_step_name && ` • ${run.current_step_name}`}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground mr-2">
+                              <Clock className="h-3 w-3" />
+                              {timeAgo}
+                            </div>
+                            {/* Action buttons */}
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Resume workflow"
+                                onClick={() => {
+                                  setProjectName(run.project_name);
+                                  resumeWorkflow(run.workflow_run_id, run.project_name);
+                                }}
+                              >
+                                <Play className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Resume with updated template"
+                                onClick={() => toggleRunExpand(run.workflow_run_id)}
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown className="h-4 w-4" />
+                                ) : (
+                                  <Upload className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {timeAgo}
-                          </div>
+
+                          {/* Expandable upload panel */}
+                          {isExpanded && (
+                            <div className="border-t p-3 bg-muted/30 space-y-3">
+                              <p className="text-sm text-muted-foreground">
+                                Upload a new template to resume this workflow with updated steps
+                              </p>
+
+                              {/* File upload zone */}
+                              {!runUploadedFile ? (
+                                <div
+                                  className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
+                                    isRunDragging
+                                      ? "border-primary bg-primary/5"
+                                      : "border-muted-foreground/25 hover:border-muted-foreground/50"
+                                  }`}
+                                  onClick={() => runFileInputRef.current?.click()}
+                                  onDragOver={handleRunDragOver}
+                                  onDragLeave={handleRunDragLeave}
+                                  onDrop={handleRunDrop}
+                                >
+                                  <input
+                                    ref={runFileInputRef}
+                                    type="file"
+                                    accept=".json,.zip"
+                                    onChange={handleRunFileSelect}
+                                    className="hidden"
+                                  />
+                                  <Upload className={`h-6 w-6 mx-auto mb-1 ${isRunDragging ? "text-primary" : "text-muted-foreground"}`} />
+                                  <p className="text-sm">{isRunDragging ? "Drop file here" : "Drop or click to upload"}</p>
+                                  <p className="text-xs text-muted-foreground">.json or .zip</p>
+                                </div>
+                              ) : (
+                                <div className="space-y-2">
+                                  {/* Uploaded file info */}
+                                  <div className="flex items-center gap-2 p-2 rounded border bg-background">
+                                    {runUploadedFileType === "zip" ? (
+                                      <Archive className="h-5 w-5 text-muted-foreground" />
+                                    ) : (
+                                      <FileJson className="h-5 w-5 text-muted-foreground" />
+                                    )}
+                                    <span className="flex-1 text-sm truncate">{runUploadedFile.name}</span>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={clearRunUpload}
+                                      disabled={isResumingWithUpdate}
+                                    >
+                                      Change
+                                    </Button>
+                                  </div>
+
+                                  {/* Entry point for zip */}
+                                  {runUploadedFileType === "zip" && (
+                                    <div className="space-y-1">
+                                      <Label className="text-xs">Entry Point</Label>
+                                      <Input
+                                        list="run-json-files-list"
+                                        placeholder="e.g., workflow.json"
+                                        value={runEntryPoint}
+                                        onChange={(e) => setRunEntryPoint(e.target.value)}
+                                        disabled={isResumingWithUpdate}
+                                        className="h-8 text-sm"
+                                      />
+                                      {runZipJsonFiles.length > 0 && (
+                                        <datalist id="run-json-files-list">
+                                          {runZipJsonFiles.map((file) => (
+                                            <option key={file} value={file} />
+                                          ))}
+                                        </datalist>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {isProcessingRunFile && (
+                                <div className="flex items-center justify-center py-2">
+                                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                  <span className="ml-2 text-sm text-muted-foreground">Processing...</span>
+                                </div>
+                              )}
+
+                              {/* Resume button */}
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setExpandedRunId(null);
+                                    clearRunUpload();
+                                  }}
+                                  disabled={isResumingWithUpdate}
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleResumeWithUpdate(run)}
+                                  disabled={
+                                    isResumingWithUpdate ||
+                                    isProcessingRunFile ||
+                                    !runUploadedContent ||
+                                    (runUploadedFileType === "zip" && !runEntryPoint.trim())
+                                  }
+                                >
+                                  {isResumingWithUpdate ? (
+                                    <>
+                                      <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                                      Resuming...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Play className="mr-1 h-3 w-3" />
+                                      Resume with Update
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -675,6 +1022,20 @@ export function WorkflowExecutionPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Version Confirmation Dialog */}
+        {versionConfirmation.pending && versionConfirmation.diff && (
+          <VersionDiffDialog
+            open={versionConfirmation.pending}
+            onOpenChange={(open) => !open && handleCancelVersion()}
+            diff={versionConfirmation.diff}
+            oldHash={versionConfirmation.oldHash}
+            newHash={versionConfirmation.newHash}
+            onConfirm={handleConfirmVersion}
+            onCancel={handleCancelVersion}
+            isLoading={isConfirmingVersion}
+          />
+        )}
       </div>
     );
   }
@@ -819,6 +1180,20 @@ export function WorkflowExecutionPage() {
           )}
         </div>
       </div>
+
+      {/* Version Confirmation Dialog */}
+      {versionConfirmation.pending && versionConfirmation.diff && (
+        <VersionDiffDialog
+          open={versionConfirmation.pending}
+          onOpenChange={(open) => !open && handleCancelVersion()}
+          diff={versionConfirmation.diff}
+          oldHash={versionConfirmation.oldHash}
+          newHash={versionConfirmation.newHash}
+          onConfirm={handleConfirmVersion}
+          onCancel={handleCancelVersion}
+          isLoading={isConfirmingVersion}
+        />
+      )}
     </div>
   );
 }

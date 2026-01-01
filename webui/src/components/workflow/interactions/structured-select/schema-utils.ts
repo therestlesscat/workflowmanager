@@ -91,8 +91,9 @@ export function parseSchemaData(
         schema: itemsSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
-        displayFormat: schema.display_format,
-        displayComponents: schema.display_components,
+        // Check array-level first, then items-level (matches TUI behavior)
+        displayFormat: schema.display_format || itemsSchema.display_format,
+        displayComponents: schema.display_components || itemsSchema.display_components,
       }));
 
       groups.push({
@@ -129,8 +130,9 @@ export function parseSchemaData(
         schema: itemSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
-        displayFormat: schema.display_format,
-        displayComponents: schema.display_components,
+        // Check object-level first, then additionalProperties-level (matches TUI behavior)
+        displayFormat: schema.display_format || itemSchema.display_format,
+        displayComponents: schema.display_components || itemSchema.display_components,
       })
     );
 
@@ -171,8 +173,9 @@ export function parseSchemaData(
           schema: itemsSchema,
           groupKey: key,
           groupLabel: displayLabel,
-          displayFormat: propSchema.display_format,
-          displayComponents: propSchema.display_components,
+          // Check array-level first, then items-level (matches TUI behavior)
+          displayFormat: propSchema.display_format || itemsSchema.display_format,
+          displayComponents: propSchema.display_components || itemsSchema.display_components,
         }));
 
         groups.push({
@@ -243,8 +246,9 @@ export function parseSchemaData(
             schema: nestedItemsSchema,
             groupKey: `${key}.${nestedKey}`,
             groupLabel: displayLabel,
-            displayFormat: nestedSchema.display_format,
-            displayComponents: nestedSchema.display_components,
+            // Check array-level first, then items-level (matches TUI behavior)
+            displayFormat: nestedSchema.display_format || nestedItemsSchema.display_format,
+            displayComponents: nestedSchema.display_components || nestedItemsSchema.display_components,
           }));
 
           groups.push({
@@ -345,8 +349,9 @@ function parseNestedSelectable(
           groupLabel: displayLabel,
           parentData,
           parentSchema,
-          displayFormat: propSchema.display_format,
-          displayComponents: propSchema.display_components,
+          // Check array-level first, then items-level (matches TUI behavior)
+          displayFormat: propSchema.display_format || itemsSchema.display_format,
+          displayComponents: propSchema.display_components || itemsSchema.display_components,
         });
       });
     }

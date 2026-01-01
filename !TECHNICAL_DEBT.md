@@ -107,6 +107,44 @@ Use `dataclasses.asdict()` or similar to automatically serialize all fields, eli
 
 ---
 
+## 2. WebUI ux_nudge Not Yet Implemented
+
+**Date Identified:** 2024-12-31
+**Severity:** Low
+**Status:** Open
+
+### Problem
+
+The `ux_nudge` schema property is defined in types but not used for view selection in WebUI structured select components. Currently:
+- `UxNudge` type exists with values: `"list" | "table" | "cards" | "compact" | "dropdown"`
+- `ux_nudge` property exists in `SchemaProperty` type
+- Schema files can specify `ux_nudge: "table"` (e.g., `music_options_display_schema.json`)
+- But WebUI ignores it - users manually pick between cards/list variants
+
+### Impact
+
+1. **No table view**: When `ux_nudge: "table"` is specified, data still renders as list/cards instead of a proper table
+2. **Manual variant selection**: Users must choose view variant instead of schema driving the optimal display
+3. **Inconsistent with TUI**: TUI may handle ux_nudge differently, causing UX disparity
+
+### Files Affected
+
+- `webui/src/components/workflow/interactions/structured-select/types.ts` - `UxNudge` type defined
+- `webui/src/components/workflow/interactions/structured-select/index.ts` - Variant selection logic
+- `webui/src/components/workflow/interactions/StructuredSelectInteraction.tsx` - Component that uses variants
+
+### Suggested Fix
+
+1. **Add table view component**: Create `StructuredSelectTableControlled.tsx` that renders items in an HTML table using `display_components` as column headers
+2. **Auto-select variant from ux_nudge**: When `ux_nudge` is specified in schema, use it to auto-select the appropriate variant:
+   - `"table"` → StructuredSelectTableControlled
+   - `"cards"` → StructuredSelectCardsControlled
+   - `"list"` → StructuredSelectListControlled
+   - `"compact"` / `"dropdown"` → Future components
+3. **Allow override**: Let users override the auto-selected variant if needed
+
+---
+
 ## Template for New Issues
 
 ```markdown

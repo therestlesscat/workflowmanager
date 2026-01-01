@@ -177,6 +177,30 @@ export interface WorkflowStatusResponse {
 }
 
 // =============================================================================
+// Version Diff Models
+// =============================================================================
+
+export interface VersionDiffChange {
+  type: "changed" | "added" | "removed";
+  path: string;
+  old_value?: unknown;
+  new_value?: unknown;
+}
+
+export interface VersionDiff {
+  has_changes: boolean;
+  summary: string;
+  changes: VersionDiffChange[];
+}
+
+export interface VersionConfirmationResult {
+  requires_confirmation: boolean;
+  version_diff?: VersionDiff;
+  old_hash?: string;
+  new_hash?: string;
+}
+
+// =============================================================================
 // SSE Event Models
 // =============================================================================
 

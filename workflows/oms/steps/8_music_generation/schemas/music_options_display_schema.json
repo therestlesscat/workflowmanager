@@ -1,45 +1,27 @@
 {
   "type": "array",
   "selectable": true,
+  "display_label": "Music Options",
+  "display_format": "{{ name.ljust(22)[:22] }} | {{ '%3d' % bpm }} BPM | {{ key.ljust(10)[:10] }} | {{ (mood | join(', ')).ljust(28)[:28] }} | {{ energy.ljust(18)[:18] }}\n     {{ description }}\n     Instruments: {{ instruments | join(', ') }}",
+  "ux_nudge": "table",
+  "display_components": [
+    { "field": "name", "display_label": "Style" },
+    { "field": "bpm", "display_label": "BPM" },
+    { "field": "key", "display_label": "Key" },
+    { "display_label": "Mood", "display_format": "{{ mood | join(', ') }}" },
+    { "field": "energy", "display_label": "Energy" },
+    { "display_label": "Instruments", "display_format": "{{ instruments | join(', ') }}" }
+  ],
   "items": {
     "type": "object",
-    "display_format": "{{ name.ljust(22)[:22] }} | {{ '%3d' % bpm }} BPM | {{ key.ljust(10)[:10] }} | {{ (mood | join(', ')).ljust(28)[:28] }} | {{ energy.ljust(18)[:18] }}\n     {{ description }}\n     Instruments: {{ instruments | join(', ') }}",
     "properties": {
-      "name": {
-        "type": "string",
-        "display": true,
-        "display_label": "Music Style"
-      },
-      "description": {
-        "type": "string",
-        "display": true,
-        "display_label": "Description"
-      },
-      "bpm": {
-        "type": "integer",
-        "display": true,
-        "display_label": "BPM"
-      },
-      "key": {
-        "type": "string",
-        "display": true,
-        "display_label": "Key"
-      },
-      "instruments": {
-        "type": "array",
-        "display": true,
-        "display_label": "Instruments"
-      },
-      "mood": {
-        "type": "array",
-        "display": true,
-        "display_label": "Mood"
-      },
-      "energy": {
-        "type": "string",
-        "display": true,
-        "display_label": "Energy"
-      }
+      "name": { "type": "string" },
+      "description": { "type": "string" },
+      "bpm": { "type": "integer" },
+      "key": { "type": "string" },
+      "instruments": { "type": "array" },
+      "mood": { "type": "array" },
+      "energy": { "type": "string" }
     }
   }
 }

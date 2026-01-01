@@ -3,14 +3,23 @@
  * This is the main hook components should use for workflow execution.
  */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useWorkflowStore } from "@/lib/workflow-store";
 import type {
   InteractionRequest,
   InteractionResponseData,
   SSEEventType,
   StartWorkflowRequest,
+  VersionDiff,
 } from "@/lib/types";
+
+export interface VersionConfirmationState {
+  pending: boolean;
+  diff?: VersionDiff;
+  oldHash?: string;
+  newHash?: string;
+  request?: StartWorkflowRequest;
+}
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
 
@@ -18,6 +27,11 @@ export function useWorkflowExecution() {
   const store = useWorkflowStore();
   const eventSourceRef = useRef<EventSource | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Version confirmation state
+  const [versionConfirmation, setVersionConfirmation] = useState<VersionConfirmationState>({
+    pending: false,
+  });
 
   const disconnect = useCallback(() => {
     if (eventSourceRef.current) {
@@ -87,53 +101,6 @@ export function useWorkflowExecution() {
   );
 
   /**
-   * Start a new workflow
-   */
-  const startWorkflow = useCallback(
-    async (request: StartWorkflowRequest) => {
-      disconnect();
-      store.reset();
-
-      try {
-        const response = await fetch(`${API_URL}/workflow/start`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(request),
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.detail || `HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        store.startWorkflow(data.workflow_run_id, request.project_name);
-        store.setStatus(data.status);
-
-        if (data.progress) {
-          store.setProgress(data.progress);
-        }
-
-        // If there's an immediate interaction, set it
-        if (data.interaction_request) {
-          store.setCurrentInteraction(data.interaction_request);
-          store.addToInteractionHistory(data.interaction_request);
-        } else if (data.status === "processing") {
-          // Connect to stream for ongoing execution
-          connectToStream(data.workflow_run_id);
-        }
-
-        return data;
-      } catch (error) {
-        store.setError((error as Error).message);
-        throw error;
-      }
-    },
-    [store, disconnect]
-  );
-
-  /**
    * Connect to workflow execution stream
    */
   const connectToStream = useCallback(
@@ -177,6 +144,120 @@ export function useWorkflowExecution() {
     },
     [store, disconnect, handleSSEEvent]
   );
+
+  /**
+   * Start a new workflow
+   */
+  const startWorkflow = useCallback(
+    async (request: StartWorkflowRequest) => {
+      disconnect();
+      store.reset();
+      setVersionConfirmation({ pending: false });
+
+      try {
+        const response = await fetch(`${API_URL}/workflow/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(request),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.detail || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Check if version confirmation is required
+        if (data.result?.requires_confirmation) {
+          setVersionConfirmation({
+            pending: true,
+            diff: data.result.version_diff,
+            oldHash: data.result.old_hash,
+            newHash: data.result.new_hash,
+            request,
+          });
+          return data;
+        }
+
+        store.startWorkflow(data.workflow_run_id, request.project_name);
+        store.setStatus(data.status);
+
+        if (data.progress) {
+          store.setProgress(data.progress);
+        }
+
+        // If there's an immediate interaction, set it
+        if (data.interaction_request) {
+          store.setCurrentInteraction(data.interaction_request);
+          store.addToInteractionHistory(data.interaction_request);
+        } else if (data.status === "processing") {
+          // Connect to stream for ongoing execution
+          connectToStream(data.workflow_run_id);
+        }
+
+        return data;
+      } catch (error) {
+        store.setError((error as Error).message);
+        throw error;
+      }
+    },
+    [store, disconnect]
+  );
+
+  /**
+   * Confirm version change and start workflow
+   */
+  const confirmVersionAndStart = useCallback(async () => {
+    if (!versionConfirmation.request) {
+      throw new Error("No pending version confirmation");
+    }
+
+    const request = versionConfirmation.request;
+    setVersionConfirmation({ pending: false });
+
+    try {
+      const response = await fetch(`${API_URL}/workflow/start/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(request),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      store.startWorkflow(data.workflow_run_id, request.project_name);
+      store.setStatus(data.status);
+
+      if (data.progress) {
+        store.setProgress(data.progress);
+      }
+
+      if (data.interaction_request) {
+        store.setCurrentInteraction(data.interaction_request);
+        store.addToInteractionHistory(data.interaction_request);
+      } else if (data.status === "processing") {
+        connectToStream(data.workflow_run_id);
+      }
+
+      return data;
+    } catch (error) {
+      store.setError((error as Error).message);
+      throw error;
+    }
+  }, [versionConfirmation, store, connectToStream]);
+
+  /**
+   * Cancel version confirmation
+   */
+  const cancelVersionConfirmation = useCallback(() => {
+    setVersionConfirmation({ pending: false });
+  }, []);
 
   /**
    * Respond to current interaction and continue execution
@@ -316,6 +397,9 @@ export function useWorkflowExecution() {
     moduleOutputs: store.moduleOutputs,
     events: store.events,
 
+    // Version confirmation state
+    versionConfirmation,
+
     // Actions
     startWorkflow,
     resumeWorkflow,
@@ -324,5 +408,9 @@ export function useWorkflowExecution() {
     disconnect,
     reset: store.reset,
     clearEvents: store.clearEvents,
+
+    // Version confirmation actions
+    confirmVersionAndStart,
+    cancelVersionConfirmation,
   };
 }

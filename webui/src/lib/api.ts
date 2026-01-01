@@ -127,6 +127,17 @@ class ApiClient {
     });
   }
 
+  /**
+   * Confirm and start a workflow after version change was detected.
+   * Called after startWorkflow returns requires_confirmation=true.
+   */
+  async confirmWorkflowStart(request: StartWorkflowRequest): Promise<WorkflowResponse> {
+    return this.request<WorkflowResponse>("/workflow/start/confirm", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
   async getStatus(workflowRunId: string): Promise<WorkflowStatusResponse> {
     return this.request<WorkflowStatusResponse>(
       `/workflow/${workflowRunId}/status`
