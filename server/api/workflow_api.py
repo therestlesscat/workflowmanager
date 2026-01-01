@@ -398,7 +398,7 @@ async def confirm_workflow_start(
     if 'anthropic_api_key' in ai_config:
         os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
 
-    # Force new workflow with confirmed version
+    # Resume workflow with confirmed version
     result = await asyncio.to_thread(
         processor.start_workflow,
         project_name=request.project_name,
@@ -408,7 +408,7 @@ async def confirm_workflow_start(
         source_type=source_type,
         user_id=user_id,
         ai_config=ai_config,
-        force_new=True  # Force new since version changed
+        force_new=request.force_new  # Use client's preference
     )
 
     elapsed_ms = (time.time() - start_time) * 1000
