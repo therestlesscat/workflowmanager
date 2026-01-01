@@ -104,6 +104,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_def = resolved_workflow
 
         # Check for existing workflow
+        version_changed = False
         if force_new:
             existing = self.db.get_workflow_by_project(user_id, project_name, workflow_template_name)
             if existing:
@@ -119,7 +120,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     user_id=user_id
                 )
             else:
-                workflow_run_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
+                workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow(
                     project_name=project_name,
                     user_id=user_id,
                     workflow_template_name=workflow_template_name,
@@ -127,7 +128,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     resolved_workflow=workflow_def
                 )
         else:
-            workflow_run_id, is_new, workflow_template_id = self.db.get_or_create_workflow(
+            workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow(
                 project_name=project_name,
                 user_id=user_id,
                 workflow_template_name=workflow_template_name,
@@ -165,10 +166,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         self.logger.info(f"[RESUME] Position: current_step={position.get('current_step')}, "
                         f"completed_steps={position.get('completed_steps')}, "
                         f"current_module_index={position.get('current_module_index')}, "
-                        f"has_pending_interaction={position['pending_interaction'] is not None}")
+                        f"has_pending_interaction={position['pending_interaction'] is not None}, "
+                        f"version_changed={version_changed}")
 
-        if position['pending_interaction']:
-            # There's a pending interaction - return it
+        if position['pending_interaction'] and not version_changed:
+            # There's a pending interaction and version hasn't changed - return it
             self.logger.info(f"[RESUME] Returning pending interaction")
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -180,7 +182,10 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 progress=self._build_progress(workflow_def, position)
             )
 
-        self.logger.info(f"[RESUME] No pending interaction, executing from position")
+        if version_changed and position['pending_interaction']:
+            self.logger.info(f"[RESUME] Version changed with pending interaction - re-executing to use new schema")
+
+        self.logger.info(f"[RESUME] Executing from position")
         # Execute workflow from current position
         return self._execute_from_position(
             workflow_run_id=workflow_run_id,

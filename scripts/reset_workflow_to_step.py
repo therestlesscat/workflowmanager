@@ -1656,7 +1656,7 @@ Examples:
     workflow_run_id = workflow["workflow_run_id"]
     workflow_status = workflow.get("status", "unknown")
     workflow_project_name = workflow.get("project_name", "N/A")
-    version_id = workflow.get("current_version_id")
+    version_id = workflow.get("current_workflow_version_id")
 
     print(f"\nSelected workflow: {workflow_run_id}")
     print(f"Project name: {workflow_project_name}")

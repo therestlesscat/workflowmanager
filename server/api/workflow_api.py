@@ -1170,7 +1170,7 @@ async def get_all_workflows(
         # Get display fields from workflow config (stored in workflow_versions)
         display_fields = []
         layout = []
-        version_id = wf.get("current_version_id")
+        version_id = wf.get("current_workflow_version_id")
 
         if version_id:
             try:

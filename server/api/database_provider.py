@@ -402,7 +402,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         workflow_template_name: str,
         content_hash: str = None,
         resolved_workflow: Dict[str, Any] = None
-    ) -> tuple[str, bool, str]:
+    ) -> tuple[str, bool, str, bool]:
         """
         Get existing workflow for project or create new one.
 
@@ -414,7 +414,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
 
         Returns:
-            Tuple of (workflow_run_id, is_new, workflow_template_id)
+            Tuple of (workflow_run_id, is_new, workflow_template_id, version_changed)
+            - version_changed: True if an existing workflow's version was updated
 
         Note: Unique key is (user_id, workflow_template_name, project_name)
         """
@@ -431,8 +432,11 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         template_id = None
         version_id = None
+        version_changed = False
 
         if existing:
+            old_version_id = existing.get("current_workflow_version_id")
+
             # Get or create version if we have content hash
             if content_hash:
                 version_id, template_id, is_new_version = self.get_or_create_workflow_version(
@@ -442,14 +446,18 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                     workflow_template_name=workflow_template_name,
                     user_id=user_id
                 )
+
+                # Check if version changed
+                version_changed = old_version_id != version_id
+
                 self.workflow_runs.update_one(
                     {"workflow_run_id": existing["workflow_run_id"]},
                     {"$set": {
-                        "current_version_id": version_id
+                        "current_workflow_version_id": version_id
                     }}
                 )
-                logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_run_id']}, version_id={version_id}")
-            return existing["workflow_run_id"], False, template_id
+                logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_run_id']}, version_id={version_id}, version_changed={version_changed}")
+            return existing["workflow_run_id"], False, template_id, version_changed
 
         # Get or create workflow version (which also creates template if needed)
         if content_hash:
@@ -483,7 +491,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "workflow_template_name": workflow_template_name,
             "workflow_template_id": template_id,
             "initial_version_id": version_id,
-            "current_version_id": version_id,
+            "current_workflow_version_id": version_id,
             "current_branch_id": branch_id,
             "status": "created",
             "created_at": datetime.utcnow(),
@@ -503,7 +511,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             workflow_version_id=version_id
         )
 
-        return workflow_run_id, True, template_id
+        return workflow_run_id, True, template_id, False  # New workflow, no version change
 
     def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID"""
@@ -583,7 +591,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             step_id: Step identifier
             module_name: Module name
             branch_id: Branch ID (if None, uses workflow's current_branch_id)
-            workflow_version_id: Version ID (if None, uses workflow's current_version_id)
+            workflow_version_id: Version ID (if None, uses workflow's current_workflow_version_id)
 
         Returns:
             Event ID (UUID v7 for time-sortability)
@@ -600,7 +608,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             branch_id = workflow.get("current_branch_id") if workflow else None
 
         if workflow_version_id is None:
-            workflow_version_id = workflow.get("current_version_id") if workflow else None
+            workflow_version_id = workflow.get("current_workflow_version_id") if workflow else None
 
         event = {
             "event_id": event_id,
@@ -1287,7 +1295,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "created_at": workflow.get("created_at"),
             "updated_at": workflow.get("updated_at"),
             "completed_at": workflow.get("completed_at"),
-            "current_version_id": workflow.get("current_version_id")
+            "current_workflow_version_id": workflow.get("current_workflow_version_id")
         }
 
     def get_active_workflows(self, user_id: str = None) -> List[Dict[str, Any]]:
