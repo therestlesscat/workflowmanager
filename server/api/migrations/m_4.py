@@ -6,8 +6,11 @@ This migration renames the field in workflow_runs collection for clarity.
 
 from pymongo.database import Database
 
+MIGRATION_ID = 4
+DESCRIPTION = "Rename current_version_id to current_workflow_version_id"
 
-def migrate(db: Database) -> None:
+
+def apply(db: Database) -> None:
     """Rename current_version_id to current_workflow_version_id in workflow_runs."""
 
     # Rename the field in all documents that have it
