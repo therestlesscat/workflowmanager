@@ -234,7 +234,7 @@ function SelectableListItem({
 }: SelectableListItemProps) {
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
-  const displayFormat = item.schema.display_format;
+  const displayFormat = item.displayFormat;
 
   return (
     <div

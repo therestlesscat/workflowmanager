@@ -291,8 +291,8 @@ function SelectableItemCard({
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
 
-  // Check if schema has display_format
-  const displayFormat = item.schema.display_format;
+  // Use array-level display_format for rendering items
+  const displayFormat = item.displayFormat;
 
   return (
     <div

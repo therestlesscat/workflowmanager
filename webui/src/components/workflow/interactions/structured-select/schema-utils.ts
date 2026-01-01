@@ -23,6 +23,8 @@ export interface SelectableItem {
   groupLabel: string;
   parentData?: Record<string, unknown>;
   parentSchema?: SchemaProperty;
+  /** Array-level display_format for rendering this item */
+  displayFormat?: string;
 }
 
 export interface SelectableGroup {
@@ -83,6 +85,7 @@ export function parseSchemaData(
         schema: itemsSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
+        displayFormat: schema.display_format,
       }));
 
       groups.push({
@@ -119,6 +122,7 @@ export function parseSchemaData(
         schema: itemSchema,
         groupKey: "_root",
         groupLabel: displayLabel,
+        displayFormat: schema.display_format,
       })
     );
 
@@ -156,6 +160,7 @@ export function parseSchemaData(
           schema: itemsSchema,
           groupKey: key,
           groupLabel: displayLabel,
+          displayFormat: propSchema.display_format,
         }));
 
         groups.push({
@@ -223,6 +228,7 @@ export function parseSchemaData(
             schema: nestedItemsSchema,
             groupKey: `${key}.${nestedKey}`,
             groupLabel: displayLabel,
+            displayFormat: nestedSchema.display_format,
           }));
 
           groups.push({
@@ -320,6 +326,7 @@ function parseNestedSelectable(
           groupLabel: displayLabel,
           parentData,
           parentSchema,
+          displayFormat: propSchema.display_format,
         });
       });
     }
