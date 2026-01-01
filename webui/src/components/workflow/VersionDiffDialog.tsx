@@ -51,7 +51,130 @@ interface VersionDiffDialogProps {
 // Tree Building
 // =============================================================================
 
-function buildTree(changes: VersionDiffChange[]): TreeNode {
+/**
+ * Parse a diff path into parts, handling both dot notation and bracket notation.
+ * Examples:
+ *   "steps[0].name" -> ["steps", "0", "name"]
+ *   "config['key']" -> ["config", "key"]
+ *   "display_components" -> ["display_components"]
+ */
+function parsePath(path: string): string[] {
+  const parts: string[] = [];
+  let current = "";
+  let i = 0;
+
+  while (i < path.length) {
+    const char = path[i];
+
+    if (char === ".") {
+      if (current) {
+        parts.push(current);
+        current = "";
+      }
+      i++;
+    } else if (char === "[") {
+      if (current) {
+        parts.push(current);
+        current = "";
+      }
+      // Find matching ]
+      i++;
+      let bracket = "";
+      while (i < path.length && path[i] !== "]") {
+        // Skip quotes inside brackets
+        if (path[i] === "'" || path[i] === '"') {
+          i++;
+          continue;
+        }
+        bracket += path[i];
+        i++;
+      }
+      if (bracket) {
+        parts.push(bracket);
+      }
+      i++; // Skip ]
+    } else {
+      current += char;
+      i++;
+    }
+  }
+
+  if (current) {
+    parts.push(current);
+  }
+
+  return parts;
+}
+
+/**
+ * Build child nodes from an array or object value for expandable preview.
+ */
+function buildValueChildren(
+  value: unknown,
+  parentPath: string,
+  changeType: "added" | "removed" | "changed"
+): Map<string, TreeNode> {
+  const children = new Map<string, TreeNode>();
+
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => {
+      const key = String(idx);
+      const path = `${parentPath}[${idx}]`;
+      const node: TreeNode = {
+        name: `[${idx}]`,
+        path,
+        children: new Map(),
+        change: {
+          path,
+          type: changeType,
+          old_value: changeType === "removed" ? item : undefined,
+          new_value: changeType === "added" ? item : undefined,
+        },
+      };
+      // Recursively build children for nested objects/arrays
+      if (typeof item === "object" && item !== null) {
+        node.children = buildValueChildren(item, path, changeType);
+      }
+      children.set(key, node);
+    });
+  } else if (typeof value === "object" && value !== null) {
+    for (const [key, item] of Object.entries(value)) {
+      const path = `${parentPath}.${key}`;
+      const node: TreeNode = {
+        name: key,
+        path,
+        children: new Map(),
+        change: {
+          path,
+          type: changeType,
+          old_value: changeType === "removed" ? item : undefined,
+          new_value: changeType === "added" ? item : undefined,
+        },
+      };
+      // Recursively build children for nested objects/arrays
+      if (typeof item === "object" && item !== null) {
+        node.children = buildValueChildren(item, path, changeType);
+      }
+      children.set(key, node);
+    }
+  }
+
+  return children;
+}
+
+/**
+ * Collect all paths in the tree for full expansion.
+ */
+function collectAllPaths(node: TreeNode, paths: Set<string>): void {
+  if (node.path) {
+    paths.add(node.path);
+  }
+  for (const child of node.children.values()) {
+    collectAllPaths(child, paths);
+  }
+}
+
+function buildTree(changes: VersionDiffChange[]): { root: TreeNode; allPaths: Set<string> } {
   const root: TreeNode = {
     name: "root",
     path: "",
@@ -59,22 +182,23 @@ function buildTree(changes: VersionDiffChange[]): TreeNode {
   };
 
   for (const change of changes) {
-    // Split path by dots and brackets, e.g., "steps[0].name" -> ["steps", "0", "name"]
-    const parts = change.path
-      .replace(/\[(\d+)\]/g, ".$1")  // Convert array notation to dot notation
-      .split(".")
-      .filter(Boolean);
+    const parts = parsePath(change.path);
 
     let current = root;
     let currentPath = "";
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
-      currentPath = currentPath ? `${currentPath}.${part}` : part;
+      // Build path with proper notation
+      if (/^\d+$/.test(part)) {
+        currentPath = currentPath ? `${currentPath}[${part}]` : `[${part}]`;
+      } else {
+        currentPath = currentPath ? `${currentPath}.${part}` : part;
+      }
 
       if (!current.children.has(part)) {
         current.children.set(part, {
-          name: part,
+          name: /^\d+$/.test(part) ? `[${part}]` : part,
           path: currentPath,
           children: new Map(),
         });
@@ -85,11 +209,22 @@ function buildTree(changes: VersionDiffChange[]): TreeNode {
       // If this is the last part, attach the change
       if (i === parts.length - 1) {
         current.change = change;
+
+        // Build expandable children for added/removed arrays or objects
+        if (change.type === "added" && typeof change.new_value === "object" && change.new_value !== null) {
+          current.children = buildValueChildren(change.new_value, currentPath, "added");
+        } else if (change.type === "removed" && typeof change.old_value === "object" && change.old_value !== null) {
+          current.children = buildValueChildren(change.old_value, currentPath, "removed");
+        }
       }
     }
   }
 
-  return root;
+  // Collect all paths for full expansion
+  const allPaths = new Set<string>();
+  collectAllPaths(root, allPaths);
+
+  return { root, allPaths };
 }
 
 // =============================================================================
@@ -106,16 +241,16 @@ export function VersionDiffDialog({
   onCancel,
   isLoading = false,
 }: VersionDiffDialogProps) {
-  const [expandedPaths, setExpandedPaths] = useState<Set<string>>(() => {
-    // Auto-expand first two levels
-    const expanded = new Set<string>();
-    for (const change of diff.changes) {
-      const parts = change.path.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
-      if (parts.length > 0) expanded.add(parts[0]);
-      if (parts.length > 1) expanded.add(`${parts[0]}.${parts[1]}`);
-    }
-    return expanded;
-  });
+  // Build tree from changes
+  const { root: tree, allPaths } = useMemo(() => buildTree(diff.changes), [diff.changes]);
+
+  // Expand all paths by default
+  const [expandedPaths, setExpandedPaths] = useState<Set<string>>(() => new Set(allPaths));
+
+  // Update expanded paths when diff changes
+  useMemo(() => {
+    setExpandedPaths(new Set(allPaths));
+  }, [allPaths]);
 
   const togglePath = (path: string) => {
     setExpandedPaths((prev) => {
@@ -128,9 +263,6 @@ export function VersionDiffDialog({
       return next;
     });
   };
-
-  // Build tree from changes
-  const tree = useMemo(() => buildTree(diff.changes), [diff.changes]);
 
   // Group changes by type for summary
   const changesByType = {
@@ -256,7 +388,7 @@ interface TreeNodeItemProps {
 function TreeNodeItem({ node, expandedPaths, onToggle, depth }: TreeNodeItemProps) {
   const hasChildren = node.children.size > 0;
   const isExpanded = expandedPaths.has(node.path);
-  const isLeaf = !hasChildren;
+  const hasChange = !!node.change;
 
   const changeTypeStyles = {
     added: "text-green-600",
@@ -293,10 +425,10 @@ function TreeNodeItem({ node, expandedPaths, onToggle, depth }: TreeNodeItemProp
           )}
         </span>
 
-        {/* Change type indicator for leaf nodes */}
-        {isLeaf && node.change && (
-          <span className={cn("flex-shrink-0", changeTypeStyles[node.change.type])}>
-            {changeTypeIcons[node.change.type]}
+        {/* Change type indicator */}
+        {hasChange && (
+          <span className={cn("flex-shrink-0", changeTypeStyles[node.change!.type])}>
+            {changeTypeIcons[node.change!.type]}
           </span>
         )}
 
@@ -304,15 +436,15 @@ function TreeNodeItem({ node, expandedPaths, onToggle, depth }: TreeNodeItemProp
         <span
           className={cn(
             "text-xs",
-            isLeaf && node.change ? changeTypeStyles[node.change.type] : "text-foreground"
+            hasChange ? changeTypeStyles[node.change!.type] : "text-foreground"
           )}
         >
           {node.name}
         </span>
 
-        {/* Inline value preview for leaf nodes with small values */}
-        {isLeaf && node.change && (
-          <LeafValuePreview change={node.change} />
+        {/* Inline value preview for leaf nodes (no children) */}
+        {!hasChildren && hasChange && (
+          <LeafValuePreview change={node.change!} />
         )}
       </div>
 
