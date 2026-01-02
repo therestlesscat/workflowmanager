@@ -27,13 +27,8 @@ import {
   type SelectableItem,
   type SelectableGroup,
 } from "./schema-utils";
-import {
-  SchemaFields,
-  DisplayComponents,
-  ColorSwatch,
-  formatTimeAgo,
-} from "./schema-renderer";
-import { renderTemplate } from "./template-parser";
+import { ColorSwatch, formatTimeAgo } from "./schema-renderer";
+import { UnifiedItemRenderer } from "./UnifiedItemRenderer";
 
 export function StructuredSelectCardsControlled({
   request,
@@ -238,7 +233,7 @@ function GroupCard({
           {/* Parent item fields (if this group has parent data) */}
           {group.parentData && group.parentSchema && (
             <div className="pb-3 border-b border-border/50">
-              <SchemaFields
+              <UnifiedItemRenderer
                 data={group.parentData}
                 schema={group.parentSchema}
               />
@@ -292,28 +287,6 @@ function SelectableItemCard({
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
 
-  // Rendering priority: displayComponents > displayFormat > SchemaFields
-  const displayComponents = item.displayComponents;
-  const displayFormat = item.displayFormat;
-
-  // Determine what to render for item content
-  const renderContent = () => {
-    // 1. display_components takes precedence
-    if (displayComponents && displayComponents.length > 0) {
-      return <DisplayComponents components={displayComponents} data={item.data} />;
-    }
-    // 2. display_format template
-    if (typeof displayFormat === "string" && displayFormat) {
-      return (
-        <div className="text-sm text-muted-foreground">
-          {renderTemplate(displayFormat, item.data)}
-        </div>
-      );
-    }
-    // 3. Fall back to display:true fields from schema
-    return <SchemaFields data={item.data} schema={item.schema} />;
-  };
-
   return (
     <div
       className={cn(
@@ -352,7 +325,7 @@ function SelectableItemCard({
         </div>
 
         {/* Render item content */}
-        {renderContent()}
+        <UnifiedItemRenderer data={item.data} schema={item.schema} />
 
         {/* Addon metadata */}
         {addon?.last_used && (

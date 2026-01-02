@@ -12,7 +12,7 @@
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import type { SchemaProperty, AddonData, DisplayComponent } from "./types";
+import type { SchemaProperty, AddonData } from "./types";
 import { renderTemplate } from "./template-parser";
 
 interface SchemaFieldsProps {
@@ -84,123 +84,6 @@ export function SchemaFields({
   }
 
   // 4. No rendering guidance - return null (no fallback)
-  return null;
-}
-
-// =============================================================================
-// Display Components Renderer
-// =============================================================================
-
-interface DisplayComponentsProps {
-  /** The display_components array from schema */
-  components: DisplayComponent[];
-  /** The data item to render */
-  data: Record<string, unknown>;
-  /** Additional CSS classes */
-  className?: string;
-}
-
-/**
- * Render display_components - platform-agnostic structured rendering.
- * Takes precedence over display_format when present.
- * See architecture/2025_12_31_DISPLAY_COMPONENTS_SPEC.md
- */
-export function DisplayComponents({
-  components,
-  data,
-  className,
-}: DisplayComponentsProps) {
-  if (!components || components.length === 0) return null;
-
-  return (
-    <div className={cn("space-y-1", className)}>
-      {components.map((component, idx) => (
-        <DisplayComponentItem key={idx} component={component} data={data} />
-      ))}
-    </div>
-  );
-}
-
-interface DisplayComponentItemProps {
-  component: DisplayComponent;
-  data: Record<string, unknown>;
-}
-
-/**
- * Render a single display component.
- */
-function DisplayComponentItem({ component, data }: DisplayComponentItemProps) {
-  const { field, display_label, type, prefix, suffix, display_format } = component;
-
-  // If display_format is present, render template
-  if (display_format) {
-    const rendered = renderTemplate(display_format, data);
-    return (
-      <div className="text-sm">
-        {display_label && (
-          <span className="font-medium text-muted-foreground">{display_label}: </span>
-        )}
-        <span className="text-foreground">{rendered}</span>
-      </div>
-    );
-  }
-
-  // If field is specified, get value from data
-  if (field) {
-    const value = data[field];
-    if (value === null || value === undefined || value === "") return null;
-
-    const displayValue = `${prefix || ""}${String(value)}${suffix || ""}`;
-    const label = display_label || field;
-
-    // Handle color type
-    if (type === "color" && typeof value === "string") {
-      return (
-        <div className="text-sm flex items-center gap-2">
-          <span className="font-medium text-muted-foreground">{label}:</span>
-          <ColorSwatch color={value} size="sm" />
-          <span className="text-foreground">{value}</span>
-        </div>
-      );
-    }
-
-    // Handle image type
-    if (type === "image" && typeof value === "string") {
-      return (
-        <div className="text-sm">
-          <span className="font-medium text-muted-foreground">{label}: </span>
-          <span className="text-foreground text-xs break-all">{displayValue}</span>
-        </div>
-      );
-    }
-
-    // Handle url type
-    if (type === "url" && typeof value === "string") {
-      return (
-        <div className="text-sm">
-          <span className="font-medium text-muted-foreground">{label}: </span>
-          <a
-            href={value}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline hover:no-underline"
-          >
-            {displayValue}
-          </a>
-        </div>
-      );
-    }
-
-    // Default: plain text
-    return (
-      <div className="text-sm">
-        <span className="font-medium text-muted-foreground">{label}: </span>
-        <span className="text-foreground">{displayValue}</span>
-      </div>
-    );
-  }
-
-  // Neither field nor display_format - invalid component
   return null;
 }
 

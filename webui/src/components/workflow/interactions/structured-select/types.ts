@@ -1,29 +1,41 @@
 /**
  * TypeScript interfaces for schema-based rendering.
  * Mirrors TUI's SchemaRenderMixin data structures.
+ *
+ * NEW ARCHITECTURE (2026-01-01):
+ * - render_as: Explicit rendering type (text, color, url, datetime, number, image)
+ * - nudges: UI enhancements (copy, swatch, external-link, preview, download)
+ * - computed: Virtual fields with display_format templates
+ * - display_order: Sort position for fields
  */
-
-/**
- * Display component definition for platform-agnostic rendering.
- * Used within display_components array to define how fields are rendered.
- */
-export interface DisplayComponent {
-  /** Data field to display (mutually exclusive with display_format for value source) */
-  field?: string;
-  /** Label shown to user */
-  display_label?: string;
-  /** Rendering type hint: color, image, url, or default text */
-  type?: "color" | "image" | "url";
-  /** Text prepended to value */
-  prefix?: string;
-  /** Text appended to value */
-  suffix?: string;
-  /** Jinja2 template for complex rendering (alternative to field) */
-  display_format?: string;
-}
 
 /** UX nudge hints for preferred display mode */
 export type UxNudge = "list" | "table" | "cards" | "compact" | "dropdown";
+
+/** Explicit rendering type for terminal renderers */
+export type RenderAs = "text" | "color" | "url" | "datetime" | "number" | "image";
+
+/** UI enhancement nudges applied to rendered values */
+export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download";
+
+/**
+ * Computed field definition - virtual fields derived from other properties.
+ * Lives in schema.computed alongside schema.properties.
+ */
+export interface ComputedField {
+  /** Whether to display this computed field */
+  display?: boolean;
+  /** Sort position (works across properties + computed) */
+  display_order?: number;
+  /** Human-readable label */
+  display_label?: string;
+  /** Jinja2 template - REQUIRED for computed fields */
+  display_format: string;
+  /** How to render the computed value */
+  render_as?: RenderAs;
+  /** UI enhancements to apply */
+  nudges?: Nudge[];
+}
 
 /**
  * JSON Schema property definition with display hints.
@@ -34,8 +46,14 @@ export interface SchemaProperty {
   display?: boolean;
   display_label?: string;
   display_format?: string;
-  /** Platform-agnostic display components (takes precedence over display_format) */
-  display_components?: DisplayComponent[];
+  /** Sort position for display (works across properties + computed) */
+  display_order?: number;
+  /** Explicit rendering type - REQUIRED for new schemas */
+  render_as?: RenderAs;
+  /** UI enhancements to apply */
+  nudges?: Nudge[];
+  /** Virtual fields derived from other properties */
+  computed?: Record<string, ComputedField>;
   /** UX hint for preferred display mode */
   ux_nudge?: UxNudge;
   highlight?: boolean;
@@ -59,8 +77,36 @@ export interface AddonData {
 }
 
 /**
+ * Displayable field ready for terminal rendering.
+ * Output of collectDisplayableFields(), input to TerminalRenderer.
+ */
+export interface DisplayableField {
+  /** Field key (property name or computed field name) */
+  key: string;
+  /** Human-readable label */
+  label: string;
+  /** Evaluated value (from data or computed template) */
+  value: unknown;
+  /** Schema type for recursion decisions */
+  type?: "string" | "number" | "boolean" | "array" | "object";
+  /** How to render this field */
+  render_as?: RenderAs;
+  /** UI enhancements to apply */
+  nudges?: Nudge[];
+  /** Sort order */
+  display_order?: number;
+  /** Whether this is a computed field */
+  isComputed: boolean;
+  /** Schema for nested recursion (arrays/objects) */
+  schema?: SchemaProperty;
+  /** Highlighting */
+  highlight?: boolean;
+  highlightColor?: string;
+}
+
+/**
+ * @deprecated Use DisplayableField instead.
  * Rendered field ready for display.
- * Output of schema-aware field rendering.
  */
 export interface RenderedField {
   key: string;

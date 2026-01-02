@@ -25,13 +25,8 @@ import {
   type SelectableItem,
   type SelectableGroup,
 } from "./schema-utils";
-import {
-  SchemaFields,
-  DisplayComponents,
-  ColorSwatch,
-  formatTimeAgo,
-} from "./schema-renderer";
-import { renderTemplate } from "./template-parser";
+import { ColorSwatch, formatTimeAgo } from "./schema-renderer";
+import { UnifiedItemRenderer } from "./UnifiedItemRenderer";
 
 export function StructuredSelectListControlled({
   request,
@@ -183,7 +178,7 @@ function GroupSection({
           {/* Show parent fields if available */}
           {group.parentData && group.parentSchema && (
             <div className="mb-3 pl-2 border-l-2 border-muted">
-              <SchemaFields
+              <UnifiedItemRenderer
                 data={group.parentData}
                 schema={group.parentSchema}
               />
@@ -236,36 +231,6 @@ function SelectableListItem({
   const addon = getItemAddon(item.data);
   const label = getItemLabel(item.data);
 
-  // Rendering priority: displayComponents > displayFormat > SchemaFields
-  const displayComponents = item.displayComponents;
-  const displayFormat = item.displayFormat;
-
-  // Determine what to render for item content
-  const renderContent = () => {
-    // 1. display_components takes precedence
-    if (displayComponents && displayComponents.length > 0) {
-      return (
-        <div className="mt-1">
-          <DisplayComponents components={displayComponents} data={item.data} />
-        </div>
-      );
-    }
-    // 2. display_format template
-    if (typeof displayFormat === "string" && displayFormat) {
-      return (
-        <div className="text-sm text-muted-foreground mt-1">
-          {renderTemplate(displayFormat, item.data)}
-        </div>
-      );
-    }
-    // 3. Fall back to display:true fields from schema
-    return (
-      <div className="mt-1">
-        <SchemaFields data={item.data} schema={item.schema} />
-      </div>
-    );
-  };
-
   return (
     <div
       className={cn(
@@ -306,7 +271,7 @@ function SelectableListItem({
         </div>
 
         {/* Render item content */}
-        {renderContent()}
+        <UnifiedItemRenderer data={item.data} schema={item.schema} className="mt-1" />
 
         {/* Addon metadata */}
         {addon?.last_used && (

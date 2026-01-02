@@ -9,7 +9,8 @@
  */
 
 import type { StructuredIndex } from "@/lib/interaction-state";
-import type { SchemaProperty, AddonData, DisplayComponent } from "./types";
+import type { SchemaProperty, AddonData, DisplayableField } from "./types";
+import { renderTemplate } from "./template-parser";
 
 // =============================================================================
 // Interfaces
@@ -23,10 +24,8 @@ export interface SelectableItem {
   groupLabel: string;
   parentData?: Record<string, unknown>;
   parentSchema?: SchemaProperty;
-  /** Jinja2 template for rendering this item */
+  /** Jinja2 template for rendering this item (backwards compat) */
   displayFormat?: string;
-  /** Structured display components for rich rendering (takes precedence when present) */
-  displayComponents?: DisplayComponent[];
 }
 
 export interface SelectableGroup {
@@ -93,7 +92,6 @@ export function parseSchemaData(
         groupLabel: displayLabel,
         // Check array-level first, then items-level (matches TUI behavior)
         displayFormat: schema.display_format || itemsSchema.display_format,
-        displayComponents: schema.display_components || itemsSchema.display_components,
       }));
 
       groups.push({
@@ -132,7 +130,6 @@ export function parseSchemaData(
         groupLabel: displayLabel,
         // Check object-level first, then additionalProperties-level (matches TUI behavior)
         displayFormat: schema.display_format || itemSchema.display_format,
-        displayComponents: schema.display_components || itemSchema.display_components,
       })
     );
 
@@ -175,7 +172,6 @@ export function parseSchemaData(
           groupLabel: displayLabel,
           // Check array-level first, then items-level (matches TUI behavior)
           displayFormat: propSchema.display_format || itemsSchema.display_format,
-          displayComponents: propSchema.display_components || itemsSchema.display_components,
         }));
 
         groups.push({
@@ -248,7 +244,6 @@ export function parseSchemaData(
             groupLabel: displayLabel,
             // Check array-level first, then items-level (matches TUI behavior)
             displayFormat: nestedSchema.display_format || nestedItemsSchema.display_format,
-            displayComponents: nestedSchema.display_components || nestedItemsSchema.display_components,
           }));
 
           groups.push({
@@ -351,7 +346,6 @@ function parseNestedSelectable(
           parentSchema,
           // Check array-level first, then items-level (matches TUI behavior)
           displayFormat: propSchema.display_format || itemsSchema.display_format,
-          displayComponents: propSchema.display_components || itemsSchema.display_components,
         });
       });
     }
@@ -456,5 +450,91 @@ export function formatTimeAgo(timestamp: string): string {
   }
 }
 
-// Re-export AddonData for backwards compatibility
-export type { AddonData } from "./types";
+// =============================================================================
+// Collect Displayable Fields (NEW ARCHITECTURE)
+// =============================================================================
+
+/**
+ * Collect all displayable fields from a schema and data.
+ * Combines properties (display: true) and computed fields.
+ * Sorts by display_order.
+ *
+ * This is the main function used by UnifiedItemRenderer.
+ */
+export function collectDisplayableFields(
+  schema: SchemaProperty,
+  data: Record<string, unknown>
+): DisplayableField[] {
+  const fields: DisplayableField[] = [];
+
+  // 1. Collect from properties where display: true
+  if (schema.properties) {
+    for (const [key, propSchema] of Object.entries(schema.properties)) {
+      if (propSchema.display !== true) continue;
+
+      // Skip selectable arrays (they're handled separately)
+      if (propSchema.type === "array" && propSchema.selectable) continue;
+
+      const value = data[key];
+      // Skip null/undefined/empty values
+      if (value === null || value === undefined || value === "") continue;
+
+      fields.push({
+        key,
+        label: propSchema.display_label ?? key,
+        value,
+        type: propSchema.type,
+        render_as: propSchema.render_as,
+        nudges: propSchema.nudges,
+        display_order: propSchema.display_order,
+        isComputed: false,
+        schema: propSchema,
+        highlight: propSchema.highlight,
+        highlightColor: propSchema.highlight_color,
+      });
+    }
+  }
+
+  // 2. Collect from computed fields
+  if (schema.computed) {
+    for (const [key, computedDef] of Object.entries(schema.computed)) {
+      if (computedDef.display !== true) continue;
+
+      // Evaluate the template
+      let value: string;
+      try {
+        value = renderTemplate(computedDef.display_format, data);
+      } catch (err) {
+        console.warn(`Failed to evaluate computed field "${key}":`, err);
+        value = `[Error: ${err instanceof Error ? err.message : "template failed"}]`;
+      }
+
+      // Skip empty computed values
+      if (!value || value.trim() === "") continue;
+
+      fields.push({
+        key,
+        label: computedDef.display_label ?? key,
+        value,
+        type: "string", // Computed fields are always rendered as strings
+        render_as: computedDef.render_as,
+        nudges: computedDef.nudges,
+        display_order: computedDef.display_order,
+        isComputed: true,
+        highlight: false, // Computed fields don't support highlight
+      });
+    }
+  }
+
+  // 3. Sort by display_order (undefined sorts last)
+  fields.sort((a, b) => {
+    const orderA = a.display_order ?? 999;
+    const orderB = b.display_order ?? 999;
+    return orderA - orderB;
+  });
+
+  return fields;
+}
+
+// Re-export types for backwards compatibility
+export type { AddonData, DisplayableField } from "./types";
