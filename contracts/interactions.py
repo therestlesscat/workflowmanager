@@ -16,8 +16,6 @@ from enum import Enum
 class InteractionType(Enum):
     """Types of user interactions that modules can request"""
     TEXT_INPUT = "text_input"
-    CONFIRM = "confirm"
-    SELECT_FROM_LIST = "select_from_list"
     SELECT_FROM_STRUCTURED = "select_from_structured"
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
@@ -52,7 +50,7 @@ class InteractionRequest:
     prompt: str = ""
     description: str = ""
 
-    # For SELECT_FROM_LIST / SELECT_FROM_STRUCTURED
+    # For SELECT_FROM_STRUCTURED
     options: List[SelectOption] = field(default_factory=list)
     min_selections: int = 1
     max_selections: int = 1

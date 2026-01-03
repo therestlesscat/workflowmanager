@@ -54,7 +54,7 @@ class WorkflowStreamingMixin:
 
         # Check for pending interaction first
         position = self.db.get_workflow_position(workflow_run_id)
-        if position.get('has_pending_interaction'):
+        if position.get('pending_interaction'):
             # Return the pending interaction
             last_interaction = self.db.get_latest_event(
                 workflow_run_id=workflow_run_id,

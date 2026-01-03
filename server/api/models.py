@@ -26,8 +26,6 @@ class WorkflowStatus(str, Enum):
 class ApiInteractionType(str, Enum):
     """Types of user interactions (Pydantic version for API serialization)"""
     TEXT_INPUT = "text_input"
-    CONFIRM = "confirm"
-    SELECT_FROM_LIST = "select_from_list"
     SELECT_FROM_STRUCTURED = "select_from_structured"
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
