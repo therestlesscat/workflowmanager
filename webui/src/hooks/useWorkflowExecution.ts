@@ -1,6 +1,13 @@
 /**
  * High-level hook that integrates SSE streaming with the workflow store.
  * This is the main hook components should use for workflow execution.
+ *
+ * IMPORTANT: This hook carefully separates state values from action functions.
+ * - State values: Change when store updates, cause re-renders
+ * - Actions: STABLE references that never change (safe for useCallback deps)
+ *
+ * This separation prevents infinite loops when callbacks are used in useEffect
+ * dependency arrays.
  */
 
 import { useCallback, useRef, useState } from "react";
@@ -23,15 +30,69 @@ export interface VersionConfirmationState {
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
 
+// Selector for stable action functions only (never changes)
+const selectActions = (state: ReturnType<typeof useWorkflowStore.getState>) => ({
+  startWorkflow: state.startWorkflow,
+  setStatus: state.setStatus,
+  setProgress: state.setProgress,
+  setError: state.setError,
+  reset: state.reset,
+  setCurrentInteraction: state.setCurrentInteraction,
+  addToInteractionHistory: state.addToInteractionHistory,
+  setConnected: state.setConnected,
+  setProcessing: state.setProcessing,
+  updateProgress: state.updateProgress,
+  setModuleOutputs: state.setModuleOutputs,
+  addEvent: state.addEvent,
+  clearEvents: state.clearEvents,
+});
+
 export function useWorkflowExecution() {
-  const store = useWorkflowStore();
+  // ==========================================================================
+  // Store State (reactive - changes trigger re-renders)
+  // ==========================================================================
+  const workflowRunId = useWorkflowStore((state) => state.workflowRunId);
+  const projectName = useWorkflowStore((state) => state.projectName);
+  const status = useWorkflowStore((state) => state.status);
+  const progress = useWorkflowStore((state) => state.progress);
+  const error = useWorkflowStore((state) => state.error);
+  const currentInteraction = useWorkflowStore((state) => state.currentInteraction);
+  const interactionHistory = useWorkflowStore((state) => state.interactionHistory);
+  const isConnected = useWorkflowStore((state) => state.isConnected);
+  const isProcessing = useWorkflowStore((state) => state.isProcessing);
+  const elapsedMs = useWorkflowStore((state) => state.elapsedMs);
+  const lastMessage = useWorkflowStore((state) => state.lastMessage);
+  const moduleOutputs = useWorkflowStore((state) => state.moduleOutputs);
+  const events = useWorkflowStore((state) => state.events);
+
+  // ==========================================================================
+  // Store Actions (STABLE - never changes, safe for useCallback dependencies)
+  // ==========================================================================
+  const actions = useWorkflowStore(selectActions);
+
+  // ==========================================================================
+  // Refs and Local State
+  // ==========================================================================
   const eventSourceRef = useRef<EventSource | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // We need refs to access current state values in callbacks without adding
+  // them as dependencies (which would make the callbacks unstable)
+  const workflowRunIdRef = useRef(workflowRunId);
+  const currentInteractionRef = useRef(currentInteraction);
+
+  // Keep refs in sync with state
+  workflowRunIdRef.current = workflowRunId;
+  currentInteractionRef.current = currentInteraction;
 
   // Version confirmation state
   const [versionConfirmation, setVersionConfirmation] = useState<VersionConfirmationState>({
     pending: false,
   });
+
+  // ==========================================================================
+  // Stable Callbacks (dependencies are only stable refs and actions)
+  // ==========================================================================
 
   const disconnect = useCallback(() => {
     if (eventSourceRef.current) {
@@ -42,8 +103,8 @@ export function useWorkflowExecution() {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
-    store.setConnected(false);
-  }, [store]);
+    actions.setConnected(false);
+  }, [actions]);
 
   const handleSSEEvent = useCallback(
     (eventType: SSEEventType, data: Record<string, unknown>) => {
@@ -51,19 +112,17 @@ export function useWorkflowExecution() {
       if (eventType !== "progress") {
         console.log(`[SSE] Received event: ${eventType}`, data);
       }
-      store.addEvent(eventType, data);
+      actions.addEvent(eventType, data);
 
       switch (eventType) {
         case "started":
-          store.setStatus("processing");
-          store.setProcessing(true);
-          // Clear interaction only after server confirms it's processing
-          // This ensures we don't lose state if the request fails
-          store.setCurrentInteraction(null);
+          actions.setStatus("processing");
+          actions.setProcessing(true);
+          actions.setCurrentInteraction(null);
           break;
 
         case "progress":
-          store.updateProgress(
+          actions.updateProgress(
             (data.elapsed_ms as number) || 0,
             data.message as string | undefined
           );
@@ -71,51 +130,47 @@ export function useWorkflowExecution() {
 
         case "interaction":
           console.log("[SSE] Setting new interaction:", data);
-          store.setStatus("awaiting_input");
-          store.setCurrentInteraction(data as unknown as InteractionRequest);
-          store.addToInteractionHistory(data as unknown as InteractionRequest);
+          actions.setStatus("awaiting_input");
+          actions.setCurrentInteraction(data as unknown as InteractionRequest);
+          actions.addToInteractionHistory(data as unknown as InteractionRequest);
           break;
 
         case "complete":
-          store.setStatus("completed");
-          store.setProcessing(false);
-          store.setCurrentInteraction(null);
-          // Update module outputs if provided
+          actions.setStatus("completed");
+          actions.setProcessing(false);
+          actions.setCurrentInteraction(null);
           if (data && typeof data === "object") {
-            store.setModuleOutputs(data);
+            actions.setModuleOutputs(data);
           }
           disconnect();
           break;
 
         case "error":
-          store.setStatus("error");
-          store.setError((data.message as string) || "Unknown error");
+          actions.setStatus("error");
+          actions.setError((data.message as string) || "Unknown error");
           disconnect();
           break;
 
         case "cancelled":
-          store.setError("Workflow cancelled");
-          store.setProcessing(false);
+          actions.setError("Workflow cancelled");
+          actions.setProcessing(false);
           disconnect();
           break;
       }
     },
-    [store, disconnect]
+    [actions, disconnect]
   );
 
-  /**
-   * Connect to workflow execution stream
-   */
   const connectToStream = useCallback(
-    (workflowRunId: string) => {
+    (streamWorkflowRunId: string) => {
       disconnect();
 
-      const url = `${API_URL}/workflow/${workflowRunId}/stream`;
+      const url = `${API_URL}/workflow/${streamWorkflowRunId}/stream`;
       const eventSource = new EventSource(url, { withCredentials: true });
       eventSourceRef.current = eventSource;
 
       eventSource.onopen = () => {
-        store.setConnected(true);
+        actions.setConnected(true);
       };
 
       const eventTypes: SSEEventType[] = [
@@ -140,12 +195,12 @@ export function useWorkflowExecution() {
 
       eventSource.onerror = (event) => {
         console.error("[SSE] Connection error:", event);
-        store.setConnected(false);
-        store.setError("SSE connection lost. Please try again.");
+        actions.setConnected(false);
+        actions.setError("SSE connection lost. Please try again.");
         disconnect();
       };
     },
-    [store, disconnect, handleSSEEvent]
+    [actions, disconnect, handleSSEEvent]
   );
 
   /**
@@ -154,7 +209,7 @@ export function useWorkflowExecution() {
   const startWorkflow = useCallback(
     async (request: StartWorkflowRequest) => {
       disconnect();
-      store.reset();
+      actions.reset();
       setVersionConfirmation({ pending: false });
 
       try {
@@ -184,29 +239,28 @@ export function useWorkflowExecution() {
           return data;
         }
 
-        store.startWorkflow(data.workflow_run_id, request.project_name);
-        store.setStatus(data.status);
+        actions.startWorkflow(data.workflow_run_id, request.project_name);
+        actions.setStatus(data.status);
 
         if (data.progress) {
-          store.setProgress(data.progress);
+          actions.setProgress(data.progress);
         }
 
         // If there's an immediate interaction, set it
         if (data.interaction_request) {
-          store.setCurrentInteraction(data.interaction_request);
-          store.addToInteractionHistory(data.interaction_request);
+          actions.setCurrentInteraction(data.interaction_request);
+          actions.addToInteractionHistory(data.interaction_request);
         } else if (data.status === "processing") {
-          // Connect to stream for ongoing execution
           connectToStream(data.workflow_run_id);
         }
 
         return data;
       } catch (error) {
-        store.setError((error as Error).message);
+        actions.setError((error as Error).message);
         throw error;
       }
     },
-    [store, disconnect]
+    [actions, disconnect, connectToStream]
   );
 
   /**
@@ -234,26 +288,26 @@ export function useWorkflowExecution() {
       }
 
       const data = await response.json();
-      store.startWorkflow(data.workflow_run_id, request.project_name);
-      store.setStatus(data.status);
+      actions.startWorkflow(data.workflow_run_id, request.project_name);
+      actions.setStatus(data.status);
 
       if (data.progress) {
-        store.setProgress(data.progress);
+        actions.setProgress(data.progress);
       }
 
       if (data.interaction_request) {
-        store.setCurrentInteraction(data.interaction_request);
-        store.addToInteractionHistory(data.interaction_request);
+        actions.setCurrentInteraction(data.interaction_request);
+        actions.addToInteractionHistory(data.interaction_request);
       } else if (data.status === "processing") {
         connectToStream(data.workflow_run_id);
       }
 
       return data;
     } catch (error) {
-      store.setError((error as Error).message);
+      actions.setError((error as Error).message);
       throw error;
     }
-  }, [versionConfirmation, store, connectToStream]);
+  }, [versionConfirmation, actions, connectToStream]);
 
   /**
    * Cancel version confirmation
@@ -267,31 +321,32 @@ export function useWorkflowExecution() {
    */
   const respond = useCallback(
     async (response: InteractionResponseData) => {
-      const { workflowRunId, currentInteraction } = store;
+      // Use refs to get current values without adding them as dependencies
+      const currentWorkflowRunId = workflowRunIdRef.current;
+      const interaction = currentInteractionRef.current;
 
-      if (!workflowRunId || !currentInteraction) {
+      if (!currentWorkflowRunId || !interaction) {
         throw new Error("No active interaction to respond to");
       }
 
       // Keep the interaction until we confirm the request succeeded
-      // This prevents losing state if the request fails
-      const previousInteraction = currentInteraction;
-      store.setProcessing(true);
+      const previousInteraction = interaction;
+      actions.setProcessing(true);
 
-      const url = `${API_URL}/workflow/${workflowRunId}/stream/respond`;
+      const url = `${API_URL}/workflow/${currentWorkflowRunId}/stream/respond`;
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
       try {
-        store.setConnected(true);
+        actions.setConnected(true);
 
         const fetchResponse = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({
-            workflow_run_id: workflowRunId,
-            interaction_id: currentInteraction.interaction_id,
+            workflow_run_id: currentWorkflowRunId,
+            interaction_id: interaction.interaction_id,
             response,
           }),
           signal: controller.signal,
@@ -334,36 +389,36 @@ export function useWorkflowExecution() {
         }
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
-          store.setError((error as Error).message);
+          actions.setError((error as Error).message);
           // Restore the interaction so user can retry
-          store.setCurrentInteraction(previousInteraction);
-          store.setProcessing(false);
+          actions.setCurrentInteraction(previousInteraction);
+          actions.setProcessing(false);
         }
       } finally {
-        store.setConnected(false);
+        actions.setConnected(false);
       }
     },
-    [store, handleSSEEvent]
+    [actions, handleSSEEvent]
   );
 
   /**
    * Cancel current workflow execution
    */
   const cancel = useCallback(async () => {
-    const { workflowRunId } = store;
-    if (!workflowRunId) return;
+    const currentWorkflowRunId = workflowRunIdRef.current;
+    if (!currentWorkflowRunId) return;
 
     disconnect();
 
     try {
-      await fetch(`${API_URL}/workflow/${workflowRunId}/cancel`, {
+      await fetch(`${API_URL}/workflow/${currentWorkflowRunId}/cancel`, {
         method: "POST",
         credentials: "include",
       });
     } catch (e) {
       console.error("Failed to cancel workflow", e);
     }
-  }, [store, disconnect]);
+  }, [disconnect]);
 
   /**
    * Resume an existing workflow by connecting to its SSE stream.
@@ -373,44 +428,44 @@ export function useWorkflowExecution() {
    * - If completed/error: emits complete/error event
    */
   const resumeWorkflow = useCallback(
-    (workflowRunId: string, projectName: string) => {
+    (resumeWorkflowRunId: string, resumeProjectName: string) => {
       disconnect();
-      store.reset();
-      store.startWorkflow(workflowRunId, projectName);
-      store.setStatus("processing");
+      actions.reset();
+      actions.startWorkflow(resumeWorkflowRunId, resumeProjectName);
+      actions.setStatus("processing");
       // Connect to stream - it will emit current state (pending interaction or progress)
-      connectToStream(workflowRunId);
+      connectToStream(resumeWorkflowRunId);
     },
-    [store, disconnect, connectToStream]
+    [actions, disconnect, connectToStream]
   );
 
   return {
-    // State (from store)
-    workflowRunId: store.workflowRunId,
-    projectName: store.projectName,
-    status: store.status,
-    progress: store.progress,
-    error: store.error,
-    currentInteraction: store.currentInteraction,
-    interactionHistory: store.interactionHistory,
-    isConnected: store.isConnected,
-    isProcessing: store.isProcessing,
-    elapsedMs: store.elapsedMs,
-    lastMessage: store.lastMessage,
-    moduleOutputs: store.moduleOutputs,
-    events: store.events,
+    // State (from store - reactive)
+    workflowRunId,
+    projectName,
+    status,
+    progress,
+    error,
+    currentInteraction,
+    interactionHistory,
+    isConnected,
+    isProcessing,
+    elapsedMs,
+    lastMessage,
+    moduleOutputs,
+    events,
 
     // Version confirmation state
     versionConfirmation,
 
-    // Actions
+    // Actions (stable callbacks)
     startWorkflow,
     resumeWorkflow,
     respond,
     cancel,
     disconnect,
-    reset: store.reset,
-    clearEvents: store.clearEvents,
+    reset: actions.reset,
+    clearEvents: actions.clearEvents,
 
     // Version confirmation actions
     confirmVersionAndStart,
