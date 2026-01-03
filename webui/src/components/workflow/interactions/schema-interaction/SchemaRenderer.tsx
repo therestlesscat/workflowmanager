@@ -70,14 +70,6 @@ export function SchemaRenderer({
 }: SchemaRendererProps) {
   const schemaType = schema.type;
 
-  // DEBUG: Track SchemaRenderer routing
-  console.log("[SchemaRenderer] Routing", {
-    path: path.join(".") || "root",
-    schemaType,
-    selectable: schema.selectable,
-    dataType: Array.isArray(data) ? "array" : typeof data,
-  });
-
   // ==========================================================================
   // 1. Check selectable FIRST - wrap in SelectableItem
   // ==========================================================================
@@ -93,11 +85,15 @@ export function SchemaRenderer({
       );
     }
 
+    // Create a schema copy WITHOUT selectable to prevent infinite recursion
+    // The child SchemaRenderer renders the actual content (array/object/primitive)
+    const innerSchema = { ...schema, selectable: undefined };
+
     return (
       <SelectableItem path={path} data={data} schema={schema}>
         <SchemaRenderer
           data={data}
-          schema={schema}
+          schema={innerSchema}
           path={path}
           className={className}
         />

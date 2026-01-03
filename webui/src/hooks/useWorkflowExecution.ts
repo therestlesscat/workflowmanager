@@ -12,6 +12,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useWorkflowStore } from "@/lib/workflow-store";
+import { useShallow } from "zustand/react/shallow";
 import type {
   InteractionRequest,
   InteractionResponseData,
@@ -29,23 +30,6 @@ export interface VersionConfirmationState {
 }
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
-
-// Selector for stable action functions only (never changes)
-const selectActions = (state: ReturnType<typeof useWorkflowStore.getState>) => ({
-  startWorkflow: state.startWorkflow,
-  setStatus: state.setStatus,
-  setProgress: state.setProgress,
-  setError: state.setError,
-  reset: state.reset,
-  setCurrentInteraction: state.setCurrentInteraction,
-  addToInteractionHistory: state.addToInteractionHistory,
-  setConnected: state.setConnected,
-  setProcessing: state.setProcessing,
-  updateProgress: state.updateProgress,
-  setModuleOutputs: state.setModuleOutputs,
-  addEvent: state.addEvent,
-  clearEvents: state.clearEvents,
-});
 
 export function useWorkflowExecution() {
   // ==========================================================================
@@ -67,8 +51,26 @@ export function useWorkflowExecution() {
 
   // ==========================================================================
   // Store Actions (STABLE - never changes, safe for useCallback dependencies)
+  // Using useShallow to prevent re-renders when the object reference changes
+  // but the individual action functions remain the same (they are always stable)
   // ==========================================================================
-  const actions = useWorkflowStore(selectActions);
+  const actions = useWorkflowStore(
+    useShallow((state) => ({
+      startWorkflow: state.startWorkflow,
+      setStatus: state.setStatus,
+      setProgress: state.setProgress,
+      setError: state.setError,
+      reset: state.reset,
+      setCurrentInteraction: state.setCurrentInteraction,
+      addToInteractionHistory: state.addToInteractionHistory,
+      setConnected: state.setConnected,
+      setProcessing: state.setProcessing,
+      updateProgress: state.updateProgress,
+      setModuleOutputs: state.setModuleOutputs,
+      addEvent: state.addEvent,
+      clearEvents: state.clearEvents,
+    }))
+  );
 
   // ==========================================================================
   // Refs and Local State
@@ -430,7 +432,11 @@ export function useWorkflowExecution() {
   const resumeWorkflow = useCallback(
     (resumeWorkflowRunId: string, resumeProjectName: string) => {
       disconnect();
-      actions.reset();
+      // NOTE: Do NOT call actions.reset() here!
+      // reset() sets workflowRunId to null, which triggers re-renders and can cause
+      // infinite loops when resumeWorkflow is called from a useEffect that depends on workflowRunId.
+      // startWorkflow() already spreads initialState internally, so it resets everything
+      // while also setting the new workflowRunId atomically.
       actions.startWorkflow(resumeWorkflowRunId, resumeProjectName);
       actions.setStatus("processing");
       // Connect to stream - it will emit current state (pending interaction or progress)
