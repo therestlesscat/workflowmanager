@@ -1,8 +1,8 @@
 {
   "type": "object",
-  "selectable": true,
   "additionalProperties": {
     "type": "object",
+    "selectable": true,
     "properties": {
       "label": {
         "type": "string",

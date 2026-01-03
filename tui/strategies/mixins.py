@@ -430,9 +430,10 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
         if schema_type == 'object':
             properties = schema.get('properties', {})
             additional_props = schema.get('additionalProperties', {})
-            is_root_selectable = schema.get('selectable', False)
+            # Check if additionalProperties itself is selectable (for dynamic key objects)
+            additional_props_selectable = additional_props.get('selectable', False) if isinstance(additional_props, dict) else False
 
-            if is_root_selectable and additional_props and isinstance(data, dict):
+            if additional_props_selectable and isinstance(data, dict):
                 item_schema = additional_props
                 for idx, (key, item_data) in enumerate(data.items()):
                     label = key.replace('_', ' ').title()
