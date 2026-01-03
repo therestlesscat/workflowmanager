@@ -4,9 +4,7 @@
 
 import type { InteractionRequest, InteractionResponseData, SelectOption } from "@/lib/types";
 import type {
-  SelectListState,
   TextInputState,
-  ConfirmState,
   StructuredSelectState,
   ReviewGroupedState,
   FileInputState,
@@ -46,9 +44,7 @@ export interface ControlledInteractionProps<TState> {
 }
 
 // Specific controlled props for each interaction type
-export type ControlledSelectListProps = ControlledInteractionProps<SelectListState>;
 export type ControlledTextInputProps = ControlledInteractionProps<TextInputState>;
-export type ControlledConfirmProps = ControlledInteractionProps<ConfirmState>;
 export type ControlledStructuredSelectProps = ControlledInteractionProps<StructuredSelectState>;
 export type ControlledReviewGroupedProps = ControlledInteractionProps<ReviewGroupedState>;
 export type ControlledFileInputProps = ControlledInteractionProps<FileInputState>;
@@ -83,8 +79,6 @@ export interface ControlledVariant<TState> {
 
 export type InteractionTypeId =
   | "text_input"
-  | "confirm"
-  | "select_from_list"
   | "select_from_structured"
   | "review_grouped"
   | "file_input"

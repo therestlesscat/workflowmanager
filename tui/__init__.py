@@ -35,13 +35,12 @@ from .strategies import (
     SchemaRenderMixin,
     RetryableMixin,
     TextInputStrategy,
-    ConfirmStrategy,
-    SelectFromListStrategy,
     SelectFromStructuredStrategy,
     ReviewGroupedStrategy,
     ResumeChoiceStrategy,
     RetryOptionsStrategy,
     FileInputStrategy,
+    FileDownloadStrategy,
 )
 
 __all__ = [
@@ -70,11 +69,10 @@ __all__ = [
     'SchemaRenderMixin',
     'RetryableMixin',
     'TextInputStrategy',
-    'ConfirmStrategy',
-    'SelectFromListStrategy',
     'SelectFromStructuredStrategy',
     'ReviewGroupedStrategy',
     'ResumeChoiceStrategy',
     'RetryOptionsStrategy',
     'FileInputStrategy',
+    'FileDownloadStrategy',
 ]

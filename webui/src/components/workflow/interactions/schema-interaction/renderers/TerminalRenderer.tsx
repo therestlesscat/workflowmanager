@@ -10,7 +10,6 @@ import { UrlRenderer } from "./UrlRenderer";
 import { DateTimeRenderer } from "./DateTimeRenderer";
 import { NumberRenderer } from "./NumberRenderer";
 import { ImageRenderer } from "./ImageRenderer";
-import { ErrorRenderer } from "./ErrorRenderer";
 
 interface TerminalRendererProps {
   /** Field key */
@@ -28,7 +27,7 @@ interface TerminalRendererProps {
 }
 
 export function TerminalRenderer({
-  fieldKey,
+  fieldKey: _fieldKey,
   value,
   label,
   renderAs,
@@ -106,12 +105,12 @@ export function TerminalRenderer({
       );
 
     default:
-      // Missing or unknown render_as - show error
+      // Default to text rendering - render_as is a suggestion, not requirement
       return (
-        <ErrorRenderer
-          fieldKey={fieldKey}
-          renderAs={renderAs}
-          value={value}
+        <TextRenderer
+          value={stringValue}
+          label={label}
+          nudges={nudges}
           className={className}
         />
       );

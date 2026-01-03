@@ -1,0 +1,76 @@
+/**
+ * TypeScript interfaces for schema-based rendering.
+ *
+ * Schema-driven architecture:
+ * - render_as: Explicit rendering type (text, color, url, datetime, number, image)
+ * - nudges: UI enhancements (copy, swatch, external-link, preview, download)
+ * - computed: Virtual fields with display_format templates
+ * - display_order: Sort position for fields
+ */
+
+/** UX nudge hints for preferred display mode */
+export type UxNudge = "list" | "table" | "cards" | "compact" | "dropdown";
+
+/** Explicit rendering type for terminal renderers */
+export type RenderAs = "text" | "color" | "url" | "datetime" | "number" | "image";
+
+/** UI enhancement nudges applied to rendered values */
+export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download";
+
+/**
+ * Computed field definition - virtual fields derived from other properties.
+ * Lives in schema.computed alongside schema.properties.
+ */
+export interface ComputedField {
+  /** Whether to display this computed field */
+  display?: boolean;
+  /** Sort position (works across properties + computed) */
+  display_order?: number;
+  /** Human-readable label */
+  display_label?: string;
+  /** Jinja2 template - REQUIRED for computed fields */
+  display_format: string;
+  /** How to render the computed value */
+  render_as?: RenderAs;
+  /** UI enhancements to apply */
+  nudges?: Nudge[];
+}
+
+/**
+ * JSON Schema property definition with display hints.
+ * Used throughout the schema rendering system.
+ */
+export interface SchemaProperty {
+  type?: "string" | "number" | "boolean" | "array" | "object";
+  display?: boolean;
+  display_label?: string;
+  display_format?: string;
+  /** Sort position for display (works across properties + computed) */
+  display_order?: number;
+  /** Explicit rendering type - REQUIRED for new schemas */
+  render_as?: RenderAs;
+  /** UI enhancements to apply */
+  nudges?: Nudge[];
+  /** Virtual fields derived from other properties */
+  computed?: Record<string, ComputedField>;
+  /** UX hint for preferred display mode */
+  ux_nudge?: UxNudge;
+  highlight?: boolean;
+  highlight_color?: string;
+  selectable?: boolean;
+  description?: string;
+  items?: SchemaProperty;
+  properties?: Record<string, SchemaProperty>;
+  additionalProperties?: SchemaProperty;
+  enum?: string[];
+}
+
+/**
+ * Addon data embedded in items by the server.
+ * Provides styling hints and usage metadata.
+ */
+export interface AddonData {
+  color?: string;      // Hex color for styling
+  score?: number;      // Compatibility score (0-100)
+  last_used?: string;  // ISO timestamp of last usage
+}
