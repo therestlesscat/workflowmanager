@@ -19,7 +19,10 @@ export type InteractionType =
   | "select_from_structured"
   | "review_grouped"
   | "file_input"
-  | "file_download";
+  | "file_download"
+  // Workflow-level interactions (handled by workflow manager, not modules)
+  | "resume_choice"
+  | "retry_options";
 
 export type MessageLevel =
   | "debug"

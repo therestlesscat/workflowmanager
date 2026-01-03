@@ -135,6 +135,10 @@ export function useWorkflowExecution() {
           actions.setStatus("awaiting_input");
           actions.setCurrentInteraction(data as unknown as InteractionRequest);
           actions.addToInteractionHistory(data as unknown as InteractionRequest);
+          // Interaction is a terminal event (like complete/error/cancelled).
+          // Server closes SSE connection when awaiting input, so disconnect
+          // to prevent EventSource auto-reconnect from interfering with respond().
+          disconnect();
           break;
 
         case "complete":
@@ -423,14 +427,13 @@ export function useWorkflowExecution() {
   }, [disconnect]);
 
   /**
-   * Resume an existing workflow by connecting to its SSE stream.
-   * The stream will emit the current state:
-   * - If awaiting_input: emits the pending interaction
-   * - If processing: emits progress events
-   * - If completed/error: emits complete/error event
+   * Resume an existing workflow by fetching its current state.
+   *
+   * Uses the /resume endpoint to get current state and pending interaction.
+   * Only connects to SSE stream if workflow is actively processing.
    */
   const resumeWorkflow = useCallback(
-    (resumeWorkflowRunId: string, resumeProjectName: string) => {
+    async (resumeWorkflowRunId: string, resumeProjectName: string) => {
       disconnect();
       // NOTE: Do NOT call actions.reset() here!
       // reset() sets workflowRunId to null, which triggers re-renders and can cause
@@ -439,8 +442,44 @@ export function useWorkflowExecution() {
       // while also setting the new workflowRunId atomically.
       actions.startWorkflow(resumeWorkflowRunId, resumeProjectName);
       actions.setStatus("processing");
-      // Connect to stream - it will emit current state (pending interaction or progress)
-      connectToStream(resumeWorkflowRunId);
+
+      try {
+        // Call /resume endpoint - returns same response as /start
+        const response = await fetch(`${API_URL}/workflow/${resumeWorkflowRunId}/resume`, {
+          method: "POST",
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        actions.setStatus(data.status);
+
+        if (data.progress) {
+          actions.setProgress(data.progress);
+        }
+
+        // Handle response same as /start response
+        if (data.status === "awaiting_input" && data.interaction_request) {
+          // Pending interaction - display immediately, no SSE needed
+          actions.setCurrentInteraction(data.interaction_request);
+          actions.addToInteractionHistory(data.interaction_request);
+        } else if (data.status === "processing") {
+          // Only connect to SSE if actively processing
+          connectToStream(resumeWorkflowRunId);
+        } else if (data.status === "completed") {
+          // Workflow already completed
+          if (data.result) {
+            actions.setModuleOutputs(data.result);
+          }
+        } else if (data.status === "error") {
+          actions.setError(data.error || "Workflow failed");
+        }
+      } catch (error) {
+        actions.setError((error as Error).message);
+      }
     },
     [actions, disconnect, connectToStream]
   );

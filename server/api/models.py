@@ -30,6 +30,9 @@ class ApiInteractionType(str, Enum):
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
     FILE_DOWNLOAD = "file_download"
+    # Workflow-level interactions (handled by workflow manager, not modules)
+    RESUME_CHOICE = "resume_choice"
+    RETRY_OPTIONS = "retry_options"
 
 
 # =============================================================================
@@ -57,7 +60,7 @@ class ApiInteractionRequest(BaseModel):
     min_selections: int = 1
     max_selections: int = 1
     allow_custom: bool = False
-    default_selection: Optional[int] = None
+    default_selection: Optional[Union[int, List[int]]] = None
 
     # For structured display
     groups: Dict[str, Any] = Field(default_factory=dict)
@@ -73,6 +76,11 @@ class ApiInteractionRequest(BaseModel):
     yes_label: str = "Yes"
     no_label: str = "No"
     default_confirm: Optional[bool] = None
+
+    # For FILE_INPUT
+    accepted_types: List[str] = Field(default_factory=list)
+    multiple_files: bool = False
+    base_path: str = ""
 
     # Context
     context: Dict[str, Any] = Field(default_factory=dict)
@@ -177,6 +185,16 @@ class RetryRequest(BaseModel):
     workflow_run_id: str
     target_module: str
     feedback: Optional[str] = None
+
+
+class ResumeWorkflowRequest(BaseModel):
+    """
+    Optional request body for resume endpoint.
+
+    Unlike StartWorkflowRequest, this doesn't require workflow content -
+    the server loads stored workflow definition from workflow_versions.
+    """
+    ai_config: Optional[Dict[str, Any]] = None  # Optional override for AI configuration
 
 
 # =============================================================================
