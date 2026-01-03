@@ -837,7 +837,6 @@ def _convert_dict_to_engine_request(data: Dict[str, Any]) -> InteractionRequest:
     type_map = {
         "text_input": InteractionType.TEXT_INPUT,
         "confirm": InteractionType.CONFIRM,
-        "select_from_list": InteractionType.SELECT_FROM_LIST,
         "select_from_structured": InteractionType.SELECT_FROM_STRUCTURED,
         "review_grouped": InteractionType.REVIEW_GROUPED,
         "file_input": InteractionType.FILE_INPUT,

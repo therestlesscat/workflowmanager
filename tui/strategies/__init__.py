@@ -8,8 +8,6 @@ Each strategy encapsulates the rendering and input logic for a specific interact
 from .base import InteractionStrategy
 from .mixins import InputMixin, ColorMixin, SchemaRenderMixin, RetryableMixin
 from .text_input import TextInputStrategy
-from .confirm import ConfirmStrategy
-from .select_list import SelectFromListStrategy
 from .select_structured import SelectFromStructuredStrategy
 from .review_grouped import ReviewGroupedStrategy
 from .resume_choice import ResumeChoiceStrategy
@@ -29,8 +27,6 @@ __all__ = [
 
     # Strategies
     'TextInputStrategy',
-    'ConfirmStrategy',
-    'SelectFromListStrategy',
     'SelectFromStructuredStrategy',
     'ReviewGroupedStrategy',
     'ResumeChoiceStrategy',

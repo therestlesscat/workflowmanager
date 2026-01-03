@@ -27,8 +27,6 @@ from .colors import Colors
 # Import strategies
 from .strategies import (
     TextInputStrategy,
-    ConfirmStrategy,
-    SelectFromListStrategy,
     SelectFromStructuredStrategy,
     ReviewGroupedStrategy,
     ResumeChoiceStrategy,
@@ -70,8 +68,6 @@ class CLIInteractionHandler(InteractionHandler, SchemaRenderMixin, RetryableMixi
         # Initialize strategies
         self._strategies = {
             InteractionType.TEXT_INPUT: TextInputStrategy(self),
-            InteractionType.CONFIRM: ConfirmStrategy(self),
-            InteractionType.SELECT_FROM_LIST: SelectFromListStrategy(self),
             InteractionType.SELECT_FROM_STRUCTURED: SelectFromStructuredStrategy(self),
             InteractionType.REVIEW_GROUPED: ReviewGroupedStrategy(self),
             InteractionType.RESUME_CHOICE: ResumeChoiceStrategy(self),
