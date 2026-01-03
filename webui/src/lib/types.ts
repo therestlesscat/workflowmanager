@@ -16,8 +16,6 @@ export type WorkflowStatus =
 
 export type InteractionType =
   | "text_input"
-  | "confirm"
-  | "select_from_list"
   | "select_from_structured"
   | "review_grouped"
   | "file_input"

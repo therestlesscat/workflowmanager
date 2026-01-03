@@ -47,7 +47,10 @@ export function useWorkflowExecution() {
 
   const handleSSEEvent = useCallback(
     (eventType: SSEEventType, data: Record<string, unknown>) => {
-      console.log(`[SSE] Received event: ${eventType}`, data);
+      // Skip logging progress events (too noisy)
+      if (eventType !== "progress") {
+        console.log(`[SSE] Received event: ${eventType}`, data);
+      }
       store.addEvent(eventType, data);
 
       switch (eventType) {
