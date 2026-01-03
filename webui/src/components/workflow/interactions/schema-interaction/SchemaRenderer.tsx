@@ -127,24 +127,41 @@ export function SchemaRenderer({
   if (schemaType === "object" && typeof data === "object" && data !== null) {
     const dataObj = data as Record<string, unknown>;
     const properties = schema.properties || {};
+    const additionalProps = schema.additionalProperties;
+    const dataKeys = Object.keys(dataObj);
 
-    // Get displayable fields (display: true only)
-    const displayableFields = Object.entries(properties).filter(
-      ([, propSchema]) => propSchema.display === true
-    );
+    // Build list of fields to render by merging properties and additionalProperties
+    // For each key in data: use properties[key] if exists, otherwise use additionalProperties
+    const fieldsToRender: Array<{ key: string; fieldSchema: SchemaProperty }> = [];
 
-    return (
-      <ObjectContainer className={className}>
-        {displayableFields.map(([key, fieldSchema]) => (
-          <SchemaRenderer
-            key={key}
-            data={dataObj[key]}
-            schema={fieldSchema}
-            path={[...path, key]}
-          />
-        ))}
-      </ObjectContainer>
-    );
+    for (const key of dataKeys) {
+      if (properties[key]) {
+        // Explicit property schema
+        if (properties[key].display === true) {
+          fieldsToRender.push({ key, fieldSchema: properties[key] });
+        }
+      } else if (additionalProps && typeof additionalProps === "object") {
+        // Use additionalProperties schema for dynamic keys
+        fieldsToRender.push({ key, fieldSchema: additionalProps as SchemaProperty });
+      }
+    }
+
+    if (fieldsToRender.length > 0) {
+      return (
+        <ObjectContainer className={className}>
+          {fieldsToRender.map(({ key, fieldSchema }) => (
+            <SchemaRenderer
+              key={key}
+              data={dataObj[key]}
+              schema={fieldSchema}
+              path={[...path, key]}
+            />
+          ))}
+        </ObjectContainer>
+      );
+    }
+
+    // No renderable fields - fall through to primitive/error
   }
 
   // ==========================================================================

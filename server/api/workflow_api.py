@@ -901,76 +901,88 @@ async def resume_workflow(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    # 1. Get workflow from database
-    workflow = db.get_workflow(workflow_run_id)
-    if not workflow:
-        raise HTTPException(status_code=404, detail="Workflow not found")
+    try:
+        # 1. Get workflow from database
+        workflow = db.get_workflow(workflow_run_id)
+        if not workflow:
+            raise HTTPException(status_code=404, detail="Workflow not found")
 
-    # 2. Verify user owns this workflow
-    if workflow.get("user_id") != user_id:
-        raise HTTPException(status_code=403, detail="Access denied")
+        # 2. Verify user owns this workflow
+        if workflow.get("user_id") != user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
 
-    # 3. Get stored workflow definition from workflow_versions
-    template_id = workflow.get("workflow_template_id")
-    if not template_id:
-        raise HTTPException(status_code=500, detail="Workflow version not found")
+        # 3. Get stored workflow definition from workflow_versions
+        # Try current_workflow_version_id first (most up-to-date), fall back to workflow_template_id
+        version_id = workflow.get("current_workflow_version_id") or workflow.get("workflow_template_id")
+        if not version_id:
+            logger.error(f"[RESUME] No version ID for workflow {workflow_run_id}. Fields: {list(workflow.keys())}")
+            raise HTTPException(status_code=500, detail="Workflow version not found - no version ID")
 
-    version = db.get_workflow_version_by_id(template_id)
-    if not version:
-        raise HTTPException(status_code=500, detail="Workflow version not found")
+        version = db.get_workflow_version_by_id(version_id)
+        if not version:
+            logger.error(f"[RESUME] Version not found for version_id {version_id}")
+            raise HTTPException(status_code=500, detail="Workflow version not found")
 
-    resolved_workflow = version.get("resolved_workflow", {})
-    steps = resolved_workflow.get("steps", [])
+        resolved_workflow = version.get("resolved_workflow", {})
+        steps = resolved_workflow.get("steps", [])
 
-    # 4. Get current position
-    position = db.get_workflow_position(workflow_run_id)
-    current_status = WorkflowStatus(workflow.get("status", "created"))
+        # 4. Get current position
+        position = db.get_workflow_position(workflow_run_id)
+        current_status = WorkflowStatus(workflow.get("status", "created"))
 
-    # Build progress info
-    progress = WorkflowProgress(
-        current_step=position.get("current_step"),
-        completed_steps=position.get("completed_steps", []),
-        total_steps=len(steps),
-        step_index=len(position.get("completed_steps", []))
-    )
+        # Build progress info
+        progress = WorkflowProgress(
+            current_step=position.get("current_step"),
+            completed_steps=position.get("completed_steps", []),
+            total_steps=len(steps),
+            step_index=len(position.get("completed_steps", []))
+        )
 
-    # 5. Check for pending interaction
-    pending_interaction = position.get("pending_interaction")
-    if pending_interaction:
-        # Return pending interaction directly - Pydantic auto-coerces dict
+        # 5. Check for pending interaction
+        pending_interaction = position.get("pending_interaction")
+        logger.info(f"[RESUME] workflow={workflow_run_id}, status={current_status}, has_pending={pending_interaction is not None}")
+        if pending_interaction:
+            logger.info(f"[RESUME] Returning pending interaction type={pending_interaction.get('interaction_type')}")
+            # Return pending interaction directly - Pydantic auto-coerces dict
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.AWAITING_INPUT,
+                message="Pending interaction",
+                interaction_request=pending_interaction,
+                progress=progress
+            )
+
+        # 6. Handle completed/error states
+        if current_status == WorkflowStatus.COMPLETED:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.COMPLETED,
+                message="Workflow completed",
+                progress=progress
+            )
+
+        if current_status == WorkflowStatus.ERROR:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                message="Workflow in error state",
+                error=workflow.get("error_message"),
+                progress=progress
+            )
+
+        # 7. For processing or created status, client should connect to SSE
         return WorkflowResponse(
             workflow_run_id=workflow_run_id,
-            status=WorkflowStatus.AWAITING_INPUT,
-            message="Pending interaction",
-            interaction_request=pending_interaction,
+            status=current_status,
+            message="Workflow is processing" if current_status == WorkflowStatus.PROCESSING else "Workflow ready",
             progress=progress
         )
 
-    # 6. Handle completed/error states
-    if current_status == WorkflowStatus.COMPLETED:
-        return WorkflowResponse(
-            workflow_run_id=workflow_run_id,
-            status=WorkflowStatus.COMPLETED,
-            message="Workflow completed",
-            progress=progress
-        )
-
-    if current_status == WorkflowStatus.ERROR:
-        return WorkflowResponse(
-            workflow_run_id=workflow_run_id,
-            status=WorkflowStatus.ERROR,
-            message="Workflow in error state",
-            error=workflow.get("error_message"),
-            progress=progress
-        )
-
-    # 7. For processing or created status, client should connect to SSE
-    return WorkflowResponse(
-        workflow_run_id=workflow_run_id,
-        status=current_status,
-        message="Workflow is processing" if current_status == WorkflowStatus.PROCESSING else "Workflow ready",
-        progress=progress
-    )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"[RESUME] Unexpected error resuming workflow {workflow_run_id}")
+        raise HTTPException(status_code=500, detail=f"Failed to resume workflow: {str(e)}")
 
 
 @router.get("/{workflow_run_id}/events", response_model=EventsResponse)

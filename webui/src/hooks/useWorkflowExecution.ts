@@ -434,6 +434,13 @@ export function useWorkflowExecution() {
    */
   const resumeWorkflow = useCallback(
     async (resumeWorkflowRunId: string, resumeProjectName: string) => {
+      // Prevent duplicate resume calls for the same workflow
+      // Update ref immediately to prevent race conditions (before any async operations)
+      if (workflowRunIdRef.current === resumeWorkflowRunId) {
+        return;
+      }
+      workflowRunIdRef.current = resumeWorkflowRunId;
+
       disconnect();
       // NOTE: Do NOT call actions.reset() here!
       // reset() sets workflowRunId to null, which triggers re-renders and can cause
