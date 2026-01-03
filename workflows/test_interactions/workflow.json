@@ -1,0 +1,43 @@
+{
+  "workflow_id": "test_interactions",
+  "name": "Interaction Variants Test Suite",
+  "description": "Test workflow for verifying all interaction types, schema configurations, and UI rendering variants",
+  "version": "1.0",
+  "initial_state": {
+    "workflow_name": "Interaction Variants Test"
+  },
+  "status_display": {
+    "fields": [
+      {
+        "id": "current_step",
+        "label": "Step",
+        "value": "{{ current_step_name }}"
+      }
+    ],
+    "layout": [
+      ["current_step"]
+    ]
+  },
+  "steps": [
+    {
+      "$ref": "steps/1_text_inputs/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/2_structured_select/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/3_review_grouped/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/4_file_interactions/step.json",
+      "type": "json"
+    },
+    {
+      "$ref": "steps/5_retryable/step.json",
+      "type": "json"
+    }
+  ]
+}

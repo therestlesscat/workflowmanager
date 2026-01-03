@@ -1,0 +1,41 @@
+{
+  "type": "array",
+  "selectable": true,
+  "items": {
+    "type": "object",
+    "display_components": [
+      { "field": "font_name", "display_label": "Font" },
+      { "field": "text_color", "type": "color", "display_label": "Text" },
+      { "field": "bg_color", "type": "color", "display_label": "Background" },
+      { "field": "preview_url", "type": "url", "display_label": "Preview" }
+    ],
+    "properties": {
+      "id": {
+        "type": "number"
+      },
+      "font_name": {
+        "type": "string",
+        "display": true,
+        "display_label": "Font Name"
+      },
+      "text_color": {
+        "type": "string",
+        "format": "color",
+        "display": true,
+        "display_label": "Text Color"
+      },
+      "bg_color": {
+        "type": "string",
+        "format": "color",
+        "display": true,
+        "display_label": "Background Color"
+      },
+      "preview_url": {
+        "type": "string",
+        "format": "uri",
+        "display": true,
+        "display_label": "Preview URL"
+      }
+    }
+  }
+}

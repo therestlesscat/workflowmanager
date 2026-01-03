@@ -1,0 +1,186 @@
+{
+  "step_id": "retryable",
+  "name": "Step {step_number}: Retryable Modes",
+  "description": "Test various retry and jump configurations",
+  "modules": [
+    {
+      "module_id": "user.select",
+      "name": "review_continue_only",
+      "inputs": {
+        "prompt": "Review with CONTINUE only (single option, no retry):",
+        "mode": "review",
+        "data": {
+          "content": {
+            "message": "This review has only a continue option",
+            "details": "No retry or jump available - just accept and continue"
+          }
+        },
+        "schema": {
+          "$ref": "schemas/simple_review_schema.json",
+          "type": "json"
+        }
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept and continue"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "continue_only_done": "continue_only_complete"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "review_retry_with_feedback",
+      "inputs": {
+        "prompt": "Review with RETRY option (enabled feedback, can regenerate):",
+        "mode": "review",
+        "data": {
+          "content": {
+            "generated_text": "This is AI-generated content that can be retried",
+            "quality_score": 0.75,
+            "confidence": "medium"
+          }
+        },
+        "schema": {
+          "$ref": "schemas/retry_feedback_schema.json",
+          "type": "json"
+        }
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept quality"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate with feedback",
+            "shortcut": "r",
+            "target_module": "review_retry_with_feedback",
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be improved?",
+              "default_message": "Please improve the quality and confidence of the generated content"
+            }
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "retry_feedback_done": "retry_feedback_complete",
+        "retry_feedback": "retry_feedback_message"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "review_jump_back",
+      "inputs": {
+        "prompt": "Review with JUMP option (can go back to earlier steps):",
+        "mode": "review",
+        "data": {
+          "final_summary": {
+            "steps_completed": 5,
+            "time_elapsed": "15 minutes",
+            "files_created": 2
+          }
+        },
+        "schema": {
+          "$ref": "schemas/jump_back_schema.json",
+          "type": "json"
+        }
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "finish",
+            "mode": "continue",
+            "label": "Finish workflow"
+          },
+          {
+            "id": "jump_text_inputs",
+            "mode": "jump",
+            "label": "Back to Text Inputs",
+            "target_step": "text_inputs",
+            "target_module": "basic_input"
+          },
+          {
+            "id": "jump_select",
+            "mode": "jump",
+            "label": "Back to Structured Select",
+            "target_step": "structured_select",
+            "target_module": "select_flat_array"
+          },
+          {
+            "id": "jump_review",
+            "mode": "jump",
+            "label": "Back to Review Grouped",
+            "target_step": "review_grouped",
+            "target_module": "review_flat_data"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "final_done": "workflow_complete"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "review_all_modes",
+      "inputs": {
+        "prompt": "Review with ALL modes (continue + retry + jump):",
+        "mode": "review",
+        "data": {
+          "complete_test": {
+            "status": "Final review",
+            "note": "This demonstrates all three retryable modes together"
+          }
+        },
+        "schema": {
+          "$ref": "schemas/all_modes_schema.json",
+          "type": "json"
+        }
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "complete",
+            "mode": "continue",
+            "label": "Complete workflow"
+          },
+          {
+            "id": "retry_this",
+            "mode": "retry",
+            "label": "Retry this review",
+            "shortcut": "r",
+            "target_module": "review_all_modes",
+            "feedback": {
+              "enabled": true,
+              "per_group": false,
+              "prompt": "Feedback for retry:"
+            }
+          },
+          {
+            "id": "jump_start",
+            "mode": "jump",
+            "label": "Start over from beginning",
+            "target_step": "text_inputs",
+            "target_module": "basic_input"
+          }
+        ]
+      },
+      "outputs_to_state": {
+        "all_modes_done": "all_modes_complete"
+      }
+    }
+  ]
+}

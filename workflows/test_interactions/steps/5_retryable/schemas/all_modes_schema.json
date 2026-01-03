@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "display_mode": "review",
+  "properties": {
+    "complete_test": {
+      "type": "object",
+      "display": true,
+      "display_label": "Complete Test",
+      "properties": {
+        "status": {
+          "type": "string",
+          "display": true,
+          "display_label": "Status"
+        },
+        "note": {
+          "type": "string",
+          "display": true,
+          "display_label": "Note"
+        }
+      }
+    }
+  }
+}

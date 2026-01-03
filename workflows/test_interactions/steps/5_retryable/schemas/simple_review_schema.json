@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "display_mode": "review",
+  "properties": {
+    "content": {
+      "type": "object",
+      "display": true,
+      "display_label": "Content",
+      "properties": {
+        "message": {
+          "type": "string",
+          "display": true,
+          "display_label": "Message"
+        },
+        "details": {
+          "type": "string",
+          "display": true,
+          "display_label": "Details"
+        }
+      }
+    }
+  }
+}

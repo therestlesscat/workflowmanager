@@ -1,0 +1,172 @@
+{
+  "step_id": "structured_select",
+  "name": "Step {step_number}: Structured Select Variants",
+  "description": "Test various schema configurations for user.select with mode: select",
+  "modules": [
+    {
+      "module_id": "user.select",
+      "name": "select_flat_array",
+      "inputs": {
+        "prompt": "Select from a flat array (simple list):",
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          { "id": 1, "name": "Option A", "description": "First option" },
+          { "id": 2, "name": "Option B", "description": "Second option" },
+          { "id": 3, "name": "Option C", "description": "Third option" }
+        ],
+        "schema": {
+          "$ref": "schemas/flat_array_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "flat_array_indices",
+        "selected_data": "flat_array_selection"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "select_with_display_format",
+      "inputs": {
+        "prompt": "Select with display_format template:",
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          { "id": 1, "name": "Alpha", "value": 100, "status": "active" },
+          { "id": 2, "name": "Beta", "value": 200, "status": "pending" },
+          { "id": 3, "name": "Gamma", "value": 300, "status": "inactive" }
+        ],
+        "schema": {
+          "$ref": "schemas/display_format_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "display_format_indices",
+        "selected_data": "display_format_selection"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "select_with_colors",
+      "inputs": {
+        "prompt": "Select with color swatches (display_components with type: color):",
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          { "id": 1, "name": "Ocean", "primary_color": "#0077BE", "secondary_color": "#00A9CE" },
+          { "id": 2, "name": "Forest", "primary_color": "#228B22", "secondary_color": "#32CD32" },
+          { "id": 3, "name": "Sunset", "primary_color": "#FF4500", "secondary_color": "#FFA500" },
+          { "id": 4, "name": "Night", "primary_color": "#191970", "secondary_color": "#483D8B" }
+        ],
+        "schema": {
+          "$ref": "schemas/color_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "color_indices",
+        "selected_data": "color_selection"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "select_multi",
+      "inputs": {
+        "prompt": "Multi-select (select multiple items):",
+        "mode": "select",
+        "multi_select": true,
+        "data": [
+          { "id": 1, "tag": "urgent", "description": "High priority items" },
+          { "id": 2, "tag": "review", "description": "Needs review" },
+          { "id": 3, "tag": "approved", "description": "Already approved" },
+          { "id": 4, "tag": "archive", "description": "Can be archived" }
+        ],
+        "schema": {
+          "$ref": "schemas/multi_select_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "multi_select_indices",
+        "selected_data": "multi_select_selection"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "select_nested_groups",
+      "inputs": {
+        "prompt": "Select from nested groups (grouped data):",
+        "mode": "select",
+        "multi_select": false,
+        "data": {
+          "fruits": {
+            "category_name": "Fruits",
+            "items": [
+              { "id": 1, "name": "Apple", "color": "Red" },
+              { "id": 2, "name": "Banana", "color": "Yellow" },
+              { "id": 3, "name": "Orange", "color": "Orange" }
+            ]
+          },
+          "vegetables": {
+            "category_name": "Vegetables",
+            "items": [
+              { "id": 4, "name": "Carrot", "color": "Orange" },
+              { "id": 5, "name": "Broccoli", "color": "Green" },
+              { "id": 6, "name": "Tomato", "color": "Red" }
+            ]
+          }
+        },
+        "schema": {
+          "$ref": "schemas/nested_groups_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "nested_groups_indices",
+        "selected_data": "nested_groups_selection"
+      }
+    },
+    {
+      "module_id": "user.select",
+      "name": "select_with_display_components",
+      "inputs": {
+        "prompt": "Select with display_components (structured rendering):",
+        "mode": "select",
+        "multi_select": false,
+        "data": [
+          {
+            "id": 1,
+            "font_name": "Arial Bold",
+            "text_color": "#FFFFFF",
+            "bg_color": "#333333",
+            "preview_url": "https://example.com/font-preview/arial"
+          },
+          {
+            "id": 2,
+            "font_name": "Roboto",
+            "text_color": "#000000",
+            "bg_color": "#F5F5F5",
+            "preview_url": "https://example.com/font-preview/roboto"
+          },
+          {
+            "id": 3,
+            "font_name": "Montserrat",
+            "text_color": "#2C3E50",
+            "bg_color": "#ECF0F1",
+            "preview_url": "https://example.com/font-preview/montserrat"
+          }
+        ],
+        "schema": {
+          "$ref": "schemas/display_components_schema.json",
+          "type": "json"
+        }
+      },
+      "outputs_to_state": {
+        "selected_indices": "display_components_indices",
+        "selected_data": "display_components_selection"
+      }
+    }
+  ]
+}

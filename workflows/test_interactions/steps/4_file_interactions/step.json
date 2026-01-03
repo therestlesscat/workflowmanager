@@ -1,0 +1,80 @@
+{
+  "step_id": "file_interactions",
+  "name": "Step {step_number}: File Interactions",
+  "description": "Test file input and file download (client write) interactions",
+  "modules": [
+    {
+      "module_id": "user.file_input",
+      "name": "file_input_basic",
+      "inputs": {
+        "prompt": "Select any file (basic file input):"
+      },
+      "outputs_to_state": {
+        "value": "file_basic_path",
+        "filename": "file_basic_name"
+      }
+    },
+    {
+      "module_id": "user.file_input",
+      "name": "file_input_with_extensions",
+      "inputs": {
+        "prompt": "Select an image file (with extension filter):",
+        "extensions": [".png", ".jpg", ".jpeg", ".gif", ".webp"]
+      },
+      "outputs_to_state": {
+        "value": "file_image_path",
+        "filename": "file_image_name"
+      }
+    },
+    {
+      "module_id": "io.client_write",
+      "name": "write_text_file",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "content": { "resolver": "server" }
+          }
+        },
+        "content": "Test Interactions Workflow Summary\n=================================\n\nThis file was written by the test_interactions workflow.\n\nText input value: {{ state.text_basic }}\nFlat array selection: {{ state.flat_array_selection.name if state.flat_array_selection else 'None' }}\n\nGenerated at: {{ now() }}",
+        "filename": "test_summary.txt",
+        "destination": "root"
+      },
+      "outputs_to_state": {
+        "file_path": "summary_file_path",
+        "success": "summary_file_success"
+      }
+    },
+    {
+      "module_id": "io.client_write",
+      "name": "write_json_file",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "content": { "resolver": "server" }
+          }
+        },
+        "content": {
+          "workflow": "test_interactions",
+          "selections": {
+            "text_basic": "{{ state.text_basic }}",
+            "flat_array": "{{ state.flat_array_selection }}",
+            "color_selection": "{{ state.color_selection }}"
+          },
+          "file_inputs": {
+            "basic_file": "{{ state.file_basic_name }}",
+            "image_file": "{{ state.file_image_name }}"
+          }
+        },
+        "filename": "test_results.json",
+        "format": "json",
+        "destination": "root"
+      },
+      "outputs_to_state": {
+        "file_path": "results_file_path",
+        "success": "results_file_success"
+      }
+    }
+  ]
+}

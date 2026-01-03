@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "category_name": {
+        "type": "string",
+        "display": true,
+        "display_label": "Category"
+      },
+      "items": {
+        "type": "array",
+        "selectable": true,
+        "items": {
+          "type": "object",
+          "display_format": "{{ name }} ({{ color }})",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string",
+              "display": true,
+              "display_label": "Name"
+            },
+            "color": {
+              "type": "string",
+              "display": true,
+              "display_label": "Color"
+            }
+          }
+        }
+      }
+    }
+  }
+}

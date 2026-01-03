@@ -1,0 +1,71 @@
+{
+  "step_id": "text_inputs",
+  "name": "Step {step_number}: Text Input Variants",
+  "description": "Test various configurations of user.text_input module",
+  "modules": [
+    {
+      "module_id": "user.text_input",
+      "name": "basic_input",
+      "inputs": {
+        "prompt": "Enter any text (basic input, no defaults, required):"
+      },
+      "outputs_to_state": {
+        "value": "text_basic"
+      }
+    },
+    {
+      "module_id": "user.text_input",
+      "name": "input_with_default",
+      "inputs": {
+        "prompt": "Enter text or press Enter for default value:",
+        "default": "This is the default value"
+      },
+      "outputs_to_state": {
+        "value": "text_with_default"
+      }
+    },
+    {
+      "module_id": "user.text_input",
+      "name": "input_allow_empty",
+      "inputs": {
+        "prompt": "Enter text or leave empty (allow_empty: true):",
+        "allow_empty": true
+      },
+      "outputs_to_state": {
+        "value": "text_allow_empty"
+      }
+    },
+    {
+      "module_id": "user.pause",
+      "name": "pause_input",
+      "inputs": {
+        "prompt": "This is a pause - press Enter to continue (uses TEXT_INPUT with allow_empty):"
+      }
+    },
+    {
+      "module_id": "user.text_input",
+      "name": "input_with_validation",
+      "inputs": {
+        "prompt": "Enter an email address (validated with regex pattern):",
+        "validation_pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+        "validation_error": "Please enter a valid email address (e.g., user@example.com)"
+      },
+      "outputs_to_state": {
+        "value": "text_email"
+      }
+    },
+    {
+      "module_id": "user.text_input",
+      "name": "input_multi_value_validation",
+      "inputs": {
+        "prompt": "Enter multiple hashtags separated by spaces (e.g., #tag1 #tag2):",
+        "validation_pattern": "^#[a-zA-Z0-9_]+$",
+        "validation_separator": " ",
+        "validation_error": "Each hashtag must start with # and contain only letters, numbers, or underscores"
+      },
+      "outputs_to_state": {
+        "value": "text_hashtags"
+      }
+    }
+  ]
+}
