@@ -194,6 +194,101 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             services=services
         )
 
+    def resume_workflow_with_update(
+        self,
+        workflow_run_id: str,
+        resolved_workflow: Dict[str, Any],
+        content_hash: str,
+        source_type: str,
+        user_id: str,
+        ai_config: Dict[str, Any] = None
+    ) -> WorkflowResponse:
+        """
+        Resume a workflow with an updated workflow definition.
+
+        Called after user confirms version change. Updates the workflow version
+        and continues execution from current position.
+
+        Args:
+            workflow_run_id: Existing workflow run ID
+            resolved_workflow: New resolved workflow definition
+            content_hash: Hash of new workflow content
+            source_type: "zip" or "json"
+            user_id: User ID
+            ai_config: AI configuration
+
+        Returns:
+            WorkflowResponse with status and optional interaction request
+        """
+        # Get existing workflow
+        workflow = self.db.get_workflow(workflow_run_id)
+        if not workflow:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow not found"
+            )
+
+        # Verify ownership
+        if workflow.get("user_id") != user_id:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error="Access denied"
+            )
+
+        project_name = workflow.get("project_path", "")
+        workflow_template_name = resolved_workflow.get("workflow_id")
+
+        # Get or create new version and update workflow to use it
+        _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
+            content_hash=content_hash,
+            source_type=source_type,
+            resolved_workflow=resolved_workflow,
+            workflow_template_name=workflow_template_name,
+            user_id=user_id
+        )
+
+        # Update workflow to use new version
+        self.db.workflow_runs.update_one(
+            {"workflow_run_id": workflow_run_id},
+            {"$set": {"current_workflow_version_id": workflow_template_id}}
+        )
+
+        # Update ai_config if provided
+        if ai_config:
+            self.db.workflow_runs.update_one(
+                {"workflow_run_id": workflow_run_id},
+                {"$set": {"ai_config": ai_config}}
+            )
+
+        # Get current position
+        position = self.db.get_workflow_position(workflow_run_id)
+        branch_id = workflow.get('current_branch_id', '')
+
+        # Setup services
+        services = {
+            'ai_config': ai_config or {},
+            'workflow_run_id': workflow_run_id,
+            'project_name': project_name,
+            'workflow_template_name': workflow_template_name,
+            'workflow_template_id': workflow_template_id,
+            'user_id': user_id,
+            'branch_id': branch_id,
+            'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
+        }
+
+        self.logger.info(f"[RESUME WITH UPDATE] Resuming workflow {workflow_run_id} with new version {content_hash[:20]}...")
+
+        # If there's a pending interaction, the new schema might apply
+        # Re-execute from position to use new workflow definition
+        return self._execute_from_position(
+            workflow_run_id=workflow_run_id,
+            workflow_def=resolved_workflow,
+            position=position,
+            services=services
+        )
+
     def respond(
         self,
         workflow_run_id: str,

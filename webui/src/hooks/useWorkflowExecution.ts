@@ -26,7 +26,12 @@ export interface VersionConfirmationState {
   diff?: VersionDiff;
   oldHash?: string;
   newHash?: string;
+  // For /start flow
   request?: StartWorkflowRequest;
+  // For /resume flow
+  resumeWorkflowRunId?: string;
+  resumeContent?: string | Record<string, unknown>;
+  resumeEntryPoint?: string;
 }
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
@@ -491,6 +496,132 @@ export function useWorkflowExecution() {
     [actions, disconnect, connectToStream]
   );
 
+  /**
+   * Resume an existing workflow with updated workflow content.
+   *
+   * Calls /resume with workflow_content. If version changed, returns
+   * requires_confirmation and the diff dialog should be shown.
+   */
+  const resumeWithUpdate = useCallback(
+    async (
+      resumeWorkflowRunId: string,
+      workflowContent: string | Record<string, unknown>,
+      entryPoint?: string
+    ) => {
+      disconnect();
+      actions.reset();
+      setVersionConfirmation({ pending: false });
+
+      try {
+        const response = await fetch(`${API_URL}/workflow/${resumeWorkflowRunId}/resume`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            workflow_content: workflowContent,
+            workflow_entry_point: entryPoint,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.detail || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Check if version confirmation is required
+        if (data.result?.requires_confirmation) {
+          setVersionConfirmation({
+            pending: true,
+            diff: data.result.version_diff,
+            oldHash: data.result.old_hash,
+            newHash: data.result.new_hash,
+            // Store resume-specific data for confirm
+            resumeWorkflowRunId,
+            resumeContent: workflowContent,
+            resumeEntryPoint: entryPoint,
+          });
+          return data;
+        }
+
+        // No confirmation needed - workflow resumed
+        actions.startWorkflow(data.workflow_run_id, data.project_path || "");
+        actions.setStatus(data.status);
+
+        if (data.progress) {
+          actions.setProgress(data.progress);
+        }
+
+        if (data.interaction_request) {
+          actions.setCurrentInteraction(data.interaction_request);
+          actions.addToInteractionHistory(data.interaction_request);
+        } else if (data.status === "processing") {
+          connectToStream(data.workflow_run_id);
+        }
+
+        return data;
+      } catch (error) {
+        actions.setError((error as Error).message);
+        throw error;
+      }
+    },
+    [actions, disconnect, connectToStream]
+  );
+
+  /**
+   * Confirm version change and proceed with resume.
+   *
+   * Works for both /start and /resume flows based on what's in versionConfirmation state.
+   */
+  const confirmVersionAndResume = useCallback(async () => {
+    // Check if this is a resume flow
+    if (versionConfirmation.resumeWorkflowRunId) {
+      const { resumeWorkflowRunId, resumeContent, resumeEntryPoint } = versionConfirmation;
+      setVersionConfirmation({ pending: false });
+
+      try {
+        const response = await fetch(`${API_URL}/workflow/${resumeWorkflowRunId}/resume/confirm`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            workflow_content: resumeContent,
+            workflow_entry_point: resumeEntryPoint,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.detail || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        actions.startWorkflow(data.workflow_run_id, data.project_path || "");
+        actions.setStatus(data.status);
+
+        if (data.progress) {
+          actions.setProgress(data.progress);
+        }
+
+        if (data.interaction_request) {
+          actions.setCurrentInteraction(data.interaction_request);
+          actions.addToInteractionHistory(data.interaction_request);
+        } else if (data.status === "processing") {
+          connectToStream(data.workflow_run_id);
+        }
+
+        return data;
+      } catch (error) {
+        actions.setError((error as Error).message);
+        throw error;
+      }
+    }
+
+    // Fall back to original start flow
+    return confirmVersionAndStart();
+  }, [versionConfirmation, actions, connectToStream, confirmVersionAndStart]);
+
   return {
     // State (from store - reactive)
     workflowRunId,
@@ -513,6 +644,7 @@ export function useWorkflowExecution() {
     // Actions (stable callbacks)
     startWorkflow,
     resumeWorkflow,
+    resumeWithUpdate,
     respond,
     cancel,
     disconnect,
@@ -521,6 +653,7 @@ export function useWorkflowExecution() {
 
     // Version confirmation actions
     confirmVersionAndStart,
+    confirmVersionAndResume,
     cancelVersionConfirmation,
   };
 }

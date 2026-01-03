@@ -889,14 +889,18 @@ async def resume_workflow(
     """
     Resume an existing workflow by ID.
 
-    Unlike /start, this doesn't require workflow content -
-    it loads the stored workflow definition from workflow_versions.
+    Supports two modes:
+    1. Simple resume: No workflow_content, loads stored definition
+    2. Resume with update: Provide workflow_content to update before resuming
+       - If version changed, returns requires_confirmation with version diff
+       - Use /resume/confirm endpoint to confirm the update
 
     Returns:
     - If awaiting_input: Returns pending interaction
     - If processing: Returns processing status (client should connect to SSE)
     - If completed: Returns completed status
     - If error: Returns error status with message
+    - If version changed: Returns requires_confirmation with diff
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -912,7 +916,6 @@ async def resume_workflow(
             raise HTTPException(status_code=403, detail="Access denied")
 
         # 3. Get stored workflow definition from workflow_versions
-        # Try current_workflow_version_id first (most up-to-date), fall back to workflow_template_id
         version_id = workflow.get("current_workflow_version_id") or workflow.get("workflow_template_id")
         if not version_id:
             logger.error(f"[RESUME] No version ID for workflow {workflow_run_id}. Fields: {list(workflow.keys())}")
@@ -923,10 +926,46 @@ async def resume_workflow(
             logger.error(f"[RESUME] Version not found for version_id {version_id}")
             raise HTTPException(status_code=500, detail="Workflow version not found")
 
-        resolved_workflow = version.get("resolved_workflow", {})
+        stored_workflow = version.get("resolved_workflow", {})
+        stored_hash = version.get("content_hash", "")
+
+        # 4. Handle "resume with update" - check if new content provided
+        if request and request.workflow_content:
+            logger.info(f"[RESUME] Resume with update requested for workflow {workflow_run_id}")
+            try:
+                new_workflow, new_hash, source_type = _resolve_workflow_from_content(
+                    request.workflow_content,
+                    request.workflow_entry_point
+                )
+            except ValueError as e:
+                raise HTTPException(status_code=400, detail=str(e))
+
+            # Compare versions
+            if new_hash != stored_hash:
+                diff = compute_workflow_diff(stored_workflow, new_workflow)
+                logger.info(f"[RESUME] Version change detected: {diff['summary']}")
+
+                # Return confirmation required - WITH the actual workflow_run_id
+                return WorkflowResponse(
+                    workflow_run_id=workflow_run_id,  # Return actual ID, not empty
+                    status=WorkflowStatus.CREATED,
+                    message="Workflow version changed - confirmation required",
+                    result={
+                        "requires_confirmation": True,
+                        "version_diff": diff,
+                        "old_hash": stored_hash,
+                        "new_hash": new_hash
+                    }
+                )
+
+            # Same version, no confirmation needed - continue with resume
+            logger.info(f"[RESUME] No version change, continuing with resume")
+
+        # Use stored workflow for remaining logic
+        resolved_workflow = stored_workflow
         steps = resolved_workflow.get("steps", [])
 
-        # 4. Get current position
+        # 5. Get current position
         position = db.get_workflow_position(workflow_run_id)
         current_status = WorkflowStatus(workflow.get("status", "created"))
 
@@ -938,12 +977,11 @@ async def resume_workflow(
             step_index=len(position.get("completed_steps", []))
         )
 
-        # 5. Check for pending interaction
+        # 6. Check for pending interaction
         pending_interaction = position.get("pending_interaction")
         logger.info(f"[RESUME] workflow={workflow_run_id}, status={current_status}, has_pending={pending_interaction is not None}")
         if pending_interaction:
             logger.info(f"[RESUME] Returning pending interaction type={pending_interaction.get('interaction_type')}")
-            # Return pending interaction directly - Pydantic auto-coerces dict
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.AWAITING_INPUT,
@@ -952,7 +990,7 @@ async def resume_workflow(
                 progress=progress
             )
 
-        # 6. Handle completed/error states
+        # 7. Handle completed/error states
         if current_status == WorkflowStatus.COMPLETED:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -970,7 +1008,7 @@ async def resume_workflow(
                 progress=progress
             )
 
-        # 7. For processing or created status, client should connect to SSE
+        # 8. For processing or created status, client should connect to SSE
         return WorkflowResponse(
             workflow_run_id=workflow_run_id,
             status=current_status,
@@ -983,6 +1021,78 @@ async def resume_workflow(
     except Exception as e:
         logger.exception(f"[RESUME] Unexpected error resuming workflow {workflow_run_id}")
         raise HTTPException(status_code=500, detail=f"Failed to resume workflow: {str(e)}")
+
+
+@router.post("/{workflow_run_id}/resume/confirm", response_model=WorkflowResponse)
+async def confirm_resume_with_update(
+    workflow_run_id: str,
+    request: ResumeWorkflowRequest,
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Confirm resume with updated workflow after version change was detected.
+
+    Called after /resume returns requires_confirmation=True.
+    Updates the workflow version and resumes execution.
+    """
+    if not db or not processor:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    try:
+        # 1. Get workflow from database
+        workflow = db.get_workflow(workflow_run_id)
+        if not workflow:
+            raise HTTPException(status_code=404, detail="Workflow not found")
+
+        # 2. Verify user owns this workflow
+        if workflow.get("user_id") != user_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+
+        # 3. Resolve new workflow content
+        if not request.workflow_content:
+            raise HTTPException(status_code=400, detail="workflow_content is required for confirm")
+
+        try:
+            new_workflow, new_hash, source_type = _resolve_workflow_from_content(
+                request.workflow_content,
+                request.workflow_entry_point
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+        workflow_template_name = new_workflow.get("workflow_id")
+        if not workflow_template_name:
+            raise HTTPException(status_code=400, detail="Workflow JSON missing 'workflow_id' field")
+
+        # 4. Save new version and update workflow
+        project_name = workflow.get("project_path", "")
+        ai_config = request.ai_config or {}
+
+        # Set API keys in environment if provided
+        if 'openai_api_key' in ai_config:
+            os.environ['OPENAI_API_KEY'] = ai_config['openai_api_key']
+        if 'anthropic_api_key' in ai_config:
+            os.environ['ANTHROPIC_API_KEY'] = ai_config['anthropic_api_key']
+
+        # Use processor to resume with new version
+        result = await asyncio.to_thread(
+            processor.resume_workflow_with_update,
+            workflow_run_id=workflow_run_id,
+            resolved_workflow=new_workflow,
+            content_hash=new_hash,
+            source_type=source_type,
+            user_id=user_id,
+            ai_config=ai_config
+        )
+
+        logger.info(f"[RESUME CONFIRM] Updated workflow {workflow_run_id} with new version")
+        return result
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"[RESUME CONFIRM] Unexpected error confirming resume for {workflow_run_id}")
+        raise HTTPException(status_code=500, detail=f"Failed to confirm resume: {str(e)}")
 
 
 @router.get("/{workflow_run_id}/events", response_model=EventsResponse)

@@ -191,10 +191,21 @@ class ResumeWorkflowRequest(BaseModel):
     """
     Optional request body for resume endpoint.
 
-    Unlike StartWorkflowRequest, this doesn't require workflow content -
-    the server loads stored workflow definition from workflow_versions.
+    Can be used in two ways:
+    1. Simple resume: No content, loads stored workflow definition
+    2. Resume with update: Provide new workflow_content to update before resuming
+
+    When workflow_content is provided:
+    - Server compares with stored version
+    - If changed, returns requires_confirmation with version diff
+    - Client must call /resume/confirm to proceed with the update
     """
-    ai_config: Optional[Dict[str, Any]] = None  # Optional override for AI configuration
+    # Optional workflow content for "resume with update"
+    workflow_content: Optional[Union[Dict[str, Any], str]] = None  # JSON dict or base64-encoded ZIP
+    workflow_entry_point: Optional[str] = None  # Required for ZIP files
+
+    # AI configuration override
+    ai_config: Optional[Dict[str, Any]] = None
 
 
 # =============================================================================

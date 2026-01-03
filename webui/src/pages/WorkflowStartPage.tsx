@@ -68,8 +68,9 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
   const {
     startWorkflow,
     resumeWorkflow,
+    resumeWithUpdate,
     versionConfirmation,
-    confirmVersionAndStart,
+    confirmVersionAndResume,
     cancelVersionConfirmation,
   } = useWorkflowExecution();
 
@@ -167,25 +168,20 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
         let result: unknown;
 
         if (entryPoint) {
-          // ZIP file
-          result = await startWorkflow({
-            project_name: run.project_name,
-            workflow_content: content,
-            workflow_entry_point: entryPoint,
-            force_new: false,
-          });
+          // ZIP file - content is base64 encoded
+          result = await resumeWithUpdate(run.workflow_run_id, content, entryPoint);
         } else {
-          // JSON file
+          // JSON file - parse and send as object
           const jsonContent = JSON.parse(content);
-          result = await startWorkflow({
-            project_name: run.project_name,
-            workflow_content: jsonContent,
-            force_new: false,
-          });
+          result = await resumeWithUpdate(run.workflow_run_id, jsonContent);
         }
 
-        if (result && typeof result === "object" && "workflow_run_id" in result) {
-          onWorkflowStarted?.((result as { workflow_run_id: string }).workflow_run_id);
+        // Only navigate if we got a valid workflow_run_id and no confirmation required
+        if (result && typeof result === "object") {
+          const r = result as { workflow_run_id?: string; result?: { requires_confirmation?: boolean } };
+          if (r.workflow_run_id && !r.result?.requires_confirmation) {
+            onWorkflowStarted?.(r.workflow_run_id);
+          }
         }
       } catch (e) {
         setStartError((e as Error).message);
@@ -194,7 +190,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
         setIsStarting(false);
       }
     },
-    [startWorkflow, onWorkflowStarted]
+    [resumeWithUpdate, onWorkflowStarted]
   );
 
   // Handle upload error
@@ -202,11 +198,11 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
     setStartError(error);
   }, []);
 
-  // Handle version confirmation
+  // Handle version confirmation (works for both /start and /resume flows)
   const handleConfirmVersion = useCallback(async () => {
     setIsConfirmingVersion(true);
     try {
-      const result = await confirmVersionAndStart();
+      const result = await confirmVersionAndResume();
       if (result && typeof result === "object" && "workflow_run_id" in result) {
         onWorkflowStarted?.((result as { workflow_run_id: string }).workflow_run_id);
       }
@@ -215,7 +211,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
     } finally {
       setIsConfirmingVersion(false);
     }
-  }, [confirmVersionAndStart, onWorkflowStarted]);
+  }, [confirmVersionAndResume, onWorkflowStarted]);
 
   // Check if start button should be disabled
   const isStartDisabled = (() => {
