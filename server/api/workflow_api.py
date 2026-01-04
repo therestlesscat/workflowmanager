@@ -906,16 +906,22 @@ async def resume_workflow(
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     try:
-        # 1. Get workflow from database
-        workflow = db.get_workflow(workflow_run_id)
-        if not workflow:
+        # 1. Check workflow exists and user owns it (fail fast)
+        user_owns, workflow_exists = db.workflow_run_exists(user_id, workflow_run_id)
+        if not workflow_exists:
             raise HTTPException(status_code=404, detail="Workflow not found")
-
-        # 2. Verify user owns this workflow
-        if workflow.get("user_id") != user_id:
+        if not user_owns:
             raise HTTPException(status_code=403, detail="Access denied")
 
-        # 3. Get stored workflow definition from workflow_versions
+        # 2. Check for and apply recovery if workflow is in inconsistent state
+        recovery = db.recover_workflow(workflow_run_id)
+        if recovery:
+            logger.info(f"[RESUME] Applied recovery: {recovery['reason']}")
+
+        # 3. Get workflow (after potential recovery)
+        workflow = db.get_workflow(workflow_run_id)
+
+        # 4. Get stored workflow definition from workflow_versions
         version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
         if not version_id:
             logger.error(f"[RESUME] No version ID for workflow {workflow_run_id}. Fields: {list(workflow.keys())}")
@@ -929,7 +935,7 @@ async def resume_workflow(
         stored_workflow = version.get("resolved_workflow", {})
         stored_hash = version.get("content_hash", "")
 
-        # 4. Handle "resume with update" - check if new content provided
+        # 5. Handle "resume with update" - check if new content provided
         if request and request.workflow_content:
             logger.info(f"[RESUME] Resume with update requested for workflow {workflow_run_id}")
             try:
@@ -965,7 +971,7 @@ async def resume_workflow(
         resolved_workflow = stored_workflow
         steps = resolved_workflow.get("steps", [])
 
-        # 5. Get current position
+        # 6. Get current position
         position = db.get_workflow_position(workflow_run_id)
         current_status = WorkflowStatus(workflow.get("status", "created"))
 
@@ -977,7 +983,7 @@ async def resume_workflow(
             step_index=len(position.get("completed_steps", []))
         )
 
-        # 6. Check for pending interaction
+        # 7. Check for pending interaction
         pending_interaction = position.get("pending_interaction")
         logger.info(f"[RESUME] workflow={workflow_run_id}, status={current_status}, has_pending={pending_interaction is not None}")
         if pending_interaction:
@@ -990,7 +996,7 @@ async def resume_workflow(
                 progress=progress
             )
 
-        # 7. Handle completed/error states
+        # 8. Handle completed/error states
         if current_status == WorkflowStatus.COMPLETED:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -1008,7 +1014,7 @@ async def resume_workflow(
                 progress=progress
             )
 
-        # 8. For processing or created status, client should connect to SSE
+        # 9. For processing or created status, client should connect to SSE
         return WorkflowResponse(
             workflow_run_id=workflow_run_id,
             status=current_status,

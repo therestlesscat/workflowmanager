@@ -64,10 +64,9 @@ export function FileInputDropzone() {
   useEffect(() => {
     updateProvider({
       getResponse: () => ({
+        // Server expects file data in 'value' field (base64 data URL)
+        value: fileStateRef.current.fileData,
         file_path: fileStateRef.current.filePath,
-        file_data: fileStateRef.current.fileData,
-        file_name: fileStateRef.current.fileName,
-        file_type: fileStateRef.current.fileType,
       }),
       getState: () => ({
         isValid,

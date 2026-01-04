@@ -241,7 +241,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_name = resolved_workflow.get("workflow_id")
 
         # Get or create new version and update workflow to use it
-        workflow_version_id, _, _ = self.db.get_or_create_workflow_version(
+        workflow_version_id, workflow_template_id, _ = self.db.get_or_create_workflow_version(
             content_hash=content_hash,
             source_type=source_type,
             resolved_workflow=resolved_workflow,
