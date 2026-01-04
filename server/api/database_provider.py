@@ -490,7 +490,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "project_name": project_name,
             "workflow_template_name": workflow_template_name,
             "workflow_template_id": template_id,
-            "initial_version_id": version_id,
+            "initial_workflow_version_id": version_id,
             "current_workflow_version_id": version_id,
             "current_branch_id": branch_id,
             "status": "created",
@@ -591,7 +591,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             step_id: Step identifier
             module_name: Module name
             branch_id: Branch ID (if None, uses workflow's current_branch_id)
-            workflow_version_id: Version ID (if None, uses workflow's current_workflow_version_id)
+            workflow_version_id: Version ID (if None, uses workflow's current_workflow_version_id or initial_workflow_version_id)
 
         Returns:
             Event ID (UUID v7 for time-sortability)
@@ -608,7 +608,10 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             branch_id = workflow.get("current_branch_id") if workflow else None
 
         if workflow_version_id is None:
-            workflow_version_id = workflow.get("current_workflow_version_id") if workflow else None
+            workflow_version_id = (
+                workflow.get("current_workflow_version_id") or
+                workflow.get("initial_workflow_version_id")
+            ) if workflow else None
 
         event = {
             "event_id": event_id,

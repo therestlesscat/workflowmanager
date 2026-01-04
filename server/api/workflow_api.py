@@ -916,7 +916,7 @@ async def resume_workflow(
             raise HTTPException(status_code=403, detail="Access denied")
 
         # 3. Get stored workflow definition from workflow_versions
-        version_id = workflow.get("current_workflow_version_id") or workflow.get("workflow_template_id")
+        version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
         if not version_id:
             logger.error(f"[RESUME] No version ID for workflow {workflow_run_id}. Fields: {list(workflow.keys())}")
             raise HTTPException(status_code=500, detail="Workflow version not found - no version ID")
@@ -1388,7 +1388,7 @@ async def get_all_workflows(
         # Get display fields from workflow config (stored in workflow_versions)
         display_fields = []
         layout = []
-        version_id = wf.get("current_workflow_version_id")
+        version_id = wf.get("current_workflow_version_id") or wf.get("initial_workflow_version_id")
 
         if version_id:
             try:

@@ -14,6 +14,13 @@ import {
 
 /**
  * Convert selection state to server response format
+ *
+ * Handles two path formats:
+ * 1. Single-element paths (additionalProperties): ["sora"] -> "sora"
+ * 2. Multi-element paths (nested items): ["items", "0"] -> ["items", 0]
+ *
+ * For multi-select with single-element paths: [["sora"], ["leonardo"]] -> ["sora", "leonardo"]
+ * For single-select: [["items", "0"]] -> ["items", 0]
  */
 function buildSelectResponse(
   selectedPaths: string[][],
@@ -21,19 +28,29 @@ function buildSelectResponse(
   multiSelect: boolean
 ) {
   // Convert paths to indices format expected by server
-  // For single select, unwrap: [['items', '0']] -> ['items', '0']
-  let resultIndices: (string | number | (string | number)[])[] = selectedPaths.map(
-    (path) =>
-      path.map((p) => {
-        const num = parseInt(p, 10);
-        return isNaN(num) ? p : num;
-      })
+  // Convert numeric strings to numbers, keep string keys as strings
+  const convertedPaths = selectedPaths.map((path) =>
+    path.map((p) => {
+      const num = parseInt(p, 10);
+      return isNaN(num) ? p : num;
+    })
   );
 
-  if (!multiSelect && resultIndices.length === 1) {
-    const itemPath = resultIndices[0];
-    if (Array.isArray(itemPath)) {
-      resultIndices = itemPath as (string | number)[];
+  let resultIndices: (string | number | (string | number)[])[];
+
+  if (multiSelect) {
+    // For multi-select, flatten single-element paths to just the element
+    // [["sora"], ["leonardo"]] -> ["sora", "leonardo"]
+    // [["items", 0], ["items", 1]] -> [["items", 0], ["items", 1]] (keep nested)
+    resultIndices = convertedPaths.map((path) =>
+      path.length === 1 ? path[0] : path
+    );
+  } else {
+    // For single select, unwrap the outer array: [['items', '0']] -> ['items', 0]
+    if (convertedPaths.length === 1) {
+      resultIndices = convertedPaths[0] as (string | number)[];
+    } else {
+      resultIndices = convertedPaths;
     }
   }
 

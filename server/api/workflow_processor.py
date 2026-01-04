@@ -241,7 +241,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_name = resolved_workflow.get("workflow_id")
 
         # Get or create new version and update workflow to use it
-        _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
+        workflow_version_id, _, _ = self.db.get_or_create_workflow_version(
             content_hash=content_hash,
             source_type=source_type,
             resolved_workflow=resolved_workflow,
@@ -249,10 +249,10 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             user_id=user_id
         )
 
-        # Update workflow to use new version
+        # Update workflow to use new version (use version_id, not template_id)
         self.db.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {"current_workflow_version_id": workflow_template_id}}
+            {"$set": {"current_workflow_version_id": workflow_version_id}}
         )
 
         # Update ai_config if provided
