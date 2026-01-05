@@ -145,6 +145,45 @@ The `ux_nudge` schema property is defined in types but not used for view selecti
 
 ---
 
+## 3. Templates Tab Should Show Workflow Versions
+
+**Date Identified:** 2026-01-03
+**Severity:** Low
+**Status:** Open
+
+### Problem
+
+The Templates tab on the landing page (`WorkflowStartPage.tsx`) currently shows only workflow template names. Users cannot see or select from different versions of the same template.
+
+### Desired Behavior
+
+1. Show workflow versions instead of just templates in the dropdown
+2. Format: `{template_name}-{created_at:yyyy-MM-dd'T'HH:mm:ss}` (local timezone)
+3. Increase dropdown width to fit the longer format
+4. Allow starting a workflow from a specific version (not just latest)
+
+### Impact
+
+1. Users can only start from the latest version of a template
+2. No visibility into version history from the UI
+3. Cannot reproduce runs from older versions
+
+### Files Affected
+
+- `webui/src/components/workflow/start/TemplateSelector.tsx` - Currently shows template names only
+- `webui/src/lib/api.ts` - Needs `listWorkflowVersions()` method
+- `server/api/workflow_api.py` - Needs `/workflow-versions` endpoint
+- `server/api/workflow_api.py` - Start endpoint needs to accept `workflow_version_id` parameter
+
+### Suggested Fix
+
+1. Add `/workflow-versions` endpoint that joins `workflow_versions` with `workflow_templates` to get version list with template names
+2. Modify `/workflow/start` endpoint to accept optional `workflow_version_id` - if provided, use that specific version instead of latest
+3. Update `TemplateSelector` to fetch versions and display with new format
+4. Widen the Select dropdown to accommodate longer version strings
+
+---
+
 ## Template for New Issues
 
 ```markdown
