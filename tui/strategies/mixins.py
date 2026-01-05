@@ -458,9 +458,10 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
                 array_data = data.get(key, []) if isinstance(data, dict) else []
                 items_schema = prop_schema.get('items', {})
-                is_selectable = prop_schema.get('selectable', False)
+                # Check selectable and display_format on items schema (describes the item itself)
+                is_selectable = items_schema.get('selectable', False)
                 display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                display_format = prop_schema.get('display_format')
+                display_format = items_schema.get('display_format')
 
                 has_nested_selectable = self._has_nested_selectable(items_schema)
 
@@ -520,12 +521,13 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
         elif schema_type == 'array':
             items_schema = schema.get('items', {})
-            is_selectable = schema.get('selectable', False)
-            display_format = schema.get('display_format') or items_schema.get('display_format')
+            # Check selectable and display_format on items schema (describes the item itself)
+            is_selectable = items_schema.get('selectable', False)
+            display_format = items_schema.get('display_format')
             array_data = data if isinstance(data, list) else []
 
             # DEBUG: Log schema and data info
-            _logger.debug(f"[SCHEMA] type=array, selectable={is_selectable}, display_format={display_format}")
+            _logger.debug(f"[SCHEMA] type=array, items.selectable={is_selectable}, items.display_format={display_format}")
             _logger.debug(f"[DATA] array_data type={type(array_data)}, len={len(array_data) if isinstance(array_data, list) else 'N/A'}")
             if array_data and len(array_data) > 0:
                 _logger.debug(f"[DATA] first item: {array_data[0]}")
@@ -561,16 +563,17 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
         return selectable_items
 
     def _has_nested_selectable(self, schema: dict) -> bool:
-        """Check if schema has any nested selectable arrays."""
+        """Check if schema has any nested selectable arrays (items.selectable)."""
         if schema.get('type') != 'object':
             return False
 
         properties = schema.get('properties', {})
         for key, prop_schema in properties.items():
-            if prop_schema.get('type') == 'array' and prop_schema.get('selectable'):
-                return True
             if prop_schema.get('type') == 'array':
                 items_schema = prop_schema.get('items', {})
+                # Check selectable on items schema
+                if items_schema.get('selectable'):
+                    return True
                 if self._has_nested_selectable(items_schema):
                     return True
         return False
@@ -591,11 +594,12 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
             array_data = parent_data.get(key, []) if isinstance(parent_data, dict) else []
             items_schema = prop_schema.get('items', {})
-            is_selectable = prop_schema.get('selectable', False)
+            # Check selectable and display_format on items schema (describes the item itself)
+            is_selectable = items_schema.get('selectable', False)
             display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
 
             if is_selectable:
-                display_format = prop_schema.get('display_format')
+                display_format = items_schema.get('display_format')
                 self._log("")
                 for child_idx, child_item in enumerate(array_data):
                     item_num = start_number + len(selectable_items)
@@ -630,7 +634,9 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                 continue
 
             if prop_schema.get('type') == 'array':
-                if prop_schema.get('selectable', False):
+                items_schema = prop_schema.get('items', {})
+                # Skip selectable arrays (they are rendered separately)
+                if items_schema.get('selectable', False):
                     continue
 
                 array_data = item.get(key, []) if isinstance(item, dict) else []
