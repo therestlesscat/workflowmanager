@@ -69,17 +69,39 @@ export function StructuredSelect() {
   const displayData = request.display_data || {};
   const multiSelect = displayData.multi_select === true;
 
-  // Keep refs for getResponse closure
+  // Keep ref for getResponse closure (reads latest state at submit time)
   const stateRef = useRef<SchemaInteractionState | null>(null);
   const multiSelectRef = useRef(multiSelect);
   multiSelectRef.current = multiSelect;
 
   // Handle state changes from SchemaInteractionHost
-  const handleStateChange = useCallback((state: SchemaInteractionState) => {
-    stateRef.current = state;
-  }, []);
+  // Call updateProvider directly to notify parent immediately (not via useEffect with ref deps)
+  const handleStateChange = useCallback(
+    (state: SchemaInteractionState) => {
+      stateRef.current = state;
+      updateProvider({
+        getResponse: () => {
+          const currentState = stateRef.current;
+          if (!currentState) {
+            return { selected_indices: [], selected_options: [] };
+          }
+          return buildSelectResponse(
+            currentState.selectedPaths,
+            currentState.selectedData,
+            multiSelectRef.current
+          );
+        },
+        getState: () => ({
+          isValid: state.isValid,
+          selectedCount: state.selectedCount,
+          selectedGroupIds: [],
+        }),
+      });
+    },
+    [updateProvider]
+  );
 
-  // Register provider with InteractionHost
+  // Register provider on mount (for initial state before any selection)
   useEffect(() => {
     updateProvider({
       getResponse: () => {
@@ -103,33 +125,6 @@ export function StructuredSelect() {
       },
     });
   }, [updateProvider]);
-
-  // Re-register when state changes to update isValid
-  useEffect(() => {
-    if (stateRef.current) {
-      updateProvider({
-        getResponse: () => {
-          const state = stateRef.current;
-          if (!state) {
-            return { selected_indices: [], selected_options: [] };
-          }
-          return buildSelectResponse(
-            state.selectedPaths,
-            state.selectedData,
-            multiSelectRef.current
-          );
-        },
-        getState: () => {
-          const state = stateRef.current;
-          return {
-            isValid: state?.isValid ?? false,
-            selectedCount: state?.selectedCount ?? 0,
-            selectedGroupIds: [],
-          };
-        },
-      });
-    }
-  }, [stateRef.current?.isValid, stateRef.current?.selectedCount, updateProvider]);
 
   return (
     <SchemaInteractionHost

@@ -127,9 +127,13 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
         }
       }
 
-      // If we got a result with workflow_run_id, notify parent
-      if (result && typeof result === "object" && "workflow_run_id" in result) {
-        onWorkflowStarted?.((result as { workflow_run_id: string }).workflow_run_id);
+      // If we got a result with a valid workflow_run_id (and no confirmation required), notify parent
+      if (result && typeof result === "object") {
+        const r = result as { workflow_run_id?: string; result?: { requires_confirmation?: boolean } };
+        // Only navigate if we have a workflow_run_id AND no confirmation is required
+        if (r.workflow_run_id && !r.result?.requires_confirmation) {
+          onWorkflowStarted?.(r.workflow_run_id);
+        }
       }
     } catch (e) {
       setStartError((e as Error).message);

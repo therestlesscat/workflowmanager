@@ -14,7 +14,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { VersionDiffDialog } from "@/components/workflow/start/VersionDiffDialog";
-import { WorkflowSidebar } from "@/components/workflow/state";
+import { WorkflowSidebar, StateTreeView } from "@/components/workflow/state";
 import { InteractionPanel, WorkflowCompletion } from "@/components/workflow/runner";
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { WorkflowStateProvider } from "@/contexts/WorkflowStateContext";
@@ -61,7 +61,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     elapsedMs,
     lastMessage,
     respond,
-    cancel,
+    disconnect,
     reset,
     // Version confirmation
     versionConfirmation,
@@ -113,10 +113,12 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     [respond]
   );
 
-  // Handle cancel
-  const handleCancel = useCallback(async () => {
-    await cancel();
-  }, [cancel]);
+  // Handle exit - disconnect streams and go back to home
+  const handleExit = useCallback(() => {
+    disconnect();
+    reset();
+    onRestart?.();
+  }, [disconnect, reset, onRestart]);
 
   // Handle restart
   const handleRestart = useCallback(() => {
@@ -144,36 +146,38 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
 
   return (
     <div className="container mx-auto p-4">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Left sidebar - Status */}
-        <div className="lg:col-span-1">
-          <WorkflowSidebar
-            pageState={pageState}
-            status={status}
-            progress={progress}
-            isProcessing={isProcessing}
-            elapsedMs={elapsedMs}
-            lastMessage={lastMessage ?? ""}
-            error={error}
-            statusDisplayFields={statusDisplayFields}
-            projectName={projectName ?? "Unknown"}
-            workflowRunId={workflowRunId ?? ""}
-            onCancel={handleCancel}
-            onRestart={handleRestart}
-          />
-        </div>
+      <WorkflowStateProvider workflowRunId={workflowRunId}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Left sidebar - Status */}
+          <div className="lg:col-span-1 space-y-4">
+            <WorkflowSidebar
+              pageState={pageState}
+              status={status}
+              progress={progress}
+              isProcessing={isProcessing}
+              elapsedMs={elapsedMs}
+              lastMessage={lastMessage ?? ""}
+              error={error}
+              statusDisplayFields={statusDisplayFields}
+              projectName={projectName ?? "Unknown"}
+              workflowRunId={workflowRunId ?? ""}
+              onCancel={handleExit}
+              onRestart={handleRestart}
+            />
 
-        {/* Main content - Interaction or completion */}
-        <div className="lg:col-span-2">
-          {pageState === "running" && currentInteraction && workflowRunId && (
-            <WorkflowStateProvider workflowRunId={workflowRunId}>
+            {/* Live State Tree */}
+            {pageState === "running" && <StateTreeView />}
+          </div>
+
+          {/* Main content - Interaction or completion */}
+          <div className="lg:col-span-2">
+            {pageState === "running" && currentInteraction && workflowRunId && (
               <InteractionPanel
                 request={currentInteraction}
                 onSubmit={handleInteractionSubmit}
                 disabled={isProcessing}
               />
-            </WorkflowStateProvider>
-          )}
+            )}
 
           {pageState === "running" && !currentInteraction && (
             <Card>
@@ -193,7 +197,8 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
             <WorkflowCompletion status={pageState} error={error} />
           )}
         </div>
-      </div>
+        </div>
+      </WorkflowStateProvider>
 
       {/* Version Confirmation Dialog */}
       {versionConfirmation.pending && versionConfirmation.diff && (

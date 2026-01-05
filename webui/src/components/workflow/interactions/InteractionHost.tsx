@@ -216,10 +216,12 @@ function InteractionFooterInner({
 
       {/* Action buttons */}
       <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">
-          {providerState.selectedCount > 0 && (
-            <span>{providerState.selectedCount} selected</span>
-          )}
+        <div className="text-sm">
+          {providerState.selectedCount > 0 ? (
+            <span className="text-muted-foreground">{providerState.selectedCount} selected</span>
+          ) : !providerState.isValid ? (
+            <span className="text-destructive">Please make a selection</span>
+          ) : null}
         </div>
 
         <div className="flex gap-2">
@@ -232,6 +234,7 @@ function InteractionFooterInner({
           {hasRetryableOptions ? (
             // Render retryable options
             retryable.options!.map((option) => {
+              const isContinue = option.mode === "continue";
               const isRetrySelected = option.mode === "retry_selected";
               const isRetryWithFeedback =
                 (option.mode === "retry" || option.mode === "retry_all" || isRetrySelected) &&
@@ -246,17 +249,20 @@ function InteractionFooterInner({
               };
               const action = actionMap[option.mode] || "continue";
 
-              const Icon = option.mode === "continue" ? Check : RotateCcw;
+              const Icon = isContinue ? Check : RotateCcw;
+
+              // Determine if button should be disabled
+              const isDisabled =
+                disabled ||
+                (isContinue && !providerState.isValid) ||
+                (isRetrySelected && providerState.selectedCount === 0);
 
               return (
                 <Button
                   key={option.id}
-                  variant={option.mode === "continue" ? "default" : "outline"}
+                  variant={isContinue ? "default" : "outline"}
                   onClick={() => handleAction(action)}
-                  disabled={
-                    disabled ||
-                    (isRetrySelected && providerState.selectedCount === 0)
-                  }
+                  disabled={isDisabled}
                   className={cn(
                     isRetryWithFeedback && "ring-2 ring-primary ring-offset-2"
                   )}

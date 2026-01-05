@@ -57,15 +57,35 @@ function buildReviewResponse(
 export function ReviewGrouped() {
   const { request, disabled, updateProvider } = useInteraction();
 
-  // Keep refs for getResponse closure
+  // Keep ref for getResponse closure (reads latest state at submit time)
   const stateRef = useRef<SchemaInteractionState | null>(null);
 
   // Handle state changes from SchemaInteractionHost
-  const handleStateChange = useCallback((state: SchemaInteractionState) => {
-    stateRef.current = state;
-  }, []);
+  // Call updateProvider directly to notify parent immediately (not via useEffect with ref deps)
+  const handleStateChange = useCallback(
+    (state: SchemaInteractionState) => {
+      stateRef.current = state;
+      updateProvider({
+        getResponse: ({ action, feedbackByGroup, globalFeedback }) => {
+          const currentState = stateRef.current;
+          return buildReviewResponse(
+            action,
+            currentState?.selectedPaths || [],
+            feedbackByGroup,
+            globalFeedback
+          );
+        },
+        getState: () => ({
+          isValid: true, // Review is always valid
+          selectedCount: state.selectedCount,
+          selectedGroupIds: state.selectedPaths?.map((p) => p.join(".")) ?? [],
+        }),
+      });
+    },
+    [updateProvider]
+  );
 
-  // Register provider with InteractionHost
+  // Register provider on mount (for initial state before any selection)
   useEffect(() => {
     updateProvider({
       getResponse: ({ action, feedbackByGroup, globalFeedback }) => {
@@ -80,38 +100,13 @@ export function ReviewGrouped() {
       getState: () => {
         const state = stateRef.current;
         return {
-          isValid: true, // Review is always valid
+          isValid: true,
           selectedCount: state?.selectedCount ?? 0,
           selectedGroupIds: state?.selectedPaths?.map((p) => p.join(".")) ?? [],
         };
       },
     });
   }, [updateProvider]);
-
-  // Re-register when selection changes
-  useEffect(() => {
-    if (stateRef.current) {
-      updateProvider({
-        getResponse: ({ action, feedbackByGroup, globalFeedback }) => {
-          const state = stateRef.current;
-          return buildReviewResponse(
-            action,
-            state?.selectedPaths || [],
-            feedbackByGroup,
-            globalFeedback
-          );
-        },
-        getState: () => {
-          const state = stateRef.current;
-          return {
-            isValid: true,
-            selectedCount: state?.selectedCount ?? 0,
-            selectedGroupIds: state?.selectedPaths?.map((p) => p.join(".")) ?? [],
-          };
-        },
-      });
-    }
-  }, [stateRef.current?.selectedCount, updateProvider]);
 
   return (
     <SchemaInteractionHost
