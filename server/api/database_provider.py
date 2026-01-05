@@ -22,10 +22,11 @@ from .database_migrations import DatabaseMigrationsMixin
 from .database_config import DatabaseConfigMixin
 
 # Try Python's uuid.uuid7() first (3.14+), fall back to uuid6 package
-if hasattr(uuid, 'uuid7'):
+if hasattr(uuid, "uuid7"):
     _uuid7_func = uuid.uuid7
 else:
     import uuid6
+
     _uuid7_func = uuid6.uuid7
 
 
@@ -43,6 +44,7 @@ def uuid7_str() -> str:
 
 class DbEventType(str, Enum):
     """Types of events stored in the database (for audit/replay purposes)"""
+
     # Workflow lifecycle
     WORKFLOW_CREATED = "workflow_created"
     WORKFLOW_RESUMED = "workflow_resumed"
@@ -69,7 +71,9 @@ class DbEventType(str, Enum):
     OUTPUT_STORED = "output_stored"
 
 
-class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixin):
+class DatabaseProvider(
+    DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixin
+):
     """
     MongoDB-based event store for workflow state.
 
@@ -90,13 +94,13 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     def __init__(
         self,
         connection_string: str = "mongodb://localhost:27017",
-        database_name: str = "workflow_db"
+        database_name: str = "workflow_db",
     ):
         self.client = MongoClient(
             connection_string,
             serverSelectionTimeoutMS=5000,  # 5s to find a server
-            connectTimeoutMS=5000,          # 5s to establish connection
-            socketTimeoutMS=10000,          # 10s for operations
+            connectTimeoutMS=5000,  # 5s to establish connection
+            socketTimeoutMS=10000,  # 10s for operations
         )
         self.db: Database = self.client[database_name]
 
@@ -114,7 +118,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # Workflow definition collections
         self.workflow_templates: Collection = self.db.workflow_templates
         self.workflow_versions: Collection = self.db.workflow_versions
-        self.workflow_files: Collection = self.db.workflow_files  # Stores ws/ folder files
+        self.workflow_files: Collection = (
+            self.db.workflow_files
+        )  # Stores ws/ folder files
 
         # History collections
         self.option_usage: Collection = self.db.option_usage
@@ -169,13 +175,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             return existing["user_id"]
 
         user_id = f"usr_{uuid.uuid4().hex[:12]}"
-        self.users.insert_one({
-            "user_id": user_id,
-            "username": username,
-            "email": email,
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow()
-        })
+        self.users.insert_one(
+            {
+                "user_id": user_id,
+                "username": username,
+                "email": email,
+                "created_at": datetime.utcnow(),
+                "updated_at": datetime.utcnow(),
+            }
+        )
         return user_id
 
     def get_user(self, user_id: str) -> Optional[Dict[str, Any]]:
@@ -197,17 +205,16 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             User document or None if not found/inactive
         """
         # Find the access key
-        key_doc = self.access_keys.find_one({
-            "access_key": access_key,
-            "is_active": True
-        })
+        key_doc = self.access_keys.find_one(
+            {"access_key": access_key, "is_active": True}
+        )
         if not key_doc:
             return None
 
         # Update last_used_at
         self.access_keys.update_one(
             {"access_key_id": key_doc["access_key_id"]},
-            {"$set": {"last_used_at": datetime.utcnow()}}
+            {"$set": {"last_used_at": datetime.utcnow()}},
         )
 
         # Get the user
@@ -218,10 +225,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     # =========================================================================
 
     def create_access_key(
-        self,
-        user_id: str,
-        name: str = "default",
-        expires_at: datetime = None
+        self, user_id: str, name: str = "default", expires_at: datetime = None
     ) -> Dict[str, Any]:
         """
         Create a new access key for a user.
@@ -247,31 +251,34 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "is_active": True,
             "created_at": datetime.utcnow(),
             "last_used_at": None,
-            "expires_at": expires_at
+            "expires_at": expires_at,
         }
         self.access_keys.insert_one(doc)
         return doc
 
-    def get_user_access_keys(self, user_id: str, include_inactive: bool = False) -> List[Dict[str, Any]]:
+    def get_user_access_keys(
+        self, user_id: str, include_inactive: bool = False
+    ) -> List[Dict[str, Any]]:
         """Get all access keys for a user."""
         query = {"user_id": user_id}
         if not include_inactive:
             query["is_active"] = True
-        return list(self.access_keys.find(query, {"access_key": 0}))  # Don't return actual key
+        return list(
+            self.access_keys.find(query, {"access_key": 0})
+        )  # Don't return actual key
 
     def revoke_access_key(self, access_key_id: str) -> bool:
         """Revoke an access key."""
         result = self.access_keys.update_one(
             {"access_key_id": access_key_id},
-            {"$set": {"is_active": False, "revoked_at": datetime.utcnow()}}
+            {"$set": {"is_active": False, "revoked_at": datetime.utcnow()}},
         )
         return result.modified_count > 0
 
     def get_access_key(self, access_key_id: str) -> Optional[Dict[str, Any]]:
         """Get access key by ID (without the actual key value)."""
         return self.access_keys.find_one(
-            {"access_key_id": access_key_id},
-            {"access_key": 0}
+            {"access_key_id": access_key_id}, {"access_key": 0}
         )
 
     # =========================================================================
@@ -285,7 +292,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         token_hash: str,
         expires_at: datetime,
         user_agent: str = None,
-        ip_address: str = None
+        ip_address: str = None,
     ) -> Dict[str, Any]:
         """
         Store a refresh token in the database.
@@ -310,7 +317,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "last_used_at": datetime.utcnow(),
             "revoked_at": None,
             "user_agent": user_agent,
-            "ip_address": ip_address
+            "ip_address": ip_address,
         }
         self.refresh_tokens.insert_one(doc)
         return doc
@@ -327,17 +334,18 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Returns:
             Token document or None
         """
-        return self.refresh_tokens.find_one({
-            "token_id": token_id,
-            "revoked_at": None,
-            "expires_at": {"$gt": datetime.utcnow()}
-        })
+        return self.refresh_tokens.find_one(
+            {
+                "token_id": token_id,
+                "revoked_at": None,
+                "expires_at": {"$gt": datetime.utcnow()},
+            }
+        )
 
     def update_refresh_token_usage(self, token_id: str) -> bool:
         """Update the last_used_at timestamp for a refresh token."""
         result = self.refresh_tokens.update_one(
-            {"token_id": token_id},
-            {"$set": {"last_used_at": datetime.utcnow()}}
+            {"token_id": token_id}, {"$set": {"last_used_at": datetime.utcnow()}}
         )
         return result.modified_count > 0
 
@@ -352,8 +360,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             True if token was revoked, False if not found
         """
         result = self.refresh_tokens.update_one(
-            {"token_id": token_id},
-            {"$set": {"revoked_at": datetime.utcnow()}}
+            {"token_id": token_id}, {"$set": {"revoked_at": datetime.utcnow()}}
         )
         return result.modified_count > 0
 
@@ -369,7 +376,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         """
         result = self.refresh_tokens.update_many(
             {"user_id": user_id, "revoked_at": None},
-            {"$set": {"revoked_at": datetime.utcnow()}}
+            {"$set": {"revoked_at": datetime.utcnow()}},
         )
         return result.modified_count
 
@@ -383,14 +390,16 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Returns:
             List of active session info (without token hashes)
         """
-        return list(self.refresh_tokens.find(
-            {
-                "user_id": user_id,
-                "revoked_at": None,
-                "expires_at": {"$gt": datetime.utcnow()}
-            },
-            {"token_hash": 0}  # Don't return hash
-        ))
+        return list(
+            self.refresh_tokens.find(
+                {
+                    "user_id": user_id,
+                    "revoked_at": None,
+                    "expires_at": {"$gt": datetime.utcnow()},
+                },
+                {"token_hash": 0},  # Don't return hash
+            )
+        )
 
     # =========================================================================
     # Workflow Management
@@ -402,7 +411,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         user_id: str,
         workflow_template_name: str,
         content_hash: str = None,
-        resolved_workflow: Dict[str, Any] = None
+        resolved_workflow: Dict[str, Any] = None,
     ) -> tuple[str, bool, str, bool]:
         """
         Get existing workflow for project or create new one.
@@ -421,14 +430,17 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         Note: Unique key is (user_id, workflow_template_name, project_name)
         """
         # Try to find existing workflow for this user + template + project
-        existing = self.workflow_runs.find_one({
-            "user_id": user_id,
-            "workflow_template_name": workflow_template_name,
-            "project_name": project_name,
-            "status": {"$nin": ["completed", "error"]}  # Only active workflows
-        })
+        existing = self.workflow_runs.find_one(
+            {
+                "user_id": user_id,
+                "workflow_template_name": workflow_template_name,
+                "project_name": project_name,
+                "status": {"$nin": ["completed", "error"]},  # Only active workflows
+            }
+        )
 
         import logging
+
         logger = logging.getLogger(__name__)
 
         template_id = None
@@ -440,12 +452,14 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
             # Get or create version if we have content hash
             if content_hash:
-                version_id, template_id, is_new_version = self.get_or_create_workflow_version(
-                    content_hash=content_hash,
-                    source_type="json",
-                    resolved_workflow=resolved_workflow or {},
-                    workflow_template_name=workflow_template_name,
-                    user_id=user_id
+                version_id, template_id, is_new_version = (
+                    self.get_or_create_workflow_version(
+                        content_hash=content_hash,
+                        source_type="json",
+                        resolved_workflow=resolved_workflow or {},
+                        workflow_template_name=workflow_template_name,
+                        user_id=user_id,
+                    )
                 )
 
                 # Check if version changed
@@ -453,21 +467,23 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
                 self.workflow_runs.update_one(
                     {"workflow_run_id": existing["workflow_run_id"]},
-                    {"$set": {
-                        "current_workflow_version_id": version_id
-                    }}
+                    {"$set": {"current_workflow_version_id": version_id}},
                 )
-                logger.info(f"[DB] get_or_create_workflow: existing workflow={existing['workflow_run_id']}, version_id={version_id}, version_changed={version_changed}")
+                logger.info(
+                    f"[DB] get_or_create_workflow: existing workflow={existing['workflow_run_id']}, version_id={version_id}, version_changed={version_changed}"
+                )
             return existing["workflow_run_id"], False, template_id, version_changed
 
         # Get or create workflow version (which also creates template if needed)
         if content_hash:
-            version_id, template_id, is_new_version = self.get_or_create_workflow_version(
-                content_hash=content_hash,
-                source_type="json",
-                resolved_workflow=resolved_workflow or {},
-                workflow_template_name=workflow_template_name,
-                user_id=user_id
+            version_id, template_id, is_new_version = (
+                self.get_or_create_workflow_version(
+                    content_hash=content_hash,
+                    source_type="json",
+                    resolved_workflow=resolved_workflow or {},
+                    workflow_template_name=workflow_template_name,
+                    user_id=user_id,
+                )
             )
 
         # Create new workflow run with root branch
@@ -475,30 +491,34 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         branch_id = f"br_{uuid7_str()}"
 
         # Create root branch first with lineage containing just itself
-        self.branches.insert_one({
-            "branch_id": branch_id,
-            "workflow_run_id": workflow_run_id,
-            "lineage": [
-                {"branch_id": branch_id, "cutoff_event_id": None}
-            ],
-            "created_at": datetime.utcnow()
-        })
+        self.branches.insert_one(
+            {
+                "branch_id": branch_id,
+                "workflow_run_id": workflow_run_id,
+                "lineage": [{"branch_id": branch_id, "cutoff_event_id": None}],
+                "created_at": datetime.utcnow(),
+            }
+        )
 
         # Create workflow run with version tracking
-        self.workflow_runs.insert_one({
-            "workflow_run_id": workflow_run_id,
-            "user_id": user_id,
-            "project_name": project_name,
-            "workflow_template_name": workflow_template_name,
-            "workflow_template_id": template_id,
-            "initial_workflow_version_id": version_id,
-            "current_workflow_version_id": version_id,
-            "current_branch_id": branch_id,
-            "status": "created",
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow()
-        })
-        logger.info(f"[DB] get_or_create_workflow: new workflow={workflow_run_id}, branch={branch_id}, version_id={version_id}")
+        self.workflow_runs.insert_one(
+            {
+                "workflow_run_id": workflow_run_id,
+                "user_id": user_id,
+                "project_name": project_name,
+                "workflow_template_name": workflow_template_name,
+                "workflow_template_id": template_id,
+                "initial_workflow_version_id": version_id,
+                "current_workflow_version_id": version_id,
+                "current_branch_id": branch_id,
+                "status": "created",
+                "created_at": datetime.utcnow(),
+                "updated_at": datetime.utcnow(),
+            }
+        )
+        logger.info(
+            f"[DB] get_or_create_workflow: new workflow={workflow_run_id}, branch={branch_id}, version_id={version_id}"
+        )
 
         # Store creation event
         self.store_event(
@@ -507,18 +527,25 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             data={
                 "project_name": project_name,
                 "workflow_template_name": workflow_template_name,
-                "user_id": user_id
+                "user_id": user_id,
             },
-            workflow_version_id=version_id
+            workflow_version_id=version_id,
         )
 
-        return workflow_run_id, True, template_id, False  # New workflow, no version change
+        return (
+            workflow_run_id,
+            True,
+            template_id,
+            False,
+        )  # New workflow, no version change
 
     def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID"""
         return self.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
 
-    def workflow_run_exists(self, user_id: str, workflow_run_id: str) -> Tuple[bool, bool]:
+    def workflow_run_exists(
+        self, user_id: str, workflow_run_id: str
+    ) -> Tuple[bool, bool]:
         """
         Check if workflow run exists and if user owns it.
 
@@ -530,25 +557,24 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         """
         workflow = self.workflow_runs.find_one(
             {"workflow_run_id": workflow_run_id},
-            {"user_id": 1}  # Only fetch user_id field
+            {"user_id": 1},  # Only fetch user_id field
         )
         if not workflow:
             return (False, False)
         return (workflow.get("user_id") == user_id, True)
 
     def get_workflow_by_project(
-        self,
-        user_id: str,
-        project_name: str,
-        workflow_template_name: str
+        self, user_id: str, project_name: str, workflow_template_name: str
     ) -> Optional[Dict[str, Any]]:
         """Get active workflow for user + project + template"""
-        return self.workflow_runs.find_one({
-            "user_id": user_id,
-            "project_name": project_name,
-            "workflow_template_name": workflow_template_name,
-            "status": {"$nin": ["completed", "error"]}
-        })
+        return self.workflow_runs.find_one(
+            {
+                "user_id": user_id,
+                "project_name": project_name,
+                "workflow_template_name": workflow_template_name,
+                "status": {"$nin": ["completed", "error"]},
+            }
+        )
 
     def update_workflow_status(
         self,
@@ -556,16 +582,14 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         status: str,
         current_step: str = None,
         current_step_name: str = None,
-        current_module: str = None
+        current_module: str = None,
     ):
         """Update workflow status"""
         import logging
+
         logger = logging.getLogger(__name__)
 
-        update = {
-            "status": status,
-            "updated_at": datetime.utcnow()
-        }
+        update = {"status": status, "updated_at": datetime.utcnow()}
         if current_step:
             update["current_step"] = current_step
         if current_step_name:
@@ -577,14 +601,17 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if status == "completed":
             update["completed_at"] = datetime.utcnow()
 
-        logger.info(f"[DB] update_workflow_status: workflow={workflow_run_id}, status={status}, update={update}")
-
-        result = self.workflow_runs.update_one(
-            {"workflow_run_id": workflow_run_id},
-            {"$set": update}
+        logger.info(
+            f"[DB] update_workflow_status: workflow={workflow_run_id}, status={status}, update={update}"
         )
 
-        logger.info(f"[DB] update_workflow_status result: matched={result.matched_count}, modified={result.modified_count}")
+        result = self.workflow_runs.update_one(
+            {"workflow_run_id": workflow_run_id}, {"$set": update}
+        )
+
+        logger.info(
+            f"[DB] update_workflow_status result: matched={result.matched_count}, modified={result.modified_count}"
+        )
 
     # =========================================================================
     # Event Storage
@@ -598,7 +625,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         step_id: str = None,
         module_name: str = None,
         branch_id: str = None,
-        workflow_version_id: str = None
+        workflow_version_id: str = None,
     ) -> str:
         """
         Store an immutable event.
@@ -628,18 +655,24 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         if workflow_version_id is None:
             workflow_version_id = (
-                workflow.get("current_workflow_version_id") or
-                workflow.get("initial_workflow_version_id")
-            ) if workflow else None
+                (
+                    workflow.get("current_workflow_version_id")
+                    or workflow.get("initial_workflow_version_id")
+                )
+                if workflow
+                else None
+            )
 
         event = {
             "event_id": event_id,
             "workflow_run_id": workflow_run_id,
             "branch_id": branch_id,
             "workflow_version_id": workflow_version_id,
-            "event_type": event_type.value if isinstance(event_type, DbEventType) else event_type,
+            "event_type": (
+                event_type.value if isinstance(event_type, DbEventType) else event_type
+            ),
             "timestamp": datetime.utcnow(),
-            "data": data or {}
+            "data": data or {},
         }
 
         if step_id:
@@ -657,7 +690,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         module_name: str = None,
         step_id: str = None,
         since: datetime = None,
-        limit: int = None
+        limit: int = None,
     ) -> List[Dict[str, Any]]:
         """
         Query events with filters.
@@ -665,7 +698,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         query = {"workflow_run_id": workflow_run_id}
 
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
+            query["event_type"] = (
+                event_type.value if isinstance(event_type, DbEventType) else event_type
+            )
         if module_name:
             query["module_name"] = module_name
         if step_id:
@@ -684,13 +719,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self,
         workflow_run_id: str,
         event_type: DbEventType = None,
-        module_name: str = None
+        module_name: str = None,
     ) -> Optional[Dict[str, Any]]:
         """Get the most recent event matching criteria"""
         query = {"workflow_run_id": workflow_run_id}
 
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
+            query["event_type"] = (
+                event_type.value if isinstance(event_type, DbEventType) else event_type
+            )
         if module_name:
             query["module_name"] = module_name
 
@@ -709,7 +746,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         workflow = self.get_workflow(workflow_run_id)
         return workflow.get("current_branch_id") if workflow else None
 
-    def get_branch_lineage(self, workflow_run_id: str, branch_id: str) -> List[Tuple[str, Optional[str]]]:
+    def get_branch_lineage(
+        self, workflow_run_id: str, branch_id: str
+    ) -> List[Tuple[str, Optional[str]]]:
         """
         Get branch lineage from root to specified branch.
 
@@ -759,7 +798,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self,
         workflow_run_id: str,
         branch_id: str = None,
-        event_type: DbEventType = None
+        event_type: DbEventType = None,
     ) -> List[Dict[str, Any]]:
         """
         Get all events in the branch lineage, respecting cutoffs.
@@ -799,20 +838,16 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             or_conditions.append(condition)
 
         # Single query with $or across all branches
-        query = {
-            "workflow_run_id": workflow_run_id,
-            "$or": or_conditions
-        }
+        query = {"workflow_run_id": workflow_run_id, "$or": or_conditions}
         if event_type:
-            query["event_type"] = event_type.value if isinstance(event_type, DbEventType) else event_type
+            query["event_type"] = (
+                event_type.value if isinstance(event_type, DbEventType) else event_type
+            )
 
         return list(self.events.find(query).sort("event_id", ASCENDING))
 
     def create_branch(
-        self,
-        workflow_run_id: str,
-        parent_branch_id: str,
-        parent_event_id: str
+        self, workflow_run_id: str, parent_branch_id: str, parent_event_id: str
     ) -> str:
         """
         Create a new branch forking from a specific point.
@@ -837,49 +872,48 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             for entry in parent_branch["lineage"]:
                 if entry["branch_id"] == parent_branch_id:
                     # This is the parent - set its cutoff to fork point
-                    new_lineage.append({
-                        "branch_id": entry["branch_id"],
-                        "cutoff_event_id": parent_event_id
-                    })
+                    new_lineage.append(
+                        {
+                            "branch_id": entry["branch_id"],
+                            "cutoff_event_id": parent_event_id,
+                        }
+                    )
                 else:
                     # Ancestor - keep as-is
                     new_lineage.append(entry.copy())
         else:
             # Parent doesn't have lineage (old format) - create minimal lineage
-            new_lineage.append({
-                "branch_id": parent_branch_id,
-                "cutoff_event_id": parent_event_id
-            })
+            new_lineage.append(
+                {"branch_id": parent_branch_id, "cutoff_event_id": parent_event_id}
+            )
 
         # Add new branch (no cutoff - it's current)
-        new_lineage.append({
-            "branch_id": new_branch_id,
-            "cutoff_event_id": None
-        })
+        new_lineage.append({"branch_id": new_branch_id, "cutoff_event_id": None})
 
-        self.branches.insert_one({
-            "branch_id": new_branch_id,
-            "workflow_run_id": workflow_run_id,
-            "lineage": new_lineage,
-            "created_at": datetime.utcnow()
-        })
+        self.branches.insert_one(
+            {
+                "branch_id": new_branch_id,
+                "workflow_run_id": workflow_run_id,
+                "lineage": new_lineage,
+                "created_at": datetime.utcnow(),
+            }
+        )
 
         # Update workflow's current branch
         self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {
-                "current_branch_id": new_branch_id,
-                "updated_at": datetime.utcnow()
-            }}
+            {
+                "$set": {
+                    "current_branch_id": new_branch_id,
+                    "updated_at": datetime.utcnow(),
+                }
+            },
         )
 
         return new_branch_id
 
     def jump_to_module(
-        self,
-        workflow_run_id: str,
-        target_step: str,
-        target_module: str
+        self, workflow_run_id: str, target_step: str, target_module: str
     ) -> str:
         """
         Jump back to a module by creating a new branch.
@@ -901,10 +935,13 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             ValueError: If target module not found in branch lineage
         """
         import logging
+
         logger = logging.getLogger(__name__)
 
         current_branch_id = self.get_current_branch_id(workflow_run_id)
-        logger.info(f"[DB] jump_to_module: workflow={workflow_run_id}, target={target_step}/{target_module}, current_branch={current_branch_id}")
+        logger.info(
+            f"[DB] jump_to_module: workflow={workflow_run_id}, target={target_step}/{target_module}, current_branch={current_branch_id}"
+        )
 
         # Get all events in current lineage
         lineage_events = self.get_lineage_events(workflow_run_id, current_branch_id)
@@ -912,14 +949,21 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         # Find the first event of target module
         first_target_event = None
         for event in lineage_events:
-            if event.get("step_id") == target_step and event.get("module_name") == target_module:
+            if (
+                event.get("step_id") == target_step
+                and event.get("module_name") == target_module
+            ):
                 first_target_event = event
                 break
 
         if not first_target_event:
-            raise ValueError(f"Module {target_step}/{target_module} not found in branch lineage")
+            raise ValueError(
+                f"Module {target_step}/{target_module} not found in branch lineage"
+            )
 
-        logger.info(f"[DB] jump_to_module: first_target_event={first_target_event.get('event_id')}")
+        logger.info(
+            f"[DB] jump_to_module: first_target_event={first_target_event.get('event_id')}"
+        )
 
         # Find the last event BEFORE the target module
         parent_event = None
@@ -932,7 +976,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if parent_event:
             parent_branch_id = parent_event["branch_id"]
             parent_event_id = parent_event["event_id"]
-            logger.info(f"[DB] jump_to_module: parent_event={parent_event_id} on branch={parent_branch_id}")
+            logger.info(
+                f"[DB] jump_to_module: parent_event={parent_event_id} on branch={parent_branch_id}"
+            )
         else:
             # Jumping to very first module - fork from root with no events
             parent_branch_id = current_branch_id
@@ -943,7 +989,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         new_branch_id = self.create_branch(
             workflow_run_id=workflow_run_id,
             parent_branch_id=parent_branch_id,
-            parent_event_id=parent_event_id
+            parent_event_id=parent_event_id,
         )
 
         logger.info(f"[DB] jump_to_module: created new branch={new_branch_id}")
@@ -953,7 +999,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
     # State Reconstruction
     # =========================================================================
 
-    def get_module_outputs(self, workflow_run_id: str, branch_id: str = None) -> Dict[str, Any]:
+    def get_module_outputs(
+        self, workflow_run_id: str, branch_id: str = None
+    ) -> Dict[str, Any]:
         """
         Reconstruct all module outputs by replaying MODULE_COMPLETED events
         from the branch lineage.
@@ -972,7 +1020,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         events = self.get_lineage_events(
             workflow_run_id=workflow_run_id,
             branch_id=branch_id,
-            event_type=DbEventType.MODULE_COMPLETED
+            event_type=DbEventType.MODULE_COMPLETED,
         )
 
         outputs = {}
@@ -985,38 +1033,90 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                 outputs[module_name] = data
 
                 # Also extract and store state-mapped values
-                state_mapped = data.get('_state_mapped', {})
+                state_mapped = data.get("_state_mapped", {})
                 for state_key, value in state_mapped.items():
                     outputs[state_key] = value
 
         return outputs
 
+    def get_module_outputs_hierarchical(
+        self, workflow_run_id: str, branch_id: str = None
+    ) -> Dict[str, Any]:
+        """
+        Reconstruct module outputs in a hierarchical structure:
+        step_id -> module_name -> outputs
+
+        Also includes a flat 'state_mapped' section for quick access to
+        state-mapped values.
+
+        Args:
+            workflow_run_id: Workflow ID
+            branch_id: Branch to reconstruct state for (defaults to current branch)
+
+        Returns:
+            {
+                "steps": {
+                    "step_id": {
+                        "modules": {
+                            "module_name": { ...module output data... }
+                        }
+                    }
+                },
+                "state_mapped": {
+                    "key": value,  # Flat state-mapped values for quick access
+                }
+            }
+        """
+        events = self.get_lineage_events(
+            workflow_run_id=workflow_run_id,
+            branch_id=branch_id,
+            event_type=DbEventType.MODULE_COMPLETED,
+        )
+
+        result = {"steps": {}, "state_mapped": {}}
+
+        for event in events:
+            step_id = event.get("step_id", "_unknown")
+            module_name = event.get("module_name")
+            data = event.get("data", {})
+            if step_id not in result["steps"]:
+                result["steps"][step_id] = {"modules": {}, "unmapped": []}
+
+            if module_name:
+                # Initialize step if needed
+                # Store module output under step
+                result["steps"][step_id]["modules"][module_name] = data
+            else:
+                result["steps"][step_id]["unmapped"].append(data)
+
+            # Also extract state-mapped values to flat section
+            state_mapped = data.get("_state_mapped", None)
+            if state_mapped:
+                for state_key, value in state_mapped.items():
+                    result["state_mapped"][state_key] = value
+
+        return result
+
     def get_module_output(
-        self,
-        workflow_run_id: str,
-        module_name: str
+        self, workflow_run_id: str, module_name: str
     ) -> Optional[Dict[str, Any]]:
         """Get the latest output from a specific module"""
         event = self.get_latest_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.MODULE_COMPLETED,
-            module_name=module_name
+            module_name=module_name,
         )
 
         if event:
             return event.get("data")
         return None
 
-    def get_step_outputs(
-        self,
-        workflow_run_id: str,
-        step_id: str
-    ) -> Dict[str, Any]:
+    def get_step_outputs(self, workflow_run_id: str, step_id: str) -> Dict[str, Any]:
         """Get all module outputs for a specific step"""
         events = self.get_events(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.MODULE_COMPLETED,
-            step_id=step_id
+            step_id=step_id,
         )
 
         outputs = {}
@@ -1027,7 +1127,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         return outputs
 
-    def get_workflow_position(self, workflow_run_id: str, branch_id: str = None) -> Dict[str, Any]:
+    def get_workflow_position(
+        self, workflow_run_id: str, branch_id: str = None
+    ) -> Dict[str, Any]:
         """
         Get current workflow position (for resuming) using branch lineage.
 
@@ -1075,8 +1177,11 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                 current_module_index = 0
                 for event in lineage_events:
                     if event.get("event_id", "") > step_started_event_id:
-                        if (event.get("event_type") == DbEventType.MODULE_COMPLETED.value and
-                                event.get("step_id") == step_id):
+                        if (
+                            event.get("event_type")
+                            == DbEventType.MODULE_COMPLETED.value
+                            and event.get("step_id") == step_id
+                        ):
                             current_module_index += 1
 
         # Check for pending interaction (find latest in lineage)
@@ -1085,9 +1190,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         interaction_response = None
 
         for event in reversed(lineage_events):
-            if event.get("event_type") == DbEventType.INTERACTION_REQUESTED.value and not interaction_requested:
+            if (
+                event.get("event_type") == DbEventType.INTERACTION_REQUESTED.value
+                and not interaction_requested
+            ):
                 interaction_requested = event
-            if event.get("event_type") == DbEventType.INTERACTION_RESPONSE.value and not interaction_response:
+            if (
+                event.get("event_type") == DbEventType.INTERACTION_RESPONSE.value
+                and not interaction_response
+            ):
                 interaction_response = event
             if interaction_requested and interaction_response:
                 break
@@ -1095,7 +1206,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if interaction_requested:
             # Check if there's a response after this request
             req_id = interaction_requested.get("event_id", "")
-            resp_id = interaction_response.get("event_id", "") if interaction_response else ""
+            resp_id = (
+                interaction_response.get("event_id", "") if interaction_response else ""
+            )
 
             if not interaction_response or resp_id < req_id:
                 pending_interaction = interaction_requested.get("data")
@@ -1104,13 +1217,11 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "current_step": current_step,
             "current_module_index": current_module_index,
             "completed_steps": completed_steps,
-            "pending_interaction": pending_interaction
+            "pending_interaction": pending_interaction,
         }
 
     def get_retry_context(
-        self,
-        workflow_run_id: str,
-        target_module: str
+        self, workflow_run_id: str, target_module: str
     ) -> Dict[str, Any]:
         """
         Get context for a retry operation.
@@ -1131,6 +1242,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             }
         """
         import logging
+
         logger = logging.getLogger(__name__)
 
         conversation_history = []
@@ -1139,44 +1251,60 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         module_query = {
             "workflow_run_id": workflow_run_id,
             "event_type": DbEventType.MODULE_COMPLETED.value,  # Use .value for string comparison
-            "module_name": target_module
+            "module_name": target_module,
         }
         logger.info(f"[RETRY_CONTEXT] Querying MODULE_COMPLETED: {module_query}")
-        module_completed_events = list(self.events.find(module_query).sort("timestamp", ASCENDING))
-        logger.info(f"[RETRY_CONTEXT] Found {len(module_completed_events)} MODULE_COMPLETED events for {target_module}")
+        module_completed_events = list(
+            self.events.find(module_query).sort("timestamp", ASCENDING)
+        )
+        logger.info(
+            f"[RETRY_CONTEXT] Found {len(module_completed_events)} MODULE_COMPLETED events for {target_module}"
+        )
 
         # Get all RETRY_REQUESTED events for target module
         retry_query = {
             "workflow_run_id": workflow_run_id,
             "event_type": DbEventType.RETRY_REQUESTED.value,  # Use .value for string comparison
-            "data.target_module": target_module
+            "data.target_module": target_module,
         }
         logger.info(f"[RETRY_CONTEXT] Querying RETRY_REQUESTED: {retry_query}")
         retry_events = list(self.events.find(retry_query).sort("timestamp", ASCENDING))
-        logger.info(f"[RETRY_CONTEXT] Found {len(retry_events)} RETRY_REQUESTED events for {target_module}")
+        logger.info(
+            f"[RETRY_CONTEXT] Found {len(retry_events)} RETRY_REQUESTED events for {target_module}"
+        )
 
         # Build conversation history by interleaving responses and feedback chronologically
         # Each module completion is followed by a retry request (if any)
         for i, completed_event in enumerate(module_completed_events):
             # Add the AI response
             response_data = completed_event.get("data", {})
-            logger.info(f"[RETRY_CONTEXT] Event {i} data keys: {list(response_data.keys())}")
+            logger.info(
+                f"[RETRY_CONTEXT] Event {i} data keys: {list(response_data.keys())}"
+            )
             # The response is typically in 'response' or 'response_text' field
-            response_content = response_data.get("response") or response_data.get("response_text")
-            logger.info(f"[RETRY_CONTEXT] Event {i} response_content type: {type(response_content).__name__}, has_value: {response_content is not None}")
+            response_content = response_data.get("response") or response_data.get(
+                "response_text"
+            )
+            logger.info(
+                f"[RETRY_CONTEXT] Event {i} response_content type: {type(response_content).__name__}, has_value: {response_content is not None}"
+            )
             if response_content:
                 # Convert to string if it's a dict/list
                 if isinstance(response_content, (dict, list)):
                     import json
+
                     response_content = json.dumps(response_content, indent=2)
-                conversation_history.append({
-                    "role": "assistant",
-                    "content": str(response_content)
-                })
+                conversation_history.append(
+                    {"role": "assistant", "content": str(response_content)}
+                )
 
             # Find any retry feedback that came after this completion but before next completion
             completed_time = completed_event.get("timestamp")
-            next_completed_time = module_completed_events[i + 1].get("timestamp") if i + 1 < len(module_completed_events) else None
+            next_completed_time = (
+                module_completed_events[i + 1].get("timestamp")
+                if i + 1 < len(module_completed_events)
+                else None
+            )
 
             for retry_event in retry_events:
                 retry_time = retry_event.get("timestamp")
@@ -1184,20 +1312,24 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                     if next_completed_time is None or retry_time < next_completed_time:
                         feedback = retry_event.get("data", {}).get("feedback")
                         if feedback:
-                            conversation_history.append({
-                                "role": "user",
-                                "content": f"FEEDBACK FROM USER: {feedback}"
-                            })
+                            conversation_history.append(
+                                {
+                                    "role": "user",
+                                    "content": f"FEEDBACK FROM USER: {feedback}",
+                                }
+                            )
 
         # Get latest feedback for backwards compatibility
         latest_feedback = None
         if retry_events:
             latest_feedback = retry_events[-1].get("data", {}).get("feedback")
 
-        logger.info(f"[RETRY_CONTEXT] Built conversation_history with {len(conversation_history)} messages")
+        logger.info(
+            f"[RETRY_CONTEXT] Built conversation_history with {len(conversation_history)} messages"
+        )
         return {
             "conversation_history": conversation_history,
-            "feedback": latest_feedback
+            "feedback": latest_feedback,
         }
 
     # =========================================================================
@@ -1214,19 +1346,21 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         self.events.delete_many({"workflow_run_id": workflow_run_id})
         self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {
-                "status": "created",
-                "current_step": None,
-                "current_module": None,
-                "updated_at": datetime.utcnow()
-            }}
+            {
+                "$set": {
+                    "status": "created",
+                    "current_step": None,
+                    "current_module": None,
+                    "updated_at": datetime.utcnow(),
+                }
+            },
         )
 
         # Store reset event
         self.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.WORKFLOW_CREATED,
-            data={"reset": True}
+            data={"reset": True},
         )
 
     # =========================================================================
@@ -1244,7 +1378,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         prompt_tokens: int,
         completion_tokens: int,
         cached_tokens: int,
-        total_tokens: int
+        total_tokens: int,
     ):
         """
         Store token usage for a single API call.
@@ -1261,19 +1395,21 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             cached_tokens: Number of cached tokens
             total_tokens: Total tokens used
         """
-        self.tokens.insert_one({
-            "workflow_run_id": workflow_run_id,
-            "timestamp": datetime.utcnow(),
-            "step_id": step_id,
-            "step_name": step_name,
-            "module_name": module_name,
-            "module_index": module_index,
-            "model": model,
-            "prompt_tokens": prompt_tokens,
-            "completion_tokens": completion_tokens,
-            "cached_tokens": cached_tokens,
-            "total_tokens": total_tokens
-        })
+        self.tokens.insert_one(
+            {
+                "workflow_run_id": workflow_run_id,
+                "timestamp": datetime.utcnow(),
+                "step_id": step_id,
+                "step_name": step_name,
+                "module_name": module_name,
+                "module_index": module_index,
+                "model": model,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "cached_tokens": cached_tokens,
+                "total_tokens": total_tokens,
+            }
+        )
 
     def get_token_usage(self, workflow_run_id: str) -> List[Dict[str, Any]]:
         """
@@ -1281,10 +1417,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         Returns list of token usage records with step/module context.
         """
-        records = list(self.tokens.find(
-            {"workflow_run_id": workflow_run_id},
-            {"_id": 0}  # Exclude MongoDB _id field
-        ).sort("timestamp", ASCENDING))
+        records = list(
+            self.tokens.find(
+                {"workflow_run_id": workflow_run_id},
+                {"_id": 0},  # Exclude MongoDB _id field
+            ).sort("timestamp", ASCENDING)
+        )
 
         return records
 
@@ -1317,7 +1455,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "created_at": workflow.get("created_at"),
             "updated_at": workflow.get("updated_at"),
             "completed_at": workflow.get("completed_at"),
-            "current_workflow_version_id": workflow.get("current_workflow_version_id")
+            "current_workflow_version_id": workflow.get("current_workflow_version_id"),
         }
 
     def get_active_workflows(self, user_id: str = None) -> List[Dict[str, Any]]:
@@ -1346,7 +1484,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         return results
 
-    def get_all_workflows(self, limit: int = 50, updated_since: datetime = None, user_id: str = None) -> List[Dict[str, Any]]:
+    def get_all_workflows(
+        self, limit: int = 50, updated_since: datetime = None, user_id: str = None
+    ) -> List[Dict[str, Any]]:
         """
         Get all workflows with status data (for status display).
 
@@ -1363,7 +1503,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if user_id:
             query["user_id"] = user_id
 
-        workflows = list(self.workflow_runs.find(query).sort("updated_at", DESCENDING).limit(limit))
+        workflows = list(
+            self.workflow_runs.find(query).sort("updated_at", DESCENDING).limit(limit)
+        )
 
         results = []
         for wf in workflows:
@@ -1387,7 +1529,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         content: Any,
         content_type: str = "text",
         metadata: Dict[str, Any] = None,
-        branch_id: str = None
+        branch_id: str = None,
     ) -> str:
         """
         Store a file in the workflow_files collection.
@@ -1417,7 +1559,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "content_type": content_type,
             "content": content,
             "metadata": metadata or {},
-            "created_at": datetime.utcnow()
+            "created_at": datetime.utcnow(),
         }
 
         self.workflow_files.insert_one(doc)
@@ -1429,7 +1571,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         category: str = None,
         group_id: str = None,
         branch_id: str = None,
-        since: str = None
+        since: str = None,
     ) -> List[Dict[str, Any]]:
         """
         Get files for a workflow run.
@@ -1454,7 +1596,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         if since:
             # Parse ISO timestamp and filter by created_at
             try:
-                since_dt = datetime.fromisoformat(since.replace('Z', '+00:00'))
+                since_dt = datetime.fromisoformat(since.replace("Z", "+00:00"))
                 query["created_at"] = {"$gt": since_dt}
             except ValueError:
                 pass  # Ignore invalid timestamp
@@ -1471,7 +1613,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         filename: str,
         category: str = None,
         group_id: str = None,
-        branch_id: str = None
+        branch_id: str = None,
     ) -> Optional[Dict[str, Any]]:
         """
         Get a file by filename within a workflow run.
@@ -1523,7 +1665,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "schema": None,
             "metadata": None,
             "inputs": [],
-            "outputs": []
+            "outputs": [],
         }
 
         for f in files:
@@ -1551,17 +1693,15 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         """
         # Get distinct group_ids for api_calls category
         pipeline = [
-            {"$match": {
-                "workflow_run_id": workflow_run_id,
-                "category": "api_calls",
-                "metadata.file_role": "metadata"
-            }},
-            {"$project": {
-                "group_id": 1,
-                "metadata": 1,
-                "created_at": 1
-            }},
-            {"$sort": {"created_at": ASCENDING}}
+            {
+                "$match": {
+                    "workflow_run_id": workflow_run_id,
+                    "category": "api_calls",
+                    "metadata.file_role": "metadata",
+                }
+            },
+            {"$project": {"group_id": 1, "metadata": 1, "created_at": 1}},
+            {"$sort": {"created_at": ASCENDING}},
         ]
 
         return list(self.workflow_files.aggregate(pipeline))
@@ -1589,6 +1729,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             }
         """
         import logging
+
         logger = logging.getLogger(__name__)
 
         # 1. Get current state from workflow document (cached status)
@@ -1623,19 +1764,27 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
 
         # A3: PROCESSING but all steps completed (check against workflow definition)
         elif cached_status == "processing":
-            version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
+            version_id = workflow.get("current_workflow_version_id") or workflow.get(
+                "initial_workflow_version_id"
+            )
             if version_id:
                 resolved_workflow = self.get_resolved_workflow(version_id)
                 if resolved_workflow:
-                    all_step_ids = [s.get("step_id") for s in resolved_workflow.get("steps", [])]
+                    all_step_ids = [
+                        s.get("step_id") for s in resolved_workflow.get("steps", [])
+                    ]
                     if all_step_ids and set(all_step_ids) <= set(completed_steps):
                         needs_recovery = True
-                        recovery_reason = "A3: Status processing but all steps completed"
+                        recovery_reason = (
+                            "A3: Status processing but all steps completed"
+                        )
 
         if not needs_recovery:
             return None
 
-        logger.info(f"[RECOVERY] Detected inconsistency for {workflow_run_id}: {recovery_reason}")
+        logger.info(
+            f"[RECOVERY] Detected inconsistency for {workflow_run_id}: {recovery_reason}"
+        )
 
         # 4. Find last stable event
         events = self.get_lineage_events(workflow_run_id)
@@ -1645,7 +1794,9 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             logger.error(f"[RECOVERY] No stable event found for {workflow_run_id}")
             return None
 
-        logger.info(f"[RECOVERY] Last stable event: {last_stable.get('event_type')} at {last_stable.get('event_id')}")
+        logger.info(
+            f"[RECOVERY] Last stable event: {last_stable.get('event_type')} at {last_stable.get('event_id')}"
+        )
 
         # 5. Create recovery branch
         # Use branch_id from last stable event, not current branch
@@ -1656,16 +1807,13 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         new_branch_id = self.create_branch(
             workflow_run_id=workflow_run_id,
             parent_branch_id=parent_branch_id,
-            parent_event_id=last_stable.get("event_id")
+            parent_event_id=last_stable.get("event_id"),
         )
 
         # 6. Update workflow status to processing (execution will set correct status)
         self.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {
-                "status": "processing",
-                "updated_at": datetime.utcnow()
-            }}
+            {"$set": {"status": "processing", "updated_at": datetime.utcnow()}},
         )
 
         # 7. Store recovery event for audit
@@ -1676,8 +1824,8 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
                 "reason": recovery_reason,
                 "previous_branch_id": current_branch_id,
                 "new_branch_id": new_branch_id,
-                "cutoff_event_id": last_stable.get("event_id")
-            }
+                "cutoff_event_id": last_stable.get("event_id"),
+            },
         )
 
         logger.info(
@@ -1689,10 +1837,12 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
             "reason": recovery_reason,
             "previous_branch_id": current_branch_id,
             "new_branch_id": new_branch_id,
-            "cutoff_event_id": last_stable.get("event_id")
+            "cutoff_event_id": last_stable.get("event_id"),
         }
 
-    def _find_last_stable_event(self, events: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    def _find_last_stable_event(
+        self, events: List[Dict[str, Any]]
+    ) -> Optional[Dict[str, Any]]:
         """
         Find the last stable event in the event list.
 
@@ -1707,7 +1857,7 @@ class DatabaseProvider(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseCo
         stable_types = {
             DbEventType.STEP_COMPLETED.value,
             DbEventType.MODULE_COMPLETED.value,
-            DbEventType.INTERACTION_RESPONSE.value
+            DbEventType.INTERACTION_RESPONSE.value,
         }
 
         for event in reversed(events):

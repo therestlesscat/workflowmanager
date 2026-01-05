@@ -711,6 +711,169 @@ async def get_workflow_state(
     }
 
 
+@router.get("/{workflow_run_id}/state/v2")
+async def get_workflow_state_v2(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Get current workflow state in hierarchical format.
+
+    Returns state organized by step -> module -> outputs.
+
+    Response format:
+    {
+        "workflow_run_id": "...",
+        "state": {
+            "steps": {
+                "step_id": {
+                    "modules": {
+                        "module_name": { ...module outputs... }
+                    }
+                }
+            },
+            "state_mapped": {
+                "key": value  # Flat state-mapped values
+            }
+        }
+    }
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_run_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    # Get hierarchical state
+    state = db.get_module_outputs_hierarchical(workflow_run_id)
+
+    return {
+        "workflow_run_id": workflow_run_id,
+        "state": state
+    }
+
+
+@router.get("/{workflow_run_id}/state/v2/stream")
+async def stream_workflow_state_v2(
+    workflow_run_id: str,
+    poll_interval: float = Query(1.0, description="Polling interval in seconds"),
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Stream workflow state updates via SSE in hierarchical format.
+
+    Same as /state/stream but returns hierarchical structure:
+    {
+        "steps": { step_id: { "modules": { module_name: data } } },
+        "state_mapped": { key: value }
+    }
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_run_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    logger.info(f"[STATE STREAM V2] Client connected for workflow {workflow_run_id[:8]}...")
+
+    cancel_event = threading.Event()
+    stream_key = f"state_v2_{workflow_run_id}"
+    active_state_streams[stream_key] = {
+        "last_state_hash": None,
+        "cancel_event": cancel_event
+    }
+
+    def _compute_state_hash(state: dict) -> str:
+        import hashlib
+        state_str = json.dumps(state, sort_keys=True, default=str)
+        return hashlib.md5(state_str.encode()).hexdigest()
+
+    async def event_generator():
+        last_hash = None
+
+        try:
+            # Send initial full state snapshot (hierarchical)
+            initial_state = await asyncio.to_thread(db.get_module_outputs_hierarchical, workflow_run_id)
+            last_hash = _compute_state_hash(initial_state)
+
+            yield {
+                "event": SSEEventType.STATE_SNAPSHOT.value,
+                "data": json.dumps({"state": initial_state})
+            }
+
+            # Poll for changes
+            while not cancel_event.is_set():
+                await asyncio.sleep(poll_interval)
+
+                if cancel_event.is_set():
+                    break
+
+                try:
+                    current_state = await asyncio.to_thread(db.get_module_outputs_hierarchical, workflow_run_id)
+                    current_hash = _compute_state_hash(current_state)
+
+                    if current_hash != last_hash:
+                        # State changed - send full snapshot (simpler than computing hierarchical diff)
+                        yield {
+                            "event": SSEEventType.STATE_SNAPSHOT.value,
+                            "data": json.dumps({"state": current_state})
+                        }
+                        last_hash = current_hash
+
+                except Exception as e:
+                    logger.error(f"[STATE STREAM V2] Error polling state: {e}")
+                    yield {
+                        "event": "error",
+                        "data": json.dumps({"message": "Error polling state"})
+                    }
+                    break
+
+        except asyncio.CancelledError:
+            logger.info(f"[STATE STREAM V2] Client disconnected for workflow {workflow_run_id[:8]}...")
+        finally:
+            if stream_key in active_state_streams:
+                del active_state_streams[stream_key]
+
+    return EventSourceResponse(
+        event_generator(),
+        send_timeout=5
+    )
+
+
+@router.get("/{workflow_run_id}/definition")
+async def get_workflow_definition(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Get the resolved workflow definition for a workflow run.
+
+    Returns the full workflow definition including all steps and module configurations.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    workflow = db.get_workflow(workflow_run_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
+    if not version_id:
+        raise HTTPException(status_code=404, detail="Workflow version not found")
+
+    resolved_workflow = db.get_resolved_workflow(version_id)
+    if not resolved_workflow:
+        raise HTTPException(status_code=404, detail="Resolved workflow not found")
+
+    return {
+        "workflow_run_id": workflow_run_id,
+        "version_id": version_id,
+        "definition": resolved_workflow
+    }
+
+
 @router.get("/{workflow_run_id}/state/stream")
 async def stream_workflow_state(
     workflow_run_id: str,
