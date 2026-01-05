@@ -13,9 +13,9 @@
           },
           "paragraphs": {
             "type": "array",
-            "selectable": true,
             "items": {
               "type": "object",
+              "selectable": true,
               "properties": {
                 "paragraph_id": {
                   "type": "integer",

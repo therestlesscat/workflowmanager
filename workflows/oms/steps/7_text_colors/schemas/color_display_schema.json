@@ -13,33 +13,41 @@
           },
           "options": {
             "type": "array",
-            "selectable": true,
-            "display_format": "{{ font_name.ljust(30)[:30] }} | [color:text_color] [color:stroke_color] [color:shadow_color] | {{ '%3d' % shadow_opacity }}% ∠{{ '%3d' % shadow_angle }}° {{ '%2d' % shadow_distance }}px {{ '%2d' % shadow_size }}px {{ '%2d' % shadow_blur }}px",
-            "display_components": [
-              { "field": "font_name", "display_label": "Font" },
-              { "field": "text_color", "type": "color", "display_label": "Text" },
-              { "field": "stroke_color", "type": "color", "display_label": "Stroke" },
-              { "field": "shadow_color", "type": "color", "display_label": "Shadow" },
-              {
-                "display_label": "Shadow",
-                "display_format": "{{ shadow_opacity }}% ∠{{ shadow_angle }}° {{ shadow_distance }}px {{ shadow_size }}px blur {{ shadow_blur }}px"
-              }
-            ],
-            "ux_nudge": "list",
+            "render_as": "table",
             "items": {
               "type": "object",
+              "selectable": true,
               "properties": {
                 "font_name": {
-                  "type": "string"
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Font",
+                  "display_order": 1,
+                  "render_as": "column"
                 },
                 "text_color": {
-                  "type": "string"
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Text",
+                  "display_order": 2,
+                  "render_as": "column",
+                  "nudges": ["swatch"]
                 },
                 "stroke_color": {
-                  "type": "string"
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Stroke",
+                  "display_order": 3,
+                  "render_as": "column",
+                  "nudges": ["swatch"]
                 },
                 "shadow_color": {
-                  "type": "string"
+                  "type": "string",
+                  "display": true,
+                  "display_label": "Shadow Color",
+                  "display_order": 4,
+                  "render_as": "column",
+                  "nudges": ["swatch"]
                 },
                 "shadow_opacity": {
                   "type": "integer"
@@ -55,6 +63,15 @@
                 },
                 "shadow_blur": {
                   "type": "integer"
+                }
+              },
+              "computed": {
+                "shadow_params": {
+                  "display": true,
+                  "display_label": "Shadow",
+                  "display_order": 5,
+                  "display_format": "{{ shadow_opacity }}% {{ shadow_angle }}° {{ shadow_distance }}px {{ shadow_size }}px blur {{ shadow_blur }}px",
+                  "render_as": "column"
                 }
               }
             }

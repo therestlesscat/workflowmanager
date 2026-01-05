@@ -5,9 +5,9 @@
       "type": "array",
       "display": true,
       "display_label": "Planned Animation",
-      "selectable": true,
       "items": {
         "type": "object",
+        "selectable": true,
         "properties": {
           "element": {
             "type": "string",
@@ -35,9 +35,9 @@
       "type": "array",
       "display": true,
       "display_label": "Detected Element",
-      "selectable": true,
       "items": {
         "type": "object",
+        "selectable": true,
         "properties": {
           "element": {
             "type": "string",

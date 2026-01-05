@@ -1,27 +1,64 @@
 {
   "type": "array",
-  "selectable": true,
   "display_label": "Music Options",
-  "display_format": "{{ name.ljust(22)[:22] }} | {{ '%3d' % bpm }} BPM | {{ key.ljust(10)[:10] }} | {{ (mood | join(', ')).ljust(28)[:28] }} | {{ energy.ljust(18)[:18] }}\n     {{ description }}\n     Instruments: {{ instruments | join(', ') }}",
-  "ux_nudge": "table",
-  "display_components": [
-    { "field": "name", "display_label": "Style" },
-    { "field": "bpm", "display_label": "BPM" },
-    { "field": "key", "display_label": "Key" },
-    { "display_label": "Mood", "display_format": "{{ mood | join(', ') }}" },
-    { "field": "energy", "display_label": "Energy" },
-    { "display_label": "Instruments", "display_format": "{{ instruments | join(', ') }}" }
-  ],
+  "render_as": "table",
   "items": {
     "type": "object",
+    "selectable": true,
     "properties": {
-      "name": { "type": "string" },
-      "description": { "type": "string" },
-      "bpm": { "type": "integer" },
-      "key": { "type": "string" },
-      "instruments": { "type": "array" },
-      "mood": { "type": "array" },
-      "energy": { "type": "string" }
+      "name": {
+        "type": "string",
+        "display": true,
+        "display_label": "Style",
+        "display_order": 1,
+        "render_as": "column"
+      },
+      "bpm": {
+        "type": "integer",
+        "display": true,
+        "display_label": "BPM",
+        "display_order": 2,
+        "render_as": "column"
+      },
+      "key": {
+        "type": "string",
+        "display": true,
+        "display_label": "Key",
+        "display_order": 3,
+        "render_as": "column"
+      },
+      "energy": {
+        "type": "string",
+        "display": true,
+        "display_label": "Energy",
+        "display_order": 6,
+        "render_as": "column"
+      },
+      "description": {
+        "type": "string"
+      },
+      "instruments": {
+        "type": "array"
+      },
+      "mood": {
+        "type": "array"
+      }
+    },
+    "computed": {
+      "mood_display": {
+        "display": true,
+        "display_label": "Mood",
+        "display_order": 4,
+        "display_format": "{{ mood | join(', ') }}",
+        "render_as": "column"
+      },
+      "instruments_display": {
+        "display": true,
+        "display_label": "Instruments",
+        "display_order": 5,
+        "display_format": "{{ instruments | join(', ') }}",
+        "render_as": "column"
+      }
     }
   }
 }

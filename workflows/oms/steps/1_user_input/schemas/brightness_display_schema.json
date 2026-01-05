@@ -1,8 +1,9 @@
 {
   "type": "array",
-  "selectable": true,
   "items": {
     "type": "object",
+    "selectable": true,
+    "display": true,
     "display_format": "{{ label }} - {{ description }}",
     "properties": {
       "id": {
