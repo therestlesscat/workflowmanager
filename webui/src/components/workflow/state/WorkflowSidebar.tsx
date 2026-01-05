@@ -7,7 +7,7 @@
  * - Project info (project name, run ID)
  */
 
-import { StopCircle, RefreshCw } from "lucide-react";
+import { LogOut, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ExecutionStatus } from "./ExecutionStatus";
@@ -87,8 +87,8 @@ export function WorkflowSidebar({
       <div className="flex gap-2">
         {pageState === "running" && (
           <Button variant="outline" onClick={onCancel} size="sm">
-            <StopCircle className="mr-2 h-4 w-4" />
-            Cancel
+            <LogOut className="mr-2 h-4 w-4" />
+            Exit
           </Button>
         )}
         {(pageState === "completed" || pageState === "error") && (

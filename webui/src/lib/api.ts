@@ -8,6 +8,7 @@ import type {
   RespondRequest,
   WorkflowStatusResponse,
   SSEEventType,
+  WorkflowDefinition,
 } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
@@ -171,6 +172,18 @@ class ApiClient {
       display_fields: Array<{ id: string; label: string; value: string }>;
       layout?: string[][];
     }>(`/workflow/${workflowRunId}/status-display`);
+  }
+
+  async getWorkflowDefinition(workflowRunId: string): Promise<{
+    workflow_run_id: string;
+    version_id: string;
+    definition: WorkflowDefinition;
+  }> {
+    return this.request<{
+      workflow_run_id: string;
+      version_id: string;
+      definition: WorkflowDefinition;
+    }>(`/workflow/${workflowRunId}/definition`);
   }
 
   async listWorkflowTemplates(): Promise<{

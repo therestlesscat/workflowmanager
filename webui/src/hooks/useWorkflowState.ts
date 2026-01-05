@@ -42,7 +42,7 @@ export function useWorkflowState(
 
     disconnect();
 
-    const url = `${baseUrl}/workflow/${workflowRunId}/state/stream`;
+    const url = `${baseUrl}/workflow/${workflowRunId}/state/v2/stream`;
     const eventSource = new EventSource(url, { withCredentials: true });
     eventSourceRef.current = eventSource;
 
@@ -113,21 +113,22 @@ export function useWorkflowState(
   );
 
   /**
-   * Fetch state once (non-streaming)
+   * Fetch state once (non-streaming) using hierarchical v2 endpoint
    */
   const fetchState = useCallback(async () => {
     if (!workflowRunId) return;
 
     try {
-      const response = await fetch(`${baseUrl}/workflow/${workflowRunId}/state`, {
+      const response = await fetch(`${baseUrl}/workflow/${workflowRunId}/state/v2`, {
         credentials: "include",
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       const data = await response.json();
-      setState(data);
-      onStateChange?.(data);
+      const newState = data.state || {};
+      setState(newState);
+      onStateChange?.(newState);
     } catch (e) {
       setError((e as Error).message);
     }

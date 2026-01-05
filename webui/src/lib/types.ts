@@ -239,3 +239,32 @@ export interface SSEStateUpdateData {
   changed_keys: string[];
   updates: Record<string, unknown>;
 }
+
+// =============================================================================
+// Workflow Definition Models
+// =============================================================================
+
+export interface ModuleConfig {
+  module_id: string;
+  name?: string;
+  inputs?: Record<string, unknown>;
+  outputs_to_state?: Record<string, string>;
+  retryable?: Record<string, unknown>;
+  comment?: string;
+}
+
+export interface StepDefinition {
+  step_id: string;
+  name?: string;
+  description?: string;
+  modules: ModuleConfig[];
+}
+
+export interface WorkflowDefinition {
+  workflow_id: string;
+  name?: string;
+  description?: string;
+  steps: StepDefinition[];
+  config?: Record<string, unknown>;
+  status_display?: Record<string, unknown>;
+}
