@@ -1,6 +1,0 @@
-Test prompt with variable substitution.
-
-User input: {{user_input}}
-Theme: {{theme}}
-
-This is a test prompt loaded from an external file.
