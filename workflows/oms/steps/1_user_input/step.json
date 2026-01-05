@@ -7543,7 +7543,8 @@
       },
       "outputs_to_state": {
         "value": "user_direction"
-      }
+      },
+      "name": "get_user_direction"
     },
     {
       "module_id": "transform.conditional_text",
@@ -7561,7 +7562,8 @@
       },
       "outputs_to_state": {
         "result": "user_direction_section"
-      }
+      },
+      "name": "format_user_direction"
     },
     {
       "module_id": "db.query",
@@ -7819,7 +7821,13 @@
         "selected_indices": "selected_concept_indices"
       },
       "retryable": {
+        "default_option": "continue",
         "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Continue"
+          },
           {
             "id": "retry",
             "mode": "retry",
@@ -7892,7 +7900,8 @@
         "data": "{{ state.aesthetic_concepts_response }}",
         "file_path": "aesthetic_concepts.json"
       },
-      "comment": "Save concepts for user review. TODO: Implement proper selection UI"
+      "comment": "Save concepts for user review. TODO: Implement proper selection UI",
+      "name": "save_aesthetic_concepts"
     },
     {
       "module_id": "api.llm",
@@ -7932,7 +7941,8 @@
       },
       "outputs_to_state": {
         "response": "scene_summary"
-      }
+      },
+      "name": "generate_scene_summary"
     },
     {
       "module_id": "io.save_json",
@@ -7945,7 +7955,8 @@
         },
         "data": "{{ state.scene_summary }}",
         "file_path": "scene_summary.json"
-      }
+      },
+      "name": "save_scene_summary"
     }
   ]
 }

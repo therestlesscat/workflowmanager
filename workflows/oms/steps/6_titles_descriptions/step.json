@@ -47,7 +47,8 @@
       },
       "outputs_to_state": {
         "response": "titles_descriptions_response"
-      }
+      },
+      "name": "generate_titles_descriptions"
     },
     {
       "module_id": "user.select",
@@ -109,7 +110,8 @@
           "descriptions": "{{ state.titles_descriptions_response.descriptions }}"
         },
         "file_path": "titles_descriptions.json"
-      }
+      },
+      "name": "save_titles_descriptions"
     }
   ]
 }

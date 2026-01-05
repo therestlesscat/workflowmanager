@@ -48,7 +48,8 @@
       },
       "outputs_to_state": {
         "response": "text_sets_response"
-      }
+      },
+      "name": "generate_text_overlays"
     },
     {
       "module_id": "user.select",
@@ -87,7 +88,8 @@
           "selected_indices": "{{ state.selected_paragraph_indices }}"
         },
         "file_path": "narrative_text_overlays.json"
-      }
+      },
+      "name": "save_text_overlays"
     }
   ]
 }

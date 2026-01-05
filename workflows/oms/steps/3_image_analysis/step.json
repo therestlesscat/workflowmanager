@@ -43,7 +43,8 @@
             "target_module": "review_prompts"
           }
         ]
-      }
+      },
+      "name": "get_image_path"
     },
     {
       "module_id": "api.llm",
@@ -102,7 +103,8 @@
         },
         "data": "{{ state.image_analysis }}",
         "file_path": "image_analysis.json"
-      }
+      },
+      "name": "save_image_analysis"
     }
   ]
 }

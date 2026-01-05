@@ -264,7 +264,8 @@
         },
         "data": "{{ state.generated_prompts }}",
         "file_path": "generated_prompts.json"
-      }
+      },
+      "name": "save_generated_prompts"
     }
   ]
 }

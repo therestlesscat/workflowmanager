@@ -19,7 +19,8 @@
       },
       "outputs_to_state": {
         "rendered": "generated_prompts_formatted"
-      }
+      },
+      "name": "format_prompts_section"
     },
     {
       "module_id": "io.render_template",
@@ -37,7 +38,8 @@
       },
       "outputs_to_state": {
         "rendered": "video_prompts_formatted"
-      }
+      },
+      "name": "format_video_section"
     },
     {
       "module_id": "io.render_template",
@@ -55,7 +57,8 @@
       },
       "outputs_to_state": {
         "rendered": "scene_summary_formatted"
-      }
+      },
+      "name": "format_scene_section"
     },
     {
       "module_id": "io.render_template",
@@ -73,7 +76,8 @@
       },
       "outputs_to_state": {
         "rendered": "titles_descriptions_formatted"
-      }
+      },
+      "name": "format_titles_section"
     },
     {
       "module_id": "io.render_template",
@@ -91,7 +95,8 @@
       },
       "outputs_to_state": {
         "rendered": "workflow_summary_text"
-      }
+      },
+      "name": "format_summary"
     },
     {
       "module_id": "io.client_write",
@@ -109,7 +114,8 @@
       "outputs_to_state": {
         "file_path": "summary_file_path",
         "filename": "summary_filename"
-      }
+      },
+      "name": "write_summary_file"
     }
   ]
 }

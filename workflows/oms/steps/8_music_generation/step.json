@@ -219,7 +219,8 @@
           "elevenlabs_prompt_voiceover": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_voiceover }}"
         },
         "file_path": "music_generation.json"
-      }
+      },
+      "name": "save_music_generation"
     }
   ]
 }

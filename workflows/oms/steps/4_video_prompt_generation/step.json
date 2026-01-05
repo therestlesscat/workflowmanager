@@ -275,7 +275,8 @@
         },
         "data": "{{ state.video_prompts }}",
         "file_path": "video_prompts.json"
-      }
+      },
+      "name": "save_video_prompts"
     }
   ]
 }

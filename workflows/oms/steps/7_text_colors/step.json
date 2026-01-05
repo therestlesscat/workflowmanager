@@ -34,7 +34,8 @@
       "outputs_to_state": {
         "selected_indices": "text_placement_indices",
         "selected_data": "text_placement"
-      }
+      },
+      "name": "select_text_placement"
     },
     {
       "module_id": "api.llm",
@@ -80,7 +81,8 @@
       },
       "outputs_to_state": {
         "response": "text_color_combinations"
-      }
+      },
+      "name": "generate_color_combinations"
     },
     {
       "module_id": "user.select",
@@ -120,7 +122,8 @@
           "selected_indices": "{{ state.selected_color_indices }}"
         },
         "file_path": "text_color_combinations.json"
-      }
+      },
+      "name": "save_color_combinations"
     }
   ]
 }
