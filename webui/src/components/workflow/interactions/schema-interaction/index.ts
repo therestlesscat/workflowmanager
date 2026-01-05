@@ -6,7 +6,7 @@
  */
 
 // Types
-export type { SchemaProperty, AddonData, RenderAs, Nudge, UxNudge, ComputedField } from "./types";
+export type { SchemaProperty, AddonData, RenderAs, Nudge, ComputedField } from "./types";
 
 // Utilities
 export { getItemAddon, formatTimeAgo, formatLabel } from "./schema-utils";

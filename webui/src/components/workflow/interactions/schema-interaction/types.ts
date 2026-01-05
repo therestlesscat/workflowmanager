@@ -3,16 +3,44 @@
  *
  * Schema-driven architecture:
  * - render_as: Explicit rendering type (text, color, url, datetime, number, image)
+ *              or container type (table, grid, list)
+ *              or role type (column, row, cell)
  * - nudges: UI enhancements (copy, swatch, external-link, preview, download)
  * - computed: Virtual fields with display_format templates
  * - display_order: Sort position for fields
  */
 
-/** UX nudge hints for preferred display mode */
-export type UxNudge = "list" | "table" | "cards" | "compact" | "dropdown";
+// =============================================================================
+// Render Type Categories
+// =============================================================================
 
-/** Explicit rendering type for terminal renderers */
-export type RenderAs = "text" | "color" | "url" | "datetime" | "number" | "image";
+/** Container types - control layout of children */
+export type ContainerType = "table" | "grid" | "list";
+
+/** Role types - metadata for parent container */
+export type RoleType = "column" | "row" | "cell";
+
+/** Terminal types - leaf value rendering */
+export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
+
+/** All render_as values */
+export type RenderAs = ContainerType | RoleType | TerminalType;
+
+/** Array of container types for runtime checking */
+export const CONTAINER_TYPES: ContainerType[] = ["table", "grid", "list"];
+
+/** Array of role types for runtime checking */
+export const ROLE_TYPES: RoleType[] = ["column", "row", "cell"];
+
+/** Check if a render_as value is a container type */
+export function isContainerType(value: string | undefined): value is ContainerType {
+  return CONTAINER_TYPES.includes(value as ContainerType);
+}
+
+/** Check if a render_as value is a role type */
+export function isRoleType(value: string | undefined): value is RoleType {
+  return ROLE_TYPES.includes(value as RoleType);
+}
 
 /** UI enhancement nudges applied to rendered values */
 export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download";
@@ -53,8 +81,6 @@ export interface SchemaProperty {
   nudges?: Nudge[];
   /** Virtual fields derived from other properties */
   computed?: Record<string, ComputedField>;
-  /** UX hint for preferred display mode */
-  ux_nudge?: UxNudge;
   highlight?: boolean;
   highlight_color?: string;
   selectable?: boolean;

@@ -240,61 +240,6 @@ export function getHighlightStyle(config: HighlightConfig): React.CSSProperties 
 }
 
 // =============================================================================
-// Display Format (Jinja2-like template rendering)
-// =============================================================================
-
-/**
- * Simple template rendering for display_format strings.
- * Supports {{ field_name }} syntax.
- *
- * Note: Full Jinja2 not supported - use for simple field substitution.
- * Complex templates should be pre-rendered by server.
- */
-export function renderDisplayFormat(
-  template: string,
-  item: Record<string, unknown>,
-  state?: Record<string, unknown>
-): string {
-  if (!template) return "";
-
-  let result = template;
-
-  // Handle {{ field_name }} syntax
-  const fieldPattern = /\{\{\s*(\w+(?:\.\w+)*)\s*\}\}/g;
-  result = result.replace(fieldPattern, (match, path) => {
-    const value = getNestedValue(item, path) ?? getNestedValue(state || {}, path);
-    return value !== undefined ? String(value) : match;
-  });
-
-  // Handle [color:field_name] syntax - return field value only (color shown separately)
-  const colorPattern = /\[color:(\w+)\]/g;
-  result = result.replace(colorPattern, (_match, fieldName) => {
-    const value = item[fieldName];
-    return typeof value === "string" ? value : "";
-  });
-
-  return result;
-}
-
-/**
- * Get nested value from object using dot notation.
- */
-function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
-  const keys = path.split(".");
-  let value: unknown = obj;
-
-  for (const key of keys) {
-    if (value && typeof value === "object" && key in value) {
-      value = (value as Record<string, unknown>)[key];
-    } else {
-      return undefined;
-    }
-  }
-
-  return value;
-}
-
-// =============================================================================
 // Selection Parsing
 // =============================================================================
 
