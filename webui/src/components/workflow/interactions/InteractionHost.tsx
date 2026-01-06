@@ -238,8 +238,12 @@ function InteractionFooterInner({
         <div className="text-sm">
           {providerState.selectedCount > 0 ? (
             <span className="text-muted-foreground">{providerState.selectedCount} selected</span>
-          ) : !providerState.isValid ? (
-            <span className="text-destructive">Please make a selection</span>
+          ) : !providerState.isValid && request.interaction_type === "select_from_structured" ? (
+            <span className="text-green-600">
+              {request.max_selections === 1
+                ? "Select an option to continue"
+                : "Select all applicable options"}
+            </span>
           ) : null}
         </div>
 
