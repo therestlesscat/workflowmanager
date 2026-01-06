@@ -132,6 +132,8 @@ export function SchemaRenderer({
   strictMode = false,
 }: SchemaRendererProps) {
   const { state: workflowState } = useWorkflowStateContext();
+  // Templates expect state.selected_core_aesthetic, use state_mapped for template access
+  const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
   const schemaType = schema.type;
   const isRoot = path.length === 0;
 
@@ -184,7 +186,7 @@ export function SchemaRenderer({
     const formatted = renderTemplate(
       schema.display_format,
       data,
-      workflowState
+      templateState
     );
     return (
       <TerminalRenderer
@@ -325,7 +327,7 @@ export function SchemaRenderer({
               const computedValue = renderTemplate(
                 fieldSchema.display_format,
                 dataObj,
-                workflowState
+                templateState
               );
               return (
                 <TerminalRenderer
