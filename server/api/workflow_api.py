@@ -61,6 +61,8 @@ from .models import (
     WorkflowProgress,
     SSEEventType,
     SSEEvent,
+    InteractionHistoryResponse,
+    CompletedInteraction,
 )
 from .database_provider import DatabaseProvider
 from .workflow_processor import WorkflowProcessor
@@ -1306,6 +1308,78 @@ async def get_workflow_events(
             for e in events
         ],
         total_count=len(events)
+    )
+
+
+@router.get("/{workflow_run_id}/interaction-history", response_model=InteractionHistoryResponse)
+async def get_interaction_history(
+    workflow_run_id: str,
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Get interaction history for a workflow.
+
+    Returns all completed interactions (request + response pairs) in chronological order.
+    Also includes the current pending interaction if one exists.
+
+    Used by WebUI to display scrollable interaction history.
+    """
+    if not db:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+
+    # Verify workflow exists and user has access
+    user_owns, exists = db.workflow_run_exists(user_id, workflow_run_id)
+    if not exists:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    if not user_owns:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    # Get completed interactions
+    interactions = db.get_interaction_history(workflow_run_id)
+
+    # Get current workflow position to check for pending interaction
+    position = db.get_workflow_position(workflow_run_id)
+    pending_data = position.get("pending_interaction")
+
+    # Convert pending interaction to ApiInteractionRequest if exists
+    pending_interaction = None
+    if pending_data:
+        from .models import ApiInteractionRequest, ApiInteractionType
+        try:
+            pending_interaction = ApiInteractionRequest(
+                interaction_id=pending_data.get("interaction_id", ""),
+                interaction_type=ApiInteractionType(pending_data.get("interaction_type", "text_input")),
+                title=pending_data.get("title", ""),
+                prompt=pending_data.get("prompt", ""),
+                description=pending_data.get("description", ""),
+                options=pending_data.get("options", []),
+                min_selections=pending_data.get("min_selections", 1),
+                max_selections=pending_data.get("max_selections", 1),
+                groups=pending_data.get("groups", {}),
+                display_data=pending_data.get("display_data", {}),
+                multiline=pending_data.get("multiline", False),
+                placeholder=pending_data.get("placeholder", ""),
+                default_value=pending_data.get("default_value", ""),
+                context=pending_data.get("context", {}),
+            )
+        except Exception:
+            # If conversion fails, just don't include pending
+            pass
+
+    return InteractionHistoryResponse(
+        workflow_run_id=workflow_run_id,
+        interactions=[
+            CompletedInteraction(
+                interaction_id=i.get("interaction_id", ""),
+                request=i.get("request", {}),
+                response=i.get("response", {}),
+                timestamp=i.get("timestamp"),
+                step_id=i.get("step_id"),
+                module_name=i.get("module_name"),
+            )
+            for i in interactions
+        ],
+        pending_interaction=pending_interaction,
     )
 
 

@@ -1840,6 +1840,86 @@ class DatabaseProvider(
             "cutoff_event_id": last_stable.get("event_id"),
         }
 
+    # =========================================================================
+    # Interaction History
+    # =========================================================================
+
+    def get_interaction_history(
+        self, workflow_run_id: str, branch_id: str = None
+    ) -> List[Dict[str, Any]]:
+        """
+        Get completed interaction history for a workflow.
+
+        Queries INTERACTION_REQUESTED and INTERACTION_RESPONSE events from branch lineage,
+        pairs them by interaction_id, and returns completed interactions.
+
+        Args:
+            workflow_run_id: Workflow ID
+            branch_id: Branch to get history for (defaults to current branch)
+
+        Returns:
+            List of completed interactions, each containing:
+            {
+                "interaction_id": str,
+                "request": {...},      # Full InteractionRequest data
+                "response": {...},     # Full InteractionResponseData
+                "timestamp": datetime, # When response was submitted
+                "step_id": str,
+                "module_name": str
+            }
+        """
+        # Get all events from branch lineage
+        lineage_events = self.get_lineage_events(workflow_run_id, branch_id)
+
+        # Separate into requests and responses
+        requests: Dict[str, Dict[str, Any]] = {}
+        responses: Dict[str, Dict[str, Any]] = {}
+
+        for event in lineage_events:
+            event_type = event.get("event_type")
+            data = event.get("data", {})
+            interaction_id = data.get("interaction_id")
+
+            if not interaction_id:
+                continue
+
+            if event_type == DbEventType.INTERACTION_REQUESTED.value:
+                requests[interaction_id] = {
+                    "event": event,
+                    "data": data,
+                }
+            elif event_type == DbEventType.INTERACTION_RESPONSE.value:
+                responses[interaction_id] = {
+                    "event": event,
+                    "data": data,
+                }
+
+        # Build completed interactions (those with both request and response)
+        completed = []
+        for interaction_id, req_info in requests.items():
+            if interaction_id in responses:
+                resp_info = responses[interaction_id]
+                req_event = req_info["event"]
+                resp_event = resp_info["event"]
+
+                # Extract the inner response object (response data is {interaction_id, response: {...}})
+                resp_data = resp_info["data"]
+                inner_response = resp_data.get("response", resp_data)
+
+                completed.append({
+                    "interaction_id": interaction_id,
+                    "request": req_info["data"],
+                    "response": inner_response,
+                    "timestamp": resp_event.get("timestamp"),
+                    "step_id": req_event.get("step_id"),
+                    "module_name": req_event.get("module_name"),
+                })
+
+        # Sort by timestamp (chronological order)
+        completed.sort(key=lambda x: x.get("timestamp") or datetime.min)
+
+        return completed
+
     def _find_last_stable_event(
         self, events: List[Dict[str, Any]]
     ) -> Optional[Dict[str, Any]]:

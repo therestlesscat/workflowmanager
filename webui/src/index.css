@@ -121,3 +121,134 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ============================================
+   Inner scrollbar - 8px, auto-hide after scroll
+   Used for content inside cards
+   ============================================ */
+.scrollbar-inner {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  overscroll-behavior: contain;
+}
+
+.scrollbar-inner::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollbar-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-inner::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+/* Show on hover or when scrolling (via .is-scrolling class added by JS) */
+.scrollbar-inner:hover::-webkit-scrollbar-thumb,
+.scrollbar-inner.is-scrolling::-webkit-scrollbar-thumb {
+  background: oklch(0.6 0 0 / 50%);
+}
+
+.dark .scrollbar-inner:hover::-webkit-scrollbar-thumb,
+.dark .scrollbar-inner.is-scrolling::-webkit-scrollbar-thumb {
+  background: oklch(0.5 0 0 / 60%);
+}
+
+/* Firefox */
+.scrollbar-inner:hover,
+.scrollbar-inner.is-scrolling {
+  scrollbar-color: oklch(0.6 0 0 / 50%) transparent;
+}
+
+.dark .scrollbar-inner:hover,
+.dark .scrollbar-inner.is-scrolling {
+  scrollbar-color: oklch(0.5 0 0 / 60%) transparent;
+}
+
+/* ============================================
+   Outer scrollbar - 12px, always visible
+   Used for main card container
+   ============================================ */
+.scrollbar-outer {
+  scrollbar-width: auto;
+  scrollbar-color: oklch(0.7 0 0 / 40%) oklch(0.9 0 0 / 30%);
+}
+
+.dark .scrollbar-outer {
+  scrollbar-color: oklch(0.4 0 0 / 60%) oklch(0.2 0 0 / 40%);
+}
+
+.scrollbar-outer::-webkit-scrollbar {
+  width: 12px;
+}
+
+.scrollbar-outer::-webkit-scrollbar-track {
+  background: oklch(0.9 0 0 / 30%);
+  border-radius: 6px;
+}
+
+.dark .scrollbar-outer::-webkit-scrollbar-track {
+  background: oklch(0.2 0 0 / 40%);
+}
+
+.scrollbar-outer::-webkit-scrollbar-thumb {
+  background: oklch(0.7 0 0 / 50%);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scrollbar-outer::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.6 0 0 / 70%);
+  background-clip: content-box;
+}
+
+.dark .scrollbar-outer::-webkit-scrollbar-thumb {
+  background: oklch(0.4 0 0 / 70%);
+  background-clip: content-box;
+}
+
+.dark .scrollbar-outer::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.5 0 0 / 80%);
+  background-clip: content-box;
+}
+
+/* Legacy scrollbar-modern kept for compatibility */
+.scrollbar-modern {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  overscroll-behavior: contain;
+}
+
+.scrollbar-modern:hover {
+  scrollbar-color: oklch(0.7 0 0 / 40%) transparent;
+}
+
+.dark .scrollbar-modern:hover {
+  scrollbar-color: oklch(0.5 0 0 / 50%) transparent;
+}
+
+.scrollbar-modern::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-modern::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-modern::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+.scrollbar-modern:hover::-webkit-scrollbar-thumb {
+  background: oklch(0.7 0 0 / 40%);
+}
+
+.dark .scrollbar-modern:hover::-webkit-scrollbar-thumb {
+  background: oklch(0.5 0 0 / 50%);
+}

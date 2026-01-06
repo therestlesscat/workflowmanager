@@ -3,6 +3,7 @@ Text Input Module - Get text input from user
 """
 
 import re
+import uuid6
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
@@ -170,7 +171,7 @@ class TextInputModule(InteractiveModule):
 
         return InteractionRequest(
             interaction_type=InteractionType.TEXT_INPUT,
-            interaction_id=f"text_input_{id(self)}",
+            interaction_id=f"text_input_{uuid6.uuid7().hex}",
             prompt=prompt,
             default_value=default or "",
             allow_empty=allow_empty,

@@ -21,6 +21,7 @@ TUI displays according to schema, applies addon colors, returns indices only.
 Workflow uses indices to access original raw data.
 """
 
+import uuid6
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
@@ -177,7 +178,7 @@ class SelectModule(InteractiveModule):
 
         return InteractionRequest(
             interaction_type=interaction_type,
-            interaction_id=f"select_{id(self)}",
+            interaction_id=f"select_{uuid6.uuid7().hex}",
             prompt=prompt,
             title=prompt,
             options=[],  # TUI will build options from data + schema

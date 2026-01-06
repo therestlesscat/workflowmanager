@@ -40,7 +40,13 @@ interface FileState {
 }
 
 export function FileInputDropzone() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
+
+  const isReadonly = mode.type === "readonly";
+
+  // In readonly mode, get file data from response
+  const readonlyFileData = isReadonly && mode.response.value ? String(mode.response.value) : undefined;
+  const readonlyFilePath = isReadonly && mode.response.file_path ? String(mode.response.file_path) : undefined;
 
   // Local state
   const [fileState, setFileState] = useState<FileState>({ filePath: "" });
@@ -51,9 +57,11 @@ export function FileInputDropzone() {
   const fileStateRef = useRef(fileState);
   fileStateRef.current = fileState;
 
-  // Derived values
-  const isValid = !!fileState.fileData;
-  const isImage = fileState.fileType?.startsWith("image/");
+  // Derived values - in readonly mode, use response data
+  const displayFileData = isReadonly ? readonlyFileData : fileState.fileData;
+  const displayFileName = isReadonly ? readonlyFilePath : fileState.fileName;
+  const isValid = !!displayFileData;
+  const isImage = displayFileData?.startsWith("data:image/");
 
   // Use accepted_types from request, or fall back to defaults
   const acceptedTypes = request.accepted_types?.length
@@ -153,61 +161,79 @@ export function FileInputDropzone() {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className={isReadonly ? "space-y-2" : "space-y-4"}>
       {/* File preview or dropzone */}
-      {fileState.fileData ? (
+      {displayFileData ? (
         <div className="relative">
           {isImage ? (
-            <div className="relative rounded-lg overflow-hidden border bg-muted/30">
+            <div className={cn(
+              "relative rounded-lg overflow-hidden border bg-muted/30",
+              isReadonly && "opacity-90"
+            )}>
               <img
-                src={fileState.fileData}
-                alt={fileState.fileName || "Uploaded file"}
-                className="max-h-[300px] w-full object-contain"
+                src={displayFileData}
+                alt={displayFileName || "Uploaded file"}
+                className={cn(
+                  "w-full object-contain",
+                  isReadonly ? "max-h-[150px]" : "max-h-[300px]"
+                )}
               />
-              <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2"
-                onClick={handleClear}
-                disabled={disabled}
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              {!isReadonly && (
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className="absolute top-2 right-2"
+                  onClick={handleClear}
+                  disabled={disabled}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           ) : (
-            <div className="flex items-center gap-3 p-4 rounded-lg border bg-muted/30">
+            <div className={cn(
+              "flex items-center gap-3 p-4 rounded-lg border bg-muted/30",
+              isReadonly && "opacity-90"
+            )}>
               <File className="h-8 w-8 text-muted-foreground" />
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{fileState.fileName}</p>
-                <p className="text-sm text-muted-foreground">{fileState.fileType}</p>
+                <p className="font-medium truncate">{displayFileName}</p>
+                {!isReadonly && fileState.fileType && (
+                  <p className="text-sm text-muted-foreground">{fileState.fileType}</p>
+                )}
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleClear}
-                disabled={disabled}
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              {!isReadonly && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleClear}
+                  disabled={disabled}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           )}
           <p className="text-sm text-muted-foreground mt-2">
-            {fileState.fileName}
+            {displayFileName}
           </p>
         </div>
       ) : (
         <div
           className={cn(
-            "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors",
-            isDragging
+            "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+            isReadonly
+              ? "border-muted-foreground/25 bg-muted/30 cursor-default"
+              : "cursor-pointer",
+            !isReadonly && isDragging
               ? "border-primary bg-primary/5"
-              : "border-muted-foreground/25 hover:border-muted-foreground/50",
-            disabled && "opacity-50 cursor-not-allowed"
+              : !isReadonly && "border-muted-foreground/25 hover:border-muted-foreground/50",
+            (disabled || isReadonly) && "opacity-50 cursor-not-allowed"
           )}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onClick={handleClick}
+          onDrop={isReadonly ? undefined : handleDrop}
+          onDragOver={isReadonly ? undefined : handleDragOver}
+          onDragLeave={isReadonly ? undefined : handleDragLeave}
+          onClick={isReadonly ? undefined : handleClick}
         >
           <div className="flex flex-col items-center gap-2">
             {isDragging ? (
@@ -216,17 +242,19 @@ export function FileInputDropzone() {
               <ImageIcon className="h-10 w-10 text-muted-foreground" />
             )}
             <p className="font-medium">
-              {isDragging ? "Drop file here" : "Click or drag to upload"}
+              {isReadonly ? "No file uploaded" : isDragging ? "Drop file here" : "Click or drag to upload"}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {getAcceptedTypesDisplay(acceptedTypes)}
-            </p>
+            {!isReadonly && (
+              <p className="text-sm text-muted-foreground">
+                {getAcceptedTypesDisplay(acceptedTypes)}
+              </p>
+            )}
           </div>
         </div>
       )}
 
       {/* Error message */}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && !isReadonly && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

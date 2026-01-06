@@ -18,11 +18,18 @@ import { cn } from "@/lib/utils";
 import { useInteraction } from "@/lib/interaction-context";
 
 export function TextInputEnhanced() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
 
-  // Local state - initialize with default value if provided
+  const isReadonly = mode.type === "readonly";
+  // In readonly mode, show the response value; otherwise use local state
+  const readonlyValue = isReadonly ? String(mode.response.value ?? "") : "";
+
+  // Local state - initialize with default value if provided (only used in active mode)
   const [value, setValue] = useState(request.default_value || "");
   const [isDirty, setIsDirty] = useState(false);
+
+  // Effective value for display
+  const displayValue = isReadonly ? readonlyValue : value;
 
   // Keep ref in sync for getResponse closure
   const valueRef = useRef(value);
@@ -30,8 +37,8 @@ export function TextInputEnhanced() {
 
   // Derived values
   const allowEmpty = request.allow_empty ?? false;
-  const isValid = allowEmpty || value.trim().length > 0;
-  const charCount = value.length;
+  const isValid = isReadonly || allowEmpty || value.trim().length > 0;
+  const charCount = displayValue.length;
   const hasContent = charCount > 0;
 
   // Register provider with InteractionHost
@@ -64,32 +71,36 @@ export function TextInputEnhanced() {
         {request.multiline ? (
           <Textarea
             id="text-input-enhanced"
-            value={value}
+            value={displayValue}
             onChange={(e) => handleChange(e.target.value)}
-            placeholder={request.placeholder || "Enter text..."}
-            disabled={disabled}
+            placeholder={isReadonly ? undefined : request.placeholder || "Enter text..."}
+            disabled={disabled || isReadonly}
+            readOnly={isReadonly}
             rows={5}
             className={cn(
               "resize-y min-h-[120px] pr-10",
-              !isValid && isDirty && "border-destructive"
+              !isValid && isDirty && "border-destructive",
+              isReadonly && "bg-muted/50 cursor-default"
             )}
           />
         ) : (
           <Input
             id="text-input-enhanced"
             type="text"
-            value={value}
+            value={displayValue}
             onChange={(e) => handleChange(e.target.value)}
-            placeholder={request.placeholder || "Enter text..."}
-            disabled={disabled}
+            placeholder={isReadonly ? undefined : request.placeholder || "Enter text..."}
+            disabled={disabled || isReadonly}
+            readOnly={isReadonly}
             className={cn(
               "pr-10",
-              !isValid && isDirty && "border-destructive"
+              !isValid && isDirty && "border-destructive",
+              isReadonly && "bg-muted/50 cursor-default"
             )}
           />
         )}
 
-        {hasContent && !disabled && (
+        {hasContent && !disabled && !isReadonly && (
           <button
             type="button"
             onClick={handleClear}
@@ -103,14 +114,17 @@ export function TextInputEnhanced() {
         )}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <div>
-          {!isValid && isDirty && (
-            <span className="text-destructive">Input is required</span>
-          )}
+      {/* Status row - hidden in readonly mode */}
+      {!isReadonly && (
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div>
+            {!isValid && isDirty && (
+              <span className="text-destructive">Input is required</span>
+            )}
+          </div>
+          <span>{charCount} characters</span>
         </div>
-        <span>{charCount} characters</span>
-      </div>
+      )}
     </div>
   );
 }

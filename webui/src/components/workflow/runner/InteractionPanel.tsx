@@ -35,8 +35,8 @@ export function InteractionPanel({
   disabled,
 }: InteractionPanelProps) {
   return (
-    <Card>
-      <CardContent className="pt-6">
+    <Card className="h-full flex flex-col">
+      <CardContent className="pt-6 pb-6 flex-1 min-h-0">
         <InteractionHost
           request={request}
           onSubmit={onSubmit}

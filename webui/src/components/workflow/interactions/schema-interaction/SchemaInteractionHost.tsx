@@ -12,8 +12,8 @@
  */
 
 import { useEffect } from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import type { SchemaProperty } from "./types";
+import type { SelectionItem } from "@/lib/types";
 import {
   SelectionProvider,
   useSelection,
@@ -59,6 +59,8 @@ interface SchemaInteractionHostProps {
   disabled?: boolean;
   /** Called when selection state changes */
   onStateChange?: (state: SchemaInteractionState) => void;
+  /** Initial selected items for readonly mode (from history) */
+  initialSelectedItems?: SelectionItem[];
 }
 
 // Legacy export for type compatibility
@@ -82,6 +84,7 @@ export function SchemaInteractionHost({
   variant,
   disabled = false,
   onStateChange,
+  initialSelectedItems,
 }: SchemaInteractionHostProps) {
   const displayData = request.display_data || {};
   const schema = (displayData.schema || { type: "object" }) as SchemaProperty;
@@ -97,6 +100,7 @@ export function SchemaInteractionHost({
       multiSelect={multiSelect}
       minSelections={minSelections}
       maxSelections={maxSelections}
+      initialSelectedItems={initialSelectedItems}
     >
       <SchemaInteractionContent
         data={data}
@@ -158,9 +162,9 @@ function SchemaInteractionContent({
   }, [mode, isValid, selectedPaths, selectedData, feedbackByPath, onStateChange]);
 
   return (
-    <div className="space-y-4">
-      {/* Content */}
-      <ScrollArea className="h-[500px] pr-4">
+    <div className="h-full flex flex-col">
+      {/* Content - fills available space */}
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-inner pr-2">
         <SchemaRenderer data={data} schema={schema} path={[]} />
 
         {data === null || data === undefined ? (
@@ -168,10 +172,10 @@ function SchemaInteractionContent({
             No content to display
           </div>
         ) : null}
-      </ScrollArea>
+      </div>
 
       {/* Footer - selection count only */}
-      <div className="flex items-center">
+      <div className="flex-shrink-0 flex items-center pt-2">
         {mode === "select" && (
           <p className="text-sm text-muted-foreground">
             {selectedPaths.length} of{" "}

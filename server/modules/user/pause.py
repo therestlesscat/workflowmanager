@@ -4,6 +4,7 @@ Pause Module - Block execution until user presses Enter to continue
 
 from typing import Dict, Any, List, Optional
 import json
+import uuid6
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
     InteractionType, InteractionRequest, InteractionResponse
@@ -136,7 +137,7 @@ class PauseModule(InteractiveModule):
         # Use TEXT_INPUT with allow_empty=True for simple "press Enter" behavior
         return InteractionRequest(
             interaction_type=InteractionType.TEXT_INPUT,
-            interaction_id=f"pause_{id(self)}",
+            interaction_id=f"pause_{uuid6.uuid7().hex}",
             prompt=full_message,
             default_value="",
             allow_empty=True,

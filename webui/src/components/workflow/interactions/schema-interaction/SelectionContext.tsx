@@ -8,6 +8,7 @@
  */
 
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import type { SelectionItem } from "@/lib/types";
 
 // =============================================================================
 // Types
@@ -48,8 +49,8 @@ interface SelectionProviderProps {
   multiSelect?: boolean;
   minSelections?: number;
   maxSelections?: number;
-  initialSelectedPaths?: string[][];
-  initialSelectedData?: unknown[];
+  /** Initial selection items (for readonly mode from history) */
+  initialSelectedItems?: SelectionItem[];
 }
 
 // =============================================================================
@@ -102,12 +103,15 @@ export function SelectionProvider({
   multiSelect = false,
   minSelections = 1,
   maxSelections = 1,
-  initialSelectedPaths = [],
-  initialSelectedData = [],
+  initialSelectedItems = [],
 }: SelectionProviderProps) {
-  // Selection state
-  const [selectedPaths, setSelectedPaths] = useState<string[][]>(initialSelectedPaths);
-  const [selectedData, setSelectedData] = useState<unknown[]>(initialSelectedData);
+  // Split combined items into internal parallel arrays
+  const [selectedPaths, setSelectedPaths] = useState<string[][]>(
+    () => initialSelectedItems.map(item => item.path)
+  );
+  const [selectedData, setSelectedData] = useState<unknown[]>(
+    () => initialSelectedItems.map(item => item.data)
+  );
   const [isDirty, setIsDirty] = useState(false);
 
   // Feedback state

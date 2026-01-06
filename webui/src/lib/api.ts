@@ -9,6 +9,7 @@ import type {
   WorkflowStatusResponse,
   SSEEventType,
   WorkflowDefinition,
+  InteractionHistoryResponse,
 } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
@@ -234,6 +235,16 @@ class ApiClient {
       }>;
       count: number;
     }>(`/workflows/all?limit=${limit}`);
+  }
+
+  /**
+   * Get interaction history for a workflow.
+   * Returns completed interactions (request + response pairs) and pending interaction if any.
+   */
+  async getInteractionHistory(workflowRunId: string): Promise<InteractionHistoryResponse> {
+    return this.request<InteractionHistoryResponse>(
+      `/workflow/${workflowRunId}/interaction-history`
+    );
   }
 
   // ============================================================

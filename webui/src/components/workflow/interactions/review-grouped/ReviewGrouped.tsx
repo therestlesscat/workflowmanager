@@ -55,7 +55,9 @@ function buildReviewResponse(
 }
 
 export function ReviewGrouped() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
+
+  const isReadonly = mode.type === "readonly";
 
   // Keep ref for getResponse closure (reads latest state at submit time)
   const stateRef = useRef<SchemaInteractionState | null>(null);
@@ -113,7 +115,7 @@ export function ReviewGrouped() {
       request={request}
       mode="review"
       variant="cards"
-      disabled={disabled}
+      disabled={disabled || isReadonly}
       onStateChange={handleStateChange}
     />
   );

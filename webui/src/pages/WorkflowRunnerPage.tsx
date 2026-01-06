@@ -10,16 +10,22 @@
  * The workflow should already be started before rendering this page.
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { VersionDiffDialog } from "@/components/workflow/start/VersionDiffDialog";
 import { WorkflowSidebar, StateTreeView } from "@/components/workflow/state";
 import { InteractionPanel, WorkflowCompletion } from "@/components/workflow/runner";
+import { CompletedInteractionCard } from "@/components/workflow/history";
 import { useWorkflowExecution } from "@/hooks/useWorkflowExecution";
 import { WorkflowStateProvider } from "@/contexts/WorkflowStateContext";
 import { api } from "@/lib/api";
-import type { InteractionResponseData } from "@/lib/types";
+import type { CompletedInteraction, InteractionResponseData } from "@/lib/types";
+
+/** Interaction with step context for rendering */
+interface InteractionWithStep extends CompletedInteraction {
+  isFirstInStep: boolean;
+}
 
 // =============================================================================
 // Types
@@ -57,6 +63,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     progress,
     error,
     currentInteraction,
+    completedInteractions,
     isProcessing,
     elapsedMs,
     lastMessage,
@@ -69,12 +76,81 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     cancelVersionConfirmation,
   } = useWorkflowExecution();
 
+  // Ref for auto-scrolling to current interaction
+  const currentInteractionRef = useRef<HTMLDivElement>(null);
+
+  // Ref for the scroll container and tracking visible card
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+
+  // Flatten interactions with step context (for showing step headers on first item)
+  const interactionsWithSteps = useMemo<InteractionWithStep[]>(() => {
+    if (!completedInteractions.length) return [];
+
+    const seenSteps = new Set<string>();
+    return completedInteractions.map((interaction) => {
+      const stepId = interaction.step_id || "unknown";
+      const isFirstInStep = !seenSteps.has(stepId);
+      if (isFirstInStep) seenSteps.add(stepId);
+      return { ...interaction, isFirstInStep };
+    });
+  }, [completedInteractions]);
+
   // Determine page state
   const pageState: PageState = (() => {
     if (status === "completed") return "completed";
     if (status === "error") return "error";
     return "running";
   })();
+
+  // Calculate total card count
+  const totalCards = useMemo(() => {
+    let count = interactionsWithSteps.length;
+    // Add 1 for current interaction or processing state
+    if (pageState === "running") count += 1;
+    // Add 1 for completion/error state
+    if (pageState === "completed" || pageState === "error") count += 1;
+    return Math.max(count, 1);
+  }, [interactionsWithSteps.length, pageState]);
+
+  // Track visible card using Intersection Observer
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const cards = container.querySelectorAll("[data-card-index]");
+    if (cards.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+            const index = parseInt(entry.target.getAttribute("data-card-index") || "0", 10);
+            setCurrentCardIndex(index);
+          }
+        });
+      },
+      {
+        root: container,
+        threshold: 0.5,
+      }
+    );
+
+    cards.forEach((card) => observer.observe(card));
+
+    return () => observer.disconnect();
+  }, [interactionsWithSteps.length, currentInteraction, pageState]);
+
+  // Auto-scroll to current interaction when it changes
+  useEffect(() => {
+    if (currentInteraction && currentInteractionRef.current) {
+      // Use setTimeout to ensure DOM is fully rendered before scrolling
+      const timer = setTimeout(() => {
+        currentInteractionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [currentInteraction]);
 
   // Fetch status display fields when workflow is running
   useEffect(() => {
@@ -169,34 +245,81 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
             {pageState === "running" && <StateTreeView />}
           </div>
 
-          {/* Main content - Interaction or completion */}
-          <div className="lg:col-span-2">
-            {pageState === "running" && currentInteraction && workflowRunId && (
-              <InteractionPanel
-                request={currentInteraction}
-                onSubmit={handleInteractionSubmit}
-                disabled={isProcessing}
-              />
+          {/* Main content - Magnetic scroll-snap interaction cards */}
+          <div className="lg:col-span-2 relative">
+            {/* Card position counter */}
+            {totalCards > 1 && (
+              <div className="absolute top-2 right-4 z-10 bg-background/80 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-medium text-muted-foreground border shadow-sm">
+                {currentCardIndex + 1} / {totalCards}
+              </div>
             )}
 
-          {pageState === "running" && !currentInteraction && (
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                  <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                  <p>{isProcessing ? "Processing..." : "Waiting for workflow..."}</p>
-                  {lastMessage && (
-                    <p className="text-sm mt-2">{lastMessage}</p>
-                  )}
+            {/* Scrollable container */}
+            <div
+              ref={scrollContainerRef}
+              className="h-[calc(100vh-8rem)] overflow-y-auto scroll-smooth scrollbar-outer snap-y snap-mandatory"
+            >
+              {/* Completed interactions - each in its own snap container */}
+              {interactionsWithSteps.map((interaction, index) => (
+                <div
+                  key={interaction.interaction_id}
+                  data-card-index={index}
+                  className="snap-start h-[calc(100vh-8rem)]"
+                >
+                  <CompletedInteractionCard
+                    interaction={interaction}
+                    stepName={interaction.isFirstInStep ? (interaction.step_id || "unknown") : undefined}
+                    defaultExpanded={true}
+                  />
                 </div>
-              </CardContent>
-            </Card>
-          )}
+              ))}
 
-          {(pageState === "completed" || pageState === "error") && (
-            <WorkflowCompletion status={pageState} error={error} />
-          )}
-        </div>
+              {/* Current interaction - full height snap container */}
+              {pageState === "running" && currentInteraction && workflowRunId && (
+                <div
+                  ref={currentInteractionRef}
+                  data-card-index={interactionsWithSteps.length}
+                  className="snap-start h-[calc(100vh-8rem)]"
+                >
+                  <InteractionPanel
+                    request={currentInteraction}
+                    onSubmit={handleInteractionSubmit}
+                    disabled={isProcessing}
+                  />
+                </div>
+              )}
+
+              {/* Processing/waiting state - full height snap container */}
+              {pageState === "running" && !currentInteraction && (
+                <div
+                  data-card-index={interactionsWithSteps.length}
+                  className="snap-start h-[calc(100vh-8rem)]"
+                >
+                  <Card className="h-full">
+                    <CardContent className="pt-6 h-full flex items-center justify-center">
+                      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                        <Loader2 className="h-8 w-8 animate-spin mb-4" />
+                        <p>{isProcessing ? "Processing..." : "Waiting for workflow..."}</p>
+                        {lastMessage && (
+                          <p className="text-sm mt-2">{lastMessage}</p>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Completion/error states */}
+              {(pageState === "completed" || pageState === "error") && (
+                <div
+                  data-card-index={interactionsWithSteps.length}
+                  className="snap-start h-[calc(100vh-8rem)]"
+                >
+                  <WorkflowCompletion status={pageState} error={error} />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </WorkflowStateProvider>
 

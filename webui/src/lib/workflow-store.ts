@@ -8,6 +8,7 @@ import type {
   WorkflowStatus,
   InteractionRequest,
   WorkflowProgress,
+  CompletedInteraction,
 } from "./types";
 
 // =============================================================================
@@ -28,6 +29,9 @@ export interface WorkflowExecutionState {
   // Current interaction
   currentInteraction: InteractionRequest | null;
   interactionHistory: InteractionRequest[];
+
+  // Completed interactions (request + response pairs for history display)
+  completedInteractions: CompletedInteraction[];
 
   // Streaming state
   isConnected: boolean;
@@ -61,6 +65,10 @@ export interface WorkflowActions {
   setCurrentInteraction: (interaction: InteractionRequest | null) => void;
   addToInteractionHistory: (interaction: InteractionRequest) => void;
 
+  // Completed interactions (history)
+  setCompletedInteractions: (interactions: CompletedInteraction[]) => void;
+  addCompletedInteraction: (interaction: CompletedInteraction) => void;
+
   // Streaming state
   setConnected: (connected: boolean) => void;
   setProcessing: (processing: boolean) => void;
@@ -88,6 +96,7 @@ const initialState: WorkflowExecutionState = {
   error: null,
   currentInteraction: null,
   interactionHistory: [],
+  completedInteractions: [],
   isConnected: false,
   isProcessing: false,
   elapsedMs: 0,
@@ -131,6 +140,15 @@ export const useWorkflowStore = create<WorkflowExecutionState & WorkflowActions>
     addToInteractionHistory: (interaction) => {
       set((state) => ({
         interactionHistory: [...state.interactionHistory, interaction],
+      }));
+    },
+
+    // Completed interactions (history)
+    setCompletedInteractions: (interactions) => set({ completedInteractions: interactions }),
+
+    addCompletedInteraction: (interaction) => {
+      set((state) => ({
+        completedInteractions: [...state.completedInteractions, interaction],
       }));
     },
 
@@ -180,6 +198,7 @@ export const selectWorkflowRunId = (state: WorkflowExecutionState) => state.work
 export const selectStatus = (state: WorkflowExecutionState) => state.status;
 export const selectProgress = (state: WorkflowExecutionState) => state.progress;
 export const selectCurrentInteraction = (state: WorkflowExecutionState) => state.currentInteraction;
+export const selectCompletedInteractions = (state: WorkflowExecutionState) => state.completedInteractions;
 export const selectIsProcessing = (state: WorkflowExecutionState) => state.isProcessing;
 export const selectError = (state: WorkflowExecutionState) => state.error;
 export const selectModuleOutputs = (state: WorkflowExecutionState) => state.moduleOutputs;

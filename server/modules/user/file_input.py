@@ -3,6 +3,7 @@ File Input Module - Prompt user for file path with validation and retry
 """
 
 import os
+import uuid6
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
@@ -118,7 +119,7 @@ class FileInputModule(InteractiveModule):
             description += f" (allowed: {', '.join(extensions)})"
 
         return InteractionRequest(
-            interaction_id=f"file_input_{id(self)}",
+            interaction_id=f"file_input_{uuid6.uuid7().hex}",
             interaction_type=InteractionType.FILE_INPUT,
             title="File Input",
             prompt=prompt,

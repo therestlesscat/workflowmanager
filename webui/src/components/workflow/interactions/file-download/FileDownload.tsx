@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { useInteraction } from "@/lib/interaction-context";
 
 interface DownloadState {
@@ -23,7 +24,12 @@ interface DownloadState {
 }
 
 export function FileDownload() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
+
+  const isReadonly = mode.type === "readonly";
+
+  // In readonly mode, get download status from response
+  const readonlyDownloaded = isReadonly && mode.response.value === "downloaded";
 
   // Local state
   const [state, setState] = useState<DownloadState>({
@@ -31,12 +37,15 @@ export function FileDownload() {
     filePath: "",
   });
 
+  // Effective values - in readonly mode, use response data
+  const effectiveDownloaded = isReadonly ? readonlyDownloaded : state.downloaded;
+
   // Keep ref in sync for getResponse closure
   const stateRef = useRef(state);
   stateRef.current = state;
 
   // Derived values
-  const isValid = state.downloaded;
+  const isValid = isReadonly || effectiveDownloaded;
 
   // Register provider with InteractionHost
   useEffect(() => {
@@ -103,10 +112,10 @@ export function FileDownload() {
   }, [request.file_content, request.file_name, request.file_content_type]);
 
   return (
-    <div className="space-y-4">
+    <div className={isReadonly ? "space-y-2" : "space-y-4"}>
       {/* File info */}
       <Card>
-        <CardHeader className="py-3">
+        <CardHeader className="py-2">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
             <Download className="h-4 w-4" />
             {request.file_name || "file"}
@@ -117,30 +126,39 @@ export function FileDownload() {
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="py-3">
+        <CardContent className="py-2">
           {/* Content preview */}
-          <pre className="text-xs bg-muted p-3 rounded-md overflow-auto max-h-64 whitespace-pre-wrap font-mono">
-            {displayContent.slice(0, 2000)}
-            {displayContent.length > 2000 && "\n... (truncated)"}
+          <pre className={cn(
+            "text-xs bg-muted p-2 rounded-md overflow-auto whitespace-pre-wrap font-mono",
+            isReadonly ? "max-h-32" : "max-h-64"
+          )}>
+            {displayContent.slice(0, isReadonly ? 500 : 2000)}
+            {displayContent.length > (isReadonly ? 500 : 2000) && "\n... (truncated)"}
           </pre>
         </CardContent>
       </Card>
 
-      {/* Download button */}
-      <div className="flex items-center gap-4">
-        <Button
-          onClick={handleDownload}
-          disabled={disabled}
-          variant={state.downloaded ? "outline" : "secondary"}
-        >
-          <Download className="h-4 w-4 mr-2" />
-          {state.downloaded ? "Downloaded" : "Download File"}
-        </Button>
-        {state.downloaded && (
-          <span className="text-sm text-green-600">File downloaded successfully</span>
-        )}
-        {state.error && <span className="text-sm text-red-600">{state.error}</span>}
-      </div>
+      {/* Download button - hidden in readonly mode, just show status */}
+      {isReadonly ? (
+        effectiveDownloaded && (
+          <span className="text-sm text-muted-foreground">File saved</span>
+        )
+      ) : (
+        <div className="flex items-center gap-4">
+          <Button
+            onClick={handleDownload}
+            disabled={disabled}
+            variant={effectiveDownloaded ? "outline" : "secondary"}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            {effectiveDownloaded ? "Downloaded" : "Download File"}
+          </Button>
+          {effectiveDownloaded && (
+            <span className="text-sm text-green-600">File downloaded successfully</span>
+          )}
+          {state.error && <span className="text-sm text-red-600">{state.error}</span>}
+        </div>
+      )}
     </div>
   );
 }

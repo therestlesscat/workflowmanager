@@ -7,6 +7,7 @@ is written before the workflow continues.
 """
 
 import json
+import uuid6
 from typing import Dict, Any, List, Optional
 from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
@@ -131,7 +132,7 @@ class ClientWriteModule(InteractiveModule):
 
         return InteractionRequest(
             interaction_type=InteractionType.FILE_DOWNLOAD,
-            interaction_id=f"file_download_{id(self)}",
+            interaction_id=f"file_download_{uuid6.uuid7().hex}",
             title="Writing file",
             prompt=f"Writing {filename} to project folder",
             file_content=content,

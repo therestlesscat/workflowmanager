@@ -256,6 +256,31 @@ class EventsResponse(BaseModel):
 # SSE Streaming Models
 # =============================================================================
 
+# =============================================================================
+# Interaction History Models
+# =============================================================================
+
+class CompletedInteraction(BaseModel):
+    """A completed interaction with request and response paired"""
+    interaction_id: str
+    request: Dict[str, Any]  # Full InteractionRequest data
+    response: Dict[str, Any]  # Full InteractionResponseData
+    timestamp: datetime
+    step_id: Optional[str] = None
+    module_name: Optional[str] = None
+
+
+class InteractionHistoryResponse(BaseModel):
+    """Response for interaction history endpoint"""
+    workflow_run_id: str
+    interactions: List[CompletedInteraction]
+    pending_interaction: Optional[ApiInteractionRequest] = None
+
+
+# =============================================================================
+# SSE Streaming Models
+# =============================================================================
+
 class SSEEventType(str, Enum):
     """Types of SSE events for workflow streaming"""
     STARTED = "started"           # Module execution started

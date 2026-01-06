@@ -5,8 +5,9 @@
  * InteractionHost via updateProvider for response handling.
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useMemo } from "react";
 import { useInteraction } from "@/lib/interaction-context";
+import type { SelectionItem } from "@/lib/types";
 import {
   SchemaInteractionHost,
   type SchemaInteractionState,
@@ -64,10 +65,24 @@ function buildSelectResponse(
 }
 
 export function StructuredSelect() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
 
   const displayData = request.display_data || {};
   const multiSelect = displayData.multi_select === true;
+
+  // Extract initial selection from readonly response
+  const initialSelectedItems = useMemo<SelectionItem[] | undefined>(() => {
+    if (mode.type !== "readonly") return undefined;
+
+    const selectedOptions = mode.response.selected_options;
+    if (!selectedOptions?.length) return undefined;
+
+    // Convert response format to SelectionItem[]
+    return selectedOptions.map((opt) => ({
+      path: Array.isArray(opt.index) ? opt.index.map(String) : [],
+      data: opt.data,
+    }));
+  }, [mode]);
 
   // Keep ref for getResponse closure (reads latest state at submit time)
   const stateRef = useRef<SchemaInteractionState | null>(null);
@@ -127,12 +142,15 @@ export function StructuredSelect() {
   }, [updateProvider]);
 
   return (
-    <SchemaInteractionHost
-      request={request}
-      mode="select"
-      variant="cards"
-      disabled={disabled}
-      onStateChange={handleStateChange}
-    />
+    <div className="h-full">
+      <SchemaInteractionHost
+        request={request}
+        mode="select"
+        variant="cards"
+        disabled={disabled}
+        onStateChange={handleStateChange}
+        initialSelectedItems={initialSelectedItems}
+      />
+    </div>
   );
 }

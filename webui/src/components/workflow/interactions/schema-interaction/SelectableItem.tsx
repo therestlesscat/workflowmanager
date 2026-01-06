@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import type { SchemaProperty } from "./types";
 import { useSelection } from "./SelectionContext";
+import { useInteraction } from "@/lib/interaction-context";
 import { getItemAddon, formatTimeAgo } from "./schema-utils";
 import { ColorSwatch } from "./renderers/nudges";
 import { Badge } from "@/components/ui/badge";
@@ -42,10 +43,12 @@ export function SelectableItem({
   children,
 }: SelectableItemProps) {
   const { variant, isSelected, toggleSelection, canSelect, mode } = useSelection();
+  const { mode: interactionMode } = useInteraction();
 
   const selected = isSelected(path);
   const canSelectThis = canSelect(path);
-  const disabled = !canSelectThis && !selected;
+  const isReadonly = interactionMode.type === "readonly";
+  const disabled = isReadonly || (!canSelectThis && !selected);
 
   // Get item metadata - schema-driven, no field guessing
   const itemData = typeof data === "object" && data !== null
@@ -58,6 +61,7 @@ export function SelectableItem({
 
   const handleClick = () => {
     if (mode === "review") return; // No selection in review mode
+    if (isReadonly) return; // No selection in readonly mode (history view)
     if (disabled) return;
     toggleSelection(path, data);
   };
@@ -71,8 +75,9 @@ export function SelectableItem({
           selected
             ? "border-primary bg-primary/5 ring-1 ring-primary"
             : "hover:border-muted-foreground/50 hover:bg-muted/30",
-          disabled && "opacity-50 cursor-not-allowed",
-          mode === "review" && "cursor-default"
+          disabled && !isReadonly && "opacity-50 cursor-not-allowed",
+          (mode === "review" || isReadonly) && "cursor-default",
+          isReadonly && !selected && "opacity-60"
         )}
         onClick={handleClick}
         style={
@@ -126,8 +131,9 @@ export function SelectableItem({
         selected
           ? "border-primary bg-primary/5"
           : "hover:border-muted-foreground/50 hover:bg-muted/30",
-        disabled && "opacity-50 cursor-not-allowed",
-        mode === "review" && "cursor-default"
+        disabled && !isReadonly && "opacity-50 cursor-not-allowed",
+        (mode === "review" || isReadonly) && "cursor-default",
+        isReadonly && !selected && "opacity-60"
       )}
       onClick={handleClick}
       style={

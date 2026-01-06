@@ -178,6 +178,50 @@ export interface WorkflowStatusResponse {
 }
 
 // =============================================================================
+// Interaction History Models (for scrollable history feature)
+// =============================================================================
+
+/**
+ * Selection item combining path and data.
+ * Used to pass initial selections to SelectionProvider in readonly mode.
+ */
+export interface SelectionItem {
+  path: string[];
+  data: unknown;
+}
+
+/**
+ * Discriminated union for interaction mode.
+ * - 'active': User is making selections/input (normal interactive mode)
+ * - 'readonly': Showing completed interaction with response data (history view)
+ */
+export type InteractionMode =
+  | { type: "active" }
+  | { type: "readonly"; response: InteractionResponseData };
+
+/**
+ * A completed interaction with request and response paired.
+ * Returned by the interaction-history endpoint.
+ */
+export interface CompletedInteraction {
+  interaction_id: string;
+  request: InteractionRequest;
+  response: InteractionResponseData;
+  timestamp: string;
+  step_id?: string;
+  module_name?: string;
+}
+
+/**
+ * Response from the interaction-history endpoint.
+ */
+export interface InteractionHistoryResponse {
+  workflow_run_id: string;
+  interactions: CompletedInteraction[];
+  pending_interaction?: InteractionRequest;
+}
+
+// =============================================================================
 // Version Diff Models
 // =============================================================================
 

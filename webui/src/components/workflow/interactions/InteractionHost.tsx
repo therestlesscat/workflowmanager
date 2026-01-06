@@ -26,7 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { InteractionRequest, InteractionResponseData } from "@/lib/types";
+import type { InteractionRequest, InteractionResponseData, InteractionMode } from "@/lib/types";
 import {
   InteractionProvider,
   useInteractionHostInternal,
@@ -73,24 +73,68 @@ interface InteractionHostProps {
   onSubmit: (response: InteractionResponseData) => void;
   onCancel?: () => void;
   disabled?: boolean;
+  /** Interaction mode - defaults to active (interactive) */
+  mode?: InteractionMode;
 }
 
 // =============================================================================
 // Main Component
 // =============================================================================
 
+const DEFAULT_MODE: InteractionMode = { type: "active" };
+
 export function InteractionHost({
   request,
   onSubmit,
   onCancel,
   disabled = false,
+  mode = DEFAULT_MODE,
 }: InteractionHostProps) {
+  const isReadonly = mode.type === "readonly";
+
+  // Readonly mode: simple stacked layout
+  if (isReadonly) {
+    return (
+      <InteractionProvider
+        request={request}
+        disabled={true}
+        mode={mode}
+        onSubmit={onSubmit}
+      >
+        <div className="space-y-2 opacity-90">
+          {/* Title & Prompt */}
+          {(request.title || request.prompt) && (
+            <div>
+              {request.title && (
+                <h3 className="text-lg font-semibold text-muted-foreground">
+                  {request.title}
+                </h3>
+              )}
+              {request.prompt && (
+                <p className="text-base text-muted-foreground whitespace-pre-line mt-1">
+                  {request.prompt}
+                </p>
+              )}
+            </div>
+          )}
+          <InteractionContent type={request.interaction_type} />
+        </div>
+      </InteractionProvider>
+    );
+  }
+
+  // Active mode: flex layout with sticky footer
   return (
-    <InteractionProvider request={request} disabled={disabled} onSubmit={onSubmit}>
-      <div className="space-y-4">
-        {/* Title & Prompt */}
+    <InteractionProvider
+      request={request}
+      disabled={disabled}
+      mode={mode}
+      onSubmit={onSubmit}
+    >
+      <div className="h-full flex flex-col">
+        {/* Title & Prompt - fixed at top */}
         {(request.title || request.prompt) && (
-          <div>
+          <div className="flex-shrink-0 pb-4">
             {request.title && (
               <h3 className="text-lg font-semibold">{request.title}</h3>
             )}
@@ -102,11 +146,17 @@ export function InteractionHost({
           </div>
         )}
 
-        {/* Interaction Content */}
-        <InteractionContent type={request.interaction_type} />
+        {/* Interaction Content - fills middle area */}
+        <div className="flex-1 min-h-0">
+          <div className="h-full">
+            <InteractionContent type={request.interaction_type} />
+          </div>
+        </div>
 
-        {/* Global Feedback & Action Buttons */}
-        <InteractionFooter onCancel={onCancel} />
+        {/* Action Buttons - fixed at bottom */}
+        <div className="flex-shrink-0 pt-4">
+          <InteractionFooter onCancel={onCancel} />
+        </div>
 
         {/* Feedback Popup */}
         <FeedbackPopup />

@@ -18,7 +18,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import type { InteractionRequest, InteractionResponseData } from "./types";
+import type { InteractionRequest, InteractionResponseData, InteractionMode } from "./types";
 
 // =============================================================================
 // Types
@@ -59,6 +59,8 @@ export interface InteractionContextValue {
   request: InteractionRequest;
   /** Whether interaction is disabled */
   disabled: boolean;
+  /** Interaction mode - active (interactive) or readonly (history view) */
+  mode: InteractionMode;
   /** Register provider config - call when state changes */
   updateProvider: (config: ProviderConfig) => void;
   /** Trigger feedback popup for a specific group */
@@ -121,13 +123,18 @@ export function useInteractionHostInternal(): InteractionHostInternalState {
 interface InteractionProviderProps {
   request: InteractionRequest;
   disabled?: boolean;
+  /** Interaction mode - defaults to active */
+  mode?: InteractionMode;
   onSubmit: (response: InteractionResponseData) => void;
   children: ReactNode;
 }
 
+const DEFAULT_MODE: InteractionMode = { type: "active" };
+
 export function InteractionProvider({
   request,
   disabled = false,
+  mode = DEFAULT_MODE,
   onSubmit,
   children,
 }: InteractionProviderProps) {
@@ -205,11 +212,12 @@ export function InteractionProvider({
     () => ({
       request,
       disabled,
+      mode,
       updateProvider,
       openFeedbackPopup,
       getFeedback,
     }),
-    [request, disabled, updateProvider, openFeedbackPopup, getFeedback]
+    [request, disabled, mode, updateProvider, openFeedbackPopup, getFeedback]
   );
 
   const hostInternalState = useMemo<InteractionHostInternalState>(

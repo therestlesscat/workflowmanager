@@ -13,7 +13,9 @@
 import { useCallback, useRef, useState } from "react";
 import { useWorkflowStore } from "@/lib/workflow-store";
 import { useShallow } from "zustand/react/shallow";
+import { api } from "@/lib/api";
 import type {
+  CompletedInteraction,
   InteractionRequest,
   InteractionResponseData,
   SSEEventType,
@@ -47,6 +49,7 @@ export function useWorkflowExecution() {
   const error = useWorkflowStore((state) => state.error);
   const currentInteraction = useWorkflowStore((state) => state.currentInteraction);
   const interactionHistory = useWorkflowStore((state) => state.interactionHistory);
+  const completedInteractions = useWorkflowStore((state) => state.completedInteractions);
   const isConnected = useWorkflowStore((state) => state.isConnected);
   const isProcessing = useWorkflowStore((state) => state.isProcessing);
   const elapsedMs = useWorkflowStore((state) => state.elapsedMs);
@@ -68,6 +71,8 @@ export function useWorkflowExecution() {
       reset: state.reset,
       setCurrentInteraction: state.setCurrentInteraction,
       addToInteractionHistory: state.addToInteractionHistory,
+      setCompletedInteractions: state.setCompletedInteractions,
+      addCompletedInteraction: state.addCompletedInteraction,
       setConnected: state.setConnected,
       setProcessing: state.setProcessing,
       updateProgress: state.updateProgress,
@@ -367,6 +372,16 @@ export function useWorkflowExecution() {
           throw new Error(`HTTP ${fetchResponse.status}: ${fetchResponse.statusText}`);
         }
 
+        // Track this as a completed interaction
+        // Note: step_id and module_name are populated when fetching history from server
+        const completedInteraction: CompletedInteraction = {
+          interaction_id: interaction.interaction_id,
+          request: interaction,
+          response,
+          timestamp: new Date().toISOString(),
+        };
+        actions.addCompletedInteraction(completedInteraction);
+
         const reader = fetchResponse.body?.getReader();
         if (!reader) {
           throw new Error("No response body");
@@ -454,6 +469,15 @@ export function useWorkflowExecution() {
       // while also setting the new workflowRunId atomically.
       actions.startWorkflow(resumeWorkflowRunId, resumeProjectName);
       actions.setStatus("processing");
+
+      // Fetch interaction history in background (don't block resume)
+      api.getInteractionHistory(resumeWorkflowRunId)
+        .then((historyResponse) => {
+          actions.setCompletedInteractions(historyResponse.interactions);
+        })
+        .catch((e) => {
+          console.debug("Failed to fetch interaction history", e);
+        });
 
       try {
         // Call /resume endpoint - returns same response as /start
@@ -631,6 +655,7 @@ export function useWorkflowExecution() {
     error,
     currentInteraction,
     interactionHistory,
+    completedInteractions,
     isConnected,
     isProcessing,
     elapsedMs,
