@@ -30,6 +30,7 @@ import type { InteractionRequest, InteractionResponseData, InteractionMode } fro
 import {
   InteractionProvider,
   useInteractionHostInternal,
+  ActionSlotTarget,
 } from "@/lib/interaction-context";
 
 // Import interaction components
@@ -90,40 +91,8 @@ export function InteractionHost({
   disabled = false,
   mode = DEFAULT_MODE,
 }: InteractionHostProps) {
-  const isReadonly = mode.type === "readonly";
-
-  // Readonly mode: simple stacked layout
-  if (isReadonly) {
-    return (
-      <InteractionProvider
-        request={request}
-        disabled={true}
-        mode={mode}
-        onSubmit={onSubmit}
-      >
-        <div className="space-y-2 opacity-90">
-          {/* Title & Prompt */}
-          {(request.title || request.prompt) && (
-            <div>
-              {request.title && (
-                <h3 className="text-lg font-semibold text-muted-foreground">
-                  {request.title}
-                </h3>
-              )}
-              {request.prompt && (
-                <p className="text-base text-muted-foreground whitespace-pre-line mt-1">
-                  {request.prompt}
-                </p>
-              )}
-            </div>
-          )}
-          <InteractionContent type={request.interaction_type} />
-        </div>
-      </InteractionProvider>
-    );
-  }
-
-  // Active mode: flex layout with sticky footer
+  // Same structure for both active and readonly modes
+  // Readonly mode just has disabled inputs and no retryable buttons
   return (
     <InteractionProvider
       request={request}
@@ -275,6 +244,9 @@ function InteractionFooterInner({
         </div>
 
         <div className="flex gap-2">
+          {/* Child-provided actions (e.g., Download button) */}
+          <ActionSlotTarget />
+
           {onCancel && (
             <Button variant="outline" onClick={onCancel} disabled={disabled}>
               Cancel

@@ -1,12 +1,13 @@
 /**
  * InteractionContext - Unified context for interaction components.
  *
- * Provides two mechanisms:
+ * Provides three mechanisms:
  * 1. Provider pattern - children register getResponse/getState, host pulls data on submit
  * 2. Feedback popup - children can trigger feedback popup, host manages it
+ * 3. Action slots - children can contribute buttons to the host's footer via ActionSlot
  *
  * All action buttons (Continue, Retry All, Retry Selected) are rendered by InteractionHost.
- * Children only render content and optional per-group feedback triggers.
+ * Children can add custom actions (Download, etc.) via ActionSlot component.
  */
 
 import {
@@ -16,6 +17,7 @@ import {
   useState,
   useCallback,
   useMemo,
+  useEffect,
   type ReactNode,
 } from "react";
 import type { InteractionRequest, InteractionResponseData, InteractionMode } from "./types";
@@ -67,6 +69,10 @@ export interface InteractionContextValue {
   openFeedbackPopup: (groupId: string, groupLabel: string) => void;
   /** Get existing feedback for a group (for display) */
   getFeedback: (groupId: string) => string | undefined;
+  /** Register an action button to appear in footer (used by ActionSlot) */
+  registerAction: (id: string, element: ReactNode) => void;
+  /** Unregister an action button (used by ActionSlot cleanup) */
+  unregisterAction: (id: string) => void;
 }
 
 /** Internal state for InteractionHost */
@@ -75,6 +81,10 @@ export interface InteractionHostInternalState {
   feedbackByGroup: Record<string, string>;
   globalFeedback: string;
   feedbackPopup: FeedbackPopupState | null;
+  /** Actions registered by child components via ActionSlot (ref to avoid re-render cascade) */
+  slotActionsRef: React.RefObject<Map<string, ReactNode>>;
+  /** Version counter to trigger re-render of ActionSlotTarget */
+  slotVersion: number;
   setGlobalFeedback: (feedback: string) => void;
   handleAction: (action: "continue" | "retry_all" | "retry_selected") => void;
   handleFeedbackSubmit: (feedback: string) => void;
@@ -151,6 +161,11 @@ export function InteractionProvider({
   const [globalFeedback, setGlobalFeedback] = useState("");
   const [feedbackPopup, setFeedbackPopup] = useState<FeedbackPopupState | null>(null);
 
+  // Action slot - child buttons that appear in footer
+  // Use ref + version counter to avoid re-render cascade
+  const slotActionsRef = useRef<Map<string, ReactNode>>(new Map());
+  const [slotVersion, setSlotVersion] = useState(0);
+
   // === Child API ===
 
   const updateProvider = useCallback((config: ProviderConfig) => {
@@ -175,6 +190,24 @@ export function InteractionProvider({
     },
     [feedbackByGroup]
   );
+
+  const registerAction = useCallback((id: string, element: ReactNode) => {
+    const hadSlots = slotActionsRef.current.size > 0;
+    slotActionsRef.current.set(id, element);
+    // Only trigger re-render if we went from no slots to having slots
+    if (!hadSlots && slotActionsRef.current.size > 0) {
+      setSlotVersion((v) => v + 1);
+    }
+  }, []);
+
+  const unregisterAction = useCallback((id: string) => {
+    const hadSlots = slotActionsRef.current.size > 0;
+    slotActionsRef.current.delete(id);
+    // Only trigger re-render if we went from having slots to no slots
+    if (hadSlots && slotActionsRef.current.size === 0) {
+      setSlotVersion((v) => v + 1);
+    }
+  }, []);
 
   // === Host Internal API ===
 
@@ -216,8 +249,10 @@ export function InteractionProvider({
       updateProvider,
       openFeedbackPopup,
       getFeedback,
+      registerAction,
+      unregisterAction,
     }),
-    [request, disabled, mode, updateProvider, openFeedbackPopup, getFeedback]
+    [request, disabled, mode, updateProvider, openFeedbackPopup, getFeedback, registerAction, unregisterAction]
   );
 
   const hostInternalState = useMemo<InteractionHostInternalState>(
@@ -226,6 +261,8 @@ export function InteractionProvider({
       feedbackByGroup,
       globalFeedback,
       feedbackPopup,
+      slotActionsRef,
+      slotVersion,
       setGlobalFeedback,
       handleAction,
       handleFeedbackSubmit,
@@ -236,6 +273,7 @@ export function InteractionProvider({
       feedbackByGroup,
       globalFeedback,
       feedbackPopup,
+      slotVersion,
       handleAction,
       handleFeedbackSubmit,
       handleFeedbackCancel,
@@ -249,4 +287,59 @@ export function InteractionProvider({
       </HostInternalContext.Provider>
     </InteractionContext.Provider>
   );
+}
+
+// =============================================================================
+// ActionSlot Component
+// =============================================================================
+
+interface ActionSlotProps {
+  /** Unique identifier for this action */
+  id: string;
+  /** The button/action to render in the host's footer */
+  children: ReactNode;
+}
+
+/**
+ * Renders children into the InteractionHost footer alongside Continue button.
+ * Use this for interaction-specific actions like Download, Copy, etc.
+ *
+ * @example
+ * ```tsx
+ * <ActionSlot id="download">
+ *   <Button onClick={handleDownload}>Download</Button>
+ * </ActionSlot>
+ * ```
+ */
+export function ActionSlot({ id, children }: ActionSlotProps) {
+  const { registerAction, unregisterAction } = useInteraction();
+
+  // Store children in ref to avoid re-registering on every render
+  const childrenRef = useRef<ReactNode>(children);
+  childrenRef.current = children;
+
+  // Register on mount only, unregister on unmount
+  // Children updates are handled via ref (avoids render loop)
+  useEffect(() => {
+    registerAction(id, childrenRef.current);
+    return () => unregisterAction(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, registerAction, unregisterAction]);
+
+  // Renders nothing in place - content appears in ActionSlotTarget
+  return null;
+}
+
+/**
+ * Renders all registered slot actions. Used by InteractionHost footer.
+ */
+export function ActionSlotTarget() {
+  // slotVersion in deps triggers re-render when slots change (ref itself doesn't trigger re-renders)
+  const { slotActionsRef, slotVersion: _ } = useInteractionHostInternal();
+  void _; // Prevent unused variable warning
+
+  const slotActions = slotActionsRef.current;
+  if (!slotActions || slotActions.size === 0) return null;
+
+  return <>{Array.from(slotActions.values())}</>;
 }

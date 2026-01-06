@@ -3,19 +3,18 @@
  *
  * Features:
  * - File content preview
- * - Download button
+ * - Download button (via ActionSlot, appears in footer)
  * - Tracks download status
  *
  * Registers itself with InteractionContext via updateProvider().
  * Title, prompt, and submit button are handled by InteractionHost.
+ * Uses same structure for active and readonly modes.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { useInteraction } from "@/lib/interaction-context";
+import { useInteraction, ActionSlot } from "@/lib/interaction-context";
 
 interface DownloadState {
   downloaded: boolean;
@@ -112,51 +111,41 @@ export function FileDownload() {
     }
   }, [request.file_content, request.file_name, request.file_content_type]);
 
+  // Same structure for both active and readonly modes
+  // Download button appears in footer via ActionSlot (always enabled - downloading is read-only)
   return (
-    <div className={isReadonly ? "space-y-2" : "space-y-4"}>
-      {/* File info */}
-      <Card>
-        <CardHeader className="py-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Download className="h-4 w-4" />
-            {request.file_name || "file"}
-            {request.file_content_type && (
-              <span className="text-xs text-muted-foreground">
-                ({request.file_content_type})
-              </span>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="py-2">
-          {/* Content preview */}
-          <pre className={cn(
-            "text-xs bg-muted p-2 rounded-md overflow-auto whitespace-pre-wrap font-mono",
-            isReadonly ? "max-h-32" : "max-h-64"
-          )}>
-            {displayContent.slice(0, isReadonly ? 500 : 2000)}
-            {displayContent.length > (isReadonly ? 500 : 2000) && "\n... (truncated)"}
-          </pre>
-        </CardContent>
-      </Card>
-
-      {/* Download button - available in both active and readonly modes */}
-      <div className="flex items-center gap-4">
-        <Button
-          onClick={handleDownload}
-          disabled={false}
-          variant={effectiveDownloaded ? "outline" : "secondary"}
-          size={isReadonly ? "sm" : "default"}
-        >
-          <Download className="h-4 w-4 mr-2" />
-          {effectiveDownloaded ? "Downloaded" : "Download File"}
-        </Button>
-        {effectiveDownloaded && (
-          <span className={cn("text-green-600", isReadonly ? "text-xs" : "text-sm")}>
-            File downloaded successfully
+    <div className="h-full flex flex-col">
+      {/* File header */}
+      <div className="flex items-center gap-2 text-sm font-medium mb-2 flex-shrink-0">
+        <Download className="h-4 w-4" />
+        {request.file_name || "file"}
+        {request.file_content_type && (
+          <span className="text-xs text-muted-foreground">
+            ({request.file_content_type})
           </span>
         )}
-        {state.error && <span className="text-sm text-red-600">{state.error}</span>}
       </div>
+
+      {/* Content preview - takes full remaining height */}
+      <pre className="flex-1 min-h-0 text-xs bg-muted p-4 rounded-md overflow-auto whitespace-pre-wrap font-mono scrollbar-inner">
+        {displayContent}
+      </pre>
+
+      {/* Download button renders in footer via ActionSlot */}
+      <ActionSlot id="download">
+        <Button
+          onClick={handleDownload}
+          variant={effectiveDownloaded ? "outline" : "secondary"}
+        >
+          <Download className="h-4 w-4 mr-2" />
+          Download
+        </Button>
+      </ActionSlot>
+
+      {/* Error display */}
+      {state.error && (
+        <div className="text-sm text-red-600 mt-2">{state.error}</div>
+      )}
     </div>
   );
 }
