@@ -12,6 +12,7 @@
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { MagneticScrollContainer, MagneticScrollCard } from "@/components/ui/magnetic-scroll-container";
 import { Loader2 } from "lucide-react";
 import { VersionDiffDialog } from "@/components/workflow/start/VersionDiffDialog";
 import { WorkflowSidebar, StateTreeView } from "@/components/workflow/state";
@@ -76,12 +77,8 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     cancelVersionConfirmation,
   } = useWorkflowExecution();
 
-  // Ref for auto-scrolling to current interaction
-  const currentInteractionRef = useRef<HTMLDivElement>(null);
-
-  // Ref for the scroll container and tracking visible card
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  // Ref for programmatic scrolling to cards
+  const scrollToCardRef = useRef<((index: number, smooth?: boolean) => void) | null>(null);
 
   // Flatten interactions with step context (for showing step headers on first item)
   const interactionsWithSteps = useMemo<InteractionWithStep[]>(() => {
@@ -113,44 +110,17 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
     return Math.max(count, 1);
   }, [interactionsWithSteps.length, pageState]);
 
-  // Track visible card using Intersection Observer
+  // Auto-scroll to current interaction card when it changes
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const cards = container.querySelectorAll("[data-card-index]");
-    if (cards.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
-            const index = parseInt(entry.target.getAttribute("data-card-index") || "0", 10);
-            setCurrentCardIndex(index);
-          }
-        });
-      },
-      {
-        root: container,
-        threshold: 0.5,
-      }
-    );
-
-    cards.forEach((card) => observer.observe(card));
-
-    return () => observer.disconnect();
-  }, [interactionsWithSteps.length, currentInteraction, pageState]);
-
-  // Auto-scroll to current interaction when it changes
-  useEffect(() => {
-    if (currentInteraction && currentInteractionRef.current) {
-      // Use setTimeout to ensure DOM is fully rendered before scrolling
+    if (currentInteraction && scrollToCardRef.current) {
+      // Scroll to the current interaction card (last card in the list)
+      const currentCardIndex = interactionsWithSteps.length;
       const timer = setTimeout(() => {
-        currentInteractionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollToCardRef.current?.(currentCardIndex, true);
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [currentInteraction]);
+  }, [currentInteraction, interactionsWithSteps.length]);
 
   // Fetch status display fields when workflow is running
   useEffect(() => {
@@ -246,54 +216,46 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
           </div>
 
           {/* Main content - Magnetic scroll-snap interaction cards */}
-          <div className="lg:col-span-2 relative">
-            {/* Card position counter */}
-            {totalCards > 1 && (
-              <div className="absolute top-2 right-4 z-10 bg-background/80 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-medium text-muted-foreground border shadow-sm">
-                {currentCardIndex + 1} / {totalCards}
-              </div>
-            )}
-
-            {/* Scrollable container */}
-            <div
-              ref={scrollContainerRef}
-              className="h-[calc(100vh-8rem)] overflow-y-auto scroll-smooth scrollbar-outer snap-y snap-mandatory"
+          <div className="lg:col-span-2">
+            <MagneticScrollContainer
+              cardCount={totalCards}
+              scrollToCardRef={scrollToCardRef}
+              height="calc(100vh - 8rem)"
             >
-              {/* Completed interactions - each in its own snap container */}
+              {/* Completed interactions */}
               {interactionsWithSteps.map((interaction, index) => (
-                <div
+                <MagneticScrollCard
                   key={interaction.interaction_id}
-                  data-card-index={index}
-                  className="snap-start h-[calc(100vh-8rem)]"
+                  index={index}
+                  height="calc(100vh - 8rem)"
                 >
                   <CompletedInteractionCard
                     interaction={interaction}
                     stepName={interaction.isFirstInStep ? (interaction.step_id || "unknown") : undefined}
                     defaultExpanded={true}
                   />
-                </div>
+                </MagneticScrollCard>
               ))}
 
-              {/* Current interaction - full height snap container */}
+              {/* Current interaction */}
               {pageState === "running" && currentInteraction && workflowRunId && (
-                <div
-                  ref={currentInteractionRef}
-                  data-card-index={interactionsWithSteps.length}
-                  className="snap-start h-[calc(100vh-8rem)]"
+                <MagneticScrollCard
+                  index={interactionsWithSteps.length}
+                  height="calc(100vh - 8rem)"
                 >
                   <InteractionPanel
                     request={currentInteraction}
                     onSubmit={handleInteractionSubmit}
                     disabled={isProcessing}
                   />
-                </div>
+                </MagneticScrollCard>
               )}
 
-              {/* Processing/waiting state - full height snap container */}
+              {/* Processing/waiting state */}
               {pageState === "running" && !currentInteraction && (
-                <div
-                  data-card-index={interactionsWithSteps.length}
-                  className="snap-start h-[calc(100vh-8rem)]"
+                <MagneticScrollCard
+                  index={interactionsWithSteps.length}
+                  height="calc(100vh - 8rem)"
                 >
                   <Card className="h-full">
                     <CardContent className="pt-6 h-full flex items-center justify-center">
@@ -306,19 +268,19 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
                       </div>
                     </CardContent>
                   </Card>
-                </div>
+                </MagneticScrollCard>
               )}
 
               {/* Completion/error states */}
               {(pageState === "completed" || pageState === "error") && (
-                <div
-                  data-card-index={interactionsWithSteps.length}
-                  className="snap-start h-[calc(100vh-8rem)]"
+                <MagneticScrollCard
+                  index={interactionsWithSteps.length}
+                  height="calc(100vh - 8rem)"
                 >
                   <WorkflowCompletion status={pageState} error={error} />
-                </div>
+                </MagneticScrollCard>
               )}
-            </div>
+            </MagneticScrollContainer>
           </div>
         </div>
       </WorkflowStateProvider>

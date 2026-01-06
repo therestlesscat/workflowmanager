@@ -184,6 +184,58 @@ The Templates tab on the landing page (`WorkflowStartPage.tsx`) currently shows 
 
 ---
 
+## 4. WebUI ui/ Folder Uses Kebab-Case File Names
+
+**Date Identified:** 2026-01-05
+**Severity:** Low
+**Status:** Open
+
+### Problem
+
+The `webui/src/components/ui/` folder uses kebab-case file naming (e.g., `button.tsx`, `scroll-area.tsx`) because these are shadcn/ui components copied from the shadcn library. However, all other component folders in the project use PascalCase (e.g., `WorkflowSidebar.tsx`, `InteractionPanel.tsx`).
+
+This creates ambiguity when adding new components:
+- Generic UI components belong in `ui/` but the naming convention doesn't match the rest of the project
+- Developers must remember different conventions for different folders
+- New components that aren't from shadcn don't fit cleanly into the kebab-case convention
+
+### Impact
+
+1. **Inconsistent naming**: Two different naming conventions in the same project
+2. **Decision fatigue**: Unclear where new generic components should go and what naming to use
+3. **Import confusion**: Some imports use kebab-case paths, others use PascalCase
+
+### Files Affected
+
+All files in `webui/src/components/ui/`:
+- `accordion.tsx` → `Accordion.tsx`
+- `alert.tsx` → `Alert.tsx`
+- `badge.tsx` → `Badge.tsx`
+- `button.tsx` → `Button.tsx`
+- `card.tsx` → `Card.tsx`
+- `checkbox.tsx` → `Checkbox.tsx`
+- `collapsible.tsx` → `Collapsible.tsx`
+- `dialog.tsx` → `Dialog.tsx`
+- `dropdown-menu.tsx` → `DropdownMenu.tsx`
+- `input.tsx` → `Input.tsx`
+- `json-tree-view.tsx` → `JsonTreeView.tsx`
+- `label.tsx` → `Label.tsx`
+- `popover.tsx` → `Popover.tsx`
+- `progress.tsx` → `Progress.tsx`
+- `radio-group.tsx` → `RadioGroup.tsx`
+- `scroll-area.tsx` → `ScrollArea.tsx`
+- `select.tsx` → `Select.tsx`
+- (and any other files in this folder)
+
+### Suggested Fix
+
+1. Rename all files in `ui/` folder to PascalCase
+2. Update all imports across the codebase (use find/replace)
+3. Update `components.json` if shadcn CLI uses it for file paths
+4. Document that all components use PascalCase regardless of origin
+
+---
+
 ## Template for New Issues
 
 ```markdown

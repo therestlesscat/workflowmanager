@@ -168,53 +168,6 @@
   scrollbar-color: oklch(0.5 0 0 / 60%) transparent;
 }
 
-/* ============================================
-   Outer scrollbar - 12px, always visible
-   Used for main card container
-   ============================================ */
-.scrollbar-outer {
-  scrollbar-width: auto;
-  scrollbar-color: oklch(0.7 0 0 / 40%) oklch(0.9 0 0 / 30%);
-}
-
-.dark .scrollbar-outer {
-  scrollbar-color: oklch(0.4 0 0 / 60%) oklch(0.2 0 0 / 40%);
-}
-
-.scrollbar-outer::-webkit-scrollbar {
-  width: 12px;
-}
-
-.scrollbar-outer::-webkit-scrollbar-track {
-  background: oklch(0.9 0 0 / 30%);
-  border-radius: 6px;
-}
-
-.dark .scrollbar-outer::-webkit-scrollbar-track {
-  background: oklch(0.2 0 0 / 40%);
-}
-
-.scrollbar-outer::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0 0 / 50%);
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-.scrollbar-outer::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.6 0 0 / 70%);
-  background-clip: content-box;
-}
-
-.dark .scrollbar-outer::-webkit-scrollbar-thumb {
-  background: oklch(0.4 0 0 / 70%);
-  background-clip: content-box;
-}
-
-.dark .scrollbar-outer::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.5 0 0 / 80%);
-  background-clip: content-box;
-}
 
 /* Legacy scrollbar-modern kept for compatibility */
 .scrollbar-modern {
