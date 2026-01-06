@@ -236,6 +236,65 @@ All files in `webui/src/components/ui/`:
 
 ---
 
+## 5. Addon System - Server Consolidation and Client Rendering
+
+**Date Identified:** 2026-01-06
+**Severity:** Low
+**Status:** Open
+
+### Problem
+
+The addon system currently works as follows:
+1. Multiple addons (`addons.usage_history`, `addons.compatibility`) run on the server
+2. Each addon returns `{index: {color, score, last_used, ...}}` data
+3. Server consolidates all addon results into a single `_addon` object on each item
+4. Client (`SelectableItem.tsx`) has hardcoded rendering for specific addon fields
+
+This creates several issues:
+- **Hardcoded client rendering**: `SelectableItem.tsx` specifically renders `color`, `score`, and `last_used` fields. Adding new addon data requires client code changes.
+- **No schema-driven addon display**: Unlike the main data which uses JSON Schema for display hints, addon data has no schema describing how to render it.
+- **Height inconsistency**: Items with `last_used` are taller than items without, causing visual inconsistency in lists.
+- **Space utilization**: Current padding/spacing doesn't optimize for long lists where users focus on visible items.
+
+### Impact
+
+1. **Tight coupling**: Client must know about specific addon fields
+2. **Maintenance burden**: New addon types require both server and client changes
+3. **Inconsistent UX**: List items have different heights based on addon data presence
+4. **Not extensible**: Can't easily add new addon visualizations without code changes
+
+### Files Affected
+
+**Server:**
+- `server/modules/addons/base.py` - Addon base class
+- `server/modules/addons/compatibility.py` - Compatibility addon
+- `server/modules/addons/usage_history.py` - Usage history addon
+- `server/modules/user/select.py` - `_embed_addon_data()` method
+
+**Client:**
+- `webui/src/components/workflow/interactions/schema-interaction/SelectableItem.tsx` - Hardcoded addon rendering (lines 84-120, 139-181)
+- `webui/src/components/workflow/interactions/schema-interaction/schema-utils.ts` - `getItemAddon()` helper
+- `webui/src/lib/interaction-utils.ts` - Addon display utilities
+
+### Suggested Fix
+
+**Option A: Schema-driven addon rendering**
+- Add `addon_schema` to interaction request that describes how to render addon data
+- Client uses schema to dynamically render addon fields
+- Example: `{fields: [{key: "score", type: "badge"}, {key: "last_used", type: "timestamp"}]}`
+
+**Option B: Standardize addon display format**
+- Define a standard addon display format with fixed slots (e.g., `primary_badge`, `secondary_text`, `color_indicator`)
+- Addons map their data to these slots on the server
+- Client renders the slots without knowing about specific addon types
+
+**Option C: Reserve consistent space**
+- Always reserve space for addon data even when absent (fixes height inconsistency)
+- Use CSS grid or flexbox to create consistent item heights
+- Doesn't fix extensibility but improves UX
+
+---
+
 ## Template for New Issues
 
 ```markdown
