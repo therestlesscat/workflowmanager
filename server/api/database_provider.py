@@ -1924,12 +1924,17 @@ class DatabaseProvider(
         self, events: List[Dict[str, Any]]
     ) -> Optional[Dict[str, Any]]:
         """
-        Find the last stable event in the event list.
+        Find the last stable event in the event list for recovery branching.
 
-        Stable events are points where the workflow was in a consistent state:
+        Stable events are points where the workflow was in a consistent state
+        AND safe to use as a branch cutoff point:
         - STEP_COMPLETED: Step fully done
         - MODULE_COMPLETED: Module fully done
-        - INTERACTION_RESPONSE: User responded, module can continue
+
+        NOT stable for recovery (would cause duplicates in history):
+        - INTERACTION_RESPONSE: Using this as cutoff includes the interaction
+          in old branch lineage, but recovery re-runs the module creating a
+          duplicate. Cut at MODULE_COMPLETED before the interaction instead.
 
         Non-stable events (workflow may be mid-operation):
         - STEP_STARTED, MODULE_STARTED, INTERACTION_REQUESTED
@@ -1937,7 +1942,6 @@ class DatabaseProvider(
         stable_types = {
             DbEventType.STEP_COMPLETED.value,
             DbEventType.MODULE_COMPLETED.value,
-            DbEventType.INTERACTION_RESPONSE.value,
         }
 
         for event in reversed(events):
