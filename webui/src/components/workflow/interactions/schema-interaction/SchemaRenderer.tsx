@@ -66,6 +66,13 @@ function hasDisplayableDescendant(schema: SchemaProperty): boolean {
     }
   }
 
+  // Check additionalProperties (for objects with dynamic keys)
+  if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
+    if (hasDisplayableDescendant(schema.additionalProperties as SchemaProperty)) {
+      return true;
+    }
+  }
+
   // Check items (for arrays)
   if (schema.items) {
     if (hasDisplayableDescendant(schema.items)) {
