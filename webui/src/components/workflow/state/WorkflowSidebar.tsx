@@ -85,12 +85,12 @@ export function WorkflowSidebar({
 
       {/* Action buttons */}
       <div className="flex gap-2">
-        {pageState === "running" && (
-          <Button variant="outline" onClick={onCancel} size="sm">
-            <LogOut className="mr-2 h-4 w-4" />
-            Exit
-          </Button>
-        )}
+        {/* Exit button - always available */}
+        <Button variant="outline" onClick={onCancel} size="sm">
+          <LogOut className="mr-2 h-4 w-4" />
+          Exit
+        </Button>
+        {/* Start New button - only when workflow finished */}
         {(pageState === "completed" || pageState === "error") && (
           <Button variant="outline" onClick={onRestart} size="sm">
             <RefreshCw className="mr-2 h-4 w-4" />

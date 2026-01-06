@@ -24,12 +24,12 @@ interface DownloadState {
 }
 
 export function FileDownload() {
-  const { request, disabled, updateProvider, mode } = useInteraction();
+  const { request, updateProvider, mode } = useInteraction();
 
   const isReadonly = mode.type === "readonly";
 
-  // In readonly mode, get download status from response
-  const readonlyDownloaded = isReadonly && mode.response.value === "downloaded";
+  // In readonly mode, get download status from response (handle both old and new formats)
+  const readonlyDownloaded = isReadonly && (mode.response.file_written === true || mode.response.value === "downloaded");
 
   // Local state
   const [state, setState] = useState<DownloadState>({
@@ -44,15 +44,16 @@ export function FileDownload() {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  // Derived values
-  const isValid = isReadonly || effectiveDownloaded;
+  // Always valid - download is optional, user can continue without downloading
+  const isValid = true;
 
   // Register provider with InteractionHost
   useEffect(() => {
     updateProvider({
       getResponse: () => ({
-        value: "downloaded",
-        file_path: stateRef.current.filePath,
+        // Server expects file_written and file_path fields
+        file_written: true,
+        file_path: stateRef.current.filePath || request.file_name || "",
       }),
       getState: () => ({
         isValid,
@@ -60,7 +61,7 @@ export function FileDownload() {
         selectedGroupIds: [],
       }),
     });
-  }, [isValid, updateProvider]);
+  }, [isValid, updateProvider, request.file_name]);
 
   // Format content for display
   const displayContent = useMemo(() => {
@@ -138,27 +139,24 @@ export function FileDownload() {
         </CardContent>
       </Card>
 
-      {/* Download button - hidden in readonly mode, just show status */}
-      {isReadonly ? (
-        effectiveDownloaded && (
-          <span className="text-sm text-muted-foreground">File saved</span>
-        )
-      ) : (
-        <div className="flex items-center gap-4">
-          <Button
-            onClick={handleDownload}
-            disabled={disabled}
-            variant={effectiveDownloaded ? "outline" : "secondary"}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {effectiveDownloaded ? "Downloaded" : "Download File"}
-          </Button>
-          {effectiveDownloaded && (
-            <span className="text-sm text-green-600">File downloaded successfully</span>
-          )}
-          {state.error && <span className="text-sm text-red-600">{state.error}</span>}
-        </div>
-      )}
+      {/* Download button - available in both active and readonly modes */}
+      <div className="flex items-center gap-4">
+        <Button
+          onClick={handleDownload}
+          disabled={false}
+          variant={effectiveDownloaded ? "outline" : "secondary"}
+          size={isReadonly ? "sm" : "default"}
+        >
+          <Download className="h-4 w-4 mr-2" />
+          {effectiveDownloaded ? "Downloaded" : "Download File"}
+        </Button>
+        {effectiveDownloaded && (
+          <span className={cn("text-green-600", isReadonly ? "text-xs" : "text-sm")}>
+            File downloaded successfully
+          </span>
+        )}
+        {state.error && <span className="text-sm text-red-600">{state.error}</span>}
+      </div>
     </div>
   );
 }
