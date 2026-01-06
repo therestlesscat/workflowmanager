@@ -112,12 +112,28 @@ interface TreeNodeProps {
   searchTerm: string;
   /** Index within parent (for module numbering) */
   indexInParent?: number;
-  /** Whether this node is inside a "modules" container */
-  isModuleNode?: boolean;
   /** Current step ID for module config lookup */
   stepId?: string;
   onLeafDoubleClick: (path: string, value: unknown) => void;
   onShowModuleConfig?: (stepId: string, moduleName: string) => void;
+}
+
+/**
+ * Extract _metadata from a node value if present.
+ * Returns { nodeType, metadata } where nodeType is the node_type from _metadata.
+ */
+function getNodeMetadata(value: unknown): { nodeType: string | null; metadata: Record<string, unknown> | null } {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    const metadata = obj._metadata as Record<string, unknown> | undefined;
+    if (metadata && typeof metadata === "object") {
+      return {
+        nodeType: (metadata.node_type as string) || null,
+        metadata,
+      };
+    }
+  }
+  return { nodeType: null, metadata: null };
 }
 
 /**
@@ -149,7 +165,7 @@ function nodeMatchesSearch(node: TreeNodeData, searchTerm: string): boolean {
   return false;
 }
 
-function TreeNode({ node, level, searchTerm, indexInParent, isModuleNode, stepId, onLeafDoubleClick, onShowModuleConfig }: TreeNodeProps) {
+function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDoubleClick, onShowModuleConfig }: TreeNodeProps) {
   // Auto-expand if search matches a descendant
   const hasMatchingDescendant = useMemo(() => {
     if (!searchTerm) return false;
@@ -161,6 +177,10 @@ function TreeNode({ node, level, searchTerm, indexInParent, isModuleNode, stepId
   // Force open when search matches
   const effectiveIsOpen = isOpen || (searchTerm && hasMatchingDescendant);
   const isLeaf = isLeafNode(node.value);
+
+  // Get metadata for this node to determine node type
+  const { nodeType } = getNodeMetadata(node.value);
+  const isModuleNode = nodeType === "module";
 
   const handleDoubleClick = useCallback(() => {
     if (isLeaf) {
@@ -273,15 +293,17 @@ function TreeNode({ node, level, searchTerm, indexInParent, isModuleNode, stepId
       {!isLeaf && effectiveIsOpen && (
         <div className="border-l border-border/50 ml-4">
           {children.map((child, index) => {
-            // Children of "modules" nodes are module nodes
-            const childIsModule = node.key === "modules";
-            // Determine stepId: if parent is "steps", child key is step_id
-            // If we already have a stepId, pass it through
-            // If current node is under "steps" (path[0] === "steps"), node.key is step_id
+            // Check if child is a module node to show module numbering
+            const childMetadata = getNodeMetadata(child.value);
+            const childIsModule = childMetadata.nodeType === "module";
+            const childIsStep = childMetadata.nodeType === "step";
+
+            // Track stepId: if child is a step node, its key is the step_id
             let childStepId = stepId;
-            if (node.path.length === 1 && node.path[0] === "steps") {
+            if (childIsStep) {
               childStepId = child.key;
             }
+
             return (
               <TreeNode
                 key={child.key}
@@ -289,7 +311,6 @@ function TreeNode({ node, level, searchTerm, indexInParent, isModuleNode, stepId
                 level={level + 1}
                 searchTerm={searchTerm}
                 indexInParent={childIsModule ? index : undefined}
-                isModuleNode={childIsModule}
                 stepId={childStepId}
                 onLeafDoubleClick={onLeafDoubleClick}
                 onShowModuleConfig={onShowModuleConfig}

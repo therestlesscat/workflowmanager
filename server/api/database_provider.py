@@ -8,7 +8,7 @@ Uses event sourcing pattern:
 """
 
 from datetime import datetime
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, Union
 from enum import Enum
 import uuid
 
@@ -798,7 +798,7 @@ class DatabaseProvider(
         self,
         workflow_run_id: str,
         branch_id: str = None,
-        event_type: DbEventType = None,
+        event_type: Union[DbEventType, List[DbEventType]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Get all events in the branch lineage, respecting cutoffs.
@@ -812,7 +812,7 @@ class DatabaseProvider(
         Args:
             workflow_run_id: Workflow ID
             branch_id: Branch to get lineage for (defaults to current branch)
-            event_type: Optional filter for event type
+            event_type: Optional filter - single DbEventType or list of DbEventTypes
 
         Returns:
             List of events in chronological order, respecting branch cutoffs
@@ -839,10 +839,21 @@ class DatabaseProvider(
 
         # Single query with $or across all branches
         query = {"workflow_run_id": workflow_run_id, "$or": or_conditions}
+
+        # Filter by event type(s)
         if event_type:
-            query["event_type"] = (
-                event_type.value if isinstance(event_type, DbEventType) else event_type
-            )
+            if isinstance(event_type, list):
+                # Multiple event types - use $in
+                type_values = [
+                    et.value if isinstance(et, DbEventType) else et
+                    for et in event_type
+                ]
+                query["event_type"] = {"$in": type_values}
+            else:
+                # Single event type
+                query["event_type"] = (
+                    event_type.value if isinstance(event_type, DbEventType) else event_type
+                )
 
         return list(self.events.find(query).sort("event_id", ASCENDING))
 
@@ -1043,8 +1054,14 @@ class DatabaseProvider(
         self, workflow_run_id: str, branch_id: str = None
     ) -> Dict[str, Any]:
         """
-        Reconstruct module outputs in a hierarchical structure:
-        step_id -> module_name -> outputs
+        Reconstruct module state in a hierarchical structure:
+        step_id -> module_name -> {interaction_requested, interaction_response, module_completed}
+
+        Each level includes _metadata.node_type for client-side node identification:
+        - steps container: node_type = "steps_container"
+        - step: node_type = "step"
+        - module: node_type = "module"
+        - event data: node_type = "event_data", event_type = "<event_type>"
 
         Also includes a flat 'state_mapped' section for quick access to
         state-mapped values.
@@ -1056,9 +1073,17 @@ class DatabaseProvider(
         Returns:
             {
                 "steps": {
+                    "_metadata": { "node_type": "steps_container" },
                     "step_id": {
-                        "modules": {
-                            "module_name": { ...module output data... }
+                        "_metadata": { "node_type": "step" },
+                        "module_name": {
+                            "_metadata": { "node_type": "module" },
+                            "interaction_requested": {
+                                "_metadata": { "node_type": "event_data", "event_type": "interaction_requested" },
+                                ...data...
+                            },
+                            "interaction_response": { ... },
+                            "module_completed": { ... }
                         }
                     }
                 },
@@ -1067,33 +1092,59 @@ class DatabaseProvider(
                 }
             }
         """
+        # Get all relevant event types in a single query
         events = self.get_lineage_events(
             workflow_run_id=workflow_run_id,
             branch_id=branch_id,
-            event_type=DbEventType.MODULE_COMPLETED,
+            event_type=[
+                DbEventType.INTERACTION_REQUESTED,
+                DbEventType.INTERACTION_RESPONSE,
+                DbEventType.MODULE_COMPLETED,
+            ],
         )
 
-        result = {"steps": {}, "state_mapped": {}}
+        result = {
+            "steps": {"_metadata": {"node_type": "steps_container"}},
+            "state_mapped": {},
+        }
 
         for event in events:
+            event_type = event.get("event_type")
             step_id = event.get("step_id", "_unknown")
             module_name = event.get("module_name")
             data = event.get("data", {})
+
+            # Only process events with a module_name
+            if not module_name:
+                continue
+
+            # Initialize step if needed (with metadata)
             if step_id not in result["steps"]:
-                result["steps"][step_id] = {"modules": {}, "unmapped": []}
+                result["steps"][step_id] = {"_metadata": {"node_type": "step"}}
 
-            if module_name:
-                # Initialize step if needed
-                # Store module output under step
-                result["steps"][step_id]["modules"][module_name] = data
-            else:
-                result["steps"][step_id]["unmapped"].append(data)
+            # Initialize module if needed (with metadata)
+            if module_name not in result["steps"][step_id]:
+                result["steps"][step_id][module_name] = {"_metadata": {"node_type": "module"}}
 
-            # Also extract state-mapped values to flat section
-            state_mapped = data.get("_state_mapped", None)
-            if state_mapped:
-                for state_key, value in state_mapped.items():
-                    result["state_mapped"][state_key] = value
+            # Add metadata to event data
+            data_with_metadata = {
+                "_metadata": {"node_type": "event_data", "event_type": event_type},
+                **data,
+            }
+
+            # Store data under appropriate key based on event type
+            if event_type == DbEventType.INTERACTION_REQUESTED.value:
+                result["steps"][step_id][module_name]["interaction_requested"] = data_with_metadata
+            elif event_type == DbEventType.INTERACTION_RESPONSE.value:
+                result["steps"][step_id][module_name]["interaction_response"] = data_with_metadata
+            elif event_type == DbEventType.MODULE_COMPLETED.value:
+                result["steps"][step_id][module_name]["module_completed"] = data_with_metadata
+
+                # Also extract state-mapped values to flat section
+                state_mapped = data.get("_state_mapped", None)
+                if state_mapped:
+                    for state_key, value in state_mapped.items():
+                        result["state_mapped"][state_key] = value
 
         return result
 
