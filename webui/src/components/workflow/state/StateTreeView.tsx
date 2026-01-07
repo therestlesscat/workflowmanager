@@ -8,7 +8,7 @@
  */
 
 import { useState, useCallback, useMemo } from "react";
-import { ChevronRight, ChevronDown, Circle, Search, Settings } from "lucide-react";
+import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -336,6 +336,7 @@ interface ConfigPopupState {
 export function StateTreeView() {
   const { state, isConnected, getModuleConfig } = useWorkflowStateContext();
   const [searchTerm, setSearchTerm] = useState("");
+  const [isMaximized, setIsMaximized] = useState(false);
   const [popup, setPopup] = useState<ValuePopupState>({
     open: false,
     path: "",
@@ -394,6 +395,13 @@ export function StateTreeView() {
               )}
               title={isConnected ? "Connected" : "Disconnected"}
             />
+            <button
+              onClick={() => setIsMaximized(true)}
+              className="ml-auto p-1 hover:bg-muted rounded opacity-60 hover:opacity-100 transition-opacity"
+              title="Maximize"
+            >
+              <Maximize2 className="h-4 w-4 text-muted-foreground" />
+            </button>
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0 pb-3 space-y-3">
@@ -434,7 +442,7 @@ export function StateTreeView() {
 
       {/* Value Popup Dialog */}
       <Dialog open={popup.open} onOpenChange={handleClosePopup}>
-        <DialogContent className="max-w-4xl w-[90vw] max-h-[80vh]">
+        <DialogContent className="max-h-[80vh]">
           <DialogHeader>
             <DialogTitle className="font-mono text-sm">{popup.path}</DialogTitle>
           </DialogHeader>
@@ -460,7 +468,7 @@ export function StateTreeView() {
 
       {/* Module Config Popup Dialog */}
       <Dialog open={configPopup.open} onOpenChange={handleCloseConfigPopup}>
-        <DialogContent className="max-w-4xl w-[90vw] max-h-[80vh]">
+        <DialogContent className="max-h-[80vh]">
           <DialogHeader>
             <DialogTitle className="font-mono text-sm">
               Module: {configPopup.moduleName}
@@ -480,6 +488,55 @@ export function StateTreeView() {
               </div>
             )}
           </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Maximized State Tree Dialog */}
+      <Dialog open={isMaximized} onOpenChange={setIsMaximized}>
+        <DialogContent size="full" className="h-[80vh] max-h-[80vh] flex flex-col overflow-hidden">
+          <DialogHeader className="shrink-0">
+            <DialogTitle className="text-sm flex items-center gap-2">
+              Workflow State
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  isConnected ? "bg-green-500" : "bg-muted"
+                )}
+                title={isConnected ? "Connected" : "Disconnected"}
+              />
+            </DialogTitle>
+          </DialogHeader>
+          {/* Search input */}
+          <div className="relative shrink-0">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search state..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 h-9"
+            />
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+            {filteredNodes.length === 0 ? (
+              <div className="text-sm text-muted-foreground italic py-2">
+                {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
+              </div>
+            ) : (
+              <div>
+                {filteredNodes.map((node) => (
+                  <TreeNode
+                    key={node.key}
+                    node={node}
+                    level={0}
+                    searchTerm={searchTerm}
+                    onLeafDoubleClick={handleLeafDoubleClick}
+                    onShowModuleConfig={handleShowModuleConfig}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </>
