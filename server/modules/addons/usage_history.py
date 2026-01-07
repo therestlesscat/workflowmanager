@@ -8,7 +8,7 @@ Helps users avoid recently used options for variety.
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 
-from .base import Addon, AddonRegistry
+from .base import Addon, AddonRegistry, AddonResult
 
 
 # Conversion factors to hours
@@ -58,9 +58,10 @@ class UsageHistoryAddon(Addon):
         self,
         items: List[Dict[str, Any]],
         inputs: Dict[str, Any],
-        context: Any
-    ) -> Dict[int, Dict[str, Any]]:
-        """Load usage history and compute colors for each item."""
+        context: Any,
+        priority: int = 0
+    ) -> Dict[int, AddonResult]:
+        """Load usage history, compute colors, and generate decorators for each item."""
         result = {}
 
         track_key_format = inputs.get('track_key_format', '{label}')
@@ -92,17 +93,29 @@ class UsageHistoryAddon(Addon):
             if last_used:
                 hours_ago = self._get_hours_ago(last_used)
                 color = self._get_color_for_hours(hours_ago, colors)
-                result[idx] = {
-                    'last_used': last_used,
-                    'color': color
-                }
+                time_ago_text = self._format_time_ago(last_used)
+
+                data = {'last_used': last_used, 'color': color}
+                decorators = [
+                    {'type': 'border', 'color': color, 'priority': priority, 'source': 'usage_history'},
+                    {'type': 'swatch', 'color': color, 'priority': priority, 'source': 'usage_history'},
+                ]
+                if time_ago_text:
+                    decorators.append({
+                        'type': 'badge', 'text': time_ago_text, 'priority': priority, 'source': 'usage_history'
+                    })
+                result[idx] = AddonResult(data=data, decorators=decorators)
             else:
                 # Never used - get default color (rule with only 'min' or no bounds)
                 default_color = self._get_never_used_color(colors)
-                result[idx] = {
-                    'last_used': None,
-                    'color': default_color
-                }
+                data = {'last_used': None, 'color': default_color}
+                decorators = []
+                if default_color:
+                    decorators = [
+                        {'type': 'border', 'color': default_color, 'priority': priority, 'source': 'usage_history'},
+                        {'type': 'swatch', 'color': default_color, 'priority': priority, 'source': 'usage_history'},
+                    ]
+                result[idx] = AddonResult(data=data, decorators=decorators)
 
         return result
 
@@ -237,5 +250,31 @@ class UsageHistoryAddon(Addon):
             now = datetime.now(timestamp.tzinfo) if timestamp.tzinfo else datetime.now()
             delta = now - timestamp
             return delta.total_seconds() / 3600
+        except:
+            return None
+
+    def _format_time_ago(self, timestamp_str: str) -> Optional[str]:
+        """Convert ISO timestamp to human-readable relative time string."""
+        if not timestamp_str:
+            return None
+
+        try:
+            timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
+            now = datetime.now(timestamp.tzinfo) if timestamp.tzinfo else datetime.now()
+            delta = now - timestamp
+
+            if delta.days > 30:
+                months = delta.days // 30
+                return f"{months}mo ago"
+            elif delta.days > 0:
+                return f"{delta.days}d ago"
+            elif delta.seconds > 3600:
+                hours = delta.seconds // 3600
+                return f"{hours}h ago"
+            elif delta.seconds > 60:
+                minutes = delta.seconds // 60
+                return f"{minutes}m ago"
+            else:
+                return "just now"
         except:
             return None

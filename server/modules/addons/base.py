@@ -3,10 +3,28 @@ Addon Base Class and Registry
 
 Addons are pluggable enhancements that add metadata to selection options.
 They run during get_interaction_request() and optionally during execute_with_response().
+
+Each addon generates decorators that describe how to render visual enhancements
+(borders, badges, swatches) without requiring client-side addon-specific knowledge.
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
+
+
+@dataclass
+class AddonResult:
+    """
+    Result from addon processing for a single item.
+
+    Attributes:
+        data: Raw addon data (e.g., {'last_used': '...', 'color': '#FF00FF'})
+        decorators: List of decorator dicts describing visual enhancements
+            Each decorator has: type, color/text, priority, source
+    """
+    data: Dict[str, Any] = field(default_factory=dict)
+    decorators: List[Dict[str, Any]] = field(default_factory=list)
 
 
 class Addon(ABC):
@@ -28,27 +46,37 @@ class Addon(ABC):
         self,
         items: List[Dict[str, Any]],
         inputs: Dict[str, Any],
-        context: Any
-    ) -> Dict[int, Dict[str, Any]]:
+        context: Any,
+        priority: int = 0
+    ) -> Dict[int, AddonResult]:
         """
-        Process items and return addon data for each.
+        Process items and return addon results with data and decorators.
 
         Args:
             items: List of option/item dicts (with 'label', 'tags', etc.)
             inputs: Addon inputs from step.json config
             context: Execution context (has db, workflow_template_name, step_id, etc.)
+            priority: Priority from addon config (default 0). Higher priority decorators
+                win for single-instance types (border, swatch).
 
         Returns:
-            Dict mapping item index -> addon data dict.
-            Each addon data dict should include:
-            - Raw values (e.g., 'last_used', 'score')
-            - 'color': HEX color string (e.g., '#FF00FF') or None
+            Dict mapping item index -> AddonResult with data and decorators.
 
         Example return:
             {
-                0: {'last_used': '2025-12-05T10:30:00', 'color': '#FF00FF'},
-                1: {'last_used': None, 'color': None},
-                2: {'score': 85.5, 'color': '#00FF00'}
+                0: AddonResult(
+                    data={'last_used': '2025-12-05T10:30:00', 'color': '#FF00FF'},
+                    decorators=[
+                        {'type': 'border', 'color': '#FF00FF', 'priority': 10, 'source': 'usage_history'},
+                        {'type': 'badge', 'text': '2d ago', 'priority': 10, 'source': 'usage_history'}
+                    ]
+                ),
+                1: AddonResult(
+                    data={'score': 85.5, 'color': '#00FF00'},
+                    decorators=[
+                        {'type': 'badge', 'text': '85% match', 'priority': 5, 'source': 'compatibility'}
+                    ]
+                )
             }
         """
         pass

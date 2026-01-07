@@ -48,6 +48,7 @@ from engine.module_interface import (
     InteractionResponse as EngineInteractionResponse,
     SelectOption as EngineSelectOption,
 )
+from modules.addons.processor import AddonProcessor
 
 
 from .workflow_streaming import WorkflowStreamingMixin
@@ -72,6 +73,42 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         self.registry = ModuleRegistry()
         self.registry.discover_modules()
         self.logger = logging.getLogger('workflow.processor')
+
+    def _setup_addon_processor(
+        self,
+        module: InteractiveModule,
+        module_config: Dict[str, Any],
+        resolver: ParameterResolver,
+        module_outputs: Dict[str, Any],
+        context: Any
+    ) -> None:
+        """
+        Create and inject addon processor into module if addons are configured.
+
+        Args:
+            module: The interactive module to setup
+            module_config: Module configuration from step.json
+            resolver: Parameter resolver for resolving addon inputs
+            module_outputs: Module outputs for resolving references
+            context: Workflow execution context
+        """
+        if not hasattr(module, 'set_addon_processor'):
+            return
+
+        addon_configs = module_config.get('addons', [])
+        if not addon_configs:
+            return
+
+        # Resolve addon inputs using resolver
+        resolved_addon_configs = []
+        for addon in addon_configs:
+            resolved_addon = addon.copy()
+            if 'inputs' in addon:
+                resolved_addon['inputs'] = resolver.resolve_with_schema(addon['inputs'], module_outputs)
+            resolved_addon_configs.append(resolved_addon)
+
+        addon_processor = AddonProcessor(resolved_addon_configs, context)
+        module.set_addon_processor(addon_processor)
 
     def start_workflow(
         self,
@@ -762,17 +799,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
                 # Execute module
                 if isinstance(module, InteractiveModule):
-                    # Pass addon configs if module supports them
-                    if hasattr(module, 'set_addon_configs'):
-                        addon_configs = module_config.get('addons', [])
-                        # Resolve addon inputs using resolver_schema (same pattern as module inputs)
-                        resolved_addon_configs = []
-                        for addon in addon_configs:
-                            resolved_addon = addon.copy()
-                            if 'inputs' in addon:
-                                resolved_addon['inputs'] = resolver.resolve_with_schema(addon['inputs'], module_outputs)
-                            resolved_addon_configs.append(resolved_addon)
-                        module.set_addon_configs(resolved_addon_configs)
+                    # Setup addon processor if module supports addons
+                    self._setup_addon_processor(module, module_config, resolver, module_outputs, context)
 
                     # Get interaction request
                     interaction_request = module.get_interaction_request(resolved_inputs, context)
@@ -951,17 +979,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             module = self.registry.get_module(module_id)
             self.logger.info(f"[TIMING]   get_module: {(time.time()-tc1)*1000:.0f}ms")
 
-            # Pass addon configs if module supports them (needed for on_selection callbacks)
-            if hasattr(module, 'set_addon_configs'):
-                addon_configs = module_config.get('addons', [])
-                # Resolve addon inputs using resolver_schema (same pattern as module inputs)
-                resolved_addon_configs = []
-                for addon in addon_configs:
-                    resolved_addon = addon.copy()
-                    if 'inputs' in addon:
-                        resolved_addon['inputs'] = resolver.resolve_with_schema(addon['inputs'], module_outputs)
-                    resolved_addon_configs.append(resolved_addon)
-                module.set_addon_configs(resolved_addon_configs)
+            # Setup addon processor if module supports addons (needed for on_selection callbacks)
+            self._setup_addon_processor(module, module_config, resolver, module_outputs, context)
 
             tc2 = time.time()
             # Use stored resolved_inputs from when interaction was first requested

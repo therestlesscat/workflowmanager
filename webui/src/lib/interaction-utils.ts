@@ -1,112 +1,14 @@
 /**
- * Utilities for interaction display - addon data, colors, highlighting.
- * Mirrors functionality from tui/strategies/mixins.py
+ * Utilities for interaction display - colors, highlighting, time formatting.
  */
 
 // =============================================================================
 // Types
 // =============================================================================
 
-export interface AddonData {
-  color?: string;      // HEX color for foreground
-  score?: number;      // Percentage score [0-100]
-  last_used?: string;  // ISO timestamp
-}
-
-export interface CompatibilityData {
-  color?: string;
-  score?: number;
-}
-
-export interface UsageData {
-  last_used?: string;
-  time_ago?: string;
-}
-
-export interface ItemMetadata {
-  _addon?: AddonData;
-  compatibility?: CompatibilityData;
-  usage?: UsageData;
-  [key: string]: unknown;
-}
-
 export interface HighlightConfig {
   highlight?: boolean;
   highlight_color?: string;
-}
-
-// =============================================================================
-// Addon Display
-// =============================================================================
-
-/**
- * Extract addon display info from item metadata.
- * Returns color and suffix string for display.
- */
-export function getAddonDisplay(item: Record<string, unknown>): {
-  color: string | null;
-  suffix: string;
-} {
-  if (!item || typeof item !== "object") {
-    return { color: null, suffix: "" };
-  }
-
-  const addonData = (item._addon || {}) as AddonData;
-  if (!addonData || Object.keys(addonData).length === 0) {
-    return { color: null, suffix: "" };
-  }
-
-  const suffixParts: string[] = [];
-
-  // Score display
-  if (addonData.score !== undefined) {
-    suffixParts.push(`[${Math.round(addonData.score)}%]`);
-  }
-
-  // Last used display
-  if (addonData.last_used) {
-    const timeAgo = formatTimeAgo(addonData.last_used);
-    suffixParts.push(`(last: ${timeAgo})`);
-  }
-
-  return {
-    color: addonData.color || null,
-    suffix: suffixParts.length > 0 ? " " + suffixParts.join(" ") : "",
-  };
-}
-
-/**
- * Get compatibility display from metadata.
- */
-export function getCompatibilityDisplay(metadata: ItemMetadata): {
-  color: string | null;
-  score: number | null;
-} {
-  const compat = metadata?.compatibility;
-  if (!compat) {
-    return { color: null, score: null };
-  }
-  return {
-    color: compat.color || null,
-    score: compat.score ?? null,
-  };
-}
-
-/**
- * Get usage display from metadata.
- */
-export function getUsageDisplay(metadata: ItemMetadata): {
-  lastUsed: string | null;
-  timeAgo: string | null;
-} {
-  const usage = metadata?.usage;
-  if (!usage) {
-    return { lastUsed: null, timeAgo: null };
-  }
-  return {
-    lastUsed: usage.last_used || null,
-    timeAgo: usage.time_ago || (usage.last_used ? formatTimeAgo(usage.last_used) : null),
-  };
 }
 
 // =============================================================================

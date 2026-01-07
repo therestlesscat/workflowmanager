@@ -4,6 +4,7 @@
  * Shows checkbox (multi-select) or radio (single-select) based on context.
  * Handles click to toggle selection.
  * Provides selected state styling.
+ * Renders decorator elements (swatch, badges) from _metadata.decorators.
  */
 
 import { type ReactNode } from "react";
@@ -13,9 +14,8 @@ import { Card } from "@/components/ui/card";
 import type { SchemaProperty } from "./types";
 import { useSelection } from "./SelectionContext";
 import { useInteraction } from "@/lib/interaction-context";
-import { getItemAddon, formatTimeAgo } from "./schema-utils";
-import { ColorSwatch } from "./renderers/nudges";
-import { Badge } from "@/components/ui/badge";
+import { getDecorators } from "./schema-utils";
+import { ColorSwatch, DecoratorBadges } from "./renderers";
 
 // =============================================================================
 // Types
@@ -50,14 +50,16 @@ export function SelectableItem({
   const isReadonly = interactionMode.type === "readonly";
   const disabled = isReadonly || (!canSelectThis && !selected);
 
-  // Get item metadata - schema-driven, no field guessing
+  // Get item data and decorators
   const itemData = typeof data === "object" && data !== null
     ? data as Record<string, unknown>
     : { value: data };
 
-  // Label comes from schema, not from guessing field names
+  // Label comes from schema
   const label = schema.display_label;
-  const addon = getItemAddon(itemData);
+
+  // Extract decorator info (border, swatch, badges)
+  const { borderColor, swatchColor, badges } = getDecorators(itemData);
 
   const handleClick = () => {
     if (mode === "review") return; // No selection in review mode
@@ -72,17 +74,23 @@ export function SelectableItem({
       <Card
         className={cn(
           "relative p-3 cursor-pointer transition-all",
-          selected
+          !borderColor && (selected
             ? "border-primary bg-primary/5 ring-1 ring-primary"
-            : "hover:border-muted-foreground/50 hover:bg-muted/30",
+            : "hover:border-muted-foreground/50 hover:bg-muted/30"),
+          borderColor && (selected
+            ? "bg-primary/5"
+            : "hover:bg-muted/30"),
           disabled && !isReadonly && "opacity-50 cursor-not-allowed",
           (mode === "review" || isReadonly) && "cursor-default",
           isReadonly && !selected && "opacity-60"
         )}
         onClick={handleClick}
         style={
-          addon?.color
-            ? { borderLeftColor: addon.color, borderLeftWidth: "3px" }
+          borderColor
+            ? {
+                border: `${selected ? "2px" : "1px"} solid ${selected ? borderColor : `${borderColor}40`}`,
+                borderLeft: `${selected ? "5px" : "3px"} solid ${borderColor}`,
+              }
             : undefined
         }
       >
@@ -96,28 +104,15 @@ export function SelectableItem({
         )}
 
         <div className={cn(mode === "select" && selected && "pr-8")}>
-          {/* Header row with addon info - only if we have addon or label */}
-          {(label || addon?.color || addon?.score !== undefined) && (
-            <div className="flex items-center gap-2 mb-1">
-              {addon?.color && <ColorSwatch color={addon.color} size="sm" />}
-              {label && <span className="font-medium">{label}</span>}
-              {addon?.score !== undefined && (
-                <Badge variant="outline" className="text-xs ml-auto">
-                  {Math.round(addon.score)}%
-                </Badge>
-              )}
-            </div>
-          )}
-
-          {/* Item content */}
-          {children}
-
-          {/* Addon metadata */}
-          {addon?.last_used && (
-            <div className="text-xs text-muted-foreground mt-2">
-              Last used: {formatTimeAgo(addon.last_used)}
-            </div>
-          )}
+          {/* Single row: swatch, label, content, badges */}
+          <div className="flex items-center gap-2">
+            {swatchColor && <ColorSwatch color={swatchColor} size="sm" />}
+            {label && <span>{label}</span>}
+            {children}
+            {badges.length > 0 && (
+              <DecoratorBadges badges={badges} className="ml-auto flex gap-1" />
+            )}
+          </div>
         </div>
       </Card>
     );
@@ -127,18 +122,25 @@ export function SelectableItem({
   return (
     <div
       className={cn(
-        "relative flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all",
-        selected
+        "relative flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-all",
+        !borderColor && "border",
+        !borderColor && (selected
           ? "border-primary bg-primary/5"
-          : "hover:border-muted-foreground/50 hover:bg-muted/30",
+          : "hover:border-muted-foreground/50 hover:bg-muted/30"),
+        borderColor && (selected
+          ? "bg-primary/5"
+          : "hover:bg-muted/30"),
         disabled && !isReadonly && "opacity-50 cursor-not-allowed",
         (mode === "review" || isReadonly) && "cursor-default",
         isReadonly && !selected && "opacity-60"
       )}
       onClick={handleClick}
       style={
-        addon?.color
-          ? { borderLeftColor: addon.color, borderLeftWidth: "3px" }
+        borderColor
+          ? {
+              border: `${selected ? "2px" : "1px"} solid ${selected ? borderColor : `${borderColor}40`}`,
+              borderLeft: `${selected ? "5px" : "3px"} solid ${borderColor}`,
+            }
           : undefined
       }
     >
@@ -149,35 +151,24 @@ export function SelectableItem({
             "flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5",
             selected ? "border-primary bg-primary" : "border-muted-foreground/30"
           )}
-          style={addon?.color && !selected ? { borderColor: addon.color } : undefined}
+          style={swatchColor && !selected ? { borderColor: swatchColor } : undefined}
         >
           {selected && <Check className="h-3 w-3 text-primary-foreground" />}
         </div>
       )}
 
       <div className="flex-1 min-w-0">
-        {/* Header with addon - only if we have addon or label */}
-        {(label || addon?.color || addon?.score !== undefined) && (
-          <div className="flex items-center gap-2">
-            {addon?.color && <ColorSwatch color={addon.color} size="sm" />}
-            {label && <span className="font-medium">{label}</span>}
-            {addon?.score !== undefined && (
-              <Badge variant="outline" className="text-xs ml-auto">
-                {Math.round(addon.score)}%
-              </Badge>
-            )}
-          </div>
-        )}
-
-        {/* Item content */}
-        <div className={label || addon?.color || addon?.score !== undefined ? "mt-1" : undefined}>
+        {/* Header row: swatch, label, content */}
+        <div className="flex items-center gap-2">
+          {swatchColor && <ColorSwatch color={swatchColor} size="sm" />}
+          {label && <span>{label}</span>}
           {children}
         </div>
 
-        {/* Addon metadata */}
-        {addon?.last_used && (
-          <div className="text-xs text-muted-foreground mt-1">
-            Last used: {formatTimeAgo(addon.last_used)}
+        {/* Badges below content */}
+        {badges.length > 0 && (
+          <div className="mt-1">
+            <DecoratorBadges badges={badges} className="flex gap-1" />
           </div>
         )}
       </div>

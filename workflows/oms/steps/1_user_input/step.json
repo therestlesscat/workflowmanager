@@ -3865,6 +3865,7 @@
       "addons": [
         {
           "addon_id": "addons.usage_history",
+          "priority": 5,
           "inputs": {
             "key_format": "{label}",
             "colors": [
@@ -5814,6 +5815,7 @@
       "addons": [
         {
           "addon_id": "addons.usage_history",
+          "priority": 5,
           "inputs": {
             "key_format": "{label}",
             "colors": [
@@ -5868,6 +5870,7 @@
         },
         {
           "addon_id": "addons.compatibility",
+          "priority": 10,
           "inputs": {
             "resolver_schema": {
               "type": "object",
@@ -6300,6 +6303,7 @@
       "addons": [
         {
           "addon_id": "addons.usage_history",
+          "priority": 5,
           "inputs": {
             "key_format": "{label}",
             "colors": [
@@ -6354,6 +6358,7 @@
         },
         {
           "addon_id": "addons.compatibility",
+          "priority": 10,
           "inputs": {
             "resolver_schema": {
               "type": "object",
@@ -6805,6 +6810,7 @@
       "addons": [
         {
           "addon_id": "addons.usage_history",
+          "priority": 5,
           "inputs": {
             "key_format": "{label}",
             "colors": [
@@ -6859,6 +6865,7 @@
         },
         {
           "addon_id": "addons.compatibility",
+          "priority": 10,
           "inputs": {
             "resolver_schema": {
               "type": "object",
@@ -7299,6 +7306,7 @@
       "addons": [
         {
           "addon_id": "addons.usage_history",
+          "priority": 5,
           "inputs": {
             "key_format": "{label}",
             "colors": [
@@ -7353,6 +7361,7 @@
         },
         {
           "addon_id": "addons.compatibility",
+          "priority": 10,
           "inputs": {
             "resolver_schema": {
               "type": "object",

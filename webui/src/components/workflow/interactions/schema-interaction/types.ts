@@ -94,9 +94,34 @@ export interface SchemaProperty {
 /**
  * Addon data embedded in items by the server.
  * Provides styling hints and usage metadata.
+ * Lives in item._metadata.addons (flat merged from all addons).
  */
 export interface AddonData {
   color?: string;      // Hex color for styling
   score?: number;      // Compatibility score (0-100)
   last_used?: string;  // ISO timestamp of last usage
+}
+
+/**
+ * Decorator instruction from server addon.
+ * Describes a visual enhancement to apply to an item.
+ * Lives in item._metadata.decorators array.
+ *
+ * Client picks highest priority for single-instance types (border, swatch),
+ * renders all badges sorted by priority.
+ */
+export interface Decorator {
+  type: "border" | "swatch" | "badge";
+  color?: string;      // Hex color for border/swatch
+  text?: string;       // Text for badge
+  priority: number;    // Higher wins for border/swatch conflicts
+  source: string;      // Addon that produced this decorator
+}
+
+/**
+ * Item metadata structure injected by server.
+ */
+export interface ItemMetadata {
+  addons: AddonData;
+  decorators: Decorator[];
 }

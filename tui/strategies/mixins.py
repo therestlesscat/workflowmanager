@@ -99,7 +99,7 @@ class ColorMixin:
     def _get_time_based_color(self, timestamp_str: str) -> str:
         """
         Get color based on how recently the option was used.
-        Note: This is legacy - prefer using _addon.color from usage_history addon.
+        Note: This is legacy - prefer using _metadata.addons.color.
         """
         if not timestamp_str:
             return Colors.RESET
@@ -152,13 +152,22 @@ class ColorMixin:
         """
         Get color and suffix for an item based on embedded addon data.
 
+        Supports both new _metadata.addons format and legacy _addon format.
+
         Returns:
             (ansi_color_code, suffix_string)
         """
         if not isinstance(item, dict):
             return "", ""
 
-        addon_data = item.get('_addon', {})
+        # New format: _metadata.addons (flat merged dict)
+        metadata = item.get('_metadata', {})
+        addon_data = metadata.get('addons', {})
+
+        # Fallback to legacy format: _addon
+        if not addon_data:
+            addon_data = item.get('_addon', {})
+
         if not addon_data:
             return "", ""
 

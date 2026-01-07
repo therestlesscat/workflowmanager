@@ -7,7 +7,7 @@ Helps users choose options that match their earlier choices.
 
 from typing import Dict, Any, List, Optional
 
-from .base import Addon, AddonRegistry
+from .base import Addon, AddonRegistry, AddonResult
 
 
 @AddonRegistry.register
@@ -43,13 +43,14 @@ class CompatibilityAddon(Addon):
         self,
         items: List[Dict[str, Any]],
         inputs: Dict[str, Any],
-        context: Any
-    ) -> Dict[int, Dict[str, Any]]:
-        """Calculate compatibility scores for each item."""
+        context: Any,
+        priority: int = 0
+    ) -> Dict[int, AddonResult]:
+        """Calculate compatibility scores and generate decorators for each item."""
         result = {}
 
-        # 'source' should already be resolved to actual data by the module
-        previous_selections = inputs.get('source_resolved', [])
+        # 'source' is already resolved to actual data by workflow_processor
+        previous_selections = inputs.get('source', [])
         colors = inputs.get('colors', [])
 
         if not previous_selections:
@@ -69,10 +70,14 @@ class CompatibilityAddon(Addon):
             score = self._calculate_tag_compatibility(aggregated_tags, item['tags'])
             color = self.get_color_for_value(score, colors, 'min')
 
-            result[idx] = {
-                'score': round(score, 1),
-                'color': color
-            }
+            data = {'score': round(score, 1), 'color': color}
+            decorators = [
+                {'type': 'border', 'color': color, 'priority': priority, 'source': 'compatibility'},
+                {'type': 'swatch', 'color': color, 'priority': priority, 'source': 'compatibility'},
+                {'type': 'badge', 'text': f"{int(score)}% match", 'priority': priority, 'source': 'compatibility'}
+            ]
+
+            result[idx] = AddonResult(data=data, decorators=decorators)
 
         return result
 

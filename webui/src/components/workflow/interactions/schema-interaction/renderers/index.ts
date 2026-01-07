@@ -18,3 +18,6 @@ export { ErrorRenderer } from "./ErrorRenderer";
 
 // Nudge components - UI enhancements
 export { CopyButton, ColorSwatch, ExternalLink } from "./nudges";
+
+// Decorator components
+export { DecoratorBadges } from "./DecoratorBadges";

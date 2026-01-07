@@ -16,8 +16,8 @@ Addons can enhance selections with additional metadata (colors, scores, etc.):
 - addons.usage_history: Track when options were last used
 - addons.compatibility: Calculate tag-based compatibility scores
 
-Server sends raw data + schema + addon_data to TUI.
-TUI displays according to schema, applies addon colors, returns indices only.
+Server sends raw data + schema + _metadata to clients.
+Clients display according to schema, render decorators from _metadata, return indices only.
 Workflow uses indices to access original raw data.
 """
 
@@ -27,7 +27,7 @@ from engine.module_interface import (
     InteractiveModule, ModuleInput, ModuleOutput, ModuleExecutionError,
     InteractionType, InteractionRequest, InteractionResponse, SelectOption
 )
-from modules.addons import AddonRegistry
+from modules.addons.processor import AddonProcessor
 
 
 class SelectModule(InteractiveModule):
@@ -56,8 +56,7 @@ class SelectModule(InteractiveModule):
 
     def __init__(self):
         super().__init__()
-        self._addon_configs = []  # Set by workflow processor from step.json
-        self._items_for_addons = []  # Items extracted for addon processing
+        self._addon_processor: Optional[AddonProcessor] = None  # Set by workflow processor
 
     @property
     def module_id(self) -> str:
@@ -141,9 +140,9 @@ class SelectModule(InteractiveModule):
             )
         ]
 
-    def set_addon_configs(self, addon_configs: List[Dict[str, Any]]) -> None:
-        """Set addon configurations from step.json. Called by workflow processor."""
-        self._addon_configs = addon_configs or []
+    def set_addon_processor(self, processor: AddonProcessor) -> None:
+        """Set addon processor. Called by workflow processor."""
+        self._addon_processor = processor
 
     def requires_interaction(self) -> bool:
         return True
@@ -163,12 +162,11 @@ class SelectModule(InteractiveModule):
         # Get retryable config from context (set by workflow processor)
         retryable = getattr(context, 'retryable', None)
 
-        # Extract flat list of items for addon processing
-        self._items_for_addons = self._extract_items_for_addons(data, schema)
-
-        # Process addons and embed addon_data into each item
-        if self._addon_configs and self._items_for_addons:
-            self._embed_addon_data(data, schema, inputs, context)
+        # Process addons and embed _metadata into items
+        if self._addon_processor:
+            items = self._get_item_references(data, schema)
+            if items:
+                self._addon_processor.process_items(items)
 
         # Determine interaction type based on mode
         if mode == "review":
@@ -195,117 +193,16 @@ class SelectModule(InteractiveModule):
             }
         )
 
-    def _extract_items_for_addons(
-        self,
-        data: Any,
-        schema: Dict[str, Any]
-    ) -> List[Dict[str, Any]]:
-        """
-        Extract flat list of selectable items from data based on schema.
-        Used for addon processing.
-        """
-        items = []
-        schema_type = schema.get('type')
-
-        if schema_type == 'array':
-            # Root is array - items are direct elements
-            if isinstance(data, list):
-                for item in data:
-                    if isinstance(item, dict):
-                        items.append(item)
-                    else:
-                        items.append({'value': item})
-
-        elif schema_type == 'object':
-            properties = schema.get('properties', {})
-            additional_props = schema.get('additionalProperties', {})
-            is_root_selectable = schema.get('selectable', False)
-
-            # Object with dynamic keys (additionalProperties)
-            if is_root_selectable and additional_props and isinstance(data, dict):
-                for key, item_data in data.items():
-                    if isinstance(item_data, dict):
-                        items.append(item_data)
-                    else:
-                        items.append({'key': key, 'value': item_data})
-
-            # Check properties for selectable arrays
-            for key, prop_schema in properties.items():
-                if prop_schema.get('type') == 'array' and prop_schema.get('selectable'):
-                    array_data = data.get(key, []) if isinstance(data, dict) else []
-                    for item in array_data:
-                        if isinstance(item, dict):
-                            items.append(item)
-                        else:
-                            items.append({'value': item})
-
-        return items
-
-    def _embed_addon_data(
-        self,
-        data: Any,
-        schema: Dict[str, Any],
-        inputs: Dict[str, Any],
-        context: Any
-    ) -> None:
-        """
-        Process all configured addons and embed results directly into data items.
-
-        Each item gets an '_addon' field containing merged addon results.
-        Later addons in the list override earlier ones for conflicting keys (e.g., 'color').
-
-        Example result in each item:
-            item['_addon'] = {
-                'last_used': '2024-01-15T10:30:00',
-                'score': 85,
-                'color': '#00FF00'  # From last addon that set color
-            }
-        """
-        # Build index mapping from items_for_addons back to actual data items
-        # This handles different data structures (flat array, object with arrays, etc.)
-        item_refs = self._get_item_references(data, schema)
-
-        for addon_config in self._addon_configs:
-            addon_id = addon_config.get('addon_id')
-            addon_inputs = addon_config.get('inputs', {})
-
-            addon = AddonRegistry.create(addon_id)
-            if not addon:
-                continue
-
-            # Resolve any state references in addon inputs
-            resolved_inputs = self._resolve_addon_inputs(addon_inputs, inputs, context)
-
-            # Process addon - returns {index: addon_result}
-            try:
-                result = addon.process(
-                    self._items_for_addons,
-                    resolved_inputs,
-                    context
-                )
-                if result:
-                    # Embed addon results into each item
-                    for idx, addon_result in result.items():
-                        if idx < len(item_refs):
-                            item = item_refs[idx]
-                            if isinstance(item, dict):
-                                if '_addon' not in item:
-                                    item['_addon'] = {}
-                                # Merge addon result - later addons override earlier
-                                item['_addon'].update(addon_result)
-            except Exception as e:
-                # Log but don't fail on addon errors
-                if hasattr(context, 'logger'):
-                    context.logger.warning(f"Addon {addon_id} failed: {e}")
-
     def _get_item_references(
         self,
         data: Any,
         schema: Dict[str, Any]
     ) -> List[Dict[str, Any]]:
         """
-        Get references to actual data items (not copies) for embedding addon data.
-        Returns list of item references in same order as _items_for_addons.
+        Get references to actual data items for addon processing.
+
+        Returns references (not copies) so addons can embed _metadata directly.
+        Only includes dict items since addons need fields like 'tags', 'label', etc.
         """
         refs = []
         schema_type = schema.get('type')
@@ -338,44 +235,21 @@ class SelectModule(InteractiveModule):
 
         return refs
 
-    def _resolve_addon_inputs(
-        self,
-        addon_inputs: Dict[str, Any],
-        module_inputs: Dict[str, Any],
-        context: Any
-    ) -> Dict[str, Any]:
+    def _flatten_selection_indices(self, selected_indices: List) -> List[int]:
         """
-        Prepare addon inputs for processing.
+        Convert selection indices to flat item indices.
 
-        Note: Jinja2 expressions in addon configs are now pre-resolved by the workflow processor.
-        This method handles the 'source' → 'source_resolved' mapping for the compatibility addon.
+        Handles both [0, 1] and [[0], [1]] formats for flat arrays,
+        and nested [key, index] format for object structures.
         """
-        resolved = dict(addon_inputs)
-
-        # Handle 'source' field for compatibility addon
-        # After Jinja2 resolution, 'source' contains the actual data (not a template)
-        if 'source' in resolved:
-            source_data = resolved['source']
-
-            # Handle array of sources or single source
-            if isinstance(source_data, list):
-                # Multiple sources - aggregate all values
-                all_resolved = []
-                for item in source_data:
-                    if item:
-                        if isinstance(item, list):
-                            all_resolved.extend(item)
-                        else:
-                            all_resolved.append(item)
-                resolved['source_resolved'] = all_resolved
-            else:
-                # Single source - wrap in list if it's a dict
-                if isinstance(source_data, dict):
-                    resolved['source_resolved'] = [source_data]
-                else:
-                    resolved['source_resolved'] = source_data or []
-
-        return resolved
+        flat_indices = []
+        for idx in selected_indices:
+            if isinstance(idx, list):
+                # Nested index - take first element for flat item lookup
+                flat_indices.append(idx[0] if idx else 0)
+            elif isinstance(idx, int):
+                flat_indices.append(idx)
+        return flat_indices
 
     def execute_with_response(
         self,
@@ -430,14 +304,15 @@ class SelectModule(InteractiveModule):
                         selected_indices = [idx] if isinstance(idx, int) else idx
                         break
 
-        # Re-extract items for addon callbacks (module instance may be fresh)
+        # Run addon on_selection callbacks
         data = inputs.get('data')
         schema = inputs.get('schema', {})
-        if data and schema:
-            self._items_for_addons = self._extract_items_for_addons(data, schema)
-
-        # Run addon on_selection callbacks
-        self._run_addon_on_selection(selected_indices, inputs, context)
+        if self._addon_processor and data and schema:
+            items = self._get_item_references(data, schema)
+            if items:
+                # Convert indices to flat item indices
+                flat_indices = self._flatten_selection_indices(selected_indices)
+                self._addon_processor.call_on_selection(flat_indices, items)
 
         # Extract selected data from indices
         multi_select = self.get_input_value(inputs, 'multi_select')
@@ -455,47 +330,6 @@ class SelectModule(InteractiveModule):
             "jump_back_requested": False,
             "jump_back_target": ""
         }
-
-    def _run_addon_on_selection(
-        self,
-        selected_indices: List[int],
-        inputs: Dict[str, Any],
-        context: Any
-    ) -> None:
-        """Run on_selection callback for all addons."""
-        if not self._addon_configs or not self._items_for_addons:
-            return
-
-        # Convert indices to item indices for flat array
-        # For flat arrays, selected_indices might be [0, 1] or [[0], [1]]
-        flat_indices = []
-        for idx in selected_indices:
-            if isinstance(idx, list):
-                # Nested index - take first element for flat item lookup
-                flat_indices.append(idx[0] if idx else 0)
-            elif isinstance(idx, int):
-                flat_indices.append(idx)
-
-        for addon_config in self._addon_configs:
-            addon_id = addon_config.get('addon_id')
-            addon_inputs = addon_config.get('inputs', {})
-
-            addon = AddonRegistry.create(addon_id)
-            if not addon:
-                continue
-
-            resolved_inputs = self._resolve_addon_inputs(addon_inputs, inputs, context)
-
-            try:
-                addon.on_selection(
-                    flat_indices,
-                    self._items_for_addons,
-                    resolved_inputs,
-                    context
-                )
-            except Exception as e:
-                if hasattr(context, 'logger'):
-                    context.logger.warning(f"Addon {addon_id} on_selection failed: {e}")
 
     def _extract_selected_data(
         self,
@@ -604,14 +438,14 @@ class SelectModule(InteractiveModule):
 
     def _clean_item(self, item: Any) -> Any:
         """
-        Remove internal _addon field from item if present.
+        Remove internal _metadata field from item if present.
 
         Args:
             item: Item to clean
 
         Returns:
-            Item with _addon removed (if dict), otherwise unchanged
+            Item with _metadata removed (if dict), otherwise unchanged
         """
         if isinstance(item, dict):
-            return {k: v for k, v in item.items() if k != '_addon'}
+            return {k: v for k, v in item.items() if k != '_metadata'}
         return item
