@@ -8,7 +8,7 @@
  */
 
 import { useState, useCallback, useMemo } from "react";
-import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2 } from "lucide-react";
+import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -324,6 +324,53 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
 }
 
 // =============================================================================
+// Copy Button Component
+// =============================================================================
+
+interface CopyButtonProps {
+  value: unknown;
+  className?: string;
+}
+
+function CopyButton({ value, className }: CopyButtonProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(async () => {
+    try {
+      // Arrays/objects → JSON.stringify, all others → plain string
+      // Normalize line endings to \n (remove \r)
+      const text = ((value !== null && typeof value === "object")
+        ? JSON.stringify(value, null, 2)
+        : String(value))
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n");
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  }, [value]);
+
+  return (
+    <button
+      onClick={handleCopy}
+      className={cn(
+        "p-1.5 hover:bg-muted rounded opacity-70 hover:opacity-100 transition-opacity",
+        className
+      )}
+      title={copied ? "Copied!" : "Copy to clipboard"}
+    >
+      {copied ? (
+        <Check className="h-4 w-4 text-green-500" />
+      ) : (
+        <Copy className="h-4 w-4 text-muted-foreground" />
+      )}
+    </button>
+  );
+}
+
+// =============================================================================
 // Main Component
 // =============================================================================
 
@@ -443,8 +490,9 @@ export function StateTreeView() {
       {/* Value Popup Dialog */}
       <Dialog open={popup.open} onOpenChange={handleClosePopup}>
         <DialogContent className="max-h-[80vh]">
+          <CopyButton value={popup.value} className="absolute top-4 right-12" />
           <DialogHeader>
-            <DialogTitle className="font-mono text-sm">{popup.path}</DialogTitle>
+            <DialogTitle className="font-mono text-sm pr-16">{popup.path}</DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh]">
             {(() => {
@@ -469,8 +517,9 @@ export function StateTreeView() {
       {/* Module Config Popup Dialog */}
       <Dialog open={configPopup.open} onOpenChange={handleCloseConfigPopup}>
         <DialogContent className="max-h-[80vh]">
+          {currentModuleConfig && <CopyButton value={currentModuleConfig} className="absolute top-4 right-12" />}
           <DialogHeader>
-            <DialogTitle className="font-mono text-sm">
+            <DialogTitle className="font-mono text-sm pr-16">
               Module: {configPopup.moduleName}
               <span className="text-muted-foreground ml-2 font-normal">
                 (Step: {configPopup.stepId})
