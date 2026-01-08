@@ -4,6 +4,48 @@ This file tracks known design issues and technical debt that need to be addresse
 
 ---
 
+## 0. Hardcoded Workflow Field in workflow_processor.py
+
+**Date Identified:** 2026-01-07
+**Severity:** Critical
+**Status:** Open
+
+### Problem
+
+The `workflow_processor.py` has hardcoded debug logging that specifically checks for `aesthetic_selections` state key:
+
+```python
+# Line 1215-1221
+if state_key == 'aesthetic_selections':
+    self.logger.info(f"[STORE_OUTPUT] Storing {state_key}: type={type(value).__name__}, len={len(value) if isinstance(value, list) else 'N/A'}")
+    if isinstance(value, list) and len(value) > 0:
+        first = value[0]
+        self.logger.info(f"[STORE_OUTPUT] First item type={type(first).__name__}, keys={list(first.keys()) if isinstance(first, dict) else 'N/A'}")
+        if isinstance(first, dict) and 'aesthetic' in first:
+            self.logger.info(f"[STORE_OUTPUT] First item aesthetic: {first['aesthetic']}")
+```
+
+This is workflow-specific logic embedded in the generic workflow engine.
+
+### Impact
+
+1. **Engine contamination**: Workflow-specific code in generic engine violates separation of concerns
+2. **Hidden dependency**: Engine has implicit knowledge of OMS workflow structure
+3. **Unknown scope**: Unclear if there are other hardcoded workflow references elsewhere in the engine
+4. **Maintenance risk**: Changes to aesthetic_selections structure could silently break or require engine changes
+
+### Files Affected
+
+- `server/api/workflow_processor.py` - Lines 1215-1221
+
+### Suggested Fix
+
+1. **Immediate**: Remove the hardcoded debug logging or make it generic (log all outputs, not just aesthetic_selections)
+2. **Audit**: Search entire `server/` codebase for other hardcoded workflow field names
+3. **Prevention**: Add linting rule or code review checklist item to prevent workflow-specific code in engine
+
+---
+
 ## 1. InteractionRequest Flat Structure Problem
 
 **Date Identified:** 2024-12-24
@@ -292,6 +334,108 @@ This creates several issues:
 - Always reserve space for addon data even when absent (fixes height inconsistency)
 - Use CSS grid or flexbox to create consistent item heights
 - Doesn't fix extensibility but improves UX
+
+---
+
+## 6. State Keying Strategy for Workflow Updates
+
+**Date Identified:** 2026-01-07
+**Severity:** Medium
+**Status:** Open
+
+### Problem
+
+The workflow engine currently keys module state by `(step_id, module_index)`. This creates issues when:
+1. User updates a workflow (adds/removes/reorders modules)
+2. Different clients flatten the same workflow differently (execution groups)
+3. Attempting to resume a workflow after structural changes
+
+### Current State Storage
+
+```json
+{
+  "_module_states": {
+    "user_input": {
+      "0": { "status": "completed", "outputs": {...} },
+      "1": { "status": "pending" }
+    }
+  }
+}
+```
+
+The index-based keying is fragile:
+- Adding a module shifts all subsequent indices
+- Removing a module orphans state for that index
+- Reordering modules causes state mismatch
+
+### Explored Options
+
+**Option A: Module Name Keying**
+```json
+{
+  "_module_states": {
+    "user_input": {
+      "select_aesthetics_form": { "status": "completed", "outputs": {...} }
+    }
+  }
+}
+```
+- Problem: Module names are user-provided, error-prone
+- Renames break state
+
+**Option B: Server-Assigned Stable IDs**
+```json
+{
+  "module_id": "user.form",
+  "name": "aesthetic_form",
+  "_stable_id": "m_8a7b6c5d"  // Assigned at upload
+}
+```
+- Problem: Complex matching algorithm needed ("is this the same module?")
+- Migration required for existing workflows
+
+**Option C: Content Hash with Version Check**
+```json
+{
+  "_module_states": { ... },
+  "_workflow_hash": "sha256:abc123"
+}
+```
+- Problem: Any workflow change invalidates entire state
+- May lose progress unnecessarily
+
+**Option D: Version-Scoped State (Current Direction)**
+- State tied to specific workflow_resolution
+- Workflow updates create NEW resolutions
+- Existing runs frozen to their original resolution
+- No cross-version state migration
+
+### Impact
+
+1. **Breaking existing state**: Any change to state keying affects all existing workflow runs
+2. **Complexity**: Supporting multiple keying strategies increases code complexity
+3. **User experience**: Users may lose progress when workflows are updated
+
+### Files Affected
+
+- `server/api/database_provider.py` - `get_module_outputs()`, `get_module_outputs_hierarchical()`
+- `server/api/workflow_processor.py` - State storage and retrieval logic
+- Event storage uses `module_name` but state reconstruction uses indices
+
+### Current Recommendation
+
+Continue with **Option D (Version-Scoped State)** for now:
+- Each workflow run uses a frozen workflow version (resolution)
+- Workflow updates create new resolutions, don't affect existing runs
+- Simple to implement, no migration needed
+- Trade-off: Can't "upgrade" running workflows to new versions
+
+### Future Consideration
+
+If cross-version state compatibility becomes necessary:
+1. Implement module matching heuristics (step_id + name + module_id → stable_id)
+2. Add migration path for existing workflows
+3. Consider allowing partial state preservation (keep what matches, reset what doesn't)
 
 ---
 
