@@ -20,6 +20,7 @@ export type InteractionType =
   | "review_grouped"
   | "file_input"
   | "file_download"
+  | "form_input"
   // Workflow-level interactions (handled by workflow manager, not modules)
   | "resume_choice"
   | "retry_options";
@@ -100,6 +101,11 @@ export interface InteractionRequest {
   file_name?: string;
   file_content_type?: string; // "text", "json", "binary"
   file_destination?: string; // "root" or "ws"
+
+  // For form_input
+  form_schema?: Record<string, unknown>;
+  form_type?: string;
+  form_defaults?: Record<string, unknown>[]; // Array of defaults, one per data item
 }
 
 export interface WorkflowProgress {
@@ -144,6 +150,8 @@ export interface InteractionResponseData {
   file_written?: boolean;
   file_path?: string;
   file_error?: string;
+  // FORM_INPUT response fields
+  form_data?: Record<string, unknown>[]; // Array of form values, one per data item
 }
 
 export interface RespondRequest {

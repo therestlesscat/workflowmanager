@@ -39,6 +39,7 @@ import { FileInputDropzone } from "./file-input";
 import { FileDownload } from "./file-download";
 import { StructuredSelect } from "./structured-select";
 import { ReviewGrouped } from "./review-grouped";
+import { FormInput } from "./form-input";
 
 // =============================================================================
 // Types
@@ -150,6 +151,8 @@ function InteractionContent({ type }: { type: string }) {
       return <StructuredSelect />;
     case "review_grouped":
       return <ReviewGrouped />;
+    case "form_input":
+      return <FormInput />;
     default:
       return (
         <div className="p-4 text-center text-muted-foreground">

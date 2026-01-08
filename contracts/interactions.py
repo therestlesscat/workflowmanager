@@ -85,9 +85,9 @@ class InteractionRequest:
     file_destination: str = "root"  # "root" (project folder) or "ws" (ws subfolder)
 
     # For FORM_INPUT
-    form_schema: Dict[str, Any] = field(default_factory=dict)  # JSON Schema for form
-    form_type: str = ""  # Form type identifier (e.g., "aesthetic_selection")
-    form_defaults: Dict[str, Any] = field(default_factory=dict)  # Default values for form fields
+    form_schema: Dict[str, Any] = field(default_factory=dict)  # JSON Schema for input fields per item
+    form_type: str = ""  # Form type identifier (e.g., "table")
+    form_defaults: List[Dict[str, Any]] = field(default_factory=list)  # Default values array, one per data item
 
     # Context (for UI to show progress/location)
     context: Dict[str, Any] = field(default_factory=dict)
@@ -131,4 +131,4 @@ class InteractionResponse:
     file_error: str = ""  # Error message if write failed
 
     # For FORM_INPUT response
-    form_data: Dict[str, Any] = field(default_factory=dict)  # Submitted form values
+    form_data: List[Dict[str, Any]] = field(default_factory=list)  # Submitted form values, one per data item

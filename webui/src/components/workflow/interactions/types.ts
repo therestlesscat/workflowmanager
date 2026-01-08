@@ -83,6 +83,7 @@ export type InteractionTypeId =
   | "review_grouped"
   | "file_input"
   | "file_download"
+  | "form_input"
   | "resume_choice"
   | "retry_options";
 

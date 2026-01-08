@@ -1,19 +1,19 @@
 """
-Form Module - Schema-driven form input for structured user data
+Form Module - Table-style input for data items with additional fields
 
-This module handles form-based user input using JSON Schema to define form structure.
-Primary use case: Complex multi-field input that would be cumbersome as individual
-text inputs or selections.
+This module presents data items in a table-like layout where:
+- First column: Data rendered via SchemaRenderer (based on schema)
+- Additional columns: Input fields for each item (based on input_schema)
 
-The form_schema defines:
-- Form fields with types (text, number, select, etc.)
-- Field labels and descriptions
-- Validation rules
-- Default values
-- Field grouping for UI layout
+Primary use case: Collecting additional input for each item in a list,
+such as adding style weights or preferences to each generated option.
 
-Clients render the form according to the schema and return structured form_data.
-Server receives the complete form submission as a single object.
+The module uses the standard data+schema pattern:
+- data: Array of items to display and collect input for
+- schema: How to render each item (for SchemaRenderer)
+- input_schema: What input fields to show per item
+
+Clients render the table and return form_data as an array matching the data indices.
 """
 
 import uuid6
@@ -26,43 +26,53 @@ from engine.module_interface import (
 
 class FormModule(InteractiveModule):
     """
-    Form-based input module using JSON Schema.
+    Table-style input module using data+schema pattern.
 
     Inputs:
-        - form_schema: JSON Schema defining form structure and validation
-        - form_type: Form type identifier for client-side form selection
+        - data: Array of items to display and collect input for
+        - schema: JSON Schema for rendering items (SchemaRenderer)
+        - input_schema: JSON Schema defining input fields per item
         - prompt: Prompt/title for the form
-        - defaults: Default values for form fields
-        - data: Additional data to pass to the client for form rendering
+        - form_type: Form type identifier for client-side rendering hints
 
     Outputs:
-        - form_data: The submitted form data as a dict
+        - form_data: Array of input values, one dict per item (indexed by data position)
 
-    Example form_schema:
-        {
+    Example:
+        data: [
+            {"name": "Abstract Art", "style": "modern"},
+            {"name": "Impressionism", "style": "classic"}
+        ]
+
+        schema: {
             "type": "object",
             "properties": {
-                "idea_type": {
-                    "type": "string",
-                    "title": "Idea Type",
-                    "enum": ["artist", "technique", "vibe"],
-                    "description": "What type of creative direction?"
-                },
-                "description": {
-                    "type": "string",
-                    "title": "Description",
-                    "description": "Describe your creative vision"
-                },
-                "style_weight": {
+                "name": {"type": "string", "display": "title"},
+                "style": {"type": "string", "display": "badge"}
+            }
+        }
+
+        input_schema: {
+            "type": "object",
+            "properties": {
+                "weight": {
                     "type": "number",
-                    "title": "Style Weight",
+                    "title": "Weight",
                     "minimum": 0,
                     "maximum": 100,
                     "default": 50
+                },
+                "notes": {
+                    "type": "string",
+                    "title": "Notes"
                 }
-            },
-            "required": ["idea_type"]
+            }
         }
+
+        Output form_data: [
+            {"weight": 75, "notes": "Primary style"},
+            {"weight": 25, "notes": ""}
+        ]
     """
 
     @property
@@ -73,17 +83,22 @@ class FormModule(InteractiveModule):
     def inputs(self) -> List[ModuleInput]:
         return [
             ModuleInput(
-                name="form_schema",
-                type="object",
+                name="data",
+                type="array",
                 required=True,
-                description="JSON Schema defining form structure and validation"
+                description="Array of items to display and collect input for"
             ),
             ModuleInput(
-                name="form_type",
-                type="string",
-                required=False,
-                default="generic",
-                description="Form type identifier for client-side form selection"
+                name="schema",
+                type="object",
+                required=True,
+                description="JSON Schema for rendering items via SchemaRenderer"
+            ),
+            ModuleInput(
+                name="input_schema",
+                type="object",
+                required=True,
+                description="JSON Schema defining input fields per item"
             ),
             ModuleInput(
                 name="prompt",
@@ -93,18 +108,11 @@ class FormModule(InteractiveModule):
                 description="Prompt/title for the form"
             ),
             ModuleInput(
-                name="defaults",
-                type="object",
+                name="form_type",
+                type="string",
                 required=False,
-                default={},
-                description="Default values for form fields"
-            ),
-            ModuleInput(
-                name="data",
-                type="object",
-                required=False,
-                default={},
-                description="Additional data passed to client for form rendering"
+                default="table",
+                description="Form type identifier for client-side rendering hints"
             )
         ]
 
@@ -113,8 +121,8 @@ class FormModule(InteractiveModule):
         return [
             ModuleOutput(
                 name="form_data",
-                type="object",
-                description="The submitted form data"
+                type="array",
+                description="Array of input values, one dict per item"
             )
         ]
 
@@ -127,25 +135,48 @@ class FormModule(InteractiveModule):
         context
     ) -> Optional[InteractionRequest]:
         """Build form interaction request."""
-        form_schema = inputs.get('form_schema', {})
-        form_type = self.get_input_value(inputs, 'form_type')
+        data = inputs.get('data', [])
+        schema = inputs.get('schema', {})
+        input_schema = inputs.get('input_schema', {})
         prompt = self.get_input_value(inputs, 'prompt')
-        defaults = self.get_input_value(inputs, 'defaults') or {}
-        data = self.get_input_value(inputs, 'data') or {}
+        form_type = self.get_input_value(inputs, 'form_type')
+
+        # Build defaults from input_schema for each item
+        defaults = self._build_defaults(data, input_schema)
 
         return InteractionRequest(
             interaction_type=InteractionType.FORM_INPUT,
             interaction_id=f"form_{uuid6.uuid7().hex}",
             prompt=prompt,
             title=prompt,
-            form_schema=form_schema,
+            form_schema=input_schema,
             form_type=form_type,
             form_defaults=defaults,
-            display_data=data,
+            display_data={
+                "data": data,
+                "schema": schema
+            },
             context={
                 "module_id": self.module_id
             }
         )
+
+    def _build_defaults(
+        self,
+        data: List[Any],
+        input_schema: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
+        """Build default values for each item based on input_schema."""
+        properties = input_schema.get('properties', {})
+        item_defaults = {}
+
+        # Extract defaults from schema
+        for key, prop in properties.items():
+            if 'default' in prop:
+                item_defaults[key] = prop['default']
+
+        # Create array of defaults, one per data item
+        return [dict(item_defaults) for _ in data]
 
     def execute_with_response(
         self,
@@ -163,44 +194,49 @@ class FormModule(InteractiveModule):
             )
 
         # Get form data from response
-        form_data = response.form_data or {}
+        form_data = response.form_data
 
-        # Validate form data against schema if needed
-        form_schema = inputs.get('form_schema', {})
-        if form_schema:
-            self._validate_form_data(form_data, form_schema, context)
+        # Ensure form_data is a list
+        if isinstance(form_data, dict):
+            # If it's a dict, it might be keyed by index - convert to list
+            data = inputs.get('data', [])
+            form_data = [form_data.get(str(i), {}) for i in range(len(data))]
+        elif not isinstance(form_data, list):
+            form_data = []
+
+        # Validate each item against input_schema
+        input_schema = inputs.get('input_schema', {})
+        if input_schema:
+            for i, item_data in enumerate(form_data):
+                self._validate_item(item_data, input_schema, i, context)
 
         if hasattr(context, 'logger'):
-            context.logger.debug(f"Form submitted with {len(form_data)} fields")
+            context.logger.debug(f"Form submitted with {len(form_data)} items")
 
         return {
             "form_data": form_data
         }
 
-    def _validate_form_data(
+    def _validate_item(
         self,
-        form_data: Dict[str, Any],
-        form_schema: Dict[str, Any],
+        item_data: Dict[str, Any],
+        input_schema: Dict[str, Any],
+        index: int,
         context
     ) -> None:
-        """
-        Validate form data against schema.
-
-        Only validates required fields - full JSON Schema validation is
-        handled by the client before submission.
-        """
-        required = form_schema.get('required', [])
-        properties = form_schema.get('properties', {})
+        """Validate a single item's form data against input_schema."""
+        required = input_schema.get('required', [])
+        properties = input_schema.get('properties', {})
 
         missing = []
         for field in required:
-            if field not in form_data or form_data[field] is None:
+            if field not in item_data or item_data[field] is None:
                 field_title = properties.get(field, {}).get('title', field)
                 missing.append(field_title)
 
         if missing:
             raise ModuleExecutionError(
                 self.module_id,
-                f"Missing required fields: {', '.join(missing)}",
+                f"Item {index + 1}: Missing required fields: {', '.join(missing)}",
                 None
             )
