@@ -1736,12 +1736,10 @@ async def get_workflow_files(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    # Get files from database with optional since filter
-    files = db.get_workflow_files(workflow_run_id, category=category, since=since)
-
-    # Filter by step_id if provided
-    if step_id:
-        files = [f for f in files if f.get('metadata', {}).get('step_id') == step_id]
+    # Get files from database with filters
+    files = db.get_workflow_files(
+        workflow_run_id, category=category, since=since, step_id=step_id
+    )
 
     # Serialize for JSON response
     serialized_files = [_serialize_file_doc(f) for f in files]

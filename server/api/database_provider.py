@@ -1627,6 +1627,7 @@ class DatabaseProvider(
         group_id: str = None,
         branch_id: str = None,
         since: str = None,
+        step_id: str = None,
     ) -> List[Dict[str, Any]]:
         """
         Get files for a workflow run.
@@ -1637,6 +1638,7 @@ class DatabaseProvider(
             group_id: Optional filter by group (e.g., API call directory)
             branch_id: Optional filter by branch (for isolated file access)
             since: Optional ISO timestamp to filter files created after
+            step_id: Optional filter by step_id in metadata
 
         Returns:
             List of file documents
@@ -1655,6 +1657,8 @@ class DatabaseProvider(
                 query["created_at"] = {"$gt": since_dt}
             except ValueError:
                 pass  # Ignore invalid timestamp
+        if step_id:
+            query["metadata.step_id"] = step_id
 
         return list(self.workflow_files.find(query).sort("created_at", ASCENDING))
 
@@ -1698,6 +1702,8 @@ class DatabaseProvider(
         """
         Get all files for a specific API call, organized by file role.
 
+        Uses MongoDB $facet to categorize files by role in a single query.
+
         Args:
             workflow_run_id: The workflow run ID
             group_id: The API call group ID (directory name)
@@ -1712,33 +1718,46 @@ class DatabaseProvider(
                 "outputs": [...]
             }
         """
-        files = self.get_workflow_files(workflow_run_id, "api_calls", group_id)
+        pipeline = [
+            {
+                "$match": {
+                    "workflow_run_id": workflow_run_id,
+                    "category": "api_calls",
+                    "group_id": group_id
+                }
+            },
+            {
+                "$facet": {
+                    "request": [{"$match": {"metadata.file_role": "request"}}],
+                    "response": [{"$match": {"metadata.file_role": "response"}}],
+                    "schema": [{"$match": {"metadata.file_role": "schema"}}],
+                    "metadata": [{"$match": {"metadata.file_role": "metadata"}}],
+                    "inputs": [{"$match": {"metadata.file_role": "input"}}],
+                    "outputs": [{"$match": {"metadata.file_role": "output"}}]
+                }
+            }
+        ]
 
-        result = {
-            "request": None,
-            "response": None,
-            "schema": None,
-            "metadata": None,
-            "inputs": [],
-            "outputs": [],
+        results = list(self.workflow_files.aggregate(pipeline))
+        if not results:
+            return {
+                "request": None,
+                "response": None,
+                "schema": None,
+                "metadata": None,
+                "inputs": [],
+                "outputs": [],
+            }
+
+        facet_result = results[0]
+        return {
+            "request": facet_result["request"][0] if facet_result["request"] else None,
+            "response": facet_result["response"][0] if facet_result["response"] else None,
+            "schema": facet_result["schema"][0] if facet_result["schema"] else None,
+            "metadata": facet_result["metadata"][0] if facet_result["metadata"] else None,
+            "inputs": facet_result["inputs"],
+            "outputs": facet_result["outputs"],
         }
-
-        for f in files:
-            file_role = f.get("metadata", {}).get("file_role", "")
-            if file_role == "request":
-                result["request"] = f
-            elif file_role == "response":
-                result["response"] = f
-            elif file_role == "schema":
-                result["schema"] = f
-            elif file_role == "metadata":
-                result["metadata"] = f
-            elif file_role == "input":
-                result["inputs"].append(f)
-            elif file_role == "output":
-                result["outputs"].append(f)
-
-        return result
 
     def list_api_calls(self, workflow_run_id: str) -> List[Dict[str, Any]]:
         """

@@ -134,16 +134,34 @@ class DatabaseConfigMixin:
         """
         Get all configs of a specific type as a dict keyed by name.
 
+        Uses MongoDB aggregation to build name->value dict.
+
         Args:
             config_type: Config category
 
         Returns:
             Dict mapping name -> value
         """
-        result = {}
-        for doc in self.config.find({"type": config_type}):
-            result[doc["name"]] = doc.get("value")
-        return result
+        pipeline = [
+            {"$match": {"type": config_type}},
+            {
+                "$group": {
+                    "_id": None,
+                    "entries": {
+                        "$push": {"k": "$name", "v": "$value"}
+                    }
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "result": {"$arrayToObject": "$entries"}
+                }
+            }
+        ]
+
+        results = list(self.config.aggregate(pipeline))
+        return results[0]["result"] if results else {}
 
     # =========================================================================
     # Convenience methods for db.query module

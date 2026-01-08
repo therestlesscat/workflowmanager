@@ -177,6 +177,8 @@ class DatabaseHistoryMixin:
         """
         Get option usage history for a specific step/module.
 
+        Uses MongoDB aggregation to build option->timestamp dict.
+
         Args:
             workflow_template_name: The workflow_id from workflow JSON
             step_id: Step identifier
@@ -194,22 +196,37 @@ class DatabaseHistoryMixin:
         logger.info(f"[DB] get_option_usage: workflow_template_name={workflow_template_name}, "
                    f"step_id={step_id}, module_name={module_name}, template_id={template_id}")
 
-        # Query normalized records for this module
-        cursor = self.option_usage.find({
-            "workflow_template_id": template_id,
-            "step_id": step_id,
-            "module_name": module_name
-        })
+        pipeline = [
+            {
+                "$match": {
+                    "workflow_template_id": template_id,
+                    "step_id": step_id,
+                    "module_name": module_name,
+                    "option": {"$exists": True, "$ne": None},
+                    "updated_at": {"$exists": True, "$ne": None}
+                }
+            },
+            {
+                "$group": {
+                    "_id": None,
+                    "entries": {
+                        "$push": {
+                            "k": "$option",
+                            "v": {"$dateToString": {"format": "%Y-%m-%dT%H:%M:%S.%LZ", "date": "$updated_at"}}
+                        }
+                    }
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "result": {"$arrayToObject": "$entries"}
+                }
+            }
+        ]
 
-        result = {}
-        for doc in cursor:
-            option = doc.get("option")
-            updated_at = doc.get("updated_at")
-            if option and updated_at:
-                if isinstance(updated_at, datetime):
-                    result[option] = updated_at.isoformat()
-                else:
-                    result[option] = str(updated_at)
+        results = list(self.option_usage.aggregate(pipeline))
+        result = results[0]["result"] if results else {}
 
         logger.info(f"[DB] get_option_usage result: {len(result)} options found")
         return result
@@ -261,6 +278,8 @@ class DatabaseHistoryMixin:
         """
         Get all option usage history for a workflow.
 
+        Uses MongoDB aggregation to build nested structure.
+
         Args:
             workflow_template_name: The workflow_id from workflow JSON
             user_id: User ID for multi-tenant scoping
@@ -270,23 +289,47 @@ class DatabaseHistoryMixin:
         """
         template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
+        pipeline = [
+            {"$match": {"workflow_template_id": template_id}},
+            # Group by step_id + module_name, collect options as key-value pairs
+            {
+                "$group": {
+                    "_id": {"step_id": "$step_id", "module_name": "$module_name"},
+                    "options": {
+                        "$push": {
+                            "k": "$option",
+                            "v": {"$dateToString": {"format": "%Y-%m-%dT%H:%M:%S.%LZ", "date": "$updated_at"}}
+                        }
+                    }
+                }
+            },
+            # Group by step_id, collect modules
+            {
+                "$group": {
+                    "_id": "$_id.step_id",
+                    "modules": {
+                        "$push": {
+                            "k": "$_id.module_name",
+                            "v": {"$arrayToObject": "$options"}
+                        }
+                    }
+                }
+            },
+            # Convert to final structure
+            {
+                "$project": {
+                    "_id": 0,
+                    "step_id": "$_id",
+                    "modules": {"$arrayToObject": "$modules"}
+                }
+            }
+        ]
+
         result = {}
-        for doc in self.option_usage.find({"workflow_template_id": template_id}):
+        for doc in self.option_usage.aggregate(pipeline):
             step_id = doc.get("step_id", "")
-            module_name = doc.get("module_name", "")
-            option = doc.get("option")
-            updated_at = doc.get("updated_at")
-
-            if step_id not in result:
-                result[step_id] = {}
-            if module_name not in result[step_id]:
-                result[step_id][module_name] = {}
-
-            if option and updated_at:
-                if isinstance(updated_at, datetime):
-                    result[step_id][module_name][option] = updated_at.isoformat()
-                else:
-                    result[step_id][module_name][option] = str(updated_at)
+            modules = doc.get("modules", {})
+            result[step_id] = modules
 
         return result
 
@@ -304,6 +347,8 @@ class DatabaseHistoryMixin:
         """
         Get keyword usage history for a workflow.
 
+        Uses MongoDB aggregation to build keyword dict with projection.
+
         Args:
             workflow_template_name: The workflow_id from workflow JSON
             step_id: Optional step identifier to filter by
@@ -315,25 +360,47 @@ class DatabaseHistoryMixin:
         """
         template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
 
-        query = {"workflow_template_id": template_id}
+        match_query = {"workflow_template_id": template_id}
         if step_id:
-            query["step_id"] = step_id
+            match_query["step_id"] = step_id
         if module_name:
-            query["module_name"] = module_name
+            match_query["module_name"] = module_name
 
-        keyword_usage = {}
-        for doc in self.keyword_history.find(query):
-            keyword = doc.get("keyword")
-            if keyword:
-                keyword_usage[keyword] = {
-                    "total_weight": doc.get("total_weight", 0),
-                    "last_used": doc.get("last_used"),
-                    "expires": doc.get("expires"),
-                    "source": doc.get("source", "generated"),
-                    "category": doc.get("category")
+        pipeline = [
+            {"$match": match_query},
+            # Filter out docs without keyword
+            {"$match": {"keyword": {"$exists": True, "$ne": None}}},
+            # Project to key-value pair format
+            {
+                "$group": {
+                    "_id": None,
+                    "entries": {
+                        "$push": {
+                            "k": "$keyword",
+                            "v": {
+                                "total_weight": {"$ifNull": ["$total_weight", 0]},
+                                "last_used": "$last_used",
+                                "expires": "$expires",
+                                "source": {"$ifNull": ["$source", "generated"]},
+                                "category": "$category"
+                            }
+                        }
+                    }
                 }
+            },
+            # Convert array to object
+            {
+                "$project": {
+                    "_id": 0,
+                    "keyword_usage": {"$arrayToObject": "$entries"}
+                }
+            }
+        ]
 
-        return {"keyword_usage": keyword_usage}
+        results = list(self.keyword_history.aggregate(pipeline))
+        if results:
+            return results[0]
+        return {"keyword_usage": {}}
 
     def update_keyword(
         self: "DatabaseProvider",
