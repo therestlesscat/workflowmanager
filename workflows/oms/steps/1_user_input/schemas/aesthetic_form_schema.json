@@ -3,15 +3,21 @@
   "properties": {
     "label": {
       "type": "string",
-      "display": "title"
+      "display": true,
+      "display_label": "Aesthetic",
+      "display_order": 1
     },
     "description": {
       "type": "string",
-      "display": "description"
+      "display": true,
+      "display_label": "Description",
+      "display_order": 2
     },
     "category_group": {
       "type": "string",
-      "display": "badge"
+      "display": true,
+      "display_label": "Category",
+      "display_order": 3
     }
   },
   "input_schema": {

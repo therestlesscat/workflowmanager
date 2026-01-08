@@ -1418,6 +1418,10 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             file_name=data.get("file_name", ""),
             file_content_type=data.get("file_content_type", "text"),
             file_destination=data.get("file_destination", "root"),
+            # FORM_INPUT fields
+            form_schema=data.get("form_schema", {}),
+            form_type=data.get("form_type", ""),
+            form_defaults=data.get("form_defaults", []),
         )
 
     def _build_progress(self, workflow_def: Dict, position: Dict) -> WorkflowProgress:

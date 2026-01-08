@@ -8,7 +8,7 @@
  * Returns form_data as an array of input values, one per data item.
  */
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,7 +36,7 @@ interface InputPropertySchema {
   display?: boolean | string;
   default?: unknown;
   enum?: string[];
-  enumLabels?: Record<string, string>;
+  enum_labels?: Record<string, string>;
   minimum?: number;
   maximum?: number;
   multiline?: boolean;
@@ -77,16 +77,9 @@ export function FormInput() {
   const formDataRef = useRef(formData);
   formDataRef.current = formData;
 
-  // Check if form is valid (all required fields have values for all items)
-  const required = new Set(inputSchema.required || []);
-  const isValid = useMemo(() => {
-    return formData.every((itemData) =>
-      [...required].every((key) => {
-        const value = itemData[key];
-        return value !== undefined && value !== null && value !== "";
-      })
-    );
-  }, [formData, required]);
+  // Form is always valid on client side - server handles validation
+  // This allows flexible submission patterns (e.g., select any subset of items)
+  const isValid = true;
 
   // Use ref to track validity for getState callback
   const isValidRef = useRef(isValid);
@@ -218,7 +211,7 @@ function FormField({ property, value, onChange, disabled }: FormFieldProps) {
         <SelectContent>
           {property.enum.map((option: string) => (
             <SelectItem key={option} value={option}>
-              {property.enumLabels?.[option] || option}
+              {property.enum_labels?.[option] || option}
             </SelectItem>
           ))}
         </SelectContent>
