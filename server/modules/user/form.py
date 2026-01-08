@@ -3,15 +3,18 @@ Form Module - Table-style input for data items with additional fields
 
 This module presents data items in a table-like layout where:
 - First column: Data rendered via SchemaRenderer (based on schema)
-- Additional columns: Input fields for each item (based on input_schema)
+- Additional columns: Input fields for each item (based on schema.input_schema)
 
 Primary use case: Collecting additional input for each item in a list,
 such as adding style weights or preferences to each generated option.
 
 The module uses the standard data+schema pattern:
 - data: Array of items to display and collect input for
-- schema: How to render each item (for SchemaRenderer)
-- input_schema: What input fields to show per item
+- schema: JSON Schema for rendering items, with nested input_schema for inputs
+
+The input_schema is embedded within the schema object, allowing input fields
+to be added to any schema definition. This makes the pattern reusable across
+different interaction types.
 
 Clients render the table and return form_data as an array matching the data indices.
 """
@@ -30,8 +33,7 @@ class FormModule(InteractiveModule):
 
     Inputs:
         - data: Array of items to display and collect input for
-        - schema: JSON Schema for rendering items (SchemaRenderer)
-        - input_schema: JSON Schema defining input fields per item
+        - schema: JSON Schema for rendering items, with nested input_schema
         - prompt: Prompt/title for the form
         - form_type: Form type identifier for client-side rendering hints
 
@@ -49,29 +51,30 @@ class FormModule(InteractiveModule):
             "properties": {
                 "name": {"type": "string", "display": "title"},
                 "style": {"type": "string", "display": "badge"}
-            }
-        }
-
-        input_schema: {
-            "type": "object",
-            "properties": {
-                "weight": {
-                    "type": "number",
-                    "title": "Weight",
-                    "minimum": 0,
-                    "maximum": 100,
-                    "default": 50
-                },
-                "notes": {
-                    "type": "string",
-                    "title": "Notes"
+            },
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "weight": {
+                        "type": "number",
+                        "title": "Weight",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                    },
+                    "mode": {
+                        "type": "string",
+                        "title": "Mode",
+                        "enum": ["a", "b", "c"],
+                        "default": "a"
+                    }
                 }
             }
         }
 
         Output form_data: [
-            {"weight": 75, "notes": "Primary style"},
-            {"weight": 25, "notes": ""}
+            {"weight": 75, "mode": "a"},
+            {"weight": 25, "mode": "b"}
         ]
     """
 
@@ -92,13 +95,7 @@ class FormModule(InteractiveModule):
                 name="schema",
                 type="object",
                 required=True,
-                description="JSON Schema for rendering items via SchemaRenderer"
-            ),
-            ModuleInput(
-                name="input_schema",
-                type="object",
-                required=True,
-                description="JSON Schema defining input fields per item"
+                description="JSON Schema for rendering items, with nested input_schema for input fields"
             ),
             ModuleInput(
                 name="prompt",
@@ -137,9 +134,11 @@ class FormModule(InteractiveModule):
         """Build form interaction request."""
         data = inputs.get('data', [])
         schema = inputs.get('schema', {})
-        input_schema = inputs.get('input_schema', {})
         prompt = self.get_input_value(inputs, 'prompt')
         form_type = self.get_input_value(inputs, 'form_type')
+
+        # Extract input_schema from within schema
+        input_schema = schema.get('input_schema', {})
 
         # Build defaults from input_schema for each item
         defaults = self._build_defaults(data, input_schema)
@@ -204,8 +203,9 @@ class FormModule(InteractiveModule):
         elif not isinstance(form_data, list):
             form_data = []
 
-        # Validate each item against input_schema
-        input_schema = inputs.get('input_schema', {})
+        # Validate each item against input_schema (nested in schema)
+        schema = inputs.get('schema', {})
+        input_schema = schema.get('input_schema', {})
         if input_schema:
             for i, item_data in enumerate(form_data):
                 self._validate_item(item_data, input_schema, i, context)
