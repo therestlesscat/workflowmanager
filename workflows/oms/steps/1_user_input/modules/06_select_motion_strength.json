@@ -1,0 +1,499 @@
+{
+  "module_id": "user.select",
+  "inputs": {
+    "prompt": "Select motion strength",
+    "schema": {
+      "$ref": "schemas/motion_strength_display_schema.json",
+      "type": "json"
+    },
+    "mode": "select",
+    "multi_select": false,
+    "data": [
+      {
+        "id": 1,
+        "label": "Barely Moving",
+        "description": "Near-still ambience, micro air shifts, meditative calm",
+        "tags": {
+          "energy": [
+            {
+              "tag": "stillness",
+              "value": 100
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "neutral_temp",
+              "value": 60
+            },
+            {
+              "tag": "warm",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 80
+            },
+            {
+              "tag": "tender",
+              "value": 20
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 100
+            }
+          ],
+          "weight": [
+            {
+              "tag": "grounded",
+              "value": 60
+            },
+            {
+              "tag": "heavy",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 100
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "label": "Subtle",
+        "description": "Small air/light movement, gentle environmental drift",
+        "tags": {
+          "energy": [
+            {
+              "tag": "low_energy",
+              "value": 70
+            },
+            {
+              "tag": "stillness",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "neutral_temp",
+              "value": 50
+            },
+            {
+              "tag": "warm",
+              "value": 50
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 70
+            },
+            {
+              "tag": "tender",
+              "value": 30
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 70
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 30
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 60
+            },
+            {
+              "tag": "grounded",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 100
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "label": "Soft Flow",
+        "description": "Smooth continuous motion, mild but noticeable dynamics",
+        "tags": {
+          "energy": [
+            {
+              "tag": "calm_energy",
+              "value": 70
+            },
+            {
+              "tag": "low_energy",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "warm",
+              "value": 60
+            },
+            {
+              "tag": "neutral_temp",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 60
+            },
+            {
+              "tag": "tender",
+              "value": 40
+            }
+          ],
+          "focus": [
+            {
+              "tag": "balanced_focus",
+              "value": 60
+            },
+            {
+              "tag": "inner_focus",
+              "value": 40
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 70
+            },
+            {
+              "tag": "airy",
+              "value": 30
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 60
+            },
+            {
+              "tag": "medium",
+              "value": 40
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "label": "Moderate",
+        "description": "Clear movement, visible rhythm without intensity",
+        "tags": {
+          "energy": [
+            {
+              "tag": "moderate_energy",
+              "value": 70
+            },
+            {
+              "tag": "calm_energy",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "neutral_temp",
+              "value": 50
+            },
+            {
+              "tag": "warm",
+              "value": 50
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 50
+            },
+            {
+              "tag": "hopeful",
+              "value": 50
+            }
+          ],
+          "focus": [
+            {
+              "tag": "balanced_focus",
+              "value": 100
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 60
+            },
+            {
+              "tag": "grounded",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "medium",
+              "value": 100
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "label": "Pronounced",
+        "description": "Stronger environmental shift, confident motion cues",
+        "tags": {
+          "energy": [
+            {
+              "tag": "high_energy",
+              "value": 60
+            },
+            {
+              "tag": "moderate_energy",
+              "value": 40
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "warm",
+              "value": 60
+            },
+            {
+              "tag": "neutral_temp",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "hopeful",
+              "value": 60
+            },
+            {
+              "tag": "joyful",
+              "value": 40
+            }
+          ],
+          "focus": [
+            {
+              "tag": "outer_focus",
+              "value": 70
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 30
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 60
+            },
+            {
+              "tag": "airy",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "medium",
+              "value": 60
+            },
+            {
+              "tag": "fast",
+              "value": 40
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "label": "Dynamic",
+        "description": "High-energy motion, uplifting environmental change",
+        "tags": {
+          "energy": [
+            {
+              "tag": "dynamic_energy",
+              "value": 60
+            },
+            {
+              "tag": "high_energy",
+              "value": 40
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "warm",
+              "value": 60
+            },
+            {
+              "tag": "very_warm",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "joyful",
+              "value": 70
+            },
+            {
+              "tag": "hopeful",
+              "value": 30
+            }
+          ],
+          "focus": [
+            {
+              "tag": "outer_focus",
+              "value": 100
+            }
+          ],
+          "weight": [
+            {
+              "tag": "airy",
+              "value": 60
+            },
+            {
+              "tag": "light",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "fast",
+              "value": 100
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "outputs_to_state": {
+    "selected_indices": "motion_strength_indices",
+    "selected_data": "motion_strength"
+  },
+  "addons": [
+    {
+      "addon_id": "addons.usage_history",
+      "priority": 5,
+      "inputs": {
+        "key_format": "{label}",
+        "colors": [
+          {
+            "min": 14,
+            "unit": "day",
+            "color": "#7CFFB2"
+          },
+          {
+            "min": 12,
+            "max": 14,
+            "unit": "day",
+            "color": "#A8E8FF"
+          },
+          {
+            "min": 10,
+            "max": 12,
+            "unit": "day",
+            "color": "#D1C2FF"
+          },
+          {
+            "min": 8,
+            "max": 10,
+            "unit": "day",
+            "color": "#D9E7D0"
+          },
+          {
+            "min": 6,
+            "max": 8,
+            "unit": "day",
+            "color": "#BFC5C8"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "unit": "day",
+            "color": "#9AA1A4"
+          },
+          {
+            "max": 3,
+            "min": 1,
+            "unit": "day",
+            "color": "#757A7C"
+          },
+          {
+            "max": 1,
+            "unit": "day",
+            "color": "#5B5F60"
+          }
+        ]
+      }
+    },
+    {
+      "addon_id": "addons.compatibility",
+      "priority": 10,
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "resolver": "server"
+            }
+          }
+        },
+        "source": [
+          "{{ state.tone_selection }}",
+          "{{ state.theme_selection }}",
+          "{{ state.brightness_level }}",
+          "{{ state.visual_style }}"
+        ],
+        "colors": [
+          {
+            "min": 95,
+            "color": "#7CFFB2"
+          },
+          {
+            "min": 85,
+            "color": "#A8E8FF"
+          },
+          {
+            "min": 75,
+            "color": "#D1C2FF"
+          },
+          {
+            "min": 60,
+            "color": "#D9E7D0"
+          },
+          {
+            "min": 45,
+            "color": "#BFC5C8"
+          },
+          {
+            "min": 30,
+            "color": "#9AA1A4"
+          },
+          {
+            "min": 15,
+            "color": "#757A7C"
+          },
+          {
+            "color": "#5B5F60"
+          }
+        ]
+      }
+    }
+  ],
+  "name": "select_motion_strength"
+}

@@ -1,0 +1,510 @@
+{
+  "module_id": "user.select",
+  "inputs": {
+    "prompt": "Select visual style",
+    "schema": {
+      "$ref": "schemas/visual_style_display_schema.json",
+      "type": "json"
+    },
+    "mode": "select",
+    "multi_select": false,
+    "data": [
+      {
+        "id": 1,
+        "label": "Realistic Grounded",
+        "description": "Photographic stability, crisp detail, natural surfaces",
+        "tags": {
+          "energy": [
+            {
+              "tag": "calm_energy",
+              "value": 70
+            },
+            {
+              "tag": "moderate_energy",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "neutral_temp",
+              "value": 70
+            },
+            {
+              "tag": "warm",
+              "value": 30
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 60
+            },
+            {
+              "tag": "hopeful",
+              "value": 40
+            }
+          ],
+          "focus": [
+            {
+              "tag": "outer_focus",
+              "value": 60
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 40
+            }
+          ],
+          "weight": [
+            {
+              "tag": "grounded",
+              "value": 100
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "medium",
+              "value": 60
+            },
+            {
+              "tag": "slow",
+              "value": 40
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "label": "Stylized Ethereal",
+        "description": "Soft transitions, dream-like radiance, gentle haze",
+        "tags": {
+          "energy": [
+            {
+              "tag": "calm_energy",
+              "value": 60
+            },
+            {
+              "tag": "low_energy",
+              "value": 40
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "warm",
+              "value": 50
+            },
+            {
+              "tag": "cool",
+              "value": 50
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 50
+            },
+            {
+              "tag": "tender",
+              "value": 50
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 70
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 30
+            }
+          ],
+          "weight": [
+            {
+              "tag": "airy",
+              "value": 80
+            },
+            {
+              "tag": "light",
+              "value": 20
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 100
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "label": "Warm Cinematic",
+        "description": "Rich tones, controlled contrast, filmic glow",
+        "tags": {
+          "energy": [
+            {
+              "tag": "calm_energy",
+              "value": 60
+            },
+            {
+              "tag": "moderate_energy",
+              "value": 40
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "very_warm",
+              "value": 60
+            },
+            {
+              "tag": "warm",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "bittersweet",
+              "value": 50
+            },
+            {
+              "tag": "tender",
+              "value": 50
+            }
+          ],
+          "focus": [
+            {
+              "tag": "balanced_focus",
+              "value": 60
+            },
+            {
+              "tag": "inner_focus",
+              "value": 40
+            }
+          ],
+          "weight": [
+            {
+              "tag": "grounded",
+              "value": 70
+            },
+            {
+              "tag": "light",
+              "value": 30
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 60
+            },
+            {
+              "tag": "medium",
+              "value": 40
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "label": "Minimal Clean",
+        "description": "Reduced clutter, pure shapes, bright neutrals",
+        "tags": {
+          "energy": [
+            {
+              "tag": "calm_energy",
+              "value": 70
+            },
+            {
+              "tag": "stillness",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "cool",
+              "value": 50
+            },
+            {
+              "tag": "neutral_temp",
+              "value": 50
+            }
+          ],
+          "mood": [
+            {
+              "tag": "peaceful",
+              "value": 70
+            },
+            {
+              "tag": "hopeful",
+              "value": 30
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 60
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 40
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 70
+            },
+            {
+              "tag": "airy",
+              "value": 30
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "medium",
+              "value": 60
+            },
+            {
+              "tag": "slow",
+              "value": 40
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "label": "Soft Painterly",
+        "description": "Blended edges, textured softness, artistic calm",
+        "tags": {
+          "energy": [
+            {
+              "tag": "low_energy",
+              "value": 60
+            },
+            {
+              "tag": "calm_energy",
+              "value": 40
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "warm",
+              "value": 70
+            },
+            {
+              "tag": "neutral_temp",
+              "value": 30
+            }
+          ],
+          "mood": [
+            {
+              "tag": "tender",
+              "value": 60
+            },
+            {
+              "tag": "peaceful",
+              "value": 40
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 60
+            },
+            {
+              "tag": "balanced_focus",
+              "value": 40
+            }
+          ],
+          "weight": [
+            {
+              "tag": "light",
+              "value": 60
+            },
+            {
+              "tag": "airy",
+              "value": 40
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 100
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "label": "Moody Atmospheric",
+        "description": "Low-light texture, deep calm, introspective tone",
+        "tags": {
+          "energy": [
+            {
+              "tag": "stillness",
+              "value": 70
+            },
+            {
+              "tag": "low_energy",
+              "value": 30
+            }
+          ],
+          "warmth": [
+            {
+              "tag": "cool",
+              "value": 60
+            },
+            {
+              "tag": "neutral_temp",
+              "value": 40
+            }
+          ],
+          "mood": [
+            {
+              "tag": "melancholic",
+              "value": 50
+            },
+            {
+              "tag": "bittersweet",
+              "value": 50
+            }
+          ],
+          "focus": [
+            {
+              "tag": "inner_focus",
+              "value": 100
+            }
+          ],
+          "weight": [
+            {
+              "tag": "heavy",
+              "value": 70
+            },
+            {
+              "tag": "grounded",
+              "value": 30
+            }
+          ],
+          "tempo": [
+            {
+              "tag": "slow",
+              "value": 100
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "outputs_to_state": {
+    "selected_indices": "visual_style_indices",
+    "selected_data": "visual_style"
+  },
+  "addons": [
+    {
+      "addon_id": "addons.usage_history",
+      "priority": 5,
+      "inputs": {
+        "key_format": "{label}",
+        "colors": [
+          {
+            "min": 14,
+            "unit": "day",
+            "color": "#7CFFB2"
+          },
+          {
+            "min": 12,
+            "max": 14,
+            "unit": "day",
+            "color": "#A8E8FF"
+          },
+          {
+            "min": 10,
+            "max": 12,
+            "unit": "day",
+            "color": "#D1C2FF"
+          },
+          {
+            "min": 8,
+            "max": 10,
+            "unit": "day",
+            "color": "#D9E7D0"
+          },
+          {
+            "min": 6,
+            "max": 8,
+            "unit": "day",
+            "color": "#BFC5C8"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "unit": "day",
+            "color": "#9AA1A4"
+          },
+          {
+            "max": 3,
+            "min": 1,
+            "unit": "day",
+            "color": "#757A7C"
+          },
+          {
+            "max": 1,
+            "unit": "day",
+            "color": "#5B5F60"
+          }
+        ]
+      }
+    },
+    {
+      "addon_id": "addons.compatibility",
+      "priority": 10,
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "resolver": "server"
+            }
+          }
+        },
+        "source": [
+          "{{ state.tone_selection }}",
+          "{{ state.theme_selection }}",
+          "{{ state.brightness_level }}"
+        ],
+        "colors": [
+          {
+            "min": 95,
+            "color": "#7CFFB2"
+          },
+          {
+            "min": 85,
+            "color": "#A8E8FF"
+          },
+          {
+            "min": 75,
+            "color": "#D1C2FF"
+          },
+          {
+            "min": 60,
+            "color": "#D9E7D0"
+          },
+          {
+            "min": 45,
+            "color": "#BFC5C8"
+          },
+          {
+            "min": 30,
+            "color": "#9AA1A4"
+          },
+          {
+            "min": 15,
+            "color": "#757A7C"
+          },
+          {
+            "color": "#5B5F60"
+          }
+        ]
+      }
+    }
+  ],
+  "name": "select_visual_style"
+}
