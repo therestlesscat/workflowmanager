@@ -8,6 +8,7 @@ from .module_interface import Module, ModuleInput, ModuleOutput, ModuleExecution
 from .module_registry import ModuleRegistry
 from .state_manager import StateManager
 from .jinja2_resolver import Jinja2Resolver as ParameterResolver
+from .execution_groups import ExecutionGroupsProcessor, process_execution_groups
 
 __all__ = [
     'Module',
@@ -17,4 +18,6 @@ __all__ = [
     'ModuleRegistry',
     'StateManager',
     'ParameterResolver',
+    'ExecutionGroupsProcessor',
+    'process_execution_groups',
 ]

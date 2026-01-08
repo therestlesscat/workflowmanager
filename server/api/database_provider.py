@@ -127,6 +127,10 @@ class DatabaseProvider(
         self.keyword_history: Collection = self.db.keyword_history
         self.config: Collection = self.db.config
 
+        # Resolution collections (execution groups feature)
+        self.workflow_resolutions: Collection = self.db.workflow_resolutions
+        self.workflow_run_resolutions: Collection = self.db.workflow_run_resolutions
+
         # Run migrations (creates schema, indexes, handles cleanup)
         self._run_migrations()
 
@@ -2001,6 +2005,159 @@ class DatabaseProvider(
                 return event
 
         return None
+
+    # =========================================================================
+    # Workflow Resolutions (Execution Groups Feature)
+    # =========================================================================
+
+    def create_workflow_resolution(self, resolution: Dict[str, Any]) -> str:
+        """
+        Create a workflow resolution record.
+
+        A resolution maps a source workflow version (with execution_groups) to a
+        flattened workflow version for a specific set of capability requirements.
+
+        Args:
+            resolution: Resolution data containing:
+                - workflow_template_id: Parent template ID
+                - source_workflow_version_id: Raw workflow with execution_groups
+                - resolved_workflow_version_id: Flattened workflow
+                - requires: List of {capability, priority} dicts
+                - selected_paths: Dict mapping group names to selected path names
+
+        Returns:
+            Generated workflow_resolution_id
+        """
+        resolution["workflow_resolution_id"] = f"res_{uuid7_str()}"
+        resolution["created_at"] = datetime.utcnow()
+        self.workflow_resolutions.insert_one(resolution)
+        return resolution["workflow_resolution_id"]
+
+    def get_workflow_resolution(self, workflow_resolution_id: str) -> Optional[Dict[str, Any]]:
+        """Get a workflow resolution by ID."""
+        return self.workflow_resolutions.find_one(
+            {"workflow_resolution_id": workflow_resolution_id}
+        )
+
+    def get_workflow_resolutions_for_template(
+        self,
+        workflow_template_id: str,
+        source_workflow_version_id: str = None
+    ) -> List[Dict[str, Any]]:
+        """
+        Get all resolutions for a template, optionally filtered by source version.
+
+        Args:
+            workflow_template_id: Template to get resolutions for
+            source_workflow_version_id: Optional filter by source version
+
+        Returns:
+            List of resolution documents
+        """
+        query = {"workflow_template_id": workflow_template_id}
+        if source_workflow_version_id:
+            query["source_workflow_version_id"] = source_workflow_version_id
+        return list(self.workflow_resolutions.find(query).sort("created_at", -1))
+
+    def get_resolutions_for_source_version(
+        self,
+        source_workflow_version_id: str
+    ) -> List[Dict[str, Any]]:
+        """Get all resolutions for a source workflow version."""
+        return list(self.workflow_resolutions.find(
+            {"source_workflow_version_id": source_workflow_version_id}
+        ))
+
+    def create_workflow_run_resolution(self, run_resolution: Dict[str, Any]) -> str:
+        """
+        Create a workflow run resolution record.
+
+        Links a workflow run to a specific resolution, tracking which flattened
+        workflow version the run is using.
+
+        Args:
+            run_resolution: Run resolution data containing:
+                - workflow_run_id: The workflow run
+                - workflow_resolution_id: The resolution being used
+                - source_workflow_version_id: For version comparison on resume
+                - client_capabilities: List of capabilities the client declared
+
+        Returns:
+            Generated workflow_run_resolution_id
+        """
+        run_resolution["workflow_run_resolution_id"] = f"runres_{uuid7_str()}"
+        run_resolution["created_at"] = datetime.utcnow()
+        run_resolution["is_active"] = True
+        self.workflow_run_resolutions.insert_one(run_resolution)
+        return run_resolution["workflow_run_resolution_id"]
+
+    def get_active_run_resolution(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Get the active resolution for a workflow run.
+
+        Args:
+            workflow_run_id: Workflow run to get resolution for
+
+        Returns:
+            Active run resolution document, or None if not found
+        """
+        return self.workflow_run_resolutions.find_one({
+            "workflow_run_id": workflow_run_id,
+            "is_active": True
+        })
+
+    def switch_run_resolution(
+        self,
+        workflow_run_id: str,
+        new_resolution_id: str,
+        client_capabilities: List[str],
+        source_workflow_version_id: str
+    ) -> str:
+        """
+        Switch the active resolution for a workflow run.
+
+        Deactivates the current resolution and creates a new active one.
+        Used when resuming a workflow after a new version is uploaded.
+
+        Args:
+            workflow_run_id: Workflow run to switch
+            new_resolution_id: New resolution to activate
+            client_capabilities: Client's current capabilities
+            source_workflow_version_id: Source version of the new resolution
+
+        Returns:
+            New workflow_run_resolution_id
+        """
+        # Deactivate current active resolution(s)
+        self.workflow_run_resolutions.update_many(
+            {"workflow_run_id": workflow_run_id, "is_active": True},
+            {"$set": {"is_active": False}}
+        )
+
+        # Create new active resolution
+        return self.create_workflow_run_resolution({
+            "workflow_run_id": workflow_run_id,
+            "workflow_resolution_id": new_resolution_id,
+            "source_workflow_version_id": source_workflow_version_id,
+            "client_capabilities": client_capabilities
+        })
+
+    def get_run_resolution_history(self, workflow_run_id: str) -> List[Dict[str, Any]]:
+        """
+        Get the history of resolutions for a workflow run.
+
+        Returns all resolutions (active and inactive) in chronological order.
+        Useful for debugging and auditing version switches.
+
+        Args:
+            workflow_run_id: Workflow run to get history for
+
+        Returns:
+            List of run resolution documents sorted by created_at
+        """
+        return list(self.workflow_run_resolutions.find(
+            {"workflow_run_id": workflow_run_id}
+        ).sort("created_at", 1))
 
     def close(self):
         """Close database connection"""
