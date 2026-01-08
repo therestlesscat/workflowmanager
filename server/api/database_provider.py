@@ -2186,10 +2186,12 @@ class DatabaseProvider(
         content_hash: str = None
     ) -> str:
         """
-        Create a workflow version directly (without hash-based deduplication).
+        Get or create a flattened workflow version by content hash.
 
-        Used for creating flattened workflow versions which have unique content
-        per resolution and don't need hash-based deduplication.
+        Used for creating flattened workflow versions. When multiple source
+        versions produce identical flattened content (e.g., only metadata like
+        capability requirements changed), this returns the existing version
+        rather than creating a duplicate.
 
         Args:
             template_id: Parent template ID
@@ -2198,7 +2200,7 @@ class DatabaseProvider(
             content_hash: Optional content hash (computed if not provided)
 
         Returns:
-            workflow_version_id
+            workflow_version_id (existing or newly created)
         """
         import json
         import hashlib
@@ -2207,6 +2209,14 @@ class DatabaseProvider(
         if not content_hash:
             json_str = json.dumps(resolved_workflow, sort_keys=True)
             content_hash = f"sha256:{hashlib.sha256(json_str.encode()).hexdigest()}"
+
+        # Check if version with same hash already exists for this template
+        existing = self.workflow_versions.find_one({
+            "workflow_template_id": template_id,
+            "content_hash": content_hash
+        })
+        if existing:
+            return existing["workflow_version_id"]
 
         version_id = f"ver_{uuid7_str()}"
         self.workflow_versions.insert_one({
