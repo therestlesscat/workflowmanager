@@ -119,7 +119,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         source_type: str,
         user_id: str,
         ai_config: Dict[str, Any] = None,
-        force_new: bool = False
+        force_new: bool = False,
+        capabilities: List[str] = None
     ) -> WorkflowResponse:
         """
         Start or resume a workflow.
@@ -133,11 +134,16 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             user_id: User ID (required)
             ai_config: AI configuration
             force_new: Force new workflow even if one exists
+            capabilities: List of client capabilities for resolution selection
 
         Returns:
             WorkflowResponse with status and optional interaction request
         """
-        # Use the resolved workflow directly
+        # Default capabilities if not provided
+        if capabilities is None:
+            capabilities = []
+
+        # Use the resolved workflow directly (will be replaced with flattened version if resolutions exist)
         workflow_def = resolved_workflow
 
         # Check for existing workflow
@@ -172,6 +178,53 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 content_hash=content_hash,
                 resolved_workflow=workflow_def
             )
+
+        # Select and apply resolution based on capabilities
+        workflow = self.db.get_workflow(workflow_run_id)
+        source_version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
+
+        if source_version_id and workflow_template_id and capabilities:
+            # Check if there's already an active resolution for this run
+            active_run_res = self.db.get_active_run_resolution(workflow_run_id)
+
+            if not active_run_res or is_new:
+                # Need to select a resolution for this run
+                selected_resolution = self.db.select_resolution_for_capabilities(
+                    workflow_template_id,
+                    source_version_id,
+                    capabilities
+                )
+
+                if selected_resolution:
+                    # Get the flattened workflow
+                    flattened_version_id = selected_resolution.get("resolved_workflow_version_id")
+                    if flattened_version_id:
+                        flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
+                        if flattened_workflow:
+                            workflow_def = flattened_workflow
+                            self.logger.info(
+                                f"[RESOLUTION] Selected resolution with score {selected_resolution.get('computed_score', 0)}, "
+                                f"paths={selected_resolution.get('selected_paths', {})}"
+                            )
+
+                    # Create run resolution record
+                    if is_new or not active_run_res:
+                        self.db.create_workflow_run_resolution({
+                            "workflow_run_id": workflow_run_id,
+                            "workflow_resolution_id": selected_resolution["workflow_resolution_id"],
+                            "source_workflow_version_id": source_version_id,
+                            "client_capabilities": capabilities
+                        })
+            else:
+                # Use existing resolution's workflow
+                existing_res = self.db.get_workflow_resolution(active_run_res.get("workflow_resolution_id"))
+                if existing_res:
+                    flattened_version_id = existing_res.get("resolved_workflow_version_id")
+                    if flattened_version_id:
+                        flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
+                        if flattened_workflow:
+                            workflow_def = flattened_workflow
+                            self.logger.info(f"[RESOLUTION] Using existing resolution: {existing_res.get('selected_paths', {})}")
 
         # Store ai_config in workflow document for resume
         if ai_config:
@@ -238,7 +291,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         content_hash: str,
         source_type: str,
         user_id: str,
-        ai_config: Dict[str, Any] = None
+        ai_config: Dict[str, Any] = None,
+        capabilities: List[str] = None
     ) -> WorkflowResponse:
         """
         Resume a workflow with an updated workflow definition.
@@ -253,10 +307,15 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             source_type: "zip" or "json"
             user_id: User ID
             ai_config: AI configuration
+            capabilities: Client capabilities for resolution selection
 
         Returns:
             WorkflowResponse with status and optional interaction request
         """
+        # Default capabilities if not provided
+        if capabilities is None:
+            capabilities = []
+
         # Get existing workflow
         workflow = self.db.get_workflow(workflow_run_id)
         if not workflow:
@@ -277,11 +336,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         project_name = workflow.get("project_path", "")
         workflow_template_name = resolved_workflow.get("workflow_id")
 
-        # Get or create new version and update workflow to use it
-        workflow_version_id, workflow_template_id, _ = self.db.get_or_create_workflow_version(
+        # Get or create new version with resolutions
+        workflow_version_id, workflow_template_id, _ = self.db.process_and_store_workflow_resolutions(
+            resolved_workflow=resolved_workflow,
             content_hash=content_hash,
             source_type=source_type,
-            resolved_workflow=resolved_workflow,
             workflow_template_name=workflow_template_name,
             user_id=user_id
         )
@@ -291,6 +350,35 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             {"workflow_run_id": workflow_run_id},
             {"$set": {"current_workflow_version_id": workflow_version_id}}
         )
+
+        # Select and apply resolution based on capabilities
+        workflow_def = resolved_workflow
+        if capabilities and workflow_template_id:
+            selected_resolution = self.db.select_resolution_for_capabilities(
+                workflow_template_id,
+                workflow_version_id,
+                capabilities
+            )
+
+            if selected_resolution:
+                # Get the flattened workflow
+                flattened_version_id = selected_resolution.get("resolved_workflow_version_id")
+                if flattened_version_id:
+                    flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
+                    if flattened_workflow:
+                        workflow_def = flattened_workflow
+                        self.logger.info(
+                            f"[RESUME WITH UPDATE] Selected resolution with score {selected_resolution.get('computed_score', 0)}, "
+                            f"paths={selected_resolution.get('selected_paths', {})}"
+                        )
+
+                # Switch run resolution to new one
+                self.db.switch_run_resolution(
+                    workflow_run_id,
+                    selected_resolution["workflow_resolution_id"],
+                    capabilities,
+                    workflow_version_id
+                )
 
         # Update ai_config if provided
         if ai_config:
@@ -321,7 +409,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Re-execute from position to use new workflow definition
         return self._execute_from_position(
             workflow_run_id=workflow_run_id,
-            workflow_def=resolved_workflow,
+            workflow_def=workflow_def,
             position=position,
             services=services
         )

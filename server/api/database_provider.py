@@ -454,13 +454,13 @@ class DatabaseProvider(
         if existing:
             old_version_id = existing.get("current_workflow_version_id")
 
-            # Get or create version if we have content hash
+            # Get or create version and resolutions if we have content hash
             if content_hash:
                 version_id, template_id, is_new_version = (
-                    self.get_or_create_workflow_version(
+                    self.process_and_store_workflow_resolutions(
+                        resolved_workflow=resolved_workflow or {},
                         content_hash=content_hash,
                         source_type="json",
-                        resolved_workflow=resolved_workflow or {},
                         workflow_template_name=workflow_template_name,
                         user_id=user_id,
                     )
@@ -478,13 +478,13 @@ class DatabaseProvider(
                 )
             return existing["workflow_run_id"], False, template_id, version_changed
 
-        # Get or create workflow version (which also creates template if needed)
+        # Get or create workflow version and resolutions (which also creates template if needed)
         if content_hash:
             version_id, template_id, is_new_version = (
-                self.get_or_create_workflow_version(
+                self.process_and_store_workflow_resolutions(
+                    resolved_workflow=resolved_workflow or {},
                     content_hash=content_hash,
                     source_type="json",
-                    resolved_workflow=resolved_workflow or {},
                     workflow_template_name=workflow_template_name,
                     user_id=user_id,
                 )
@@ -2158,6 +2158,192 @@ class DatabaseProvider(
         return list(self.workflow_run_resolutions.find(
             {"workflow_run_id": workflow_run_id}
         ).sort("created_at", 1))
+
+    def create_workflow_version_direct(
+        self,
+        template_id: str,
+        resolved_workflow: Dict[str, Any],
+        source_type: str = "flattened",
+        content_hash: str = None
+    ) -> str:
+        """
+        Create a workflow version directly (without hash-based deduplication).
+
+        Used for creating flattened workflow versions which have unique content
+        per resolution and don't need hash-based deduplication.
+
+        Args:
+            template_id: Parent template ID
+            resolved_workflow: The workflow JSON to store
+            source_type: Source type (default "flattened")
+            content_hash: Optional content hash (computed if not provided)
+
+        Returns:
+            workflow_version_id
+        """
+        import json
+        import hashlib
+
+        # Compute hash if not provided
+        if not content_hash:
+            json_str = json.dumps(resolved_workflow, sort_keys=True)
+            content_hash = f"sha256:{hashlib.sha256(json_str.encode()).hexdigest()}"
+
+        version_id = f"ver_{uuid7_str()}"
+        self.workflow_versions.insert_one({
+            "workflow_version_id": version_id,
+            "workflow_template_id": template_id,
+            "content_hash": content_hash,
+            "source_type": source_type,
+            "resolved_workflow": resolved_workflow,
+            "created_at": datetime.utcnow()
+        })
+        return version_id
+
+    def process_and_store_workflow_resolutions(
+        self,
+        resolved_workflow: Dict[str, Any],
+        content_hash: str,
+        source_type: str,
+        workflow_template_name: str,
+        user_id: str
+    ) -> Tuple[str, str, bool]:
+        """
+        Process a resolved workflow and store all flattened resolutions.
+
+        This is the main integration point for the execution_groups feature.
+        It handles:
+        1. Creating the source workflow version
+        2. Scanning for pipeline.execution_groups
+        3. Generating all path combinations
+        4. Creating flattened workflow versions for each combination
+        5. Creating workflow_resolution records linking source to flattened
+
+        Args:
+            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
+            content_hash: SHA256 hash of submitted content
+            source_type: "zip" or "json"
+            workflow_template_name: The workflow_id from workflow JSON
+            user_id: User ID (required)
+
+        Returns:
+            Tuple of (source_workflow_version_id, workflow_template_id, is_new)
+        """
+        import logging
+        logger = logging.getLogger(__name__)
+
+        # Import the processor
+        from engine.execution_groups import ExecutionGroupsProcessor
+
+        # Get or create the source workflow version
+        source_version_id, template_id, is_new = self.get_or_create_workflow_version(
+            content_hash=content_hash,
+            source_type=source_type,
+            resolved_workflow=resolved_workflow,
+            workflow_template_name=workflow_template_name,
+            user_id=user_id
+        )
+
+        # If not a new version, resolutions already exist
+        if not is_new:
+            logger.debug(f"[RESOLUTIONS] Source version {source_version_id} already exists, skipping flattening")
+            return source_version_id, template_id, False
+
+        # Process execution groups to generate all flattened variations
+        processor = ExecutionGroupsProcessor()
+        flattening_results = processor.process_workflow(resolved_workflow)
+
+        logger.info(f"[RESOLUTIONS] Generated {len(flattening_results)} flattened variations from source {source_version_id}")
+
+        # Create resolutions for each flattened workflow
+        for result in flattening_results:
+            flattened_workflow = result["flattened_workflow"]
+            requires = result["requires"]
+            selected_paths = result["selected_paths"]
+
+            # For no-execution-groups case, use source version directly
+            if not selected_paths:
+                # No execution groups - create single resolution pointing to source
+                self.create_workflow_resolution({
+                    "workflow_template_id": template_id,
+                    "source_workflow_version_id": source_version_id,
+                    "resolved_workflow_version_id": source_version_id,  # Same as source
+                    "requires": requires,
+                    "selected_paths": selected_paths
+                })
+                logger.debug(f"[RESOLUTIONS] Created passthrough resolution (no execution_groups)")
+            else:
+                # Create a new version for the flattened workflow
+                flattened_version_id = self.create_workflow_version_direct(
+                    template_id=template_id,
+                    resolved_workflow=flattened_workflow,
+                    source_type="flattened"
+                )
+
+                # Create resolution linking source to flattened
+                self.create_workflow_resolution({
+                    "workflow_template_id": template_id,
+                    "source_workflow_version_id": source_version_id,
+                    "resolved_workflow_version_id": flattened_version_id,
+                    "requires": requires,
+                    "selected_paths": selected_paths
+                })
+
+                paths_str = ", ".join(f"{k}={v}" for k, v in selected_paths.items())
+                logger.debug(f"[RESOLUTIONS] Created resolution: {paths_str} -> {flattened_version_id}")
+
+        return source_version_id, template_id, True
+
+    def select_resolution_for_capabilities(
+        self,
+        workflow_template_id: str,
+        source_workflow_version_id: str,
+        client_capabilities: List[str]
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Select the best matching resolution for given client capabilities.
+
+        Uses priority-based scoring:
+        1. Filter resolutions where ALL required capabilities are present
+        2. Compute score as sum of priority values
+        3. Return resolution with highest score
+
+        Args:
+            workflow_template_id: Template to select resolution for
+            source_workflow_version_id: Source version to filter by
+            client_capabilities: List of capabilities the client supports
+
+        Returns:
+            Best matching resolution document with computed_score, or None
+        """
+        resolutions = self.get_workflow_resolutions_for_template(
+            workflow_template_id,
+            source_workflow_version_id
+        )
+
+        if not resolutions:
+            return None
+
+        client_set = set(client_capabilities)
+        matching = []
+
+        for resolution in resolutions:
+            requires = resolution.get("requires", [])
+            required_caps = {r["capability"] for r in requires}
+
+            # Check if all required capabilities are present
+            if required_caps.issubset(client_set):
+                # Compute score
+                score = sum(r.get("priority", 0) for r in requires)
+                resolution["computed_score"] = score
+                matching.append(resolution)
+
+        if not matching:
+            return None
+
+        # Sort by score descending, return highest
+        matching.sort(key=lambda r: r["computed_score"], reverse=True)
+        return matching[0]
 
     def close(self):
         """Close database connection"""

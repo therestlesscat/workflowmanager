@@ -137,6 +137,7 @@ class StartWorkflowRequest(BaseModel):
     workflow_entry_point: Optional[str] = None  # Path to main workflow file within zip
     ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
     force_new: bool = False  # Force new workflow even if one exists
+    capabilities: List[str] = Field(default_factory=list)  # Client capabilities for resolution selection
 
     @model_validator(mode='after')
     def check_workflow_source(self) -> 'StartWorkflowRequest':
@@ -206,6 +207,9 @@ class ResumeWorkflowRequest(BaseModel):
 
     # AI configuration override
     ai_config: Optional[Dict[str, Any]] = None
+
+    # Client capabilities for resolution selection
+    capabilities: List[str] = Field(default_factory=list)
 
 
 # =============================================================================

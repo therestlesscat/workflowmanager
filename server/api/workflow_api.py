@@ -345,7 +345,8 @@ async def start_workflow(
         source_type=source_type,
         user_id=user_id,
         ai_config=ai_config,
-        force_new=request.force_new
+        force_new=request.force_new,
+        capabilities=request.capabilities
     )
 
     elapsed_ms = (time.time() - start_time) * 1000
@@ -412,7 +413,8 @@ async def confirm_workflow_start(
         source_type=source_type,
         user_id=user_id,
         ai_config=ai_config,
-        force_new=request.force_new  # Use client's preference
+        force_new=request.force_new,  # Use client's preference
+        capabilities=request.capabilities
     )
 
     elapsed_ms = (time.time() - start_time) * 1000
@@ -1132,8 +1134,21 @@ async def resume_workflow(
             # Same version, no confirmation needed - continue with resume
             logger.info(f"[RESUME] No version change, continuing with resume")
 
-        # Use stored workflow for remaining logic
+        # Check for active resolution and use its flattened workflow
         resolved_workflow = stored_workflow
+
+        active_run_res = db.get_active_run_resolution(workflow_run_id)
+        if active_run_res:
+            # Use the flattened workflow from the active resolution
+            resolution = db.get_workflow_resolution(active_run_res.get("workflow_resolution_id"))
+            if resolution:
+                flattened_version_id = resolution.get("resolved_workflow_version_id")
+                if flattened_version_id:
+                    flattened_workflow = db.get_resolved_workflow(flattened_version_id)
+                    if flattened_workflow:
+                        resolved_workflow = flattened_workflow
+                        logger.info(f"[RESUME] Using flattened workflow from resolution: {resolution.get('selected_paths', {})}")
+
         steps = resolved_workflow.get("steps", [])
 
         # 6. Get current position
@@ -1253,7 +1268,8 @@ async def confirm_resume_with_update(
             content_hash=new_hash,
             source_type=source_type,
             user_id=user_id,
-            ai_config=ai_config
+            ai_config=ai_config,
+            capabilities=request.capabilities
         )
 
         logger.info(f"[RESUME CONFIRM] Updated workflow {workflow_run_id} with new version")
