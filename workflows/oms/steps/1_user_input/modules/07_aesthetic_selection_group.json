@@ -1,0 +1,271 @@
+{
+  "module_id": "pipeline.execution_groups",
+  "name": "aesthetic_selection_group",
+  "groups": [
+    {
+      "name": "webui_path",
+      "requires": [
+        {"capability": "form_input", "priority": 10}
+      ],
+      "modules": [
+        {
+          "module_id": "user.form",
+          "inputs": {
+            "prompt": "Select Core Aesthetics and specify count for each",
+            "data": {
+              "$ref": "../core_aesthetics.json",
+              "type": "json"
+            },
+            "schema": {
+              "$ref": "../schemas/aesthetic_form_schema.json",
+              "type": "json"
+            },
+            "form_type": "table"
+          },
+          "outputs_to_state": {
+            "form_data": "aesthetic_form_data"
+          },
+          "name": "get_aesthetic_form"
+        },
+        {
+          "module_id": "transform.reshape",
+          "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "source": {"resolver": "server"},
+                "context_vars": {"resolver": "server"}
+              }
+            },
+            "source": "{{ state.aesthetic_form_data }}",
+            "context_vars": {
+              "aesthetics": {
+                "$ref": "../core_aesthetics.json",
+                "type": "json"
+              }
+            },
+            "template": {
+              "_for_each": "$item",
+              "_output": {
+                "aesthetic": "{{ aesthetics[$index] }}",
+                "mode": "{{ 'with_person' if $item.mode == 'w' else ('without_person' if $item.mode == 'q' else 'both') }}",
+                "with_count": "{{ ($item.count // 2 + $item.count % 2) if $item.mode == 'e' else ($item.count if $item.mode == 'w' else 0) }}",
+                "without_count": "{{ $item.count // 2 if $item.mode == 'e' else ($item.count if $item.mode == 'q' else 0) }}",
+                "total_count": "{{ $item.count }}",
+                "person_mode": "{{ $item.mode }}",
+                "_include": "{{ $item.count > 0 }}"
+              }
+            }
+          },
+          "outputs_to_state": {
+            "result": "_aesthetic_selections_unfiltered"
+          },
+          "name": "reshape_form_data"
+        },
+        {
+          "module_id": "transform.extract",
+          "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "filtered": {"resolver": "server"},
+                "total": {"resolver": "server"}
+              }
+            },
+            "filtered": "{{ state._aesthetic_selections_unfiltered | selectattr('_include') | list }}",
+            "total": "{{ state._aesthetic_selections_unfiltered | sum(attribute='total_count') }}"
+          },
+          "outputs_to_state": {
+            "filtered": "aesthetic_selections",
+            "total": "total_concepts_required"
+          },
+          "name": "filter_and_sum"
+        },
+        {
+          "module_id": "io.write_state",
+          "inputs": {
+            "values": {
+              "aesthetic_selection_valid": true,
+              "aesthetic_selection_errors": []
+            }
+          },
+          "name": "set_valid_state"
+        },
+        {
+          "module_id": "transform.render_template_array",
+          "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "items": {"resolver": "server"}
+              }
+            },
+            "items": "{{ state.aesthetic_selections }}",
+            "template": {
+              "$ref": "../prompts/core_aesthetic_prompt_template.txt",
+              "type": "raw"
+            },
+            "item_variable": "item",
+            "separator": "\n\n"
+          },
+          "outputs_to_state": {
+            "rendered": "aesthetic_prompt_sections"
+          },
+          "name": "render_aesthetic_sections"
+        }
+      ]
+    },
+    {
+      "name": "tui_path",
+      "requires": [],
+      "modules": [
+        {
+          "module_id": "user.text_input",
+          "inputs": {
+            "prompt": "Select Core Aesthetics:\n  1. Futuristic     - Forward-looking, technology-driven environments\n  2. Mystical       - Ethereal, dreamlike realms beyond physics\n  3. Real World     - Grounded, recognizable Earth contexts\n  4. Nature         - Big landscapes and elemental forces\n  5. Cozy/Warmth    - Soft, comforting spaces\n  6. Minimal/Zen    - Silence, clarity through simplicity\n  7. Symbolic       - Visual metaphors for transformation\n  8. Retro/Analog   - Nostalgia-driven grit and craft\n\nFormat: {number}[q/w/e]{count}  (w=with person, q=quiet/none, e=either)\nExample: '1w2 5e4' = 2 Futuristic w/person + 4 Cozy (2 with, 2 without)\n\nEnter selection",
+            "allow_empty": false,
+            "validation_pattern": "\\d+[qweQWE]\\d+",
+            "validation_separator": "[,\\s]+",
+            "validation_separator_is_regex": true,
+            "validation_error": "Invalid format. Use {number}[q/w/e]{count} (e.g., '1w2 5e4')."
+          },
+          "outputs_to_state": {
+            "value": "aesthetic_selection_raw"
+          },
+          "retryable": {
+            "options": [
+              {
+                "mode": "retry",
+                "target_module": "get_aesthetic_selection"
+              }
+            ]
+          },
+          "name": "get_aesthetic_selection"
+        },
+        {
+          "module_id": "transform.parse_pattern",
+          "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "input": {"resolver": "server"}
+              }
+            },
+            "input": "{{ state.aesthetic_selection_raw }}",
+            "pattern": {
+              "regex": "(?P<index>\\d+)(?P<mode>[qweQWE])(?P<count>\\d+)",
+              "separator": "[,\\s]+",
+              "separator_is_regex": true,
+              "trim": true
+            },
+            "field_types": {
+              "index": "int",
+              "count": "int"
+            },
+            "lookups": {
+              "index": {
+                "source": {
+                  "$ref": "../core_aesthetics.json",
+                  "type": "json"
+                },
+                "match_by_position": true,
+                "position_offset": -1,
+                "output_field": "aesthetic"
+              }
+            },
+            "mappings": {
+              "mode": {
+                "w": "with_person",
+                "W": "with_person",
+                "q": "without_person",
+                "Q": "without_person",
+                "e": "both",
+                "E": "both"
+              }
+            },
+            "computed": [
+              {
+                "field": "with_count",
+                "expression": "ceil(count / 2) if mode == 'both' else (count if mode == 'with_person' else 0)"
+              },
+              {
+                "field": "without_count",
+                "expression": "floor(count / 2) if mode == 'both' else (count if mode == 'without_person' else 0)"
+              },
+              {
+                "field": "total_count",
+                "expression": "count"
+              },
+              {
+                "field": "person_mode",
+                "expression": "mode"
+              }
+            ],
+            "validation": {
+              "index": {
+                "min": 1,
+                "max": 8
+              },
+              "count": {
+                "min": 1,
+                "max": 10
+              }
+            },
+            "sum_field": "count"
+          },
+          "outputs_to_state": {
+            "items": "aesthetic_selections",
+            "total": "total_concepts_required",
+            "valid": "aesthetic_selection_valid",
+            "errors": "aesthetic_selection_errors"
+          },
+          "name": "parse_aesthetic_selection"
+        },
+        {
+          "module_id": "transform.render_template_array",
+          "inputs": {
+            "resolver_schema": {
+              "type": "object",
+              "properties": {
+                "items": {"resolver": "server"}
+              }
+            },
+            "items": "{{ state.aesthetic_selections }}",
+            "template": {
+              "$ref": "../prompts/core_aesthetic_prompt_template.txt",
+              "type": "raw"
+            },
+            "item_variable": "item",
+            "separator": "\n\n"
+          },
+          "outputs_to_state": {
+            "rendered": "aesthetic_prompt_sections"
+          },
+          "name": "render_aesthetic_sections"
+        }
+      ]
+    }
+  ],
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "aesthetic_selections": {
+        "type": "array",
+        "description": "List of selected aesthetics with counts and modes"
+      },
+      "total_concepts_required": {
+        "type": "integer",
+        "description": "Total number of concepts to generate"
+      },
+      "aesthetic_selection_valid": {
+        "type": "boolean",
+        "description": "Whether the selection is valid"
+      },
+      "aesthetic_prompt_sections": {
+        "type": "string",
+        "description": "Rendered prompt sections for LLM"
+      }
+    },
+    "required": ["aesthetic_selections", "total_concepts_required", "aesthetic_prompt_sections"]
+  }
+}

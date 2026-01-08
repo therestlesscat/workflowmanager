@@ -3,7 +3,7 @@
   "inputs": {
     "prompt": "Select the theme for your content",
     "schema": {
-      "$ref": "schemas/theme_display_schema.json",
+      "$ref": "../schemas/theme_display_schema.json",
       "type": "json"
     },
     "mode": "select",

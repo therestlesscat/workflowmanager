@@ -3,7 +3,7 @@
   "inputs": {
     "prompt": "Select visual style",
     "schema": {
-      "$ref": "schemas/visual_style_display_schema.json",
+      "$ref": "../schemas/visual_style_display_schema.json",
       "type": "json"
     },
     "mode": "select",

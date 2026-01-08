@@ -439,6 +439,75 @@ If cross-version state compatibility becomes necessary:
 
 ---
 
+## 7. WorkflowResolver Path Traversal Security Risk
+
+**Date Identified:** 2026-01-07
+**Severity:** Critical
+**Status:** Open
+
+### Problem
+
+The `WorkflowResolver` in `server/engine/workflow_resolver.py` resolves `$ref` paths relative to the current file's directory. While the `_normalize_path()` method handles `..` segments, there is no explicit sandboxing to prevent path traversal attacks.
+
+An attacker who can upload a malicious workflow zip could potentially craft `$ref` paths like:
+```json
+{"$ref": "../../../../../../etc/passwd", "type": "text"}
+```
+
+If the path normalization or virtual filesystem lookup has any edge cases, this could:
+1. Access files outside the workflow directory on the server filesystem
+2. Leak sensitive system files or configuration
+3. Include malicious content in workflow definitions
+
+### Current Mitigations
+
+1. `virtual_fs` is an in-memory dict from the extracted zip - paths should only exist within the zip
+2. `_normalize_path()` collapses `..` segments but doesn't enforce boundaries
+3. No explicit check that resolved paths stay within workflow root
+
+### Impact
+
+1. **Potential data exfiltration**: Malicious workflows could read server files
+2. **Trust boundary violation**: Workflow authors shouldn't access server filesystem
+3. **Supply chain risk**: If workflow zips are shared, a compromised zip could attack the server
+
+### Files Affected
+
+- `server/engine/workflow_resolver.py` - `_resolve_ref()` method (lines 117-202)
+- `server/engine/workflow_resolver.py` - `_normalize_path()` method (lines 204-229)
+
+### Suggested Fix
+
+1. **Add explicit path sandboxing**:
+```python
+def _resolve_ref(self, ref_node, base_dir):
+    # ... existing code ...
+
+    # SECURITY: Ensure resolved path doesn't escape workflow root
+    normalized = self._normalize_path(full_path)
+    if normalized.startswith('..') or normalized.startswith('/'):
+        raise ValueError(f"Path traversal attempt detected: {ref_path}")
+
+    # Additional check: verify path is in virtual_fs (already provides some protection)
+    if normalized not in self.virtual_fs:
+        raise FileNotFoundError(...)
+```
+
+2. **Add path boundary validation**:
+```python
+def _is_safe_path(self, path: str, root: str = "") -> bool:
+    """Verify path doesn't escape the root directory."""
+    # Resolve to absolute within virtual root
+    # Check no components are '..'
+    # Check path starts with root prefix
+```
+
+3. **Audit test coverage**: Add security-focused tests for path traversal attempts
+
+4. **Consider allowlist**: Only allow $ref to specific file types (.json, .txt, .j2)
+
+---
+
 ## Template for New Issues
 
 ```markdown

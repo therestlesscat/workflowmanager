@@ -3,7 +3,7 @@
   "inputs": {
     "prompt": "Select brightness level",
     "schema": {
-      "$ref": "schemas/brightness_display_schema.json",
+      "$ref": "../schemas/brightness_display_schema.json",
       "type": "json"
     },
     "mode": "select",

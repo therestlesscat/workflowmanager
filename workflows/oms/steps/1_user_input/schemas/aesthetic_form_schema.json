@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "display": "title"
+    },
+    "description": {
+      "type": "string",
+      "display": "description"
+    },
+    "category_group": {
+      "type": "string",
+      "display": "badge"
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "title": "Count",
+        "minimum": 0,
+        "maximum": 10,
+        "default": 0,
+        "input_type": "counter"
+      },
+      "mode": {
+        "type": "string",
+        "title": "Mode",
+        "enum": ["w", "q", "e"],
+        "enum_labels": {
+          "w": "With person",
+          "q": "Without person",
+          "e": "Either"
+        },
+        "default": "e"
+      }
+    },
+    "required": ["count", "mode"]
+  }
+}

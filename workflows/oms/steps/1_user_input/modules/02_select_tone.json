@@ -4,7 +4,7 @@
     "prompt": "Select the emotional tone(s) for your video (you can select multiple)",
     "multi_select": true,
     "schema": {
-      "$ref": "schemas/tone_display_schema.json",
+      "$ref": "../schemas/tone_display_schema.json",
       "type": "json"
     },
     "mode": "select",

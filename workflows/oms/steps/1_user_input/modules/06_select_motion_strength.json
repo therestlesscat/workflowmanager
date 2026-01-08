@@ -3,7 +3,7 @@
   "inputs": {
     "prompt": "Select motion strength",
     "schema": {
-      "$ref": "schemas/motion_strength_display_schema.json",
+      "$ref": "../schemas/motion_strength_display_schema.json",
       "type": "json"
     },
     "mode": "select",
