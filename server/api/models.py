@@ -30,6 +30,7 @@ class ApiInteractionType(str, Enum):
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
     FILE_DOWNLOAD = "file_download"
+    FORM_INPUT = "form_input"
     # Workflow-level interactions (handled by workflow manager, not modules)
     RESUME_CHOICE = "resume_choice"
     RETRY_OPTIONS = "retry_options"
@@ -94,6 +95,11 @@ class ApiInteractionRequest(BaseModel):
     file_name: str = ""
     file_content_type: str = "text"
     file_destination: str = "root"
+
+    # For FORM_INPUT
+    form_schema: Dict[str, Any] = Field(default_factory=dict)
+    form_type: str = ""
+    form_defaults: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class WorkflowProgress(BaseModel):
@@ -172,6 +178,8 @@ class InteractionResponseData(BaseModel):
     file_written: bool = False
     file_path: str = ""
     file_error: str = ""
+    # FORM_INPUT response fields
+    form_data: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class RespondRequest(BaseModel):
