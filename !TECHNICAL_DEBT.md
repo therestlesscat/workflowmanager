@@ -508,6 +508,53 @@ def _is_safe_path(self, path: str, root: str = "") -> bool:
 
 ---
 
+## 8. WebUI Schema Type Fragmentation
+
+**Date Identified:** 2026-01-08
+**Severity:** Medium
+**Status:** Open
+
+### Problem
+
+The WebUI has multiple schema type definitions that are similar but not unified:
+
+1. `SchemaProperty` in `schema-interaction/types.ts` - Used for display schemas
+2. `InputPropertySchema` in `form-input.tsx` - Used for form input schemas
+3. Various inline type casts throughout components
+
+These types have overlapping but incompatible fields:
+- `SchemaProperty.type` doesn't include `"integer"`
+- `InputPropertySchema` duplicates many fields from `SchemaProperty`
+- Schema extraction uses inconsistent patterns (`display_data.schema`, `form_schema`, etc.)
+
+### Impact
+
+1. **Code duplication**: Similar interfaces defined in multiple places
+2. **Type incompatibility**: Can't easily share schema data between components
+3. **Maintenance burden**: Changes to schema structure require updates in multiple places
+4. **Confusing API**: Server sends both `form_schema` and `display_data.schema.input_schema`
+
+### Files Affected
+
+- `webui/src/components/workflow/interactions/schema-interaction/types.ts` - `SchemaProperty`
+- `webui/src/components/workflow/interactions/form-input.tsx` - `InputPropertySchema`
+- `server/modules/user/form.py` - Sends redundant `form_schema`
+
+### Suggested Fix
+
+1. **Unify schema types**: Create a comprehensive `SchemaProperty` that includes all JSON Schema fields:
+   - Add `"integer"` to type union
+   - Add `title`, `minimum`, `maximum`, `enumLabels`, etc.
+   - Add `input_schema` as nested property type
+
+2. **Standardize extraction pattern**: All components should extract schema from `display_data.schema`
+
+3. **Remove redundancy**: Server should not send both `form_schema` and `display_data.schema.input_schema`
+
+4. **Consider shared types**: Create `@/lib/schema-types.ts` for schema interfaces used across components
+
+---
+
 ## Template for New Issues
 
 ```markdown

@@ -22,6 +22,7 @@ import type {
   StartWorkflowRequest,
   VersionDiff,
 } from "@/lib/types";
+import { WEBUI_CAPABILITIES } from "@/lib/capabilities";
 
 export interface VersionConfirmationState {
   pending: boolean;
@@ -228,12 +229,18 @@ export function useWorkflowExecution() {
       actions.reset();
       setVersionConfirmation({ pending: false });
 
+      // Add WebUI capabilities to request
+      const requestWithCapabilities = {
+        ...request,
+        capabilities: WEBUI_CAPABILITIES,
+      };
+
       try {
         const response = await fetch(`${API_URL}/workflow/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify(request),
+          body: JSON.stringify(requestWithCapabilities),
         });
 
         if (!response.ok) {
@@ -290,12 +297,18 @@ export function useWorkflowExecution() {
     const request = versionConfirmation.request;
     setVersionConfirmation({ pending: false });
 
+    // Add WebUI capabilities to request
+    const requestWithCapabilities = {
+      ...request,
+      capabilities: WEBUI_CAPABILITIES,
+    };
+
     try {
       const response = await fetch(`${API_URL}/workflow/start/confirm`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(request),
+        body: JSON.stringify(requestWithCapabilities),
       });
 
       if (!response.ok) {
@@ -544,6 +557,7 @@ export function useWorkflowExecution() {
           body: JSON.stringify({
             workflow_content: workflowContent,
             workflow_entry_point: entryPoint,
+            capabilities: WEBUI_CAPABILITIES,
           }),
         });
 
@@ -612,6 +626,7 @@ export function useWorkflowExecution() {
           body: JSON.stringify({
             workflow_content: resumeContent,
             workflow_entry_point: resumeEntryPoint,
+            capabilities: WEBUI_CAPABILITIES,
           }),
         });
 

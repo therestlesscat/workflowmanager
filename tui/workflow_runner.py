@@ -23,6 +23,7 @@ from contracts import (
     SelectOption,
     EventType,
 )
+from contracts.capabilities import TUI_CAPABILITIES
 from .colors import Colors
 from .file_manager import FileManager, set_file_manager
 
@@ -1092,7 +1093,8 @@ def run_workflow_http(
             "workflow_content": workflow_content,
             "workflow_entry_point": entry_point,
             "ai_config": ai_config,
-            "force_new": force_new
+            "force_new": force_new,
+            "capabilities": TUI_CAPABILITIES,
         }
 
         # Track time since last user response (starts from workflow start)

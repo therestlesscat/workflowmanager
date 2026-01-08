@@ -5,7 +5,7 @@
     {
       "name": "webui_path",
       "requires": [
-        {"capability": "form_input", "priority": 10}
+        {"capability": "user.form", "priority": 100}
       ],
       "modules": [
         {

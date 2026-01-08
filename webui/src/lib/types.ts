@@ -133,6 +133,7 @@ export interface StartWorkflowRequest {
     anthropic_api_key?: string;
   };
   force_new?: boolean;
+  capabilities?: string[];
 }
 
 export interface InteractionResponseData {

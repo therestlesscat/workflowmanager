@@ -8,7 +8,7 @@
  * Returns form_data as an array of input values, one per data item.
  */
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,30 +21,29 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useInteraction } from "@/lib/interaction-context";
-import { SchemaRenderer } from "@/components/workflow/schema-renderer";
+import { SchemaRenderer } from "@/components/workflow/interactions/schema-interaction/SchemaRenderer";
+import type { SchemaProperty } from "@/components/workflow/interactions/schema-interaction/types";
 
 // =============================================================================
 // Types
 // =============================================================================
 
-interface InputSchema {
-  type: "object";
-  properties?: Record<string, PropertySchema>;
-  required?: string[];
-}
-
-interface PropertySchema {
-  type: "string" | "number" | "integer" | "boolean";
+// Property schema for form inputs
+interface InputPropertySchema {
+  type?: "string" | "number" | "integer" | "boolean" | "object" | "array";
   title?: string;
   description?: string;
+  display?: boolean | string;
   default?: unknown;
   enum?: string[];
   enumLabels?: Record<string, string>;
   minimum?: number;
   maximum?: number;
   multiline?: boolean;
-  // Display hint for how to render the input
-  display?: "slider" | "input" | "select" | "textarea" | "checkbox";
+  required?: string[];
+  properties?: Record<string, InputPropertySchema>;
+  // Display hint for input rendering
+  input_type?: "slider" | "stepper" | "input" | "select" | "textarea" | "checkbox" | "toggle_group";
 }
 
 // =============================================================================
@@ -54,14 +53,14 @@ interface PropertySchema {
 export function FormInput() {
   const { request, disabled, updateProvider } = useInteraction();
 
-  // Extract data from display_data
+  // Extract data and schema from display_data (standard pattern)
   const displayData = request.display_data || {};
   const data = (displayData.data || []) as Record<string, unknown>[];
-  const schema = (displayData.schema || {}) as Record<string, unknown>;
+  const schema = (displayData.schema || { type: "object" }) as SchemaProperty;
 
-  // Input schema from form_schema
-  const inputSchema = (request.form_schema || {}) as InputSchema;
-  const inputProperties = inputSchema.properties || {};
+  // Input schema is nested inside schema.input_schema
+  const inputSchema = ((schema as Record<string, unknown>).input_schema || { type: "object", properties: {} }) as InputPropertySchema;
+  const inputProperties = (inputSchema.properties || {}) as Record<string, InputPropertySchema>;
   const inputPropertyKeys = Object.keys(inputProperties);
 
   // Defaults from form_defaults (array, one per item)
@@ -195,7 +194,7 @@ export function FormInput() {
 // =============================================================================
 
 interface FormFieldProps {
-  property: PropertySchema;
+  property: InputPropertySchema;
   value: unknown;
   onChange: (value: unknown) => void;
   disabled: boolean;
@@ -217,7 +216,7 @@ function FormField({ property, value, onChange, disabled }: FormFieldProps) {
           <SelectValue placeholder="Select..." />
         </SelectTrigger>
         <SelectContent>
-          {property.enum.map((option) => (
+          {property.enum.map((option: string) => (
             <SelectItem key={option} value={option}>
               {property.enumLabels?.[option] || option}
             </SelectItem>
@@ -314,7 +313,7 @@ function FormField({ property, value, onChange, disabled }: FormFieldProps) {
 // Helpers
 // =============================================================================
 
-function inferDisplayType(property: PropertySchema): string {
+function inferDisplayType(property: InputPropertySchema): string {
   // If has min/max and is number, suggest slider
   if (
     property.type === "number" &&
