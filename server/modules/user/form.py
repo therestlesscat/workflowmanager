@@ -16,7 +16,14 @@ The input_schema is embedded within the schema object, allowing input fields
 to be added to any schema definition. This makes the pattern reusable across
 different interaction types.
 
-Clients render the table and return form_data as an array matching the data indices.
+Output is enriched with _item and _index for each entry:
+- _item: The original data object from the input data array
+- _index: The position in the original data array
+
+Validation is NOT done here - that's io.validate's responsibility.
+Client-side validation uses input_schema directly with Ajv.
+
+See: issues/2026_01_08_form_output_format/r5.md for design details.
 """
 
 import uuid6
@@ -38,7 +45,10 @@ class FormModule(InteractiveModule):
         - form_type: Form type identifier for client-side rendering hints
 
     Outputs:
-        - form_data: Array of input values, one dict per item (indexed by data position)
+        - form_data: Array of enriched items, each containing:
+            - _item: Original data object
+            - _index: Position in data array
+            - ...user input fields from form
 
     Example:
         data: [
@@ -55,26 +65,15 @@ class FormModule(InteractiveModule):
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "weight": {
-                        "type": "number",
-                        "title": "Weight",
-                        "minimum": 0,
-                        "maximum": 100,
-                        "default": 50
-                    },
-                    "mode": {
-                        "type": "string",
-                        "title": "Mode",
-                        "enum": ["a", "b", "c"],
-                        "default": "a"
-                    }
+                    "weight": {"type": "number", "default": 50},
+                    "mode": {"type": "string", "enum": ["a", "b", "c"], "default": "a"}
                 }
             }
         }
 
         Output form_data: [
-            {"weight": 75, "mode": "a"},
-            {"weight": 25, "mode": "b"}
+            {"_item": {"name": "Abstract Art", "style": "modern"}, "_index": 0, "weight": 75, "mode": "a"},
+            {"_item": {"name": "Impressionism", "style": "classic"}, "_index": 1, "weight": 25, "mode": "b"}
         ]
     """
 
@@ -119,7 +118,7 @@ class FormModule(InteractiveModule):
             ModuleOutput(
                 name="form_data",
                 type="array",
-                description="Array of input values, one dict per item"
+                description="Array of enriched items with _item, _index, and user input fields"
             )
         ]
 
@@ -183,8 +182,13 @@ class FormModule(InteractiveModule):
         context,
         response: InteractionResponse
     ) -> Dict[str, Any]:
-        """Process form response."""
-        # Handle cancellation
+        """
+        Process form response.
+
+        Responsibility: Enrich form_data with _item and _index.
+        Does NOT validate - that's io.validate's job at group exit,
+        and client-side validation uses input_schema with Ajv.
+        """
         if response.cancelled:
             raise ModuleExecutionError(
                 self.module_id,
@@ -192,51 +196,26 @@ class FormModule(InteractiveModule):
                 None
             )
 
-        # Get form data from response
         form_data = response.form_data
+        data = inputs.get('data', [])
 
-        # Ensure form_data is a list
+        # Normalize form_data to list
         if isinstance(form_data, dict):
-            # If it's a dict, it might be keyed by index - convert to list
-            data = inputs.get('data', [])
+            # Dict keyed by index (e.g., {"0": {...}, "1": {...}}) - convert to list
             form_data = [form_data.get(str(i), {}) for i in range(len(data))]
         elif not isinstance(form_data, list):
             form_data = []
 
-        # Validate each item against input_schema (nested in schema)
-        schema = inputs.get('schema', {})
-        input_schema = schema.get('input_schema', {})
-        if input_schema:
-            for i, item_data in enumerate(form_data):
-                self._validate_item(item_data, input_schema, i, context)
+        # Enrich each item with _item and _index
+        enriched = []
+        for i, item_data in enumerate(form_data):
+            enriched.append({
+                "_item": data[i] if i < len(data) else None,
+                "_index": i,
+                **item_data
+            })
 
         if hasattr(context, 'logger'):
-            context.logger.debug(f"Form submitted with {len(form_data)} items")
+            context.logger.debug(f"Form submitted with {len(enriched)} items")
 
-        return {
-            "form_data": form_data
-        }
-
-    def _validate_item(
-        self,
-        item_data: Dict[str, Any],
-        input_schema: Dict[str, Any],
-        index: int,
-        context
-    ) -> None:
-        """Validate a single item's form data against input_schema."""
-        required = input_schema.get('required', [])
-        properties = input_schema.get('properties', {})
-
-        missing = []
-        for field in required:
-            if field not in item_data or item_data[field] is None:
-                field_title = properties.get(field, {}).get('title', field)
-                missing.append(field_title)
-
-        if missing:
-            raise ModuleExecutionError(
-                self.module_id,
-                f"Item {index + 1}: Missing required fields: {', '.join(missing)}",
-                None
-            )
+        return {"form_data": enriched}

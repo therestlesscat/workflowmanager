@@ -28,39 +28,59 @@
           "name": "get_aesthetic_form"
         },
         {
-          "module_id": "transform.reshape",
+          "module_id": "transform.query",
           "inputs": {
             "resolver_schema": {
               "type": "object",
               "properties": {
-                "source": {"resolver": "server"},
-                "context_vars": {"resolver": "server"}
+                "data": {"resolver": "server"}
               }
             },
-            "source": "{{ state.aesthetic_form_data }}",
-            "context_vars": {
-              "aesthetics": {
-                "$ref": "../core_aesthetics.json",
-                "type": "json"
+            "data": "{{ state.aesthetic_form_data }}",
+            "pipeline": [
+              {"$match": {"count": {"$gt": 0}}},
+              {
+                "$project": {
+                  "_id": 0,
+                  "aesthetic": "$_item",
+                  "mode": {
+                    "$switch": {
+                      "branches": [
+                        {"case": {"$eq": ["$mode", "w"]}, "then": "with_person"},
+                        {"case": {"$eq": ["$mode", "q"]}, "then": "without_person"},
+                        {"case": {"$eq": ["$mode", "e"]}, "then": "both"}
+                      ],
+                      "default": "$mode"
+                    }
+                  },
+                  "with_count": {
+                    "$switch": {
+                      "branches": [
+                        {"case": {"$eq": ["$mode", "e"]}, "then": {"$ceil": {"$divide": ["$count", 2]}}},
+                        {"case": {"$eq": ["$mode", "w"]}, "then": "$count"}
+                      ],
+                      "default": 0
+                    }
+                  },
+                  "without_count": {
+                    "$switch": {
+                      "branches": [
+                        {"case": {"$eq": ["$mode", "e"]}, "then": {"$floor": {"$divide": ["$count", 2]}}},
+                        {"case": {"$eq": ["$mode", "q"]}, "then": "$count"}
+                      ],
+                      "default": 0
+                    }
+                  },
+                  "total_count": "$count",
+                  "person_mode": "$mode"
+                }
               }
-            },
-            "template": {
-              "_for_each": "$item",
-              "_output": {
-                "aesthetic": "{{ aesthetics[$index] }}",
-                "mode": "{{ 'with_person' if $item.mode == 'w' else ('without_person' if $item.mode == 'q' else 'both') }}",
-                "with_count": "{{ ($item.count // 2 + $item.count % 2) if $item.mode == 'e' else ($item.count if $item.mode == 'w' else 0) }}",
-                "without_count": "{{ $item.count // 2 if $item.mode == 'e' else ($item.count if $item.mode == 'q' else 0) }}",
-                "total_count": "{{ $item.count }}",
-                "person_mode": "{{ $item.mode }}",
-                "_include": "{{ $item.count > 0 }}"
-              }
-            }
+            ]
           },
           "outputs_to_state": {
-            "result": "_aesthetic_selections_unfiltered"
+            "result": "aesthetic_selections"
           },
-          "name": "reshape_form_data"
+          "name": "query_aesthetic_selections"
         },
         {
           "module_id": "transform.extract",
@@ -68,50 +88,15 @@
             "resolver_schema": {
               "type": "object",
               "properties": {
-                "filtered": {"resolver": "server"},
                 "total": {"resolver": "server"}
               }
             },
-            "filtered": "{{ state._aesthetic_selections_unfiltered | selectattr('_include') | list }}",
-            "total": "{{ state._aesthetic_selections_unfiltered | sum(attribute='total_count') }}"
+            "total": "{{ state.aesthetic_selections | sum(attribute='total_count') }}"
           },
           "outputs_to_state": {
-            "filtered": "aesthetic_selections",
             "total": "total_concepts_required"
           },
-          "name": "filter_and_sum"
-        },
-        {
-          "module_id": "io.write_state",
-          "inputs": {
-            "values": {
-              "aesthetic_selection_valid": true,
-              "aesthetic_selection_errors": []
-            }
-          },
-          "name": "set_valid_state"
-        },
-        {
-          "module_id": "transform.render_template_array",
-          "inputs": {
-            "resolver_schema": {
-              "type": "object",
-              "properties": {
-                "items": {"resolver": "server"}
-              }
-            },
-            "items": "{{ state.aesthetic_selections }}",
-            "template": {
-              "$ref": "../prompts/core_aesthetic_prompt_template.txt",
-              "type": "raw"
-            },
-            "item_variable": "item",
-            "separator": "\n\n"
-          },
-          "outputs_to_state": {
-            "rendered": "aesthetic_prompt_sections"
-          },
-          "name": "render_aesthetic_sections"
+          "name": "sum_total_concepts"
         }
       ]
     },
@@ -220,28 +205,6 @@
             "errors": "aesthetic_selection_errors"
           },
           "name": "parse_aesthetic_selection"
-        },
-        {
-          "module_id": "transform.render_template_array",
-          "inputs": {
-            "resolver_schema": {
-              "type": "object",
-              "properties": {
-                "items": {"resolver": "server"}
-              }
-            },
-            "items": "{{ state.aesthetic_selections }}",
-            "template": {
-              "$ref": "../prompts/core_aesthetic_prompt_template.txt",
-              "type": "raw"
-            },
-            "item_variable": "item",
-            "separator": "\n\n"
-          },
-          "outputs_to_state": {
-            "rendered": "aesthetic_prompt_sections"
-          },
-          "name": "render_aesthetic_sections"
         }
       ]
     }
@@ -259,13 +222,9 @@
       },
       "aesthetic_selection_valid": {
         "type": "boolean",
-        "description": "Whether the selection is valid"
-      },
-      "aesthetic_prompt_sections": {
-        "type": "string",
-        "description": "Rendered prompt sections for LLM"
+        "description": "Whether the selection is valid (tui_path only)"
       }
     },
-    "required": ["aesthetic_selections", "total_concepts_required", "aesthetic_prompt_sections"]
+    "required": ["aesthetic_selections", "total_concepts_required"]
   }
 }

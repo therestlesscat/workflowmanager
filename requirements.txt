@@ -37,3 +37,6 @@ colorlog>=6.7.0
 simpleeval>=0.9.13
 uuid6>=2025.0.0
 jsonschema>=4.0.0
+
+# === Data Processing ===
+mongomock>=4.1.0

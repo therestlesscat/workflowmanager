@@ -82,6 +82,28 @@
       "type": "json"
     },
     {
+      "module_id": "transform.render_template_array",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "items": {"resolver": "server"}
+          }
+        },
+        "items": "{{ state.aesthetic_selections }}",
+        "template": {
+          "$ref": "prompts/core_aesthetic_prompt_template.txt",
+          "type": "raw"
+        },
+        "item_variable": "item",
+        "separator": "\n\n"
+      },
+      "outputs_to_state": {
+        "rendered": "aesthetic_prompt_sections"
+      },
+      "name": "render_aesthetic_sections"
+    },
+    {
       "module_id": "user.pause",
       "inputs": {
         "resolver_schema": {
