@@ -2303,7 +2303,7 @@ class DatabaseProvider(
         """
         Select the best matching resolution for given client capabilities.
 
-        Uses priority-based scoring:
+        Uses MongoDB aggregation for priority-based scoring:
         1. Filter resolutions where ALL required capabilities are present
         2. Compute score as sum of priority values
         3. Return resolution with highest score
@@ -2316,34 +2316,57 @@ class DatabaseProvider(
         Returns:
             Best matching resolution document with computed_score, or None
         """
-        resolutions = self.get_workflow_resolutions_for_template(
-            workflow_template_id,
-            source_workflow_version_id
-        )
+        pipeline = [
+            # Match by template and source version
+            {
+                "$match": {
+                    "workflow_template_id": workflow_template_id,
+                    "source_workflow_version_id": source_workflow_version_id
+                }
+            },
+            # Filter where all required capabilities are in client_capabilities
+            # Extract capability strings from requires array and check subset
+            {
+                "$match": {
+                    "$expr": {
+                        "$setIsSubset": [
+                            {
+                                "$map": {
+                                    "input": {"$ifNull": ["$requires", []]},
+                                    "as": "req",
+                                    "in": "$$req.capability"
+                                }
+                            },
+                            client_capabilities
+                        ]
+                    }
+                }
+            },
+            # Compute score as sum of priorities
+            {
+                "$addFields": {
+                    "computed_score": {
+                        "$reduce": {
+                            "input": {"$ifNull": ["$requires", []]},
+                            "initialValue": 0,
+                            "in": {
+                                "$add": [
+                                    "$$value",
+                                    {"$ifNull": ["$$this.priority", 0]}
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            # Sort by score descending
+            {"$sort": {"computed_score": -1}},
+            # Return only the top result
+            {"$limit": 1}
+        ]
 
-        if not resolutions:
-            return None
-
-        client_set = set(client_capabilities)
-        matching = []
-
-        for resolution in resolutions:
-            requires = resolution.get("requires", [])
-            required_caps = {r["capability"] for r in requires}
-
-            # Check if all required capabilities are present
-            if required_caps.issubset(client_set):
-                # Compute score
-                score = sum(r.get("priority", 0) for r in requires)
-                resolution["computed_score"] = score
-                matching.append(resolution)
-
-        if not matching:
-            return None
-
-        # Sort by score descending, return highest
-        matching.sort(key=lambda r: r["computed_score"], reverse=True)
-        return matching[0]
+        results = list(self.workflow_resolutions.aggregate(pipeline))
+        return results[0] if results else None
 
     def close(self):
         """Close database connection"""
