@@ -20,6 +20,7 @@ class InteractionType(Enum):
     REVIEW_GROUPED = "review_grouped"
     FILE_INPUT = "file_input"
     FILE_DOWNLOAD = "file_download"  # Server sends file content for TUI to write
+    FORM_INPUT = "form_input"  # Schema-driven form for structured input
     # Workflow-level interactions (handled by workflow manager, not modules)
     RESUME_CHOICE = "resume_choice"
     RETRY_OPTIONS = "retry_options"
@@ -83,6 +84,11 @@ class InteractionRequest:
     file_content_type: str = "text"  # "json" or "text"
     file_destination: str = "root"  # "root" (project folder) or "ws" (ws subfolder)
 
+    # For FORM_INPUT
+    form_schema: Dict[str, Any] = field(default_factory=dict)  # JSON Schema for form
+    form_type: str = ""  # Form type identifier (e.g., "aesthetic_selection")
+    form_defaults: Dict[str, Any] = field(default_factory=dict)  # Default values for form fields
+
     # Context (for UI to show progress/location)
     context: Dict[str, Any] = field(default_factory=dict)
 
@@ -123,3 +129,6 @@ class InteractionResponse:
     file_written: bool = False  # True if file was successfully written
     file_path: str = ""  # Absolute path where file was written
     file_error: str = ""  # Error message if write failed
+
+    # For FORM_INPUT response
+    form_data: Dict[str, Any] = field(default_factory=dict)  # Submitted form values
