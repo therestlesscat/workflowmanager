@@ -4,11 +4,18 @@ Validate Module - JSON Schema validation for workflow state
 Validates that specified state keys conform to a JSON Schema.
 Used primarily by execution groups to ensure all paths produce
 compatible outputs.
+
+Uses contracts/validation.py for JSON Schema 2020-12 compliance.
 """
 
-import jsonschema
 from typing import Dict, Any, List
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
+from contracts.validation import (
+    validate_against_schema,
+    format_errors_for_display,
+    ValidationResult
+)
+from jsonschema.exceptions import SchemaError
 
 
 class ValidateModule(ExecutableModule):
@@ -19,17 +26,20 @@ class ValidateModule(ExecutableModule):
     to ensure all execution paths produce compatible outputs. It can also
     be used manually in workflows for data validation.
 
+    Uses JSON Schema 2020-12 via contracts/validation.py for consistency
+    with client-side validation (WebUI uses Ajv with same draft).
+
     Inputs:
         - schema: JSON Schema to validate against
         - state_keys: List of state keys to validate (extracted from state and validated as object)
-        - strict: Whether to fail on extra properties (default: False)
+        - strict: Whether to fail on validation errors (default: False)
 
     Outputs:
         - valid: Boolean indicating validation passed
         - errors: List of validation errors (empty if valid)
 
     Raises:
-        ModuleExecutionError: If validation fails and module is not in lenient mode
+        ModuleExecutionError: If validation fails and strict=True
     """
 
     @property
@@ -101,45 +111,38 @@ class ValidateModule(ExecutableModule):
                     # Key not found in state - include as None
                     data[key] = None
 
-            # Perform validation
-            errors = []
-            try:
-                jsonschema.validate(data, schema)
-                valid = True
-            except jsonschema.ValidationError as e:
-                valid = False
-                # Collect all validation errors
-                validator = jsonschema.Draft7Validator(schema)
-                for error in validator.iter_errors(data):
-                    error_path = ".".join(str(p) for p in error.absolute_path) if error.absolute_path else "root"
-                    errors.append(f"{error_path}: {error.message}")
+            # Perform validation using shared contract
+            result: ValidationResult = validate_against_schema(data, schema)
+
+            # Format errors for output
+            error_strings = format_errors_for_display(result.errors)
 
             # Log result
-            if valid:
+            if result.valid:
                 context.logger.debug(
                     f"✓ Validation passed for keys: {state_keys}"
                 )
             else:
-                log_msg = f"Validation failed for keys {state_keys}: {errors}"
+                log_msg = f"Validation failed for keys {state_keys}: {error_strings}"
                 if strict:
                     context.logger.error(log_msg)
                     prefix = error_message or "State validation failed"
                     raise ModuleExecutionError(
                         self.module_id,
-                        f"{prefix}: {'; '.join(errors)}",
+                        f"{prefix}: {'; '.join(error_strings)}",
                         None
                     )
                 else:
                     context.logger.warning(log_msg)
 
             return {
-                "valid": valid,
-                "errors": errors
+                "valid": result.valid,
+                "errors": error_strings
             }
 
         except ModuleExecutionError:
             raise
-        except jsonschema.SchemaError as e:
+        except SchemaError as e:
             raise ModuleExecutionError(
                 self.module_id,
                 f"Invalid JSON Schema: {e.message}",
