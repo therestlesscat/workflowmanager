@@ -51,7 +51,10 @@ interface InputPropertySchema {
 // =============================================================================
 
 export function FormInput() {
-  const { request, disabled, updateProvider } = useInteraction();
+  const { request, disabled, updateProvider, mode } = useInteraction();
+
+  // Check if we're in readonly mode (viewing history)
+  const isReadonly = mode.type === "readonly";
 
   // Extract data and schema from display_data (standard pattern)
   const displayData = request.display_data || {};
@@ -66,8 +69,16 @@ export function FormInput() {
   // Defaults from form_defaults (array, one per item)
   const defaults = (request.form_defaults || []) as Record<string, unknown>[];
 
-  // Initialize form data with defaults
+  // In readonly mode, get form data from response; otherwise use defaults
+  const readonlyFormData = isReadonly && mode.response.form_data
+    ? (mode.response.form_data as Record<string, unknown>[])
+    : null;
+
+  // Initialize form data with defaults or readonly response data
   const [formData, setFormData] = useState<Record<string, unknown>[]>(() => {
+    if (readonlyFormData) {
+      return readonlyFormData;
+    }
     return data.map((_, index) => ({
       ...(defaults[index] || {}),
     }));
@@ -140,53 +151,71 @@ export function FormInput() {
     title: inputProperties[key].title || key,
   }));
 
+  // Form type determines layout
+  const formType = request.form_type || "table";
+
+  // Render table layout
+  if (formType === "table") {
+    return (
+      <div className="space-y-4">
+        <div className="border rounded-lg overflow-hidden">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-muted/50 border-b">
+                <th className="p-3 font-medium text-left">Item</th>
+                {columns.map((col) => (
+                  <th key={col.key} className="p-3 font-medium text-left min-w-[120px]">
+                    {col.title}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((item, index) => (
+                <tr key={index} className="border-b last:border-b-0">
+                  <td className="p-3 align-middle">
+                    <SchemaRenderer data={item} schema={schema} />
+                  </td>
+                  {columns.map((col) => (
+                    <td key={col.key} className="p-3 min-w-[120px] align-middle">
+                      <FormField
+                        property={inputProperties[col.key]}
+                        value={formData[index]?.[col.key]}
+                        onChange={(value) => handleChange(index, col.key, value)}
+                        disabled={disabled || isReadonly}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  // Default/fallback: card-style layout (for future form types)
   return (
     <div className="space-y-4">
-      {/* Table layout */}
-      <div className="border rounded-lg overflow-hidden">
-        {/* Header row */}
-        <div
-          className="grid bg-muted/50 border-b"
-          style={{
-            gridTemplateColumns: `1fr ${columns.map(() => "auto").join(" ")}`,
-          }}
-        >
-          <div className="p-3 font-medium">Item</div>
-          {columns.map((col) => (
-            <div key={col.key} className="p-3 font-medium min-w-[120px]">
-              {col.title}
-            </div>
-          ))}
-        </div>
-
-        {/* Data rows */}
-        {data.map((item, index) => (
-          <div
-            key={index}
-            className="grid border-b last:border-b-0 items-center"
-            style={{
-              gridTemplateColumns: `1fr ${columns.map(() => "auto").join(" ")}`,
-            }}
-          >
-            {/* Data column - SchemaRenderer */}
-            <div className="p-3">
-              <SchemaRenderer data={item} schema={schema} />
-            </div>
-
-            {/* Input columns */}
+      {data.map((item, index) => (
+        <div key={index} className="border rounded-lg p-4 space-y-3">
+          <SchemaRenderer data={item} schema={schema} />
+          <div className="grid gap-3">
             {columns.map((col) => (
-              <div key={col.key} className="p-3 min-w-[120px]">
+              <div key={col.key} className="space-y-1">
+                <label className="text-sm font-medium">{col.title}</label>
                 <FormField
                   property={inputProperties[col.key]}
                   value={formData[index]?.[col.key]}
                   onChange={(value) => handleChange(index, col.key, value)}
-                  disabled={disabled}
+                  disabled={disabled || isReadonly}
                 />
               </div>
             ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
