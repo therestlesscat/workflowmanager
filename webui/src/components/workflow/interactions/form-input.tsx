@@ -87,15 +87,19 @@ export function FormInput() {
 
   // Register provider for host
   useEffect(() => {
+    console.log("[FormInput] Registering provider, data length:", data.length, "formData:", formData);
     updateProvider({
       getState: () => ({
         isValid: isValidRef.current,
         selectedCount: 0,
         selectedGroupIds: [],
       }),
-      getResponse: () => ({
-        form_data: formDataRef.current,
-      }),
+      getResponse: () => {
+        console.log("[FormInput] getResponse called, formDataRef.current:", formDataRef.current);
+        return {
+          form_data: formDataRef.current,
+        };
+      },
     });
   }, [updateProvider]);
 
@@ -107,20 +111,25 @@ export function FormInput() {
         selectedCount: 0,
         selectedGroupIds: [],
       }),
-      getResponse: () => ({
-        form_data: formDataRef.current,
-      }),
+      getResponse: () => {
+        console.log("[FormInput] getResponse (validity effect) called, formDataRef.current:", formDataRef.current);
+        return {
+          form_data: formDataRef.current,
+        };
+      },
     });
   }, [isValid, updateProvider]);
 
   // Handle field changes
   const handleChange = (itemIndex: number, key: string, value: unknown) => {
+    console.log("[FormInput] handleChange:", itemIndex, key, value);
     setFormData((prev) => {
       const newData = [...prev];
       newData[itemIndex] = {
         ...newData[itemIndex],
         [key]: value,
       };
+      console.log("[FormInput] newData after change:", newData);
       return newData;
     });
   };

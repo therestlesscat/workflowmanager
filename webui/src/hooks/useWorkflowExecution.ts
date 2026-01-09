@@ -369,15 +369,20 @@ export function useWorkflowExecution() {
       try {
         actions.setConnected(true);
 
+        // Debug: log what we're sending
+        const requestBody = {
+          workflow_run_id: currentWorkflowRunId,
+          interaction_id: interaction.interaction_id,
+          response,
+        };
+        console.log("[respond] Sending request body:", requestBody);
+        console.log("[respond] response.form_data:", response.form_data);
+
         const fetchResponse = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({
-            workflow_run_id: currentWorkflowRunId,
-            interaction_id: interaction.interaction_id,
-            response,
-          }),
+          body: JSON.stringify(requestBody),
           signal: controller.signal,
         });
 

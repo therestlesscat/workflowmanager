@@ -67,6 +67,14 @@ from .models import (
 from .database_provider import DatabaseProvider
 from .workflow_processor import WorkflowProcessor
 from .utils import sanitize_error_message
+from .contract_validation import validate_all_contracts
+
+
+# =============================================================================
+# Contract Validation (fail fast at startup)
+# =============================================================================
+
+validate_all_contracts()
 
 
 # =============================================================================
@@ -232,7 +240,7 @@ async def start_workflow(
     - If version changed: status=created with version_diff for confirmation
     """
     start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, force_new={request.force_new}, user_id={user_id}")
+    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, force_new={request.force_new}, user_id={user_id}, capabilities={request.capabilities}")
 
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -265,57 +273,73 @@ async def start_workflow(
                 detail="Workflow JSON missing 'workflow_id' field"
             )
     else:
-        # Mode 2: Load from stored template
-        if not request.workflow_template_name:
+        # Mode 2: Load from stored version by ID
+        if not request.workflow_version_id:
             raise HTTPException(
                 status_code=400,
-                detail="Either workflow_content or workflow_template_name must be provided"
+                detail="Either workflow_content or workflow_version_id must be provided"
             )
 
-        workflow_template_name = request.workflow_template_name
-        stored_version = db.get_latest_workflow_version(workflow_template_name, user_id)
+        # Single pipeline: load version, find resolution, get flattened workflow
+        result = db.load_workflow_for_start(request.workflow_version_id, request.capabilities)
 
-        if not stored_version:
+        if not result:
             raise HTTPException(
                 status_code=404,
-                detail=f"No stored workflow found for template '{workflow_template_name}'"
+                detail=f"Workflow version not found: {request.workflow_version_id}"
             )
 
-        resolved_workflow = stored_version.get("resolved_workflow")
-        content_hash = stored_version.get("content_hash")
+        # Validate it's a source version, not flattened
+        if result.get("source_type") == "flattened":
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot start workflow with flattened version. Use a source version from /workflow-templates"
+            )
+
+        workflow_template_name = result.get("workflow_template_name")
+        resolved_workflow = result.get("resolved_workflow")
+        content_hash = result.get("content_hash")
         source_type = "stored"
 
         if not resolved_workflow:
             raise HTTPException(
                 status_code=500,
-                detail=f"Stored workflow version is missing resolved_workflow content"
+                detail="Stored workflow version is missing resolved_workflow content"
             )
 
-        logger.info(f"[WORKFLOW] Loaded from stored template: {workflow_template_name}")
+        if result.get("is_flattened"):
+            logger.debug(f"[WORKFLOW] Loaded version {request.workflow_version_id}: "
+                        f"template={workflow_template_name}, using flattened (paths={result.get('selected_paths')})")
+        else:
+            logger.debug(f"[WORKFLOW] Loaded version {request.workflow_version_id}: "
+                        f"template={workflow_template_name}, no resolution matched")
 
-    logger.info(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
+    logger.debug(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
 
-    # Check for existing version with different hash
-    existing_version = db.get_latest_workflow_version(workflow_template_name, user_id)
-    if existing_version and existing_version.get("content_hash") != content_hash:
-        # Different version exists - compute diff and return for confirmation
-        old_workflow = existing_version.get("resolved_workflow", {})
-        diff = compute_workflow_diff(old_workflow, resolved_workflow)
+    # Version change check only applies to upload mode (has_content)
+    # When using workflow_version_id, user explicitly selected a version - no confirmation needed
+    if has_content:
+        # Check for existing version with different hash
+        existing_version = db.get_latest_workflow_version(workflow_template_name, user_id)
+        if existing_version and existing_version.get("content_hash") != content_hash:
+            # Different version exists - compute diff and return for confirmation
+            old_workflow = existing_version.get("resolved_workflow", {})
+            diff = compute_workflow_diff(old_workflow, resolved_workflow)
 
-        logger.info(f"[WORKFLOW] Version change detected: {diff['summary']}")
+            logger.debug(f"[WORKFLOW] Version change detected: {diff['summary']}")
 
-        # Return diff for TUI to confirm
-        return WorkflowResponse(
-            workflow_run_id="",  # No workflow created yet
-            status=WorkflowStatus.CREATED,
-            message="Workflow version changed - confirmation required",
-            result={
-                "requires_confirmation": True,
-                "version_diff": diff,
-                "old_hash": existing_version.get("content_hash"),
-                "new_hash": content_hash
-            }
-        )
+            # Return diff for TUI to confirm
+            return WorkflowResponse(
+                workflow_run_id="",  # No workflow created yet
+                status=WorkflowStatus.CREATED,
+                message="Workflow version changed - confirmation required",
+                result={
+                    "requires_confirmation": True,
+                    "version_diff": diff,
+                    "old_hash": existing_version.get("content_hash"),
+                    "new_hash": content_hash
+                }
+            )
 
     # Get AI config from request
     ai_config = request.ai_config or {}
@@ -623,7 +647,7 @@ async def stream_respond(
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     logger.info(f"[SSE] Stream respond for workflow {workflow_run_id[:8]}..., interaction={request.interaction_id}")
-    logger.info(f"[SSE] Response data: value={request.response.value}, selected_indices={request.response.selected_indices}")
+    logger.info(f"[SSE] Response data: value={request.response.value}, selected_indices={request.response.selected_indices}, form_data={request.response.form_data}")
 
     # Create cancellation event for this stream
     # Using threading.Event because it needs to be visible across async/sync boundary
@@ -1104,7 +1128,7 @@ async def resume_workflow(
 
         # 5. Handle "resume with update" - check if new content provided
         if request and request.workflow_content:
-            logger.info(f"[RESUME] Resume with update requested for workflow {workflow_run_id}")
+            logger.debug(f"[RESUME] Resume with update requested for workflow {workflow_run_id}")
             try:
                 new_workflow, new_hash, source_type = _resolve_workflow_from_content(
                     request.workflow_content,
@@ -1116,7 +1140,7 @@ async def resume_workflow(
             # Compare versions
             if new_hash != stored_hash:
                 diff = compute_workflow_diff(stored_workflow, new_workflow)
-                logger.info(f"[RESUME] Version change detected: {diff['summary']}")
+                logger.debug(f"[RESUME] Version change detected: {diff['summary']}")
 
                 # Return confirmation required - WITH the actual workflow_run_id
                 return WorkflowResponse(
@@ -1132,7 +1156,7 @@ async def resume_workflow(
                 )
 
             # Same version, no confirmation needed - continue with resume
-            logger.info(f"[RESUME] No version change, continuing with resume")
+            logger.debug(f"[RESUME] No version change, continuing with resume")
 
         # Check for active resolution and use its flattened workflow
         resolved_workflow = stored_workflow
@@ -1140,7 +1164,7 @@ async def resume_workflow(
         result = db.get_flattened_workflow_for_run(workflow_run_id)
         if result and result.get('resolved_workflow'):
             resolved_workflow = result['resolved_workflow']
-            logger.info(f"[RESUME] Using flattened workflow from resolution: {result.get('selected_paths', {})}")
+            logger.debug(f"[RESUME] Using flattened workflow from resolution: {result.get('selected_paths', {})}")
 
         steps = resolved_workflow.get("steps", [])
 
@@ -1158,9 +1182,9 @@ async def resume_workflow(
 
         # 7. Check for pending interaction
         pending_interaction = position.get("pending_interaction")
-        logger.info(f"[RESUME] workflow={workflow_run_id}, status={current_status}, has_pending={pending_interaction is not None}")
+        logger.debug(f"[RESUME] workflow={workflow_run_id}, status={current_status}, has_pending={pending_interaction is not None}")
         if pending_interaction:
-            logger.info(f"[RESUME] Returning pending interaction type={pending_interaction.get('interaction_type')}")
+            logger.debug(f"[RESUME] Returning pending interaction type={pending_interaction.get('interaction_type')}")
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.AWAITING_INPUT,
@@ -1265,7 +1289,7 @@ async def confirm_resume_with_update(
             capabilities=request.capabilities
         )
 
-        logger.info(f"[RESUME CONFIRM] Updated workflow {workflow_run_id} with new version")
+        logger.debug(f"[RESUME CONFIRM] Updated workflow {workflow_run_id} with new version")
         return result
 
     except HTTPException:
@@ -1545,14 +1569,27 @@ app.include_router(auth_routes.router)
 
 @app.get("/workflow-templates")
 async def list_workflow_templates(
-    user_id: str = Depends(get_current_user_id)
+    user_id: str = Depends(get_current_user_id),
+    version_limit: int = 20
 ):
     """
     List available workflow templates for the current user.
 
-    Returns templates that have at least one stored version.
-    Used by web UI for template selection.
-    Supports both WebUI (cookie auth) and CLI (X-Access-Key header).
+    Returns templates with their source versions (excludes flattened versions).
+    User must select a specific version to start a workflow.
+
+    Args:
+        version_limit: Maximum versions per template (default 20)
+
+    Returns:
+        templates: List of templates, each with:
+            - template_name: Workflow template name
+            - template_id: Template ID
+            - versions: List of source versions (newest first)
+                - workflow_version_id: Version ID to use when starting
+                - created_at: When this version was created
+                - content_hash: Hash of the workflow content
+                - source_type: How it was uploaded (json, zip, stored)
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -1563,21 +1600,17 @@ async def list_workflow_templates(
         {"_id": 0, "workflow_template_id": 1, "workflow_template_name": 1, "created_at": 1}
     ))
 
-    # For each template, check if it has a stored version
+    # For each template, get source versions (excludes flattened)
     result = []
     for template in templates:
         template_id = template.get("workflow_template_id")
-        # Get latest version to confirm it exists
-        version = db.workflow_versions.find_one(
-            {"workflow_template_id": template_id},
-            sort=[("created_at", -1)]
-        )
-        if version:
+        versions = db.get_source_versions_for_template(template_id, limit=version_limit)
+
+        if versions:
             result.append({
                 "template_name": template.get("workflow_template_name"),
                 "template_id": template_id,
-                "last_updated": version.get("created_at"),
-                "content_hash": version.get("content_hash", "")[:16] + "..."
+                "versions": versions
             })
 
     return {"templates": result, "count": len(result)}

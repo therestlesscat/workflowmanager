@@ -123,7 +123,7 @@ export interface WorkflowProgress {
 export interface StartWorkflowRequest {
   project_name: string;
   workflow_content?: string | Record<string, unknown>;
-  workflow_template_name?: string;
+  workflow_version_id?: string; // Specific version ID from /workflow-templates
   workflow_entry_point?: string;
   ai_config?: {
     api_key?: string;
@@ -134,6 +134,25 @@ export interface StartWorkflowRequest {
   };
   force_new?: boolean;
   capabilities?: string[];
+}
+
+// Workflow template and version types
+export interface WorkflowVersion {
+  workflow_version_id: string;
+  created_at: string;
+  content_hash: string;
+  source_type: string;
+}
+
+export interface WorkflowTemplate {
+  template_name: string;
+  template_id: string;
+  versions: WorkflowVersion[];
+}
+
+export interface WorkflowTemplatesResponse {
+  templates: WorkflowTemplate[];
+  count: number;
 }
 
 export interface InteractionResponseData {

@@ -10,6 +10,7 @@ import type {
   SSEEventType,
   WorkflowDefinition,
   InteractionHistoryResponse,
+  WorkflowTemplatesResponse,
 } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
@@ -187,24 +188,8 @@ class ApiClient {
     }>(`/workflow/${workflowRunId}/definition`);
   }
 
-  async listWorkflowTemplates(): Promise<{
-    templates: Array<{
-      template_name: string;
-      template_id: string;
-      last_updated: string;
-      content_hash: string;
-    }>;
-    count: number;
-  }> {
-    return this.request<{
-      templates: Array<{
-        template_name: string;
-        template_id: string;
-        last_updated: string;
-        content_hash: string;
-      }>;
-      count: number;
-    }>("/workflow-templates");
+  async listWorkflowTemplates(): Promise<WorkflowTemplatesResponse> {
+    return this.request<WorkflowTemplatesResponse>("/workflow-templates");
   }
 
   async listWorkflowRuns(limit: number = 50): Promise<{

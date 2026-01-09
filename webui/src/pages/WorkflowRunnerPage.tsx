@@ -240,6 +240,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
               {/* Current interaction */}
               {pageState === "running" && currentInteraction && workflowRunId && (
                 <MagneticScrollCard
+                  key={`current-${currentInteraction.interaction_id}`}
                   index={interactionsWithSteps.length}
                   height="calc(100vh - 8rem)"
                 >

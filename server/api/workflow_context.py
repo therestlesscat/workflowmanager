@@ -64,6 +64,18 @@ class StateProxy:
     def has(self, key: str) -> bool:
         return key in self._outputs
 
+    def __contains__(self, key: str) -> bool:
+        """Support 'key in state' syntax"""
+        return key in self._outputs
+
+    def __getitem__(self, key: str) -> Any:
+        """Support state[key] syntax"""
+        return self._outputs[key]
+
+    def __setitem__(self, key: str, value: Any):
+        """Support state[key] = value syntax"""
+        self._outputs[key] = value
+
     def delete(self, key: str):
         if key in self._outputs:
             del self._outputs[key]

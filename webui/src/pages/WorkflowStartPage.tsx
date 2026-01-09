@@ -56,8 +56,8 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
   // Upload state
   const [uploadedWorkflow, setUploadedWorkflow] = useState<UploadedWorkflow | null>(null);
 
-  // Template state
-  const [selectedTemplate, setSelectedTemplate] = useState("");
+  // Template state - stores the selected workflow_version_id
+  const [selectedVersionId, setSelectedVersionId] = useState("");
 
   // UI state
   const [isStarting, setIsStarting] = useState(false);
@@ -82,8 +82,8 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
     }
 
     if (workflowSource === "template") {
-      if (!selectedTemplate) {
-        setStartError("Please select a workflow template");
+      if (!selectedVersionId) {
+        setStartError("Please select a workflow version");
         return;
       }
     } else if (workflowSource === "upload") {
@@ -106,7 +106,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
       if (workflowSource === "template") {
         result = await startWorkflow({
           project_name: projectName.trim(),
-          workflow_template_name: selectedTemplate,
+          workflow_version_id: selectedVersionId,
           force_new: false,
         });
       } else if (workflowSource === "upload" && uploadedWorkflow) {
@@ -143,7 +143,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
   }, [
     projectName,
     workflowSource,
-    selectedTemplate,
+    selectedVersionId,
     uploadedWorkflow,
     startWorkflow,
     onWorkflowStarted,
@@ -222,7 +222,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
     if (isStarting) return true;
     if (!projectName.trim()) return true;
     if (workflowSource === "template") {
-      return !selectedTemplate;
+      return !selectedVersionId;
     } else if (workflowSource === "upload") {
       if (!uploadedWorkflow) return true;
       if (uploadedWorkflow.fileType === "zip" && !uploadedWorkflow.entryPoint.trim()) {
@@ -275,8 +275,8 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
             {/* Template Tab */}
             <TabsContent value="template" className="space-y-4 mt-4">
               <TemplateSelector
-                value={selectedTemplate}
-                onChange={setSelectedTemplate}
+                value={selectedVersionId}
+                onChange={setSelectedVersionId}
                 disabled={isStarting}
               />
             </TabsContent>

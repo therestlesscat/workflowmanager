@@ -2,12 +2,25 @@
 Pydantic Models for Workflow REST API
 
 Request and response models for all API endpoints.
+
+Contract Validation:
+    Models that mirror contract dataclasses should declare:
+        __contract__ = ContractClass  # Links to the contract dataclass
+        __contract_exclude__ = {'field'}  # Optional: fields to skip in validation
+
+    This enables automatic validation at server startup via contract_validation.py
 """
 
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Union
 from enum import Enum
 from pydantic import BaseModel, Field, model_validator
+
+# Import contracts for validation bindings
+from contracts.interactions import (
+    InteractionRequest as ContractInteractionRequest,
+    InteractionResponse as ContractInteractionResponse,
+)
 
 
 # =============================================================================
@@ -50,6 +63,8 @@ class ApiSelectOption(BaseModel):
 
 class ApiInteractionRequest(BaseModel):
     """Request for user interaction (Pydantic version for API serialization)"""
+    __contract__ = ContractInteractionRequest
+
     interaction_id: str
     interaction_type: ApiInteractionType
     title: str = ""
@@ -120,26 +135,26 @@ class StartWorkflowRequest(BaseModel):
     Request to start or resume a workflow.
 
     Two modes of operation:
-    1. Provide workflow content (TUI mode):
+    1. Upload workflow content:
        - str: Base64 encoded zip file containing workflow folder
        - dict: Pre-resolved workflow JSON (all $refs already expanded)
-    2. Use stored template (Web UI mode):
-       - Provide workflow_template_name with empty/None content
-       - Server loads from most recent stored version
+       - Creates a new version automatically
+    2. Use stored version:
+       - Provide workflow_version_id from /workflow-templates endpoint
+       - Server loads that specific version
+       - If resolutions exist, server selects appropriate flattened version
 
     When using zip mode (string), workflow_entry_point specifies the main
     workflow file path within the zip (e.g., "workflow_v3.json").
 
     Workflow run is identified by: user_id (from access key) + project_name + workflow_name
     - project_name: User-provided unique project identifier (e.g., "my_video_project")
-    - workflow_name: Identifies which workflow template to use (e.g., "oms_video")
 
     All outputs are stored in the database, not filesystem.
-    AI config is provided as a dict with api_key directly (not file reference).
     """
     project_name: str  # Unique project identifier within user + template scope
     workflow_content: Optional[Union[str, Dict[str, Any]]] = None  # Workflow: base64 zip or JSON dict
-    workflow_template_name: Optional[str] = None  # Template name to load from stored version
+    workflow_version_id: Optional[str] = None  # Specific version ID from /workflow-templates
     workflow_entry_point: Optional[str] = None  # Path to main workflow file within zip
     ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
     force_new: bool = False  # Force new workflow even if one exists
@@ -152,10 +167,10 @@ class StartWorkflowRequest(BaseModel):
             isinstance(self.workflow_content, str) or
             (isinstance(self.workflow_content, dict) and self.workflow_content)
         )
-        has_template = bool(self.workflow_template_name)
+        has_version_id = bool(self.workflow_version_id)
 
-        if not has_content and not has_template:
-            raise ValueError("Either workflow_content or workflow_template_name must be provided")
+        if not has_content and not has_version_id:
+            raise ValueError("Either workflow_content or workflow_version_id must be provided")
 
         if isinstance(self.workflow_content, str) and not self.workflow_entry_point:
             raise ValueError("workflow_entry_point is required when workflow_content is a zip (base64 string)")
@@ -165,6 +180,9 @@ class StartWorkflowRequest(BaseModel):
 
 class InteractionResponseData(BaseModel):
     """User's response to an interaction"""
+    __contract__ = ContractInteractionResponse
+    __contract_exclude__ = {'interaction_id'}  # Provided by RespondRequest wrapper
+
     value: Optional[Any] = None
     selected_indices: List[Any] = Field(default_factory=list)  # Can be int, str, or list (for nested)
     selected_options: List[Dict[str, Any]] = Field(default_factory=list)
@@ -172,6 +190,7 @@ class InteractionResponseData(BaseModel):
     cancelled: bool = False
     retry_requested: bool = False
     retry_groups: List[str] = Field(default_factory=list)
+    retry_feedback: str = ""  # User feedback for retry
     jump_back_requested: bool = False
     jump_back_target: str = ""
     # FILE_DOWNLOAD response fields

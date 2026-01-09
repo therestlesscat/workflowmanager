@@ -183,6 +183,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow = self.db.get_workflow(workflow_run_id)
         source_version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
 
+        self.logger.debug(f"[START] Resolution check: source_version_id={source_version_id}, "
+                         f"workflow_template_id={workflow_template_id}, capabilities={capabilities}")
+
         if source_version_id and workflow_template_id and capabilities:
             # Check if there's already an active resolution for this run
             active_run_res = self.db.get_active_run_resolution(workflow_run_id)
@@ -202,7 +205,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                         flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
                         if flattened_workflow:
                             workflow_def = flattened_workflow
-                            self.logger.info(
+                            self.logger.debug(
                                 f"[RESOLUTION] Selected resolution with score {selected_resolution.get('computed_score', 0)}, "
                                 f"paths={selected_resolution.get('selected_paths', {})}"
                             )
@@ -220,7 +223,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 result = self.db.get_flattened_workflow_for_run(workflow_run_id)
                 if result and result.get('resolved_workflow'):
                     workflow_def = result['resolved_workflow']
-                    self.logger.info(f"[RESOLUTION] Using existing resolution: {result.get('selected_paths', {})}")
+                    self.logger.debug(f"[RESOLUTION] Using existing resolution: {result.get('selected_paths', {})}")
 
         # Store ai_config in workflow document for resume
         if ai_config:
@@ -249,15 +252,15 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Get current position
         position = self.db.get_workflow_position(workflow_run_id)
 
-        self.logger.info(f"[RESUME] Position: current_step={position.get('current_step')}, "
-                        f"completed_steps={position.get('completed_steps')}, "
-                        f"current_module_index={position.get('current_module_index')}, "
-                        f"has_pending_interaction={position['pending_interaction'] is not None}, "
-                        f"version_changed={version_changed}")
+        self.logger.debug(f"[RESUME] Position: current_step={position.get('current_step')}, "
+                         f"completed_steps={position.get('completed_steps')}, "
+                         f"current_module_index={position.get('current_module_index')}, "
+                         f"has_pending_interaction={position['pending_interaction'] is not None}, "
+                         f"version_changed={version_changed}")
 
         if position['pending_interaction'] and not version_changed:
             # There's a pending interaction and version hasn't changed - return it
-            self.logger.info(f"[RESUME] Returning pending interaction")
+            self.logger.debug(f"[RESUME] Returning pending interaction")
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.AWAITING_INPUT,
@@ -269,9 +272,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             )
 
         if version_changed and position['pending_interaction']:
-            self.logger.info(f"[RESUME] Version changed with pending interaction - re-executing to use new schema")
+            self.logger.debug(f"[RESUME] Version changed with pending interaction - re-executing to use new schema")
 
-        self.logger.info(f"[RESUME] Executing from position")
+        self.logger.debug(f"[RESUME] Executing from position")
         # Execute workflow from current position
         return self._execute_from_position(
             workflow_run_id=workflow_run_id,
@@ -399,7 +402,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
-        self.logger.info(f"[RESUME WITH UPDATE] Resuming workflow {workflow_run_id} with new version {content_hash[:20]}...")
+        self.logger.debug(f"[RESUME WITH UPDATE] Resuming workflow {workflow_run_id} with new version {content_hash[:20]}...")
 
         # If there's a pending interaction, the new schema might apply
         # Re-execute from position to use new workflow definition
@@ -432,7 +435,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Get workflow info
         workflow = self.db.get_workflow(workflow_run_id)
-        self.logger.info(f"[TIMING] get_workflow: {(time.time()-t0)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] get_workflow: {(time.time()-t0)*1000:.0f}ms")
         if not workflow:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -450,7 +453,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 "response": response.model_dump()
             }
         )
-        self.logger.info(f"[TIMING] store_event: {(time.time()-t1)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] store_event: {(time.time()-t1)*1000:.0f}ms")
 
         # Check if this is a retry request
         if self._is_retry_response(response):
@@ -465,18 +468,18 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 status=WorkflowStatus.ERROR,
                 error="Workflow definition not found in database"
             )
-        self.logger.info(f"[TIMING] get_workflow_def: {(time.time()-t2)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] get_workflow_def: {(time.time()-t2)*1000:.0f}ms")
 
         # Get position and rebuild services
         t3 = time.time()
         position = self.db.get_workflow_position(workflow_run_id)
-        self.logger.info(f"[TIMING] get_workflow_position: {(time.time()-t3)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] get_workflow_position: {(time.time()-t3)*1000:.0f}ms")
         services = self._rebuild_services(workflow, workflow_def)
 
         # Get module outputs from DB
         t4 = time.time()
         module_outputs = self.db.get_module_outputs(workflow_run_id)
-        self.logger.info(f"[TIMING] get_module_outputs: {(time.time()-t4)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] get_module_outputs: {(time.time()-t4)*1000:.0f}ms")
 
         # Find the module that requested this interaction and continue
         t5 = time.time()
@@ -488,8 +491,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             module_outputs=module_outputs,
             interaction_response=response
         )
-        self.logger.info(f"[TIMING] continue_after_interaction: {(time.time()-t5)*1000:.0f}ms")
-        self.logger.info(f"[TIMING] TOTAL respond: {(time.time()-t0)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] continue_after_interaction: {(time.time()-t5)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING] TOTAL respond: {(time.time()-t0)*1000:.0f}ms")
 
         return result
 
@@ -973,7 +976,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_REQUESTED
         )
-        self.logger.info(f"[TIMING]   get_latest_event: {(time.time()-tc0)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING]   get_latest_event: {(time.time()-tc0)*1000:.0f}ms")
 
         if not last_interaction:
             return WorkflowResponse(
@@ -1061,7 +1064,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             tc1 = time.time()
             module_id = module_config.get('module_id')
             module = self.registry.get_module(module_id)
-            self.logger.info(f"[TIMING]   get_module: {(time.time()-tc1)*1000:.0f}ms")
+            self.logger.debug(f"[TIMING]   get_module: {(time.time()-tc1)*1000:.0f}ms")
 
             # Setup addon processor if module supports addons (needed for on_selection callbacks)
             self._setup_addon_processor(module, module_config, resolver, module_outputs, context)
@@ -1072,12 +1075,12 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             stored_resolved_inputs = last_interaction.get('data', {}).get('_resolved_inputs')
             if stored_resolved_inputs:
                 resolved_inputs = stored_resolved_inputs
-                self.logger.info(f"[TIMING]   using stored resolved_inputs")
+                self.logger.debug(f"[TIMING]   using stored resolved_inputs")
             else:
                 # Fallback to re-resolving (for backwards compatibility with old events)
                 raw_inputs = module_config.get('inputs', {}).copy()
                 resolved_inputs = resolver.resolve_with_schema(raw_inputs, module_outputs)
-                self.logger.info(f"[TIMING]   resolve_inputs (fallback): {(time.time()-tc2)*1000:.0f}ms")
+                self.logger.debug(f"[TIMING]   resolve_inputs (fallback): {(time.time()-tc2)*1000:.0f}ms")
 
             # Convert response to engine format
             engine_response = EngineInteractionResponse(
@@ -1089,17 +1092,20 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 cancelled=interaction_response.cancelled,
                 retry_requested=interaction_response.retry_requested,
                 retry_groups=interaction_response.retry_groups,
+                retry_feedback=interaction_response.retry_feedback,
                 jump_back_requested=interaction_response.jump_back_requested,
                 jump_back_target=interaction_response.jump_back_target,
                 # FILE_DOWNLOAD response fields
                 file_written=interaction_response.file_written,
                 file_path=interaction_response.file_path,
                 file_error=interaction_response.file_error,
+                # FORM_INPUT response fields
+                form_data=interaction_response.form_data,
             )
 
             tc3 = time.time()
             outputs = module.execute_with_response(resolved_inputs, context, engine_response)
-            self.logger.info(f"[TIMING]   execute_with_response: {(time.time()-tc3)*1000:.0f}ms")
+            self.logger.debug(f"[TIMING]   execute_with_response: {(time.time()-tc3)*1000:.0f}ms")
             self.logger.info(f"[MODULE_OUTPUT] {module_name}: {outputs}")
 
             # Check for retry request in outputs
@@ -1159,7 +1165,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 outputs=outputs,
                 module_outputs=module_outputs
             )
-            self.logger.info(f"[TIMING]   store_module_outputs: {(time.time()-tc4)*1000:.0f}ms")
+            self.logger.debug(f"[TIMING]   store_module_outputs: {(time.time()-tc4)*1000:.0f}ms")
 
         except Exception as e:
             self.logger.error(f"Module execution failed: {e}")
@@ -1182,7 +1188,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             workflow_def=workflow_def,
             cancel_event=cancel_event
         )
-        self.logger.info(f"[TIMING]   execute_step_modules: {(time.time()-tc5)*1000:.0f}ms")
+        self.logger.debug(f"[TIMING]   execute_step_modules: {(time.time()-tc5)*1000:.0f}ms")
 
         # If step completed (PROCESSING status), continue to next steps
         if result.status == WorkflowStatus.PROCESSING:
@@ -1456,7 +1462,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if workflow_run_id:
             result = self.db.get_flattened_workflow_for_run(workflow_run_id)
             if result and result.get('resolved_workflow'):
-                self.logger.info(
+                self.logger.debug(
                     f"[GET_WORKFLOW_DEF] Using flattened workflow from run resolution: "
                     f"paths={result.get('selected_paths', {})}"
                 )
@@ -1465,7 +1471,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         # Fall back to latest version (for workflows without capability-based resolution)
         version = self.db.get_latest_workflow_version(workflow_template_name, user_id)
         if version and version.get('resolved_workflow'):
-            self.logger.info(f"[GET_WORKFLOW_DEF] Using latest workflow version (no active run resolution)")
+            self.logger.debug(f"[GET_WORKFLOW_DEF] Using latest workflow version (no active run resolution)")
             return version['resolved_workflow']
 
         self.logger.error(f"[GET_WORKFLOW_DEF] No resolved workflow found for template: {workflow_template_name}")

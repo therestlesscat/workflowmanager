@@ -6,7 +6,7 @@ Extracted from database_provider.py for maintainability.
 """
 
 from datetime import datetime
-from typing import Dict, Any, Optional, TYPE_CHECKING
+from typing import Dict, Any, List, Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .database_provider import DatabaseProvider
@@ -162,12 +162,48 @@ class DatabaseHistoryMixin:
 
         template_id = template["workflow_template_id"]
 
-        # Get the most recent version for this template
+        # Get the most recent source version for this template (excludes flattened)
         version = self.workflow_versions.find_one(
-            {"workflow_template_id": template_id},
+            {
+                "workflow_template_id": template_id,
+                "source_type": {"$ne": "flattened"}
+            },
             sort=[("created_at", -1)]
         )
         return version
+
+    def get_source_versions_for_template(
+        self: "DatabaseProvider",
+        workflow_template_id: str,
+        limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        """
+        Get source versions for a template (excludes flattened versions).
+
+        Returns versions sorted by created_at descending (newest first).
+        Only includes source versions (json, zip, stored), not flattened.
+
+        Args:
+            workflow_template_id: The template ID
+            limit: Maximum number of versions to return (default 20)
+
+        Returns:
+            List of version documents with workflow_version_id, created_at, content_hash, source_type
+        """
+        versions = list(self.workflow_versions.find(
+            {
+                "workflow_template_id": workflow_template_id,
+                "source_type": {"$ne": "flattened"}
+            },
+            {
+                "workflow_version_id": 1,
+                "created_at": 1,
+                "content_hash": 1,
+                "source_type": 1,
+                "_id": 0
+            }
+        ).sort("created_at", -1).limit(limit))
+        return versions
 
     # =========================================================================
     # Option Usage History (normalized - one record per option)
