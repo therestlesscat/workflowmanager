@@ -135,12 +135,14 @@ class PauseModule(InteractiveModule):
         full_message = "\n".join(display_parts)
 
         # Use TEXT_INPUT with allow_empty=True for simple "press Enter" behavior
+        # Content is shown via default_value with multiline=True for proper display
         return InteractionRequest(
             interaction_type=InteractionType.TEXT_INPUT,
             interaction_id=f"pause_{uuid6.uuid7().hex}",
-            prompt=full_message,
-            default_value="",
+            title="Preview",
+            default_value=full_message,
             allow_empty=True,
+            multiline=True,
             context={
                 "module_id": self.module_id,
                 "pause": True

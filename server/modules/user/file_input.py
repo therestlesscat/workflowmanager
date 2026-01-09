@@ -113,22 +113,18 @@ class FileInputModule(InteractiveModule):
                 metadata={'action': 'jump_back', 'target': jump_id}
             ))
 
-        # Build description with allowed extensions
-        description = "Enter a file path"
-        if extensions:
-            description += f" (allowed: {', '.join(extensions)})"
-
         return InteractionRequest(
             interaction_id=f"file_input_{uuid6.uuid7().hex}",
             interaction_type=InteractionType.FILE_INPUT,
-            title="File Input",
-            prompt=prompt,
-            description=description,
+            title=prompt,
             options=[],
             min_selections=0,
             max_selections=0,
             allow_custom=True,
             extra_options=extra_options,
+            display_data={
+                'extensions': extensions
+            },
             context={
                 'extensions': extensions,
                 'retry_options': retry_options

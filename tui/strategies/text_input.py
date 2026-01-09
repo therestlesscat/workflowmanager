@@ -12,11 +12,12 @@ class TextInputStrategy(InteractionStrategy):
     def handle(self, request: InteractionRequest) -> InteractionResponse:
         """Handle text input interaction."""
         try:
-            # Build prompt
+            # Build prompt from title
+            title = request.title or "Input"
             if request.default_value:
-                full_prompt = f"{request.prompt} [{request.default_value}]: "
+                full_prompt = f"{title} [{request.default_value}]: "
             else:
-                full_prompt = f"{request.prompt}: "
+                full_prompt = f"{title}: "
 
             while True:
                 if request.multiline:

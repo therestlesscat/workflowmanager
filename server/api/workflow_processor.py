@@ -1352,8 +1352,6 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             "interaction_id": request.interaction_id,
             "interaction_type": request.interaction_type.value,
             "title": request.title,
-            "prompt": request.prompt,
-            "description": request.description,
             "options": [
                 {
                     "id": opt.id,

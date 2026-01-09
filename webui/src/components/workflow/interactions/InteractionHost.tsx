@@ -3,7 +3,7 @@
  *
  * Responsibilities:
  * - Provides InteractionContext for child components
- * - Renders title/prompt
+ * - Renders title
  * - Routes to appropriate interaction component
  * - Renders action buttons (Continue, Retry All, Retry Selected)
  * - Renders global feedback textarea (if enabled)
@@ -102,17 +102,10 @@ export function InteractionHost({
       onSubmit={onSubmit}
     >
       <div className="h-full flex flex-col">
-        {/* Title & Prompt - fixed at top */}
-        {(request.title || request.prompt) && (
+        {/* Title - fixed at top */}
+        {request.title && (
           <div className="flex-shrink-0 pb-4">
-            {request.title && (
-              <h3 className="text-lg font-semibold">{request.title}</h3>
-            )}
-            {request.prompt && (
-              <p className="text-base text-foreground/80 whitespace-pre-line mt-1">
-                {request.prompt}
-              </p>
-            )}
+            <h3 className="text-lg font-semibold">{request.title}</h3>
           </div>
         )}
 

@@ -47,7 +47,7 @@ class SelectFromStructuredStrategy(InteractionStrategy, SchemaRenderMixin, Retry
 
         # Display title
         self._log("")
-        self._log(request.title or request.prompt or "Make a selection")
+        self._log(request.title or "Make a selection")
         self._log("=" * 80)
 
         # Display data according to schema and collect selectable items

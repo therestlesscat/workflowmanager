@@ -20,16 +20,19 @@ import { useInteraction } from "@/lib/interaction-context";
 export function TextInputEnhanced() {
   const { request, disabled, updateProvider, mode } = useInteraction();
 
-  const isReadonly = mode.type === "readonly";
+  // Readonly if in readonly mode OR if this is a pause interaction (preview only)
+  const isPause = request.context?.pause === true;
+  const isReadonly = mode.type === "readonly" || isPause;
   // In readonly mode, show the response value; otherwise use local state
-  const readonlyValue = isReadonly ? String(mode.response.value ?? "") : "";
+  const readonlyValue = mode.type === "readonly" ? String(mode.response.value ?? "") : "";
 
   // Local state - initialize with default value if provided (only used in active mode)
   const [value, setValue] = useState(request.default_value || "");
   const [isDirty, setIsDirty] = useState(false);
 
   // Effective value for display
-  const displayValue = isReadonly ? readonlyValue : value;
+  // For history readonly: show response value; for pause/active: show local value
+  const displayValue = mode.type === "readonly" ? readonlyValue : value;
 
   // Keep ref in sync for getResponse closure
   const valueRef = useRef(value);
@@ -66,21 +69,26 @@ export function TextInputEnhanced() {
   };
 
   return (
-    <div className="space-y-2">
-      <div className="relative">
+    <div className={cn(
+      "flex flex-col",
+      request.multiline ? "h-full" : "space-y-2"
+    )}>
+      <div className={cn(
+        "relative",
+        request.multiline && "flex-1 min-h-0 flex flex-col"
+      )}>
         {request.multiline ? (
           <Textarea
             id="text-input-enhanced"
             value={displayValue}
             onChange={(e) => handleChange(e.target.value)}
             placeholder={isReadonly ? undefined : request.placeholder || "Enter text..."}
-            disabled={disabled || isReadonly}
+            disabled={disabled}
             readOnly={isReadonly}
-            rows={5}
             className={cn(
-              "resize-y min-h-[120px] pr-10",
+              "flex-1 min-h-0 resize-none pr-10",
               !isValid && isDirty && "border-destructive",
-              isReadonly && "bg-muted/50 cursor-default"
+              isReadonly && "bg-muted/50 cursor-text select-text"
             )}
           />
         ) : (
@@ -90,12 +98,12 @@ export function TextInputEnhanced() {
             value={displayValue}
             onChange={(e) => handleChange(e.target.value)}
             placeholder={isReadonly ? undefined : request.placeholder || "Enter text..."}
-            disabled={disabled || isReadonly}
+            disabled={disabled}
             readOnly={isReadonly}
             className={cn(
               "pr-10",
               !isValid && isDirty && "border-destructive",
-              isReadonly && "bg-muted/50 cursor-default"
+              isReadonly && "bg-muted/50 cursor-text select-text"
             )}
           />
         )}

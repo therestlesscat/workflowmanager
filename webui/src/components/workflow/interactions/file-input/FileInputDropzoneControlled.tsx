@@ -134,9 +134,6 @@ export function FileInputDropzoneControlled({
       {request.title && (
         <h3 className="text-lg font-semibold">{request.title}</h3>
       )}
-      {request.prompt && (
-        <p className="text-sm text-muted-foreground">{request.prompt}</p>
-      )}
 
       {/* File preview or dropzone */}
       {state.fileData ? (

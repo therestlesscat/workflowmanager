@@ -8,7 +8,7 @@
  * - File type validation
  *
  * Registers itself with InteractionContext via updateProvider().
- * Title, prompt, and submit button are handled by InteractionHost.
+ * Title and submit button are handled by InteractionHost.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";

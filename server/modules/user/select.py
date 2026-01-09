@@ -177,7 +177,6 @@ class SelectModule(InteractiveModule):
         return InteractionRequest(
             interaction_type=interaction_type,
             interaction_id=f"select_{uuid6.uuid7().hex}",
-            prompt=prompt,
             title=prompt,
             options=[],  # TUI will build options from data + schema
             extra_options=[],

@@ -83,12 +83,17 @@ class FileInputStrategy(InteractionStrategy):
     def handle(self, request: InteractionRequest) -> InteractionResponse:
         """Handle file input interaction."""
         try:
-            # Display prompt
+            # Display title and extensions info from display_data
             self._log("")
-            if request.title:
-                self._log(f"{request.title}")
-            if request.description:
-                self._log(f"{Colors.DIM}{request.description}{Colors.RESET}")
+            title = request.title or "Enter file path"
+            self._log(f"{title}")
+
+            # Show extensions from display_data if available
+            display_data = request.display_data or {}
+            extensions = display_data.get('extensions')
+            if extensions:
+                ext_str = ", ".join(extensions)
+                self._log(f"{Colors.DIM}Accepted: {ext_str}{Colors.RESET}")
             self._log("")
 
             # Show extra options (jump back)
@@ -98,7 +103,7 @@ class FileInputStrategy(InteractionStrategy):
                 self._log("")
 
             # Get file path input
-            prompt_text = request.prompt or "Enter file path"
+            prompt_text = title
             while True:
                 user_input = self._prompt(f"{prompt_text}: ")
 

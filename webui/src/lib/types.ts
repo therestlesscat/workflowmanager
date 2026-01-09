@@ -59,8 +59,6 @@ export interface InteractionRequest {
   interaction_id: string;
   interaction_type: InteractionType;
   title?: string;
-  prompt?: string;
-  description?: string;
 
   // For selections
   options?: SelectOption[];

@@ -133,8 +133,7 @@ class ClientWriteModule(InteractiveModule):
         return InteractionRequest(
             interaction_type=InteractionType.FILE_DOWNLOAD,
             interaction_id=f"file_download_{uuid6.uuid7().hex}",
-            title="Writing file",
-            prompt=f"Writing {filename} to project folder",
+            title=f"Writing {filename} to project folder",
             file_content=content,
             file_name=filename,
             file_content_type=content_type,

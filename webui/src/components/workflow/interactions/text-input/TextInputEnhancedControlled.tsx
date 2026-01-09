@@ -59,11 +59,6 @@ export function TextInputEnhancedControlled({
       {request.title && (
         <h3 className="text-lg font-semibold">{request.title}</h3>
       )}
-      {request.prompt && (
-        <Label htmlFor="text-input-enhanced" className="text-sm text-muted-foreground">
-          {request.prompt}
-        </Label>
-      )}
 
       <div className="space-y-2">
         <div className="relative">

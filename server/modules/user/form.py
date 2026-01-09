@@ -145,7 +145,6 @@ class FormModule(InteractiveModule):
         return InteractionRequest(
             interaction_type=InteractionType.FORM_INPUT,
             interaction_id=f"form_{uuid6.uuid7().hex}",
-            prompt=prompt,
             title=prompt,
             form_schema=input_schema,
             form_type=form_type,

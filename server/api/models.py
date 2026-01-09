@@ -68,8 +68,6 @@ class ApiInteractionRequest(BaseModel):
     interaction_id: str
     interaction_type: ApiInteractionType
     title: str = ""
-    prompt: str = ""
-    description: str = ""
 
     # For selections
     options: List[ApiSelectOption] = Field(default_factory=list)

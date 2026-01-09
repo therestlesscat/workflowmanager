@@ -46,10 +46,8 @@ class InteractionRequest:
     interaction_type: InteractionType
     interaction_id: str  # Unique ID for this interaction (for response matching)
 
-    # Display information (what to show the user)
+    # Display information
     title: str = ""
-    prompt: str = ""
-    description: str = ""
 
     # For SELECT_FROM_STRUCTURED
     options: List[SelectOption] = field(default_factory=list)
