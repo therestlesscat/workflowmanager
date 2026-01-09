@@ -110,8 +110,10 @@ interface TreeNodeProps {
   node: TreeNodeData;
   level: number;
   searchTerm: string;
-  /** Index within parent (for module numbering) */
+  /** Index within parent (for module numbering, 0-based) */
   indexInParent?: number;
+  /** Index for steps (0-based) */
+  stepIndex?: number;
   /** Current step ID for module config lookup */
   stepId?: string;
   onLeafDoubleClick: (path: string, value: unknown) => void;
@@ -165,7 +167,7 @@ function nodeMatchesSearch(node: TreeNodeData, searchTerm: string): boolean {
   return false;
 }
 
-function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDoubleClick, onShowModuleConfig }: TreeNodeProps) {
+function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, onLeafDoubleClick, onShowModuleConfig }: TreeNodeProps) {
   // Auto-expand if search matches a descendant
   const hasMatchingDescendant = useMemo(() => {
     if (!searchTerm) return false;
@@ -181,6 +183,7 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
   // Get metadata for this node to determine node type
   const { nodeType } = getNodeMetadata(node.value);
   const isModuleNode = nodeType === "module";
+  const isStepNode = nodeType === "step";
 
   const handleDoubleClick = useCallback(() => {
     if (isLeaf) {
@@ -223,8 +226,8 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
     }
   }
 
-  // Count children for display
-  const childCount = children.length;
+  // Count children for display (excluding _metadata)
+  const childCount = children.filter((c) => c.key !== "_metadata").length;
 
   // Check if this node's key matches search
   const keyMatches = searchTerm && node.key.toLowerCase().includes(searchTerm.toLowerCase());
@@ -236,7 +239,9 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
           "flex items-center gap-2 py-1.5 px-2 rounded hover:bg-muted/50",
           !isLeaf && "cursor-pointer",
           isLeaf && "cursor-default",
-          keyMatches && "bg-yellow-100 dark:bg-yellow-900/30"
+          keyMatches && "bg-yellow-100 dark:bg-yellow-900/30",
+          // Extra right padding for module nodes with gear icon
+          isModuleNode && "pr-4"
         )}
         style={{ paddingLeft: `${level * 16 + 8}px` }}
         onClick={handleToggle}
@@ -251,12 +256,15 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
           <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
         )}
 
-        {/* Key name with optional module number */}
+        {/* Key name with optional step/module number */}
         <span className={cn(
           "font-mono text-sm",
           isLeaf ? "text-foreground" : "text-primary font-medium",
           keyMatches && "font-bold"
         )}>
+          {isStepNode && stepIndex !== undefined && (
+            <span className="text-muted-foreground mr-1">{stepIndex + 1}.</span>
+          )}
           {isModuleNode && indexInParent !== undefined && (
             <span className="text-muted-foreground mr-1">{indexInParent + 1}.</span>
           )}
@@ -270,11 +278,11 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
           </span>
         )}
 
-        {/* Settings button for module nodes */}
+        {/* Settings button for module nodes - mr-2 to avoid scrollbar overlap */}
         {isModuleNode && onShowModuleConfig && (
           <button
             onClick={handleShowConfig}
-            className="ml-auto p-1 hover:bg-muted rounded opacity-60 hover:opacity-100 transition-opacity"
+            className="ml-auto mr-2 p-1 hover:bg-muted rounded opacity-60 hover:opacity-100 transition-opacity"
             title="Show module configuration"
           >
             <Settings className="h-3.5 w-3.5 text-muted-foreground" />
@@ -292,31 +300,43 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepId, onLeafDouble
       {/* Children */}
       {!isLeaf && effectiveIsOpen && (
         <div className="border-l border-border/50 ml-4">
-          {children.map((child, index) => {
-            // Check if child is a module node to show module numbering
-            const childMetadata = getNodeMetadata(child.value);
-            const childIsModule = childMetadata.nodeType === "module";
-            const childIsStep = childMetadata.nodeType === "step";
+          {(() => {
+            // Filter out _metadata from children and track module/step indices
+            let moduleIndex = 0;
+            let stepIndex = 0;
 
-            // Track stepId: if child is a step node, its key is the step_id
-            let childStepId = stepId;
-            if (childIsStep) {
-              childStepId = child.key;
-            }
+            return children
+              .filter((child) => child.key !== "_metadata")
+              .map((child) => {
+                const childMetadata = getNodeMetadata(child.value);
+                const childIsModule = childMetadata.nodeType === "module";
+                const childIsStep = childMetadata.nodeType === "step";
 
-            return (
-              <TreeNode
-                key={child.key}
-                node={child}
-                level={level + 1}
-                searchTerm={searchTerm}
-                indexInParent={childIsModule ? index : undefined}
-                stepId={childStepId}
-                onLeafDoubleClick={onLeafDoubleClick}
-                onShowModuleConfig={onShowModuleConfig}
-              />
-            );
-          })}
+                // Track stepId: if child is a step node, its key is the step_id
+                let childStepId = stepId;
+                if (childIsStep) {
+                  childStepId = child.key;
+                }
+
+                // Capture current index before incrementing
+                const currentModuleIndex = childIsModule ? moduleIndex++ : undefined;
+                const currentStepIndex = childIsStep ? stepIndex++ : undefined;
+
+                return (
+                  <TreeNode
+                    key={child.key}
+                    node={child}
+                    level={level + 1}
+                    searchTerm={searchTerm}
+                    indexInParent={currentModuleIndex}
+                    stepIndex={currentStepIndex}
+                    stepId={childStepId}
+                    onLeafDoubleClick={onLeafDoubleClick}
+                    onShowModuleConfig={onShowModuleConfig}
+                  />
+                );
+              });
+          })()}
         </div>
       )}
     </div>
@@ -464,13 +484,13 @@ export function StateTreeView() {
             />
           </div>
 
-          <ScrollArea className="h-[280px]">
+          <div className="h-[280px] overflow-y-auto overflow-x-hidden scrollbar-inner">
             {filteredNodes.length === 0 ? (
               <div className="text-sm text-muted-foreground italic py-2">
                 {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
               </div>
             ) : (
-              <div className="pr-4">
+              <div>
                 {filteredNodes.map((node) => (
                   <TreeNode
                     key={node.key}
@@ -483,7 +503,7 @@ export function StateTreeView() {
                 ))}
               </div>
             )}
-          </ScrollArea>
+          </div>
         </CardContent>
       </Card>
 
@@ -566,7 +586,7 @@ export function StateTreeView() {
               className="pl-9 h-9"
             />
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-inner pr-2">
             {filteredNodes.length === 0 ? (
               <div className="text-sm text-muted-foreground italic py-2">
                 {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
