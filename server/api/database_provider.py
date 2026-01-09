@@ -2178,6 +2178,50 @@ class DatabaseProvider(
             {"workflow_run_id": workflow_run_id}
         ).sort("created_at", 1))
 
+    def get_flattened_workflow_for_run(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Get the flattened workflow for a workflow run using a single aggregation pipeline.
+
+        Joins workflow_run_resolutions -> workflow_resolutions -> workflow_versions
+        to retrieve the resolved_workflow in one database round trip.
+
+        Args:
+            workflow_run_id: Workflow run to get flattened workflow for
+
+        Returns:
+            Dict with 'resolved_workflow' and 'selected_paths', or None if not found
+        """
+        pipeline = [
+            # Match active run resolution for this workflow run
+            {"$match": {"workflow_run_id": workflow_run_id, "is_active": True}},
+            # Join to workflow_resolutions to get resolved_workflow_version_id
+            {"$lookup": {
+                "from": "workflow_resolutions",
+                "localField": "workflow_resolution_id",
+                "foreignField": "workflow_resolution_id",
+                "as": "resolution"
+            }},
+            {"$unwind": "$resolution"},
+            # Join to workflow_versions to get the actual workflow
+            {"$lookup": {
+                "from": "workflow_versions",
+                "localField": "resolution.resolved_workflow_version_id",
+                "foreignField": "workflow_version_id",
+                "as": "version"
+            }},
+            {"$unwind": "$version"},
+            # Project only what we need
+            {"$project": {
+                "_id": 0,
+                "resolved_workflow": "$version.resolved_workflow",
+                "selected_paths": "$resolution.selected_paths"
+            }},
+            {"$limit": 1}
+        ]
+
+        results = list(self.workflow_run_resolutions.aggregate(pipeline))
+        return results[0] if results else None
+
     def create_workflow_version_direct(
         self,
         template_id: str,

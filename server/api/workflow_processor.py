@@ -216,15 +216,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                             "client_capabilities": capabilities
                         })
             else:
-                # Use existing resolution's workflow
-                existing_res = self.db.get_workflow_resolution(active_run_res.get("workflow_resolution_id"))
-                if existing_res:
-                    flattened_version_id = existing_res.get("resolved_workflow_version_id")
-                    if flattened_version_id:
-                        flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
-                        if flattened_workflow:
-                            workflow_def = flattened_workflow
-                            self.logger.info(f"[RESOLUTION] Using existing resolution: {existing_res.get('selected_paths', {})}")
+                # Use existing resolution's workflow via pipeline lookup
+                result = self.db.get_flattened_workflow_for_run(workflow_run_id)
+                if result and result.get('resolved_workflow'):
+                    workflow_def = result['resolved_workflow']
+                    self.logger.info(f"[RESOLUTION] Using existing resolution: {result.get('selected_paths', {})}")
 
         # Store ai_config in workflow document for resume
         if ai_config:
@@ -1438,8 +1434,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         """
         Get workflow definition from database.
 
-        Looks up the resolved_workflow from the workflow_versions collection
-        using the workflow's content_hash or version info.
+        First checks for an active run resolution (created when workflow starts with capabilities).
+        If found, uses the flattened workflow from that resolution via a single aggregation pipeline.
+        Otherwise falls back to the latest workflow version.
 
         Args:
             workflow: Workflow document from database
@@ -1447,7 +1444,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Returns:
             Resolved workflow definition or None if not found
         """
-        # Get workflow_template_name and content_hash from workflow
+        workflow_run_id = workflow.get('workflow_run_id')
         workflow_template_name = workflow.get('workflow_template_name')
         user_id = workflow.get('user_id')
 
@@ -1455,9 +1452,20 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             self.logger.error(f"[GET_WORKFLOW_DEF] Missing workflow_template_name or user_id")
             return None
 
-        # Get the latest version for this template
+        # First, check if there's an active run resolution for this workflow run
+        if workflow_run_id:
+            result = self.db.get_flattened_workflow_for_run(workflow_run_id)
+            if result and result.get('resolved_workflow'):
+                self.logger.info(
+                    f"[GET_WORKFLOW_DEF] Using flattened workflow from run resolution: "
+                    f"paths={result.get('selected_paths', {})}"
+                )
+                return result['resolved_workflow']
+
+        # Fall back to latest version (for workflows without capability-based resolution)
         version = self.db.get_latest_workflow_version(workflow_template_name, user_id)
         if version and version.get('resolved_workflow'):
+            self.logger.info(f"[GET_WORKFLOW_DEF] Using latest workflow version (no active run resolution)")
             return version['resolved_workflow']
 
         self.logger.error(f"[GET_WORKFLOW_DEF] No resolved workflow found for template: {workflow_template_name}")

@@ -1137,17 +1137,10 @@ async def resume_workflow(
         # Check for active resolution and use its flattened workflow
         resolved_workflow = stored_workflow
 
-        active_run_res = db.get_active_run_resolution(workflow_run_id)
-        if active_run_res:
-            # Use the flattened workflow from the active resolution
-            resolution = db.get_workflow_resolution(active_run_res.get("workflow_resolution_id"))
-            if resolution:
-                flattened_version_id = resolution.get("resolved_workflow_version_id")
-                if flattened_version_id:
-                    flattened_workflow = db.get_resolved_workflow(flattened_version_id)
-                    if flattened_workflow:
-                        resolved_workflow = flattened_workflow
-                        logger.info(f"[RESUME] Using flattened workflow from resolution: {resolution.get('selected_paths', {})}")
+        result = db.get_flattened_workflow_for_run(workflow_run_id)
+        if result and result.get('resolved_workflow'):
+            resolved_workflow = result['resolved_workflow']
+            logger.info(f"[RESUME] Using flattened workflow from resolution: {result.get('selected_paths', {})}")
 
         steps = resolved_workflow.get("steps", [])
 
