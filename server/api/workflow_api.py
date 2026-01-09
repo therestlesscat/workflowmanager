@@ -280,25 +280,42 @@ async def start_workflow(
                 detail="Either workflow_content or workflow_version_id must be provided"
             )
 
-        # Single pipeline: load version, find resolution, get flattened workflow
-        result = db.load_workflow_for_start(request.workflow_version_id, request.capabilities)
+        # Get the raw version first
+        raw_version = db.get_workflow_version_by_id(request.workflow_version_id)
 
-        if not result:
+        if not raw_version:
             raise HTTPException(
                 status_code=404,
                 detail=f"Workflow version not found: {request.workflow_version_id}"
             )
 
-        # Validate it's a source version, not flattened
-        if result.get("source_type") == "flattened":
+        # Validate it's a raw version, not flattened
+        if raw_version.get("version_type") == "flattened":
             raise HTTPException(
                 status_code=400,
-                detail="Cannot start workflow with flattened version. Use a source version from /workflow-templates"
+                detail="Cannot start workflow with flattened version. Use a raw version from /workflow-templates"
             )
 
-        workflow_template_name = result.get("workflow_template_name")
-        resolved_workflow = result.get("resolved_workflow")
-        content_hash = result.get("content_hash")
+        # Get template name
+        template = db.workflow_templates.find_one(
+            {"workflow_template_id": raw_version.get("workflow_template_id")},
+            {"workflow_template_name": 1}
+        )
+        workflow_template_name = template.get("workflow_template_name") if template else None
+
+        if not workflow_template_name:
+            raise HTTPException(
+                status_code=500,
+                detail="Could not find template for this version"
+            )
+
+        # Get best version for capabilities (returns flattened if available, else raw)
+        best_version = db.get_version_for_capabilities(
+            request.workflow_version_id, request.capabilities or []
+        )
+
+        resolved_workflow = best_version.get("resolved_workflow") if best_version else raw_version.get("resolved_workflow")
+        content_hash = raw_version.get("content_hash")  # Always use raw version hash for identification
         source_type = "stored"
 
         if not resolved_workflow:
@@ -307,12 +324,13 @@ async def start_workflow(
                 detail="Stored workflow version is missing resolved_workflow content"
             )
 
-        if result.get("is_flattened"):
+        is_flattened = best_version and best_version.get("version_type") == "flattened"
+        if is_flattened:
             logger.debug(f"[WORKFLOW] Loaded version {request.workflow_version_id}: "
-                        f"template={workflow_template_name}, using flattened (paths={result.get('selected_paths')})")
+                        f"template={workflow_template_name}, using flattened version")
         else:
             logger.debug(f"[WORKFLOW] Loaded version {request.workflow_version_id}: "
-                        f"template={workflow_template_name}, no resolution matched")
+                        f"template={workflow_template_name}, using raw version")
 
     logger.debug(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
 
@@ -879,6 +897,7 @@ async def get_workflow_definition(
     Get the resolved workflow definition for a workflow run.
 
     Returns the full workflow definition including all steps and module configurations.
+    If the current version is flattened, also includes the raw (parent) definition.
     """
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -891,15 +910,27 @@ async def get_workflow_definition(
     if not version_id:
         raise HTTPException(status_code=404, detail="Workflow version not found")
 
-    resolved_workflow = db.get_resolved_workflow(version_id)
+    # Get version with parent (if flattened)
+    result = db.get_version_with_parent(version_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Workflow version not found")
+
+    resolved_workflow = result.get("resolved_workflow")
     if not resolved_workflow:
         raise HTTPException(status_code=404, detail="Resolved workflow not found")
 
-    return {
+    response = {
         "workflow_run_id": workflow_run_id,
         "version_id": version_id,
-        "definition": resolved_workflow
+        "definition": resolved_workflow,
     }
+
+    # Include raw definition if this is a flattened version
+    parent_version = result.get("parent_version")
+    if parent_version:
+        response["raw_definition"] = parent_version.get("resolved_workflow")
+
+    return response
 
 
 @router.get("/{workflow_run_id}/state/stream")
@@ -1158,15 +1189,9 @@ async def resume_workflow(
             # Same version, no confirmation needed - continue with resume
             logger.debug(f"[RESUME] No version change, continuing with resume")
 
-        # Check for active resolution and use its flattened workflow
-        resolved_workflow = stored_workflow
-
-        result = db.get_flattened_workflow_for_run(workflow_run_id)
-        if result and result.get('resolved_workflow'):
-            resolved_workflow = result['resolved_workflow']
-            logger.debug(f"[RESUME] Using flattened workflow from resolution: {result.get('selected_paths', {})}")
-
-        steps = resolved_workflow.get("steps", [])
+        # current_workflow_version_id already points to the correct version (raw or flattened)
+        # stored_workflow is already the resolved_workflow from that version
+        steps = stored_workflow.get("steps", [])
 
         # 6. Get current position
         position = db.get_workflow_position(workflow_run_id)
@@ -1604,7 +1629,7 @@ async def list_workflow_templates(
     result = []
     for template in templates:
         template_id = template.get("workflow_template_id")
-        versions = db.get_source_versions_for_template(template_id, limit=version_limit)
+        versions = db.get_raw_versions_for_template(template_id, limit=version_limit)
 
         if versions:
             result.append({

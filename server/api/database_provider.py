@@ -42,6 +42,30 @@ def uuid7_str() -> str:
     return _uuid7_func().hex
 
 
+def _sanitize_mongo_error(e: Exception, max_field_len: int = 200) -> Exception:
+    """
+    Sanitize MongoDB errors to avoid logging large document contents.
+
+    Truncates string values longer than max_field_len in error details.
+    """
+    from pymongo.errors import OperationFailure
+
+    if isinstance(e, OperationFailure) and e.details:
+        def truncate_large_values(obj, max_len=max_field_len):
+            if isinstance(obj, dict):
+                return {k: truncate_large_values(v, max_len) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [truncate_large_values(item, max_len) for item in obj]
+            elif isinstance(obj, str) and len(obj) > max_len:
+                return obj[:max_len] + f"... <truncated {len(obj) - max_len} chars>"
+            return obj
+
+        sanitized_details = truncate_large_values(e.details)
+        return OperationFailure(e.args[0] if e.args else str(e), e.code, sanitized_details)
+
+    return e
+
+
 class DbEventType(str, Enum):
     """Types of events stored in the database (for audit/replay purposes)"""
 
@@ -126,10 +150,6 @@ class DatabaseProvider(
         self.option_usage: Collection = self.db.option_usage
         self.keyword_history: Collection = self.db.keyword_history
         self.config: Collection = self.db.config
-
-        # Resolution collections (execution groups feature)
-        self.workflow_resolutions: Collection = self.db.workflow_resolutions
-        self.workflow_run_resolutions: Collection = self.db.workflow_run_resolutions
 
         # Run migrations (creates schema, indexes, handles cleanup)
         self._run_migrations()
@@ -409,7 +429,7 @@ class DatabaseProvider(
     # Workflow Management
     # =========================================================================
 
-    def get_or_create_workflow(
+    def get_or_create_workflow_run(
         self,
         project_name: str,
         user_id: str,
@@ -418,7 +438,7 @@ class DatabaseProvider(
         resolved_workflow: Dict[str, Any] = None,
     ) -> tuple[str, bool, str, bool]:
         """
-        Get existing workflow for project or create new one.
+        Get existing workflow run for project or create new one.
 
         Args:
             project_name: User-provided project identifier (unique within user + template scope)
@@ -457,7 +477,7 @@ class DatabaseProvider(
             # Get or create version and resolutions if we have content hash
             if content_hash:
                 version_id, template_id, is_new_version = (
-                    self.process_and_store_workflow_resolutions(
+                    self.process_and_store_workflow_versions(
                         resolved_workflow=resolved_workflow or {},
                         content_hash=content_hash,
                         source_type="json",
@@ -481,7 +501,7 @@ class DatabaseProvider(
         # Get or create workflow version and resolutions (which also creates template if needed)
         if content_hash:
             version_id, template_id, is_new_version = (
-                self.process_and_store_workflow_resolutions(
+                self.process_and_store_workflow_versions(
                     resolved_workflow=resolved_workflow or {},
                     content_hash=content_hash,
                     source_type="json",
@@ -2026,338 +2046,15 @@ class DatabaseProvider(
         return None
 
     # =========================================================================
-    # Workflow Resolutions (Execution Groups Feature)
+    # Workflow Flattened Versions (Execution Groups Feature)
     # =========================================================================
 
-    def create_workflow_resolution(self, resolution: Dict[str, Any]) -> str:
-        """
-        Create a workflow resolution record.
-
-        A resolution maps a source workflow version (with execution_groups) to a
-        flattened workflow version for a specific set of capability requirements.
-
-        Args:
-            resolution: Resolution data containing:
-                - workflow_template_id: Parent template ID
-                - source_workflow_version_id: Raw workflow with execution_groups
-                - resolved_workflow_version_id: Flattened workflow
-                - requires: List of {capability, priority} dicts
-                - selected_paths: Dict mapping group names to selected path names
-
-        Returns:
-            Generated workflow_resolution_id
-        """
-        resolution["workflow_resolution_id"] = f"res_{uuid7_str()}"
-        resolution["created_at"] = datetime.utcnow()
-        self.workflow_resolutions.insert_one(resolution)
-        return resolution["workflow_resolution_id"]
-
-    def get_workflow_resolution(self, workflow_resolution_id: str) -> Optional[Dict[str, Any]]:
-        """Get a workflow resolution by ID."""
-        return self.workflow_resolutions.find_one(
-            {"workflow_resolution_id": workflow_resolution_id}
-        )
-
-    def get_workflow_resolutions_for_template(
-        self,
-        workflow_template_id: str,
-        source_workflow_version_id: str = None
-    ) -> List[Dict[str, Any]]:
-        """
-        Get all resolutions for a template, optionally filtered by source version.
-
-        Args:
-            workflow_template_id: Template to get resolutions for
-            source_workflow_version_id: Optional filter by source version
-
-        Returns:
-            List of resolution documents
-        """
-        query = {"workflow_template_id": workflow_template_id}
-        if source_workflow_version_id:
-            query["source_workflow_version_id"] = source_workflow_version_id
-        return list(self.workflow_resolutions.find(query).sort("created_at", -1))
-
-    def get_resolutions_for_source_version(
-        self,
-        source_workflow_version_id: str
-    ) -> List[Dict[str, Any]]:
-        """Get all resolutions for a source workflow version."""
-        return list(self.workflow_resolutions.find(
-            {"source_workflow_version_id": source_workflow_version_id}
-        ))
-
-    def create_workflow_run_resolution(self, run_resolution: Dict[str, Any]) -> str:
-        """
-        Create a workflow run resolution record.
-
-        Links a workflow run to a specific resolution, tracking which flattened
-        workflow version the run is using.
-
-        Args:
-            run_resolution: Run resolution data containing:
-                - workflow_run_id: The workflow run
-                - workflow_resolution_id: The resolution being used
-                - source_workflow_version_id: For version comparison on resume
-                - client_capabilities: List of capabilities the client declared
-
-        Returns:
-            Generated workflow_run_resolution_id
-        """
-        run_resolution["workflow_run_resolution_id"] = f"runres_{uuid7_str()}"
-        run_resolution["created_at"] = datetime.utcnow()
-        run_resolution["is_active"] = True
-        self.workflow_run_resolutions.insert_one(run_resolution)
-        return run_resolution["workflow_run_resolution_id"]
-
-    def get_active_run_resolution(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
-        """
-        Get the active resolution for a workflow run.
-
-        Args:
-            workflow_run_id: Workflow run to get resolution for
-
-        Returns:
-            Active run resolution document, or None if not found
-        """
-        return self.workflow_run_resolutions.find_one({
-            "workflow_run_id": workflow_run_id,
-            "is_active": True
-        })
-
-    def switch_run_resolution(
-        self,
-        workflow_run_id: str,
-        new_resolution_id: str,
-        client_capabilities: List[str],
-        source_workflow_version_id: str
-    ) -> str:
-        """
-        Switch the active resolution for a workflow run.
-
-        Deactivates the current resolution and creates a new active one.
-        Used when resuming a workflow after a new version is uploaded.
-
-        Args:
-            workflow_run_id: Workflow run to switch
-            new_resolution_id: New resolution to activate
-            client_capabilities: Client's current capabilities
-            source_workflow_version_id: Source version of the new resolution
-
-        Returns:
-            New workflow_run_resolution_id
-        """
-        # Deactivate current active resolution(s)
-        self.workflow_run_resolutions.update_many(
-            {"workflow_run_id": workflow_run_id, "is_active": True},
-            {"$set": {"is_active": False}}
-        )
-
-        # Create new active resolution
-        return self.create_workflow_run_resolution({
-            "workflow_run_id": workflow_run_id,
-            "workflow_resolution_id": new_resolution_id,
-            "source_workflow_version_id": source_workflow_version_id,
-            "client_capabilities": client_capabilities
-        })
-
-    def get_run_resolution_history(self, workflow_run_id: str) -> List[Dict[str, Any]]:
-        """
-        Get the history of resolutions for a workflow run.
-
-        Returns all resolutions (active and inactive) in chronological order.
-        Useful for debugging and auditing version switches.
-
-        Args:
-            workflow_run_id: Workflow run to get history for
-
-        Returns:
-            List of run resolution documents sorted by created_at
-        """
-        return list(self.workflow_run_resolutions.find(
-            {"workflow_run_id": workflow_run_id}
-        ).sort("created_at", 1))
-
-    def get_flattened_workflow_for_run(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
-        """
-        Get the flattened workflow for a workflow run using a single aggregation pipeline.
-
-        Joins workflow_run_resolutions -> workflow_resolutions -> workflow_versions
-        to retrieve the resolved_workflow in one database round trip.
-
-        Args:
-            workflow_run_id: Workflow run to get flattened workflow for
-
-        Returns:
-            Dict with 'resolved_workflow' and 'selected_paths', or None if not found
-        """
-        pipeline = [
-            # Match active run resolution for this workflow run
-            {"$match": {"workflow_run_id": workflow_run_id, "is_active": True}},
-            # Join to workflow_resolutions to get resolved_workflow_version_id
-            {"$lookup": {
-                "from": "workflow_resolutions",
-                "localField": "workflow_resolution_id",
-                "foreignField": "workflow_resolution_id",
-                "as": "resolution"
-            }},
-            {"$unwind": "$resolution"},
-            # Join to workflow_versions to get the actual workflow
-            {"$lookup": {
-                "from": "workflow_versions",
-                "localField": "resolution.resolved_workflow_version_id",
-                "foreignField": "workflow_version_id",
-                "as": "version"
-            }},
-            {"$unwind": "$version"},
-            # Project only what we need
-            {"$project": {
-                "_id": 0,
-                "resolved_workflow": "$version.resolved_workflow",
-                "selected_paths": "$resolution.selected_paths"
-            }},
-            {"$limit": 1}
-        ]
-
-        results = list(self.workflow_run_resolutions.aggregate(pipeline))
-        return results[0] if results else None
-
-    def load_workflow_for_start(
-        self,
-        source_version_id: str,
-        client_capabilities: List[str] = None
-    ) -> Optional[Dict[str, Any]]:
-        """
-        Load workflow for starting, selecting flattened version if resolutions exist.
-
-        Single pipeline that:
-        1. Loads source version by ID
-        2. Validates it's not flattened
-        3. Gets template info
-        4. Finds best matching resolution if capabilities provided
-        5. Returns flattened workflow if resolution exists, otherwise source workflow
-
-        Args:
-            source_version_id: The source version to load
-            client_capabilities: Client capabilities for resolution selection
-
-        Returns:
-            Dict with: workflow_template_name, workflow_template_id, resolved_workflow,
-                      content_hash, source_version_id, selected_paths (if resolution used),
-                      is_flattened (bool)
-            Or None if version not found
-        """
-        if client_capabilities is None:
-            client_capabilities = []
-
-        pipeline = [
-            # Start with the source version
-            {"$match": {"workflow_version_id": source_version_id}},
-
-            # Lookup the template
-            {"$lookup": {
-                "from": "workflow_templates",
-                "localField": "workflow_template_id",
-                "foreignField": "workflow_template_id",
-                "as": "template"
-            }},
-            {"$unwind": {"path": "$template", "preserveNullAndEmptyArrays": True}},
-
-            # Lookup matching resolutions for this source version
-            {"$lookup": {
-                "from": "workflow_resolutions",
-                "let": {
-                    "template_id": "$workflow_template_id",
-                    "version_id": "$workflow_version_id"
-                },
-                "pipeline": [
-                    {"$match": {
-                        "$expr": {
-                            "$and": [
-                                {"$eq": ["$workflow_template_id", "$$template_id"]},
-                                {"$eq": ["$source_workflow_version_id", "$$version_id"]},
-                                # All required capabilities must be in client_capabilities
-                                {"$setIsSubset": [
-                                    {"$map": {
-                                        "input": {"$ifNull": ["$requires", []]},
-                                        "as": "req",
-                                        "in": "$$req.capability"
-                                    }},
-                                    client_capabilities if client_capabilities else []
-                                ]}
-                            ]
-                        }
-                    }},
-                    # Compute score
-                    {"$addFields": {
-                        "computed_score": {
-                            "$sum": {
-                                "$map": {
-                                    "input": {"$ifNull": ["$requires", []]},
-                                    "as": "req",
-                                    "in": "$$req.priority"
-                                }
-                            }
-                        }
-                    }},
-                    {"$sort": {"computed_score": -1}},
-                    {"$limit": 1}
-                ],
-                "as": "resolutions"
-            }},
-
-            # Get first resolution if any
-            {"$addFields": {
-                "best_resolution": {"$arrayElemAt": ["$resolutions", 0]}
-            }},
-
-            # Lookup flattened version if resolution exists
-            {"$lookup": {
-                "from": "workflow_versions",
-                "let": {"flattened_id": "$best_resolution.resolved_workflow_version_id"},
-                "pipeline": [
-                    {"$match": {
-                        "$expr": {"$eq": ["$workflow_version_id", "$$flattened_id"]}
-                    }}
-                ],
-                "as": "flattened_version"
-            }},
-            {"$addFields": {
-                "flattened": {"$arrayElemAt": ["$flattened_version", 0]}
-            }},
-
-            # Project final result
-            {"$project": {
-                "_id": 0,
-                "workflow_template_name": "$template.workflow_template_name",
-                "workflow_template_id": "$workflow_template_id",
-                "source_version_id": "$workflow_version_id",
-                "content_hash": 1,
-                "source_type": 1,
-                # Use flattened workflow if available, otherwise source
-                "resolved_workflow": {
-                    "$ifNull": ["$flattened.resolved_workflow", "$resolved_workflow"]
-                },
-                "is_flattened": {
-                    "$cond": {
-                        "if": {"$ne": ["$flattened", None]},
-                        "then": True,
-                        "else": False
-                    }
-                },
-                "selected_paths": "$best_resolution.selected_paths",
-                "resolution_score": "$best_resolution.computed_score"
-            }}
-        ]
-
-        results = list(self.workflow_versions.aggregate(pipeline))
-        return results[0] if results else None
-
-    def create_workflow_version_direct(
+    def create_flattened_version(
         self,
         template_id: str,
         resolved_workflow: Dict[str, Any],
-        source_type: str = "flattened",
+        parent_workflow_version_id: str,
+        requires: List[Dict[str, Any]],
         content_hash: str = None
     ) -> str:
         """
@@ -2371,7 +2068,8 @@ class DatabaseProvider(
         Args:
             template_id: Parent template ID
             resolved_workflow: The workflow JSON to store
-            source_type: Source type (default "flattened")
+            parent_workflow_version_id: ID of the raw version this was flattened from
+            requires: List of {capability: str, priority: int} dicts
             content_hash: Optional content hash (computed if not provided)
 
         Returns:
@@ -2398,13 +2096,16 @@ class DatabaseProvider(
             "workflow_version_id": version_id,
             "workflow_template_id": template_id,
             "content_hash": content_hash,
-            "source_type": source_type,
+            "source_type": "json",  # Flattened versions are always JSON
+            "version_type": "flattened",
+            "parent_workflow_version_id": parent_workflow_version_id,
+            "requires": requires,  # [{capability: str, priority: int}]
             "resolved_workflow": resolved_workflow,
             "created_at": datetime.utcnow()
         })
         return version_id
 
-    def process_and_store_workflow_resolutions(
+    def process_and_store_workflow_versions(
         self,
         resolved_workflow: Dict[str, Any],
         content_hash: str,
@@ -2413,15 +2114,14 @@ class DatabaseProvider(
         user_id: str
     ) -> Tuple[str, str, bool]:
         """
-        Process a resolved workflow and store all flattened resolutions.
+        Process a resolved workflow and store all flattened versions.
 
         This is the main integration point for the execution_groups feature.
         It handles:
-        1. Creating the source workflow version
+        1. Creating the source (raw) workflow version
         2. Scanning for pipeline.execution_groups
         3. Generating all path combinations
-        4. Creating flattened workflow versions for each combination
-        5. Creating workflow_resolution records linking source to flattened
+        4. Creating flattened workflow versions with parent links
 
         Args:
             resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
@@ -2439,7 +2139,7 @@ class DatabaseProvider(
         # Import the processor
         from engine.execution_groups import ExecutionGroupsProcessor
 
-        # Get or create the source workflow version
+        # Get or create the source workflow version (raw)
         source_version_id, template_id, is_new = self.get_or_create_workflow_version(
             content_hash=content_hash,
             source_type=source_type,
@@ -2448,129 +2148,161 @@ class DatabaseProvider(
             user_id=user_id
         )
 
-        # If not a new version, resolutions already exist
+        # If not a new version, flattened versions already exist
         if not is_new:
-            logger.debug(f"[RESOLUTIONS] Source version {source_version_id} already exists, skipping flattening")
+            logger.debug(f"[VERSIONS] Source version {source_version_id} already exists, skipping flattening")
             return source_version_id, template_id, False
 
         # Process execution groups to generate all flattened variations
         processor = ExecutionGroupsProcessor()
         flattening_results = processor.process_workflow(resolved_workflow)
 
-        logger.debug(f"[RESOLUTIONS] Generated {len(flattening_results)} flattened variations from source {source_version_id}")
+        logger.debug(f"[VERSIONS] Generated {len(flattening_results)} flattened variations from source {source_version_id}")
 
-        # Create resolutions for each flattened workflow
+        # Create flattened versions with parent links
         for result in flattening_results:
             flattened_workflow = result["flattened_workflow"]
             requires = result["requires"]
             selected_paths = result["selected_paths"]
 
-            # For no-execution-groups case, use source version directly
+            # For no-execution-groups case, no flattened version needed
             if not selected_paths:
-                # No execution groups - create single resolution pointing to source
-                self.create_workflow_resolution({
-                    "workflow_template_id": template_id,
-                    "source_workflow_version_id": source_version_id,
-                    "resolved_workflow_version_id": source_version_id,  # Same as source
-                    "requires": requires,
-                    "selected_paths": selected_paths
-                })
-                logger.debug(f"[RESOLUTIONS] Created passthrough resolution (no execution_groups)")
-            else:
-                # Create a new version for the flattened workflow
-                flattened_version_id = self.create_workflow_version_direct(
-                    template_id=template_id,
-                    resolved_workflow=flattened_workflow,
-                    source_type="flattened"
-                )
+                logger.debug(f"[VERSIONS] No execution_groups, using raw version directly")
+                continue
 
-                # Create resolution linking source to flattened
-                self.create_workflow_resolution({
-                    "workflow_template_id": template_id,
-                    "source_workflow_version_id": source_version_id,
-                    "resolved_workflow_version_id": flattened_version_id,
-                    "requires": requires,
-                    "selected_paths": selected_paths
-                })
+            # Create flattened version with parent link
+            flattened_version_id = self.create_flattened_version(
+                template_id=template_id,
+                resolved_workflow=flattened_workflow,
+                parent_workflow_version_id=source_version_id,
+                requires=requires
+            )
 
-                paths_str = ", ".join(f"{k}={v}" for k, v in selected_paths.items())
-                logger.debug(f"[RESOLUTIONS] Created resolution: {paths_str} -> {flattened_version_id}")
+            paths_str = ", ".join(f"{k}={v}" for k, v in selected_paths.items())
+            logger.debug(f"[VERSIONS] Created flattened version: {paths_str} -> {flattened_version_id}")
 
         return source_version_id, template_id, True
 
-    def select_resolution_for_capabilities(
+    def get_version_for_capabilities(
         self,
-        workflow_template_id: str,
-        source_workflow_version_id: str,
-        client_capabilities: List[str]
+        raw_version_id: str,
+        capabilities: List[str]
     ) -> Optional[Dict[str, Any]]:
         """
-        Select the best matching resolution for given client capabilities.
+        Get the best version for given capabilities.
 
-        Uses MongoDB aggregation for priority-based scoring:
-        1. Filter resolutions where ALL required capabilities are present
-        2. Compute score as sum of priority values
-        3. Return resolution with highest score
+        Single aggregation pipeline that:
+        1. Starts from the raw version
+        2. Looks up flattened children matching capabilities
+        3. Returns best flattened match, or raw version if no flattening applies
 
         Args:
-            workflow_template_id: Template to select resolution for
-            source_workflow_version_id: Source version to filter by
-            client_capabilities: List of capabilities the client supports
+            raw_version_id: The raw (parent) version ID
+            capabilities: List of capabilities the client supports
 
         Returns:
-            Best matching resolution document with computed_score, or None
+            Best matching version document (flattened or raw), or None if not found
         """
         pipeline = [
-            # Match by template and source version
-            {
-                "$match": {
-                    "workflow_template_id": workflow_template_id,
-                    "source_workflow_version_id": source_workflow_version_id
-                }
-            },
-            # Filter where all required capabilities are in client_capabilities
-            # Extract capability strings from requires array and check subset
-            {
-                "$match": {
-                    "$expr": {
-                        "$setIsSubset": [
-                            {
-                                "$map": {
-                                    "input": {"$ifNull": ["$requires", []]},
-                                    "as": "req",
-                                    "in": "$$req.capability"
-                                }
-                            },
-                            client_capabilities
-                        ]
-                    }
-                }
-            },
-            # Compute score as sum of priorities
-            {
-                "$addFields": {
-                    "computed_score": {
-                        "$reduce": {
-                            "input": {"$ifNull": ["$requires", []]},
-                            "initialValue": 0,
-                            "in": {
-                                "$add": [
-                                    "$$value",
-                                    {"$ifNull": ["$$this.priority", 0]}
-                                ]
+            # Start with the raw version
+            {"$match": {"workflow_version_id": raw_version_id}},
+
+            # Lookup flattened versions for this parent
+            {"$lookup": {
+                "from": "workflow_versions",
+                "let": {"parent_id": "$workflow_version_id"},
+                "pipeline": [
+                    {"$match": {
+                        "$expr": {
+                            "$and": [
+                                {"$eq": ["$parent_workflow_version_id", "$$parent_id"]},
+                                {"$eq": ["$version_type", "flattened"]},
+                                # All required capabilities must be in client capabilities
+                                {"$setIsSubset": [
+                                    {"$map": {
+                                        "input": {"$ifNull": ["$requires", []]},
+                                        "as": "req",
+                                        "in": "$$req.capability"
+                                    }},
+                                    capabilities if capabilities else []
+                                ]}
+                            ]
+                        }
+                    }},
+                    # Compute score as sum of priorities
+                    {"$addFields": {
+                        "computed_score": {
+                            "$reduce": {
+                                "input": {"$ifNull": ["$requires", []]},
+                                "initialValue": 0,
+                                "in": {"$add": ["$$value", {"$ifNull": ["$$this.priority", 0]}]}
                             }
                         }
+                    }},
+                    {"$sort": {"computed_score": -1}},
+                    {"$limit": 1}
+                ],
+                "as": "flattened_matches"
+            }},
+
+            # Pick flattened version if available, otherwise use raw
+            # Use $ifNull to handle MISSING values from empty $arrayElemAt
+            {"$addFields": {
+                "best_flattened": {"$arrayElemAt": ["$flattened_matches", 0]},
+                "has_flattened": {"$gt": [{"$size": "$flattened_matches"}, 0]}
+            }},
+
+            # Replace root with flattened if exists, otherwise keep raw
+            {"$replaceRoot": {
+                "newRoot": {
+                    "$cond": {
+                        "if": "$has_flattened",
+                        "then": "$best_flattened",
+                        "else": "$$ROOT"
                     }
                 }
-            },
-            # Sort by score descending
-            {"$sort": {"computed_score": -1}},
-            # Return only the top result
-            {"$limit": 1}
+            }},
+
+            # Clean up the lookup artifacts
+            {"$project": {"flattened_matches": 0, "best_flattened": 0, "has_flattened": 0}}
         ]
 
-        results = list(self.workflow_resolutions.aggregate(pipeline))
-        return results[0] if results else None
+        try:
+            results = list(self.workflow_versions.aggregate(pipeline))
+            return results[0] if results else None
+        except Exception as e:
+            raise _sanitize_mongo_error(e) from None
+
+    def get_version_with_parent(self, version_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Get version with its parent (if flattened).
+
+        Uses aggregation to join version with its parent in a single query.
+
+        Args:
+            version_id: Version ID to look up
+
+        Returns:
+            Version document with 'parent_version' field (None if raw version)
+        """
+        pipeline = [
+            {"$match": {"workflow_version_id": version_id}},
+            {"$lookup": {
+                "from": "workflow_versions",
+                "localField": "parent_workflow_version_id",
+                "foreignField": "workflow_version_id",
+                "as": "parent"
+            }},
+            {"$addFields": {
+                "parent_version": {"$arrayElemAt": ["$parent", 0]}
+            }},
+            {"$project": {"parent": 0}}
+        ]
+        try:
+            results = list(self.workflow_versions.aggregate(pipeline))
+            return results[0] if results else None
+        except Exception as e:
+            raise _sanitize_mongo_error(e) from None
 
     def close(self):
         """Close database connection"""

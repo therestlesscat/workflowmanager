@@ -113,13 +113,16 @@ class DatabaseHistoryMixin:
         if existing:
             return existing["workflow_version_id"], template_id, False
 
-        # Create new version
+        # Create new version (raw - not flattened)
         version_id = f"ver_{uuid7_str()}"
         self.workflow_versions.insert_one({
             "workflow_version_id": version_id,
             "workflow_template_id": template_id,
             "content_hash": content_hash,
             "source_type": source_type,
+            "version_type": "raw",
+            "parent_workflow_version_id": None,
+            "requires": [],
             "resolved_workflow": resolved_workflow,
             "created_at": datetime.utcnow()
         })
@@ -162,26 +165,26 @@ class DatabaseHistoryMixin:
 
         template_id = template["workflow_template_id"]
 
-        # Get the most recent source version for this template (excludes flattened)
+        # Get the most recent raw version for this template (excludes flattened)
         version = self.workflow_versions.find_one(
             {
                 "workflow_template_id": template_id,
-                "source_type": {"$ne": "flattened"}
+                "version_type": "raw"
             },
             sort=[("created_at", -1)]
         )
         return version
 
-    def get_source_versions_for_template(
+    def get_raw_versions_for_template(
         self: "DatabaseProvider",
         workflow_template_id: str,
         limit: int = 20
     ) -> List[Dict[str, Any]]:
         """
-        Get source versions for a template (excludes flattened versions).
+        Get raw versions for a template (excludes flattened versions).
 
         Returns versions sorted by created_at descending (newest first).
-        Only includes source versions (json, zip, stored), not flattened.
+        Only includes raw versions (version_type="raw"), not flattened.
 
         Args:
             workflow_template_id: The template ID
@@ -193,13 +196,14 @@ class DatabaseHistoryMixin:
         versions = list(self.workflow_versions.find(
             {
                 "workflow_template_id": workflow_template_id,
-                "source_type": {"$ne": "flattened"}
+                "version_type": "raw"
             },
             {
                 "workflow_version_id": 1,
                 "created_at": 1,
                 "content_hash": 1,
                 "source_type": 1,
+                "version_type": 1,
                 "_id": 0
             }
         ).sort("created_at", -1).limit(limit))

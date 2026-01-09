@@ -134,7 +134,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             user_id: User ID (required)
             ai_config: AI configuration
             force_new: Force new workflow even if one exists
-            capabilities: List of client capabilities for resolution selection
+            capabilities: List of client capabilities for version selection
 
         Returns:
             WorkflowResponse with status and optional interaction request
@@ -143,7 +143,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if capabilities is None:
             capabilities = []
 
-        # Use the resolved workflow directly (will be replaced with flattened version if resolutions exist)
+        # Use the resolved workflow directly (will be replaced with flattened version if capabilities match)
         workflow_def = resolved_workflow
 
         # Check for existing workflow
@@ -163,7 +163,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     user_id=user_id
                 )
             else:
-                workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow(
+                workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow_run(
                     project_name=project_name,
                     user_id=user_id,
                     workflow_template_name=workflow_template_name,
@@ -171,7 +171,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     resolved_workflow=workflow_def
                 )
         else:
-            workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow(
+            workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow_run(
                 project_name=project_name,
                 user_id=user_id,
                 workflow_template_name=workflow_template_name,
@@ -179,51 +179,44 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 resolved_workflow=workflow_def
             )
 
-        # Select and apply resolution based on capabilities
+        # Select best version based on capabilities
         workflow = self.db.get_workflow(workflow_run_id)
-        source_version_id = workflow.get("current_workflow_version_id") or workflow.get("initial_workflow_version_id")
+        raw_version_id = workflow.get("initial_workflow_version_id")
 
-        self.logger.debug(f"[START] Resolution check: source_version_id={source_version_id}, "
-                         f"workflow_template_id={workflow_template_id}, capabilities={capabilities}")
+        self.logger.debug(f"[START] Version selection: raw_version_id={raw_version_id}, capabilities={capabilities}")
 
-        if source_version_id and workflow_template_id and capabilities:
-            # Check if there's already an active resolution for this run
-            active_run_res = self.db.get_active_run_resolution(workflow_run_id)
+        if raw_version_id and capabilities:
+            # Find best version for capabilities (returns flattened if available, else raw)
+            best_version = self.db.get_version_for_capabilities(raw_version_id, capabilities)
 
-            if not active_run_res or is_new:
-                # Need to select a resolution for this run
-                selected_resolution = self.db.select_resolution_for_capabilities(
-                    workflow_template_id,
-                    source_version_id,
-                    capabilities
-                )
+            if best_version:
+                best_version_id = best_version["workflow_version_id"]
+                workflow_def = best_version["resolved_workflow"]
+                is_flattened = best_version.get("version_type") == "flattened"
 
-                if selected_resolution:
-                    # Get the flattened workflow
-                    flattened_version_id = selected_resolution.get("resolved_workflow_version_id")
-                    if flattened_version_id:
-                        flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
-                        if flattened_workflow:
-                            workflow_def = flattened_workflow
-                            self.logger.debug(
-                                f"[RESOLUTION] Selected resolution with score {selected_resolution.get('computed_score', 0)}, "
-                                f"paths={selected_resolution.get('selected_paths', {})}"
-                            )
+                if is_flattened:
+                    self.logger.debug(
+                        f"[VERSION] Selected flattened version {best_version_id} "
+                        f"with score {best_version.get('computed_score', 0)}"
+                    )
+                else:
+                    self.logger.debug(f"[VERSION] Using raw version {best_version_id}")
 
-                    # Create run resolution record
-                    if is_new or not active_run_res:
-                        self.db.create_workflow_run_resolution({
-                            "workflow_run_id": workflow_run_id,
-                            "workflow_resolution_id": selected_resolution["workflow_resolution_id"],
-                            "source_workflow_version_id": source_version_id,
-                            "client_capabilities": capabilities
-                        })
-            else:
-                # Use existing resolution's workflow via pipeline lookup
-                result = self.db.get_flattened_workflow_for_run(workflow_run_id)
-                if result and result.get('resolved_workflow'):
-                    workflow_def = result['resolved_workflow']
-                    self.logger.debug(f"[RESOLUTION] Using existing resolution: {result.get('selected_paths', {})}")
+                # Update current_workflow_version_id if changed
+                if best_version_id != workflow.get("current_workflow_version_id"):
+                    self.db.workflow_runs.update_one(
+                        {"workflow_run_id": workflow_run_id},
+                        {"$set": {"current_workflow_version_id": best_version_id}}
+                    )
+        elif raw_version_id and not is_new:
+            # Resuming existing run - use current version
+            current_version_id = workflow.get("current_workflow_version_id")
+            if current_version_id and current_version_id != raw_version_id:
+                # Run is using a flattened version
+                version = self.db.get_workflow_version_by_id(current_version_id)
+                if version and version.get("resolved_workflow"):
+                    workflow_def = version["resolved_workflow"]
+                    self.logger.debug(f"[VERSION] Using existing flattened version {current_version_id}")
 
         # Store ai_config in workflow document for resume
         if ai_config:
@@ -306,7 +299,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             source_type: "zip" or "json"
             user_id: User ID
             ai_config: AI configuration
-            capabilities: Client capabilities for resolution selection
+            capabilities: Client capabilities for version selection
 
         Returns:
             WorkflowResponse with status and optional interaction request
@@ -335,8 +328,8 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         project_name = workflow.get("project_path", "")
         workflow_template_name = resolved_workflow.get("workflow_id")
 
-        # Get or create new version with resolutions
-        workflow_version_id, workflow_template_id, _ = self.db.process_and_store_workflow_resolutions(
+        # Get or create new version with flattened versions
+        raw_version_id, workflow_template_id, _ = self.db.process_and_store_workflow_versions(
             resolved_workflow=resolved_workflow,
             content_hash=content_hash,
             source_type=source_type,
@@ -344,40 +337,32 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             user_id=user_id
         )
 
-        # Update workflow to use new version (use version_id, not template_id)
+        # Select best version based on capabilities
+        workflow_def = resolved_workflow
+        active_version_id = raw_version_id
+
+        if capabilities:
+            best_version = self.db.get_version_for_capabilities(raw_version_id, capabilities)
+            if best_version:
+                active_version_id = best_version["workflow_version_id"]
+                workflow_def = best_version["resolved_workflow"]
+                is_flattened = best_version.get("version_type") == "flattened"
+                if is_flattened:
+                    self.logger.info(
+                        f"[RESUME WITH UPDATE] Selected flattened version {active_version_id} "
+                        f"with score {best_version.get('computed_score', 0)}"
+                    )
+                else:
+                    self.logger.info(f"[RESUME WITH UPDATE] Using raw version {active_version_id}")
+
+        # Update workflow to use new version
         self.db.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {"current_workflow_version_id": workflow_version_id}}
+            {"$set": {
+                "initial_workflow_version_id": raw_version_id,
+                "current_workflow_version_id": active_version_id
+            }}
         )
-
-        # Select and apply resolution based on capabilities
-        workflow_def = resolved_workflow
-        if capabilities and workflow_template_id:
-            selected_resolution = self.db.select_resolution_for_capabilities(
-                workflow_template_id,
-                workflow_version_id,
-                capabilities
-            )
-
-            if selected_resolution:
-                # Get the flattened workflow
-                flattened_version_id = selected_resolution.get("resolved_workflow_version_id")
-                if flattened_version_id:
-                    flattened_workflow = self.db.get_resolved_workflow(flattened_version_id)
-                    if flattened_workflow:
-                        workflow_def = flattened_workflow
-                        self.logger.info(
-                            f"[RESUME WITH UPDATE] Selected resolution with score {selected_resolution.get('computed_score', 0)}, "
-                            f"paths={selected_resolution.get('selected_paths', {})}"
-                        )
-
-                # Switch run resolution to new one
-                self.db.switch_run_resolution(
-                    workflow_run_id,
-                    selected_resolution["workflow_resolution_id"],
-                    capabilities,
-                    workflow_version_id
-                )
 
         # Update ai_config if provided
         if ai_config:
@@ -1434,46 +1419,39 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             step_index=len(position.get('completed_steps', []))
         )
 
-    def _get_workflow_def(self, workflow: Dict) -> Optional[Dict[str, Any]]:
+    def _get_workflow_def(self, workflow: Dict) -> Dict[str, Any]:
         """
         Get workflow definition from database.
 
-        First checks for an active run resolution (created when workflow starts with capabilities).
-        If found, uses the flattened workflow from that resolution via a single aggregation pipeline.
-        Otherwise falls back to the latest workflow version.
+        Uses current_workflow_version_id to get the active version (may be raw or flattened).
 
         Args:
             workflow: Workflow document from database
 
         Returns:
-            Resolved workflow definition or None if not found
+            Resolved workflow definition
+
+        Raises:
+            ValueError: If version ID is not set or version not found
         """
         workflow_run_id = workflow.get('workflow_run_id')
-        workflow_template_name = workflow.get('workflow_template_name')
-        user_id = workflow.get('user_id')
 
-        if not workflow_template_name or not user_id:
-            self.logger.error(f"[GET_WORKFLOW_DEF] Missing workflow_template_name or user_id")
-            return None
+        # current_workflow_version_id must be set - it points to active version (raw or flattened)
+        current_version_id = workflow.get('current_workflow_version_id')
+        if not current_version_id:
+            raise ValueError(f"Workflow {workflow_run_id} has no current_workflow_version_id set")
 
-        # First, check if there's an active run resolution for this workflow run
-        if workflow_run_id:
-            result = self.db.get_flattened_workflow_for_run(workflow_run_id)
-            if result and result.get('resolved_workflow'):
-                self.logger.debug(
-                    f"[GET_WORKFLOW_DEF] Using flattened workflow from run resolution: "
-                    f"paths={result.get('selected_paths', {})}"
-                )
-                return result['resolved_workflow']
+        version = self.db.get_workflow_version_by_id(current_version_id)
+        if not version:
+            raise ValueError(f"Workflow version {current_version_id} not found for workflow {workflow_run_id}")
 
-        # Fall back to latest version (for workflows without capability-based resolution)
-        version = self.db.get_latest_workflow_version(workflow_template_name, user_id)
-        if version and version.get('resolved_workflow'):
-            self.logger.debug(f"[GET_WORKFLOW_DEF] Using latest workflow version (no active run resolution)")
-            return version['resolved_workflow']
+        resolved_workflow = version.get('resolved_workflow')
+        if not resolved_workflow:
+            raise ValueError(f"Workflow version {current_version_id} has no resolved_workflow")
 
-        self.logger.error(f"[GET_WORKFLOW_DEF] No resolved workflow found for template: {workflow_template_name}")
-        return None
+        version_type = version.get('version_type', 'raw')
+        self.logger.debug(f"[GET_WORKFLOW_DEF] Using version ({version_type}): {current_version_id}")
+        return resolved_workflow
 
     def _rebuild_services(self, workflow: Dict, workflow_def: Dict[str, Any]) -> Dict:
         """
