@@ -9,6 +9,8 @@
 
 import type { SchemaProperty, ContainerType } from "../../types";
 import { TableRenderer } from "./TableRenderer";
+import { SectionListRenderer } from "./SectionListRenderer";
+import { CardStackRenderer } from "./CardStackRenderer";
 import { ErrorRenderer } from "../ErrorRenderer";
 
 // =============================================================================
@@ -43,6 +45,26 @@ export function ContainerRenderer({
     case "table":
       return (
         <TableRenderer
+          data={data}
+          schema={schema}
+          path={path}
+          strictMode={strictMode}
+        />
+      );
+
+    case "section-list":
+      return (
+        <SectionListRenderer
+          data={data}
+          schema={schema}
+          path={path}
+          strictMode={strictMode}
+        />
+      );
+
+    case "card-stack":
+      return (
+        <CardStackRenderer
           data={data}
           schema={schema}
           path={path}

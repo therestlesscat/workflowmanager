@@ -21,7 +21,7 @@ import {
 import { JsonTreeView } from "@/components/ui/json-tree-view";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 import { cn } from "@/lib/utils";
-import type { ModuleConfig } from "@/lib/types";
+import type { ModuleConfig, WorkflowDefinition } from "@/lib/types";
 
 // =============================================================================
 // Types
@@ -172,7 +172,7 @@ function nodeMatchesSearch(node: TreeNodeData, searchTerm: string): boolean {
  */
 function organizeModulesIntoGroups(
   stateModules: Record<string, unknown>,
-  stepId: string,
+  _stepId: string,
   rawModules: ModuleConfig[] | undefined,
   flattenedModules: ModuleConfig[] | undefined
 ): OrganizedModule[] {
@@ -302,7 +302,7 @@ function TreeNode({
   stepIndex,
   stepId,
   parentNumber,
-  isGroupChild,
+  isGroupChild: _isGroupChild,
   onLeafDoubleClick,
   onShowModuleConfig
 }: TreeNodeProps) {
@@ -739,8 +739,8 @@ function OrganizedStepNode({
 interface StepsNodeProps {
   stepsValue: Record<string, unknown>;
   searchTerm: string;
-  rawWorkflowDefinition: typeof import("@/lib/types").WorkflowDefinition | null;
-  workflowDefinition: typeof import("@/lib/types").WorkflowDefinition | null;
+  rawWorkflowDefinition: WorkflowDefinition | null;
+  workflowDefinition: WorkflowDefinition | null;
   onLeafDoubleClick: (path: string, value: unknown) => void;
   onShowModuleConfig: (stepId: string, moduleName: string, isGroup: boolean) => void;
 }
@@ -773,9 +773,9 @@ function StepsNode({
     setIsOpen((prev) => !prev);
   }, []);
 
-  const getStepModules = useCallback((stepId: string, definition: typeof workflowDefinition) => {
+  const getStepModules = useCallback((stepId: string, definition: WorkflowDefinition | null) => {
     if (!definition) return undefined;
-    const step = definition.steps.find(s => s.step_id === stepId);
+    const step = definition.steps.find((s) => s.step_id === stepId);
     return step?.modules;
   }, []);
 
