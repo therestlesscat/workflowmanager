@@ -18,10 +18,14 @@ interface WorkflowStateContextValue {
   error: string | null;
   /** Get a nested value from state */
   getValue: <T>(key: string, defaultValue?: T) => T | undefined;
-  /** Workflow definition (steps and modules) */
+  /** Workflow definition - flattened (has expanded modules with _metadata.expanded_from) */
   workflowDefinition: WorkflowDefinition | null;
-  /** Get module config by step_id and module_name */
+  /** Raw workflow definition - original (has execution_groups modules) */
+  rawWorkflowDefinition: WorkflowDefinition | null;
+  /** Get module config from flattened definition (for expanded modules) */
   getModuleConfig: (stepId: string, moduleName: string) => ModuleConfig | null;
+  /** Get module config from raw definition (for groups and regular modules) */
+  getRawModuleConfig: (stepId: string, moduleName: string) => ModuleConfig | null;
 }
 
 const WorkflowStateContext = createContext<WorkflowStateContextValue | null>(null);
@@ -40,6 +44,7 @@ export function WorkflowStateProvider({
   });
 
   const [workflowDefinition, setWorkflowDefinition] = useState<WorkflowDefinition | null>(null);
+  const [rawWorkflowDefinition, setRawWorkflowDefinition] = useState<WorkflowDefinition | null>(null);
 
   // Fetch initial state immediately (SSE may take time to connect)
   useEffect(() => {
@@ -54,6 +59,9 @@ export function WorkflowStateProvider({
       api.getWorkflowDefinition(workflowRunId)
         .then((response) => {
           setWorkflowDefinition(response.definition);
+          // raw_definition is present when current version is "resolved" (from execution_groups)
+          // If not present, raw and flattened are the same
+          setRawWorkflowDefinition(response.raw_definition || response.definition);
         })
         .catch((err) => {
           console.error("Failed to fetch workflow definition", err);
@@ -61,7 +69,7 @@ export function WorkflowStateProvider({
     }
   }, [workflowRunId]);
 
-  // Get module config by step_id and module_name
+  // Get module config from flattened definition (for expanded modules)
   const getModuleConfig = useCallback((stepId: string, moduleName: string): ModuleConfig | null => {
     if (!workflowDefinition) return null;
     const step = workflowDefinition.steps.find((s) => s.step_id === stepId);
@@ -70,13 +78,31 @@ export function WorkflowStateProvider({
     return module || null;
   }, [workflowDefinition]);
 
+  // Get module config from raw definition (for groups and regular modules)
+  const getRawModuleConfig = useCallback((stepId: string, moduleName: string): ModuleConfig | null => {
+    if (!rawWorkflowDefinition) return null;
+    const step = rawWorkflowDefinition.steps.find((s) => s.step_id === stepId);
+    if (!step) return null;
+    const module = step.modules.find((m) => m.name === moduleName);
+    return module || null;
+  }, [rawWorkflowDefinition]);
+
   // Keep module-level state in sync for non-React access
   useEffect(() => {
     setCurrentWorkflowState(state);
   }, [state]);
 
   return (
-    <WorkflowStateContext.Provider value={{ state, isConnected, error, getValue, workflowDefinition, getModuleConfig }}>
+    <WorkflowStateContext.Provider value={{
+      state,
+      isConnected,
+      error,
+      getValue,
+      workflowDefinition,
+      rawWorkflowDefinition,
+      getModuleConfig,
+      getRawModuleConfig,
+    }}>
       {children}
     </WorkflowStateContext.Provider>
   );
@@ -96,7 +122,9 @@ export function useWorkflowStateContext(): WorkflowStateContextValue {
       error: null,
       getValue: () => undefined,
       workflowDefinition: null,
+      rawWorkflowDefinition: null,
       getModuleConfig: () => null,
+      getRawModuleConfig: () => null,
     };
   }
   return context;

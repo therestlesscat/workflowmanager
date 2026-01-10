@@ -195,11 +195,13 @@ class ApiClient {
     workflow_run_id: string;
     version_id: string;
     definition: WorkflowDefinition;
+    raw_definition?: WorkflowDefinition;  // Present for resolved versions (has execution_groups)
   }> {
     return this.request<{
       workflow_run_id: string;
       version_id: string;
       definition: WorkflowDefinition;
+      raw_definition?: WorkflowDefinition;
     }>(`/workflow/${workflowRunId}/definition`);
   }
 

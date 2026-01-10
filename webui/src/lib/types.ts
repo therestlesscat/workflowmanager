@@ -334,6 +334,32 @@ export interface SSEStateUpdateData {
 // Workflow Definition Models
 // =============================================================================
 
+/**
+ * Detailed context for modules expanded from execution_groups.
+ * Stored inside _metadata._group_origin.
+ */
+export interface GroupOrigin {
+  group_name: string;
+  path_name: string;
+  requires?: Array<{ capability: string; priority: number }>;
+  is_group_exit?: boolean;
+  auto_generated?: boolean;
+}
+
+/**
+ * Metadata for modules, including expansion info for meta-modules.
+ */
+export interface ModuleMetadata {
+  /** Parent module name this was expanded from (generic for any meta-module) */
+  expanded_from?: string;
+  /** Order within expansion (-1 for auto-generated at end) */
+  expanded_index?: number;
+  /** Detailed context specific to execution_groups */
+  _group_origin?: GroupOrigin;
+  /** Allow other metadata fields */
+  [key: string]: unknown;
+}
+
 export interface ModuleConfig {
   module_id: string;
   name?: string;
@@ -341,6 +367,8 @@ export interface ModuleConfig {
   outputs_to_state?: Record<string, string>;
   retryable?: Record<string, unknown>;
   comment?: string;
+  /** Module metadata including expansion info */
+  _metadata?: ModuleMetadata;
 }
 
 export interface StepDefinition {

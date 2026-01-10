@@ -5,10 +5,11 @@
  * - Interior nodes are expandable/collapsible
  * - Leaf nodes show field name only
  * - Double-click leaf nodes to view value in popup
+ * - Modules from execution_groups are displayed nested under their parent group
  */
 
 import { useState, useCallback, useMemo } from "react";
-import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check } from "lucide-react";
+import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check, Layers } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,6 +22,7 @@ import {
 import { JsonTreeView } from "@/components/ui/json-tree-view";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 import { cn } from "@/lib/utils";
+import type { ModuleConfig } from "@/lib/types";
 
 // =============================================================================
 // Types
@@ -36,6 +38,24 @@ interface ValuePopupState {
   open: boolean;
   path: string;
   value: unknown;
+}
+
+interface ConfigPopupState {
+  open: boolean;
+  stepId: string;
+  moduleName: string;
+  isGroup: boolean;  // True if this is a group node (use raw definition)
+}
+
+/**
+ * Represents a module or group in the organized tree.
+ */
+interface OrganizedModule {
+  name: string;
+  isGroup: boolean;
+  stateValue: unknown;  // The state data for this module
+  children: OrganizedModule[];  // Child modules (if this is a group)
+  parentIndex?: number;  // For x.y numbering - the parent group's index
 }
 
 // =============================================================================
@@ -59,8 +79,6 @@ function formatValue(value: unknown): string {
 
 /**
  * Try to parse a value as JSON if it's a string.
- * Returns { isJson: true, parsed: object } if successful,
- * or { isJson: false, original: value } if not.
  */
 function tryParseJson(value: unknown): { isJson: true; parsed: object } | { isJson: false; original: unknown } {
   if (value !== null && typeof value === "object") {
@@ -102,27 +120,8 @@ function getValuePreview(value: unknown): string {
   return String(value);
 }
 
-// =============================================================================
-// Tree Node Component
-// =============================================================================
-
-interface TreeNodeProps {
-  node: TreeNodeData;
-  level: number;
-  searchTerm: string;
-  /** Index within parent (for module numbering, 0-based) */
-  indexInParent?: number;
-  /** Index for steps (0-based) */
-  stepIndex?: number;
-  /** Current step ID for module config lookup */
-  stepId?: string;
-  onLeafDoubleClick: (path: string, value: unknown) => void;
-  onShowModuleConfig?: (stepId: string, moduleName: string) => void;
-}
-
 /**
  * Extract _metadata from a node value if present.
- * Returns { nodeType, metadata } where nodeType is the node_type from _metadata.
  */
 function getNodeMetadata(value: unknown): { nodeType: string | null; metadata: Record<string, unknown> | null } {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -145,10 +144,8 @@ function nodeMatchesSearch(node: TreeNodeData, searchTerm: string): boolean {
   if (!searchTerm) return true;
   const term = searchTerm.toLowerCase();
 
-  // Check if this node's key matches
   if (node.key.toLowerCase().includes(term)) return true;
 
-  // Check if any child matches (for non-leaf nodes)
   if (node.value && typeof node.value === "object") {
     const entries = Array.isArray(node.value)
       ? node.value.map((v, i) => [String(i), v])
@@ -167,8 +164,155 @@ function nodeMatchesSearch(node: TreeNodeData, searchTerm: string): boolean {
   return false;
 }
 
-function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, onLeafDoubleClick, onShowModuleConfig }: TreeNodeProps) {
-  // Auto-expand if search matches a descendant
+/**
+ * Organize modules into groups based on workflow definition.
+ *
+ * Takes the raw state module names and organizes them based on:
+ * - Raw definition: which modules are execution_groups
+ * - Flattened definition: which modules were expanded_from which groups
+ */
+function organizeModulesIntoGroups(
+  stateModules: Record<string, unknown>,
+  stepId: string,
+  rawModules: ModuleConfig[] | undefined,
+  flattenedModules: ModuleConfig[] | undefined
+): OrganizedModule[] {
+  // If no definitions, just return flat list
+  if (!rawModules || !flattenedModules) {
+    return Object.entries(stateModules)
+      .filter(([key]) => key !== "_metadata")
+      .map(([name, value]) => ({
+        name,
+        isGroup: false,
+        stateValue: value,
+        children: [],
+      }));
+  }
+
+  // Build a map of module name -> expanded_from (group name)
+  const expandedFromMap = new Map<string, string>();
+  for (const mod of flattenedModules) {
+    const expandedFrom = mod._metadata?.expanded_from;
+    if (expandedFrom && mod.name) {
+      expandedFromMap.set(mod.name, expandedFrom);
+    }
+  }
+
+  // Build organized list from raw definition order
+  const result: OrganizedModule[] = [];
+  const processedModules = new Set<string>();
+
+  for (const rawModule of rawModules) {
+    const rawModuleName = rawModule.name;
+    if (!rawModuleName) continue;
+
+    // Find all flattened modules that came from this raw module
+    const childModuleNames: string[] = [];
+    for (const [moduleName, groupName] of expandedFromMap) {
+      if (groupName === rawModuleName) {
+        childModuleNames.push(moduleName);
+      }
+    }
+
+    if (childModuleNames.length > 0) {
+      // This is a group - collect children
+      const children: OrganizedModule[] = [];
+
+      // Sort by expanded_index
+      const sortedChildren = childModuleNames
+        .map(name => {
+          const flatMod = flattenedModules.find(m => m.name === name);
+          return {
+            name,
+            expandedIndex: flatMod?._metadata?.expanded_index ?? 0,
+          };
+        })
+        .sort((a, b) => a.expandedIndex - b.expandedIndex);
+
+      for (const child of sortedChildren) {
+        const stateValue = stateModules[child.name];
+        if (stateValue !== undefined) {
+          children.push({
+            name: child.name,
+            isGroup: false,
+            stateValue,
+            children: [],
+            parentIndex: result.length,
+          });
+          processedModules.add(child.name);
+        }
+      }
+
+      // Only add group if it has children with state
+      if (children.length > 0) {
+        result.push({
+          name: rawModuleName,
+          isGroup: true,
+          stateValue: null,  // Groups don't have state directly
+          children,
+        });
+      }
+    } else {
+      // Regular module - check if it has state
+      const stateValue = stateModules[rawModuleName];
+      if (stateValue !== undefined && !processedModules.has(rawModuleName)) {
+        result.push({
+          name: rawModuleName,
+          isGroup: false,
+          stateValue,
+          children: [],
+        });
+        processedModules.add(rawModuleName);
+      }
+    }
+  }
+
+  // Add any modules from state that weren't in definitions
+  for (const [name, value] of Object.entries(stateModules)) {
+    if (name !== "_metadata" && !processedModules.has(name)) {
+      result.push({
+        name,
+        isGroup: false,
+        stateValue: value,
+        children: [],
+      });
+    }
+  }
+
+  return result;
+}
+
+// =============================================================================
+// Tree Node Component
+// =============================================================================
+
+interface TreeNodeProps {
+  node: TreeNodeData;
+  level: number;
+  searchTerm: string;
+  indexInParent?: number;
+  stepIndex?: number;
+  stepId?: string;
+  /** For x.y numbering: the parent group's display number */
+  parentNumber?: string;
+  /** Whether this node is a child of a group */
+  isGroupChild?: boolean;
+  onLeafDoubleClick: (path: string, value: unknown) => void;
+  onShowModuleConfig?: (stepId: string, moduleName: string, isGroup: boolean) => void;
+}
+
+function TreeNode({
+  node,
+  level,
+  searchTerm,
+  indexInParent,
+  stepIndex,
+  stepId,
+  parentNumber,
+  isGroupChild,
+  onLeafDoubleClick,
+  onShowModuleConfig
+}: TreeNodeProps) {
   const hasMatchingDescendant = useMemo(() => {
     if (!searchTerm) return false;
     return nodeMatchesSearch(node, searchTerm);
@@ -176,11 +320,9 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
 
   const [isOpen, setIsOpen] = useState(false);
 
-  // Force open when search matches
   const effectiveIsOpen = isOpen || (searchTerm && hasMatchingDescendant);
   const isLeaf = isLeafNode(node.value);
 
-  // Get metadata for this node to determine node type
   const { nodeType } = getNodeMetadata(node.value);
   const isModuleNode = nodeType === "module";
   const isStepNode = nodeType === "step";
@@ -200,7 +342,7 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
   const handleShowConfig = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (isModuleNode && stepId && onShowModuleConfig) {
-      onShowModuleConfig(stepId, node.key);
+      onShowModuleConfig(stepId, node.key, false);
     }
   }, [isModuleNode, stepId, node.key, onShowModuleConfig]);
 
@@ -226,11 +368,22 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
     }
   }
 
-  // Count children for display (excluding _metadata)
   const childCount = children.filter((c) => c.key !== "_metadata").length;
-
-  // Check if this node's key matches search
   const keyMatches = searchTerm && node.key.toLowerCase().includes(searchTerm.toLowerCase());
+
+  // Calculate display number
+  let displayNumber = "";
+  if (isStepNode && stepIndex !== undefined) {
+    displayNumber = `${stepIndex + 1}.`;
+  } else if (isModuleNode && indexInParent !== undefined) {
+    if (parentNumber) {
+      // Child of a group: x.y format
+      displayNumber = `${parentNumber}${indexInParent + 1}.`;
+    } else {
+      // Regular module or group: x. format
+      displayNumber = `${indexInParent + 1}.`;
+    }
+  }
 
   return (
     <div className="select-none">
@@ -240,7 +393,6 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
           !isLeaf && "cursor-pointer",
           isLeaf && "cursor-default",
           keyMatches && "bg-yellow-100 dark:bg-yellow-900/30",
-          // Extra right padding for module nodes with gear icon
           isModuleNode && "pr-4"
         )}
         style={{ paddingLeft: `${level * 16 + 8}px` }}
@@ -256,29 +408,26 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
           <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
         )}
 
-        {/* Key name with optional step/module number */}
+        {/* Key name with number */}
         <span className={cn(
           "font-mono text-sm",
           isLeaf ? "text-foreground" : "text-primary font-medium",
           keyMatches && "font-bold"
         )}>
-          {isStepNode && stepIndex !== undefined && (
-            <span className="text-muted-foreground mr-1">{stepIndex + 1}.</span>
-          )}
-          {isModuleNode && indexInParent !== undefined && (
-            <span className="text-muted-foreground mr-1">{indexInParent + 1}.</span>
+          {displayNumber && (
+            <span className="text-muted-foreground mr-1">{displayNumber}</span>
           )}
           {node.key}
         </span>
 
-        {/* Child count for non-leaf nodes */}
+        {/* Child count */}
         {!isLeaf && (
           <span className="text-muted-foreground text-xs">
             ({childCount})
           </span>
         )}
 
-        {/* Settings button for module nodes - mr-2 to avoid scrollbar overlap */}
+        {/* Settings button for modules */}
         {isModuleNode && onShowModuleConfig && (
           <button
             onClick={handleShowConfig}
@@ -301,9 +450,8 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
       {!isLeaf && effectiveIsOpen && (
         <div className="border-l border-border/50 ml-4">
           {(() => {
-            // Filter out _metadata from children and track module/step indices
             let moduleIndex = 0;
-            let stepIndex = 0;
+            let stepIdx = 0;
 
             return children
               .filter((child) => child.key !== "_metadata")
@@ -312,15 +460,13 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
                 const childIsModule = childMetadata.nodeType === "module";
                 const childIsStep = childMetadata.nodeType === "step";
 
-                // Track stepId: if child is a step node, its key is the step_id
                 let childStepId = stepId;
                 if (childIsStep) {
                   childStepId = child.key;
                 }
 
-                // Capture current index before incrementing
                 const currentModuleIndex = childIsModule ? moduleIndex++ : undefined;
-                const currentStepIndex = childIsStep ? stepIndex++ : undefined;
+                const currentStepIndex = childIsStep ? stepIdx++ : undefined;
 
                 return (
                   <TreeNode
@@ -344,6 +490,355 @@ function TreeNode({ node, level, searchTerm, indexInParent, stepIndex, stepId, o
 }
 
 // =============================================================================
+// Group Node Component - For rendering execution groups with nested modules
+// =============================================================================
+
+interface GroupNodeProps {
+  organizedModule: OrganizedModule;
+  level: number;
+  searchTerm: string;
+  stepId: string;
+  groupIndex: number;
+  onLeafDoubleClick: (path: string, value: unknown) => void;
+  onShowModuleConfig: (stepId: string, moduleName: string, isGroup: boolean) => void;
+}
+
+function GroupNode({
+  organizedModule,
+  level,
+  searchTerm,
+  stepId,
+  groupIndex,
+  onLeafDoubleClick,
+  onShowModuleConfig,
+}: GroupNodeProps) {
+  const [isOpen, setIsOpen] = useState(true);  // Groups start expanded
+
+  const keyMatches = searchTerm && organizedModule.name.toLowerCase().includes(searchTerm.toLowerCase());
+
+  const handleToggle = useCallback(() => {
+    setIsOpen((prev) => !prev);
+  }, []);
+
+  const handleShowGroupConfig = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onShowModuleConfig(stepId, organizedModule.name, true);
+  }, [stepId, organizedModule.name, onShowModuleConfig]);
+
+  const displayNumber = `${groupIndex + 1}.`;
+
+  return (
+    <div className="select-none">
+      {/* Group header */}
+      <div
+        className={cn(
+          "flex items-center gap-2 py-1.5 px-2 rounded hover:bg-muted/50 cursor-pointer pr-4",
+          keyMatches && "bg-yellow-100 dark:bg-yellow-900/30"
+        )}
+        style={{ paddingLeft: `${level * 16 + 8}px` }}
+        onClick={handleToggle}
+      >
+        {isOpen ? (
+          <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+        )}
+
+        <span className={cn(
+          "font-mono text-sm text-primary font-medium",
+          keyMatches && "font-bold"
+        )}>
+          <span className="text-muted-foreground mr-1">{displayNumber}</span>
+          {organizedModule.name}
+        </span>
+
+        {/* Group badge */}
+        <span className="inline-flex items-center gap-1 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded">
+          <Layers className="h-3 w-3" />
+          group
+        </span>
+
+        <span className="text-muted-foreground text-xs">
+          ({organizedModule.children.length})
+        </span>
+
+        {/* Settings button for group */}
+        <button
+          onClick={handleShowGroupConfig}
+          className="ml-auto mr-2 p-1 hover:bg-muted rounded opacity-60 hover:opacity-100 transition-opacity"
+          title="Show group configuration"
+        >
+          <Settings className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      </div>
+
+      {/* Group children */}
+      {isOpen && (
+        <div className="border-l border-border/50 ml-4">
+          {organizedModule.children.map((child, childIndex) => {
+            const childNode: TreeNodeData = {
+              key: child.name,
+              value: child.stateValue,
+              path: ["steps", stepId, child.name],
+            };
+
+            return (
+              <TreeNode
+                key={child.name}
+                node={childNode}
+                level={level + 1}
+                searchTerm={searchTerm}
+                indexInParent={childIndex}
+                stepId={stepId}
+                parentNumber={displayNumber}
+                isGroupChild={true}
+                onLeafDoubleClick={onLeafDoubleClick}
+                onShowModuleConfig={onShowModuleConfig}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =============================================================================
+// Organized Step Node - Renders a step with grouped modules
+// =============================================================================
+
+interface OrganizedStepNodeProps {
+  stepId: string;
+  stepValue: unknown;
+  stepIndex: number;
+  level: number;
+  searchTerm: string;
+  rawModules: ModuleConfig[] | undefined;
+  flattenedModules: ModuleConfig[] | undefined;
+  onLeafDoubleClick: (path: string, value: unknown) => void;
+  onShowModuleConfig: (stepId: string, moduleName: string, isGroup: boolean) => void;
+}
+
+function OrganizedStepNode({
+  stepId,
+  stepValue,
+  stepIndex,
+  level,
+  searchTerm,
+  rawModules,
+  flattenedModules,
+  onLeafDoubleClick,
+  onShowModuleConfig,
+}: OrganizedStepNodeProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const hasMatchingDescendant = useMemo(() => {
+    if (!searchTerm) return false;
+    const node: TreeNodeData = { key: stepId, value: stepValue, path: ["steps", stepId] };
+    return nodeMatchesSearch(node, searchTerm);
+  }, [stepId, stepValue, searchTerm]);
+
+  const effectiveIsOpen = isOpen || (searchTerm && hasMatchingDescendant);
+  const keyMatches = searchTerm && stepId.toLowerCase().includes(searchTerm.toLowerCase());
+
+  const handleToggle = useCallback(() => {
+    setIsOpen((prev) => !prev);
+  }, []);
+
+  // Get modules from step state (excluding _metadata)
+  const stateModules = useMemo(() => {
+    if (!stepValue || typeof stepValue !== "object") return {};
+    const obj = stepValue as Record<string, unknown>;
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (key !== "_metadata") {
+        result[key] = value;
+      }
+    }
+    return result;
+  }, [stepValue]);
+
+  // Organize modules into groups
+  const organizedModules = useMemo(() => {
+    return organizeModulesIntoGroups(stateModules, stepId, rawModules, flattenedModules);
+  }, [stateModules, stepId, rawModules, flattenedModules]);
+
+  const moduleCount = organizedModules.length;
+
+  return (
+    <div className="select-none">
+      {/* Step header */}
+      <div
+        className={cn(
+          "flex items-center gap-2 py-1.5 px-2 rounded hover:bg-muted/50 cursor-pointer",
+          keyMatches && "bg-yellow-100 dark:bg-yellow-900/30"
+        )}
+        style={{ paddingLeft: `${level * 16 + 8}px` }}
+        onClick={handleToggle}
+      >
+        {effectiveIsOpen ? (
+          <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+        )}
+
+        <span className={cn(
+          "font-mono text-sm text-primary font-medium",
+          keyMatches && "font-bold"
+        )}>
+          <span className="text-muted-foreground mr-1">{stepIndex + 1}.</span>
+          {stepId}
+        </span>
+
+        <span className="text-muted-foreground text-xs">
+          ({moduleCount})
+        </span>
+      </div>
+
+      {/* Step children - organized modules */}
+      {effectiveIsOpen && (
+        <div className="border-l border-border/50 ml-4">
+          {organizedModules.map((orgMod, index) => {
+            if (orgMod.isGroup) {
+              return (
+                <GroupNode
+                  key={orgMod.name}
+                  organizedModule={orgMod}
+                  level={level + 1}
+                  searchTerm={searchTerm}
+                  stepId={stepId}
+                  groupIndex={index}
+                  onLeafDoubleClick={onLeafDoubleClick}
+                  onShowModuleConfig={onShowModuleConfig}
+                />
+              );
+            } else {
+              const childNode: TreeNodeData = {
+                key: orgMod.name,
+                value: orgMod.stateValue,
+                path: ["steps", stepId, orgMod.name],
+              };
+
+              return (
+                <TreeNode
+                  key={orgMod.name}
+                  node={childNode}
+                  level={level + 1}
+                  searchTerm={searchTerm}
+                  indexInParent={index}
+                  stepId={stepId}
+                  onLeafDoubleClick={onLeafDoubleClick}
+                  onShowModuleConfig={onShowModuleConfig}
+                />
+              );
+            }
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =============================================================================
+// Steps Node Component - Renders the "steps" container with proper expansion
+// =============================================================================
+
+interface StepsNodeProps {
+  stepsValue: Record<string, unknown>;
+  searchTerm: string;
+  rawWorkflowDefinition: typeof import("@/lib/types").WorkflowDefinition | null;
+  workflowDefinition: typeof import("@/lib/types").WorkflowDefinition | null;
+  onLeafDoubleClick: (path: string, value: unknown) => void;
+  onShowModuleConfig: (stepId: string, moduleName: string, isGroup: boolean) => void;
+}
+
+function StepsNode({
+  stepsValue,
+  searchTerm,
+  rawWorkflowDefinition,
+  workflowDefinition,
+  onLeafDoubleClick,
+  onShowModuleConfig,
+}: StepsNodeProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const stepEntries = useMemo(() =>
+    Object.entries(stepsValue).filter(([k]) => k !== "_metadata"),
+    [stepsValue]
+  );
+
+  const hasMatchingDescendant = useMemo(() => {
+    if (!searchTerm) return false;
+    const node: TreeNodeData = { key: "steps", value: stepsValue, path: ["steps"] };
+    return nodeMatchesSearch(node, searchTerm);
+  }, [stepsValue, searchTerm]);
+
+  const effectiveIsOpen = isOpen || (searchTerm && hasMatchingDescendant);
+  const keyMatches = searchTerm && "steps".toLowerCase().includes(searchTerm.toLowerCase());
+
+  const handleToggle = useCallback(() => {
+    setIsOpen((prev) => !prev);
+  }, []);
+
+  const getStepModules = useCallback((stepId: string, definition: typeof workflowDefinition) => {
+    if (!definition) return undefined;
+    const step = definition.steps.find(s => s.step_id === stepId);
+    return step?.modules;
+  }, []);
+
+  return (
+    <div className="select-none">
+      {/* Steps header */}
+      <div
+        className={cn(
+          "flex items-center gap-2 py-1.5 px-2 rounded hover:bg-muted/50 cursor-pointer",
+          keyMatches && "bg-yellow-100 dark:bg-yellow-900/30"
+        )}
+        style={{ paddingLeft: "8px" }}
+        onClick={handleToggle}
+      >
+        {effectiveIsOpen ? (
+          <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+        )}
+
+        <span className={cn(
+          "font-mono text-sm text-primary font-medium",
+          keyMatches && "font-bold"
+        )}>
+          steps
+        </span>
+
+        <span className="text-muted-foreground text-xs">
+          ({stepEntries.length})
+        </span>
+      </div>
+
+      {/* Step children */}
+      {effectiveIsOpen && (
+        <div className="border-l border-border/50 ml-4">
+          {stepEntries.map(([stepId, stepValue], stepIndex) => (
+            <OrganizedStepNode
+              key={stepId}
+              stepId={stepId}
+              stepValue={stepValue}
+              stepIndex={stepIndex}
+              level={1}
+              searchTerm={searchTerm}
+              rawModules={getStepModules(stepId, rawWorkflowDefinition)}
+              flattenedModules={getStepModules(stepId, workflowDefinition)}
+              onLeafDoubleClick={onLeafDoubleClick}
+              onShowModuleConfig={onShowModuleConfig}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =============================================================================
 // Copy Button Component
 // =============================================================================
 
@@ -357,8 +852,6 @@ function CopyButton({ value, className }: CopyButtonProps) {
 
   const handleCopy = useCallback(async () => {
     try {
-      // Arrays/objects → JSON.stringify, all others → plain string
-      // Normalize line endings to \n (remove \r)
       const text = ((value !== null && typeof value === "object")
         ? JSON.stringify(value, null, 2)
         : String(value))
@@ -394,14 +887,16 @@ function CopyButton({ value, className }: CopyButtonProps) {
 // Main Component
 // =============================================================================
 
-interface ConfigPopupState {
-  open: boolean;
-  stepId: string;
-  moduleName: string;
-}
-
 export function StateTreeView() {
-  const { state, isConnected, getModuleConfig } = useWorkflowStateContext();
+  const {
+    state,
+    isConnected,
+    workflowDefinition,
+    rawWorkflowDefinition,
+    getModuleConfig,
+    getRawModuleConfig
+  } = useWorkflowStateContext();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [isMaximized, setIsMaximized] = useState(false);
   const [popup, setPopup] = useState<ValuePopupState>({
@@ -413,6 +908,7 @@ export function StateTreeView() {
     open: false,
     stepId: "",
     moduleName: "",
+    isGroup: false,
   });
 
   const handleLeafDoubleClick = useCallback((path: string, value: unknown) => {
@@ -423,18 +919,28 @@ export function StateTreeView() {
     setPopup((prev) => ({ ...prev, open: false }));
   }, []);
 
-  const handleShowModuleConfig = useCallback((stepId: string, moduleName: string) => {
-    setConfigPopup({ open: true, stepId, moduleName });
+  const handleShowModuleConfig = useCallback((stepId: string, moduleName: string, isGroup: boolean) => {
+    setConfigPopup({ open: true, stepId, moduleName, isGroup });
   }, []);
 
   const handleCloseConfigPopup = useCallback(() => {
     setConfigPopup((prev) => ({ ...prev, open: false }));
   }, []);
 
-  // Get current module config for popup
-  const currentModuleConfig = configPopup.open
-    ? getModuleConfig(configPopup.stepId, configPopup.moduleName)
-    : null;
+  // Get config based on whether it's a group or regular/child module
+  const currentModuleConfig = useMemo(() => {
+    if (!configPopup.open) return null;
+
+    if (configPopup.isGroup) {
+      // Group - look up in raw definition
+      return getRawModuleConfig(configPopup.stepId, configPopup.moduleName);
+    } else {
+      // Regular module or group child - try flattened first, fall back to raw
+      const flattenedConfig = getModuleConfig(configPopup.stepId, configPopup.moduleName);
+      if (flattenedConfig) return flattenedConfig;
+      return getRawModuleConfig(configPopup.stepId, configPopup.moduleName);
+    }
+  }, [configPopup, getModuleConfig, getRawModuleConfig]);
 
   // Build root nodes from state
   const rootNodes: TreeNodeData[] = Object.entries(state).map(([key, value]) => ({
@@ -448,6 +954,50 @@ export function StateTreeView() {
     if (!searchTerm) return rootNodes;
     return rootNodes.filter((node) => nodeMatchesSearch(node, searchTerm));
   }, [rootNodes, searchTerm]);
+
+  // Render tree content (shared between card and maximized views)
+  const renderTreeContent = () => {
+    if (filteredNodes.length === 0) {
+      return (
+        <div className="text-sm text-muted-foreground italic py-2">
+          {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        {filteredNodes.map((node) => {
+          // Special handling for "steps" node - use StepsNode for proper expand/collapse
+          if (node.key === "steps" && node.value && typeof node.value === "object") {
+            return (
+              <StepsNode
+                key="steps"
+                stepsValue={node.value as Record<string, unknown>}
+                searchTerm={searchTerm}
+                rawWorkflowDefinition={rawWorkflowDefinition}
+                workflowDefinition={workflowDefinition}
+                onLeafDoubleClick={handleLeafDoubleClick}
+                onShowModuleConfig={handleShowModuleConfig}
+              />
+            );
+          }
+
+          // Regular nodes
+          return (
+            <TreeNode
+              key={node.key}
+              node={node}
+              level={0}
+              searchTerm={searchTerm}
+              onLeafDoubleClick={handleLeafDoubleClick}
+              onShowModuleConfig={handleShowModuleConfig}
+            />
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -472,7 +1022,6 @@ export function StateTreeView() {
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0 pb-3 space-y-3">
-          {/* Search input */}
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -485,24 +1034,7 @@ export function StateTreeView() {
           </div>
 
           <div className="h-[280px] overflow-y-auto overflow-x-hidden scrollbar-inner">
-            {filteredNodes.length === 0 ? (
-              <div className="text-sm text-muted-foreground italic py-2">
-                {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
-              </div>
-            ) : (
-              <div>
-                {filteredNodes.map((node) => (
-                  <TreeNode
-                    key={node.key}
-                    node={node}
-                    level={0}
-                    searchTerm={searchTerm}
-                    onLeafDoubleClick={handleLeafDoubleClick}
-                    onShowModuleConfig={handleShowModuleConfig}
-                  />
-                ))}
-              </div>
-            )}
+            {renderTreeContent()}
           </div>
         </CardContent>
       </Card>
@@ -534,13 +1066,13 @@ export function StateTreeView() {
         </DialogContent>
       </Dialog>
 
-      {/* Module Config Popup Dialog */}
+      {/* Module/Group Config Popup Dialog */}
       <Dialog open={configPopup.open} onOpenChange={handleCloseConfigPopup}>
         <DialogContent className="max-h-[80vh]">
           {currentModuleConfig && <CopyButton value={currentModuleConfig} className="absolute top-4 right-12" />}
           <DialogHeader>
             <DialogTitle className="font-mono text-sm pr-16">
-              Module: {configPopup.moduleName}
+              {configPopup.isGroup ? "Group" : "Module"}: {configPopup.moduleName}
               <span className="text-muted-foreground ml-2 font-normal">
                 (Step: {configPopup.stepId})
               </span>
@@ -553,7 +1085,10 @@ export function StateTreeView() {
               </div>
             ) : (
               <div className="text-sm text-muted-foreground italic py-4">
-                Module configuration not found. This may be because the workflow definition hasn't loaded yet.
+                {configPopup.isGroup
+                  ? "Group configuration not found. This may be because the raw workflow definition hasn't loaded yet."
+                  : "Module configuration not found. This may be because the workflow definition hasn't loaded yet."
+                }
               </div>
             )}
           </ScrollArea>
@@ -575,7 +1110,6 @@ export function StateTreeView() {
               />
             </DialogTitle>
           </DialogHeader>
-          {/* Search input */}
           <div className="relative shrink-0">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -587,24 +1121,7 @@ export function StateTreeView() {
             />
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-inner pr-2">
-            {filteredNodes.length === 0 ? (
-              <div className="text-sm text-muted-foreground italic py-2">
-                {rootNodes.length === 0 ? "No state data yet" : "No matches found"}
-              </div>
-            ) : (
-              <div>
-                {filteredNodes.map((node) => (
-                  <TreeNode
-                    key={node.key}
-                    node={node}
-                    level={0}
-                    searchTerm={searchTerm}
-                    onLeafDoubleClick={handleLeafDoubleClick}
-                    onShowModuleConfig={handleShowModuleConfig}
-                  />
-                ))}
-              </div>
-            )}
+            {renderTreeContent()}
           </div>
         </DialogContent>
       </Dialog>
