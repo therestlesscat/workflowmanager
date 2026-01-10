@@ -113,7 +113,7 @@ class DatabaseHistoryMixin:
         if existing:
             return existing["workflow_version_id"], template_id, False
 
-        # Create new version (raw - not flattened)
+        # Create new version (raw - no execution groups)
         version_id = f"ver_{uuid7_str()}"
         self.workflow_versions.insert_one({
             "workflow_version_id": version_id,
@@ -151,12 +151,37 @@ class DatabaseHistoryMixin:
         """
         Get the latest workflow version for a template.
 
+        DEPRECATED: Use get_latest_source_version instead.
+
         Args:
             workflow_template_name: The workflow_id from workflow JSON
             user_id: User ID for multi-tenant scoping
 
         Returns:
             Latest workflow version document or None if no versions exist
+        """
+        return self.get_latest_source_version(workflow_template_name, user_id)
+
+    def get_latest_source_version(
+        self: "DatabaseProvider",
+        workflow_template_name: str,
+        user_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Get the latest source version (raw or unresolved) for a template.
+
+        Source versions are the original uploaded workflow content:
+        - raw: No execution groups, directly runnable
+        - unresolved: Has execution groups, parent of resolved versions
+
+        This excludes resolved versions which are derived.
+
+        Args:
+            workflow_template_name: The workflow_id from workflow JSON
+            user_id: User ID for multi-tenant scoping
+
+        Returns:
+            Latest source version document or None if no versions exist
         """
         # Get the template ID for this user
         template = self.get_workflow_template_by_name(workflow_template_name, user_id)
@@ -165,26 +190,26 @@ class DatabaseHistoryMixin:
 
         template_id = template["workflow_template_id"]
 
-        # Get the most recent raw version for this template (excludes flattened)
+        # Get the most recent source version (raw or unresolved)
         version = self.workflow_versions.find_one(
             {
                 "workflow_template_id": template_id,
-                "version_type": "raw"
+                "version_type": {"$in": ["raw", "unresolved"]}
             },
             sort=[("created_at", -1)]
         )
         return version
 
-    def get_raw_versions_for_template(
+    def get_source_versions_for_template(
         self: "DatabaseProvider",
         workflow_template_id: str,
         limit: int = 20
     ) -> List[Dict[str, Any]]:
         """
-        Get raw versions for a template (excludes flattened versions).
+        Get source versions for a template (raw and unresolved, excludes resolved).
 
         Returns versions sorted by created_at descending (newest first).
-        Only includes raw versions (version_type="raw"), not flattened.
+        Only includes source versions (version_type="raw" or "unresolved").
 
         Args:
             workflow_template_id: The template ID
@@ -196,7 +221,7 @@ class DatabaseHistoryMixin:
         versions = list(self.workflow_versions.find(
             {
                 "workflow_template_id": workflow_template_id,
-                "version_type": "raw"
+                "version_type": {"$in": ["raw", "unresolved"]}
             },
             {
                 "workflow_version_id": 1,
@@ -208,6 +233,18 @@ class DatabaseHistoryMixin:
             }
         ).sort("created_at", -1).limit(limit))
         return versions
+
+    def get_raw_versions_for_template(
+        self: "DatabaseProvider",
+        workflow_template_id: str,
+        limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        """
+        DEPRECATED: Use get_source_versions_for_template instead.
+
+        Get source versions for a template (raw and unresolved).
+        """
+        return self.get_source_versions_for_template(workflow_template_id, limit)
 
     # =========================================================================
     # Option Usage History (normalized - one record per option)

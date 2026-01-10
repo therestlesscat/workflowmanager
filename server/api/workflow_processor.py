@@ -112,11 +112,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def start_workflow(
         self,
+        version_id: str,
         project_name: str,
-        resolved_workflow: Dict[str, Any],
         workflow_template_name: str,
-        content_hash: str,
-        source_type: str,
         user_id: str,
         ai_config: Dict[str, Any] = None,
         force_new: bool = False,
@@ -126,11 +124,9 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Start or resume a workflow.
 
         Args:
+            version_id: Source version ID (raw or unresolved) - created by API layer
             project_name: User-provided project identifier (unique within user + template scope)
-            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
             workflow_template_name: The workflow_id from workflow JSON
-            content_hash: SHA256 hash of the original content
-            source_type: "zip" or "json" (how content was submitted)
             user_id: User ID (required)
             ai_config: AI configuration
             force_new: Force new workflow even if one exists
@@ -143,80 +139,90 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if capabilities is None:
             capabilities = []
 
-        # Use the resolved workflow directly (will be replaced with flattened version if capabilities match)
-        workflow_def = resolved_workflow
+        # Get version info for template lookup
+        source_version = self.db.get_workflow_version_by_id(version_id)
+        if not source_version:
+            return WorkflowResponse(
+                workflow_run_id="",
+                status=WorkflowStatus.ERROR,
+                error=f"Version {version_id} not found"
+            )
+        workflow_template_id = source_version.get("workflow_template_id")
 
-        # Check for existing workflow
+        # Select best version for capabilities
+        best_version = self.db.get_version_for_capabilities(version_id, capabilities)
+        if not best_version:
+            return WorkflowResponse(
+                workflow_run_id="",
+                status=WorkflowStatus.ERROR,
+                error=f"No suitable version found for capabilities: {capabilities}"
+            )
+        active_version_id = best_version["workflow_version_id"]
+        workflow_def = best_version["resolved_workflow"]
+
+        # Get or create workflow run (handles branch creation for new workflows)
+        workflow_run_id, is_new = self.db.get_or_create_workflow_run(
+            project_name=project_name,
+            user_id=user_id,
+            workflow_template_name=workflow_template_name,
+            workflow_template_id=workflow_template_id,
+            active_version_id=active_version_id,
+        )
+
         version_changed = False
-        if force_new:
-            existing = self.db.get_workflow_by_project(user_id, project_name, workflow_template_name)
-            if existing:
-                self.db.reset_workflow(existing["workflow_run_id"])
-                workflow_run_id = existing["workflow_run_id"]
-                is_new = False
-                # Get template_id for existing workflow
-                _, workflow_template_id, _ = self.db.get_or_create_workflow_version(
-                    content_hash=content_hash,
-                    source_type=source_type,
-                    resolved_workflow=workflow_def,
-                    workflow_template_name=workflow_template_name,
-                    user_id=user_id
-                )
-            else:
-                workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow_run(
-                    project_name=project_name,
-                    user_id=user_id,
-                    workflow_template_name=workflow_template_name,
-                    content_hash=content_hash,
-                    resolved_workflow=workflow_def
-                )
-        else:
-            workflow_run_id, is_new, workflow_template_id, version_changed = self.db.get_or_create_workflow_run(
-                project_name=project_name,
-                user_id=user_id,
-                workflow_template_name=workflow_template_name,
-                content_hash=content_hash,
-                resolved_workflow=workflow_def
+
+        if is_new:
+            # New workflow - add version history entry
+            # Use active_version_id (resolved/raw) not source version_id (which may be unresolved)
+            self.db.add_version_history_entry(
+                workflow_run_id=workflow_run_id,
+                workflow_version_id=active_version_id
+            )
+        elif force_new:
+            # Existing workflow but force_new requested - reset and update version
+            self.db.reset_workflow(workflow_run_id)
+
+            # Update version on existing run
+            self.db.workflow_runs.update_one(
+                {"workflow_run_id": workflow_run_id},
+                {"$set": {"current_workflow_version_id": active_version_id}}
             )
 
-        # Select best version based on capabilities
-        workflow = self.db.get_workflow(workflow_run_id)
-        raw_version_id = workflow.get("initial_workflow_version_id")
+            # Add version history entry (use active_version_id which is resolved/raw)
+            self.db.add_version_history_entry(
+                workflow_run_id=workflow_run_id,
+                workflow_version_id=active_version_id
+            )
+            is_new = True  # Treat as new since we're resetting
+        else:
+            # Resume existing workflow - use whatever version it already has
+            workflow = self.db.get_workflow(workflow_run_id)
+            current_version_id = workflow.get("current_workflow_version_id") if workflow else None
 
-        self.logger.debug(f"[START] Version selection: raw_version_id={raw_version_id}, capabilities={capabilities}")
+            if not current_version_id:
+                return WorkflowResponse(
+                    workflow_run_id=workflow_run_id,
+                    status=WorkflowStatus.ERROR,
+                    error="Workflow run has no current_workflow_version_id"
+                )
 
-        if raw_version_id and capabilities:
-            # Find best version for capabilities (returns flattened if available, else raw)
-            best_version = self.db.get_version_for_capabilities(raw_version_id, capabilities)
+            # Get the source version of current (could be resolved, need parent)
+            current_version = self.db.get_workflow_version_by_id(current_version_id)
+            if current_version:
+                current_source_id = current_version.get("parent_workflow_version_id") or current_version_id
+                version_changed = current_source_id != version_id
 
-            if best_version:
-                best_version_id = best_version["workflow_version_id"]
-                workflow_def = best_version["resolved_workflow"]
-                is_flattened = best_version.get("version_type") == "flattened"
-
-                if is_flattened:
-                    self.logger.debug(
-                        f"[VERSION] Selected flattened version {best_version_id} "
-                        f"with score {best_version.get('computed_score', 0)}"
-                    )
-                else:
-                    self.logger.debug(f"[VERSION] Using raw version {best_version_id}")
-
-                # Update current_workflow_version_id if changed
-                if best_version_id != workflow.get("current_workflow_version_id"):
-                    self.db.workflow_runs.update_one(
-                        {"workflow_run_id": workflow_run_id},
-                        {"$set": {"current_workflow_version_id": best_version_id}}
-                    )
-        elif raw_version_id and not is_new:
-            # Resuming existing run - use current version
-            current_version_id = workflow.get("current_workflow_version_id")
-            if current_version_id and current_version_id != raw_version_id:
-                # Run is using a flattened version
-                version = self.db.get_workflow_version_by_id(current_version_id)
-                if version and version.get("resolved_workflow"):
-                    workflow_def = version["resolved_workflow"]
-                    self.logger.debug(f"[VERSION] Using existing flattened version {current_version_id}")
+            # Use the existing version's workflow definition
+            if current_version and current_version.get("resolved_workflow"):
+                workflow_def = current_version["resolved_workflow"]
+                active_version_id = current_version_id
+                self.logger.debug(f"[VERSION] Resuming with existing version {current_version_id}")
+            else:
+                return WorkflowResponse(
+                    workflow_run_id=workflow_run_id,
+                    status=WorkflowStatus.ERROR,
+                    error=f"Current version {current_version_id} has no workflow definition"
+                )
 
         # Store ai_config in workflow document for resume
         if ai_config:
@@ -279,9 +285,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
     def resume_workflow_with_update(
         self,
         workflow_run_id: str,
-        resolved_workflow: Dict[str, Any],
-        content_hash: str,
-        source_type: str,
+        version_id: str,
         user_id: str,
         ai_config: Dict[str, Any] = None,
         capabilities: List[str] = None
@@ -294,9 +298,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         Args:
             workflow_run_id: Existing workflow run ID
-            resolved_workflow: New resolved workflow definition
-            content_hash: Hash of new workflow content
-            source_type: "zip" or "json"
+            version_id: New source version ID (raw or unresolved) - created by API layer
             user_id: User ID
             ai_config: AI configuration
             capabilities: Client capabilities for version selection
@@ -325,43 +327,49 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 error="Access denied"
             )
 
-        project_name = workflow.get("project_path", "")
-        workflow_template_name = resolved_workflow.get("workflow_id")
+        # Get source version info
+        source_version = self.db.get_workflow_version_by_id(version_id)
+        if not source_version:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error=f"Version {version_id} not found"
+            )
 
-        # Get or create new version with flattened versions
-        raw_version_id, workflow_template_id, _ = self.db.process_and_store_workflow_versions(
-            resolved_workflow=resolved_workflow,
-            content_hash=content_hash,
-            source_type=source_type,
-            workflow_template_name=workflow_template_name,
-            user_id=user_id
-        )
+        workflow_template_id = source_version.get("workflow_template_id")
+        workflow_template_name = source_version.get("resolved_workflow", {}).get("workflow_id")
 
         # Select best version based on capabilities
-        workflow_def = resolved_workflow
-        active_version_id = raw_version_id
+        best_version = self.db.get_version_for_capabilities(version_id, capabilities)
+        if not best_version:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error=f"No suitable version found for capabilities: {capabilities}"
+            )
 
-        if capabilities:
-            best_version = self.db.get_version_for_capabilities(raw_version_id, capabilities)
-            if best_version:
-                active_version_id = best_version["workflow_version_id"]
-                workflow_def = best_version["resolved_workflow"]
-                is_flattened = best_version.get("version_type") == "flattened"
-                if is_flattened:
-                    self.logger.info(
-                        f"[RESUME WITH UPDATE] Selected flattened version {active_version_id} "
-                        f"with score {best_version.get('computed_score', 0)}"
-                    )
-                else:
-                    self.logger.info(f"[RESUME WITH UPDATE] Using raw version {active_version_id}")
+        active_version_id = best_version["workflow_version_id"]
+        workflow_def = best_version["resolved_workflow"]
+        is_resolved = best_version.get("version_type") == "resolved"
+
+        if is_resolved:
+            self.logger.info(
+                f"[RESUME WITH UPDATE] Selected resolved version {active_version_id} "
+                f"with score {best_version.get('computed_score', 0)}"
+            )
+        else:
+            self.logger.info(f"[RESUME WITH UPDATE] Using source version {active_version_id}")
 
         # Update workflow to use new version
         self.db.workflow_runs.update_one(
             {"workflow_run_id": workflow_run_id},
-            {"$set": {
-                "initial_workflow_version_id": raw_version_id,
-                "current_workflow_version_id": active_version_id
-            }}
+            {"$set": {"current_workflow_version_id": active_version_id}}
+        )
+
+        # Add version history entry
+        self.db.add_version_history_entry(
+            workflow_run_id=workflow_run_id,
+            workflow_version_id=version_id
         )
 
         # Update ai_config if provided
@@ -372,6 +380,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             )
 
         # Get current position
+        project_name = workflow.get("project_name", "")
         position = self.db.get_workflow_position(workflow_run_id)
         branch_id = workflow.get('current_branch_id', '')
 
@@ -387,7 +396,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             'session_timestamp': datetime.now().strftime('%Y%m%d_%H%M%S'),
         }
 
-        self.logger.debug(f"[RESUME WITH UPDATE] Resuming workflow {workflow_run_id} with new version {content_hash[:20]}...")
+        self.logger.debug(f"[RESUME WITH UPDATE] Resuming workflow {workflow_run_id} with version {version_id}...")
 
         # If there's a pending interaction, the new schema might apply
         # Re-execute from position to use new workflow definition
@@ -667,7 +676,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         return {
             "workflow_run_id": workflow_run_id,
-            "project_path": workflow.get("project_path"),
+            "project_name": workflow.get("project_name"),
             "status": workflow.get("status"),
             "current_step": position.get("current_step"),
             "completed_steps": position.get("completed_steps", []),
@@ -1423,7 +1432,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         """
         Get workflow definition from database.
 
-        Uses current_workflow_version_id to get the active version (may be raw or flattened).
+        Uses current_workflow_version_id to get the active version (must be raw or resolved).
 
         Args:
             workflow: Workflow document from database
@@ -1432,11 +1441,11 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             Resolved workflow definition
 
         Raises:
-            ValueError: If version ID is not set or version not found
+            ValueError: If version ID is not set, version not found, or version is unresolved
         """
         workflow_run_id = workflow.get('workflow_run_id')
 
-        # current_workflow_version_id must be set - it points to active version (raw or flattened)
+        # current_workflow_version_id must be set - it points to active version (raw or resolved)
         current_version_id = workflow.get('current_workflow_version_id')
         if not current_version_id:
             raise ValueError(f"Workflow {workflow_run_id} has no current_workflow_version_id set")
@@ -1445,11 +1454,18 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if not version:
             raise ValueError(f"Workflow version {current_version_id} not found for workflow {workflow_run_id}")
 
+        # Validate version type - unresolved versions cannot be used to run workflows
+        version_type = version.get('version_type', 'raw')
+        if version_type == 'unresolved':
+            raise ValueError(
+                f"Workflow version {current_version_id} is 'unresolved' and cannot be executed. "
+                f"This indicates a bug - unresolved versions should never be assigned to workflow runs."
+            )
+
         resolved_workflow = version.get('resolved_workflow')
         if not resolved_workflow:
             raise ValueError(f"Workflow version {current_version_id} has no resolved_workflow")
 
-        version_type = version.get('version_type', 'raw')
         self.logger.debug(f"[GET_WORKFLOW_DEF] Using version ({version_type}): {current_version_id}")
         return resolved_workflow
 

@@ -145,6 +145,7 @@ class DatabaseProvider(
         self.workflow_files: Collection = (
             self.db.workflow_files
         )  # Stores ws/ folder files
+        self.workflow_run_version_history: Collection = self.db.workflow_run_version_history
 
         # History collections
         self.option_usage: Collection = self.db.option_usage
@@ -434,81 +435,45 @@ class DatabaseProvider(
         project_name: str,
         user_id: str,
         workflow_template_name: str,
-        content_hash: str = None,
-        resolved_workflow: Dict[str, Any] = None,
-    ) -> tuple[str, bool, str, bool]:
+        workflow_template_id: str,
+        active_version_id: str,
+    ) -> tuple[str, bool]:
         """
         Get existing workflow run for project or create new one.
+
+        Version processing and capability-based selection should be done BEFORE
+        calling this method. This method only handles workflow_run creation.
 
         Args:
             project_name: User-provided project identifier (unique within user + template scope)
             user_id: User ID (required)
             workflow_template_name: The workflow_id from workflow JSON (e.g., 'oms_video_generation')
-            content_hash: SHA256 hash of workflow content (for version tracking)
-            resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
+            workflow_template_id: Template ID for this workflow
+            active_version_id: Already-selected version ID (after capability matching)
 
         Returns:
-            Tuple of (workflow_run_id, is_new, workflow_template_id, version_changed)
-            - version_changed: True if an existing workflow's version was updated
+            Tuple of (workflow_run_id, is_new)
 
         Note: Unique key is (user_id, workflow_template_name, project_name)
         """
-        # Try to find existing workflow for this user + template + project
+        import logging
+        logger = logging.getLogger(__name__)
+
+        # Try to find existing active workflow for this user + template + project
         existing = self.workflow_runs.find_one(
             {
                 "user_id": user_id,
                 "workflow_template_name": workflow_template_name,
                 "project_name": project_name,
-                "status": {"$nin": ["completed", "error"]},  # Only active workflows
+                "status": {"$nin": ["completed", "error"]},
             }
         )
 
-        import logging
-
-        logger = logging.getLogger(__name__)
-
-        template_id = None
-        version_id = None
-        version_changed = False
-
         if existing:
-            old_version_id = existing.get("current_workflow_version_id")
-
-            # Get or create version and resolutions if we have content hash
-            if content_hash:
-                version_id, template_id, is_new_version = (
-                    self.process_and_store_workflow_versions(
-                        resolved_workflow=resolved_workflow or {},
-                        content_hash=content_hash,
-                        source_type="json",
-                        workflow_template_name=workflow_template_name,
-                        user_id=user_id,
-                    )
-                )
-
-                # Check if version changed
-                version_changed = old_version_id != version_id
-
-                self.workflow_runs.update_one(
-                    {"workflow_run_id": existing["workflow_run_id"]},
-                    {"$set": {"current_workflow_version_id": version_id}},
-                )
-                logger.info(
-                    f"[DB] get_or_create_workflow: existing workflow={existing['workflow_run_id']}, version_id={version_id}, version_changed={version_changed}"
-                )
-            return existing["workflow_run_id"], False, template_id, version_changed
-
-        # Get or create workflow version and resolutions (which also creates template if needed)
-        if content_hash:
-            version_id, template_id, is_new_version = (
-                self.process_and_store_workflow_versions(
-                    resolved_workflow=resolved_workflow or {},
-                    content_hash=content_hash,
-                    source_type="json",
-                    workflow_template_name=workflow_template_name,
-                    user_id=user_id,
-                )
+            logger.info(
+                f"[DB] get_or_create_workflow: found existing workflow={existing['workflow_run_id']}"
             )
+            return existing["workflow_run_id"], False
 
         # Create new workflow run with root branch
         workflow_run_id = f"wf_{uuid.uuid4().hex[:12]}"
@@ -524,16 +489,15 @@ class DatabaseProvider(
             }
         )
 
-        # Create workflow run with version tracking
+        # Create workflow run
         self.workflow_runs.insert_one(
             {
                 "workflow_run_id": workflow_run_id,
                 "user_id": user_id,
                 "project_name": project_name,
                 "workflow_template_name": workflow_template_name,
-                "workflow_template_id": template_id,
-                "initial_workflow_version_id": version_id,
-                "current_workflow_version_id": version_id,
+                "workflow_template_id": workflow_template_id,
+                "current_workflow_version_id": active_version_id,
                 "current_branch_id": branch_id,
                 "status": "created",
                 "created_at": datetime.utcnow(),
@@ -541,7 +505,7 @@ class DatabaseProvider(
             }
         )
         logger.info(
-            f"[DB] get_or_create_workflow: new workflow={workflow_run_id}, branch={branch_id}, version_id={version_id}"
+            f"[DB] get_or_create_workflow: new workflow={workflow_run_id}, branch={branch_id}, version={active_version_id}"
         )
 
         # Store creation event
@@ -553,19 +517,62 @@ class DatabaseProvider(
                 "workflow_template_name": workflow_template_name,
                 "user_id": user_id,
             },
-            workflow_version_id=version_id,
+            workflow_version_id=active_version_id,
         )
 
-        return (
-            workflow_run_id,
-            True,
-            template_id,
-            False,
-        )  # New workflow, no version change
+        return workflow_run_id, True
 
     def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID"""
         return self.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
+
+    def add_version_history_entry(
+        self,
+        workflow_run_id: str,
+        workflow_version_id: str,
+        client_capabilities: List[str] = None
+    ) -> None:
+        """
+        Add an entry to workflow_run_version_history.
+
+        Called when:
+        - New workflow_run is created
+        - Workflow run switches to a new version (resume with update)
+
+        Args:
+            workflow_run_id: The workflow run ID
+            workflow_version_id: The version being used (must be raw or resolved, not unresolved)
+            client_capabilities: List of client capabilities at time of creation
+
+        Raises:
+            ValueError: If workflow_version_id points to an unresolved version
+        """
+        if client_capabilities is None:
+            client_capabilities = []
+
+        version = self.get_workflow_version_by_id(workflow_version_id)
+        if not version:
+            # Version not found - skip silently (may be a broken reference)
+            return
+
+        version_type = version.get("version_type")
+        if version_type == "unresolved":
+            raise ValueError(
+                f"Cannot use unresolved version {workflow_version_id} for workflow run. "
+                f"Unresolved versions have execution groups that must be resolved first."
+            )
+
+        # Get workflow_version_requirements from the version's "requires" field
+        # Only populated for resolved versions; empty for raw versions
+        workflow_version_requirements = version.get("requires", []) if version_type == "resolved" else []
+
+        self.workflow_run_version_history.insert_one({
+            "workflow_run_id": workflow_run_id,
+            "workflow_version_id": workflow_version_id,
+            "client_capabilities": client_capabilities,
+            "workflow_version_requirements": workflow_version_requirements,
+            "created_at": datetime.utcnow()
+        })
 
     def workflow_run_exists(
         self, user_id: str, workflow_run_id: str
@@ -661,7 +668,7 @@ class DatabaseProvider(
             step_id: Step identifier
             module_name: Module name
             branch_id: Branch ID (if None, uses workflow's current_branch_id)
-            workflow_version_id: Version ID (if None, uses workflow's current_workflow_version_id or initial_workflow_version_id)
+            workflow_version_id: Version ID (if None, uses workflow's current_workflow_version_id)
 
         Returns:
             Event ID (UUID v7 for time-sortability)
@@ -679,10 +686,7 @@ class DatabaseProvider(
 
         if workflow_version_id is None:
             workflow_version_id = (
-                (
-                    workflow.get("current_workflow_version_id")
-                    or workflow.get("initial_workflow_version_id")
-                )
+                workflow.get("current_workflow_version_id")
                 if workflow
                 else None
             )
@@ -1521,7 +1525,7 @@ class DatabaseProvider(
         return {
             "workflow_run_id": workflow_run_id,
             "project_name": workflow.get("project_name", ""),
-            "workflow_name": workflow.get("workflow_name", "default"),
+            "workflow_template_name": workflow.get("workflow_template_name", "default"),
             "status": workflow.get("status", "created"),
             "current_step": position.get("current_step"),
             "current_step_name": workflow.get("current_step_name"),
@@ -1858,9 +1862,7 @@ class DatabaseProvider(
 
         # A3: PROCESSING but all steps completed (check against workflow definition)
         elif cached_status == "processing":
-            version_id = workflow.get("current_workflow_version_id") or workflow.get(
-                "initial_workflow_version_id"
-            )
+            version_id = workflow.get("current_workflow_version_id")
             if version_id:
                 resolved_workflow = self.get_resolved_workflow(version_id)
                 if resolved_workflow:
@@ -2049,7 +2051,7 @@ class DatabaseProvider(
     # Workflow Flattened Versions (Execution Groups Feature)
     # =========================================================================
 
-    def create_flattened_version(
+    def create_resolved_version(
         self,
         template_id: str,
         resolved_workflow: Dict[str, Any],
@@ -2058,17 +2060,17 @@ class DatabaseProvider(
         content_hash: str = None
     ) -> str:
         """
-        Get or create a flattened workflow version by content hash.
+        Get or create a resolved workflow version by content hash.
 
-        Used for creating flattened workflow versions. When multiple source
-        versions produce identical flattened content (e.g., only metadata like
-        capability requirements changed), this returns the existing version
-        rather than creating a duplicate.
+        Used for creating resolved workflow versions (derived from unresolved).
+        When multiple source versions produce identical resolved content (e.g.,
+        only metadata like capability requirements changed), this returns the
+        existing version rather than creating a duplicate.
 
         Args:
             template_id: Parent template ID
             resolved_workflow: The workflow JSON to store
-            parent_workflow_version_id: ID of the raw version this was flattened from
+            parent_workflow_version_id: ID of the unresolved version this was resolved from
             requires: List of {capability: str, priority: int} dicts
             content_hash: Optional content hash (computed if not provided)
 
@@ -2096,8 +2098,8 @@ class DatabaseProvider(
             "workflow_version_id": version_id,
             "workflow_template_id": template_id,
             "content_hash": content_hash,
-            "source_type": "json",  # Flattened versions are always JSON
-            "version_type": "flattened",
+            "source_type": "json",  # Resolved versions are always JSON
+            "version_type": "resolved",
             "parent_workflow_version_id": parent_workflow_version_id,
             "requires": requires,  # [{capability: str, priority: int}]
             "resolved_workflow": resolved_workflow,
@@ -2114,14 +2116,20 @@ class DatabaseProvider(
         user_id: str
     ) -> Tuple[str, str, bool]:
         """
-        Process a resolved workflow and store all flattened versions.
+        Process a resolved workflow and store all resolved versions.
 
         This is the main integration point for the execution_groups feature.
         It handles:
-        1. Creating the source (raw) workflow version
+        1. Creating the source (raw/unresolved) workflow version
         2. Scanning for pipeline.execution_groups
         3. Generating all path combinations
-        4. Creating flattened workflow versions with parent links
+        4. Creating resolved workflow versions with parent links
+        5. Setting source to "unresolved" if execution groups exist
+
+        Version types:
+        - raw: No execution groups, directly runnable
+        - unresolved: Has execution groups, NOT runnable (parent of resolved versions)
+        - resolved: Flattened from unresolved, runnable
 
         Args:
             resolved_workflow: Fully resolved workflow JSON (all $refs expanded)
@@ -2139,7 +2147,7 @@ class DatabaseProvider(
         # Import the processor
         from engine.execution_groups import ExecutionGroupsProcessor
 
-        # Get or create the source workflow version (raw)
+        # Get or create the source workflow version (initially raw)
         source_version_id, template_id, is_new = self.get_or_create_workflow_version(
             content_hash=content_hash,
             source_type=source_type,
@@ -2148,38 +2156,51 @@ class DatabaseProvider(
             user_id=user_id
         )
 
-        # If not a new version, flattened versions already exist
+        # If not a new version, resolved versions already exist
         if not is_new:
-            logger.debug(f"[VERSIONS] Source version {source_version_id} already exists, skipping flattening")
+            logger.debug(f"[VERSIONS] Source version {source_version_id} already exists, skipping resolution")
             return source_version_id, template_id, False
 
-        # Process execution groups to generate all flattened variations
+        # Process execution groups to generate all resolved variations
         processor = ExecutionGroupsProcessor()
-        flattening_results = processor.process_workflow(resolved_workflow)
+        resolution_results = processor.process_workflow(resolved_workflow)
 
-        logger.debug(f"[VERSIONS] Generated {len(flattening_results)} flattened variations from source {source_version_id}")
+        logger.debug(f"[VERSIONS] Generated {len(resolution_results)} resolved variations from source {source_version_id}")
 
-        # Create flattened versions with parent links
-        for result in flattening_results:
-            flattened_workflow = result["flattened_workflow"]
+        # Track if we created any resolved versions (meaning source has execution groups)
+        has_execution_groups = False
+
+        # Create resolved versions with parent links
+        for result in resolution_results:
+            resolved_wf = result["flattened_workflow"]
             requires = result["requires"]
             selected_paths = result["selected_paths"]
 
-            # For no-execution-groups case, no flattened version needed
+            # For no-execution-groups case, no resolved version needed
             if not selected_paths:
                 logger.debug(f"[VERSIONS] No execution_groups, using raw version directly")
                 continue
 
-            # Create flattened version with parent link
-            flattened_version_id = self.create_flattened_version(
+            has_execution_groups = True
+
+            # Create resolved version with parent link
+            resolved_version_id = self.create_resolved_version(
                 template_id=template_id,
-                resolved_workflow=flattened_workflow,
+                resolved_workflow=resolved_wf,
                 parent_workflow_version_id=source_version_id,
                 requires=requires
             )
 
             paths_str = ", ".join(f"{k}={v}" for k, v in selected_paths.items())
-            logger.debug(f"[VERSIONS] Created flattened version: {paths_str} -> {flattened_version_id}")
+            logger.debug(f"[VERSIONS] Created resolved version: {paths_str} -> {resolved_version_id}")
+
+        # If execution groups exist, update source version to "unresolved"
+        if has_execution_groups:
+            self.workflow_versions.update_one(
+                {"workflow_version_id": source_version_id},
+                {"$set": {"version_type": "unresolved"}}
+            )
+            logger.debug(f"[VERSIONS] Set source version {source_version_id} to 'unresolved'")
 
         return source_version_id, template_id, True
 
@@ -2192,22 +2213,25 @@ class DatabaseProvider(
         Get the best version for given capabilities.
 
         Single aggregation pipeline that:
-        1. Starts from the raw version
-        2. Looks up flattened children matching capabilities
-        3. Returns best flattened match, or raw version if no flattening applies
+        1. Starts from the raw/unresolved version
+        2. Looks up resolved children matching capabilities
+        3. Returns best resolved match, or raw version if no execution groups
 
         Args:
-            raw_version_id: The raw (parent) version ID
+            raw_version_id: The raw/unresolved (parent) version ID
             capabilities: List of capabilities the client supports
 
         Returns:
-            Best matching version document (flattened or raw), or None if not found
+            Best matching version document (resolved or raw), or None if not found
+
+        Raises:
+            ValueError: If the returned version is unresolved (not runnable)
         """
         pipeline = [
-            # Start with the raw version
+            # Start with the parent version
             {"$match": {"workflow_version_id": raw_version_id}},
 
-            # Lookup flattened versions for this parent
+            # Lookup resolved versions for this parent
             {"$lookup": {
                 "from": "workflow_versions",
                 "let": {"parent_id": "$workflow_version_id"},
@@ -2216,7 +2240,7 @@ class DatabaseProvider(
                         "$expr": {
                             "$and": [
                                 {"$eq": ["$parent_workflow_version_id", "$$parent_id"]},
-                                {"$eq": ["$version_type", "flattened"]},
+                                {"$eq": ["$version_type", "resolved"]},
                                 # All required capabilities must be in client capabilities
                                 {"$setIsSubset": [
                                     {"$map": {
@@ -2242,40 +2266,55 @@ class DatabaseProvider(
                     {"$sort": {"computed_score": -1}},
                     {"$limit": 1}
                 ],
-                "as": "flattened_matches"
+                "as": "resolved_matches"
             }},
 
-            # Pick flattened version if available, otherwise use raw
+            # Pick resolved version if available, otherwise use raw
             # Use $ifNull to handle MISSING values from empty $arrayElemAt
             {"$addFields": {
-                "best_flattened": {"$arrayElemAt": ["$flattened_matches", 0]},
-                "has_flattened": {"$gt": [{"$size": "$flattened_matches"}, 0]}
+                "best_resolved": {"$arrayElemAt": ["$resolved_matches", 0]},
+                "has_resolved": {"$gt": [{"$size": "$resolved_matches"}, 0]}
             }},
 
-            # Replace root with flattened if exists, otherwise keep raw
+            # Replace root with resolved if exists, otherwise keep raw
             {"$replaceRoot": {
                 "newRoot": {
                     "$cond": {
-                        "if": "$has_flattened",
-                        "then": "$best_flattened",
+                        "if": "$has_resolved",
+                        "then": "$best_resolved",
                         "else": "$$ROOT"
                     }
                 }
             }},
 
             # Clean up the lookup artifacts
-            {"$project": {"flattened_matches": 0, "best_flattened": 0, "has_flattened": 0}}
+            {"$project": {"resolved_matches": 0, "best_resolved": 0, "has_resolved": 0}}
         ]
 
         try:
             results = list(self.workflow_versions.aggregate(pipeline))
-            return results[0] if results else None
+            if not results:
+                return None
+
+            version = results[0]
+
+            # Validate version type - unresolved versions cannot be used for workflow runs
+            version_type = version.get("version_type")
+            if version_type == "unresolved":
+                raise ValueError(
+                    f"Cannot use unresolved version {version.get('workflow_version_id')} for workflow run. "
+                    f"Unresolved versions have execution groups that must be resolved first."
+                )
+
+            return version
+        except ValueError:
+            raise  # Re-raise validation errors
         except Exception as e:
             raise _sanitize_mongo_error(e) from None
 
     def get_version_with_parent(self, version_id: str) -> Optional[Dict[str, Any]]:
         """
-        Get version with its parent (if flattened).
+        Get version with its parent (if resolved).
 
         Uses aggregation to join version with its parent in a single query.
 
@@ -2283,7 +2322,7 @@ class DatabaseProvider(
             version_id: Version ID to look up
 
         Returns:
-            Version document with 'parent_version' field (None if raw version)
+            Version document with 'parent_version' field (None if raw/unresolved version)
         """
         pipeline = [
             {"$match": {"workflow_version_id": version_id}},

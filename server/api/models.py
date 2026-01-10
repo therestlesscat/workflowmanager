@@ -128,48 +128,48 @@ class WorkflowProgress(BaseModel):
 # Request Models
 # =============================================================================
 
+class StartWorkflowByVersionRequest(BaseModel):
+    """
+    Request to start workflow with an existing version.
+
+    Used with POST /start/{workflow_version_id} endpoint.
+    The version_id comes from the path parameter.
+    """
+    project_name: str  # Unique project identifier within user + template scope
+    ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
+    force_new: bool = False  # Force new workflow even if one exists
+    capabilities: List[str] = Field(default_factory=list)  # Client capabilities for resolution selection
+
+
 class StartWorkflowRequest(BaseModel):
     """
-    Request to start or resume a workflow.
+    Request to start workflow with uploaded content.
 
-    Two modes of operation:
-    1. Upload workflow content:
-       - str: Base64 encoded zip file containing workflow folder
-       - dict: Pre-resolved workflow JSON (all $refs already expanded)
-       - Creates a new version automatically
-    2. Use stored version:
-       - Provide workflow_version_id from /workflow-templates endpoint
-       - Server loads that specific version
-       - If resolutions exist, server selects appropriate flattened version
+    Used with POST /start endpoint.
+    Workflow content is required - use /start/{version_id} for existing versions.
+
+    Content formats:
+    - str: Base64 encoded zip file containing workflow folder
+    - dict: Pre-resolved workflow JSON (all $refs already expanded)
 
     When using zip mode (string), workflow_entry_point specifies the main
     workflow file path within the zip (e.g., "workflow_v3.json").
 
-    Workflow run is identified by: user_id (from access key) + project_name + workflow_name
+    Workflow run is identified by: user_id (from access key) + project_name + workflow_template_name
     - project_name: User-provided unique project identifier (e.g., "my_video_project")
 
     All outputs are stored in the database, not filesystem.
     """
     project_name: str  # Unique project identifier within user + template scope
-    workflow_content: Optional[Union[str, Dict[str, Any]]] = None  # Workflow: base64 zip or JSON dict
-    workflow_version_id: Optional[str] = None  # Specific version ID from /workflow-templates
+    workflow_content: Union[str, Dict[str, Any]]  # Workflow: base64 zip or JSON dict (required)
     workflow_entry_point: Optional[str] = None  # Path to main workflow file within zip
     ai_config: Optional[Dict[str, Any]] = None  # AI config dict with api_key
     force_new: bool = False  # Force new workflow even if one exists
     capabilities: List[str] = Field(default_factory=list)  # Client capabilities for resolution selection
 
     @model_validator(mode='after')
-    def check_workflow_source(self) -> 'StartWorkflowRequest':
-        """Validate workflow source is provided."""
-        has_content = self.workflow_content and (
-            isinstance(self.workflow_content, str) or
-            (isinstance(self.workflow_content, dict) and self.workflow_content)
-        )
-        has_version_id = bool(self.workflow_version_id)
-
-        if not has_content and not has_version_id:
-            raise ValueError("Either workflow_content or workflow_version_id must be provided")
-
+    def check_workflow_content(self) -> 'StartWorkflowRequest':
+        """Validate workflow content is provided and entry point for zips."""
         if isinstance(self.workflow_content, str) and not self.workflow_entry_point:
             raise ValueError("workflow_entry_point is required when workflow_content is a zip (base64 string)")
 
@@ -255,8 +255,8 @@ class WorkflowResponse(BaseModel):
 class WorkflowStatusResponse(BaseModel):
     """Response for status query"""
     workflow_run_id: str
-    project_path: str
-    workflow_name: str
+    project_name: str
+    workflow_template_name: str
     status: WorkflowStatus
     progress: WorkflowProgress
     interaction_request: Optional[ApiInteractionRequest] = None
