@@ -1,10 +1,11 @@
 {
   "type": "object",
   "display_mode": "review",
+  "render_as": "section-list",
   "properties": {
     "prompts": {
       "type": "object",
-      "display": true,
+      "display": false,
       "properties": {}
     }
   }
