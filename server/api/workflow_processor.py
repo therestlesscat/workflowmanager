@@ -437,11 +437,22 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 error="Workflow not found"
             )
 
-        # Store response event
+        # Find the interaction request to get step_id and module_name
+        interaction_request = self.db.events.find_one({
+            "workflow_run_id": workflow_run_id,
+            "event_type": DbEventType.INTERACTION_REQUESTED.value,
+            "data.interaction_id": interaction_id
+        })
+        step_id = interaction_request.get("step_id") if interaction_request else None
+        module_name = interaction_request.get("module_name") if interaction_request else None
+
+        # Store response event with step/module context
         t1 = time.time()
         self.db.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
+            step_id=step_id,
+            module_name=module_name,
             data={
                 "interaction_id": interaction_id,
                 "response": response.model_dump()
