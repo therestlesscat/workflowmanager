@@ -217,28 +217,22 @@ function organizeModulesIntoGroups(
       // This is a group - collect children
       const children: OrganizedModule[] = [];
 
-      // Sort by expanded_index
-      const sortedChildren = childModuleNames
-        .map(name => {
-          const flatMod = flattenedModules.find(m => m.name === name);
-          return {
-            name,
-            expandedIndex: flatMod?._metadata?.expanded_index ?? 0,
-          };
-        })
-        .sort((a, b) => a.expandedIndex - b.expandedIndex);
-
-      for (const child of sortedChildren) {
-        const stateValue = stateModules[child.name];
-        if (stateValue !== undefined) {
-          children.push({
-            name: child.name,
-            isGroup: false,
-            stateValue,
-            children: [],
-            parentIndex: result.length,
-          });
-          processedModules.add(child.name);
+      // Use the order from flattenedModules (the run's active version)
+      // This preserves the actual execution order
+      const childNamesSet = new Set(childModuleNames);
+      for (const flatMod of flattenedModules) {
+        if (flatMod.name && childNamesSet.has(flatMod.name)) {
+          const stateValue = stateModules[flatMod.name];
+          if (stateValue !== undefined) {
+            children.push({
+              name: flatMod.name,
+              isGroup: false,
+              stateValue,
+              children: [],
+              parentIndex: result.length,
+            });
+            processedModules.add(flatMod.name);
+          }
         }
       }
 
