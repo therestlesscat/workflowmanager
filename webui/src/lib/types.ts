@@ -118,11 +118,31 @@ export interface WorkflowProgress {
 // Request Models
 // =============================================================================
 
+/**
+ * Request to start workflow with uploaded content.
+ * Used with POST /workflow/start endpoint.
+ */
 export interface StartWorkflowRequest {
   project_name: string;
-  workflow_content?: string | Record<string, unknown>;
-  workflow_version_id?: string; // Specific version ID from /workflow-templates
-  workflow_entry_point?: string;
+  workflow_content: string | Record<string, unknown>; // Required: base64 zip or JSON
+  workflow_entry_point?: string; // Required for zip files
+  ai_config?: {
+    api_key?: string;
+    provider?: string;
+    model?: string;
+    openai_api_key?: string;
+    anthropic_api_key?: string;
+  };
+  force_new?: boolean;
+  capabilities?: string[];
+}
+
+/**
+ * Request to start workflow with an existing version.
+ * Used with POST /workflow/start/{version_id} endpoint.
+ */
+export interface StartWorkflowByVersionRequest {
+  project_name: string;
   ai_config?: {
     api_key?: string;
     provider?: string;
@@ -194,8 +214,8 @@ export interface WorkflowResponse {
 
 export interface WorkflowStatusResponse {
   workflow_run_id: string;
-  project_path: string;
-  workflow_name: string;
+  project_name: string;
+  workflow_template_name: string;
   status: WorkflowStatus;
   progress: WorkflowProgress;
   interaction_request?: InteractionRequest;

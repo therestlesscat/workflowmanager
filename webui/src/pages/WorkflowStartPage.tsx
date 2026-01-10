@@ -67,6 +67,7 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
   // Workflow execution hook
   const {
     startWorkflow,
+    startWorkflowByVersion,
     resumeWorkflow,
     resumeWithUpdate,
     versionConfirmation,
@@ -104,9 +105,8 @@ export function WorkflowStartPage({ onWorkflowStarted }: WorkflowStartPageProps)
       let result: unknown;
 
       if (workflowSource === "template") {
-        result = await startWorkflow({
+        result = await startWorkflowByVersion(selectedVersionId, {
           project_name: projectName.trim(),
-          workflow_version_id: selectedVersionId,
           force_new: false,
         });
       } else if (workflowSource === "upload" && uploadedWorkflow) {

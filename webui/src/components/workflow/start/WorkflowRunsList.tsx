@@ -35,7 +35,7 @@ import JSZip from "jszip";
 export interface WorkflowRun {
   workflow_run_id: string;
   project_name: string;
-  workflow_name: string;
+  workflow_template_name: string;
   status: string;
   current_step: string | null;
   current_step_name: string | null;
@@ -332,7 +332,7 @@ export function WorkflowRunsList({
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{run.project_name}</p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {run.workflow_name}
+                  {run.workflow_template_name}
                   {run.current_step_name && ` • ${run.current_step_name}`}
                 </p>
               </div>

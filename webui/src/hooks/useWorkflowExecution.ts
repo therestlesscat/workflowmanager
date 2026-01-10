@@ -20,6 +20,7 @@ import type {
   InteractionResponseData,
   SSEEventType,
   StartWorkflowRequest,
+  StartWorkflowByVersionRequest,
   VersionDiff,
 } from "@/lib/types";
 import { WEBUI_CAPABILITIES } from "@/lib/capabilities";
@@ -261,6 +262,48 @@ export function useWorkflowExecution() {
           });
           return data;
         }
+
+        actions.startWorkflow(data.workflow_run_id, request.project_name);
+        actions.setStatus(data.status);
+
+        if (data.progress) {
+          actions.setProgress(data.progress);
+        }
+
+        // If there's an immediate interaction, set it
+        if (data.interaction_request) {
+          actions.setCurrentInteraction(data.interaction_request);
+          actions.addToInteractionHistory(data.interaction_request);
+        } else if (data.status === "processing") {
+          connectToStream(data.workflow_run_id);
+        }
+
+        return data;
+      } catch (error) {
+        actions.setError((error as Error).message);
+        throw error;
+      }
+    },
+    [actions, disconnect, connectToStream]
+  );
+
+  /**
+   * Start a workflow using an existing version ID
+   */
+  const startWorkflowByVersion = useCallback(
+    async (versionId: string, request: StartWorkflowByVersionRequest) => {
+      disconnect();
+      actions.reset();
+      setVersionConfirmation({ pending: false });
+
+      // Add WebUI capabilities to request
+      const requestWithCapabilities = {
+        ...request,
+        capabilities: WEBUI_CAPABILITIES,
+      };
+
+      try {
+        const data = await api.startWorkflowByVersion(versionId, requestWithCapabilities);
 
         actions.startWorkflow(data.workflow_run_id, request.project_name);
         actions.setStatus(data.status);
@@ -589,7 +632,7 @@ export function useWorkflowExecution() {
         }
 
         // No confirmation needed - workflow resumed
-        actions.startWorkflow(data.workflow_run_id, data.project_path || "");
+        actions.startWorkflow(data.workflow_run_id, data.project_name || "");
         actions.setStatus(data.status);
 
         if (data.progress) {
@@ -641,7 +684,7 @@ export function useWorkflowExecution() {
         }
 
         const data = await response.json();
-        actions.startWorkflow(data.workflow_run_id, data.project_path || "");
+        actions.startWorkflow(data.workflow_run_id, data.project_name || "");
         actions.setStatus(data.status);
 
         if (data.progress) {
@@ -688,6 +731,7 @@ export function useWorkflowExecution() {
 
     // Actions (stable callbacks)
     startWorkflow,
+    startWorkflowByVersion,
     resumeWorkflow,
     resumeWithUpdate,
     respond,

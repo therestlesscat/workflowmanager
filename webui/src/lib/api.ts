@@ -4,6 +4,7 @@
 
 import type {
   StartWorkflowRequest,
+  StartWorkflowByVersionRequest,
   WorkflowResponse,
   RespondRequest,
   WorkflowStatusResponse,
@@ -141,6 +142,20 @@ class ApiClient {
     });
   }
 
+  /**
+   * Start workflow with an existing version.
+   * Used when selecting a version from workflow templates.
+   */
+  async startWorkflowByVersion(
+    versionId: string,
+    request: StartWorkflowByVersionRequest
+  ): Promise<WorkflowResponse> {
+    return this.request<WorkflowResponse>(`/workflow/start/${versionId}`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
   async getStatus(workflowRunId: string): Promise<WorkflowStatusResponse> {
     return this.request<WorkflowStatusResponse>(
       `/workflow/${workflowRunId}/status`
@@ -196,7 +211,7 @@ class ApiClient {
     workflows: Array<{
       workflow_run_id: string;
       project_name: string;
-      workflow_name: string;
+      workflow_template_name: string;
       status: string;
       current_step: string | null;
       current_step_name: string | null;
@@ -210,7 +225,7 @@ class ApiClient {
       workflows: Array<{
         workflow_run_id: string;
         project_name: string;
-        workflow_name: string;
+        workflow_template_name: string;
         status: string;
         current_step: string | null;
         current_step_name: string | null;
