@@ -54,14 +54,16 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
-  /** Dialog size preset. Use "full" for 80% viewport. */
-  size?: "sm" | "default" | "lg" | "xl" | "full"
+  /** Dialog size preset. Use "medium" for 60% viewport, "full" for 80% viewport. */
+  size?: "sm" | "default" | "lg" | "xl" | "medium" | "full"
 }) {
   const sizeClasses = {
     sm: "sm:max-w-md",
     default: "sm:max-w-4xl",
     lg: "sm:max-w-5xl",
     xl: "sm:max-w-6xl",
+    /** 60% viewport - good for medium content like state value popups */
+    medium: "sm:max-w-[60vw] sm:w-[60vw] sm:max-h-[60vh]",
     full: "sm:max-w-[80vw] sm:w-[80vw]",
   }
 

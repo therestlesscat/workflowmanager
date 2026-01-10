@@ -12,7 +12,6 @@ import { useState, useCallback, useMemo } from "react";
 import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check, Layers } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -1041,12 +1040,12 @@ export function StateTreeView() {
 
       {/* Value Popup Dialog */}
       <Dialog open={popup.open} onOpenChange={handleClosePopup}>
-        <DialogContent className="max-h-[80vh]">
+        <DialogContent size="medium" className="flex flex-col overflow-hidden">
           <CopyButton value={popup.value} className="absolute top-4 right-12" />
-          <DialogHeader>
+          <DialogHeader className="shrink-0">
             <DialogTitle className="font-mono text-sm pr-16">{popup.path}</DialogTitle>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh]">
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-inner">
             {(() => {
               const result = tryParseJson(popup.value);
               if (result.isJson) {
@@ -1057,20 +1056,20 @@ export function StateTreeView() {
                 );
               }
               return (
-                <pre className="text-sm bg-muted p-4 rounded overflow-x-auto whitespace-pre-wrap break-words">
+                <pre className="text-sm bg-muted p-4 rounded whitespace-pre-wrap break-words">
                   {formatValue(result.original)}
                 </pre>
               );
             })()}
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Module/Group Config Popup Dialog */}
       <Dialog open={configPopup.open} onOpenChange={handleCloseConfigPopup}>
-        <DialogContent className="max-h-[80vh]">
+        <DialogContent size="medium" className="flex flex-col overflow-hidden">
           {currentModuleConfig && <CopyButton value={currentModuleConfig} className="absolute top-4 right-12" />}
-          <DialogHeader>
+          <DialogHeader className="shrink-0">
             <DialogTitle className="font-mono text-sm pr-16">
               {configPopup.isGroup ? "Group" : "Module"}: {configPopup.moduleName}
               <span className="text-muted-foreground ml-2 font-normal">
@@ -1078,7 +1077,7 @@ export function StateTreeView() {
               </span>
             </DialogTitle>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh]">
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-inner">
             {currentModuleConfig ? (
               <div className="bg-muted p-4 rounded">
                 <JsonTreeView data={currentModuleConfig} defaultExpandDepth={2} />
@@ -1091,7 +1090,7 @@ export function StateTreeView() {
                 }
               </div>
             )}
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
 
