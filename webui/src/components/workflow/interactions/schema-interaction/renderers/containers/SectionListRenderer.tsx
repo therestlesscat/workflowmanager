@@ -1,16 +1,28 @@
 /**
  * SectionListRenderer - Renders data as collapsible sections (accordion style).
  *
+ * Supports both arrays and objects.
+ *
  * Section Discovery:
- * - Scans items.properties for role types: section-title, section-badge, section-summary
- * - Role fields can be arrays (multiple titles, badges, summaries)
- * - Collects highlight=true fields for prominent display below title
- * - Collects other display=true fields as metadata
- * - Properties with render_as: "card-stack" become the expandable content
+ * - For arrays: each item becomes a section, fields discovered from items.properties
+ * - For objects: scans properties for render_as: "card-stack" to find sections
+ *   - Properties with display: false and nested properties are passthrough (recursed)
+ *   - Follows same discovery pattern as TableRenderer
+ *
+ * Title Resolution:
+ * - First checks for fields with render_as: "section-title"
+ * - Falls back to schema's display_label if no title field found
+ * - Falls back to property key or "Section N" if neither available
+ *
+ * Role Types:
+ * - section-title: displayed as section header title
+ * - section-badge: displayed as badge next to title
+ * - section-summary: displayed as summary text below title
+ * - card-stack: becomes the expandable content
  *
  * Layout:
  * - Each section has a collapsible header showing title(s), badge(s), summary(ies)
- * - Highlight fields shown prominently below title
+ * - Highlight fields (highlight: true) shown prominently below title
  * - Meta fields shown as compact key-value pairs
  * - Expanded content renders the nested card-stack
  */
@@ -48,6 +60,84 @@ interface SectionFields {
   highlights: FieldInfo[];
   meta: FieldInfo[];
   content: FieldInfo[];
+}
+
+/** Section discovered from object properties */
+interface DiscoveredSection {
+  /** Property key path (e.g., ["prompts", "midjourney"]) */
+  keyPath: string[];
+  /** Section title from display_label or key */
+  title: string;
+  /** The data for this section */
+  data: unknown;
+  /** The schema for this section */
+  schema: SchemaProperty;
+}
+
+/** Result of section discovery for objects */
+interface SectionDiscoveryResult {
+  sections: DiscoveredSection[];
+  error?: string;
+}
+
+// =============================================================================
+// Section Discovery for Objects
+// =============================================================================
+
+/**
+ * Discover sections by scanning object properties for render_as: "card-stack".
+ * Follows same pattern as TableRenderer's discoverColumns.
+ *
+ * Rules:
+ * - render_as: "card-stack" → valid section, use display_label as title
+ * - display: true without render_as: "card-stack" → ERROR
+ * - No render_as, no display, but has properties → passthrough, recurse
+ *
+ * @param data - The object data to scan
+ * @param properties - The properties schema to scan
+ * @param parentPath - Path from root to current level
+ */
+function discoverSections(
+  data: Record<string, unknown>,
+  properties: Record<string, SchemaProperty>,
+  parentPath: string[] = []
+): SectionDiscoveryResult {
+  const sections: DiscoveredSection[] = [];
+
+  for (const [key, schema] of Object.entries(properties)) {
+    const currentPath = [...parentPath, key];
+    const value = data[key];
+
+    if (schema.render_as === "card-stack") {
+      // Found a section
+      sections.push({
+        keyPath: currentPath,
+        title: schema.display_label || key,
+        data: value,
+        schema,
+      });
+    } else if (schema.display === true) {
+      // display: true without card-stack is invalid in section-list context
+      return {
+        sections: [],
+        error: `Field "${currentPath.join(".")}" has display: true but is not a card-stack. In a section-list, sections must have render_as: "card-stack".`,
+      };
+    } else if (schema.properties && typeof value === "object" && value !== null) {
+      // No render_as, no display - passthrough, recurse into children
+      const result = discoverSections(
+        value as Record<string, unknown>,
+        schema.properties,
+        currentPath
+      );
+      if (result.error) {
+        return result;
+      }
+      sections.push(...result.sections);
+    }
+    // If no properties and not a section, skip
+  }
+
+  return { sections };
 }
 
 // =============================================================================
@@ -146,6 +236,10 @@ interface SectionProps {
   index: number;
   strictMode: boolean;
   defaultExpanded?: boolean;
+  /** Title from schema's display_label (used as fallback) */
+  schemaTitle?: string;
+  /** If true, this section was discovered from object mode - render whole data as card-stack */
+  isObjectSection?: boolean;
 }
 
 function Section({
@@ -155,19 +249,30 @@ function Section({
   index,
   strictMode,
   defaultExpanded = false,
+  schemaTitle,
+  isObjectSection = false,
 }: SectionProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
+  // For object sections, the whole section IS the card-stack - don't discover header fields
+  // For array sections, discover title/badge/summary/meta/content fields from item properties
   const fields = useMemo(
-    () => discoverSectionFields(itemData, itemSchema),
-    [itemData, itemSchema]
+    () => isObjectSection
+      ? { titles: [], badges: [], summaries: [], highlights: [], meta: [], content: [] }
+      : discoverSectionFields(itemData, itemSchema),
+    [itemData, itemSchema, isObjectSection]
   );
 
-  // Check if we have any title content
+  // Check if we have any title content from data fields
   const hasTitles = fields.titles.some((f) => {
     const vals = toArray(f.value);
     return vals.length > 0;
   });
+
+  // Resolve title: data fields > schema display_label > fallback
+  const resolvedTitle = hasTitles
+    ? null // Will render from fields.titles
+    : schemaTitle || itemSchema.display_label || `Section ${index + 1}`;
 
   return (
     <div className="border-2 border-border rounded-lg overflow-hidden bg-card/50 shadow-sm border-l-4 border-l-primary/40">
@@ -203,7 +308,7 @@ function Section({
                 ))
               )
             ) : (
-              <span className="text-base font-semibold">Section {index + 1}</span>
+              <span className="text-base font-semibold">{resolvedTitle}</span>
             )}
 
             {/* Badges */}
@@ -298,7 +403,21 @@ function Section({
           isExpanded ? "max-h-none" : "max-h-0"
         )}
       >
-        {isExpanded && fields.content.length > 0 && (
+        {isExpanded && isObjectSection && (
+          /* Object section: render whole data as card-stack */
+          <div className="px-4 pb-4 pt-0">
+            <div className="border-t border-border pt-4">
+              <SchemaRenderer
+                data={itemData}
+                schema={itemSchema}
+                path={path}
+                strictMode={strictMode}
+              />
+            </div>
+          </div>
+        )}
+        {isExpanded && !isObjectSection && fields.content.length > 0 && (
+          /* Array section: render nested card-stack fields */
           <div className="px-4 pb-4 pt-0">
             <div className="border-t border-border pt-4">
               {fields.content.map((field) => (
@@ -328,43 +447,100 @@ export function SectionListRenderer({
   path,
   strictMode = false,
 }: SectionListRendererProps) {
-  // Must be an array
-  if (!Array.isArray(data)) {
+  const isArray = Array.isArray(data);
+  const isObject = typeof data === "object" && data !== null && !isArray;
+
+  // Discover sections for object mode
+  const objectDiscovery = useMemo(() => {
+    if (!isObject) return null;
+    const properties = schema.properties || {};
+    return discoverSections(data as Record<string, unknown>, properties);
+  }, [isObject, data, schema.properties]);
+
+  // Validate data type
+  if (!isArray && !isObject) {
     return (
       <ErrorRenderer
         fieldKey={path.join(".") || "section-list"}
         renderAs="text"
-        value="section-list requires array data"
+        value="section-list requires array or object data"
       />
     );
   }
 
-  const itemSchema = schema.items || { type: "object" as const };
+  // Check for discovery errors (object mode only)
+  if (objectDiscovery?.error) {
+    return (
+      <ErrorRenderer
+        fieldKey={path.join(".") || "section-list"}
+        renderAs="text"
+        value={objectDiscovery.error}
+      />
+    );
+  }
 
-  // Simple flex container - parent handles scrolling
+  // Render array mode
+  if (isArray) {
+    const itemSchema = schema.items || { type: "object" as const };
+
+    return (
+      <div className="flex flex-col gap-3">
+        {data.map((item, idx) => {
+          if (typeof item !== "object" || item === null) {
+            return null;
+          }
+
+          return (
+            <Section
+              key={idx}
+              itemData={item as Record<string, unknown>}
+              itemSchema={itemSchema}
+              path={[...path, String(idx)]}
+              index={idx}
+              strictMode={strictMode}
+              defaultExpanded={false}
+            />
+          );
+        })}
+
+        {data.length === 0 && (
+          <div className="text-center text-muted-foreground py-4">
+            No sections
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Render object mode
+  const sections = objectDiscovery?.sections || [];
+
   return (
     <div className="flex flex-col gap-3">
-      {data.map((item, idx) => {
-        if (typeof item !== "object" || item === null) {
+      {sections.map((section, idx) => {
+        const sectionData = section.data;
+        if (typeof sectionData !== "object" || sectionData === null) {
           return null;
         }
 
         return (
           <Section
-            key={idx}
-            itemData={item as Record<string, unknown>}
-            itemSchema={itemSchema}
-            path={[...path, String(idx)]}
+            key={section.keyPath.join(".")}
+            itemData={sectionData as Record<string, unknown>}
+            itemSchema={section.schema}
+            path={[...path, ...section.keyPath]}
             index={idx}
             strictMode={strictMode}
             defaultExpanded={false}
+            schemaTitle={section.title}
+            isObjectSection={true}
           />
         );
       })}
 
-      {data.length === 0 && (
+      {sections.length === 0 && (
         <div className="text-center text-muted-foreground py-4">
-          No sections
+          No sections found. Ensure properties have render_as: &quot;card-stack&quot;.
         </div>
       )}
     </div>

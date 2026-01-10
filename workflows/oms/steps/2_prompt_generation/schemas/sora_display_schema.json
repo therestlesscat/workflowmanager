@@ -3,21 +3,23 @@
   "properties": {
     "prompts": {
       "type": "object",
-      "display": true,
       "properties": {
         "sora": {
           "type": "object",
           "display": true,
+          "render_as": "card-stack",
           "display_label": "Sora",
           "properties": {
             "sora_1": {
               "type": "string",
               "display": true,
+              "render_as": "card-content",
               "display_label": "Sora 1.0"
             },
             "sora_2": {
               "type": "string",
               "display": true,
+              "render_as": "card-content",
               "display_label": "Sora 2.0"
             }
           }

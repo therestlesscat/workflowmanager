@@ -18,7 +18,7 @@
 export type ContainerType = "table" | "grid" | "list" | "section-list" | "card-stack";
 
 /** Role types - metadata for parent container */
-export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle";
+export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle" | "card-content";
 
 /** Terminal types - leaf value rendering */
 export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
@@ -30,7 +30,7 @@ export type RenderAs = ContainerType | RoleType | TerminalType;
 export const CONTAINER_TYPES: ContainerType[] = ["table", "grid", "list", "section-list", "card-stack"];
 
 /** Array of role types for runtime checking */
-export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle"];
+export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle", "card-content"];
 
 /** Check if a render_as value is a container type */
 export function isContainerType(value: string | undefined): value is ContainerType {

@@ -1,11 +1,23 @@
 /**
  * CardStackRenderer - Renders data as a vertical stack of cards.
  *
+ * Supports both arrays and objects.
+ *
  * Card Discovery:
- * - Scans items.properties for role types: card-title, card-subtitle
- * - Role fields can be arrays (multiple titles, subtitles)
- * - Collects highlight=true fields for prominent display below title
- * - Remaining display:true fields render as labeled fields in card body
+ * - For arrays: each item becomes a card, fields discovered from items.properties
+ * - For objects: scans properties for render_as: "card-content" to find cards
+ *   - Properties with display: false and nested properties are passthrough (recursed)
+ *   - Follows same discovery pattern as TableRenderer/SectionListRenderer
+ *
+ * Title Resolution:
+ * - First checks for fields with render_as: "card-title"
+ * - Falls back to schema's display_label if no title field found
+ * - Falls back to property key or "Card N" if neither available
+ *
+ * Role Types:
+ * - card-title: displayed as card header title
+ * - card-subtitle: displayed below title
+ * - card-content: the card's main content (uses display_label as title, data as body)
  *
  * Selection:
  * - If schema.items.selectable=true, cards are clickable for selection
@@ -52,8 +64,86 @@ interface CardFields {
   body: FieldInfo[];
 }
 
+/** Card discovered from object properties */
+interface DiscoveredCard {
+  /** Property key path (e.g., ["prompt_a"]) */
+  keyPath: string[];
+  /** Card title from display_label or key */
+  title: string;
+  /** The data for this card */
+  data: unknown;
+  /** The schema for this card */
+  schema: SchemaProperty;
+}
+
+/** Result of card discovery for objects */
+interface CardDiscoveryResult {
+  cards: DiscoveredCard[];
+  error?: string;
+}
+
 // Threshold for considering a field value "short" vs "long"
 const SHORT_VALUE_THRESHOLD = 60;
+
+// =============================================================================
+// Card Discovery for Objects
+// =============================================================================
+
+/**
+ * Discover cards by scanning object properties for render_as: "card-content".
+ * Follows same pattern as TableRenderer's discoverColumns.
+ *
+ * Rules:
+ * - render_as: "card-content" → valid card, use display_label as title
+ * - display: true without render_as: "card-content" → ERROR
+ * - No render_as, no display, but has properties → passthrough, recurse
+ *
+ * @param data - The object data to scan
+ * @param properties - The properties schema to scan
+ * @param parentPath - Path from root to current level
+ */
+function discoverCards(
+  data: Record<string, unknown>,
+  properties: Record<string, SchemaProperty>,
+  parentPath: string[] = []
+): CardDiscoveryResult {
+  const cards: DiscoveredCard[] = [];
+
+  for (const [key, schema] of Object.entries(properties)) {
+    const currentPath = [...parentPath, key];
+    const value = data[key];
+
+    if (schema.render_as === "card-content") {
+      // Found a card
+      cards.push({
+        keyPath: currentPath,
+        title: schema.display_label || key,
+        data: value,
+        schema,
+      });
+    } else if (schema.display === true) {
+      // display: true without card-content is invalid in card-stack context
+      return {
+        cards: [],
+        error: `Field "${currentPath.join(".")}" has display: true but is not a card-content. In a card-stack, cards must have render_as: "card-content".`,
+      };
+    } else if (schema.properties && typeof value === "object" && value !== null) {
+      // No render_as, no display - passthrough, recurse into children
+      const result = discoverCards(
+        value as Record<string, unknown>,
+        schema.properties,
+        currentPath
+      );
+      if (result.error) {
+        return result;
+      }
+      cards.push(...result.cards);
+    }
+    // If no properties and not a card, skip
+  }
+
+  return { cards };
+}
 
 // =============================================================================
 // Field Discovery
@@ -158,20 +248,37 @@ function isComplexField(schema: SchemaProperty): boolean {
 // =============================================================================
 
 interface CardProps {
-  itemData: Record<string, unknown>;
+  itemData: unknown;
   itemSchema: SchemaProperty;
   path: string[];
   index: number;
   strictMode: boolean;
+  /** Title from schema's display_label (used for card-content mode) */
+  schemaTitle?: string;
+  /** If true, render as card-content mode (title from schema, content is the data itself) */
+  isContentCard?: boolean;
 }
 
-function Card({ itemData, itemSchema, path, index, strictMode }: CardProps) {
+function Card({
+  itemData,
+  itemSchema,
+  path,
+  index,
+  strictMode,
+  schemaTitle,
+  isContentCard = false,
+}: CardProps) {
   const selection = useSelectionOptional();
   const { mode: interactionMode } = useInteraction();
 
+  // For card-content mode, the entire data is the content, not an object with fields
+  const isObjectData = typeof itemData === "object" && itemData !== null && !Array.isArray(itemData);
+
   const fields = useMemo(
-    () => discoverCardFields(itemData, itemSchema),
-    [itemData, itemSchema]
+    () => isObjectData && !isContentCard
+      ? discoverCardFields(itemData as Record<string, unknown>, itemSchema)
+      : { titles: [], subtitles: [], highlights: [], body: [] },
+    [itemData, itemSchema, isObjectData, isContentCard]
   );
 
   // Categorize body fields for smart layout
@@ -201,8 +308,13 @@ function Card({ itemData, itemSchema, path, index, strictMode }: CardProps) {
   const disabled = isSelectable && !canSelectThis && !isSelected;
   const isReviewMode = selection?.mode === "review";
 
-  // Check if we have any title content
+  // Check if we have any title content from data fields
   const hasTitles = fields.titles.some((f) => toArray(f.value).length > 0);
+
+  // Resolve title: data fields > schema display_label > fallback
+  const resolvedTitle = hasTitles
+    ? null // Will render from fields.titles
+    : schemaTitle || itemSchema.display_label || `Card ${index + 1}`;
 
   const handleClick = () => {
     if (!isSelectable) return;
@@ -270,6 +382,8 @@ function Card({ itemData, itemSchema, path, index, strictMode }: CardProps) {
                   ))
                 )}
               </div>
+            ) : resolvedTitle ? (
+              <h4 className="text-base font-semibold leading-snug">{resolvedTitle}</h4>
             ) : null}
 
             {/* Highlight fields - prominent display below title with subtle background */}
@@ -320,8 +434,23 @@ function Card({ itemData, itemSchema, path, index, strictMode }: CardProps) {
         </div>
       </div>
 
-      {/* Card Body - Smart layout for fields */}
-      {fields.body.length > 0 && (
+      {/* Card Body */}
+      {isContentCard ? (
+        /* card-content mode: render data directly, full width, no field label */
+        <div className="px-5 pb-5 pt-0">
+          <div className="border-t border-border pt-4">
+            <div className="text-sm text-foreground/90 leading-relaxed">
+              <SchemaRenderer
+                data={itemData}
+                schema={{ ...itemSchema, render_as: undefined, display_label: undefined }}
+                path={path}
+                strictMode={strictMode}
+              />
+            </div>
+          </div>
+        </div>
+      ) : fields.body.length > 0 ? (
+        /* Traditional mode: smart layout for fields */
         <div className="px-5 pb-5 pt-0">
           <div className="border-t border-border pt-4 space-y-3">
             {/* Short fields in responsive grid */}
@@ -368,7 +497,7 @@ function Card({ itemData, itemSchema, path, index, strictMode }: CardProps) {
             })}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -383,41 +512,91 @@ export function CardStackRenderer({
   path,
   strictMode = false,
 }: CardStackRendererProps) {
-  // Must be an array
-  if (!Array.isArray(data)) {
+  const isArray = Array.isArray(data);
+  const isObject = typeof data === "object" && data !== null && !isArray;
+
+  // Discover cards for object mode
+  const objectDiscovery = useMemo(() => {
+    if (!isObject) return null;
+    const properties = schema.properties || {};
+    return discoverCards(data as Record<string, unknown>, properties);
+  }, [isObject, data, schema.properties]);
+
+  // Validate data type
+  if (!isArray && !isObject) {
     return (
       <ErrorRenderer
         fieldKey={path.join(".") || "card-stack"}
         renderAs="text"
-        value="card-stack requires array data"
+        value="card-stack requires array or object data"
       />
     );
   }
 
-  const itemSchema = schema.items || { type: "object" as const };
+  // Check for discovery errors (object mode only)
+  if (objectDiscovery?.error) {
+    return (
+      <ErrorRenderer
+        fieldKey={path.join(".") || "card-stack"}
+        renderAs="text"
+        value={objectDiscovery.error}
+      />
+    );
+  }
+
+  // Render array mode
+  if (isArray) {
+    const itemSchema = schema.items || { type: "object" as const };
+
+    return (
+      <div className="flex flex-col gap-3">
+        {data.map((item, idx) => {
+          if (typeof item !== "object" || item === null) {
+            return null;
+          }
+
+          return (
+            <Card
+              key={idx}
+              itemData={item as Record<string, unknown>}
+              itemSchema={itemSchema}
+              path={[...path, String(idx)]}
+              index={idx}
+              strictMode={strictMode}
+            />
+          );
+        })}
+
+        {data.length === 0 && (
+          <div className="text-center text-muted-foreground py-4">
+            No items
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Render object mode
+  const cards = objectDiscovery?.cards || [];
 
   return (
     <div className="flex flex-col gap-3">
-      {data.map((item, idx) => {
-        if (typeof item !== "object" || item === null) {
-          return null;
-        }
+      {cards.map((card, idx) => (
+        <Card
+          key={card.keyPath.join(".")}
+          itemData={card.data}
+          itemSchema={card.schema}
+          path={[...path, ...card.keyPath]}
+          index={idx}
+          strictMode={strictMode}
+          schemaTitle={card.title}
+          isContentCard={true}
+        />
+      ))}
 
-        return (
-          <Card
-            key={idx}
-            itemData={item as Record<string, unknown>}
-            itemSchema={itemSchema}
-            path={[...path, String(idx)]}
-            index={idx}
-            strictMode={strictMode}
-          />
-        );
-      })}
-
-      {data.length === 0 && (
+      {cards.length === 0 && (
         <div className="text-center text-muted-foreground py-4">
-          No items
+          No cards found. Ensure properties have render_as: &quot;card-content&quot;.
         </div>
       )}
     </div>

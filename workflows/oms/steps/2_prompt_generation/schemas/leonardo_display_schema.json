@@ -3,21 +3,23 @@
   "properties": {
     "prompts": {
       "type": "object",
-      "display": true,
       "properties": {
         "leonardo": {
           "type": "object",
           "display": true,
+          "render_as": "card-stack",
           "display_label": "Leonardo",
           "properties": {
             "phoenix_1_0": {
               "type": "string",
               "display": true,
+              "render_as": "card-content",
               "display_label": "Phoenix 1.0"
             },
             "anime_xl": {
               "type": "string",
               "display": true,
+              "render_as": "card-content",
               "display_label": "Anime XL"
             }
           }
