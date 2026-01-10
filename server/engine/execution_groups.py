@@ -176,11 +176,18 @@ class ExecutionGroupsProcessor:
                     # Inline modules from selected path with metadata
                     for i, inner_module in enumerate(selected_group.get("modules", [])):
                         inner_copy = copy.deepcopy(inner_module)
-                        inner_copy["_group_origin"] = {
-                            "group_name": group_name,
-                            "path_name": selected_path_name,
-                            "requires": group_requires,
-                            "module_index": i
+                        # Add expansion metadata inside _metadata for consistency
+                        # expanded_from: generic field for any meta-module expansion
+                        # _group_origin: detailed context specific to execution_groups
+                        inner_copy["_metadata"] = {
+                            **inner_copy.get("_metadata", {}),
+                            "expanded_from": group_name,
+                            "expanded_index": i,
+                            "_group_origin": {
+                                "group_name": group_name,
+                                "path_name": selected_path_name,
+                                "requires": group_requires,
+                            }
                         }
                         new_modules.append(inner_copy)
 
@@ -225,11 +232,15 @@ class ExecutionGroupsProcessor:
                 "schema": output_schema,
                 "state_keys": state_keys
             },
-            "_group_origin": {
-                "group_name": group_name,
-                "path_name": path_name,
-                "is_group_exit": True,
-                "auto_generated": True
+            "_metadata": {
+                "expanded_from": group_name,
+                "expanded_index": -1,  # -1 indicates auto-generated at end
+                "_group_origin": {
+                    "group_name": group_name,
+                    "path_name": path_name,
+                    "is_group_exit": True,
+                    "auto_generated": True
+                }
             }
         }
 
