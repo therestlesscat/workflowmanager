@@ -9,7 +9,7 @@
  */
 
 import { useState, useCallback, useMemo } from "react";
-import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check, Layers } from "lucide-react";
+import { ChevronRight, ChevronDown, Circle, Search, Settings, Maximize2, Copy, Check, Layers, Expand } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -326,6 +326,11 @@ function TreeNode({
     }
   }, [isLeaf, node.path, node.value, onLeafDoubleClick]);
 
+  const handleExpandClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onLeafDoubleClick(node.path.join("."), node.value);
+  }, [node.path, node.value, onLeafDoubleClick]);
+
   const handleToggle = useCallback(() => {
     if (!isLeaf) {
       setIsOpen((prev) => !prev);
@@ -419,6 +424,15 @@ function TreeNode({
             ({childCount})
           </span>
         )}
+
+        {/* Expand button - show value in popup */}
+        <button
+          onClick={handleExpandClick}
+          className="ml-1 p-1 hover:bg-muted rounded opacity-40 hover:opacity-100 transition-opacity"
+          title="View value"
+        >
+          <Expand className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
 
         {/* Settings button for modules */}
         {isModuleNode && onShowModuleConfig && (
@@ -518,6 +532,20 @@ function GroupNode({
     onShowModuleConfig(stepId, organizedModule.name, true);
   }, [stepId, organizedModule.name, onShowModuleConfig]);
 
+  // Build the aggregated state value for all children in this group
+  const groupStateValue = useMemo(() => {
+    const result: Record<string, unknown> = {};
+    for (const child of organizedModule.children) {
+      result[child.name] = child.stateValue;
+    }
+    return result;
+  }, [organizedModule.children]);
+
+  const handleExpandClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onLeafDoubleClick(`steps.${stepId}.${organizedModule.name}`, groupStateValue);
+  }, [stepId, organizedModule.name, groupStateValue, onLeafDoubleClick]);
+
   const displayNumber = `${groupIndex + 1}.`;
 
   return (
@@ -554,6 +582,15 @@ function GroupNode({
         <span className="text-muted-foreground text-xs">
           ({organizedModule.children.length})
         </span>
+
+        {/* Expand button - show value in popup */}
+        <button
+          onClick={handleExpandClick}
+          className="p-1 hover:bg-muted rounded opacity-40 hover:opacity-100 transition-opacity"
+          title="View value"
+        >
+          <Expand className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
 
         {/* Settings button for group */}
         <button
@@ -638,6 +675,11 @@ function OrganizedStepNode({
     setIsOpen((prev) => !prev);
   }, []);
 
+  const handleExpandClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onLeafDoubleClick(`steps.${stepId}`, stepValue);
+  }, [stepId, stepValue, onLeafDoubleClick]);
+
   // Get modules from step state (excluding _metadata)
   const stateModules = useMemo(() => {
     if (!stepValue || typeof stepValue !== "object") return {};
@@ -686,6 +728,15 @@ function OrganizedStepNode({
         <span className="text-muted-foreground text-xs">
           ({moduleCount})
         </span>
+
+        {/* Expand button - show value in popup */}
+        <button
+          onClick={handleExpandClick}
+          className="ml-1 p-1 hover:bg-muted rounded opacity-40 hover:opacity-100 transition-opacity"
+          title="View value"
+        >
+          <Expand className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
       </div>
 
       {/* Step children - organized modules */}
@@ -773,6 +824,11 @@ function StepsNode({
     setIsOpen((prev) => !prev);
   }, []);
 
+  const handleExpandClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onLeafDoubleClick("steps", stepsValue);
+  }, [stepsValue, onLeafDoubleClick]);
+
   const getStepModules = useCallback((stepId: string, definition: WorkflowDefinition | null) => {
     if (!definition) return undefined;
     const step = definition.steps.find((s) => s.step_id === stepId);
@@ -806,6 +862,15 @@ function StepsNode({
         <span className="text-muted-foreground text-xs">
           ({stepEntries.length})
         </span>
+
+        {/* Expand button - show value in popup */}
+        <button
+          onClick={handleExpandClick}
+          className="ml-1 p-1 hover:bg-muted rounded opacity-40 hover:opacity-100 transition-opacity"
+          title="View value"
+        >
+          <Expand className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
       </div>
 
       {/* Step children */}
