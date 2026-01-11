@@ -59,9 +59,9 @@ export function MagneticScrollContainer({
   cardCount,
   onCardChange,
   className,
-  height = "calc(100vh-8rem)",
+  height = "calc(100vh - 5rem)",
   snapThreshold = 0.5,
-  snapDelay = 150,
+  snapDelay = 100,
   showCounter = true,
   scrollToCardRef,
 }: MagneticScrollContainerProps) {
@@ -206,15 +206,13 @@ export function MagneticScrollContainer({
         ref={containerRef}
         style={{ height }}
         className={cn(
-          "overflow-y-auto",
-          // Scrollbar styling
-          "[&::-webkit-scrollbar]:w-5",
+          "overflow-y-auto overflow-x-hidden",
+          // Scrollbar styling - 10px width, rounded
+          "[&::-webkit-scrollbar]:w-2.5",
           "[&::-webkit-scrollbar-thumb]:bg-black/20",
           "[&::-webkit-scrollbar-thumb]:rounded-full",
-          "[&::-webkit-scrollbar-track]:bg-black/5",
-          "[&::-webkit-scrollbar-track]:rounded-full",
+          "[&::-webkit-scrollbar-track]:bg-transparent",
           "dark:[&::-webkit-scrollbar-thumb]:bg-white/30",
-          "dark:[&::-webkit-scrollbar-track]:bg-white/10",
           className
         )}
       >

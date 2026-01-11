@@ -191,7 +191,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
   }, [cancelVersionConfirmation]);
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="container mx-auto px-4 pt-2 pb-4">
       <WorkflowStateProvider workflowRunId={workflowRunId}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Left sidebar - Status */}
@@ -220,14 +220,14 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
             <MagneticScrollContainer
               cardCount={totalCards}
               scrollToCardRef={scrollToCardRef}
-              height="calc(100vh - 8rem)"
+              height="calc(100vh - 5rem)"
             >
               {/* Completed interactions */}
               {interactionsWithSteps.map((interaction, index) => (
                 <MagneticScrollCard
                   key={interaction.interaction_id}
                   index={index}
-                  height="calc(100vh - 8rem)"
+                  height="calc(100vh - 5rem)"
                 >
                   <CompletedInteractionCard
                     interaction={interaction}
@@ -242,7 +242,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
                 <MagneticScrollCard
                   key={`current-${currentInteraction.interaction_id}`}
                   index={interactionsWithSteps.length}
-                  height="calc(100vh - 8rem)"
+                  height="calc(100vh - 5rem)"
                 >
                   <InteractionPanel
                     request={currentInteraction}
@@ -256,7 +256,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
               {pageState === "running" && !currentInteraction && (
                 <MagneticScrollCard
                   index={interactionsWithSteps.length}
-                  height="calc(100vh - 8rem)"
+                  height="calc(100vh - 5rem)"
                 >
                   <Card className="h-full">
                     <CardContent className="pt-6 h-full flex items-center justify-center">
@@ -276,7 +276,7 @@ export function WorkflowRunnerPage({ onRestart }: WorkflowRunnerPageProps) {
               {(pageState === "completed" || pageState === "error") && (
                 <MagneticScrollCard
                   index={interactionsWithSteps.length}
-                  height="calc(100vh - 8rem)"
+                  height="calc(100vh - 5rem)"
                 >
                   <WorkflowCompletion status={pageState} error={error} />
                 </MagneticScrollCard>
