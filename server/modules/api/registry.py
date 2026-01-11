@@ -15,7 +15,8 @@ class ProviderRegistry:
     Central registry for LLM providers.
 
     Providers register themselves at import time using the @register decorator.
-    The registry provides lookup by provider_id and manages singleton instances.
+    The registry stores classes and creates fresh instances on each get() call
+    to avoid state leakage between different API calls.
 
     Usage:
         # In provider file:
@@ -28,7 +29,6 @@ class ProviderRegistry:
     """
 
     _providers: Dict[str, Type[LLMProviderBase]] = {}
-    _instances: Dict[str, LLMProviderBase] = {}
 
     @classmethod
     def register(cls, provider_id: str, provider_class: Type[LLMProviderBase]) -> None:
@@ -47,15 +47,15 @@ class ProviderRegistry:
     @classmethod
     def get(cls, provider_id: str) -> LLMProviderBase:
         """
-        Get a provider instance by ID.
+        Get a fresh provider instance by ID.
 
-        Creates singleton instance on first access.
+        Creates a new instance each time to avoid state leakage between calls.
 
         Args:
             provider_id: Provider identifier
 
         Returns:
-            Provider instance
+            Fresh provider instance
 
         Raises:
             ValueError: If provider_id is not registered
@@ -67,11 +67,8 @@ class ProviderRegistry:
                 f"Available providers: {available}"
             )
 
-        # Create singleton instance if needed
-        if provider_id not in cls._instances:
-            cls._instances[provider_id] = cls._providers[provider_id]()
-
-        return cls._instances[provider_id]
+        # Create fresh instance each time to avoid state leakage
+        return cls._providers[provider_id]()
 
     @classmethod
     def get_optional(cls, provider_id: str) -> Optional[LLMProviderBase]:
@@ -118,7 +115,6 @@ class ProviderRegistry:
         Clear all registered providers (useful for testing).
         """
         cls._providers.clear()
-        cls._instances.clear()
 
 
 def register(provider_id: str):

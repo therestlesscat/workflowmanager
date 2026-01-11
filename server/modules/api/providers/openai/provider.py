@@ -43,11 +43,6 @@ class OpenAIProvider(LLMProviderBase):
     - Prompt caching (for supported models)
     """
 
-    # Class variable to track total token usage across all calls
-    total_prompt_tokens = 0
-    total_completion_tokens = 0
-    total_tokens = 0
-
     def __init__(self):
         """Initialize provider and load model capabilities."""
         self._models = self._load_models_config()
@@ -189,7 +184,7 @@ class OpenAIProvider(LLMProviderBase):
         context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(sanitized_params, indent=2)}")
 
         step_id = require_step_id_from_metadata(metadata)
-        logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
+        call_ctx = logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
 
         # Start timer display
         start_time = time.time()
@@ -234,7 +229,7 @@ class OpenAIProvider(LLMProviderBase):
         content = self._strip_markdown_fences(content)
 
         # Save response
-        logger.save_response(context, response, usage)
+        logger.save_response(call_ctx, response, usage)
 
         # Warn if usage is 0 (helps diagnose token extraction issues)
         if usage.get("total_tokens", 0) == 0:
@@ -242,11 +237,6 @@ class OpenAIProvider(LLMProviderBase):
                 f"[TOKEN_WARNING] API call completed but usage is 0! Model={model}. "
                 f"This may indicate the response did not include usage data."
             )
-
-        # Update totals
-        OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
-        OpenAIProvider.total_completion_tokens += usage.get("completion_tokens", 0)
-        OpenAIProvider.total_tokens += usage.get("total_tokens", 0)
 
         # Store token usage to database
         self._store_token_usage(model, usage, context)
@@ -371,7 +361,7 @@ class OpenAIProvider(LLMProviderBase):
         context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(sanitized_params, indent=2)}")
 
         step_id = require_step_id_from_metadata(metadata)
-        logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
+        call_ctx = logger.save_request(context, step_id, 'openai', model, request_params, output_schema, metadata)
 
         start_time = time.time()
 
@@ -423,7 +413,7 @@ class OpenAIProvider(LLMProviderBase):
                 }
             ]
         }
-        logger.save_response(context, response_data, usage)
+        logger.save_response(call_ctx, response_data, usage)
 
         # Warn if usage is 0 after streaming (helps diagnose token extraction issues)
         if usage.get("total_tokens", 0) == 0:
@@ -432,11 +422,6 @@ class OpenAIProvider(LLMProviderBase):
                 f"Model={model}, was_cancelled={was_cancelled}. "
                 f"This may indicate the response.completed event was not received or processed correctly."
             )
-
-        # Update usage totals
-        OpenAIProvider.total_prompt_tokens += usage.get("prompt_tokens", 0)
-        OpenAIProvider.total_completion_tokens += usage.get("completion_tokens", 0)
-        OpenAIProvider.total_tokens += usage.get("total_tokens", 0)
 
         # Store token usage
         self._store_token_usage(model, usage, context)

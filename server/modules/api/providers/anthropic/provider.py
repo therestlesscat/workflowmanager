@@ -153,7 +153,7 @@ class AnthropicProvider(LLMProviderBase):
         context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(logger._sanitize_for_logging(request_params), indent=2)}")
 
         step_id = require_step_id_from_metadata(metadata)
-        logger.save_request(context, step_id, 'anthropic', model, request_params, output_schema, metadata)
+        call_ctx = logger.save_request(context, step_id, 'anthropic', model, request_params, output_schema, metadata)
 
         # Start timer display
         start_time = time.time()
@@ -187,7 +187,7 @@ class AnthropicProvider(LLMProviderBase):
         usage = self._extract_usage(response)
 
         # Save response
-        logger.save_response(context, response, usage)
+        logger.save_response(call_ctx, response, usage)
 
         # Log full response body
         cached_tokens = usage.get("cached_tokens", 0)
@@ -280,7 +280,7 @@ class AnthropicProvider(LLMProviderBase):
         context.logger.info(f"[AI REQUEST BODY]\n{json.dumps(logger._sanitize_for_logging(request_params), indent=2)}")
 
         step_id = require_step_id_from_metadata(metadata)
-        logger.save_request(context, step_id, 'anthropic', model, request_params, output_schema, metadata)
+        call_ctx = logger.save_request(context, step_id, 'anthropic', model, request_params, output_schema, metadata)
 
         start_time = time.time()
 
@@ -325,7 +325,7 @@ class AnthropicProvider(LLMProviderBase):
                 }
             ]
         }
-        logger.save_response(context, response_data, usage)
+        logger.save_response(call_ctx, response_data, usage)
 
         # Log response
         cached_tokens = usage.get("cached_tokens", 0)

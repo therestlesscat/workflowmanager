@@ -11,6 +11,7 @@ import json
 import copy
 from datetime import datetime
 from typing import Dict, Any, Optional, List, Tuple
+from dataclasses import dataclass
 
 
 # Provider-specific extraction rules for nice file naming
@@ -55,6 +56,19 @@ EXTRACTION_RULES = {
 }
 
 
+@dataclass
+class APICallContext:
+    """
+    Context for a single API call, returned by save_request() and passed to save_response().
+
+    This ensures request/response pairs are correctly matched even with concurrent calls,
+    avoiding state leakage between different API calls.
+    """
+    group_id: str
+    provider: str
+    metadata: Dict[str, Any]
+    context: Any  # Execution context with db access
+
 
 class APICallLogger:
     """
@@ -68,12 +82,13 @@ class APICallLogger:
     - Extracts large text content to separate documents
     - Provider-aware extraction with nice file naming
     - Base64 image truncation for readable logs
+    - Thread-safe: no per-call state stored on instance
 
     Usage:
         logger = APICallLogger()
-        logger.save_request(context, step_id, provider, model, request_params, schema, metadata)
+        call_ctx = logger.save_request(context, step_id, provider, model, request_params, schema, metadata)
         # ... make API call ...
-        logger.save_response(context, response)
+        logger.save_response(call_ctx, response)
     """
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
@@ -88,10 +103,6 @@ class APICallLogger:
                 - extract_content: bool - Whether to extract large content to files (default: True)
         """
         self.config = config or {}
-        self._current_group_id: Optional[str] = None
-        self._current_provider: Optional[str] = None
-        self._current_metadata: Dict[str, Any] = {}
-        self._current_context = None  # Store context for save_response
 
     @property
     def enabled(self) -> bool:
@@ -123,7 +134,7 @@ class APICallLogger:
         request_params: Dict[str, Any],
         output_schema: Optional[Dict[str, Any]] = None,
         metadata: Optional[Dict[str, Any]] = None
-    ) -> Optional[str]:
+    ) -> Optional[APICallContext]:
         """
         Save API request to MongoDB workflow_files collection.
 
@@ -137,7 +148,7 @@ class APICallLogger:
             metadata: Optional additional metadata to save
 
         Returns:
-            group_id for the API call, or None if saving failed/disabled
+            APICallContext to pass to save_response(), or None if saving failed/disabled
         """
         if not self.enabled:
             return None
@@ -162,11 +173,8 @@ class APICallLogger:
             if hasattr(context, 'logger'):
                 context.logger.info(f"[CALL_LOGGER] save_request: group_id={group_id}")
 
-            # Store for save_response
-            self._current_group_id = group_id
-            self._current_provider = provider
-            self._current_context = context
-            self._current_metadata = {
+            # Build metadata for this call
+            call_metadata = {
                 'step_id': step_id,
                 'provider': provider,
                 'model': model,
@@ -184,7 +192,7 @@ class APICallLogger:
             # Extract large content to separate documents
             if self.extract_content:
                 self._extract_and_replace_content_db(
-                    params_copy, context, workflow_run_id, group_id, provider, "request"
+                    params_copy, context, workflow_run_id, group_id, provider, "request", call_metadata
                 )
 
             # Get branch_id for file isolation
@@ -225,13 +233,13 @@ class APICallLogger:
                 )
 
             # Save metadata
-            if self._current_metadata:
+            if call_metadata:
                 context.db.store_workflow_file(
                     workflow_run_id=workflow_run_id,
                     category="api_calls",
                     group_id=group_id,
                     filename="metadata.json",
-                    content=self._current_metadata,
+                    content=call_metadata,
                     content_type="json",
                     metadata={
                         "step_id": step_id,
@@ -241,7 +249,13 @@ class APICallLogger:
                     branch_id=branch_id
                 )
 
-            return group_id
+            # Return call context for save_response (no instance state stored)
+            return APICallContext(
+                group_id=group_id,
+                provider=provider,
+                metadata=call_metadata,
+                context=context
+            )
 
         except Exception as e:
             if hasattr(context, 'logger'):
@@ -250,7 +264,7 @@ class APICallLogger:
 
     def save_response(
         self,
-        context,
+        call_ctx: Optional[APICallContext],
         response: Any,
         usage: Optional[Dict[str, Any]] = None,
         error: Optional[str] = None
@@ -259,7 +273,7 @@ class APICallLogger:
         Save API response to MongoDB workflow_files collection.
 
         Args:
-            context: Execution context with db
+            call_ctx: APICallContext returned by save_request()
             response: The API response object
             usage: Optional token usage information
             error: Optional error message if the call failed
@@ -270,12 +284,11 @@ class APICallLogger:
         if not self.enabled:
             return False
 
-        if not self._current_group_id:
+        if not call_ctx:
             return False
 
         try:
-            # Use stored context if current context doesn't have db
-            ctx = context if hasattr(context, 'db') and context.db else self._current_context
+            ctx = call_ctx.context
             if not ctx or not hasattr(ctx, 'db') or ctx.db is None:
                 return False
 
@@ -283,9 +296,9 @@ class APICallLogger:
             if not workflow_run_id:
                 return False
 
-            group_id = self._current_group_id
-            provider = self._current_provider or "unknown"
-            step_id = self._current_metadata.get('step_id', 'unknown')
+            group_id = call_ctx.group_id
+            provider = call_ctx.provider
+            step_id = call_ctx.metadata.get('step_id', 'unknown')
 
             # Convert response to dict
             response_dict = self._serialize_response(response)
@@ -301,7 +314,7 @@ class APICallLogger:
             # Extract large content to separate documents
             if self.extract_content:
                 self._extract_and_replace_content_db(
-                    response_dict, ctx, workflow_run_id, group_id, provider, "response"
+                    response_dict, ctx, workflow_run_id, group_id, provider, "response", call_ctx.metadata
                 )
 
             # Get branch_id for file isolation
@@ -323,17 +336,11 @@ class APICallLogger:
                 branch_id=branch_id
             )
 
-            # Clear current call state
-            self._current_group_id = None
-            self._current_provider = None
-            self._current_metadata = {}
-            self._current_context = None
-
             return True
 
         except Exception as e:
-            if hasattr(context, 'logger'):
-                context.logger.debug(f"Failed to save API response: {e}")
+            if hasattr(call_ctx.context, 'logger'):
+                call_ctx.context.logger.debug(f"Failed to save API response: {e}")
             return False
 
     def _extract_and_replace_content_db(
@@ -343,7 +350,8 @@ class APICallLogger:
         workflow_run_id: str,
         group_id: str,
         provider: str,
-        data_type: str  # "request" or "response"
+        data_type: str,  # "request" or "response"
+        call_metadata: Dict[str, Any]
     ) -> None:
         """
         Extract large text content to separate MongoDB documents and replace with $ref.
@@ -355,9 +363,10 @@ class APICallLogger:
             group_id: API call group ID
             provider: Provider name for extraction rules
             data_type: "request" or "response"
+            call_metadata: Metadata for this API call
         """
         rules = EXTRACTION_RULES.get(provider, {}).get(data_type, [])
-        step_id = self._current_metadata.get('step_id', 'unknown')
+        step_id = call_metadata.get('step_id', 'unknown')
 
         for path_pattern, name_template in rules:
             extractions = self._find_content_by_pattern(data, path_pattern)
