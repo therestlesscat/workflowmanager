@@ -23,8 +23,11 @@ export type RoleType = "column" | "row" | "cell" | "section-header" | "section-t
 /** Terminal types - leaf value rendering */
 export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
 
+/** Layout types - single-use layout wrappers (not containers with nested children) */
+export type LayoutType = "card";
+
 /** All render_as values */
-export type RenderAs = ContainerType | RoleType | TerminalType;
+export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType;
 
 /** Array of container types for runtime checking */
 export const CONTAINER_TYPES: ContainerType[] = ["table", "grid", "list", "section-list", "card-stack"];

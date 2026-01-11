@@ -139,11 +139,13 @@
         "schema": {
           "type": "object",
           "display_mode": "review",
+          "render_as": "card",
           "properties": {
             "track_title": {
               "type": "string",
               "display": true,
-              "display_label": "Track Title"
+              "display_label": "Track Title",
+              "render_as": "card-title"
             },
             "elevenlabs_prompt_precise": {
               "type": "string",

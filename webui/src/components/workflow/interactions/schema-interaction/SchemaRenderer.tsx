@@ -17,7 +17,7 @@ import { isContainerType, isRoleType } from "./types";
 import { SelectableItem } from "./SelectableItem";
 import { ArrayContainer } from "./ArrayContainer";
 import { ObjectContainer } from "./ObjectContainer";
-import { TerminalRenderer, ErrorRenderer } from "./renderers";
+import { TerminalRenderer, ErrorRenderer, CardRenderer } from "./renderers";
 import { ContainerRenderer } from "./renderers/containers";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
@@ -207,6 +207,20 @@ export function SchemaRenderer({
     return (
       <ContainerRenderer
         type={schema.render_as}
+        data={data}
+        schema={schema}
+        path={path}
+        strictMode={strictMode}
+      />
+    );
+  }
+
+  // ==========================================================================
+  // 3b. Check render_as for layout types (card)
+  // ==========================================================================
+  if (schema.render_as === "card") {
+    return (
+      <CardRenderer
         data={data}
         schema={schema}
         path={path}

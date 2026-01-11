@@ -16,6 +16,9 @@ export { NumberRenderer } from "./NumberRenderer";
 export { ImageRenderer } from "./ImageRenderer";
 export { ErrorRenderer } from "./ErrorRenderer";
 
+// Layout renderers - single-use layout wrappers
+export { CardRenderer } from "./CardRenderer";
+
 // Nudge components - UI enhancements
 export { CopyButton, ColorSwatch, ExternalLink } from "./nudges";
 
