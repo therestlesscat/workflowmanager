@@ -26,7 +26,7 @@ export function TextRenderer({ value, label, nudges = [], className }: TextRende
       {label && (
         <span className="font-medium text-muted-foreground shrink-0">{label}:</span>
       )}
-      <span className="text-foreground break-words min-w-0">{value}</span>
+      <span className="text-foreground break-words min-w-0 whitespace-pre-line">{value}</span>
       {showCopy && <CopyButton value={value} className="shrink-0 mt-0.5" />}
     </div>
   );

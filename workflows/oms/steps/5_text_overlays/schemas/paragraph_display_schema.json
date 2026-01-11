@@ -3,16 +3,17 @@
   "properties": {
     "text_sets": {
       "type": "array",
+      "render_as": "section-list",
       "items": {
         "type": "object",
         "properties": {
           "set_id": {
             "type": "string",
-            "display": true,
-            "display_label": "Set"
+            "render_as": "section-title"
           },
           "paragraphs": {
             "type": "array",
+            "render_as": "card-stack",
             "items": {
               "type": "object",
               "selectable": true,
@@ -24,7 +25,8 @@
                 "type": {
                   "type": "string",
                   "display": true,
-                  "display_label": "Type"
+                  "display_label": "Type",
+                  "highlight": true
                 },
                 "sentences": {
                   "type": "array",
