@@ -559,83 +559,43 @@ These types have overlapping but incompatible fields:
 
 **Date Identified:** 2026-01-10
 **Severity:** Medium
-**Status:** Open
+**Status:** Resolved
 
-### Problem
+**Resolution Date:** 2026-01-10
 
-The `history.keyword_history` module in `server/modules/history/keyword_history.py` is designed specifically for the OMS workflow's data structure. It expects:
+### Resolution
+
+Replaced `history.keyword_history` module with new generic `io.weighted_keywords` module.
+
+**Changes made:**
+1. Created `server/modules/io/weighted_keywords.py` - Generic weighted keyword storage
+   - Simple `save`/`load` modes
+   - Accepts flat `weighted_keywords` array
+   - Scoped by `workflow_template_id` only
+   - Stage-whitelisted MongoDB pipeline for secure filtering
+2. Removed `server/modules/history/keyword_history.py` and entire `history/` folder
+3. Removed keyword-related methods from `server/api/database_history.py`
+4. Added migration `m_9.py` to drop `keyword_history` and create `weighted_keywords` collection
+5. Updated CC workflow step 2 to use `io.weighted_keywords`
+6. Updated OMS workflow step 1 to use `io.weighted_keywords` with `transform.query` for flattening
+7. Removed `config.keyword_history` from both workflow configs
+
+**Architecture document:** `architecture/2026_01_10_keyword_history_refactor/r5.md`
+
+---
+
+### Original Problem
+
+The `history.keyword_history` module was designed specifically for the OMS workflow's data structure. It expected:
 
 - `aesthetics` array with `aesthetic_keywords` and nested `ideas` with `idea_keywords`
 - `aesthetic` and `idea` objects for save_selected mode
 
-This OMS-specific structure is hardcoded in the module:
+### Original Impact
 
-```python
-# save_generated mode
-for aesthetic in aesthetics:
-    for kw_data in aesthetic.get('aesthetic_keywords', []):
-        # ...
-    for idea in aesthetic.get('ideas', []):
-        for kw_data in idea.get('idea_keywords', []):
-            # ...
-
-# save_selected mode
-for kw_data in aesthetic.get('aesthetic_keywords', []):
-    # ...
-for kw_data in idea.get('idea_keywords', []):
-    # ...
-```
-
-### Impact
-
-1. **Workflow coupling**: New workflows (e.g., Cuddle Crew) must adapt their data to OMS format using awkward Jinja2 transforms
-2. **Confusing API**: Workflows that don't use "aesthetic/idea" terminology must pretend they do
-3. **Maintenance burden**: Changes to keyword tracking require understanding OMS data structure
-4. **Limited reusability**: Module isn't truly generic despite being in the generic `modules/history/` folder
-
-### Current Workaround (Cuddle Crew)
-
-CC workflow maps scene data to OMS format in step.json:
-```json
-"aesthetics": "[{% for scene in state.scene_concepts.scenes %}{\"aesthetic_keywords\": {{ scene.scene_keywords | tojson }}, \"ideas\": []}{% if not loop.last %}, {% endif %}{% endfor %}]"
-```
-
-### Files Affected
-
-- `server/modules/history/keyword_history.py` - Lines 297-355 (save_generated), 357-428 (save_selected)
-- `workflows/cc/steps/2_scene_generation/step.json` - Workaround mapping
-
-### Suggested Fix
-
-Make the module workflow-agnostic by accepting a generic `items` array with `keywords`:
-
-```python
-# New generic structure
-{
-  "items": [
-    {
-      "keywords": [
-        {"keyword": "sunny window", "category": "setting", "weight": 80}
-      ]
-    }
-  ]
-}
-
-# save_generated mode
-for item in items:
-    for kw_data in item.get('keywords', []):
-        # ...
-
-# save_selected mode
-for kw_data in selected_item.get('keywords', []):
-    # ...
-```
-
-**Migration path:**
-1. Add support for new `items`/`keywords` structure alongside existing `aesthetics`/`aesthetic_keywords`
-2. Deprecate old structure with warning
-3. Update OMS workflow to use new structure
-4. Remove old structure support
+1. **Workflow coupling**: New workflows had to adapt their data to OMS format using awkward Jinja2 transforms
+2. **Confusing API**: Workflows that don't use "aesthetic/idea" terminology had to pretend they do
+3. **Limited reusability**: Module wasn't truly generic despite being in the generic `modules/history/` folder
 
 ---
 

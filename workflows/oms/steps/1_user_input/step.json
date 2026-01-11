@@ -153,106 +153,66 @@
       "name": "format_user_direction"
     },
     {
-      "module_id": "db.query",
+      "module_id": "io.weighted_keywords",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "query": {
-              "resolver": "server"
-            }
+            "pipeline": { "resolver": "server" }
           }
         },
-        "table_schema": "keyword_history",
-        "query": {
-          "filter": {
-            "step_id": "user_input",
-            "module_name": "save_keywords",
-            "category": {
-              "$in": "{{ config.keyword_history.exclusion_categories }}"
-            },
-            "source": "generated",
-            "$expr": {
-              "$gte": [
-                "$last_used",
-                {
-                  "$dateSubtract": {
-                    "startDate": "$$NOW",
-                    "unit": "day",
-                    "amount": 7
-                  }
-                }
-              ]
-            }
-          },
-          "fields": [
-            "keyword",
-            "category",
-            "total_weight",
-            "source"
-          ],
-          "sort": {
-            "total_weight": -1
-          },
-          "limit": 50
-        }
+        "mode": "load",
+        "pipeline": [
+          {"$match": {"category": {"$in": ["setting", "object"]}}},
+          {"$sort": {"weight": -1}},
+          {"$limit": 100}
+        ]
       },
       "outputs_to_state": {
-        "results": "keyword_query_results_generated",
+        "weighted_keywords": "all_keywords",
         "count": "keyword_count"
       },
-      "name": "load_keywords_generated"
+      "name": "load_keywords"
     },
     {
-      "module_id": "db.query",
+      "module_id": "transform.query",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "query": {
-              "resolver": "server"
-            }
+            "data": { "resolver": "server" }
           }
         },
-        "table_schema": "keyword_history",
-        "query": {
-          "filter": {
-            "step_id": "user_input",
-            "module_name": "save_keywords",
-            "category": {
-              "$in": "{{ config.keyword_history.exclusion_categories }}"
-            },
-            "source": "selected",
-            "$expr": {
-              "$gte": [
-                "$last_used",
-                {
-                  "$dateSubtract": {
-                    "startDate": "$$NOW",
-                    "unit": "day",
-                    "amount": 7
-                  }
-                }
-              ]
-            }
-          },
-          "fields": [
-            "keyword",
-            "category",
-            "total_weight",
-            "source"
-          ],
-          "sort": {
-            "total_weight": -1
-          },
-          "limit": 50
-        }
+        "data": "{{ state.all_keywords }}",
+        "pipeline": [
+          {"$match": {"source": "generated"}},
+          {"$project": {"keyword": 1, "weight": 1, "category": 1, "source": 1, "_id": 0}}
+        ]
       },
       "outputs_to_state": {
-        "results": "keyword_query_results_selected",
-        "count": "keyword_count_selected"
+        "result": "keyword_query_results_generated"
       },
-      "name": "load_keywords_2"
+      "name": "filter_generated_keywords"
+    },
+    {
+      "module_id": "transform.query",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
+        "data": "{{ state.all_keywords }}",
+        "pipeline": [
+          {"$match": {"source": "selected"}},
+          {"$project": {"keyword": 1, "weight": 1, "category": 1, "source": 1, "_id": 0}}
+        ]
+      },
+      "outputs_to_state": {
+        "result": "keyword_query_results_selected"
+      },
+      "name": "filter_selected_keywords"
     },
     {
       "module_id": "user.pause",
@@ -270,7 +230,7 @@
           "keyword_count",
           "keyword_count_selected"
         ],
-        "jinja2_test": "Critically prohibited keywords (total weight: {{ state.keyword_query_results_selected | sum(attribute='total_weight') }}),\n{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}\n\nOptionally prohibited keywords (total weight: {{ state.keyword_query_results_generated | sum(attribute='total_weight') }}),\n{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}"
+        "jinja2_test": "Critically prohibited keywords (total weight: {{ state.keyword_query_results_selected | sum(attribute='weight') }}),\n{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}\n\nOptionally prohibited keywords (total weight: {{ state.keyword_query_results_generated | sum(attribute='weight') }}),\n{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}"
       },
       "name": "debug_keyword_query"
     },
@@ -400,22 +360,60 @@
       "name": "enrich_with_summaries"
     },
     {
-      "module_id": "history.keyword_history",
+      "module_id": "transform.query",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "aesthetics": {
-              "resolver": "server"
-            },
-            "generated_expiry_days": {
-              "resolver": "server"
-            }
+            "data": { "resolver": "server" }
           }
         },
-        "mode": "save_generated",
-        "aesthetics": "{{ state.aesthetic_concepts_response.aesthetic_concepts }}",
-        "generated_expiry_days": "{{ config.keyword_history.generated_expiry_days }}"
+        "data": [{"root": "{{ state.aesthetic_concepts_response }}"}],
+        "pipeline": [
+          {"$project": {
+            "all_keywords": {
+              "$concatArrays": [
+                {"$reduce": {
+                  "input": "$root.aesthetic_concepts",
+                  "initialValue": [],
+                  "in": {"$concatArrays": ["$$value", "$$this.aesthetic_keywords"]}
+                }},
+                {"$reduce": {
+                  "input": "$root.aesthetic_concepts",
+                  "initialValue": [],
+                  "in": {"$concatArrays": [
+                    "$$value",
+                    {"$reduce": {
+                      "input": "$$this.ideas",
+                      "initialValue": [],
+                      "in": {"$concatArrays": ["$$value", "$$this.idea_keywords"]}
+                    }}
+                  ]}
+                }}
+              ]
+            }
+          }},
+          {"$unwind": "$all_keywords"},
+          {"$replaceRoot": {"newRoot": "$all_keywords"}},
+          {"$addFields": {"source": "generated"}}
+        ]
+      },
+      "outputs_to_state": {
+        "result": "flattened_keywords"
+      },
+      "name": "flatten_keywords"
+    },
+    {
+      "module_id": "io.weighted_keywords",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "weighted_keywords": { "resolver": "server" }
+          }
+        },
+        "mode": "save",
+        "weighted_keywords": "{{ state.flattened_keywords }}"
       },
       "outputs_to_state": {
         "saved_count": "keywords_saved_count"
@@ -498,30 +496,49 @@
       "name": "store_selected_concept"
     },
     {
-      "module_id": "history.keyword_history",
+      "module_id": "transform.query",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "aesthetic": {
-              "resolver": "server"
-            },
-            "idea": {
-              "resolver": "server"
-            },
-            "selected_expiry_days": {
-              "resolver": "server"
-            }
+            "data": { "resolver": "server" }
           }
         },
-        "mode": "save_selected",
-        "aesthetic": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]] }}",
-        "idea": "{{ state.aesthetic_concepts_response.aesthetic_concepts[state.selected_concept_indices[1]].ideas[state.selected_concept_indices[2]] }}",
-        "selected_expiry_days": "{{ config.keyword_history.selected_expiry_days }}",
-        "target_module_name": "save_keywords"
+        "data": [{"aesthetic": "{{ state.selected_aesthetic }}", "idea": "{{ state.selected_idea }}"}],
+        "pipeline": [
+          {"$project": {
+            "all_keywords": {
+              "$concatArrays": [
+                {"$ifNull": ["$aesthetic.aesthetic_keywords", []]},
+                {"$ifNull": ["$idea.idea_keywords", []]}
+              ]
+            }
+          }},
+          {"$unwind": "$all_keywords"},
+          {"$replaceRoot": {"newRoot": "$all_keywords"}},
+          {"$addFields": {"source": "selected"}}
+        ]
       },
       "outputs_to_state": {
-        "updated_count": "keywords_updated_count"
+        "result": "selected_keywords"
+      },
+      "name": "extract_selected_keywords"
+    },
+    {
+      "module_id": "io.weighted_keywords",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "weighted_keywords": { "resolver": "server" }
+          }
+        },
+        "mode": "save",
+        "weighted_keywords": "{{ state.selected_keywords }}",
+        "accumulate_weight": false
+      },
+      "outputs_to_state": {
+        "saved_count": "keywords_updated_count"
       },
       "name": "update_selected_keywords"
     },

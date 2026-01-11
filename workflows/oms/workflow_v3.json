@@ -178,24 +178,6 @@
         }
       }
     },
-    "keyword_history": {
-      "generated_expiry_days": 5,
-      "selected_expiry_days": 10,
-      "max_selected_keywords": 30,
-      "max_generated_keywords": 50,
-      "categories": [
-        "setting",
-        "atmosphere",
-        "subject_action",
-        "object",
-        "subject_type",
-        "visual_style"
-      ],
-      "exclusion_categories": [
-        "setting",
-        "object"
-      ]
-    },
     "aesthetic_history": {
       "default": {
         "selected_exclusion_days": 10,

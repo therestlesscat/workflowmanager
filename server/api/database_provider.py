@@ -111,7 +111,7 @@ class DatabaseProvider(
     - events: Immutable event log with branch_id and version_id
     - tokens: Token usage per API call
     - option_usage: Option selection history
-    - keyword_history: Keyword usage tracking
+    - weighted_keywords: Generic weighted keyword storage
     - config: Application configuration
     """
 
@@ -149,7 +149,7 @@ class DatabaseProvider(
 
         # History collections
         self.option_usage: Collection = self.db.option_usage
-        self.keyword_history: Collection = self.db.keyword_history
+        self.weighted_keywords: Collection = self.db.weighted_keywords
         self.config: Collection = self.db.config
 
         # Run migrations (creates schema, indexes, handles cleanup)
