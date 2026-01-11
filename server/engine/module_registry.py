@@ -12,45 +12,52 @@ class ModuleRegistry:
 
     Modules can be registered manually or discovered automatically.
     Provides lookup by module ID (e.g., 'user.text_input', 'api.call').
+
+    Note: Registry stores module CLASSES, not instances. Each get_module()
+    call creates a fresh instance to avoid state leakage between uses.
     """
 
     def __init__(self):
-        """Initialize empty registry"""
-        self._modules: Dict[str, Module] = {}
+        """Initialize empty registry - stores module classes, not instances"""
+        self._module_classes: Dict[str, type] = {}
 
     def register(self, module: Module) -> None:
         """
-        Register a module
+        Register a module class (extracted from instance).
 
         Args:
-            module: Module instance to register
+            module: Module instance (class is extracted for registration)
 
         Raises:
             ValueError: If module ID already registered
         """
         module_id = module.module_id
-        if module_id in self._modules:
+        if module_id in self._module_classes:
             raise ValueError(f"Module '{module_id}' is already registered")
 
-        self._modules[module_id] = module
+        # Store the class, not the instance
+        self._module_classes[module_id] = type(module)
 
     def get_module(self, module_id: str) -> Module:
         """
-        Get module by ID
+        Get a fresh module instance by ID.
+
+        Creates a new instance each time to avoid state leakage between uses.
 
         Args:
             module_id: Module identifier (e.g., 'user.text_input')
 
         Returns:
-            Module instance
+            Fresh module instance
 
         Raises:
             KeyError: If module not found
         """
-        if module_id not in self._modules:
+        if module_id not in self._module_classes:
             raise KeyError(f"Module '{module_id}' not found in registry")
 
-        return self._modules[module_id]
+        # Create fresh instance each time
+        return self._module_classes[module_id]()
 
     def has_module(self, module_id: str) -> bool:
         """
@@ -62,7 +69,7 @@ class ModuleRegistry:
         Returns:
             True if module is registered
         """
-        return module_id in self._modules
+        return module_id in self._module_classes
 
     def list_modules(self) -> list:
         """
@@ -71,7 +78,7 @@ class ModuleRegistry:
         Returns:
             List of module IDs
         """
-        return list(self._modules.keys())
+        return list(self._module_classes.keys())
 
     def unregister(self, module_id: str) -> None:
         """
@@ -83,14 +90,14 @@ class ModuleRegistry:
         Raises:
             KeyError: If module not found
         """
-        if module_id not in self._modules:
+        if module_id not in self._module_classes:
             raise KeyError(f"Module '{module_id}' not found in registry")
 
-        del self._modules[module_id]
+        del self._module_classes[module_id]
 
     def clear(self) -> None:
         """Clear all registered modules"""
-        self._modules.clear()
+        self._module_classes.clear()
 
     def discover_modules(self, modules_path: Optional[str] = None) -> int:
         """
