@@ -79,6 +79,8 @@ interface DiscoveredCard {
 /** Result of card discovery for objects */
 interface CardDiscoveryResult {
   cards: DiscoveredCard[];
+  /** Header fields (card-title, card-subtitle, display fields) at the top level */
+  headerFields: CardFields;
   error?: string;
 }
 
@@ -91,11 +93,14 @@ const SHORT_VALUE_THRESHOLD = 60;
 
 /**
  * Discover cards by scanning object properties for render_as: "card-content".
+ * Also extracts header metadata fields (card-title, card-subtitle, display fields).
  * Follows same pattern as TableRenderer's discoverColumns.
  *
  * Rules:
- * - render_as: "card-content" → valid card, use display_label as title
- * - display: true without render_as: "card-content" → ERROR
+ * - render_as: "card-content" → valid card content
+ * - render_as: "card-title/card-subtitle" → header metadata
+ * - display: true with highlight → header highlight field
+ * - display: true without highlight → header body field
  * - No render_as, no display, but has properties → passthrough, recurse
  *
  * @param data - The object data to scan
@@ -108,10 +113,17 @@ function discoverCards(
   parentPath: string[] = []
 ): CardDiscoveryResult {
   const cards: DiscoveredCard[] = [];
+  const headerFields: CardFields = {
+    titles: [],
+    subtitles: [],
+    highlights: [],
+    body: [],
+  };
 
   for (const [key, schema] of Object.entries(properties)) {
     const currentPath = [...parentPath, key];
     const value = data[key];
+    const fieldInfo: FieldInfo = { key, value, schema };
 
     if (schema.render_as === "card-content") {
       // Found a card
@@ -121,12 +133,19 @@ function discoverCards(
         data: value,
         schema,
       });
+    } else if (schema.render_as === "card-title") {
+      // Header title field
+      headerFields.titles.push(fieldInfo);
+    } else if (schema.render_as === "card-subtitle") {
+      // Header subtitle field
+      headerFields.subtitles.push(fieldInfo);
     } else if (schema.display === true) {
-      // display: true without card-content is invalid in card-stack context
-      return {
-        cards: [],
-        error: `Field "${currentPath.join(".")}" has display: true but is not a card-content. In a card-stack, cards must have render_as: "card-content".`,
-      };
+      // Display field - categorize by highlight
+      if (schema.highlight === true) {
+        headerFields.highlights.push(fieldInfo);
+      } else {
+        headerFields.body.push(fieldInfo);
+      }
     } else if (schema.properties && typeof value === "object" && value !== null) {
       // No render_as, no display - passthrough, recurse into children
       const result = discoverCards(
@@ -138,11 +157,16 @@ function discoverCards(
         return result;
       }
       cards.push(...result.cards);
+      // Merge header fields from nested discovery
+      headerFields.titles.push(...result.headerFields.titles);
+      headerFields.subtitles.push(...result.headerFields.subtitles);
+      headerFields.highlights.push(...result.headerFields.highlights);
+      headerFields.body.push(...result.headerFields.body);
     }
     // If no properties and not a card, skip
   }
 
-  return { cards };
+  return { cards, headerFields };
 }
 
 // =============================================================================
@@ -578,9 +602,113 @@ export function CardStackRenderer({
 
   // Render object mode
   const cards = objectDiscovery?.cards || [];
+  const headerFields = objectDiscovery?.headerFields || {
+    titles: [],
+    subtitles: [],
+    highlights: [],
+    body: [],
+  };
+
+  // Check if we have any header content
+  const hasHeader =
+    headerFields.titles.length > 0 ||
+    headerFields.subtitles.length > 0 ||
+    headerFields.highlights.length > 0 ||
+    headerFields.body.length > 0;
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Header metadata for object mode */}
+      {hasHeader && (
+        <div className="mb-2">
+          {/* Title Row */}
+          {headerFields.titles.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              {headerFields.titles.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <h4 key={`${field.key}-${i}`} className="text-lg font-semibold">
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </h4>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Highlight fields */}
+          {headerFields.highlights.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {headerFields.highlights.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <span
+                    key={`${field.key}-${i}`}
+                    className="text-sm font-medium px-2 py-0.5 rounded-md border-l-2"
+                    style={{
+                      color: CARD_HIGHLIGHT_COLOR,
+                      backgroundColor: CARD_HIGHLIGHT_BG,
+                      borderLeftColor: CARD_HIGHLIGHT_COLOR,
+                    }}
+                  >
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </span>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Subtitles */}
+          {headerFields.subtitles.length > 0 && (
+            <div className="space-y-1 mb-2">
+              {headerFields.subtitles.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <p
+                    key={`${field.key}-${i}`}
+                    className="text-sm text-muted-foreground"
+                  >
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </p>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Body fields */}
+          {headerFields.body.length > 0 && (
+            <div className="space-y-2">
+              {headerFields.body.map((field) => {
+                const label = field.schema.display_label ?? field.key;
+                return (
+                  <div key={field.key}>
+                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                      {label}
+                    </div>
+                    <div className="text-sm text-foreground/90">
+                      <SchemaRenderer
+                        data={field.value}
+                        schema={{ ...field.schema, display_label: undefined }}
+                        path={[...path, field.key]}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Cards */}
       {cards.map((card, idx) => (
         <Card
           key={card.keyPath.join(".")}
@@ -594,7 +722,7 @@ export function CardStackRenderer({
         />
       ))}
 
-      {cards.length === 0 && (
+      {cards.length === 0 && !hasHeader && (
         <div className="text-center text-muted-foreground py-4">
           No cards found. Ensure properties have render_as: &quot;card-content&quot;.
         </div>

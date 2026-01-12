@@ -8,6 +8,7 @@ via stage whitelisting to prevent access to other collections or data.
 from datetime import datetime
 from typing import Dict, Any, List, Set
 from engine.module_interface import ExecutableModule, ModuleInput, ModuleOutput, ModuleExecutionError
+from api.utils import make_json_serializable
 
 
 # Allowed MongoDB aggregation stages (safe for user input)
@@ -236,11 +237,14 @@ class WeightedKeywordsModule(ExecutableModule):
             # Execute on database
             results = list(db.weighted_keywords.aggregate(full_pipeline))
 
-            # Remove MongoDB _id from results
+            # Remove MongoDB _id and internal fields, ensure JSON-serializable
             for doc in results:
                 doc.pop('_id', None)
                 # Also remove workflow_template_id from output (internal field)
                 doc.pop('workflow_template_id', None)
+
+            # Convert any non-JSON-serializable types (datetime, ObjectId, etc.)
+            results = make_json_serializable(results)
 
             context.logger.info(f"Loaded {len(results)} keywords")
 

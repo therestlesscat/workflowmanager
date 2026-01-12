@@ -16,6 +16,7 @@ PERFORMANCE: Optimized for repeated use:
 - UUID generation is ~1 microsecond
 """
 
+import copy
 import uuid
 from typing import Dict, Any, List
 import mongomock
@@ -176,7 +177,8 @@ class QueryModule(ExecutableModule):
         try:
             # Insert data into temporary collection.
             # insert_many creates the collection implicitly.
-            collection.insert_many(data)
+            # Deep copy to avoid mutating original state (insert_many adds _id in-place)
+            collection.insert_many(copy.deepcopy(data))
 
             context.logger.debug(
                 f"Executing pipeline with {len(pipeline)} stages "
@@ -189,6 +191,10 @@ class QueryModule(ExecutableModule):
             # Materialize cursor to list before collection is dropped.
             # This ensures all data is extracted while collection exists.
             result = list(cursor)
+
+            # Strip mongomock's _id (ObjectId not JSON serializable, not user data)
+            for doc in result:
+                doc.pop('_id', None)
 
             context.logger.info(
                 f"Query complete: {len(data)} input → {len(result)} output"

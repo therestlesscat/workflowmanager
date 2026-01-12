@@ -77,6 +77,8 @@ interface DiscoveredSection {
 /** Result of section discovery for objects */
 interface SectionDiscoveryResult {
   sections: DiscoveredSection[];
+  /** Header fields (section-title, section-summary, etc.) at the top level */
+  headerFields: SectionFields;
   error?: string;
 }
 
@@ -86,11 +88,14 @@ interface SectionDiscoveryResult {
 
 /**
  * Discover sections by scanning object properties for render_as: "card-stack".
+ * Also extracts header metadata fields (section-title, section-summary, etc.)
  * Follows same pattern as TableRenderer's discoverColumns.
  *
  * Rules:
- * - render_as: "card-stack" → valid section, use display_label as title
- * - display: true without render_as: "card-stack" → ERROR
+ * - render_as: "card-stack" → valid section content
+ * - render_as: "section-title/section-summary/section-badge" → header metadata
+ * - display: true with highlight → header highlight field
+ * - display: true without valid role → header meta field
  * - No render_as, no display, but has properties → passthrough, recurse
  *
  * @param data - The object data to scan
@@ -103,10 +108,19 @@ function discoverSections(
   parentPath: string[] = []
 ): SectionDiscoveryResult {
   const sections: DiscoveredSection[] = [];
+  const headerFields: SectionFields = {
+    titles: [],
+    badges: [],
+    summaries: [],
+    highlights: [],
+    meta: [],
+    content: [],
+  };
 
   for (const [key, schema] of Object.entries(properties)) {
     const currentPath = [...parentPath, key];
     const value = data[key];
+    const fieldInfo: FieldInfo = { key, value, schema };
 
     if (schema.render_as === "card-stack") {
       // Found a section
@@ -116,12 +130,22 @@ function discoverSections(
         data: value,
         schema,
       });
+    } else if (schema.render_as === "section-title") {
+      // Header title field
+      headerFields.titles.push(fieldInfo);
+    } else if (schema.render_as === "section-badge") {
+      // Header badge field
+      headerFields.badges.push(fieldInfo);
+    } else if (schema.render_as === "section-summary") {
+      // Header summary field
+      headerFields.summaries.push(fieldInfo);
     } else if (schema.display === true) {
-      // display: true without card-stack is invalid in section-list context
-      return {
-        sections: [],
-        error: `Field "${currentPath.join(".")}" has display: true but is not a card-stack. In a section-list, sections must have render_as: "card-stack".`,
-      };
+      // Display field - categorize by highlight
+      if (schema.highlight === true) {
+        headerFields.highlights.push(fieldInfo);
+      } else {
+        headerFields.meta.push(fieldInfo);
+      }
     } else if (schema.properties && typeof value === "object" && value !== null) {
       // No render_as, no display - passthrough, recurse into children
       const result = discoverSections(
@@ -133,11 +157,17 @@ function discoverSections(
         return result;
       }
       sections.push(...result.sections);
+      // Merge header fields from nested discovery
+      headerFields.titles.push(...result.headerFields.titles);
+      headerFields.badges.push(...result.headerFields.badges);
+      headerFields.summaries.push(...result.headerFields.summaries);
+      headerFields.highlights.push(...result.headerFields.highlights);
+      headerFields.meta.push(...result.headerFields.meta);
     }
     // If no properties and not a section, skip
   }
 
-  return { sections };
+  return { sections, headerFields };
 }
 
 // =============================================================================
@@ -514,9 +544,131 @@ export function SectionListRenderer({
 
   // Render object mode
   const sections = objectDiscovery?.sections || [];
+  const headerFields = objectDiscovery?.headerFields || {
+    titles: [],
+    badges: [],
+    summaries: [],
+    highlights: [],
+    meta: [],
+    content: [],
+  };
+
+  // Check if we have any header content
+  const hasHeader =
+    headerFields.titles.length > 0 ||
+    headerFields.badges.length > 0 ||
+    headerFields.summaries.length > 0 ||
+    headerFields.highlights.length > 0 ||
+    headerFields.meta.length > 0;
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Header metadata for object mode */}
+      {hasHeader && (
+        <div className="mb-2">
+          {/* Title Row */}
+          {(headerFields.titles.length > 0 || headerFields.badges.length > 0) && (
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              {/* Titles */}
+              {headerFields.titles.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <span key={`${field.key}-${i}`} className="text-lg font-semibold">
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </span>
+                ))
+              )}
+
+              {/* Badges */}
+              {headerFields.badges.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <span
+                    key={`${field.key}-${i}`}
+                    className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase tracking-wide"
+                  >
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </span>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Highlight fields */}
+          {headerFields.highlights.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {headerFields.highlights.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <span
+                    key={`${field.key}-${i}`}
+                    className="text-sm font-medium px-2 py-0.5 rounded-md border-l-2"
+                    style={{
+                      color: SECTION_HIGHLIGHT_COLOR,
+                      backgroundColor: SECTION_HIGHLIGHT_BG,
+                      borderLeftColor: SECTION_HIGHLIGHT_COLOR,
+                    }}
+                  >
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </span>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Summaries */}
+          {headerFields.summaries.length > 0 && (
+            <div className="space-y-1 mb-2">
+              {headerFields.summaries.map((field) =>
+                toArray(field.value).map((val, i) => (
+                  <p
+                    key={`${field.key}-${i}`}
+                    className="text-sm text-muted-foreground"
+                  >
+                    <SchemaRenderer
+                      data={val}
+                      schema={singleValueSchema(field.schema)}
+                      path={[...path, field.key, String(i)]}
+                    />
+                  </p>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Meta fields */}
+          {headerFields.meta.length > 0 && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {headerFields.meta.map((field) => {
+                const label = field.schema.display_label ?? field.key;
+                return (
+                  <span key={field.key}>
+                    <span className="opacity-70">{label}:</span>{" "}
+                    <span>
+                      <SchemaRenderer
+                        data={field.value}
+                        schema={{ ...field.schema, display_label: undefined }}
+                        path={[...path, field.key]}
+                      />
+                    </span>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Sections */}
       {sections.map((section, idx) => {
         const sectionData = section.data;
         if (typeof sectionData !== "object" || sectionData === null) {
@@ -538,7 +690,7 @@ export function SectionListRenderer({
         );
       })}
 
-      {sections.length === 0 && (
+      {sections.length === 0 && !hasHeader && (
         <div className="text-center text-muted-foreground py-4">
           No sections found. Ensure properties have render_as: &quot;card-stack&quot;.
         </div>
