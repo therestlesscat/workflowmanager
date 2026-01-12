@@ -32,12 +32,11 @@ export {
 export { SchemaRenderer } from "./SchemaRenderer";
 export { SelectableItem } from "./SelectableItem";
 
-// Containers
-export { ArrayContainer } from "./ArrayContainer";
-export { ObjectContainer } from "./ObjectContainer";
-
 // Terminal renderers
 export { TerminalRenderer, ErrorRenderer, ColorSwatch } from "./renderers";
+
+// Layout renderers (Renderer pattern)
+export * from "./renderers/layouts";
 
 // Controlled variants for InteractionHost lazy loading
 export const schemaInteractionControlledVariants = {

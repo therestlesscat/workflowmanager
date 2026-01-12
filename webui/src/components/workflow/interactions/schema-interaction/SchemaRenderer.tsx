@@ -1,11 +1,16 @@
 /**
  * SchemaRenderer - Recursive entry point for schema-driven rendering.
  *
- * Logic per architecture doc:
- * 1. Check selectable FIRST → wrap in SelectableItem
- * 2. Check display_format → collapse via template → TerminalRenderer
- * 3. Route by type → ArrayContainer, ObjectContainer
- * 4. Fall through to TerminalRenderer for primitives
+ * Architecture (R4):
+ * 1. Handle null/undefined
+ * 2. Handle selectable → wrap in SelectableItem
+ * 3. Handle display_format (without render_as) → collapse via template
+ * 4. Role types → warn and skip (should be consumed by parent)
+ * 5. Get renderer from registry
+ * 6. Extract inner data
+ * 7. If renderer → renderWithSlots
+ * 8. If innerData → iterate (fallback)
+ * 9. Default → TerminalRenderer
  *
  * Two-mode traversal:
  * - Before first display=true: traverse without requiring display (non-strict mode)
@@ -13,14 +18,17 @@
  */
 
 import type { SchemaProperty } from "./types";
-import { isContainerType, isRoleType } from "./types";
+import { isRoleType } from "./types";
 import { SelectableItem } from "./SelectableItem";
-import { ArrayContainer } from "./ArrayContainer";
-import { ObjectContainer } from "./ObjectContainer";
-import { TerminalRenderer, ErrorRenderer, CardRenderer } from "./renderers";
-import { ContainerRenderer } from "./renderers/containers";
+import { TerminalRenderer, ErrorRenderer } from "./renderers";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
+import { extractInnerData } from "./helpers/extractInnerData";
+import { getRenderer } from "./helpers/getRenderer";
+import type { Renderer, InnerDataItem } from "./renderers/renderer-types";
+
+// Import layouts to trigger registration
+import "./renderers/layouts";
 
 // =============================================================================
 // Types
@@ -40,24 +48,26 @@ interface SchemaRendererProps {
    * Becomes true after the first display=true node is rendered.
    */
   strictMode?: boolean;
+  /** Index in parent array (for numbered items) */
+  index?: number;
+  /**
+   * Renderer to use for this node (passed from parent).
+   * When provided, overrides the lookup via getRenderer(schema).
+   * This allows parent containers to delegate item rendering to specific renderers
+   * (e.g., SectionListRenderer passes Field: SectionRenderer to its items).
+   */
+  renderer?: Renderer;
 }
 
 // =============================================================================
 // Helper: Check for displayable descendants
 // =============================================================================
 
-/**
- * Check if a schema has any descendant (including itself) with display=true.
- * Used at root level to determine if there's anything to render.
- * Also used in non-strict mode to decide whether to traverse into a field.
- */
 function hasDisplayableDescendant(schema: SchemaProperty): boolean {
-  // This node has display=true
   if (schema.display === true) {
     return true;
   }
 
-  // Check properties (for objects)
   if (schema.properties) {
     for (const propSchema of Object.values(schema.properties)) {
       if (hasDisplayableDescendant(propSchema)) {
@@ -66,21 +76,18 @@ function hasDisplayableDescendant(schema: SchemaProperty): boolean {
     }
   }
 
-  // Check additionalProperties (for objects with dynamic keys)
   if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
     if (hasDisplayableDescendant(schema.additionalProperties as SchemaProperty)) {
       return true;
     }
   }
 
-  // Check items (for arrays)
   if (schema.items) {
     if (hasDisplayableDescendant(schema.items)) {
       return true;
     }
   }
 
-  // Check computed fields
   if (schema.computed) {
     for (const computedSchema of Object.values(schema.computed)) {
       if (computedSchema.display === true) {
@@ -96,10 +103,6 @@ function hasDisplayableDescendant(schema: SchemaProperty): boolean {
 // Helper: Check for nested selectables
 // =============================================================================
 
-/**
- * Check if a schema has any nested selectable.
- * Used to show error when nested selectables are detected.
- */
 function hasNestedSelectable(schema: SchemaProperty): boolean {
   if (schema.type === "array" && schema.selectable === true) {
     return true;
@@ -121,6 +124,78 @@ function hasNestedSelectable(schema: SchemaProperty): boolean {
 }
 
 // =============================================================================
+// Helper: Render with slots
+// =============================================================================
+
+/**
+ * Prepare schema for child rendering.
+ * - Strips role types (section-title, card-title, etc.) since they've been "consumed" by slot matching
+ * - This allows the actual value to render instead of returning null for role types
+ */
+function prepareChildSchema(schema: SchemaProperty): SchemaProperty {
+  if (isRoleType(schema.render_as)) {
+    return { ...schema, render_as: undefined };
+  }
+  return schema;
+}
+
+function renderWithSlots(
+  renderer: Renderer,
+  schema: SchemaProperty,
+  innerData: InnerDataItem[],
+  path: string[],
+  index?: number
+) {
+  const { slotConfigs, Render, Field } = renderer;
+  const usedKeys = new Set<string | number>();
+
+  return (
+    <Render schema={schema} index={index}>
+      {slotConfigs?.map((slotConfig, slotIdx) => {
+        // Filter to matching items not yet used
+        const filtered = innerData.filter(
+          (d) => !usedKeys.has(d.key) && slotConfig.match(d.schema)
+        );
+
+        // Mark as used
+        filtered.forEach((d) => usedKeys.add(d.key));
+
+        if (filtered.length === 0) return null;
+
+        return (
+          <slotConfig.Slot key={slotIdx} data-slot={slotConfig.name}>
+            {filtered.map((item) => (
+              <SchemaRenderer
+                key={item.key}
+                data={item.value}
+                schema={prepareChildSchema(item.schema)}
+                path={[...path, String(item.key)]}
+                strictMode={item.strictMode}
+                index={typeof item.key === "number" ? item.key : undefined}
+                renderer={Field}
+              />
+            ))}
+          </slotConfig.Slot>
+        );
+      }) ?? (
+        // No slots - render flat, pass Field to children
+        innerData.map((item) => (
+          <SchemaRenderer
+            key={item.key}
+            data={item.value}
+            schema={prepareChildSchema(item.schema)}
+            path={[...path, String(item.key)]}
+            strictMode={item.strictMode}
+            index={typeof item.key === "number" ? item.key : undefined}
+            renderer={Field}
+          />
+        ))
+      )}
+    </Render>
+  );
+}
+
+// =============================================================================
 // Component
 // =============================================================================
 
@@ -130,12 +205,19 @@ export function SchemaRenderer({
   path = [],
   className,
   strictMode = false,
+  index,
+  renderer: rendererProp,
 }: SchemaRendererProps) {
   const { state: workflowState } = useWorkflowStateContext();
-  // Templates expect state.selected_core_aesthetic, use state_mapped for template access
   const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
-  const schemaType = schema.type;
   const isRoot = path.length === 0;
+
+  // ==========================================================================
+  // 1. Handle null/undefined
+  // ==========================================================================
+  if (data == null) {
+    return null;
+  }
 
   // ==========================================================================
   // Root level check: any displayable content?
@@ -149,10 +231,9 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 1. Check selectable FIRST - wrap in SelectableItem
+  // 2. Check selectable FIRST - wrap in SelectableItem
   // ==========================================================================
   if (schema.selectable === true) {
-    // Check for nested selectables (error)
     if (hasNestedSelectable(schema.items || schema)) {
       return (
         <ErrorRenderer
@@ -163,7 +244,6 @@ export function SchemaRenderer({
       );
     }
 
-    // Create a schema copy WITHOUT selectable to prevent infinite recursion
     const innerSchema = { ...schema, selectable: undefined };
 
     return (
@@ -174,26 +254,24 @@ export function SchemaRenderer({
           path={path}
           className={className}
           strictMode={strictMode}
+          index={index}
+          renderer={rendererProp}
         />
       </SelectableItem>
     );
   }
 
   // ==========================================================================
-  // 2. Check display_format - collapse via template
+  // 3. Check display_format (without render_as) - collapse via template
   // ==========================================================================
-  if (schema.display_format) {
-    const formatted = renderTemplate(
-      schema.display_format,
-      data,
-      templateState
-    );
+  if (schema.display_format && !schema.render_as) {
+    const formatted = renderTemplate(schema.display_format, data, templateState);
     return (
       <TerminalRenderer
         fieldKey={path.join(".") || "value"}
         value={formatted}
         label={schema.display_label}
-        renderAs={schema.render_as || "text"}
+        renderAs="text"
         nudges={schema.nudges}
         className={className}
       />
@@ -201,202 +279,63 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 3. Check render_as for container types (table, grid, list)
+  // 4. Role types should be consumed by parent - warn and skip
   // ==========================================================================
-  if (isContainerType(schema.render_as)) {
-    return (
-      <ContainerRenderer
-        type={schema.render_as}
-        data={data}
-        schema={schema}
-        path={path}
-        strictMode={strictMode}
-      />
-    );
-  }
-
-  // ==========================================================================
-  // 3b. Check render_as for layout types (card)
-  // ==========================================================================
-  if (schema.render_as === "card") {
-    return (
-      <CardRenderer
-        data={data}
-        schema={schema}
-        path={path}
-        strictMode={strictMode}
-      />
-    );
-  }
-
-  // Role types (column, row, cell) should be consumed by parent container
-  // If we encounter them here, warn and skip
   if (isRoleType(schema.render_as)) {
     console.warn(
       `Role type "${schema.render_as}" found at path "${path.join(".")}" outside container context`
     );
-    // Don't render - role types are metadata for parent containers
     return null;
   }
 
   // ==========================================================================
-  // 4. Route by data type - Array
+  // 5. Get renderer and extract inner data
   // ==========================================================================
-  if (schemaType === "array" && Array.isArray(data)) {
-    const itemsSchema = schema.items || { type: "object" as const };
+  // Use renderer prop if provided (from parent's Field), otherwise lookup by schema
+  const renderer = rendererProp ?? getRenderer(schema);
+  const innerData = extractInnerData(data, schema, strictMode);
 
-    // In strict mode, check if items have displayable content
-    // In non-strict mode, always iterate (we're looking for display=true descendants)
-    if (strictMode && !hasDisplayableDescendant(itemsSchema)) {
-      return null;
-    }
+  // ==========================================================================
+  // 6. If renderer - use renderWithSlots
+  // ==========================================================================
+  if (renderer) {
+    return renderWithSlots(renderer, schema, innerData, path, index);
+  }
 
+  // ==========================================================================
+  // 7. If has inner data - iterate (fallback, should not normally happen)
+  // ==========================================================================
+  if (innerData.length > 0) {
     return (
-      <ArrayContainer label={schema.display_label} className={className}>
-        {data.map((item, idx) => (
+      <>
+        {innerData.map((item) => (
           <SchemaRenderer
-            key={idx}
-            data={item}
-            schema={itemsSchema}
-            path={[...path, String(idx)]}
-            strictMode={strictMode}
+            key={item.key}
+            data={item.value}
+            schema={item.schema}
+            path={[...path, String(item.key)]}
+            strictMode={item.strictMode}
+            index={typeof item.key === "number" ? item.key : undefined}
           />
         ))}
-      </ArrayContainer>
+      </>
     );
   }
 
   // ==========================================================================
-  // 4. Route by data type - Object
+  // 8. Default - TerminalRenderer for primitives
   // ==========================================================================
-  if (schemaType === "object" && typeof data === "object" && data !== null) {
-    const dataObj = data as Record<string, unknown>;
-    const properties = schema.properties || {};
-    const additionalProps = schema.additionalProperties;
-    const computed = schema.computed || {};
-    const dataKeys = Object.keys(dataObj);
-
-    // Build list of fields to render (properties + computed)
-    const fieldsToRender: Array<{
-      key: string;
-      fieldSchema: SchemaProperty;
-      isComputed: boolean;
-    }> = [];
-
-    // Collect regular properties
-    for (const key of dataKeys) {
-      if (properties[key]) {
-        const propSchema = properties[key];
-
-        if (strictMode) {
-          // Strict mode: require display=true
-          if (propSchema.display === true) {
-            fieldsToRender.push({ key, fieldSchema: propSchema, isComputed: false });
-          }
-        } else {
-          // Non-strict mode: include if has display=true OR has displayable descendants
-          if (propSchema.display === true || hasDisplayableDescendant(propSchema)) {
-            fieldsToRender.push({ key, fieldSchema: propSchema, isComputed: false });
-          }
-        }
-      } else if (additionalProps && typeof additionalProps === "object") {
-        // Use additionalProperties schema for dynamic keys
-        fieldsToRender.push({ key, fieldSchema: additionalProps as SchemaProperty, isComputed: false });
-      }
-    }
-
-    // Collect computed fields (virtual fields derived from data)
-    for (const [key, computedSchema] of Object.entries(computed)) {
-      // Computed fields must have display=true and display_format
-      if (computedSchema.display === true && computedSchema.display_format) {
-        // Convert ComputedField to SchemaProperty shape for consistency
-        fieldsToRender.push({
-          key,
-          fieldSchema: {
-            display: computedSchema.display,
-            display_label: computedSchema.display_label,
-            display_order: computedSchema.display_order,
-            display_format: computedSchema.display_format,
-            render_as: computedSchema.render_as,
-            nudges: computedSchema.nudges,
-          },
-          isComputed: true,
-        });
-      }
-    }
-
-    // Sort all fields by display_order
-    fieldsToRender.sort((a, b) => {
-      const orderA = a.fieldSchema.display_order ?? 999;
-      const orderB = b.fieldSchema.display_order ?? 999;
-      return orderA - orderB;
-    });
-
-    if (fieldsToRender.length > 0) {
-      return (
-        <ObjectContainer className={className}>
-          {fieldsToRender.map(({ key, fieldSchema, isComputed }) => {
-            // Computed fields: render using display_format template
-            if (isComputed && fieldSchema.display_format) {
-              const computedValue = renderTemplate(
-                fieldSchema.display_format,
-                dataObj,
-                templateState
-              );
-              return (
-                <TerminalRenderer
-                  key={key}
-                  fieldKey={path.join(".") ? `${path.join(".")}.${key}` : key}
-                  value={computedValue}
-                  label={fieldSchema.display_label}
-                  renderAs={fieldSchema.render_as || "text"}
-                  nudges={fieldSchema.nudges}
-                />
-              );
-            }
-
-            // Regular fields: recurse with SchemaRenderer
-            // Determine if this field triggers strict mode
-            const childStrictMode = strictMode || fieldSchema.display === true;
-
-            return (
-              <SchemaRenderer
-                key={key}
-                data={dataObj[key]}
-                schema={fieldSchema}
-                path={[...path, key]}
-                strictMode={childStrictMode}
-              />
-            );
-          })}
-        </ObjectContainer>
-      );
-    }
-
-    // No renderable fields - return null in non-root
-    if (!isRoot) {
-      return null;
-    }
-  }
-
-  // ==========================================================================
-  // 5. Primitive - TerminalRenderer handles everything else
-  // ==========================================================================
-
   // In strict mode, only render if this node has display=true
-  // (This handles the case where we reached a primitive without display=true in strict mode)
   if (strictMode && schema.display !== true) {
     return null;
   }
-
-  const effectiveRenderAs = schema.render_as || "text";
 
   return (
     <TerminalRenderer
       fieldKey={path.join(".") || "value"}
       value={data}
       label={schema.display_label}
-      renderAs={effectiveRenderAs}
+      renderAs={schema.render_as || "text"}
       nudges={schema.nudges}
       className={className}
     />
