@@ -6,7 +6,7 @@
       "type": "array",
       "display": "visible",
       "display_label": "Planned Animation",
-      "render_as": "card-stack",
+      "render_as": "content-panel",
       "items": {
         "type": "object",
         "display": "visible",
@@ -16,6 +16,7 @@
           "element": {
             "type": "string",
             "display": true,
+            "render_as": "card-title",
             "display_label": "Element"
           },
           "motion": {
@@ -39,7 +40,7 @@
       "type": "array",
       "display": "visible",
       "display_label": "Detected Element",
-      "render_as": "card-stack",
+      "render_as": "content-panel",
       "items": {
         "type": "object",
         "display": "visible",
@@ -50,6 +51,7 @@
             "type": "string",
             "display": true,
             "display_label": "Element",
+            "render_as": "card-title",
             "highlight": true
           },
           "motion_type": {

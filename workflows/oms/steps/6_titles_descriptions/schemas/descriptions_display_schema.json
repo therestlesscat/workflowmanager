@@ -2,14 +2,6 @@
   "type": "object",
   "display": "passthrough",
   "properties": {
-    "titles": {
-      "type": "array",
-      "display": "visible",
-      "items": {
-        "type": "string",
-        "display": true
-      }
-    },
     "descriptions": {
       "type": "array",
       "display": "visible",
