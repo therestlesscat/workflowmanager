@@ -1,5 +1,6 @@
 {
   "type": "array",
+  "display": "visible",
   "items": {
     "type": "string",
     "selectable": true,

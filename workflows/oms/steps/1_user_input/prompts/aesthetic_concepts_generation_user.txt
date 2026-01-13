@@ -22,14 +22,14 @@ You will receive two weighted keyword groups. Higher weight = higher priority to
 ### Critically Prohibited (hard ban)
 Treat as semantic ban — avoid synonyms and related concepts.
 
-**Total weight: {{ state.keyword_query_results_selected | sum(attribute='total_weight') }}**
-{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}
+**Total weight: {{ state.keyword_query_results_selected | sum(attribute='weight') }}**
+{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
 
 ### Optionally Prohibited (strongly discouraged)
 Avoid unless necessary for distribution requirements. If used, keep minimal and non-central.
 
-**Total weight: {{ state.keyword_query_results_generated | sum(attribute='total_weight') }}**
-{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.total_weight }}{% if not loop.last %}, {% endif %}{% endfor %}
+**Total weight: {{ state.keyword_query_results_generated | sum(attribute='weight') }}**
+{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
 
 ---
 

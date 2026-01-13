@@ -1,13 +1,15 @@
 {
   "type": "object",
+  "display": "passthrough",
   "properties": {
     "prompts": {
       "type": "object",
+      "display": "passthrough",
       "properties": {
         "midjourney_animate": {
           "type": "object",
-          "display": true,
-          "render_as": "card-stack",
+          "display": "visible",
+          "render_as": "card",
           "display_label": "Midjourney Animate",
           "properties": {
             "prompt_a": {

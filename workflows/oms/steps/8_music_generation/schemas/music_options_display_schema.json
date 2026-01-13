@@ -1,5 +1,6 @@
 {
   "type": "array",
+  "display": "visible",
   "display_label": "Music Options",
   "render_as": "table",
   "items": {

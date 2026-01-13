@@ -1,12 +1,16 @@
 {
   "type": "object",
+  "display": "passthrough",
   "properties": {
     "planned": {
       "type": "array",
-      "display": true,
+      "display": "visible",
       "display_label": "Planned Animation",
+      "render_as": "card-stack",
       "items": {
         "type": "object",
+        "display": "visible",
+        "render_as": "card",
         "selectable": true,
         "properties": {
           "element": {
@@ -33,10 +37,13 @@
     },
     "detected": {
       "type": "array",
-      "display": true,
+      "display": "visible",
       "display_label": "Detected Element",
+      "render_as": "card-stack",
       "items": {
         "type": "object",
+        "display": "visible",
+        "render_as": "card",
         "selectable": true,
         "properties": {
           "element": {

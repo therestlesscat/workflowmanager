@@ -1,11 +1,12 @@
 {
   "type": "object",
+  "display": "visible",
   "display_mode": "review",
   "render_as": "section-list",
   "properties": {
     "prompts": {
       "type": "object",
-      "display": false,
+      "display": "passthrough",
       "properties": {}
     }
   }

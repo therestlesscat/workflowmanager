@@ -1,7 +1,10 @@
 {
   "type": "object",
+  "display": "passthrough",
   "additionalProperties": {
     "type": "object",
+    "display": "visible",
+    "render_as": "card",
     "selectable": true,
     "properties": {
       "label": {

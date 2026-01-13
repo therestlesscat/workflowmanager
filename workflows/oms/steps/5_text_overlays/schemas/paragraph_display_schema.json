@@ -1,21 +1,29 @@
 {
   "type": "object",
+  "display": "passthrough",
   "properties": {
     "text_sets": {
       "type": "array",
+      "display": "visible",
       "render_as": "section-list",
       "items": {
         "type": "object",
+        "render_as": "section",
+        "display": "visible",
         "properties": {
           "set_id": {
             "type": "string",
+            "display": "visible",
             "render_as": "section-title"
           },
           "paragraphs": {
             "type": "array",
+            "display": "visible",
             "render_as": "card-stack",
             "items": {
               "type": "object",
+              "render_as": "card",
+              "display": "visible",
               "selectable": true,
               "properties": {
                 "paragraph_id": {

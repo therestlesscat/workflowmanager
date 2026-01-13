@@ -1,13 +1,15 @@
 {
   "type": "object",
+  "display": "passthrough",
   "properties": {
     "prompts": {
       "type": "object",
+      "display": "passthrough",
       "properties": {
         "stable_diffusion": {
           "type": "object",
-          "display": true,
-          "render_as": "card-stack",
+          "display": "visible",
+          "render_as": "card",
           "display_label": "Stable Diffusion",
           "properties": {
             "prompt_a": {

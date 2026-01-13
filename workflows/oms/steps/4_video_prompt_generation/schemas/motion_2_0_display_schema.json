@@ -1,13 +1,15 @@
 {
   "type": "object",
+  "display": "passthrough",
   "properties": {
     "prompts": {
       "type": "object",
+      "display": "passthrough",
       "properties": {
         "motion_2_0": {
           "type": "object",
-          "display": true,
-          "render_as": "card-stack",
+          "display": "visible",
+          "render_as": "card",
           "display_label": "Motion 2.0",
           "properties": {
             "prompt_a": {
