@@ -15,13 +15,13 @@
             "phoenix_1_0": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Phoenix 1.0"
             },
             "anime_xl": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Anime XL"
             }
           }

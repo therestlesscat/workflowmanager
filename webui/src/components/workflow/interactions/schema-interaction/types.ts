@@ -18,13 +18,20 @@
 export type ContainerType = "table" | "grid" | "list" | "section-list" | "card-stack";
 
 /** Role types - metadata for parent container */
-export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle" | "card-content";
+export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle";
 
 /** Terminal types - leaf value rendering */
 export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
 
 /** Layout types - single-use layout wrappers (not containers with nested children) */
 export type LayoutType = "card" | "section";
+
+/**
+ * Panel types - special renderers handled at SchemaRenderer level (before type routing).
+ * These consume schema fields for their structure, then delegate body rendering.
+ * Convention: all panel types end with "-panel" suffix.
+ */
+export type PanelType = "content-panel";
 
 // =============================================================================
 // Display Mode
@@ -52,13 +59,21 @@ export function normalizeDisplay(display: DisplayMode | boolean | undefined): Di
 }
 
 /** All render_as values */
-export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType;
+export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType | PanelType;
 
 /** Array of container types for runtime checking */
 export const CONTAINER_TYPES: ContainerType[] = ["table", "grid", "list", "section-list", "card-stack"];
 
 /** Array of role types for runtime checking */
-export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle", "card-content"];
+export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle"];
+
+/** Array of panel types for runtime checking */
+export const PANEL_TYPES: PanelType[] = ["content-panel"];
+
+/** Check if a render_as value is a panel type */
+export function isPanelType(value: string | undefined): value is PanelType {
+  return PANEL_TYPES.includes(value as PanelType);
+}
 
 /** Check if a render_as value is a container type */
 export function isContainerType(value: string | undefined): value is ContainerType {

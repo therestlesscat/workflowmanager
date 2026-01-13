@@ -15,19 +15,19 @@
             "prompt_a": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Prompt A"
             },
             "prompt_b": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Prompt B"
             },
             "prompt_c": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Prompt C"
             }
           }

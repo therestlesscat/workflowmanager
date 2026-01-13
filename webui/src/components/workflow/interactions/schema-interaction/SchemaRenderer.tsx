@@ -2,6 +2,7 @@
  * SchemaRenderer - Pure type-based router.
  *
  * Routes to:
+ * - ContentPanelSchemaRenderer for render_as: "content-panel" (special, before type routing)
  * - ArraySchemaRenderer for arrays
  * - ObjectSchemaRenderer for objects
  * - TerminalRenderer for primitives
@@ -11,6 +12,11 @@
  * - Has no innerData extraction (delegated to Array/ObjectSchemaRenderer)
  * - Has no Field pattern
  * - Uses explicit display modes: visible, hidden, passthrough
+ *
+ * Panel Convention:
+ * - render_as values ending in "-panel" are handled specially at this level
+ * - They consume schema fields for their structure, then delegate body rendering
+ * - Currently: content-panel (header from display_label, body via SchemaRenderer)
  */
 
 import type { SchemaProperty } from "./types";
@@ -22,6 +28,9 @@ import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 // Import the type-specific renderers
 import { ArraySchemaRenderer } from "./ArraySchemaRenderer";
 import { ObjectSchemaRenderer } from "./ObjectSchemaRenderer";
+
+// Import special panel renderers (handled before type routing)
+import { ContentPanelSchemaRenderer } from "./ContentPanelSchemaRenderer";
 
 // Import layouts to trigger registration
 import "./layouts";
@@ -59,7 +68,22 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 2. Handle display_format (without render_as) - collapses content via template
+  // 2. Special panel handling (before type routing)
+  // ==========================================================================
+  // Panel types (suffixed with -panel) are handled specially at this level.
+  // They consume schema fields for their structure, then delegate body rendering.
+  if (schema.render_as === "content-panel") {
+    return (
+      <ContentPanelSchemaRenderer
+        data={data}
+        schema={schema}
+        path={path}
+      />
+    );
+  }
+
+  // ==========================================================================
+  // 3. Handle display_format (without render_as) - collapses content via template
   // ==========================================================================
   // This applies to ANY type (array, object, primitive) - the template collapses
   // the underlying content into a single rendered string.
@@ -80,7 +104,7 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 3. Route by schema type
+  // 4. Route by schema type
   // ==========================================================================
   if (schema.type === "array") {
     return (
@@ -103,7 +127,7 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 4. Primitive - check display mode and use TerminalRenderer
+  // 5. Primitive - check display mode and use TerminalRenderer
   // ==========================================================================
   const displayMode = normalizeDisplay(schema.display);
   if (displayMode === "hidden") {

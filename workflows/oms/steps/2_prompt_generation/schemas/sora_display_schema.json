@@ -15,13 +15,13 @@
             "sora_1": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Sora 1.0"
             },
             "sora_2": {
               "type": "string",
               "display": true,
-              "render_as": "card-content",
+              "render_as": "content-panel",
               "display_label": "Sora 2.0"
             }
           }
