@@ -2,10 +2,13 @@
  * SchemaRenderer - Pure type-based router.
  *
  * Routes to:
- * - ContentPanelSchemaRenderer for render_as: "content-panel" (special, before type routing)
- * - ArraySchemaRenderer for arrays
- * - ObjectSchemaRenderer for objects
- * - TerminalRenderer for primitives
+ * - Special renderers (before type routing):
+ *   - ContentPanelSchemaRenderer for render_as: "content-panel"
+ *   - TableSchemaRenderer for render_as: "table"
+ * - Type-based routing:
+ *   - ArraySchemaRenderer for arrays
+ *   - ObjectSchemaRenderer for objects
+ *   - TerminalRenderer for primitives
  *
  * This is the new simplified architecture (R5) that:
  * - Has no strictMode
@@ -13,10 +16,10 @@
  * - Has no Field pattern
  * - Uses explicit display modes: visible, hidden, passthrough
  *
- * Panel Convention:
- * - render_as values ending in "-panel" are handled specially at this level
- * - They consume schema fields for their structure, then delegate body rendering
- * - Currently: content-panel (header from display_label, body via SchemaRenderer)
+ * Special Renderer Convention:
+ * - Some render_as values need direct data/schema access for coordinated rendering
+ * - These are handled specially at this level BEFORE type routing
+ * - Currently: content-panel, table
  */
 
 import type { SchemaProperty } from "./types";
@@ -29,8 +32,9 @@ import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 import { ArraySchemaRenderer } from "./ArraySchemaRenderer";
 import { ObjectSchemaRenderer } from "./ObjectSchemaRenderer";
 
-// Import special panel renderers (handled before type routing)
+// Import special renderers (handled before type routing)
 import { ContentPanelSchemaRenderer } from "./ContentPanelSchemaRenderer";
+import { TableSchemaRenderer } from "./TableSchemaRenderer";
 
 // Import layouts to trigger registration
 import "./layouts";
@@ -68,13 +72,26 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 2. Special panel handling (before type routing)
+  // 2. Special renderers (before type routing)
   // ==========================================================================
-  // Panel types (suffixed with -panel) are handled specially at this level.
-  // They consume schema fields for their structure, then delegate body rendering.
+  // Some render_as values need direct data/schema access for coordinated rendering.
+  // These are handled specially BEFORE type routing.
+
+  // content-panel: Header from display_label, body via SchemaRenderer
   if (schema.render_as === "content-panel") {
     return (
       <ContentPanelSchemaRenderer
+        data={data}
+        schema={schema}
+        path={path}
+      />
+    );
+  }
+
+  // table: Coordinated table rendering with column discovery
+  if (schema.render_as === "table") {
+    return (
+      <TableSchemaRenderer
         data={data}
         schema={schema}
         path={path}

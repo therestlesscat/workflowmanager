@@ -6,8 +6,8 @@
  */
 
 // Types
-export type { SchemaProperty, AddonData, RenderAs, Nudge, ComputedField, DisplayMode, PanelType } from "./types";
-export { normalizeDisplay, isPanelType, PANEL_TYPES } from "./types";
+export type { SchemaProperty, AddonData, RenderAs, Nudge, ComputedField, DisplayMode, SpecialRendererType } from "./types";
+export { normalizeDisplay, isSpecialRendererType, SPECIAL_RENDERER_TYPES } from "./types";
 
 // Utilities
 export { getItemAddon, formatTimeAgo, formatLabel } from "./schema-utils";

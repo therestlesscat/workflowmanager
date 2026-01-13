@@ -14,8 +14,8 @@
 // Render Type Categories
 // =============================================================================
 
-/** Container types - control layout of children */
-export type ContainerType = "table" | "grid" | "list" | "section-list" | "card-stack";
+/** Container types - control layout of children (via layout registry) */
+export type ContainerType = "grid" | "list" | "section-list" | "card-stack";
 
 /** Role types - metadata for parent container */
 export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle";
@@ -27,11 +27,12 @@ export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "i
 export type LayoutType = "card" | "section";
 
 /**
- * Panel types - special renderers handled at SchemaRenderer level (before type routing).
- * These consume schema fields for their structure, then delegate body rendering.
- * Convention: all panel types end with "-panel" suffix.
+ * Special renderer types - handled at SchemaRenderer level BEFORE type routing.
+ * These need direct data/schema access for coordinated rendering.
+ * - content-panel: Header from display_label, body via SchemaRenderer
+ * - table: Coordinated table rendering with column discovery from schema
  */
-export type PanelType = "content-panel";
+export type SpecialRendererType = "content-panel" | "table";
 
 // =============================================================================
 // Display Mode
@@ -59,20 +60,20 @@ export function normalizeDisplay(display: DisplayMode | boolean | undefined): Di
 }
 
 /** All render_as values */
-export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType | PanelType;
+export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType | SpecialRendererType;
 
 /** Array of container types for runtime checking */
-export const CONTAINER_TYPES: ContainerType[] = ["table", "grid", "list", "section-list", "card-stack"];
+export const CONTAINER_TYPES: ContainerType[] = ["grid", "list", "section-list", "card-stack"];
 
 /** Array of role types for runtime checking */
 export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle"];
 
-/** Array of panel types for runtime checking */
-export const PANEL_TYPES: PanelType[] = ["content-panel"];
+/** Array of special renderer types for runtime checking */
+export const SPECIAL_RENDERER_TYPES: SpecialRendererType[] = ["content-panel", "table"];
 
-/** Check if a render_as value is a panel type */
-export function isPanelType(value: string | undefined): value is PanelType {
-  return PANEL_TYPES.includes(value as PanelType);
+/** Check if a render_as value is a special renderer type */
+export function isSpecialRendererType(value: string | undefined): value is SpecialRendererType {
+  return SPECIAL_RENDERER_TYPES.includes(value as SpecialRendererType);
 }
 
 /** Check if a render_as value is a container type */
