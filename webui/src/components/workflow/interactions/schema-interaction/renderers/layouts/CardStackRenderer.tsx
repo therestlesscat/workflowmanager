@@ -15,7 +15,7 @@ import { CardRenderer } from "./CardRenderer";
 // Component
 // =============================================================================
 
-const CardStackWrapper: React.FC<RendererProps> = ({ schema, children, path: _path, data: _data }) => {
+const CardStackWrapper: React.FC<RendererProps> = ({ schema: _schema, children, path: _path, data: _data }) => {
   const hasChildren = React.Children.count(children) > 0;
 
   if (!hasChildren) {

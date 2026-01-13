@@ -24,7 +24,32 @@ export type RoleType = "column" | "row" | "cell" | "section-header" | "section-t
 export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
 
 /** Layout types - single-use layout wrappers (not containers with nested children) */
-export type LayoutType = "card";
+export type LayoutType = "card" | "section";
+
+// =============================================================================
+// Display Mode
+// =============================================================================
+
+/**
+ * Display mode for schema nodes.
+ * - "visible": Render this node (MUST appear in output)
+ * - "hidden": Skip this node entirely (default)
+ * - "passthrough": Don't render self, but render children
+ */
+export type DisplayMode = "visible" | "hidden" | "passthrough";
+
+/**
+ * Normalize display value to DisplayMode.
+ * Handles backwards compatibility with boolean values.
+ *
+ * @param display - The display value from schema (boolean or DisplayMode)
+ * @returns Normalized DisplayMode
+ */
+export function normalizeDisplay(display: DisplayMode | boolean | undefined): DisplayMode {
+  if (display === true || display === "visible") return "visible";
+  if (display === "passthrough") return "passthrough";
+  return "hidden"; // false, undefined, or "hidden"
+}
 
 /** All render_as values */
 export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType;
@@ -53,8 +78,8 @@ export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download"
  * Lives in schema.computed alongside schema.properties.
  */
 export interface ComputedField {
-  /** Whether to display this computed field */
-  display?: boolean;
+  /** Display mode: "visible", "hidden", "passthrough", or boolean for backwards compat */
+  display?: DisplayMode | boolean;
   /** Sort position (works across properties + computed) */
   display_order?: number;
   /** Human-readable label */
@@ -73,7 +98,8 @@ export interface ComputedField {
  */
 export interface SchemaProperty {
   type?: "string" | "number" | "boolean" | "array" | "object";
-  display?: boolean;
+  /** Display mode: "visible", "hidden", "passthrough", or boolean for backwards compat */
+  display?: DisplayMode | boolean;
   display_label?: string;
   display_format?: string;
   /** Sort position for display (works across properties + computed) */
