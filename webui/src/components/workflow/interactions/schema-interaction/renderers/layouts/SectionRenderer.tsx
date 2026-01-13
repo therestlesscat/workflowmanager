@@ -51,7 +51,7 @@ const SectionHighlightSlot: React.FC<SlotProps> = ({ children, "data-slot": data
   </div>
 );
 
-/** Content slot - expandable body */
+/** Content slot - expandable body with responsive field layout */
 const SectionContentSlot: React.FC<SlotProps> = ({ children, "data-slot": dataSlot }) => (
   <div className="border-t border-border pt-4 space-y-4" data-slot={dataSlot}>
     {children}
@@ -91,7 +91,7 @@ function separateSlotChildren(children: ReactNode) {
   return { titleRow, belowTitle, body };
 }
 
-const SectionWrapper: React.FC<RendererProps> = ({ schema, children }) => {
+const SectionWrapper: React.FC<RendererProps> = ({ schema, path: _path, data: _data, children }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const { titleRow, belowTitle, body } = separateSlotChildren(children);
@@ -161,6 +161,7 @@ const sectionSlotConfigs: SlotConfig[] = [
 export const SectionRenderer: Renderer = {
   slotConfigs: sectionSlotConfigs,
   Render: SectionWrapper,
+  isWrapper: true, // Section wraps arbitrary content (e.g., card-stack inside section)
 };
 
 registerRenderer("section", SectionRenderer);

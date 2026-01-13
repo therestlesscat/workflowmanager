@@ -16,6 +16,7 @@ import "./DefaultObjectRenderer";
 
 // 2. Item renderers (used by list renderers' Field property)
 import "./CardRenderer";
+import "./CardContentRenderer";
 import "./SectionRenderer";
 
 // 3. List renderers (depend on item renderers)
@@ -26,6 +27,7 @@ import "./SectionListRenderer";
 export { DefaultArrayRenderer } from "./DefaultArrayRenderer";
 export { DefaultObjectRenderer } from "./DefaultObjectRenderer";
 export { CardRenderer } from "./CardRenderer";
+export { CardContentRenderer } from "./CardContentRenderer";
 export { SectionRenderer } from "./SectionRenderer";
 export { CardStackRenderer } from "./CardStackRenderer";
 export { SectionListRenderer } from "./SectionListRenderer";

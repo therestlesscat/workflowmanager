@@ -7,12 +7,19 @@
  * - highlight: true: Prominent fields with colored background
  * - fallback: Body content area
  *
+ * Selection:
+ * - Uses useSelectable hook for selection state
+ * - Renders selection indicator and applies selection styling
+ *
  * Usage: Set render_as: "card" on an object schema.
  */
 
 import React, { type ReactNode } from "react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Renderer, RendererProps, SlotConfig, SlotProps } from "../renderer-types";
 import { registerRenderer } from "../../helpers/getRenderer";
+import { useSelectable } from "../../useSelectable";
 
 // =============================================================================
 // Slot Components
@@ -70,32 +77,84 @@ function hasTitleSlot(children: ReactNode): boolean {
   return hasTitle;
 }
 
-const CardWrapper: React.FC<RendererProps> = ({ schema, index, children }) => {
+const CardWrapper: React.FC<RendererProps> = ({ schema, path, data, index, children }) => {
   const hasChildren = React.Children.count(children) > 0;
   const hasTitle = hasTitleSlot(children);
 
+  // Selection state (null if not selectable)
+  const selectable = useSelectable(path, data, schema);
+
+  // Extract selection state for styling
+  const isSelectable = selectable !== null;
+  const selected = selectable?.selected ?? false;
+  const disabled = selectable?.disabled ?? false;
+  const isReadonly = selectable?.isReadonly ?? false;
+  const mode = selectable?.mode ?? "select";
+  const handleClick = selectable?.handleClick;
+  const borderColor = selectable?.decorators.borderColor;
+
   return (
-    <div className="relative rounded-lg border-2 border-border bg-card/80">
+    <div
+      className={cn(
+        "relative rounded-lg border-2 bg-card/80 transition-all",
+        // Non-selectable: default border
+        !isSelectable && "border-border",
+        // Selectable without decorator border
+        isSelectable && !borderColor && (selected
+          ? "border-primary bg-primary/5 ring-1 ring-primary"
+          : "border-border hover:border-muted-foreground/50 hover:bg-muted/30"),
+        // Selectable with decorator border
+        isSelectable && borderColor && (selected
+          ? "bg-primary/5"
+          : "hover:bg-muted/30"),
+        // Interactive states
+        isSelectable && "cursor-pointer",
+        isSelectable && disabled && !isReadonly && "opacity-50 cursor-not-allowed",
+        isSelectable && (mode === "review" || isReadonly) && "cursor-default",
+        isSelectable && isReadonly && !selected && "opacity-60"
+      )}
+      onClick={handleClick}
+      style={
+        isSelectable && borderColor
+          ? {
+              border: `${selected ? "2px" : "1px"} solid ${selected ? borderColor : `${borderColor}40`}`,
+              borderLeft: `${selected ? "5px" : "3px"} solid ${borderColor}`,
+            }
+          : undefined
+      }
+    >
       <div className="p-5">
+        {/* Selection indicator (top-right) */}
+        {isSelectable && mode === "select" && selected && (
+          <div className="absolute top-2 right-2">
+            <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+              <Check className="h-3 w-3 text-primary-foreground" />
+            </div>
+          </div>
+        )}
+
         {/* Index badge */}
         {index !== undefined && (
-          <div className="absolute -left-3 -top-3 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-sm">
+          <div className="absolute -left-3 -top-3 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-sm z-10">
             {index + 1}
           </div>
         )}
 
-        {/* Fallback title from schema.display_label only if no title slot */}
-        {!hasTitle && schema.display_label && (
-          <div className="text-base font-semibold leading-snug mb-2">
-            {schema.display_label}
-          </div>
-        )}
+        {/* Content with padding for selection indicator */}
+        <div className={cn(isSelectable && mode === "select" && selected && "pr-8")}>
+          {/* Fallback title from schema.display_label only if no title slot */}
+          {!hasTitle && schema.display_label && (
+            <div className="text-base font-semibold leading-snug mb-2">
+              {schema.display_label}
+            </div>
+          )}
 
-        {hasChildren ? children : (
-          <div className="text-center text-muted-foreground py-4">
-            No content
-          </div>
-        )}
+          {hasChildren ? children : (
+            <div className="text-center text-muted-foreground py-4">
+              No content
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

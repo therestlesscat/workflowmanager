@@ -15,7 +15,7 @@ import { SectionRenderer } from "./SectionRenderer";
 // Component
 // =============================================================================
 
-const SectionListWrapper: React.FC<RendererProps> = ({ children }) => {
+const SectionListWrapper: React.FC<RendererProps> = ({ children, path: _path, data: _data }) => {
   const hasChildren = React.Children.count(children) > 0;
 
   if (!hasChildren) {
