@@ -4,7 +4,7 @@
  * Renders a selectable container with:
  * - Border styling (selected/hover states)
  * - Selection indicator (checkbox/radio)
- * - Decorator border color support
+ * - Decorator support (border color, swatch, badges)
  *
  * Used by TerminalRenderer, DefaultObjectRenderer, and other renderers
  * that need selection support.
@@ -13,6 +13,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SelectableState } from "./useSelectable";
+import { ColorSwatch, DecoratorBadges } from "./renderers";
 
 interface SelectableWrapperProps {
   /** Selection state from useSelectable hook */
@@ -25,7 +26,7 @@ interface SelectableWrapperProps {
 
 export function SelectableWrapper({ selectable, children, className }: SelectableWrapperProps) {
   const { selected, disabled, isReadonly, mode, handleClick, decorators } = selectable;
-  const borderColor = decorators.borderColor;
+  const { borderColor, swatchColor, badges } = decorators;
 
   return (
     <div
@@ -63,14 +64,19 @@ export function SelectableWrapper({ selectable, children, className }: Selectabl
             "flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5",
             selected ? "border-primary bg-primary" : "border-muted-foreground/30"
           )}
+          style={swatchColor && !selected ? { borderColor: swatchColor } : undefined}
         >
           {selected && <Check className="h-3 w-3 text-primary-foreground" />}
         </div>
       )}
 
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        {children}
+      {/* Content row: swatch, content, badges */}
+      <div className="flex-1 min-w-0 flex items-center gap-2">
+        {swatchColor && <ColorSwatch color={swatchColor} size="sm" />}
+        <div className="flex-1 min-w-0">{children}</div>
+        {badges.length > 0 && (
+          <DecoratorBadges badges={badges} className="flex gap-1 shrink-0" />
+        )}
       </div>
     </div>
   );
