@@ -370,28 +370,21 @@
         },
         "data": [{"root": "{{ state.aesthetic_concepts_response }}"}],
         "pipeline": [
+          {"$facet": {
+            "aesthetic_kw": [
+              {"$unwind": "$root.aesthetic_concepts"},
+              {"$unwind": "$root.aesthetic_concepts.aesthetic_keywords"},
+              {"$replaceRoot": {"newRoot": "$root.aesthetic_concepts.aesthetic_keywords"}}
+            ],
+            "idea_kw": [
+              {"$unwind": "$root.aesthetic_concepts"},
+              {"$unwind": "$root.aesthetic_concepts.ideas"},
+              {"$unwind": "$root.aesthetic_concepts.ideas.idea_keywords"},
+              {"$replaceRoot": {"newRoot": "$root.aesthetic_concepts.ideas.idea_keywords"}}
+            ]
+          }},
           {"$project": {
-            "all_keywords": {
-              "$concatArrays": [
-                {"$reduce": {
-                  "input": "$root.aesthetic_concepts",
-                  "initialValue": [],
-                  "in": {"$concatArrays": ["$$value", "$$this.aesthetic_keywords"]}
-                }},
-                {"$reduce": {
-                  "input": "$root.aesthetic_concepts",
-                  "initialValue": [],
-                  "in": {"$concatArrays": [
-                    "$$value",
-                    {"$reduce": {
-                      "input": "$$this.ideas",
-                      "initialValue": [],
-                      "in": {"$concatArrays": ["$$value", "$$this.idea_keywords"]}
-                    }}
-                  ]}
-                }}
-              ]
-            }
+            "all_keywords": {"$concatArrays": ["$aesthetic_kw", "$idea_kw"]}
           }},
           {"$unwind": "$all_keywords"},
           {"$replaceRoot": {"newRoot": "$all_keywords"}},
