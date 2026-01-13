@@ -3,14 +3,17 @@
  *
  * Architecture (R4):
  * 1. Handle null/undefined
- * 2. Handle selectable → wrap in SelectableItem
- * 3. Handle display_format (without render_as) → collapse via template
- * 4. Role types → warn and skip (should be consumed by parent)
- * 5. Get renderer from registry
- * 6. Extract inner data
- * 7. If renderer → renderWithSlots
- * 8. If innerData → iterate (fallback)
- * 9. Default → TerminalRenderer
+ * 2. Handle display_format (without render_as) → collapse via template
+ * 3. Role types → warn and skip (should be consumed by parent)
+ * 4. Get renderer from registry
+ * 5. Extract inner data
+ * 6. If renderer → renderWithSlots (renderer handles selectable via useSelectable hook)
+ * 7. If innerData → iterate (fallback)
+ * 8. Default → TerminalRenderer
+ *
+ * Selection handling:
+ * - Renderers use useSelectable(path, data, schema) hook to get selection state
+ * - Renderers integrate selection UI directly (no SelectableItem wrapper)
  *
  * Two-mode traversal:
  * - Before first display=true: traverse without requiring display (non-strict mode)
@@ -19,12 +22,11 @@
 
 import type { SchemaProperty } from "./types";
 import { isRoleType } from "./types";
-import { SelectableItem } from "./SelectableItem";
 import { TerminalRenderer, ErrorRenderer } from "./renderers";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 import { extractInnerData } from "./helpers/extractInnerData";
-import { getRenderer } from "./helpers/getRenderer";
+import { getRenderer, hasExplicitRenderer } from "./helpers/getRenderer";
 import type { Renderer, InnerDataItem } from "./renderers/renderer-types";
 
 // Import layouts to trigger registration
@@ -142,6 +144,7 @@ function prepareChildSchema(schema: SchemaProperty): SchemaProperty {
 function renderWithSlots(
   renderer: Renderer,
   schema: SchemaProperty,
+  data: unknown,
   innerData: InnerDataItem[],
   path: string[],
   index?: number
@@ -150,7 +153,7 @@ function renderWithSlots(
   const usedKeys = new Set<string | number>();
 
   return (
-    <Render schema={schema} index={index}>
+    <Render schema={schema} path={path} data={data} index={index}>
       {slotConfigs?.map((slotConfig, slotIdx) => {
         // Filter to matching items not yet used
         const filtered = innerData.filter(
@@ -178,19 +181,20 @@ function renderWithSlots(
           </slotConfig.Slot>
         );
       }) ?? (
-        // No slots - render flat, pass Field to children
-        innerData.map((item) => (
-          <SchemaRenderer
-            key={item.key}
-            data={item.value}
-            schema={prepareChildSchema(item.schema)}
-            path={[...path, String(item.key)]}
-            strictMode={item.strictMode}
-            index={typeof item.key === "number" ? item.key : undefined}
-            renderer={Field}
-          />
-        ))
-      )}
+          // No slots - render flat, pass Field to children
+          // Don't strip role types here - they haven't been consumed by a slot
+          innerData.map((item) => (
+            <SchemaRenderer
+              key={item.key}
+              data={item.value}
+              schema={item.schema}
+              path={[...path, String(item.key)]}
+              strictMode={item.strictMode}
+              index={typeof item.key === "number" ? item.key : undefined}
+              renderer={Field}
+            />
+          ))
+        )}
     </Render>
   );
 }
@@ -231,33 +235,15 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 2. Check selectable FIRST - wrap in SelectableItem
+  // 2. Check for nested selectables (error case)
   // ==========================================================================
-  if (schema.selectable === true) {
-    if (hasNestedSelectable(schema.items || schema)) {
-      return (
-        <ErrorRenderer
-          fieldKey={path.join(".") || "root"}
-          renderAs="nested_selectable"
-          value={data}
-        />
-      );
-    }
-
-    const innerSchema = { ...schema, selectable: undefined };
-
+  if (schema.selectable === true && hasNestedSelectable(schema.items || schema)) {
     return (
-      <SelectableItem path={path} data={data} schema={schema}>
-        <SchemaRenderer
-          data={data}
-          schema={innerSchema}
-          path={path}
-          className={className}
-          strictMode={strictMode}
-          index={index}
-          renderer={rendererProp}
-        />
-      </SelectableItem>
+      <ErrorRenderer
+        fieldKey={path.join(".") || "root"}
+        renderAs="nested_selectable"
+        value={data}
+      />
     );
   }
 
@@ -274,32 +260,97 @@ export function SchemaRenderer({
         renderAs="text"
         nudges={schema.nudges}
         className={className}
+        path={path}
+        data={data}
+        schema={schema}
       />
     );
   }
 
   // ==========================================================================
-  // 4. Role types should be consumed by parent - warn and skip
+  // 4. Role types - warn if not consumed, but still render
   // ==========================================================================
+  // Role types are hints for parent slots. If not consumed by a slot,
+  // warn but continue rendering - we never skip data.
   if (isRoleType(schema.render_as)) {
     console.warn(
       `Role type "${schema.render_as}" found at path "${path.join(".")}" outside container context`
     );
-    return null;
+    // Don't return null - fall through to render the content
   }
 
   // ==========================================================================
   // 5. Get renderer and extract inner data
   // ==========================================================================
-  // Use renderer prop if provided (from parent's Field), otherwise lookup by schema
-  const renderer = rendererProp ?? getRenderer(schema);
+  const schemaRenderer = getRenderer(schema);
   const innerData = extractInnerData(data, schema, strictMode);
+
+  // ==========================================================================
+  // 5.1. Wrapper pattern: parent wrapper + child explicit renderer
+  // ==========================================================================
+  // When parent provides a WRAPPER renderer (isWrapper: true) AND child has
+  // an EXPLICIT render_as, we need BOTH renderers:
+  // - Parent's wrapper provides structure (e.g., Section with title/collapse)
+  // - Child's renderer provides content (e.g., card-stack inside section)
+  //
+  // We achieve this by rendering with parent's wrapper, passing the whole
+  // data as a single "content" item. The nested SchemaRenderer will then
+  // use the child's explicit renderer.
+  if (rendererProp?.isWrapper && hasExplicitRenderer(schema) && schemaRenderer) {
+    const syntheticInnerData: InnerDataItem[] = [{
+      key: "_content",
+      value: data,
+      schema: { ...schema, display: true },
+      strictMode: true,
+    }];
+    return renderWithSlots(rendererProp, schema, data, syntheticInnerData, path, index);
+  }
+
+  // ==========================================================================
+  // 5.2. Determine effective renderer
+  // ==========================================================================
+  // Priority:
+  // 1. If schema has EXPLICIT render_as (card-stack, section-list, etc.) → use its renderer
+  // 2. If parent passed a Field renderer → use it (enables slot matching)
+  // 3. Fallback to schema's type-based renderer (DefaultObjectRenderer, DefaultArrayRenderer)
+  const renderer = hasExplicitRenderer(schema)
+    ? schemaRenderer
+    : rendererProp ?? schemaRenderer;
+
+  // ==========================================================================
+  // 5.3. Pass-through for non-displayable OBJECT PROPERTIES
+  // ==========================================================================
+  // If an object property has no display: true and no explicit render_as,
+  // it's structurally invisible - pass through to children without wrapping.
+  //
+  // IMPORTANT: This does NOT apply to array items (index !== undefined).
+  // Array items from containers (section-list, card-stack) should always be
+  // wrapped by the Field renderer, even without explicit display: true.
+  // The container decides to render items; items don't need their own display flag.
+  const isArrayItem = index !== undefined;
+  if (!isArrayItem && schema.display !== true && !hasExplicitRenderer(schema) && innerData.length > 0) {
+    return (
+      <>
+        {innerData.map((item) => (
+          <SchemaRenderer
+            key={item.key}
+            data={item.value}
+            schema={item.schema}
+            path={[...path, String(item.key)]}
+            strictMode={item.strictMode}
+            index={typeof item.key === "number" ? item.key : undefined}
+            renderer={rendererProp}
+          />
+        ))}
+      </>
+    );
+  }
 
   // ==========================================================================
   // 6. If renderer - use renderWithSlots
   // ==========================================================================
   if (renderer) {
-    return renderWithSlots(renderer, schema, innerData, path, index);
+    return renderWithSlots(renderer, schema, data, innerData, path, index);
   }
 
   // ==========================================================================
@@ -338,6 +389,9 @@ export function SchemaRenderer({
       renderAs={schema.render_as || "text"}
       nudges={schema.nudges}
       className={className}
+      path={path}
+      data={data}
+      schema={schema}
     />
   );
 }

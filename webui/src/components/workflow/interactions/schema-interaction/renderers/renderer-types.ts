@@ -87,14 +87,31 @@ export interface Renderer {
    * item rendering to item renderers (section, card).
    */
   Field?: Renderer;
+
+  /**
+   * When true, this renderer acts as a wrapper/container for arbitrary content.
+   * Children with their own render_as will be rendered INSIDE this wrapper.
+   *
+   * When false (default), this renderer provides a template for content.
+   * Children with their own render_as will REPLACE this renderer entirely.
+   *
+   * Example:
+   * - SectionRenderer (isWrapper: true): section wraps card-stack content
+   * - CardRenderer (isWrapper: false): card-content replaces card template
+   */
+  isWrapper?: boolean;
 }
 
 /**
  * Props passed to Renderer.Render component.
  */
 export interface RendererProps {
-  /** Schema for this level (for styling hints like display_label) */
+  /** Schema for this level (for styling hints like display_label, selectable) */
   schema: SchemaProperty;
+  /** Path to this data in the tree (for selection tracking) */
+  path: string[];
+  /** The data being rendered (for selection and decorators) */
+  data: unknown;
   /** Index in parent array (for numbered items like "1", "2", "3") */
   index?: number;
   /** Pre-rendered children (already grouped into slots if slotConfigs defined) */

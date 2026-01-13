@@ -30,6 +30,14 @@ export function isRegisteredRenderer(renderAs: string | undefined): boolean {
 }
 
 /**
+ * Check if schema has an EXPLICIT container renderer (not just type-based default).
+ * Used to determine if wrapper pattern should apply.
+ */
+export function hasExplicitRenderer(schema: SchemaProperty): boolean {
+  return schema.render_as !== undefined && isRegisteredRenderer(schema.render_as);
+}
+
+/**
  * Get the renderer key for a schema.
  * Returns the key to look up in the registry, or null if terminal.
  */

@@ -30,7 +30,8 @@ export {
 
 // Schema rendering
 export { SchemaRenderer } from "./SchemaRenderer";
-export { SelectableItem } from "./SelectableItem";
+export { SelectableItem } from "./SelectableItem"; // Kept for potential future use
+export { useSelectable, isSelectable, type SelectableState } from "./useSelectable";
 
 // Terminal renderers
 export { TerminalRenderer, ErrorRenderer, ColorSwatch } from "./renderers";
