@@ -4,30 +4,30 @@
   "additionalProperties": {
     "type": "object",
     "display": "visible",
-    "render_as": "card",
     "selectable": true,
     "properties": {
       "label": {
         "type": "string",
-        "display": true,
-        "display_label": "Model Group"
+        "display": "visible",
+        "display_label": "Model Group",
+        "highlight": true
       },
       "description": {
         "type": "string",
-        "display": true,
-        "display_label": "Description"
+        "display_label": "Description",
+        "display": "visible"
       },
       "models": {
         "type": "array",
-        "display": false
+        "display": "hidden"
       },
       "prompt_instructions": {
         "type": "string",
-        "display": false
+        "display": "hidden"
       },
       "schema": {
         "type": "string",
-        "display": false
+        "display": "hidden"
       }
     }
   }
