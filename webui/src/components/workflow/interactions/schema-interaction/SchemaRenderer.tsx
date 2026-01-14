@@ -24,6 +24,7 @@
 
 import type { SchemaProperty } from "./types";
 import { normalizeDisplay } from "./types";
+import { getUx } from "./ux-utils";
 import { TerminalRenderer } from "./renderers";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
@@ -43,6 +44,8 @@ import "./layouts";
 // Types
 // =============================================================================
 
+import type { UxConfig } from "./types";
+
 interface SchemaRendererProps {
   /** The data to render */
   data: unknown;
@@ -50,6 +53,8 @@ interface SchemaRendererProps {
   schema: SchemaProperty;
   /** Path to this data in the tree (for selection tracking) */
   path?: string[];
+  /** Pre-extracted UX config (optional - will be extracted if not provided) */
+  ux?: UxConfig;
 }
 
 // =============================================================================
@@ -60,9 +65,13 @@ export function SchemaRenderer({
   data,
   schema,
   path = [],
+  ux: uxProp,
 }: SchemaRendererProps) {
   const { state: workflowState } = useWorkflowStateContext();
   const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
+
+  // Extract UX config if not provided (supports _ux namespace, _ux.* flat, and legacy root)
+  const ux = uxProp ?? getUx(schema as Record<string, unknown>);
 
   // ==========================================================================
   // 1. Handle null/undefined data
@@ -78,23 +87,25 @@ export function SchemaRenderer({
   // These are handled specially BEFORE type routing.
 
   // content-panel: Header from display_label, body via SchemaRenderer
-  if (schema.render_as === "content-panel") {
+  if (ux.render_as === "content-panel") {
     return (
       <ContentPanelSchemaRenderer
         data={data}
         schema={schema}
         path={path}
+        ux={ux}
       />
     );
   }
 
   // table: Coordinated table rendering with column discovery
-  if (schema.render_as === "table") {
+  if (ux.render_as === "table") {
     return (
       <TableSchemaRenderer
         data={data}
         schema={schema}
         path={path}
+        ux={ux}
       />
     );
   }
@@ -104,18 +115,16 @@ export function SchemaRenderer({
   // ==========================================================================
   // This applies to ANY type (array, object, primitive) - the template collapses
   // the underlying content into a single rendered string.
-  if (schema.display_format && !schema.render_as) {
-    const formatted = renderTemplate(schema.display_format, data, templateState);
+  if (ux.display_format && !ux.render_as) {
+    const formatted = renderTemplate(ux.display_format, data, templateState);
     return (
       <TerminalRenderer
         fieldKey={path.join(".") || "value"}
         value={formatted}
-        label={schema.display_label}
-        renderAs="text"
-        nudges={schema.nudges}
         path={path}
         data={data}
         schema={schema}
+        ux={ux}
       />
     );
   }
@@ -129,6 +138,7 @@ export function SchemaRenderer({
         data={data}
         schema={schema}
         path={path}
+        ux={ux}
       />
     );
   }
@@ -139,6 +149,7 @@ export function SchemaRenderer({
         data={data}
         schema={schema}
         path={path}
+        ux={ux}
       />
     );
   }
@@ -146,7 +157,7 @@ export function SchemaRenderer({
   // ==========================================================================
   // 5. Primitive - check display mode and use TerminalRenderer
   // ==========================================================================
-  const displayMode = normalizeDisplay(schema.display);
+  const displayMode = normalizeDisplay(ux.display);
   if (displayMode === "hidden") {
     return null;
   }
@@ -155,12 +166,10 @@ export function SchemaRenderer({
     <TerminalRenderer
       fieldKey={path.join(".") || "value"}
       value={data}
-      label={schema.display_label}
-      renderAs={schema.render_as || "text"}
-      nudges={schema.nudges}
       path={path}
       data={data}
       schema={schema}
+      ux={ux}
     />
   );
 }

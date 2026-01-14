@@ -7,7 +7,7 @@
  *
  * Usage:
  * ```tsx
- * const selectable = useSelectable(path, data, schema);
+ * const selectable = useSelectable(path, data, ux);
  * if (selectable) {
  *   // Render with selection UI
  *   const { selected, disabled, handleClick, decorators } = selectable;
@@ -16,7 +16,7 @@
  */
 
 import { useCallback } from "react";
-import type { SchemaProperty } from "./types";
+import type { UxConfig } from "./types";
 import { useSelectionOptional } from "./SelectionContext";
 import { useInteraction } from "@/lib/interaction-context";
 import { getDecorators, type DecoratorInfo } from "./schema-utils";
@@ -40,7 +40,7 @@ export interface SelectableState {
   handleClick: () => void;
   /** Decorator info (border color, swatch, badges) */
   decorators: DecoratorInfo;
-  /** Schema display label */
+  /** Display label */
   label?: string;
 }
 
@@ -53,19 +53,19 @@ export interface SelectableState {
  *
  * @param path - Path to this item for selection tracking
  * @param data - The item data
- * @param schema - Schema for the item
- * @returns SelectableState if in a selection context and schema is selectable, null otherwise
+ * @param ux - UX config for the item
+ * @returns SelectableState if in a selection context and ux.selectable is true, null otherwise
  */
 export function useSelectable(
   path: string[],
   data: unknown,
-  schema: SchemaProperty
+  ux: UxConfig
 ): SelectableState | null {
   const selection = useSelectionOptional();
   const { mode: interactionMode } = useInteraction();
 
   // Not in a selection context or not selectable
-  if (!selection || !schema.selectable) {
+  if (!selection || !ux.selectable) {
     return null;
   }
 
@@ -98,14 +98,14 @@ export function useSelectable(
     variant,
     handleClick,
     decorators,
-    label: schema.display_label,
+    label: ux.display_label,
   };
 }
 
 /**
- * Check if a schema is selectable.
+ * Check if a UX config indicates selectable.
  * Useful for conditional rendering without calling the full hook.
  */
-export function isSelectable(schema: SchemaProperty): boolean {
-  return schema.selectable === true;
+export function isSelectable(ux: UxConfig): boolean {
+  return ux.selectable === true;
 }

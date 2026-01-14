@@ -7,8 +7,9 @@
  * - Layout handles selection internally
  */
 
-import type { SchemaProperty } from "./types";
+import type { SchemaProperty, UxConfig } from "./types";
 import { normalizeDisplay } from "./types";
+import { getUx } from "./ux-utils";
 import { getLayout } from "./layouts";
 import { ErrorRenderer } from "./renderers";
 
@@ -27,6 +28,8 @@ interface ArraySchemaRendererProps {
   schema: SchemaProperty;
   /** Path to this data in the tree */
   path: string[];
+  /** Pre-extracted UX config */
+  ux: UxConfig;
 }
 
 // =============================================================================
@@ -37,8 +40,9 @@ export function ArraySchemaRenderer({
   data,
   schema,
   path,
+  ux,
 }: ArraySchemaRendererProps) {
-  const displayMode = normalizeDisplay(schema.display);
+  const displayMode = normalizeDisplay(ux.display);
 
   // Hidden: skip entirely
   if (displayMode === "hidden") {
@@ -58,6 +62,7 @@ export function ArraySchemaRenderer({
 
   // Get items schema (default to visible object)
   const itemsSchema = schema.items ?? { type: "object", display: "visible" };
+  const itemsUx = getUx(itemsSchema as Record<string, unknown>);
 
   // Render children
   const children = data.map((item, index) => (
@@ -66,6 +71,7 @@ export function ArraySchemaRenderer({
       data={item}
       schema={itemsSchema}
       path={[...path, String(index)]}
+      ux={itemsUx}
     />
   ));
 
@@ -75,9 +81,9 @@ export function ArraySchemaRenderer({
   }
 
   // Visible: wrap in layout
-  const Layout = getLayout(schema.render_as);
+  const Layout = getLayout(ux.render_as);
   return (
-    <Layout schema={schema} path={path} data={data}>
+    <Layout schema={schema} path={path} data={data} ux={ux}>
       {children}
     </Layout>
   );

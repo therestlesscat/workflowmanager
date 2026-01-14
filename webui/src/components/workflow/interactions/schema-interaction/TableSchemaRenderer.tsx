@@ -18,8 +18,9 @@
 import { useMemo } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { SchemaProperty, ComputedField } from "./types";
+import type { SchemaProperty, ComputedField, UxConfig } from "./types";
 import { normalizeDisplay } from "./types";
+import { getUx } from "./ux-utils";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
 import { ErrorRenderer } from "./renderers";
@@ -47,6 +48,8 @@ interface TableSchemaRendererProps {
   schema: SchemaProperty;
   /** Path to this data in the tree */
   path: string[];
+  /** Pre-extracted UX config */
+  ux: UxConfig;
 }
 
 /** Column definition extracted from schema */
@@ -57,6 +60,8 @@ interface ColumnDef {
   label: string;
   /** Schema for the column (used for cell rendering) */
   schema: SchemaProperty;
+  /** UX config for the column */
+  ux: UxConfig;
   /** Display order for sorting */
   displayOrder: number;
   /** Parent key for merged headers (first level parent if nested) */
@@ -92,25 +97,27 @@ function discoverColumns(
   const columns: ColumnDef[] = [];
 
   // Scan regular properties
-  for (const [key, schema] of Object.entries(properties)) {
+  for (const [key, propSchema] of Object.entries(properties)) {
     const currentPath = [...parentPath, key];
-    const display = normalizeDisplay(schema.display);
+    const propUx = getUx(propSchema as Record<string, unknown>);
+    const display = normalizeDisplay(propUx.display);
 
-    if (schema.render_as === "column") {
+    if (propUx.render_as === "column") {
       if (display === "hidden") {
         continue; // Skip hidden columns
       }
 
       columns.push({
         keyPath: currentPath,
-        label: schema.display_label || key,
-        schema,
-        displayOrder: schema.display_order ?? 999,
+        label: propUx.display_label || key,
+        schema: propSchema,
+        ux: propUx,
+        displayOrder: propUx.display_order ?? 999,
         parentKey: parentPath.length > 0 ? parentPath[0] : undefined,
       });
-    } else if (schema.properties && display !== "hidden") {
+    } else if (propSchema.properties && display !== "hidden") {
       // Recurse to find nested columns
-      const result = discoverColumns(schema.properties, {}, currentPath);
+      const result = discoverColumns(propSchema.properties, {}, currentPath);
       if (result.error) {
         return result;
       }
@@ -123,16 +130,20 @@ function discoverColumns(
     const display = normalizeDisplay(compSchema.display);
 
     if (compSchema.render_as === "column" && display !== "hidden") {
+      // Create UX config from computed field
+      const compUx: UxConfig = {
+        display: compSchema.display,
+        display_label: compSchema.display_label,
+        display_order: compSchema.display_order,
+        render_as: compSchema.render_as,
+        nudges: compSchema.nudges,
+      };
+
       columns.push({
         keyPath: [key],
         label: compSchema.display_label || key,
-        schema: {
-          type: "string",
-          display: compSchema.display,
-          display_label: compSchema.display_label,
-          render_as: compSchema.render_as,
-          nudges: compSchema.nudges,
-        },
+        schema: { type: "string" },
+        ux: compUx,
         displayOrder: compSchema.display_order ?? 999,
         isComputed: true,
         displayFormat: compSchema.display_format,
@@ -197,6 +208,7 @@ export function TableSchemaRenderer({
   data,
   schema,
   path,
+  ux,
 }: TableSchemaRendererProps) {
   const selection = useSelectionOptional();
   const { state: workflowState } = useWorkflowStateContext();
@@ -220,13 +232,16 @@ export function TableSchemaRenderer({
   const itemSchema = isArray
     ? schema.items || { type: "object" as const }
     : schema;
+  const itemUx = isArray
+    ? getUx(itemSchema as Record<string, unknown>)
+    : ux;
 
   // Check if rows are selectable
-  const isSelectable = itemSchema.selectable === true && selection !== null;
+  const isSelectable = itemUx.selectable === true && selection !== null;
 
   // Get properties and computed to scan for columns
   const properties = itemSchema.properties || {};
-  const computed = itemSchema.computed || {};
+  const computed = itemUx.computed || {};
 
   // Discover columns from schema
   const discoveryResult = useMemo(
@@ -359,10 +374,10 @@ export function TableSchemaRenderer({
 
                   const cellPath = [...path, row.key, ...col.keyPath];
 
-                  // Create cell schema - strip render_as: "column" so cell content
+                  // Create cell UX - strip render_as: "column" so cell content
                   // renders normally (not as another column)
-                  const cellSchema: SchemaProperty = {
-                    ...col.schema,
+                  const cellUx: UxConfig = {
+                    ...col.ux,
                     display_label: undefined,
                     render_as: undefined,
                   };
@@ -371,8 +386,9 @@ export function TableSchemaRenderer({
                     <TableCell key={colIdx} className="align-top">
                       <SchemaRenderer
                         data={cellValue}
-                        schema={cellSchema}
+                        schema={col.schema}
                         path={cellPath}
+                        ux={cellUx}
                       />
                     </TableCell>
                   );

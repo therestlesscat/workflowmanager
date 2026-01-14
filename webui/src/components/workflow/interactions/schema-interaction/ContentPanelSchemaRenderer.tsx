@@ -3,13 +3,13 @@
  *
  * This is a special case handled BEFORE type routing in SchemaRenderer.
  * It renders a panel with:
- * - Header: from schema.display_label
+ * - Header: from ux.display_label
  * - Body: delegated to SchemaRenderer (with display_label stripped)
  *
  * The -panel suffix convention indicates special SchemaRenderer-level handling.
  */
 
-import type { SchemaProperty } from "./types";
+import type { SchemaProperty, UxConfig } from "./types";
 import { cn } from "@/lib/utils";
 
 // Import SchemaRenderer for body delegation
@@ -27,6 +27,8 @@ interface ContentPanelSchemaRendererProps {
   schema: SchemaProperty;
   /** Path to this data in the tree */
   path: string[];
+  /** Pre-extracted UX config */
+  ux: UxConfig;
 }
 
 // =============================================================================
@@ -37,15 +39,16 @@ export function ContentPanelSchemaRenderer({
   data,
   schema,
   path,
+  ux,
 }: ContentPanelSchemaRendererProps) {
   // Header from display_label
-  const header = schema.display_label;
+  const header = ux.display_label;
 
-  // Create modified schema for body:
+  // Create modified UX for body:
   // - Strip display_label (we rendered it as header)
   // - Strip render_as (prevent infinite loop, let type routing happen)
-  const bodySchema: SchemaProperty = {
-    ...schema,
+  const bodyUx: UxConfig = {
+    ...ux,
     display_label: undefined,
     render_as: undefined,
   };
@@ -61,7 +64,7 @@ export function ContentPanelSchemaRenderer({
 
       {/* Body - delegated to SchemaRenderer */}
       <div className={cn("p-4", !header && "pt-4")}>
-        <SchemaRenderer data={data} schema={bodySchema} path={path} />
+        <SchemaRenderer data={data} schema={schema} path={path} ux={bodyUx} />
       </div>
     </div>
   );

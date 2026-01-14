@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SchemaProperty } from "../types";
+import type { SchemaProperty, UxConfig } from "../types";
 
 /**
  * Props for all layout components.
@@ -12,6 +12,8 @@ export interface LayoutProps {
   path: string[];
   /** Raw data for this node */
   data: unknown;
+  /** Pre-extracted UX config */
+  ux: UxConfig;
   /** Children with data-* attributes for slot placement */
   children: ReactNode;
 }

@@ -30,7 +30,7 @@
                   "type": "string",
                   "display": true,
                   "display_label": "Type",
-                  "display_as": "card-title",
+                  "render_as": "card-title",
                   "highlight": true
                 },
                 "sentences": {

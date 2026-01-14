@@ -57,14 +57,14 @@ function maybeWrapHighlight(child: ReactElement, key: number): React.ReactNode {
   );
 }
 
-export const CardLayout: React.FC<LayoutProps> = ({ schema, path, data, children }) => {
+export const CardLayout: React.FC<LayoutProps> = ({ schema: _schema, path, data, ux, children }) => {
   // Query children by attributes
   const titles = filterByAttr(children, "data-render-as", "card-title");
   const subtitles = filterByAttr(children, "data-render-as", "card-subtitle");
   const body = filterExcludingRenderAs(children, ["card-title", "card-subtitle"]);
 
   // Selection state
-  const selectable = useSelectable(path, data, schema);
+  const selectable = useSelectable(path, data, ux);
   const isSelectable = selectable !== null;
   const selected = selectable?.selected ?? false;
   const disabled = selectable?.disabled ?? false;
@@ -75,7 +75,7 @@ export const CardLayout: React.FC<LayoutProps> = ({ schema, path, data, children
 
   // Index from path (for numbered cards in array)
   const index = getIndexFromPath(path);
-  const showIndexBadge = schema.nudges?.includes("index-badge");
+  const showIndexBadge = ux.nudges?.includes("index-badge");
 
   const hasTitle = titles.length > 0;
 
@@ -128,10 +128,10 @@ export const CardLayout: React.FC<LayoutProps> = ({ schema, path, data, children
 
         {/* Content with padding for selection indicator */}
         <div className={cn(isSelectable && mode === "select" && selected && "pr-8")}>
-          {/* Fallback title from schema.display_label only if no title slot */}
-          {!hasTitle && schema.display_label && (
+          {/* Fallback title from ux.display_label only if no title slot */}
+          {!hasTitle && ux.display_label && (
             <div className="text-base font-semibold leading-snug mb-2">
-              {schema.display_label}
+              {ux.display_label}
             </div>
           )}
 

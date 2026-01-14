@@ -109,31 +109,60 @@ export interface ComputedField {
 }
 
 /**
- * JSON Schema property definition with display hints.
- * Used throughout the schema rendering system.
+ * UX configuration for schema rendering.
+ * Groups all rendering/display properties separate from JSON Schema validation.
+ *
+ * Can be accessed via:
+ * - schema._ux.display (object namespace)
+ * - schema["_ux.display"] (flat notation)
+ * - schema.display (legacy root-level)
+ *
+ * Use getUx(schema) to normalize access across all formats.
  */
-export interface SchemaProperty {
-  type?: "string" | "number" | "boolean" | "array" | "object";
-  /** Display mode: "visible", "hidden", "passthrough", or boolean for backwards compat */
+export interface UxConfig {
   display?: DisplayMode | boolean;
   display_label?: string;
   display_format?: string;
-  /** Sort position for display (works across properties + computed) */
   display_order?: number;
-  /** Explicit rendering type - REQUIRED for new schemas */
+  display_mode?: string;
   render_as?: RenderAs;
-  /** UI enhancements to apply */
   nudges?: Nudge[];
-  /** Virtual fields derived from other properties */
   computed?: Record<string, ComputedField>;
   highlight?: boolean;
   highlight_color?: string;
   selectable?: boolean;
+  input_schema?: Record<string, unknown>;
+  input_type?: string;
+  form_type?: string;
+  enum_labels?: Record<string, string>;
+}
+
+/**
+ * JSON Schema property definition with display hints.
+ * Used throughout the schema rendering system.
+ *
+ * Supports three UX property formats:
+ * 1. _ux object: { "_ux": { "display": "visible" } }
+ * 2. _ux.* flat: { "_ux.display": "visible" }
+ * 3. Legacy root: { "display": "visible" } - backwards compat via getUx()
+ *
+ * Use getUx(schema) from ux-utils.ts to normalize access.
+ */
+export interface SchemaProperty {
+  type?: "string" | "number" | "boolean" | "array" | "object";
+
+  // UX namespace (new format)
+  _ux?: UxConfig;
+
+  // JSON Schema properties
   description?: string;
   items?: SchemaProperty;
   properties?: Record<string, SchemaProperty>;
   additionalProperties?: SchemaProperty;
   enum?: string[];
+
+  // Index signature for legacy root-level UX + _ux.* flat notation
+  [key: string]: unknown;
 }
 
 /**

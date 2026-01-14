@@ -52,7 +52,7 @@ function maybeWrapHighlight(child: ReactElement, key: number): React.ReactNode {
   );
 }
 
-export const SectionLayout: React.FC<LayoutProps> = ({ schema, children }) => {
+export const SectionLayout: React.FC<LayoutProps> = ({ schema: _schema, ux, children }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Query children by attributes
@@ -108,8 +108,8 @@ export const SectionLayout: React.FC<LayoutProps> = ({ schema, children }) => {
                 );
               })
             ) : (
-              schema.display_label && (
-                <span className="text-base font-semibold">{schema.display_label}</span>
+              ux.display_label && (
+                <span className="text-base font-semibold">{ux.display_label}</span>
               )
             )}
 

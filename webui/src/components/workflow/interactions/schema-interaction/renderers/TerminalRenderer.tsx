@@ -3,11 +3,11 @@
  * This is the main entry point for rendering individual field values.
  *
  * Selection:
- * - When path/data/schema are provided and schema.selectable is true,
+ * - When path/data/schema are provided and ux.selectable is true,
  *   wraps content in SelectableWrapper with selection UI.
  */
 
-import type { RenderAs, Nudge, SchemaProperty } from "../types";
+import type { SchemaProperty, UxConfig } from "../types";
 import { useSelectable } from "../useSelectable";
 import { SelectableWrapper } from "../SelectableWrapper";
 import { TextRenderer } from "./TextRenderer";
@@ -26,12 +26,6 @@ interface TerminalRendererProps {
   fieldKey: string;
   /** The value to render */
   value: unknown;
-  /** Field label */
-  label?: string;
-  /** How to render the value */
-  renderAs?: RenderAs;
-  /** UI enhancements to apply */
-  nudges?: Nudge[];
   /** Additional CSS classes */
   className?: string;
   /** Path for selection tracking (optional) */
@@ -40,6 +34,8 @@ interface TerminalRendererProps {
   data?: unknown;
   /** Schema for selection (optional) */
   schema?: SchemaProperty;
+  /** Pre-extracted UX config */
+  ux: UxConfig;
 }
 
 // =============================================================================
@@ -49,16 +45,19 @@ interface TerminalRendererProps {
 export function TerminalRenderer({
   fieldKey: _fieldKey,
   value,
-  label,
-  renderAs,
-  nudges = [],
   className,
   path = [],
   data,
-  schema,
+  schema: _schema,
+  ux,
 }: TerminalRendererProps) {
+  // Extract UX properties
+  const label = ux.display_label;
+  const renderAs = ux.render_as || "text";
+  const nudges = ux.nudges || [];
+
   // Selection state (null if not selectable or missing props)
-  const selectable = useSelectable(path, data ?? value, schema ?? { type: "string" });
+  const selectable = useSelectable(path, data ?? value, ux);
 
   // Handle null/undefined values
   if (value === null || value === undefined) {

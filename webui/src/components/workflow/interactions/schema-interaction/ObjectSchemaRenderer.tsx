@@ -8,8 +8,9 @@
  * - Layout queries attributes and decides placement
  */
 
-import type { SchemaProperty } from "./types";
+import type { SchemaProperty, UxConfig } from "./types";
 import { normalizeDisplay } from "./types";
+import { getUx } from "./ux-utils";
 import { getLayout } from "./layouts";
 import { renderTemplate } from "@/lib/template-service";
 import { useWorkflowStateContext } from "@/contexts/WorkflowStateContext";
@@ -29,12 +30,15 @@ interface ObjectSchemaRendererProps {
   schema: SchemaProperty;
   /** Path to this data in the tree */
   path: string[];
+  /** Pre-extracted UX config */
+  ux: UxConfig;
 }
 
 interface RenderableItem {
   key: string;
   value: unknown;
   schema: SchemaProperty;
+  ux: UxConfig;
 }
 
 // =============================================================================
@@ -45,11 +49,12 @@ export function ObjectSchemaRenderer({
   data,
   schema,
   path,
+  ux,
 }: ObjectSchemaRendererProps) {
   const { state: workflowState } = useWorkflowStateContext();
   const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
 
-  const displayMode = normalizeDisplay(schema.display);
+  const displayMode = normalizeDisplay(ux.display);
 
   // Hidden: skip entirely
   if (displayMode === "hidden") {
@@ -70,34 +75,38 @@ export function ObjectSchemaRenderer({
   const dataObj = data as Record<string, unknown>;
   const properties = schema.properties ?? {};
   const additionalProps = schema.additionalProperties;
-  const computed = schema.computed ?? {};
+  const computed = ux.computed ?? {};
 
   // Collect renderable items
   const items: RenderableItem[] = [];
 
   // 1. Regular properties
   for (const [key, propSchema] of Object.entries(properties)) {
-    const propDisplay = normalizeDisplay(propSchema.display);
+    const propUx = getUx(propSchema as Record<string, unknown>);
+    const propDisplay = normalizeDisplay(propUx.display);
     if (propDisplay !== "hidden" && key in dataObj) {
       items.push({
         key,
         value: dataObj[key],
         schema: propSchema,
+        ux: propUx,
       });
     }
   }
 
   // 2. Additional properties (dynamic keys)
   if (additionalProps && typeof additionalProps === "object") {
-    for (const key of Object.keys(dataObj)) {
-      if (!(key in properties)) {
-        const addSchema = additionalProps as SchemaProperty;
-        const addDisplay = normalizeDisplay(addSchema.display);
-        if (addDisplay !== "hidden") {
+    const addSchema = additionalProps as SchemaProperty;
+    const addUx = getUx(addSchema as Record<string, unknown>);
+    const addDisplay = normalizeDisplay(addUx.display);
+    if (addDisplay !== "hidden") {
+      for (const key of Object.keys(dataObj)) {
+        if (!(key in properties)) {
           items.push({
             key,
             value: dataObj[key],
             schema: addSchema,
+            ux: addUx,
           });
         }
       }
@@ -114,6 +123,10 @@ export function ObjectSchemaRenderer({
       // Convert ComputedField to SchemaProperty for rendering
       const propSchema: SchemaProperty = {
         type: "string",
+      };
+
+      // Computed fields already have UX properties at root level
+      const compUx: UxConfig = {
         display: compSchema.display,
         display_label: compSchema.display_label,
         display_order: compSchema.display_order,
@@ -125,33 +138,35 @@ export function ObjectSchemaRenderer({
         key,
         value: computedValue,
         schema: propSchema,
+        ux: compUx,
       });
     }
   }
 
   // Sort by display_order
-  items.sort((a, b) => (a.schema.display_order ?? 999) - (b.schema.display_order ?? 999));
+  items.sort((a, b) => (a.ux.display_order ?? 999) - (b.ux.display_order ?? 999));
 
   // Render children with ALL meta fields as data-* attributes
-  const children = items.map(({ key, value, schema: itemSchema }) => {
+  const children = items.map(({ key, value, schema: itemSchema, ux: itemUx }) => {
     const childPath = [...path, key];
 
     return (
       <div
         key={key}
-        data-render-as={itemSchema.render_as}
-        data-highlight={itemSchema.highlight ? "true" : undefined}
-        data-highlight-color={itemSchema.highlight_color}
-        data-display-label={itemSchema.display_label}
+        data-render-as={itemUx.render_as}
+        data-highlight={itemUx.highlight ? "true" : undefined}
+        data-highlight-color={itemUx.highlight_color}
+        data-display-label={itemUx.display_label}
         data-description={itemSchema.description}
-        data-display-order={itemSchema.display_order}
-        data-selectable={itemSchema.selectable ? "true" : undefined}
-        data-nudges={itemSchema.nudges?.length ? itemSchema.nudges.join(",") : undefined}
+        data-display-order={itemUx.display_order}
+        data-selectable={itemUx.selectable ? "true" : undefined}
+        data-nudges={itemUx.nudges?.length ? itemUx.nudges.join(",") : undefined}
       >
         <SchemaRenderer
           data={value}
           schema={itemSchema}
           path={childPath}
+          ux={itemUx}
         />
       </div>
     );
@@ -163,9 +178,9 @@ export function ObjectSchemaRenderer({
   }
 
   // Visible: wrap in layout
-  const Layout = getLayout(schema.render_as);
+  const Layout = getLayout(ux.render_as);
   return (
-    <Layout schema={schema} path={path} data={data}>
+    <Layout schema={schema} path={path} data={data} ux={ux}>
       {children}
     </Layout>
   );

@@ -2,7 +2,6 @@
  * Renderers for schema-driven UI.
  *
  * Terminal renderers: handle specific render_as types (text, color, url, datetime, number, image)
- * Layout renderers: using Renderer pattern (see ./layouts/)
  */
 
 // Main router - entry point for primitive rendering
@@ -22,6 +21,3 @@ export { CopyButton, ColorSwatch, ExternalLink } from "./nudges";
 
 // Decorator components
 export { DecoratorBadges } from "./DecoratorBadges";
-
-// Layout renderers - Renderer pattern
-export * from "./layouts";

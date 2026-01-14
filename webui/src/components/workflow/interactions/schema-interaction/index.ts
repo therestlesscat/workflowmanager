@@ -6,8 +6,11 @@
  */
 
 // Types
-export type { SchemaProperty, AddonData, RenderAs, Nudge, ComputedField, DisplayMode, SpecialRendererType } from "./types";
+export type { SchemaProperty, AddonData, RenderAs, Nudge, ComputedField, DisplayMode, SpecialRendererType, UxConfig } from "./types";
 export { normalizeDisplay, isSpecialRendererType, SPECIAL_RENDERER_TYPES } from "./types";
+
+// UX utilities
+export { getUx, hasUx } from "./ux-utils";
 
 // Utilities
 export { getItemAddon, formatTimeAgo, formatLabel } from "./schema-utils";
@@ -31,14 +34,10 @@ export {
 
 // Schema rendering
 export { SchemaRenderer } from "./SchemaRenderer";
-export { SelectableItem } from "./SelectableItem"; // Kept for potential future use
 export { useSelectable, isSelectable, type SelectableState } from "./useSelectable";
 
 // Terminal renderers
 export { TerminalRenderer, ErrorRenderer, ColorSwatch } from "./renderers";
-
-// Layout renderers (Renderer pattern)
-export * from "./renderers/layouts";
 
 // Controlled variants for InteractionHost lazy loading
 export const schemaInteractionControlledVariants = {

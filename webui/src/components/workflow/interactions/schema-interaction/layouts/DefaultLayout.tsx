@@ -2,7 +2,7 @@
  * DefaultLayout - Simple container for children.
  * Used when no specific layout is specified.
  *
- * Supports selection when schema.selectable is true.
+ * Supports selection when ux.selectable is true.
  */
 
 import React from "react";
@@ -11,9 +11,9 @@ import type { LayoutProps } from "./types";
 import { useSelectable } from "../useSelectable";
 import { SelectableWrapper } from "../SelectableWrapper";
 
-export const DefaultLayout: React.FC<LayoutProps> = ({ schema, path, data, children }) => {
+export const DefaultLayout: React.FC<LayoutProps> = ({ schema: _schema, path, data, ux, children }) => {
   // Check if this object should be selectable
-  const selectable = useSelectable(path, data, schema);
+  const selectable = useSelectable(path, data, ux);
 
   const content = <div className="space-y-2">{children}</div>;
 
