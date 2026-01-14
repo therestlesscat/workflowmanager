@@ -9,6 +9,7 @@ import logging
 from typing import Any, List, Optional
 from ..colors import Colors
 from shared.template_validator import TemplateValidator
+from .ux_utils import get_ux_value
 
 _logger = logging.getLogger(__name__)
 
@@ -363,7 +364,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
         schema_type = schema.get('type', 'object')
         properties = schema.get('properties', {})
-        display_format = schema.get('display_format')
+        display_format = get_ux_value(schema, 'display_format')
 
         if display_format and isinstance(data, dict):
             formatted = self._format_display_string(display_format, data, "review_content")
@@ -372,7 +373,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
         if schema_type == 'object' and isinstance(data, dict):
             for key, prop_schema in properties.items():
-                if not prop_schema.get('display', True):
+                if not get_ux_value(prop_schema, 'display', True):
                     continue
 
                 value = data.get(key)
@@ -380,8 +381,8 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                     continue
 
                 prop_type = prop_schema.get('type', 'string')
-                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                prop_display_format = prop_schema.get('display_format')
+                display_label = get_ux_value(prop_schema, 'display_label', key.replace('_', ' ').title())
+                prop_display_format = get_ux_value(prop_schema, 'display_format')
 
                 if prop_type == 'object' and isinstance(value, dict):
                     if prop_display_format:
@@ -401,8 +402,8 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
                     if prop_display_format:
                         display_value = self._format_display_string(prop_display_format, value, f"property:{key}")
 
-                    if prop_schema.get('highlight', False):
-                        highlight_color = prop_schema.get('highlight_color')
+                    if get_ux_value(prop_schema, 'highlight', False):
+                        highlight_color = get_ux_value(prop_schema, 'highlight_color')
                         if highlight_color:
                             fg_color = self._hex_to_ansi_fg(highlight_color)
                             self._log(f"{prefix}{fg_color}► {display_label}: {display_value}{Colors.RESET}")
@@ -440,7 +441,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
             properties = schema.get('properties', {})
             additional_props = schema.get('additionalProperties', {})
             # Check if additionalProperties itself is selectable (for dynamic key objects)
-            additional_props_selectable = additional_props.get('selectable', False) if isinstance(additional_props, dict) else False
+            additional_props_selectable = get_ux_value(additional_props, 'selectable', False) if isinstance(additional_props, dict) else False
 
             if additional_props_selectable and isinstance(data, dict):
                 item_schema = additional_props
@@ -462,21 +463,21 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
             for key, prop_schema in properties.items():
                 if prop_schema.get('type') != 'array':
                     continue
-                if not prop_schema.get('display', True):
+                if not get_ux_value(prop_schema, 'display', True):
                     continue
 
                 array_data = data.get(key, []) if isinstance(data, dict) else []
                 items_schema = prop_schema.get('items', {})
                 # Check selectable and display_format on items schema (describes the item itself)
-                is_selectable = items_schema.get('selectable', False)
-                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                display_format = items_schema.get('display_format')
+                is_selectable = get_ux_value(items_schema, 'selectable', False)
+                display_label = get_ux_value(prop_schema, 'display_label', key.replace('_', ' ').title())
+                display_format = get_ux_value(items_schema, 'display_format')
 
                 has_nested_selectable = self._has_nested_selectable(items_schema)
 
                 # Check for highlight on array header
-                highlight = prop_schema.get('highlight', False)
-                highlight_color = prop_schema.get('highlight_color')
+                highlight = get_ux_value(prop_schema, 'highlight', False)
+                highlight_color = get_ux_value(prop_schema, 'highlight_color')
 
                 if array_data:
                     self._log("")
@@ -531,8 +532,8 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
         elif schema_type == 'array':
             items_schema = schema.get('items', {})
             # Check selectable and display_format on items schema (describes the item itself)
-            is_selectable = items_schema.get('selectable', False)
-            display_format = items_schema.get('display_format')
+            is_selectable = get_ux_value(items_schema, 'selectable', False)
+            display_format = get_ux_value(items_schema, 'display_format')
             array_data = data if isinstance(data, list) else []
 
             # DEBUG: Log schema and data info
@@ -581,7 +582,7 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
             if prop_schema.get('type') == 'array':
                 items_schema = prop_schema.get('items', {})
                 # Check selectable on items schema
-                if items_schema.get('selectable'):
+                if get_ux_value(items_schema, 'selectable'):
                     return True
                 if self._has_nested_selectable(items_schema):
                     return True
@@ -604,11 +605,11 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
             array_data = parent_data.get(key, []) if isinstance(parent_data, dict) else []
             items_schema = prop_schema.get('items', {})
             # Check selectable and display_format on items schema (describes the item itself)
-            is_selectable = items_schema.get('selectable', False)
-            display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
+            is_selectable = get_ux_value(items_schema, 'selectable', False)
+            display_label = get_ux_value(prop_schema, 'display_label', key.replace('_', ' ').title())
 
             if is_selectable:
-                display_format = items_schema.get('display_format')
+                display_format = get_ux_value(items_schema, 'display_format')
                 self._log("")
                 for child_idx, child_item in enumerate(array_data):
                     item_num = start_number + len(selectable_items)
@@ -639,23 +640,23 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
         properties = schema.get('properties', {})
 
         for key, prop_schema in properties.items():
-            if not prop_schema.get('display', False):
+            if not get_ux_value(prop_schema, 'display', False):
                 continue
 
             if prop_schema.get('type') == 'array':
                 items_schema = prop_schema.get('items', {})
                 # Skip selectable arrays (they are rendered separately)
-                if items_schema.get('selectable', False):
+                if get_ux_value(items_schema, 'selectable', False):
                     continue
 
                 array_data = item.get(key, []) if isinstance(item, dict) else []
                 if array_data:
-                    display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                    display_format = prop_schema.get('display_format', 'list')
+                    display_label = get_ux_value(prop_schema, 'display_label', key.replace('_', ' ').title())
+                    display_format = get_ux_value(prop_schema, 'display_format', 'list')
 
                     # Check for header-level highlight
-                    highlight = prop_schema.get('highlight', False)
-                    highlight_color = prop_schema.get('highlight_color')
+                    highlight = get_ux_value(prop_schema, 'highlight', False)
+                    highlight_color = get_ux_value(prop_schema, 'highlight_color')
 
                     if display_format == 'join':
                         joined = ' '.join(str(v) for v in array_data)
@@ -675,9 +676,9 @@ class SchemaRenderMixin(InputMixin, ColorMixin):
 
             value = item.get(key, '') if isinstance(item, dict) else ''
             if value:
-                display_label = prop_schema.get('display_label', key.replace('_', ' ').title())
-                highlight = prop_schema.get('highlight', False)
-                highlight_color = prop_schema.get('highlight_color')
+                display_label = get_ux_value(prop_schema, 'display_label', key.replace('_', ' ').title())
+                highlight = get_ux_value(prop_schema, 'highlight', False)
+                highlight_color = get_ux_value(prop_schema, 'highlight_color')
 
                 if highlight:
                     if highlight_color:

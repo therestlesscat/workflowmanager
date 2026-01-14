@@ -5,6 +5,7 @@ ReviewGroupedStrategy - Handles review of grouped content with per-group feedbac
 from contracts import InteractionRequest, InteractionResponse
 from .base import InteractionStrategy
 from .mixins import SchemaRenderMixin, RetryableMixin
+from .ux_utils import get_ux_value
 from ..colors import Colors
 
 
@@ -35,7 +36,7 @@ class ReviewGroupedStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMix
 
             if schema.get('type') == 'object' and schema.get('properties'):
                 for prop_key, prop_schema in schema['properties'].items():
-                    if prop_schema.get('type') == 'object' and prop_schema.get('display', True):
+                    if prop_schema.get('type') == 'object' and get_ux_value(prop_schema, 'display', True):
                         if prop_key in data:
                             root_data = data[prop_key]
                             root_schema = prop_schema
@@ -48,7 +49,7 @@ class ReviewGroupedStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMix
 
             for idx, (group_name, group_data) in enumerate(groups.items(), 1):
                 group_prop_schema = group_schema.get(group_name, {})
-                display_label = group_prop_schema.get('display_label', group_name.replace('_', ' ').title())
+                display_label = get_ux_value(group_prop_schema, 'display_label', group_name.replace('_', ' ').title())
 
                 self._log("")
                 self._log(f"{Colors.BOLD}{idx}. {display_label.upper()}{Colors.RESET}")
