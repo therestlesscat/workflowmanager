@@ -1,35 +1,37 @@
 {
   "type": "array",
-  "display": "visible",
+  "_ux.display": "visible",
   "items": {
     "type": "object",
-    "selectable": true,
-    "display": true,
-    "display_format": "{{ label }} - {{ description }}",
+    "_ux": {
+      "selectable": true,
+      "display": true,
+      "display_format": "{{ label }} - {{ description }}"
+    },
     "properties": {
       "id": {
         "type": "number"
       },
       "label": {
         "type": "string",
-        "display": true,
-        "display_label": "Duration"
+        "_ux.display": true,
+        "_ux.display_label": "Duration"
       },
       "description": {
         "type": "string",
-        "display": true
+        "_ux.display": true
       },
       "video_duration": {
         "type": "number",
-        "display": false
+        "_ux.display": false
       },
       "paragraph_line_count": {
         "type": "number",
-        "display": false
+        "_ux.display": false
       },
       "sound_track_duration": {
         "type": "number",
-        "display": false
+        "_ux.display": false
       }
     }
   }

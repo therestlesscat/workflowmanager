@@ -23,6 +23,7 @@ import { Slider } from "@/components/ui/slider";
 import { useInteraction } from "@/lib/interaction-context";
 import { SchemaRenderer } from "@/components/workflow/interactions/schema-interaction/SchemaRenderer";
 import type { SchemaProperty } from "@/components/workflow/interactions/schema-interaction/types";
+import { getUx } from "@/components/workflow/interactions/schema-interaction/ux-utils";
 
 // =============================================================================
 // Types
@@ -61,8 +62,9 @@ export function FormInput() {
   const data = (displayData.data || []) as Record<string, unknown>[];
   const schema = (displayData.schema || { type: "object" }) as SchemaProperty;
 
-  // Input schema is nested inside schema.input_schema
-  const inputSchema = ((schema as Record<string, unknown>).input_schema || { type: "object", properties: {} }) as InputPropertySchema;
+  // Input schema is nested inside schema's _ux.input_schema
+  const schemaUx = getUx(schema as Record<string, unknown>);
+  const inputSchema = (schemaUx.input_schema || { type: "object", properties: {} }) as InputPropertySchema;
   const inputProperties = (inputSchema.properties || {}) as Record<string, InputPropertySchema>;
   const inputPropertyKeys = Object.keys(inputProperties);
 

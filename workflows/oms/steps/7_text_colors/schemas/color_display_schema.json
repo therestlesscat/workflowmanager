@@ -1,57 +1,65 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "themes": {
       "type": "array",
-      "display": "visible",
+      "_ux.display": "visible",
       "items": {
         "type": "object",
-        "display": "passthrough",
+        "_ux.display": "passthrough",
         "properties": {
           "theme_name": {
             "type": "string",
-            "display": true,
-            "display_label": "Theme"
+            "_ux.display": true,
+            "_ux.display_label": "Theme"
           },
           "options": {
             "type": "array",
-            "display": "visible",
-            "render_as": "table",
+            "_ux.display": "visible",
+            "_ux.render_as": "table",
             "items": {
               "type": "object",
-              "selectable": true,
+              "_ux.selectable": true,
               "properties": {
                 "font_name": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Font",
-                  "display_order": 1,
-                  "render_as": "column"
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Font",
+                    "display_order": 1,
+                    "render_as": "column"
+                  }
                 },
                 "text_color": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Text",
-                  "display_order": 2,
-                  "render_as": "column",
-                  "nudges": ["swatch"]
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Text",
+                    "display_order": 2,
+                    "render_as": "column",
+                    "nudges": ["swatch"]
+                  }
                 },
                 "stroke_color": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Stroke",
-                  "display_order": 3,
-                  "render_as": "column",
-                  "nudges": ["swatch"]
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Stroke",
+                    "display_order": 3,
+                    "render_as": "column",
+                    "nudges": ["swatch"]
+                  }
                 },
                 "shadow_color": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Shadow Color",
-                  "display_order": 4,
-                  "render_as": "column",
-                  "nudges": ["swatch"]
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Shadow Color",
+                    "display_order": 4,
+                    "render_as": "column",
+                    "nudges": ["swatch"]
+                  }
                 },
                 "shadow_opacity": {
                   "type": "integer"
@@ -71,11 +79,13 @@
               },
               "computed": {
                 "shadow_params": {
-                  "display": true,
-                  "display_label": "Shadow",
-                  "display_order": 5,
-                  "display_format": "{{ shadow_opacity }}% {{ shadow_angle }}° {{ shadow_distance }}px {{ shadow_size }}px blur {{ shadow_blur }}px",
-                  "render_as": "column"
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Shadow",
+                    "display_order": 5,
+                    "display_format": "{{ shadow_opacity }}% {{ shadow_angle }}° {{ shadow_distance }}px {{ shadow_size }}px blur {{ shadow_blur }}px",
+                    "render_as": "column"
+                  }
                 }
               }
             }

@@ -1,15 +1,17 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "descriptions": {
       "type": "array",
-      "display": "visible",
+      "_ux.display": "visible",
       "items": {
         "type": "object",
-        "selectable": true,
-        "display": true,
-        "display_format": "{{ label }} {{ emojis }}",
+        "_ux": {
+          "selectable": true,
+          "display": true,
+          "display_format": "{{ label }} {{ emojis }}"
+        },
         "properties": {
           "label": {
             "type": "string"

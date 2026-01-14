@@ -1,27 +1,29 @@
 {
   "type": "array",
-  "display": "visible",
+  "_ux.display": "visible",
   "items": {
     "type": "object",
-    "selectable": true,
-    "display": true,
-    "display_format": "{{ label }} - {{ description }}",
+    "_ux": {
+      "selectable": true,
+      "display": true,
+      "display_format": "{{ label }} - {{ description }}"
+    },
     "properties": {
       "id": {
         "type": "number"
       },
       "label": {
         "type": "string",
-        "display": true,
-        "display_label": "Theme"
+        "_ux.display": true,
+        "_ux.display_label": "Theme"
       },
       "description": {
         "type": "string",
-        "display": true
+        "_ux.display": true
       },
       "tags": {
         "type": "object",
-        "display": false,
+        "_ux.display": false,
         "description": "Tag values for compatibility scoring"
       }
     }

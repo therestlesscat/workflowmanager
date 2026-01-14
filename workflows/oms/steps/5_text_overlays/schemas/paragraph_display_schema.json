@@ -1,43 +1,49 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "text_sets": {
       "type": "array",
-      "display": "passthrough",
+      "_ux.display": "passthrough",
       "items": {
         "type": "object",
-        "display": "passthrough",
+        "_ux.display": "passthrough",
         "properties": {
           "set_id": {
             "type": "string",
-            "display": "hidden"
+            "_ux.display": "hidden"
           },
           "paragraphs": {
             "type": "array",
-            "display": "passthrough",
+            "_ux.display": "passthrough",
             "items": {
               "type": "object",
-              "render_as": "card",
-              "display": "visible",
-              "selectable": true,
+              "_ux": {
+                "render_as": "card",
+                "display": "visible",
+                "selectable": true
+              },
               "properties": {
                 "paragraph_id": {
                   "type": "integer",
-                  "display": false
+                  "_ux.display": false
                 },
                 "type": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Type",
-                  "render_as": "card-title",
-                  "highlight": true
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Type",
+                    "render_as": "card-title",
+                    "highlight": true
+                  }
                 },
                 "sentences": {
                   "type": "array",
-                  "display": true,
-                  "display_label": "Content",
-                  "display_format": "\n  {{ value | join('\n  ') }}"
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Content",
+                    "display_format": "\n  {{ value | join('\n  ') }}"
+                  }
                 }
               }
             }

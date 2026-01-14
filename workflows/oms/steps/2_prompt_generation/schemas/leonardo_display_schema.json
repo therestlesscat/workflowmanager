@@ -1,29 +1,35 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "prompts": {
       "type": "object",
-      "display": "passthrough",
+      "_ux.display": "passthrough",
       "properties": {
         "leonardo": {
           "type": "object",
-          "display": "visible",
-          "render_as": "card",
-          "nudges": ["index-badge"],
-          "display_label": "Leonardo",
+          "_ux": {
+            "display": "visible",
+            "render_as": "card",
+            "nudges": ["index-badge"],
+            "display_label": "Leonardo"
+          },
           "properties": {
             "phoenix_1_0": {
               "type": "string",
-              "display": true,
-              "render_as": "content-panel",
-              "display_label": "Phoenix 1.0"
+              "_ux": {
+                "display": true,
+                "render_as": "content-panel",
+                "display_label": "Phoenix 1.0"
+              }
             },
             "anime_xl": {
               "type": "string",
-              "display": true,
-              "render_as": "content-panel",
-              "display_label": "Anime XL"
+              "_ux": {
+                "display": true,
+                "render_as": "content-panel",
+                "display_label": "Anime XL"
+              }
             }
           }
         }

@@ -1,32 +1,38 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "aesthetic_concepts": {
       "type": "array",
-      "display": true,
-      "display_label": "Aesthetic",
-      "render_as": "section-list",
-      "highlight": true,
-      "highlight_color": "#FF6B6B",
+      "_ux": {
+        "display": true,
+        "display_label": "Aesthetic",
+        "render_as": "section-list",
+        "highlight": true,
+        "highlight_color": "#FF6B6B"
+      },
       "items": {
         "type": "object",
-        "render_as": "section",
-        "display": "visible",
+        "_ux.render_as": "section",
+        "_ux.display": "visible",
         "properties": {
           "aesthetic_title": {
             "type": "string",
-            "display": true,
-            "render_as": "section-title",
-            "display_label": "Title"
+            "_ux": {
+              "display": true,
+              "render_as": "section-title",
+              "display_label": "Title"
+            }
           },
           "aesthetic_id": {
             "type": "string",
-            "display": true,
-            "render_as": "section-badge",
-            "highlight": true,
-            "highlight_color": "#7CFFB2",
-            "display_label": "Core Aesthetic",
+            "_ux": {
+              "display": true,
+              "render_as": "section-badge",
+              "highlight": true,
+              "highlight_color": "#7CFFB2",
+              "display_label": "Core Aesthetic"
+            },
             "enum": [
               "futuristic",
               "mystical",
@@ -41,100 +47,124 @@
           },
           "aesthetic_quick_summary": {
             "type": "string",
-            "display": true,
-            "render_as": "section-summary",
-            "display_label": "Summary",
-            "highlight": true
+            "_ux": {
+              "display": true,
+              "render_as": "section-summary",
+              "display_label": "Summary",
+              "highlight": true
+            }
           },
           "aesthetic_subject_framing": {
             "type": "string",
-            "display": true,
-            "display_label": "Subject Framing",
-            "highlight": true,
-            "highlight_color": "#FFD93D"
+            "_ux": {
+              "display": true,
+              "display_label": "Subject Framing",
+              "highlight": true,
+              "highlight_color": "#FFD93D"
+            }
           },
           "aesthetic_description": {
             "type": "string",
-            "display": true,
-            "display_label": "Description"
+            "_ux.display": true,
+            "_ux.display_label": "Description"
           },
           "aesthetic_emotional_summary": {
             "type": "string",
-            "display": true,
-            "display_label": "Emotional Summary"
+            "_ux.display": true,
+            "_ux.display_label": "Emotional Summary"
           },
           "has_person": {
             "type": "boolean",
-            "display": true,
-            "highlight": true,
-            "highlight_color": "#7CFFB2",
-            "display_label": "Contains Person",
+            "_ux": {
+              "display": true,
+              "highlight": true,
+              "highlight_color": "#7CFFB2",
+              "display_label": "Contains Person"
+            },
             "description": "Indicates whether a person is visually present and emotionally relevant in the scene"
           },
           "ideas": {
             "type": "array",
-            "display": true,
-            "display_label": "Idea",
-            "render_as": "card-stack",
+            "_ux": {
+              "display": true,
+              "display_label": "Idea",
+              "render_as": "card-stack"
+            },
             "items": {
               "type": "object",
-              "render_as": "card",
-              "nudges": ["index-badge"],
-              "display": "visible",
-              "selectable": true,
+              "_ux": {
+                "render_as": "card",
+                "nudges": ["index-badge"],
+                "display": "visible",
+                "selectable": true
+              },
               "properties": {
                 "title": {
                   "type": "string",
-                  "display": true,
-                  "render_as": "card-title",
-                  "display_label": "Title"
+                  "_ux": {
+                    "display": true,
+                    "render_as": "card-title",
+                    "display_label": "Title"
+                  }
                 },
                 "idea_quick_summary": {
                   "type": "string",
-                  "display": true,
-                  "render_as": "card-subtitle",
-                  "display_label": "Summary",
-                  "highlight": true
+                  "_ux": {
+                    "display": true,
+                    "render_as": "card-subtitle",
+                    "display_label": "Summary",
+                    "highlight": true
+                  }
                 },
                 "visual_description": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Visual Description",
-                  "display_order": 1
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Visual Description",
+                    "display_order": 1
+                  }
                 },
                 "camera_framing": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Camera Framing",
-                  "display_order": 2
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Camera Framing",
+                    "display_order": 2
+                  }
                 },
                 "lighting_palette": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Lighting Palette",
-                  "display_order": 3
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Lighting Palette",
+                    "display_order": 3
+                  }
                 },
                 "motion_emphasis": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Motion Emphasis",
-                  "display_order": 4
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Motion Emphasis",
+                    "display_order": 4
+                  }
                 },
                 "idea_subject_framing": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Subject Framing",
-                  "highlight": true,
-                  "highlight_color": "#FFD93D"
+                  "_ux": {
+                    "display": true,
+                    "display_label": "Subject Framing",
+                    "highlight": true,
+                    "highlight_color": "#FFD93D"
+                  }
                 },
                 "emotional_summary": {
                   "type": "string",
-                  "display": true,
-                  "display_label": "Emotional Summary"
+                  "_ux.display": true,
+                  "_ux.display_label": "Emotional Summary"
                 },
                 "loopability": {
                   "type": "boolean",
-                  "display": false
+                  "_ux.display": false
                 }
               }
             }

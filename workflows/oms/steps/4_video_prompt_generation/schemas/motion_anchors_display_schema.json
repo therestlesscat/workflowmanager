@@ -1,70 +1,82 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "planned": {
       "type": "array",
-      "display": "visible",
-      "display_label": "Planned Animation",
-      "render_as": "content-panel",
+      "_ux": {
+        "display": "visible",
+        "display_label": "Planned Animation",
+        "render_as": "content-panel"
+      },
       "items": {
         "type": "object",
-        "display": "visible",
-        "render_as": "card",
-        "nudges": ["index-badge"],
-        "selectable": true,
+        "_ux": {
+          "display": "visible",
+          "render_as": "card",
+          "nudges": ["index-badge"],
+          "selectable": true
+        },
         "properties": {
           "element": {
             "type": "string",
-            "display": true,
-            "render_as": "card-title",
-            "display_label": "Element"
+            "_ux": {
+              "display": true,
+              "render_as": "card-title",
+              "display_label": "Element"
+            }
           },
           "motion": {
             "type": "string",
-            "display": true,
-            "display_label": "Motion"
+            "_ux.display": true,
+            "_ux.display_label": "Motion"
           },
           "speed": {
             "type": "string",
-            "display": true,
-            "display_label": "Speed"
+            "_ux.display": true,
+            "_ux.display_label": "Speed"
           },
           "location": {
             "type": "string",
-            "display": false
+            "_ux.display": false
           }
         }
       }
     },
     "detected": {
       "type": "array",
-      "display": "visible",
-      "display_label": "Detected Element",
-      "render_as": "content-panel",
+      "_ux": {
+        "display": "visible",
+        "display_label": "Detected Element",
+        "render_as": "content-panel"
+      },
       "items": {
         "type": "object",
-        "display": "visible",
-        "render_as": "card",
-        "nudges": ["index-badge"],
-        "selectable": true,
+        "_ux": {
+          "display": "visible",
+          "render_as": "card",
+          "nudges": ["index-badge"],
+          "selectable": true
+        },
         "properties": {
           "element": {
             "type": "string",
-            "display": true,
-            "display_label": "Element",
-            "render_as": "card-title",
-            "highlight": true
+            "_ux": {
+              "display": true,
+              "display_label": "Element",
+              "render_as": "card-title",
+              "highlight": true
+            }
           },
           "motion_type": {
             "type": "string",
-            "display": true,
-            "display_label": "Motion Type"
+            "_ux.display": true,
+            "_ux.display_label": "Motion Type"
           },
           "location": {
             "type": "string",
-            "display": true,
-            "display_label": "Location"
+            "_ux.display": true,
+            "_ux.display_label": "Location"
           }
         }
       }

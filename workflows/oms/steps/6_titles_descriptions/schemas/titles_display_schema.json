@@ -1,9 +1,9 @@
 {
   "type": "array",
-  "display": "visible",
+  "_ux.display": "visible",
   "items": {
     "type": "string",
-    "selectable": true,
-    "display": true
+    "_ux.selectable": true,
+    "_ux.display": true
   }
 }

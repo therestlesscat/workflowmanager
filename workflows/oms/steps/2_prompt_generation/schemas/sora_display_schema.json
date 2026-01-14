@@ -1,29 +1,35 @@
 {
   "type": "object",
-  "display": "passthrough",
+  "_ux.display": "passthrough",
   "properties": {
     "prompts": {
       "type": "object",
-      "display": "passthrough",
+      "_ux.display": "passthrough",
       "properties": {
         "sora": {
           "type": "object",
-          "display": "visible",
-          "render_as": "card",
-          "nudges": ["index-badge"],
-          "display_label": "Sora",
+          "_ux": {
+            "display": "visible",
+            "render_as": "card",
+            "nudges": ["index-badge"],
+            "display_label": "Sora"
+          },
           "properties": {
             "sora_1": {
               "type": "string",
-              "display": true,
-              "render_as": "content-panel",
-              "display_label": "Sora 1.0"
+              "_ux": {
+                "display": true,
+                "render_as": "content-panel",
+                "display_label": "Sora 1.0"
+              }
             },
             "sora_2": {
               "type": "string",
-              "display": true,
-              "render_as": "content-panel",
-              "display_label": "Sora 2.0"
+              "_ux": {
+                "display": true,
+                "render_as": "content-panel",
+                "display_label": "Sora 2.0"
+              }
             }
           }
         }
