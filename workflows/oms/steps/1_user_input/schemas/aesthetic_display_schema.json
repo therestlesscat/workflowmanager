@@ -79,6 +79,7 @@
             "items": {
               "type": "object",
               "render_as": "card",
+              "nudges": ["index-badge"],
               "display": "visible",
               "selectable": true,
               "properties": {

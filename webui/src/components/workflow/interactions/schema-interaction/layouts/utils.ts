@@ -104,6 +104,17 @@ export function getAttr(child: ReactElement, attr: string): string | undefined {
 }
 
 /**
+ * Check if a child element has a specific nudge.
+ *
+ * @example
+ * if (hasNudge(child, "copy")) { ... }
+ */
+export function hasNudge(child: ReactElement, nudge: string): boolean {
+  const nudges = getAttr(child, "data-nudges");
+  return nudges?.split(",").includes(nudge) ?? false;
+}
+
+/**
  * Extract numeric index from path if the last segment is a number.
  * Used to display item numbers in cards/sections.
  *

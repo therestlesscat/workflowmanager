@@ -2,6 +2,7 @@
   "type": "object",
   "display": "visible",
   "render_as": "card",
+  "nudges": ["index-badge"],
   "properties": {
     "track_title": {
       "type": "string",

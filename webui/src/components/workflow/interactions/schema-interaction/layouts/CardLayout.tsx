@@ -75,6 +75,7 @@ export const CardLayout: React.FC<LayoutProps> = ({ schema, path, data, children
 
   // Index from path (for numbered cards in array)
   const index = getIndexFromPath(path);
+  const showIndexBadge = schema.nudges?.includes("index-badge");
 
   const hasTitle = titles.length > 0;
 
@@ -102,15 +103,15 @@ export const CardLayout: React.FC<LayoutProps> = ({ schema, path, data, children
       style={
         isSelectable && borderColor
           ? {
-              border: `${selected ? "2px" : "1px"} solid ${selected ? borderColor : `${borderColor}40`}`,
-              borderLeft: `${selected ? "5px" : "3px"} solid ${borderColor}`,
-            }
+            border: `${selected ? "2px" : "1px"} solid ${selected ? borderColor : `${borderColor}40`}`,
+            borderLeft: `${selected ? "5px" : "3px"} solid ${borderColor}`,
+          }
           : undefined
       }
     >
       <div className="p-5">
         {/* Index badge */}
-        {index !== undefined && (
+        {showIndexBadge && index !== undefined && (
           <div className="absolute -left-3 -top-3 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-sm z-10">
             {index + 1}
           </div>

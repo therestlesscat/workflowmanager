@@ -10,6 +10,7 @@
           "type": "object",
           "display": "visible",
           "render_as": "card",
+          "nudges": ["index-badge"],
           "display_label": "Motion 2.0",
           "properties": {
             "prompt_a": {

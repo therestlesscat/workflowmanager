@@ -10,6 +10,7 @@
           "type": "object",
           "display": "visible",
           "render_as": "card",
+          "nudges": ["index-badge"],
           "display_label": "Stable Diffusion",
           "properties": {
             "prompt_a": {

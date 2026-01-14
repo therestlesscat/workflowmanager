@@ -146,6 +146,7 @@ export function ObjectSchemaRenderer({
         data-description={itemSchema.description}
         data-display-order={itemSchema.display_order}
         data-selectable={itemSchema.selectable ? "true" : undefined}
+        data-nudges={itemSchema.nudges?.length ? itemSchema.nudges.join(",") : undefined}
       >
         <SchemaRenderer
           data={value}

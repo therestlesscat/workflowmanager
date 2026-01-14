@@ -87,7 +87,7 @@ export function isRoleType(value: string | undefined): value is RoleType {
 }
 
 /** UI enhancement nudges applied to rendered values */
-export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download";
+export type Nudge = "copy" | "swatch" | "external-link" | "preview" | "download" | "index-badge";
 
 /**
  * Computed field definition - virtual fields derived from other properties.

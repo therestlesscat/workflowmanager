@@ -11,6 +11,7 @@
         "type": "object",
         "display": "visible",
         "render_as": "card",
+        "nudges": ["index-badge"],
         "selectable": true,
         "properties": {
           "element": {
@@ -45,6 +46,7 @@
         "type": "object",
         "display": "visible",
         "render_as": "card",
+        "nudges": ["index-badge"],
         "selectable": true,
         "properties": {
           "element": {
