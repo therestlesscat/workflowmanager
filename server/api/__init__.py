@@ -5,7 +5,7 @@ Stateless workflow processor with MongoDB event store.
 
 Components:
 - Database: MongoDB event store (from db module)
-- WorkflowProcessor: Stateless workflow execution
+- WorkflowProcessor: Stateless workflow execution (from workflow module)
 - app: FastAPI routes
 - cli_client: Command-line client
 
@@ -19,27 +19,6 @@ Usage:
     # Run CLI client (HTTP mode)
     python -m api.cli_client --project /path/to/project --workflow /path/to/workflow.json --api-url http://localhost:8000
 """
-
-from db import Database, DbEventType
-from .workflow_processor import WorkflowProcessor
-from .models import (
-    WorkflowStatus,
-    WorkflowResponse,
-    WorkflowProgress,
-    ApiInteractionRequest,
-    InteractionResponseData,
-)
-
-__all__ = [
-    'Database',
-    'DbEventType',
-    'WorkflowProcessor',
-    'WorkflowStatus',
-    'WorkflowResponse',
-    'WorkflowProgress',
-    'ApiInteractionRequest',
-    'InteractionResponseData',
-]
 
 # Lazy import for app to avoid import errors when FastAPI not installed
 def get_app():

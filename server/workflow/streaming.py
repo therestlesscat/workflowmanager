@@ -2,7 +2,6 @@
 Workflow Streaming Support
 
 SSE streaming methods for workflow execution.
-Extracted from workflow_processor.py for maintainability.
 """
 
 import asyncio
@@ -12,17 +11,19 @@ import os
 import time
 from typing import Dict, Any, TYPE_CHECKING
 
-from .models import (
+from models import (
     WorkflowStatus,
     InteractionResponseData,
     SSEEvent,
     SSEEventType,
 )
 from db import DbEventType
-from .utils import sanitize_error_message
+from api.utils import sanitize_error_message
+
+from .helpers import get_workflow_def, rebuild_services
 
 if TYPE_CHECKING:
-    from .workflow_processor import WorkflowProcessor
+    from .processor import WorkflowProcessor
 
 # SSE intervals - configurable via environment variables
 PROGRESS_INTERVAL = float(os.environ.get("PROGRESS_INTERVAL", "0.1"))
@@ -45,7 +46,6 @@ class WorkflowStreamingMixin:
         Execute workflow with streaming events.
 
         Yields SSEEvent objects as execution progresses.
-        Checks cancel_event between operations to support cancellation.
         """
         workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
@@ -55,7 +55,6 @@ class WorkflowStreamingMixin:
         # Check for pending interaction first
         position = self.db.get_workflow_position(workflow_run_id)
         if position.get('pending_interaction'):
-            # Return the pending interaction
             last_interaction = self.db.get_latest_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.INTERACTION_REQUESTED
@@ -69,11 +68,11 @@ class WorkflowStreamingMixin:
                 return
 
         # Resume from current position
-        workflow_def = self._get_workflow_def(workflow)
+        workflow_def = get_workflow_def(workflow, self.db, self.logger)
         if workflow_def is None:
             yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
             return
-        services = self._rebuild_services(workflow, workflow_def)
+        services = rebuild_services(workflow, workflow_def, self.db, self.logger)
 
         # Yield started event
         yield SSEEvent(
@@ -104,12 +103,9 @@ class WorkflowStreamingMixin:
     ):
         """
         Process interaction response and stream execution events.
-
-        Combines respond + execute_stream into one operation.
         """
         self.logger.info(f"[SSE] respond_stream called with cancel_event={cancel_event}")
 
-        # Yield immediate progress to establish connection
         yield SSEEvent(
             type=SSEEventType.PROGRESS,
             data={"elapsed_ms": 0, "message": "Processing response..."}
@@ -121,12 +117,12 @@ class WorkflowStreamingMixin:
             return
 
         # Check for retry response
-        if self._is_retry_response(response):
+        if self.navigator.is_retry_response(response):
             async for event in self._handle_retry_stream(workflow_run_id, workflow, response):
                 yield event
             return
 
-        # Find the interaction request to get step_id and module_name
+        # Find interaction request
         interaction_request = self.db.events.find_one({
             "workflow_run_id": workflow_run_id,
             "event_type": DbEventType.INTERACTION_REQUESTED.value,
@@ -135,7 +131,7 @@ class WorkflowStreamingMixin:
         step_id = interaction_request.get("step_id") if interaction_request else None
         module_name = interaction_request.get("module_name") if interaction_request else None
 
-        # Store response event with step/module context
+        # Store response event
         self.db.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
@@ -149,11 +145,11 @@ class WorkflowStreamingMixin:
 
         # Get position and continue execution
         position = self.db.get_workflow_position(workflow_run_id)
-        workflow_def = self._get_workflow_def(workflow)
+        workflow_def = get_workflow_def(workflow, self.db, self.logger)
         if workflow_def is None:
             yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
             return
-        services = self._rebuild_services(workflow, workflow_def)
+        services = rebuild_services(workflow, workflow_def, self.db, self.logger)
         module_outputs = self.db.get_module_outputs(workflow_run_id)
 
         yield SSEEvent(
@@ -184,7 +180,7 @@ class WorkflowStreamingMixin:
         response: InteractionResponseData
     ):
         """Handle retry when user selects retry option - streaming version."""
-        result = self._handle_retry_from_response(workflow_run_id, workflow, response)
+        result = self.navigator.handle_retry_from_response(workflow_run_id, workflow, response)
 
         if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
             yield SSEEvent(
@@ -206,25 +202,19 @@ class WorkflowStreamingMixin:
         interaction_response: InteractionResponseData,
         cancel_event: asyncio.Event
     ):
-        """
-        Continue after interaction with streaming events.
-
-        Uses concurrent.futures to run sync code while allowing async yields.
-        """
+        """Continue after interaction with streaming events."""
         self.logger.info("[SSE STREAM] Starting _continue_after_interaction_stream")
         start_time = time.time()
 
-        # Yield initial progress
         yield SSEEvent(
             type=SSEEventType.PROGRESS,
             data={"elapsed_ms": 0, "message": "Starting execution..."}
         )
 
-        # Run sync execution in thread pool
         async for event in self._run_sync_with_progress(
             start_time=start_time,
             cancel_event=cancel_event,
-            sync_func=lambda: self._continue_after_interaction(
+            sync_func=lambda: self.interaction_handler.continue_after_interaction(
                 workflow_run_id=workflow_run_id,
                 workflow_def=workflow_def,
                 position=position,
@@ -244,25 +234,19 @@ class WorkflowStreamingMixin:
         services: Dict,
         cancel_event: asyncio.Event
     ):
-        """
-        Execute from current position with streaming events.
-
-        Uses concurrent.futures to run sync code while allowing async yields.
-        """
+        """Execute from current position with streaming events."""
         self.logger.info("[SSE STREAM] Starting _execute_from_position_stream")
         start_time = time.time()
 
-        # Yield initial progress
         yield SSEEvent(
             type=SSEEventType.PROGRESS,
             data={"elapsed_ms": 0, "message": "Starting execution..."}
         )
 
-        # Run sync execution in thread pool
         async for event in self._run_sync_with_progress(
             start_time=start_time,
             cancel_event=cancel_event,
-            sync_func=lambda: self._execute_from_position(
+            sync_func=lambda: self.executor.execute_from_position(
                 workflow_run_id=workflow_run_id,
                 workflow_def=workflow_def,
                 position=position,
@@ -278,23 +262,17 @@ class WorkflowStreamingMixin:
         cancel_event: asyncio.Event,
         sync_func
     ):
-        """
-        Run a sync function in executor while yielding progress events.
-
-        This is a common pattern extracted from the streaming methods.
-        """
+        """Run a sync function in executor while yielding progress events."""
         loop = asyncio.get_event_loop()
         executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 
         future = loop.run_in_executor(executor, sync_func)
 
-        # Poll for completion while yielding progress
         last_progress_time = time.time()
         progress_count = 0
 
         try:
             while not future.done():
-                # Check for cancellation
                 if cancel_event.is_set():
                     self.logger.info("[SSE STREAM] Cancellation requested")
                     future.cancel()
@@ -304,7 +282,6 @@ class WorkflowStreamingMixin:
                     )
                     return
 
-                # Yield progress event periodically
                 now = time.time()
                 if now - last_progress_time >= PROGRESS_INTERVAL:
                     progress_count += 1
@@ -317,12 +294,10 @@ class WorkflowStreamingMixin:
 
                 await asyncio.sleep(POLL_INTERVAL)
 
-            # Get result
             result = future.result()
             elapsed_ms = int((time.time() - start_time) * 1000)
             self.logger.info(f"[SSE STREAM] Complete, status={result.status}, elapsed={elapsed_ms}ms")
 
-            # Yield final result
             async for event in self._result_to_events(result):
                 yield event
 

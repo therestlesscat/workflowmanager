@@ -15,7 +15,7 @@ from sse_starlette.sse import EventSourceResponse
 from ..dependencies import get_db, get_current_user_id
 from ..stream_state import active_state_streams
 from ..utils import sanitize_error_message
-from ..models import SSEEventType
+from models import SSEEventType
 
 logger = logging.getLogger('workflow.api')
 

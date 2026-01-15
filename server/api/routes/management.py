@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Query, Depends
 from ..dependencies import get_db, get_processor, get_current_user_id
 from ..helpers import resolve_workflow_from_content, set_api_keys_from_config
 from ..workflow_diff import compute_workflow_diff
-from ..models import (
+from models import (
     ResumeWorkflowRequest,
     WorkflowResponse,
     WorkflowStatusResponse,

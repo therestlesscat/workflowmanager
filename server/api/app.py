@@ -33,7 +33,7 @@ from . import convertors  # noqa: F401
 from . import auth_routes
 from . import dependencies
 from db import Database
-from .workflow_processor import WorkflowProcessor
+from workflow import WorkflowProcessor
 from .contract_validation import validate_all_contracts
 from .stream_state import active_streams, active_state_streams
 from .routes import (
