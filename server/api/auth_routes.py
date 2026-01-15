@@ -125,7 +125,7 @@ async def login(
 
     # Store refresh token in database
     user_agent, ip_address = get_client_info(request)
-    db.store_refresh_token(
+    db.user_repo.store_refresh_token(
         token_id=token_id,
         user_id=user["user_id"],
         token_hash=hash_refresh_token(refresh_token),
@@ -160,7 +160,7 @@ async def logout(
     if refresh_token:
         try:
             payload = verify_refresh_token(refresh_token)
-            db.revoke_refresh_token(payload["token_id"])
+            db.user_repo.revoke_refresh_token(payload["token_id"])
         except HTTPException:
             # Token already invalid, just clear cookies
             pass
@@ -197,7 +197,7 @@ async def refresh_token(
         raise
 
     # Check if token exists in database and is not revoked
-    db_token = db.get_refresh_token(payload["token_id"])
+    db_token = db.user_repo.get_refresh_token(payload["token_id"])
     if not db_token:
         clear_auth_cookies(response)
         raise HTTPException(status_code=401, detail="Refresh token revoked or expired")
@@ -208,13 +208,13 @@ async def refresh_token(
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
     # Get user
-    user = db.get_user(payload["user_id"])
+    user = db.user_repo.get_user(payload["user_id"])
     if not user or not user.get("is_active", True):
         clear_auth_cookies(response)
         raise HTTPException(status_code=401, detail="User not found or disabled")
 
     # Revoke old refresh token
-    db.revoke_refresh_token(payload["token_id"])
+    db.user_repo.revoke_refresh_token(payload["token_id"])
 
     # Create new tokens
     access_token = create_access_token(user["user_id"], user["email"])
@@ -222,7 +222,7 @@ async def refresh_token(
 
     # Store new refresh token
     user_agent, ip_address = get_client_info(request)
-    db.store_refresh_token(
+    db.user_repo.store_refresh_token(
         token_id=token_id,
         user_id=user["user_id"],
         token_hash=hash_refresh_token(new_refresh_token),
@@ -257,7 +257,7 @@ async def get_current_user(request: Request):
         raise
 
     # Get user from database
-    user = db.get_user(payload["user_id"])
+    user = db.user_repo.get_user(payload["user_id"])
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 
@@ -290,7 +290,7 @@ async def logout_all_sessions(
         raise
 
     # Revoke all refresh tokens for this user
-    count = db.revoke_all_user_refresh_tokens(payload["user_id"])
+    count = db.user_repo.revoke_all_user_refresh_tokens(payload["user_id"])
 
     # Clear cookies
     clear_auth_cookies(response)

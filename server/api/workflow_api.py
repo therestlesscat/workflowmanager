@@ -217,7 +217,7 @@ async def get_current_user_id(
 
     # Option 2: Check for X-Access-Key header (CLI/API)
     if x_access_key:
-        user = db.get_user_by_access_key(x_access_key)
+        user = db.user_repo.get_user_by_access_key(x_access_key)
         if user:
             return user["user_id"]
 

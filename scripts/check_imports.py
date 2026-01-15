@@ -56,6 +56,12 @@ def check_import(filepath: str, project_root: str) -> str | None:
     if project_root not in sys.path:
         sys.path.insert(0, project_root)
 
+    # Also add server/ to path (matches server.py behavior)
+    # This allows imports like 'from api.xxx' and 'from repositories.xxx'
+    server_path = os.path.join(project_root, "server")
+    if server_path not in sys.path:
+        sys.path.insert(0, server_path)
+
     # Generate module name from path
     rel_path = os.path.relpath(filepath, project_root)
     module_name = rel_path.replace(os.sep, '.').replace('.py', '')
