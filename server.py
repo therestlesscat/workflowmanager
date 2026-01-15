@@ -284,7 +284,7 @@ Examples:
     print()
 
     # Import and run the FastAPI app
-    from api.workflow_api import app
+    from api.app import app
 
     log_level = "debug" if args.verbose else "info"
     uvicorn.run(

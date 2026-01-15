@@ -41,11 +41,7 @@ __all__ = [
     'InteractionResponseData',
 ]
 
-# Lazy import for app and router to avoid import errors when FastAPI not installed
+# Lazy import for app to avoid import errors when FastAPI not installed
 def get_app():
-    from .workflow_api import app
+    from .app import app
     return app
-
-def get_router():
-    from .workflow_api import router
-    return router
