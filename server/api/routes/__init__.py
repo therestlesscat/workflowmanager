@@ -10,8 +10,10 @@ from .state import router as state_router
 from .management import router as management_router
 from .files import router as files_router
 from .listing import router as listing_router
+from . import auth
 
 __all__ = [
+    "auth",
     "execution_router",
     "streaming_router",
     "state_router",

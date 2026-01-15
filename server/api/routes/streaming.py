@@ -8,12 +8,25 @@ import json
 import asyncio
 import threading
 import logging
+from typing import Dict
 from fastapi import APIRouter, HTTPException, Query, Depends
 from sse_starlette.sse import EventSourceResponse
 
 from ..dependencies import get_db, get_processor, get_current_user_id
-from ..stream_state import active_streams, active_state_streams
-from ..utils import sanitize_error_message
+from utils import sanitize_error_message
+
+# =============================================================================
+# Shared Stream State
+# =============================================================================
+
+# Active workflow execution streams - for cancellation support
+# Maps workflow_run_id -> threading.Event (set when cancelled)
+# Using threading.Event because cancellation signal crosses from async to sync threads
+active_streams: Dict[str, threading.Event] = {}
+
+# Active state streams - for state polling cancellation
+# Maps stream_key -> {last_state_hash, cancel_event}
+active_state_streams: Dict[str, Dict] = {}
 from models import RespondRequest, SSEEventType
 
 logger = logging.getLogger('workflow.api')

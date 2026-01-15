@@ -18,9 +18,9 @@ from models import (
     SSEEventType,
 )
 from db import DbEventType
-from api.utils import sanitize_error_message
+from utils import sanitize_error_message
 
-from .helpers import get_workflow_def, rebuild_services
+from .workflow_utils import get_workflow_def, rebuild_services
 
 if TYPE_CHECKING:
     from .processor import WorkflowProcessor

@@ -22,7 +22,7 @@ from .executor import WorkflowExecutor
 from .interaction import InteractionHandler
 from .navigation import NavigationHandler
 from .streaming import WorkflowStreamingMixin
-from .helpers import (
+from .workflow_utils import (
     convert_interaction_request,
     build_progress,
     rebuild_services,

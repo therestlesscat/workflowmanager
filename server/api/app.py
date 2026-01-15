@@ -30,12 +30,12 @@ from fastapi.middleware.cors import CORSMiddleware
 # Import convertors first - must be done before route imports that use custom convertors
 from . import convertors  # noqa: F401
 
-from . import auth_routes
 from . import dependencies
+from .routes import auth
 from db import Database
 from workflow import WorkflowProcessor
 from .contract_validation import validate_all_contracts
-from .stream_state import active_streams, active_state_streams
+from .routes.streaming import active_streams, active_state_streams
 from .routes import (
     execution_router,
     streaming_router,
@@ -102,7 +102,7 @@ async def startup():
     dependencies.set_processor(processor)
 
     # Set database for auth routes
-    auth_routes.set_database(db)
+    auth.set_database(db)
 
 
 @app.on_event("shutdown")
@@ -145,7 +145,7 @@ app.include_router(state_router)
 app.include_router(management_router)
 app.include_router(files_router)
 app.include_router(listing_router)
-app.include_router(auth_routes.router)
+app.include_router(auth.router)
 
 
 # =============================================================================
@@ -160,7 +160,7 @@ async def get_ignore_patterns():
     These patterns are used to exclude files from zip archives and hashing.
     Returns default patterns if none are configured in the database.
     """
-    from .workflow_diff import DEFAULT_IGNORE_PATTERNS
+    from .workflow_diff_utils import DEFAULT_IGNORE_PATTERNS
 
     config = db.get_config("workflow.patterns", "ignore_patterns") if db else None
 

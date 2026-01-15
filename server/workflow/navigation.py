@@ -14,7 +14,7 @@ from models import (
     InteractionResponseData,
 )
 
-from .helpers import find_module_in_workflow, get_workflow_def, rebuild_services
+from .workflow_utils import find_module_in_workflow, get_workflow_def, rebuild_services
 
 
 class NavigationHandler:

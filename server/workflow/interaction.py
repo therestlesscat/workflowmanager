@@ -16,13 +16,11 @@ from models import (
     WorkflowResponse,
     InteractionResponseData,
 )
-from api.workflow_context import WorkflowExecutionContext, StateProxy
-from api.utils import sanitize_error_message
+from .workflow_context import WorkflowExecutionContext, StateProxy
+from utils import sanitize_error_message, get_nested_value
 from engine.module_registry import ModuleRegistry
 from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
 from engine.module_interface import InteractionResponse as EngineInteractionResponse
-
-from .helpers import get_nested_value
 
 
 class InteractionHandler:

@@ -17,18 +17,6 @@ from models import (
 from engine.module_interface import InteractionRequest as EngineInteractionRequest
 
 
-def get_nested_value(obj: Dict, path: str) -> Any:
-    """Get value from nested dict using dot notation"""
-    keys = path.split('.')
-    value = obj
-    for key in keys:
-        if isinstance(value, dict):
-            value = value.get(key)
-        else:
-            return None
-    return value
-
-
 def find_module_in_workflow(
     workflow_def: Dict,
     module_name: str
