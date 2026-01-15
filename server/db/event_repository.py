@@ -7,7 +7,6 @@ Handles:
 - Branch-aware event retrieval
 """
 
-import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Union
 
@@ -16,25 +15,7 @@ from pymongo.database import Database
 from pymongo.collection import Collection
 
 from .base import BaseRepository
-
-# Try Python's uuid.uuid7() first (3.14+), fall back to uuid6 package
-if hasattr(uuid, "uuid7"):
-    _uuid7_func = uuid.uuid7
-else:
-    import uuid6
-    _uuid7_func = uuid6.uuid7
-
-
-def uuid7_str() -> str:
-    """
-    Generate a UUID v7 string (time-sortable UUID).
-
-    Uses Python's uuid.uuid7() if available (3.14+),
-    otherwise falls back to the uuid6 package.
-
-    Returns a 32-character hex string (no hyphens).
-    """
-    return _uuid7_func().hex
+from utils import uuid7_str
 
 
 class EventRepository(BaseRepository):

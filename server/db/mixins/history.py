@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Dict, Any, List, Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .database_provider import DatabaseProvider
+    from db import Database
 
 
 class DatabaseHistoryMixin:
@@ -22,7 +22,7 @@ class DatabaseHistoryMixin:
     # =========================================================================
 
     def get_or_create_workflow_template(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_name: str,
         user_id: str
     ) -> str:
@@ -58,7 +58,7 @@ class DatabaseHistoryMixin:
         return template_id
 
     def get_workflow_template_by_name(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_name: str,
         user_id: str
     ) -> Optional[Dict[str, Any]]:
@@ -68,7 +68,7 @@ class DatabaseHistoryMixin:
             "workflow_template_name": workflow_template_name
         })
 
-    def get_workflow_template_by_id(self: "DatabaseProvider", template_id: str) -> Optional[Dict[str, Any]]:
+    def get_workflow_template_by_id(self: "Database", template_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow template by ID."""
         return self.workflow_templates.find_one({"workflow_template_id": template_id})
 
@@ -77,7 +77,7 @@ class DatabaseHistoryMixin:
     # =========================================================================
 
     def get_or_create_workflow_version(
-        self: "DatabaseProvider",
+        self: "Database",
         content_hash: str,
         source_type: str,
         resolved_workflow: Dict[str, Any],
@@ -100,7 +100,7 @@ class DatabaseHistoryMixin:
         Returns:
             Tuple of (workflow_version_id, workflow_template_id, is_new)
         """
-        from .database_provider import uuid7_str
+        from utils import uuid7_str
 
         # Ensure template exists for this user
         template_id = self.get_or_create_workflow_template(workflow_template_name, user_id)
@@ -128,15 +128,15 @@ class DatabaseHistoryMixin:
         })
         return version_id, template_id, True
 
-    def get_workflow_version_by_hash(self: "DatabaseProvider", content_hash: str) -> Optional[Dict[str, Any]]:
+    def get_workflow_version_by_hash(self: "Database", content_hash: str) -> Optional[Dict[str, Any]]:
         """Get workflow version by content hash."""
         return self.workflow_versions.find_one({"content_hash": content_hash})
 
-    def get_workflow_version_by_id(self: "DatabaseProvider", version_id: str) -> Optional[Dict[str, Any]]:
+    def get_workflow_version_by_id(self: "Database", version_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow version by ID."""
         return self.workflow_versions.find_one({"workflow_version_id": version_id})
 
-    def get_resolved_workflow(self: "DatabaseProvider", version_id: str) -> Optional[Dict[str, Any]]:
+    def get_resolved_workflow(self: "Database", version_id: str) -> Optional[Dict[str, Any]]:
         """Get the resolved workflow JSON for a version."""
         version = self.get_workflow_version_by_id(version_id)
         if version:
@@ -144,7 +144,7 @@ class DatabaseHistoryMixin:
         return None
 
     def get_latest_workflow_version(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_name: str,
         user_id: str
     ) -> Optional[Dict[str, Any]]:
@@ -163,7 +163,7 @@ class DatabaseHistoryMixin:
         return self.get_latest_source_version(workflow_template_name, user_id)
 
     def get_latest_source_version(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_name: str,
         user_id: str
     ) -> Optional[Dict[str, Any]]:
@@ -201,7 +201,7 @@ class DatabaseHistoryMixin:
         return version
 
     def get_source_versions_for_template(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_id: str,
         limit: int = 20
     ) -> List[Dict[str, Any]]:
@@ -235,7 +235,7 @@ class DatabaseHistoryMixin:
         return versions
 
     def get_raw_versions_for_template(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_id: str,
         limit: int = 20
     ) -> List[Dict[str, Any]]:
@@ -250,7 +250,7 @@ class DatabaseHistoryMixin:
     # Option Usage History (normalized - one record per option)
     # =========================================================================
 
-    def get_option_usage(self: "DatabaseProvider", workflow_template_name: str, step_id: str, module_name: str, user_id: str) -> Dict[str, str]:
+    def get_option_usage(self: "Database", workflow_template_name: str, step_id: str, module_name: str, user_id: str) -> Dict[str, str]:
         """
         Get option usage history for a specific step/module.
 
@@ -309,7 +309,7 @@ class DatabaseHistoryMixin:
         return result
 
     def update_option_usage(
-        self: "DatabaseProvider",
+        self: "Database",
         workflow_template_name: str,
         step_id: str,
         module_name: str,
@@ -351,7 +351,7 @@ class DatabaseHistoryMixin:
             upsert=True
         )
 
-    def get_all_option_usage(self: "DatabaseProvider", workflow_template_name: str, user_id: str) -> Dict[str, Dict[str, Dict[str, str]]]:
+    def get_all_option_usage(self: "Database", workflow_template_name: str, user_id: str) -> Dict[str, Dict[str, Dict[str, str]]]:
         """
         Get all option usage history for a workflow.
 

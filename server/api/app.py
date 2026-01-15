@@ -32,7 +32,7 @@ from . import convertors  # noqa: F401
 
 from . import auth_routes
 from . import dependencies
-from .database_provider import DatabaseProvider
+from db import Database
 from .workflow_processor import WorkflowProcessor
 from .contract_validation import validate_all_contracts
 from .stream_state import active_streams, active_state_streams
@@ -94,7 +94,7 @@ async def startup():
     mongo_uri = os.environ.get("MONGODB_URI", "mongodb://localhost:27017")
     db_name = os.environ.get("MONGODB_DATABASE", "workflow_db")
 
-    db = DatabaseProvider(connection_string=mongo_uri, database_name=db_name)
+    db = Database(connection_string=mongo_uri, database_name=db_name)
     processor = WorkflowProcessor(db)
 
     # Set database and processor for dependencies module

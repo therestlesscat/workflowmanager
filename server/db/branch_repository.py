@@ -15,19 +15,7 @@ from pymongo.database import Database
 from pymongo.collection import Collection
 
 from .base import BaseRepository
-
-# Import uuid7 helper
-import uuid
-if hasattr(uuid, "uuid7"):
-    _uuid7_func = uuid.uuid7
-else:
-    import uuid6
-    _uuid7_func = uuid6.uuid7
-
-
-def uuid7_str() -> str:
-    """Generate a UUID v7 string (time-sortable UUID)."""
-    return _uuid7_func().hex
+from utils import uuid7_str
 
 
 logger = logging.getLogger(__name__)

@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional, List, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .database_provider import DatabaseProvider
+    from db import Database
 
 
 class DatabaseConfigMixin:
@@ -28,7 +28,7 @@ class DatabaseConfigMixin:
     """
 
     def get_config(
-        self: "DatabaseProvider",
+        self: "Database",
         config_type: str,
         name: str
     ) -> Optional[Dict[str, Any]]:
@@ -52,7 +52,7 @@ class DatabaseConfigMixin:
         return None
 
     def set_config(
-        self: "DatabaseProvider",
+        self: "Database",
         config_type: str,
         name: str,
         value: Dict[str, Any]
@@ -85,7 +85,7 @@ class DatabaseConfigMixin:
         )
 
     def delete_config(
-        self: "DatabaseProvider",
+        self: "Database",
         config_type: str,
         name: str
     ) -> bool:
@@ -106,7 +106,7 @@ class DatabaseConfigMixin:
         return result.deleted_count > 0
 
     def list_configs(
-        self: "DatabaseProvider",
+        self: "Database",
         config_type: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """
@@ -128,7 +128,7 @@ class DatabaseConfigMixin:
         ))
 
     def get_configs_by_type(
-        self: "DatabaseProvider",
+        self: "Database",
         config_type: str
     ) -> Dict[str, Dict[str, Any]]:
         """
@@ -167,17 +167,17 @@ class DatabaseConfigMixin:
     # Convenience methods for db.query module
     # =========================================================================
 
-    def get_query_schema(self: "DatabaseProvider") -> Optional[Dict[str, Any]]:
+    def get_query_schema(self: "Database") -> Optional[Dict[str, Any]]:
         """Get the global query schema config."""
         return self.get_config("db.query", "query_schema")
 
     def get_table_schema(
-        self: "DatabaseProvider",
+        self: "Database",
         table_name: str
     ) -> Optional[Dict[str, Any]]:
         """Get a table schema config by table name."""
         return self.get_config("db.table_schema", table_name)
 
-    def get_all_table_schemas(self: "DatabaseProvider") -> Dict[str, Dict[str, Any]]:
+    def get_all_table_schemas(self: "Database") -> Dict[str, Dict[str, Any]]:
         """Get all table schemas as a dict keyed by table name."""
         return self.get_configs_by_type("db.table_schema")

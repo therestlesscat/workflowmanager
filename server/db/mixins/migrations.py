@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Dict, Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .database_provider import DatabaseProvider
+    from db import Database
 
 
 class DatabaseMigrationsMixin:
@@ -17,7 +17,7 @@ class DatabaseMigrationsMixin:
     Mixin providing migration utilities for database schema updates.
     """
 
-    def ensure_workflow_has_branch(self: "DatabaseProvider", workflow_run_id: str) -> str:
+    def ensure_workflow_has_branch(self: "Database", workflow_run_id: str) -> str:
         """
         Ensure a workflow has a branch. Creates a root branch if missing.
 
@@ -30,7 +30,7 @@ class DatabaseMigrationsMixin:
         Returns:
             Current branch ID (created if needed)
         """
-        from .database_provider import uuid7_str
+        from utils import uuid7_str
         import logging
         logger = logging.getLogger(__name__)
 
@@ -86,7 +86,7 @@ class DatabaseMigrationsMixin:
         logger.info(f"[MIGRATION] Created root branch {branch_id} for workflow {workflow_run_id}")
         return branch_id
 
-    def _migrate_branch_to_lineage(self: "DatabaseProvider", branch: Dict[str, Any]) -> None:
+    def _migrate_branch_to_lineage(self: "Database", branch: Dict[str, Any]) -> None:
         """
         Migrate a single branch from old format (parent_branch_id/parent_event_id)
         to new format (lineage array).
@@ -134,7 +134,7 @@ class DatabaseMigrationsMixin:
 
         logger.info(f"[MIGRATION] Added lineage to branch {branch_id} ({len(lineage)} entries)")
 
-    def migrate_all_branches_to_lineage(self: "DatabaseProvider") -> Dict[str, Any]:
+    def migrate_all_branches_to_lineage(self: "Database") -> Dict[str, Any]:
         """
         Migrate all existing branches to include lineage array.
 
@@ -172,7 +172,7 @@ class DatabaseMigrationsMixin:
         logger.info(f"[MIGRATION] Branch lineage migration complete: {stats}")
         return stats
 
-    def migrate_all_workflows_to_branches(self: "DatabaseProvider") -> Dict[str, Any]:
+    def migrate_all_workflows_to_branches(self: "Database") -> Dict[str, Any]:
         """
         Migrate all workflows to branch-based architecture.
 

@@ -7,7 +7,7 @@ Contains context classes used by workflow processor and modules.
 import logging
 from typing import Dict, Any, Optional
 
-from .database_provider import DatabaseProvider
+from db import Database
 
 
 class StateProxy:
@@ -100,7 +100,7 @@ class WorkflowExecutionContext:
     def __init__(
         self,
         workflow_run_id: str,
-        db: DatabaseProvider,
+        db: Database,
         module_outputs: Dict[str, Any],
         services: Dict[str, Any],
         config: Dict[str, Any],

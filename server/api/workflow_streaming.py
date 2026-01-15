@@ -18,7 +18,7 @@ from .models import (
     SSEEvent,
     SSEEventType,
 )
-from .database_provider import DbEventType
+from db import DbEventType
 from .utils import sanitize_error_message
 
 if TYPE_CHECKING:

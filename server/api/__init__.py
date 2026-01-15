@@ -4,14 +4,14 @@ Workflow REST API
 Stateless workflow processor with MongoDB event store.
 
 Components:
-- DatabaseProvider: MongoDB event store
+- Database: MongoDB event store (from db module)
 - WorkflowProcessor: Stateless workflow execution
-- workflow_api: FastAPI routes
+- app: FastAPI routes
 - cli_client: Command-line client
 
 Usage:
     # Run API server
-    python -m api.workflow_api
+    python -m api.app
 
     # Run CLI client (direct mode)
     python -m api.cli_client --project /path/to/project --workflow /path/to/workflow.json
@@ -20,7 +20,7 @@ Usage:
     python -m api.cli_client --project /path/to/project --workflow /path/to/workflow.json --api-url http://localhost:8000
 """
 
-from .database_provider import DatabaseProvider, DbEventType
+from db import Database, DbEventType
 from .workflow_processor import WorkflowProcessor
 from .models import (
     WorkflowStatus,
@@ -31,7 +31,7 @@ from .models import (
 )
 
 __all__ = [
-    'DatabaseProvider',
+    'Database',
     'DbEventType',
     'WorkflowProcessor',
     'WorkflowStatus',

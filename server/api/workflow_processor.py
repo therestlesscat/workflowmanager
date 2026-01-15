@@ -19,7 +19,7 @@ import asyncio
 from datetime import datetime
 from typing import Dict, Any, Optional, List, Tuple, Union
 
-from .database_provider import DatabaseProvider, DbEventType
+from db import Database, DbEventType
 from .models import (
     WorkflowStatus,
     WorkflowResponse,
@@ -68,7 +68,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
     SSE streaming methods are provided by WorkflowStreamingMixin.
     """
 
-    def __init__(self, db: DatabaseProvider):
+    def __init__(self, db: Database):
         self.db = db
         self.registry = ModuleRegistry()
         self.registry.discover_modules()
