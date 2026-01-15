@@ -47,7 +47,7 @@ class WorkflowStreamingMixin:
         Yields SSEEvent objects as execution progresses.
         Checks cancel_event between operations to support cancellation.
         """
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
             return
@@ -115,7 +115,7 @@ class WorkflowStreamingMixin:
             data={"elapsed_ms": 0, "message": "Processing response..."}
         )
 
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             yield SSEEvent(type=SSEEventType.ERROR, data={"message": "Workflow not found"})
             return

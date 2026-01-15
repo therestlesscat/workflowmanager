@@ -199,7 +199,7 @@ class APICallLogger:
             branch_id = getattr(context, 'branch_id', None)
 
             # Store main request document
-            context.db.store_workflow_file(
+            context.db.file_repo.store_workflow_file(
                 workflow_run_id=workflow_run_id,
                 category="api_calls",
                 group_id=group_id,
@@ -217,7 +217,7 @@ class APICallLogger:
 
             # Save schema if provided and enabled
             if output_schema and self.save_schema:
-                context.db.store_workflow_file(
+                context.db.file_repo.store_workflow_file(
                     workflow_run_id=workflow_run_id,
                     category="api_calls",
                     group_id=group_id,
@@ -234,7 +234,7 @@ class APICallLogger:
 
             # Save metadata
             if call_metadata:
-                context.db.store_workflow_file(
+                context.db.file_repo.store_workflow_file(
                     workflow_run_id=workflow_run_id,
                     category="api_calls",
                     group_id=group_id,
@@ -321,7 +321,7 @@ class APICallLogger:
             branch_id = getattr(ctx, 'branch_id', None)
 
             # Store response document
-            ctx.db.store_workflow_file(
+            ctx.db.file_repo.store_workflow_file(
                 workflow_run_id=workflow_run_id,
                 category="api_calls",
                 group_id=group_id,
@@ -385,7 +385,7 @@ class APICallLogger:
                 branch_id = getattr(context, 'branch_id', None)
 
                 # Store content as separate document
-                context.db.store_workflow_file(
+                context.db.file_repo.store_workflow_file(
                     workflow_run_id=workflow_run_id,
                     category="api_calls",
                     group_id=group_id,

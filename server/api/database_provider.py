@@ -24,6 +24,9 @@ from .database_config import DatabaseConfigMixin
 # Import repositories (server/ is in sys.path, so use direct import)
 from repositories.user_repository import UserRepository
 from repositories.event_repository import EventRepository
+from repositories.workflow_repository import WorkflowRepository
+from repositories.branch_repository import BranchRepository
+from repositories.file_repository import FileRepository
 
 # Try Python's uuid.uuid7() first (3.14+), fall back to uuid6 package
 if hasattr(uuid, "uuid7"):
@@ -135,6 +138,9 @@ class DatabaseProvider(
         # Initialize repositories
         self.user_repo = UserRepository(self.db)
         self.event_repo = EventRepository(self.db)
+        self.workflow_repo = WorkflowRepository(self.db)
+        self.branch_repo = BranchRepository(self.db)
+        self.file_repo = FileRepository(self.db)
 
         # User management (expose collection references for direct access if needed)
         self.users: Collection = self.db.users
@@ -284,10 +290,6 @@ class DatabaseProvider(
 
         return workflow_run_id, True
 
-    def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
-        """Get workflow metadata by ID"""
-        return self.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
-
     def add_version_history_entry(
         self,
         workflow_run_id: str,
@@ -335,76 +337,6 @@ class DatabaseProvider(
             "workflow_version_requirements": workflow_version_requirements,
             "created_at": datetime.utcnow()
         })
-
-    def workflow_run_exists(
-        self, user_id: str, workflow_run_id: str
-    ) -> Tuple[bool, bool]:
-        """
-        Check if workflow run exists and if user owns it.
-
-        Returns:
-            Tuple of (user_owns_workflow, workflow_exists)
-            - (True, True): Workflow exists and user owns it
-            - (False, True): Workflow exists but user doesn't own it
-            - (False, False): Workflow doesn't exist
-        """
-        workflow = self.workflow_runs.find_one(
-            {"workflow_run_id": workflow_run_id},
-            {"user_id": 1},  # Only fetch user_id field
-        )
-        if not workflow:
-            return (False, False)
-        return (workflow.get("user_id") == user_id, True)
-
-    def get_workflow_by_project(
-        self, user_id: str, project_name: str, workflow_template_name: str
-    ) -> Optional[Dict[str, Any]]:
-        """Get active workflow for user + project + template"""
-        return self.workflow_runs.find_one(
-            {
-                "user_id": user_id,
-                "project_name": project_name,
-                "workflow_template_name": workflow_template_name,
-                "status": {"$nin": ["completed", "error"]},
-            }
-        )
-
-    def update_workflow_status(
-        self,
-        workflow_run_id: str,
-        status: str,
-        current_step: str = None,
-        current_step_name: str = None,
-        current_module: str = None,
-    ):
-        """Update workflow status"""
-        import logging
-
-        logger = logging.getLogger(__name__)
-
-        update = {"status": status, "updated_at": datetime.utcnow()}
-        if current_step:
-            update["current_step"] = current_step
-        if current_step_name:
-            update["current_step_name"] = current_step_name
-        if current_module:
-            update["current_module"] = current_module
-
-        # Set completed_at timestamp only when workflow completes successfully
-        if status == "completed":
-            update["completed_at"] = datetime.utcnow()
-
-        logger.info(
-            f"[DB] update_workflow_status: workflow={workflow_run_id}, status={status}, update={update}"
-        )
-
-        result = self.workflow_runs.update_one(
-            {"workflow_run_id": workflow_run_id}, {"$set": update}
-        )
-
-        logger.info(
-            f"[DB] update_workflow_status result: matched={result.matched_count}, modified={result.modified_count}"
-        )
 
     # =========================================================================
     # Event Storage
@@ -1356,215 +1288,6 @@ class DatabaseProvider(
                 results.append(status_display)
 
         return results
-
-    # =========================================================================
-    # Workflow Files (stores ws/ folder files in MongoDB)
-    # =========================================================================
-
-    def store_workflow_file(
-        self,
-        workflow_run_id: str,
-        category: str,
-        group_id: Optional[str],
-        filename: str,
-        content: Any,
-        content_type: str = "text",
-        metadata: Dict[str, Any] = None,
-        branch_id: str = None,
-    ) -> str:
-        """
-        Store a file in the workflow_files collection.
-
-        Args:
-            workflow_run_id: The workflow run this file belongs to
-            category: File category ("api_calls", "outputs", "root")
-            group_id: Group identifier (e.g., API call directory name)
-            filename: Original filename
-            content: File content (string for text, dict for json)
-            content_type: "json" or "text"
-            metadata: Additional metadata (step_id, provider, file_role, etc.)
-            branch_id: Branch ID for file isolation (prevents overwrites on retry/jump)
-
-        Returns:
-            file_id of the stored file
-        """
-        file_id = f"wff_{uuid7_str()}"
-
-        doc = {
-            "file_id": file_id,
-            "workflow_run_id": workflow_run_id,
-            "branch_id": branch_id,  # For file isolation across branches
-            "category": category,
-            "group_id": group_id,
-            "filename": filename,
-            "content_type": content_type,
-            "content": content,
-            "metadata": metadata or {},
-            "created_at": datetime.utcnow(),
-        }
-
-        self.workflow_files.insert_one(doc)
-        return file_id
-
-    def get_workflow_files(
-        self,
-        workflow_run_id: str,
-        category: str = None,
-        group_id: str = None,
-        branch_id: str = None,
-        since: str = None,
-        step_id: str = None,
-    ) -> List[Dict[str, Any]]:
-        """
-        Get files for a workflow run.
-
-        Args:
-            workflow_run_id: The workflow run ID
-            category: Optional filter by category
-            group_id: Optional filter by group (e.g., API call directory)
-            branch_id: Optional filter by branch (for isolated file access)
-            since: Optional ISO timestamp to filter files created after
-            step_id: Optional filter by step_id in metadata
-
-        Returns:
-            List of file documents
-        """
-        query = {"workflow_run_id": workflow_run_id}
-        if category:
-            query["category"] = category
-        if group_id:
-            query["group_id"] = group_id
-        if branch_id:
-            query["branch_id"] = branch_id
-        if since:
-            # Parse ISO timestamp and filter by created_at
-            try:
-                since_dt = datetime.fromisoformat(since.replace("Z", "+00:00"))
-                query["created_at"] = {"$gt": since_dt}
-            except ValueError:
-                pass  # Ignore invalid timestamp
-        if step_id:
-            query["metadata.step_id"] = step_id
-
-        return list(self.workflow_files.find(query).sort("created_at", ASCENDING))
-
-    def get_workflow_file(self, file_id: str) -> Optional[Dict[str, Any]]:
-        """Get a single file by ID."""
-        return self.workflow_files.find_one({"file_id": file_id})
-
-    def get_workflow_file_by_name(
-        self,
-        workflow_run_id: str,
-        filename: str,
-        category: str = None,
-        group_id: str = None,
-        branch_id: str = None,
-    ) -> Optional[Dict[str, Any]]:
-        """
-        Get a file by filename within a workflow run.
-
-        Args:
-            workflow_run_id: The workflow run ID
-            filename: The filename to search for
-            category: Optional filter by category
-            group_id: Optional filter by group
-            branch_id: Optional filter by branch (for isolated file access)
-
-        Returns:
-            File document or None if not found
-        """
-        query = {"workflow_run_id": workflow_run_id, "filename": filename}
-        if category:
-            query["category"] = category
-        if group_id:
-            query["group_id"] = group_id
-        if branch_id:
-            query["branch_id"] = branch_id
-
-        # Return the most recent if multiple exist
-        return self.workflow_files.find_one(query, sort=[("created_at", -1)])
-
-    def get_api_call_files(self, workflow_run_id: str, group_id: str) -> Dict[str, Any]:
-        """
-        Get all files for a specific API call, organized by file role.
-
-        Uses MongoDB $facet to categorize files by role in a single query.
-
-        Args:
-            workflow_run_id: The workflow run ID
-            group_id: The API call group ID (directory name)
-
-        Returns:
-            Dict with files organized by role: {
-                "request": {...},
-                "response": {...},
-                "schema": {...},
-                "metadata": {...},
-                "inputs": [...],
-                "outputs": [...]
-            }
-        """
-        pipeline = [
-            {
-                "$match": {
-                    "workflow_run_id": workflow_run_id,
-                    "category": "api_calls",
-                    "group_id": group_id
-                }
-            },
-            {
-                "$facet": {
-                    "request": [{"$match": {"metadata.file_role": "request"}}],
-                    "response": [{"$match": {"metadata.file_role": "response"}}],
-                    "schema": [{"$match": {"metadata.file_role": "schema"}}],
-                    "metadata": [{"$match": {"metadata.file_role": "metadata"}}],
-                    "inputs": [{"$match": {"metadata.file_role": "input"}}],
-                    "outputs": [{"$match": {"metadata.file_role": "output"}}]
-                }
-            }
-        ]
-
-        results = list(self.workflow_files.aggregate(pipeline))
-        if not results:
-            return {
-                "request": None,
-                "response": None,
-                "schema": None,
-                "metadata": None,
-                "inputs": [],
-                "outputs": [],
-            }
-
-        facet_result = results[0]
-        return {
-            "request": facet_result["request"][0] if facet_result["request"] else None,
-            "response": facet_result["response"][0] if facet_result["response"] else None,
-            "schema": facet_result["schema"][0] if facet_result["schema"] else None,
-            "metadata": facet_result["metadata"][0] if facet_result["metadata"] else None,
-            "inputs": facet_result["inputs"],
-            "outputs": facet_result["outputs"],
-        }
-
-    def list_api_calls(self, workflow_run_id: str) -> List[Dict[str, Any]]:
-        """
-        List all API calls for a workflow run.
-
-        Returns list of unique group_ids with basic metadata.
-        """
-        # Get distinct group_ids for api_calls category
-        pipeline = [
-            {
-                "$match": {
-                    "workflow_run_id": workflow_run_id,
-                    "category": "api_calls",
-                    "metadata.file_role": "metadata",
-                }
-            },
-            {"$project": {"group_id": 1, "metadata": 1, "created_at": 1}},
-            {"$sort": {"created_at": ASCENDING}},
-        ]
-
-        return list(self.workflow_files.aggregate(pipeline))
 
     # ========== Workflow Recovery ==========
 

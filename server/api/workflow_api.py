@@ -539,7 +539,7 @@ async def check_existing_workflow(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow_by_project(user_id, project_name, workflow_template_name)
+    workflow = db.workflow_repo.get_workflow_by_project(user_id, project_name, workflow_template_name)
     if workflow:
         return {
             "exists": True,
@@ -651,7 +651,7 @@ async def stream_workflow(
     if not processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -710,7 +710,7 @@ async def stream_respond(
     t_after_processor_check = time.time()
     logger.info(f"[SSE TIMING] processor check: {(t_after_processor_check - t_start)*1000:.0f}ms")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     t_after_db = time.time()
     logger.info(f"[SSE TIMING] db.get_workflow: {(t_after_db - t_after_processor_check)*1000:.0f}ms")
 
@@ -797,7 +797,7 @@ async def get_workflow_state(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -840,7 +840,7 @@ async def get_workflow_state_v2(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -871,7 +871,7 @@ async def stream_workflow_state_v2(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -955,7 +955,7 @@ async def get_workflow_definition(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1008,7 +1008,7 @@ async def stream_workflow_state(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1116,7 +1116,7 @@ async def get_workflow_status(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1182,7 +1182,7 @@ async def resume_workflow(
 
     try:
         # 1. Check workflow exists and user owns it (fail fast)
-        user_owns, workflow_exists = db.workflow_run_exists(user_id, workflow_run_id)
+        user_owns, workflow_exists = db.workflow_repo.workflow_run_exists(user_id, workflow_run_id)
         if not workflow_exists:
             raise HTTPException(status_code=404, detail="Workflow not found")
         if not user_owns:
@@ -1194,7 +1194,7 @@ async def resume_workflow(
             logger.info(f"[RESUME] Applied recovery: {recovery['reason']}")
 
         # 3. Get workflow (after potential recovery)
-        workflow = db.get_workflow(workflow_run_id)
+        workflow = db.workflow_repo.get_workflow(workflow_run_id)
 
         # 4. Get current workflow version
         current_version_id = workflow.get("current_workflow_version_id")
@@ -1333,7 +1333,7 @@ async def confirm_resume_with_update(
 
     try:
         # 1. Get workflow from database
-        workflow = db.get_workflow(workflow_run_id)
+        workflow = db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1411,7 +1411,7 @@ async def get_workflow_events(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1456,7 +1456,7 @@ async def get_interaction_history(
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     # Verify workflow exists and user has access
-    user_owns, exists = db.workflow_run_exists(user_id, workflow_run_id)
+    user_owns, exists = db.workflow_repo.workflow_run_exists(user_id, workflow_run_id)
     if not exists:
         raise HTTPException(status_code=404, detail="Workflow not found")
     if not user_owns:
@@ -1520,7 +1520,7 @@ async def delete_workflow(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1537,7 +1537,7 @@ async def reset_workflow(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1558,7 +1558,7 @@ async def get_workflow_tokens(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
@@ -1588,7 +1588,7 @@ async def get_workflow_status_display(
         raise HTTPException(status_code=404, detail="Workflow not found")
 
     # Get workflow config to find status_display settings
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     workflow_path = workflow.get("workflow_path")
 
     # Get current state
@@ -1858,7 +1858,7 @@ async def get_workflow_files(
         raise HTTPException(status_code=503, detail="Service not initialized")
 
     # Get files from database with filters
-    files = db.get_workflow_files(
+    files = db.file_repo.get_workflow_files(
         workflow_run_id, category=category, since=since, step_id=step_id
     )
 
@@ -1866,7 +1866,7 @@ async def get_workflow_files(
     serialized_files = [_serialize_file_doc(f) for f in files]
 
     # Get workflow state for FileManager to know when to stop polling
-    workflow = db.get_workflow(workflow_run_id)
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     workflow_state = None
     if workflow:
         status = workflow.get("status", "running")
@@ -1895,7 +1895,7 @@ async def get_workflow_file(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    file_doc = db.get_workflow_file(file_id)
+    file_doc = db.file_repo.get_workflow_file(file_id)
 
     if not file_doc:
         raise HTTPException(status_code=404, detail="File not found")
@@ -1918,7 +1918,7 @@ async def list_api_calls(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    api_calls = db.list_api_calls(workflow_run_id)
+    api_calls = db.file_repo.list_api_calls(workflow_run_id)
     return {"api_calls": api_calls, "count": len(api_calls)}
 
 
@@ -1934,7 +1934,7 @@ async def get_api_call_files(
     if not db:
         raise HTTPException(status_code=503, detail="Service not initialized")
 
-    files = db.get_api_call_files(workflow_run_id, group_id)
+    files = db.file_repo.get_api_call_files(workflow_run_id, group_id)
     return {"files": list(files.values()), "count": len(files)}
 
 

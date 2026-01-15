@@ -196,7 +196,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             is_new = True  # Treat as new since we're resetting
         else:
             # Resume existing workflow - use whatever version it already has
-            workflow = self.db.get_workflow(workflow_run_id)
+            workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
             current_version_id = workflow.get("current_workflow_version_id") if workflow else None
 
             if not current_version_id:
@@ -232,7 +232,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             )
 
         # Get current branch_id from workflow
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         branch_id = workflow.get('current_branch_id', '') if workflow else ''
 
         # Setup services
@@ -311,7 +311,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             capabilities = []
 
         # Get existing workflow
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -428,7 +428,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         t0 = time.time()
 
         # Get workflow info
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         self.logger.debug(f"[TIMING] get_workflow: {(time.time()-t0)*1000:.0f}ms")
         if not workflow:
             return WorkflowResponse(
@@ -518,7 +518,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Returns:
             WorkflowResponse with status
         """
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -591,7 +591,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         Returns:
             WorkflowResponse with status
         """
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -679,7 +679,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
     def get_status(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow status"""
-        workflow = self.db.get_workflow(workflow_run_id)
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             return None
 
@@ -753,7 +753,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             step_name = step.get('name', step_id)
             step_name = step_name.replace('{step_number}', str(step_index + 1))
 
-            self.db.update_workflow_status(
+            self.db.workflow_repo.update_workflow_status(
                 workflow_run_id=workflow_run_id,
                 status="processing",
                 current_step=step_id,
@@ -790,7 +790,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             )
 
         # Workflow completed
-        self.db.update_workflow_status(workflow_run_id, "completed")
+        self.db.workflow_repo.update_workflow_status(workflow_run_id, "completed")
         self.db.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.WORKFLOW_COMPLETED
@@ -911,7 +911,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                         data=request_data
                     )
 
-                    self.db.update_workflow_status(
+                    self.db.workflow_repo.update_workflow_status(
                         workflow_run_id=workflow_run_id,
                         status="awaiting_input",
                         current_module=module_name
@@ -1220,7 +1220,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 )
             else:
                 # Workflow completed
-                self.db.update_workflow_status(workflow_run_id, "completed")
+                self.db.workflow_repo.update_workflow_status(workflow_run_id, "completed")
                 self.db.store_event(
                     workflow_run_id=workflow_run_id,
                     event_type=DbEventType.WORKFLOW_COMPLETED

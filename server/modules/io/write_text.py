@@ -96,7 +96,7 @@ class WriteTextModule(ExecutableModule):
             bytes_written = len(content.encode('utf-8'))
 
             # Store in database
-            file_id = context.db.store_workflow_file(
+            file_id = context.db.file_repo.store_workflow_file(
                 workflow_run_id=context.workflow_run_id,
                 category=category,
                 group_id=group_id,
