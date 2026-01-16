@@ -15,6 +15,7 @@ Usage:
 """
 
 import logging
+from enum import Enum
 
 from pymongo import MongoClient
 from pymongo.database import Database as MongoDatabase
@@ -34,35 +35,41 @@ from .version_repository import VersionRepository
 from .mixins.config import DatabaseConfigMixin
 from .mixins.history import DatabaseHistoryMixin
 from .mixins.migrations import DatabaseMigrationsMixin
+from .mixins.recovery import DatabaseRecoveryMixin
 
 logger = logging.getLogger(__name__)
 
 
-class DbEventType:
-    """Types of events stored in the database."""
+class DbEventType(str, Enum):
+    """Types of events stored in the database (for audit/replay purposes)."""
 
+    # Workflow lifecycle
     WORKFLOW_CREATED = "workflow_created"
     WORKFLOW_RESUMED = "workflow_resumed"
     WORKFLOW_COMPLETED = "workflow_completed"
     WORKFLOW_ERROR = "workflow_error"
     WORKFLOW_RECOVERED = "workflow_recovered"
 
+    # Step/Module execution
     STEP_STARTED = "step_started"
     STEP_COMPLETED = "step_completed"
     MODULE_STARTED = "module_started"
     MODULE_COMPLETED = "module_completed"
     MODULE_ERROR = "module_error"
 
+    # User interactions
     INTERACTION_REQUESTED = "interaction_requested"
     INTERACTION_RESPONSE = "interaction_response"
 
+    # Retry / Jump
     RETRY_REQUESTED = "retry_requested"
     JUMP_REQUESTED = "jump_requested"
 
+    # Data events
     OUTPUT_STORED = "output_stored"
 
 
-class Database(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixin):
+class Database(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixin, DatabaseRecoveryMixin):
     """
     MongoDB database connection with repository access.
 

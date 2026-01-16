@@ -10,6 +10,7 @@ import logging
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, Depends
 
+from db import DbEventType
 from ..dependencies import get_db, get_processor, get_current_user_id
 from ..api_utils import resolve_workflow_from_content, set_api_keys_from_config
 from ..workflow_diff_utils import compute_workflow_diff
@@ -43,12 +44,12 @@ async def get_workflow_status(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    position = db.get_workflow_position(workflow_run_id)
+    position = db.state_repo.get_workflow_position(workflow_run_id)
     status = WorkflowStatus(workflow.get("status", "created"))
 
     interaction_request = None
     if status == WorkflowStatus.AWAITING_INPUT:
-        events = db.get_events(
+        events = db.event_repo.get_events(
             workflow_run_id=workflow_run_id,
             event_type="interaction_requested",
             limit=1
@@ -117,7 +118,7 @@ async def resume_workflow(
             logger.error(f"[RESUME] No current_workflow_version_id for workflow {workflow_run_id}")
             raise HTTPException(status_code=500, detail="Workflow version not found - no version ID")
 
-        current_version = db.get_workflow_version_by_id(current_version_id)
+        current_version = db.version_repo.get_workflow_version_by_id(current_version_id)
         if not current_version:
             logger.error(f"[RESUME] Version not found for version_id {current_version_id}")
             raise HTTPException(status_code=500, detail="Workflow version not found")
@@ -137,7 +138,7 @@ async def resume_workflow(
             current_version_type = current_version.get("version_type")
             if current_version_type == "resolved":
                 parent_id = current_version.get("parent_workflow_version_id")
-                source_version = db.get_workflow_version_by_id(parent_id) if parent_id else current_version
+                source_version = db.version_repo.get_workflow_version_by_id(parent_id) if parent_id else current_version
             else:
                 source_version = current_version
 
@@ -164,7 +165,7 @@ async def resume_workflow(
 
         steps = stored_workflow.get("steps", [])
 
-        position = db.get_workflow_position(workflow_run_id)
+        position = db.state_repo.get_workflow_position(workflow_run_id)
         current_status = WorkflowStatus(workflow.get("status", "created"))
 
         progress = WorkflowProgress(
@@ -254,7 +255,7 @@ async def confirm_resume_with_update(
         if not workflow_template_name:
             raise HTTPException(status_code=400, detail="Workflow JSON missing 'workflow_id' field")
 
-        version_id, template_id, is_new = db.process_and_store_workflow_versions(
+        version_id, template_id, is_new = db.version_repo.process_and_store_workflow_versions(
             resolved_workflow=new_workflow,
             content_hash=new_hash,
             source_type=source_type,
@@ -307,7 +308,7 @@ async def get_workflow_events(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    events = db.get_events(
+    events = db.event_repo.get_events(
         workflow_run_id=workflow_run_id,
         event_type=event_type,
         module_name=module_name,
@@ -351,9 +352,9 @@ async def get_interaction_history(
     if not user_owns:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    interactions = db.get_interaction_history(workflow_run_id)
+    interactions = db.state_repo.get_interaction_history(workflow_run_id)
 
-    position = db.get_workflow_position(workflow_run_id)
+    position = db.state_repo.get_workflow_position(workflow_run_id)
     pending_data = position.get("pending_interaction")
 
     pending_interaction = None
@@ -406,7 +407,11 @@ async def delete_workflow(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    db.delete_workflow(workflow_run_id)
+    # Delete from all related collections
+    db.event_repo.delete_workflow_events(workflow_run_id)
+    db.branch_repo.delete_workflow_branches(workflow_run_id)
+    db.token_repo.delete_workflow_tokens(workflow_run_id)
+    db.workflow_repo.delete_workflow(workflow_run_id)
     return {"message": "Workflow deleted", "workflow_run_id": workflow_run_id}
 
 
@@ -421,7 +426,29 @@ async def reset_workflow(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    db.reset_workflow(workflow_run_id)
+    # Delete all events for this workflow
+    db.event_repo.delete_workflow_events(workflow_run_id)
+
+    # Reset workflow status
+    db.workflow_repo.reset_workflow(workflow_run_id)
+
+    # Store WORKFLOW_CREATED event with reset flag
+    branch_id = workflow.get("current_branch_id")
+    version_id = workflow.get("current_workflow_version_id")
+    db.event_repo.store_event(
+        workflow_run_id=workflow_run_id,
+        event_type=DbEventType.WORKFLOW_CREATED,
+        data={
+            "project_name": workflow.get("project_name"),
+            "workflow_template_name": workflow.get("workflow_template_name"),
+            "workflow_template_id": workflow.get("workflow_template_id"),
+            "version_id": version_id,
+            "reset": True,
+        },
+        branch_id=branch_id,
+        workflow_version_id=version_id,
+    )
+
     return {"message": "Workflow reset", "workflow_run_id": workflow_run_id}
 
 
@@ -440,7 +467,7 @@ async def get_workflow_tokens(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    tokens = db.get_token_usage(workflow_run_id)
+    tokens = db.token_repo.get_token_usage(workflow_run_id)
     return {"workflow_run_id": workflow_run_id, "tokens": tokens}
 
 
@@ -458,14 +485,13 @@ async def get_workflow_status_display(
     - Dynamic fields resolved from workflow's status_display config
     - Layout for display arrangement
     """
-    workflow_info = db.get_workflow_status_display(workflow_run_id)
-    if not workflow_info:
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
+    if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    workflow = db.workflow_repo.get_workflow(workflow_run_id)
     workflow_path = workflow.get("workflow_path")
 
-    module_outputs = db.get_module_outputs(workflow_run_id)
+    module_outputs = db.state_repo.get_module_outputs(workflow_run_id)
 
     display_fields = []
     layout = []
@@ -483,7 +509,7 @@ async def get_workflow_status_display(
                 fields_config = status_display_config.get('fields', [])
                 layout = status_display_config.get('layout', [])
 
-                position = db.get_workflow_position(workflow_run_id)
+                position = db.state_repo.get_workflow_position(workflow_run_id)
                 current_step_name = position.get('current_step', '')
 
                 env = Environment(loader=BaseLoader())
@@ -510,8 +536,10 @@ async def get_workflow_status_display(
         except Exception:
             pass
 
+    # Remove MongoDB _id before returning
+    workflow_data = {k: v for k, v in workflow.items() if k != "_id"}
     return {
-        **workflow_info,
+        **workflow_data,
         "display_fields": display_fields,
         "layout": layout
     }

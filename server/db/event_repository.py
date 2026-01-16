@@ -49,12 +49,21 @@ class EventRepository(BaseRepository):
             data: Event data
             step_id: Step identifier
             module_name: Module name
-            branch_id: Branch ID (required - caller must provide)
-            workflow_version_id: Version ID (required - caller must provide)
+            branch_id: Branch ID (auto-looked up from workflow if not provided)
+            workflow_version_id: Version ID (auto-looked up from workflow if not provided)
 
         Returns:
             Event ID (UUID v7 for time-sortability)
         """
+        # Get branch_id and version_id from workflow if not provided
+        if branch_id is None or workflow_version_id is None:
+            workflow = self.db.workflow_runs.find_one({"workflow_run_id": workflow_run_id})
+            if workflow:
+                if branch_id is None:
+                    branch_id = workflow.get("current_branch_id")
+                if workflow_version_id is None:
+                    workflow_version_id = workflow.get("current_workflow_version_id")
+
         # Use UUID v7 for time-sortable event IDs
         event_id = f"evt_{uuid7_str()}"
 

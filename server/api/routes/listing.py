@@ -50,7 +50,7 @@ async def list_workflow_templates(
     result = []
     for template in templates:
         template_id = template.get("workflow_template_id")
-        versions = db.get_raw_versions_for_template(template_id, limit=version_limit)
+        versions = db.version_repo.get_raw_versions_for_template(template_id, limit=version_limit)
 
         if versions:
             result.append({
@@ -73,8 +73,29 @@ async def get_active_workflows(
     Used by status display app to show running workflows.
     Supports both WebUI (cookie auth) and CLI (X-Access-Key header).
     """
-    workflows = db.get_active_workflows(user_id=user_id)
-    return {"workflows": workflows, "count": len(workflows)}
+    workflows = db.workflow_repo.get_active_workflows(user_id=user_id)
+
+    results = []
+    for wf in workflows:
+        workflow_run_id = wf.get("workflow_run_id")
+        position = db.state_repo.get_workflow_position(workflow_run_id)
+
+        results.append({
+            "workflow_run_id": workflow_run_id,
+            "project_name": wf.get("project_name", ""),
+            "workflow_template_name": wf.get("workflow_template_name", "default"),
+            "status": wf.get("status", "created"),
+            "current_step": position.get("current_step"),
+            "current_step_name": wf.get("current_step_name"),
+            "current_module": wf.get("current_module"),
+            "completed_steps": position.get("completed_steps", []),
+            "created_at": wf.get("created_at"),
+            "updated_at": wf.get("updated_at"),
+            "completed_at": wf.get("completed_at"),
+            "current_workflow_version_id": wf.get("current_workflow_version_id"),
+        })
+
+    return {"workflows": results, "count": len(results)}
 
 
 @router.get("/workflows/all")
@@ -95,13 +116,32 @@ async def get_all_workflows(
     if updated_since_hours:
         updated_since = datetime.utcnow() - timedelta(hours=updated_since_hours)
 
-    workflows = db.get_all_workflows(limit=limit, updated_since=updated_since, user_id=user_id)
+    workflows = db.workflow_repo.get_all_workflows(limit=limit, updated_since=updated_since, user_id=user_id)
 
     enriched = []
     for wf in workflows:
         workflow_run_id = wf.get("workflow_run_id")
 
-        tokens = db.get_token_usage(workflow_run_id)
+        # Get position data (same as original get_workflow_status_display)
+        position = db.state_repo.get_workflow_position(workflow_run_id)
+
+        # Build status_display format (identical to original)
+        status_display = {
+            "workflow_run_id": workflow_run_id,
+            "project_name": wf.get("project_name", ""),
+            "workflow_template_name": wf.get("workflow_template_name", "default"),
+            "status": wf.get("status", "created"),
+            "current_step": position.get("current_step"),
+            "current_step_name": wf.get("current_step_name"),
+            "current_module": wf.get("current_module"),
+            "completed_steps": position.get("completed_steps", []),
+            "created_at": wf.get("created_at"),
+            "updated_at": wf.get("updated_at"),
+            "completed_at": wf.get("completed_at"),
+            "current_workflow_version_id": wf.get("current_workflow_version_id"),
+        }
+
+        tokens = db.token_repo.get_token_usage(workflow_run_id)
 
         display_fields = []
         layout = []
@@ -109,14 +149,14 @@ async def get_all_workflows(
 
         if version_id:
             try:
-                workflow_config = db.get_resolved_workflow(version_id)
+                workflow_config = db.version_repo.get_resolved_workflow(version_id)
 
                 if workflow_config:
                     status_display_config = workflow_config.get('status_display', {})
                     fields_config = status_display_config.get('fields', [])
                     layout = status_display_config.get('layout', [])
 
-                    module_outputs = db.get_module_outputs(workflow_run_id)
+                    module_outputs = db.state_repo.get_module_outputs(workflow_run_id)
                     current_step_name = wf.get('current_step_name', wf.get('current_step', ''))
 
                     env = Environment(loader=BaseLoader())
@@ -144,7 +184,7 @@ async def get_all_workflows(
                 pass
 
         enriched.append({
-            **wf,
+            **status_display,
             "tokens": tokens,
             "display_fields": display_fields,
             "layout": layout

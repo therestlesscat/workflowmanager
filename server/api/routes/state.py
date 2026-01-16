@@ -37,7 +37,7 @@ async def get_workflow_state(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    state = db.get_module_outputs(workflow_run_id)
+    state = db.state_repo.get_module_outputs(workflow_run_id)
 
     return {
         "workflow_run_id": workflow_run_id,
@@ -77,7 +77,7 @@ async def get_workflow_state_v2(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    state = db.get_module_outputs_hierarchical(workflow_run_id)
+    state = db.state_repo.get_module_outputs_hierarchical(workflow_run_id)
 
     return {
         "workflow_run_id": workflow_run_id,
@@ -122,7 +122,7 @@ async def stream_workflow_state_v2(
         last_hash = None
 
         try:
-            initial_state = await asyncio.to_thread(db.get_module_outputs_hierarchical, workflow_run_id)
+            initial_state = await asyncio.to_thread(db.state_repo.get_module_outputs_hierarchical, workflow_run_id)
             last_hash = _compute_state_hash(initial_state)
 
             yield {
@@ -137,7 +137,7 @@ async def stream_workflow_state_v2(
                     break
 
                 try:
-                    current_state = await asyncio.to_thread(db.get_module_outputs_hierarchical, workflow_run_id)
+                    current_state = await asyncio.to_thread(db.state_repo.get_module_outputs_hierarchical, workflow_run_id)
                     current_hash = _compute_state_hash(current_state)
 
                     if current_hash != last_hash:
@@ -187,7 +187,7 @@ async def get_workflow_definition(
     if not version_id:
         raise HTTPException(status_code=404, detail="Workflow version not found")
 
-    result = db.get_version_with_parent(version_id)
+    result = db.version_repo.get_version_with_parent(version_id)
     if not result:
         raise HTTPException(status_code=404, detail="Workflow version not found")
 
@@ -268,7 +268,7 @@ async def stream_workflow_state(
         last_hash = None
 
         try:
-            initial_state = await asyncio.to_thread(db.get_module_outputs, workflow_run_id)
+            initial_state = await asyncio.to_thread(db.state_repo.get_module_outputs, workflow_run_id)
             last_state = initial_state
             last_hash = _compute_state_hash(initial_state)
 
@@ -284,7 +284,7 @@ async def stream_workflow_state(
                     break
 
                 try:
-                    current_state = await asyncio.to_thread(db.get_module_outputs, workflow_run_id)
+                    current_state = await asyncio.to_thread(db.state_repo.get_module_outputs, workflow_run_id)
                     current_hash = _compute_state_hash(current_state)
 
                     if current_hash != last_hash:

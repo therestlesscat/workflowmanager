@@ -53,9 +53,9 @@ class WorkflowStreamingMixin:
             return
 
         # Check for pending interaction first
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
         if position.get('pending_interaction'):
-            last_interaction = self.db.get_latest_event(
+            last_interaction = self.db.event_repo.get_latest_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.INTERACTION_REQUESTED
             )
@@ -132,7 +132,7 @@ class WorkflowStreamingMixin:
         module_name = interaction_request.get("module_name") if interaction_request else None
 
         # Store response event
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
             step_id=step_id,
@@ -144,13 +144,13 @@ class WorkflowStreamingMixin:
         )
 
         # Get position and continue execution
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
         workflow_def = get_workflow_def(workflow, self.db, self.logger)
         if workflow_def is None:
             yield SSEEvent(type=SSEEventType.ERROR, data={"error": "Workflow definition not found"})
             return
         services = rebuild_services(workflow, workflow_def, self.db, self.logger)
-        module_outputs = self.db.get_module_outputs(workflow_run_id)
+        module_outputs = self.db.state_repo.get_module_outputs(workflow_run_id)
 
         yield SSEEvent(
             type=SSEEventType.STARTED,

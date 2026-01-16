@@ -75,7 +75,7 @@ async def start_workflow(
     logger.debug(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
 
     # 3. Check for existing source version (raw or unresolved) with different hash
-    existing_version = db.get_latest_source_version(workflow_template_name, user_id)
+    existing_version = db.version_repo.get_latest_source_version(workflow_template_name, user_id)
     if existing_version:
         if existing_version.get("content_hash") == content_hash:
             # Same version exists - use it (no diff needed)
@@ -101,7 +101,7 @@ async def start_workflow(
             )
     else:
         # No existing version - create source version and resolve execution groups
-        version_id, template_id, is_new = db.process_and_store_workflow_versions(
+        version_id, template_id, is_new = db.version_repo.process_and_store_workflow_versions(
             resolved_workflow=resolved_workflow,
             content_hash=content_hash,
             source_type=source_type,
@@ -162,7 +162,7 @@ async def confirm_workflow_start(
         raise HTTPException(status_code=400, detail="Workflow JSON missing 'workflow_id' field")
 
     # 2. Create source version and resolve execution groups
-    version_id, template_id, is_new = db.process_and_store_workflow_versions(
+    version_id, template_id, is_new = db.version_repo.process_and_store_workflow_versions(
         resolved_workflow=resolved_workflow,
         content_hash=content_hash,
         source_type=source_type,
@@ -219,7 +219,7 @@ async def start_workflow_by_version(
     logger.info(f"[API REQUEST] POST /workflow/start/{workflow_version_id} - project={request.project_name}, user_id={user_id}")
 
     # 1. Validate version exists
-    version = db.get_workflow_version_by_id(workflow_version_id)
+    version = db.version_repo.get_workflow_version_by_id(workflow_version_id)
     if not version:
         raise HTTPException(status_code=404, detail=f"Workflow version not found: {workflow_version_id}")
 

@@ -17,6 +17,7 @@ from pymongo.database import Database
 from pymongo.collection import Collection
 
 from .base import BaseRepository
+from utils import uuid7_str
 
 logger = logging.getLogger(__name__)
 
@@ -28,12 +29,14 @@ class WorkflowRepository(BaseRepository):
     Collections:
     - workflow_runs: Workflow execution instances
     - workflow_run_version_history: Version usage history
+    - branches: Branch metadata (for root branch creation)
     """
 
     def __init__(self, db: Database):
         super().__init__(db)
         self.workflow_runs: Collection = db.workflow_runs
         self.workflow_run_version_history: Collection = db.workflow_run_version_history
+        self.branches: Collection = db.branches
 
     def get_workflow(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow metadata by ID."""
@@ -87,6 +90,60 @@ class WorkflowRepository(BaseRepository):
                 "status": {"$nin": ["completed", "error"]},
             }
         )
+
+    def get_or_create_workflow_run(
+        self,
+        project_name: str,
+        user_id: str,
+        workflow_template_name: str,
+        workflow_template_id: str,
+        active_version_id: str,
+    ) -> Tuple[str, bool, Optional[str]]:
+        """
+        Get existing workflow run for project or create new one.
+
+        Args:
+            project_name: User-provided project identifier
+            user_id: User ID (required)
+            workflow_template_name: The workflow_id from workflow JSON
+            workflow_template_id: Template ID for this workflow
+            active_version_id: Already-selected version ID
+
+        Returns:
+            Tuple of (workflow_run_id, is_new, branch_id)
+            - branch_id is returned so caller can store WORKFLOW_CREATED event
+        """
+        # Try to find existing active workflow
+        existing = self.find_existing_workflow(user_id, workflow_template_name, project_name)
+        if existing:
+            logger.info(f"[DB] get_or_create_workflow_run: found existing workflow={existing['workflow_run_id']}")
+            return existing["workflow_run_id"], False, existing.get("current_branch_id")
+
+        # Create new workflow run with root branch
+        workflow_run_id = f"wf_{uuid.uuid4().hex[:12]}"
+        branch_id = f"br_{uuid7_str()}"
+
+        # Create root branch with lineage
+        self.branches.insert_one({
+            "branch_id": branch_id,
+            "workflow_run_id": workflow_run_id,
+            "lineage": [{"branch_id": branch_id, "cutoff_event_id": None}],
+            "created_at": datetime.utcnow(),
+        })
+
+        # Create workflow run
+        self.create_workflow_run(
+            workflow_run_id=workflow_run_id,
+            user_id=user_id,
+            project_name=project_name,
+            workflow_template_name=workflow_template_name,
+            workflow_template_id=workflow_template_id,
+            active_version_id=active_version_id,
+            branch_id=branch_id,
+        )
+
+        logger.info(f"[DB] get_or_create_workflow_run: created new workflow={workflow_run_id}")
+        return workflow_run_id, True, branch_id
 
     def create_workflow_run(
         self,
@@ -196,18 +253,48 @@ class WorkflowRepository(BaseRepository):
         self,
         workflow_run_id: str,
         workflow_version_id: str,
-        client_capabilities: List[str],
-        workflow_version_requirements: List[Dict[str, Any]],
+        client_capabilities: List[str] = None,
+        version_repo=None,
     ) -> None:
         """
         Add an entry to workflow_run_version_history.
 
+        Called when:
+        - New workflow_run is created
+        - Workflow run switches to a new version (resume with update)
+
         Args:
             workflow_run_id: The workflow run ID
-            workflow_version_id: The version being used
-            client_capabilities: List of client capabilities
-            workflow_version_requirements: Requirements from the version
+            workflow_version_id: The version being used (must be raw or resolved, not unresolved)
+            client_capabilities: List of client capabilities at time of creation
+            version_repo: VersionRepository instance for validation (optional)
+
+        Raises:
+            ValueError: If workflow_version_id points to an unresolved version
         """
+        if client_capabilities is None:
+            client_capabilities = []
+
+        workflow_version_requirements = []
+
+        # Validate version type if version_repo provided
+        if version_repo:
+            version = version_repo.get_workflow_version_by_id(workflow_version_id)
+            if not version:
+                # Version not found - skip silently (may be a broken reference)
+                return
+
+            version_type = version.get("version_type")
+            if version_type == "unresolved":
+                raise ValueError(
+                    f"Cannot use unresolved version {workflow_version_id} for workflow run. "
+                    f"Unresolved versions have execution groups that must be resolved first."
+                )
+
+            # Get workflow_version_requirements from the version's "requires" field
+            # Only populated for resolved versions; empty for raw versions
+            workflow_version_requirements = version.get("requires", []) if version_type == "resolved" else []
+
         self.workflow_run_version_history.insert_one({
             "workflow_run_id": workflow_run_id,
             "workflow_version_id": workflow_version_id,

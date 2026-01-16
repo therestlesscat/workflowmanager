@@ -844,7 +844,7 @@ class OpenAIProvider(LLMProviderBase):
             has_db = hasattr(context, 'db') and context.db is not None
             context.logger.info(f"[TOKEN] Storing token usage: has_db={has_db}, workflow_run_id={getattr(context, 'workflow_run_id', None)}")
             if has_db:
-                context.db.store_token_usage(
+                context.db.token_repo.store_token_usage(
                     workflow_run_id=context.workflow_run_id,
                     step_id=step_id,
                     step_name=step_name,

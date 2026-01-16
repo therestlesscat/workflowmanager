@@ -83,7 +83,7 @@ class WorkflowExecutor:
         config = workflow_def.get('config', {})
 
         # Load all module outputs from DB
-        module_outputs = self.db.get_module_outputs(workflow_run_id)
+        module_outputs = self.db.state_repo.get_module_outputs(workflow_run_id)
 
         # Find starting point
         completed_steps = position.get('completed_steps', [])
@@ -114,7 +114,7 @@ class WorkflowExecutor:
                 continue
 
             # Store step started event
-            self.db.store_event(
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_STARTED,
                 step_id=step_id
@@ -154,7 +154,7 @@ class WorkflowExecutor:
                 return result
 
             # Step completed
-            self.db.store_event(
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
@@ -162,7 +162,7 @@ class WorkflowExecutor:
 
         # Workflow completed
         self.db.workflow_repo.update_workflow_status(workflow_run_id, "completed")
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.WORKFLOW_COMPLETED
         )
@@ -230,7 +230,7 @@ class WorkflowExecutor:
             context.retryable = module_config.get('retryable')
 
             # Store module started event
-            self.db.store_event(
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.MODULE_STARTED,
                 step_id=step_id,
@@ -270,7 +270,7 @@ class WorkflowExecutor:
                     request_data['_resolved_inputs'] = resolved_inputs
                     if resolver_schema:
                         request_data['resolver_schema'] = resolver_schema
-                    self.db.store_event(
+                    self.db.event_repo.store_event(
                         workflow_run_id=workflow_run_id,
                         event_type=DbEventType.INTERACTION_REQUESTED,
                         step_id=step_id,
@@ -311,7 +311,7 @@ class WorkflowExecutor:
 
             except Exception as e:
                 self.logger.error(f"Module {module_id} failed: {e}")
-                self.db.store_event(
+                self.db.event_repo.store_event(
                     workflow_run_id=workflow_run_id,
                     event_type=DbEventType.MODULE_ERROR,
                     step_id=step_id,
@@ -358,7 +358,7 @@ class WorkflowExecutor:
             )
 
         # Get module outputs and inject retry context
-        module_outputs = self.db.get_module_outputs(workflow_run_id)
+        module_outputs = self.db.state_repo.get_module_outputs(workflow_run_id)
 
         if retry_context:
             conversation_history = retry_context.get('conversation_history', [])
@@ -411,7 +411,7 @@ class WorkflowExecutor:
         event_data = outputs.copy()
         event_data['_state_mapped'] = state_mapped
 
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.MODULE_COMPLETED,
             step_id=step_id,

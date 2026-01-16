@@ -27,11 +27,13 @@ class BranchRepository(BaseRepository):
 
     Collections:
     - branches: Branch metadata with lineage
+    - workflow_runs: For updating current branch
     """
 
     def __init__(self, db: Database):
         super().__init__(db)
         self.branches: Collection = db.branches
+        self.workflow_runs: Collection = db.workflow_runs
 
     def get_branch(self, branch_id: str) -> Optional[Dict[str, Any]]:
         """Get branch by ID."""
@@ -154,6 +156,17 @@ class BranchRepository(BaseRepository):
                 "lineage": new_lineage,
                 "created_at": datetime.utcnow(),
             }
+        )
+
+        # Update workflow's current branch
+        self.workflow_runs.update_one(
+            {"workflow_run_id": workflow_run_id},
+            {
+                "$set": {
+                    "current_branch_id": new_branch_id,
+                    "updated_at": datetime.utcnow(),
+                }
+            },
         )
 
         logger.info(

@@ -90,7 +90,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             capabilities = []
 
         # Get version info for template lookup
-        source_version = self.db.get_workflow_version_by_id(version_id)
+        source_version = self.db.version_repo.get_workflow_version_by_id(version_id)
         if not source_version:
             return WorkflowResponse(
                 workflow_run_id="",
@@ -100,7 +100,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_id = source_version.get("workflow_template_id")
 
         # Select best version for capabilities
-        best_version = self.db.get_version_for_capabilities(version_id, capabilities)
+        best_version = self.db.version_repo.get_version_for_capabilities(version_id, capabilities)
         if not best_version:
             return WorkflowResponse(
                 workflow_run_id="",
@@ -111,7 +111,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_def = best_version["resolved_workflow"]
 
         # Get or create workflow run
-        workflow_run_id, is_new = self.db.get_or_create_workflow_run(
+        workflow_run_id, is_new, branch_id = self.db.workflow_repo.get_or_create_workflow_run(
             project_name=project_name,
             user_id=user_id,
             workflow_template_name=workflow_template_name,
@@ -122,19 +122,52 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         version_changed = False
 
         if is_new:
-            self.db.add_version_history_entry(
+            # Store WORKFLOW_CREATED event
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
-                workflow_version_id=active_version_id
+                event_type=DbEventType.WORKFLOW_CREATED,
+                data={
+                    "project_name": project_name,
+                    "workflow_template_name": workflow_template_name,
+                    "workflow_template_id": workflow_template_id,
+                    "version_id": active_version_id,
+                },
+                branch_id=branch_id,
+                workflow_version_id=active_version_id,
+            )
+            self.db.workflow_repo.add_version_history_entry(
+                workflow_run_id=workflow_run_id,
+                workflow_version_id=active_version_id,
+                client_capabilities=capabilities,
+                version_repo=self.db.version_repo,
             )
         elif force_new:
-            self.db.reset_workflow(workflow_run_id)
+            # Delete existing events and reset
+            self.db.event_repo.delete_workflow_events(workflow_run_id)
+            self.db.workflow_repo.reset_workflow(workflow_run_id)
             self.db.workflow_runs.update_one(
                 {"workflow_run_id": workflow_run_id},
                 {"$set": {"current_workflow_version_id": active_version_id}}
             )
-            self.db.add_version_history_entry(
+            # Store new WORKFLOW_CREATED event with reset flag
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
-                workflow_version_id=active_version_id
+                event_type=DbEventType.WORKFLOW_CREATED,
+                data={
+                    "project_name": project_name,
+                    "workflow_template_name": workflow_template_name,
+                    "workflow_template_id": workflow_template_id,
+                    "version_id": active_version_id,
+                    "reset": True,
+                },
+                branch_id=branch_id,
+                workflow_version_id=active_version_id,
+            )
+            self.db.workflow_repo.add_version_history_entry(
+                workflow_run_id=workflow_run_id,
+                workflow_version_id=active_version_id,
+                client_capabilities=capabilities,
+                version_repo=self.db.version_repo,
             )
             is_new = True
         else:
@@ -149,7 +182,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                     error="Workflow run has no current_workflow_version_id"
                 )
 
-            current_version = self.db.get_workflow_version_by_id(current_version_id)
+            current_version = self.db.version_repo.get_workflow_version_by_id(current_version_id)
             if current_version:
                 current_source_id = current_version.get("parent_workflow_version_id") or current_version_id
                 version_changed = current_source_id != version_id
@@ -189,7 +222,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         }
 
         # Get current position
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
 
         self.logger.debug(f"[RESUME] Position: current_step={position.get('current_step')}, "
                          f"completed_steps={position.get('completed_steps')}, "
@@ -251,7 +284,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 error="Access denied"
             )
 
-        source_version = self.db.get_workflow_version_by_id(version_id)
+        source_version = self.db.version_repo.get_workflow_version_by_id(version_id)
         if not source_version:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -262,7 +295,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         workflow_template_id = source_version.get("workflow_template_id")
         workflow_template_name = source_version.get("resolved_workflow", {}).get("workflow_id")
 
-        best_version = self.db.get_version_for_capabilities(version_id, capabilities)
+        best_version = self.db.version_repo.get_version_for_capabilities(version_id, capabilities)
         if not best_version:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
@@ -287,7 +320,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             {"$set": {"current_workflow_version_id": active_version_id}}
         )
 
-        self.db.add_version_history_entry(
+        self.db.workflow_repo.add_version_history_entry(
             workflow_run_id=workflow_run_id,
             workflow_version_id=version_id
         )
@@ -299,7 +332,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
             )
 
         project_name = workflow.get("project_name", "")
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
         branch_id = workflow.get('current_branch_id', '')
 
         services = {
@@ -353,7 +386,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Store response event
         t1 = time.time()
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
             step_id=step_id,
@@ -382,13 +415,13 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Get position and rebuild services
         t3 = time.time()
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
         self.logger.debug(f"[TIMING] get_workflow_position: {(time.time()-t3)*1000:.0f}ms")
         services = rebuild_services(workflow, workflow_def, self.db, self.logger)
 
         # Get module outputs
         t4 = time.time()
-        module_outputs = self.db.get_module_outputs(workflow_run_id)
+        module_outputs = self.db.state_repo.get_module_outputs(workflow_run_id)
         self.logger.debug(f"[TIMING] get_module_outputs: {(time.time()-t4)*1000:.0f}ms")
 
         # Continue after interaction
@@ -430,7 +463,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         if not workflow:
             return None
 
-        position = self.db.get_workflow_position(workflow_run_id)
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
 
         return {
             "workflow_run_id": workflow_run_id,

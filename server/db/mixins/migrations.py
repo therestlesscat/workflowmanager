@@ -34,7 +34,7 @@ class DatabaseMigrationsMixin:
         import logging
         logger = logging.getLogger(__name__)
 
-        workflow = self.get_workflow(workflow_run_id)
+        workflow = self.workflow_repo.get_workflow(workflow_run_id)
         if not workflow:
             raise ValueError(f"Workflow {workflow_run_id} not found")
 
@@ -42,7 +42,7 @@ class DatabaseMigrationsMixin:
         current_branch_id = workflow.get("current_branch_id")
         if current_branch_id:
             # Verify branch exists and has lineage
-            branch = self.get_branch(current_branch_id)
+            branch = self.branch_repo.get_branch(current_branch_id)
             if branch and "lineage" in branch:
                 return current_branch_id
             elif branch:
@@ -106,7 +106,7 @@ class DatabaseMigrationsMixin:
             lineage_branches.append(current)
             parent_id = current.get("parent_branch_id")
             if parent_id:
-                current = self.get_branch(parent_id)
+                current = self.branch_repo.get_branch(parent_id)
             else:
                 current = None
 
@@ -198,7 +198,7 @@ class DatabaseMigrationsMixin:
             try:
                 if workflow.get("current_branch_id"):
                     # Check if branch exists
-                    branch = self.get_branch(workflow["current_branch_id"])
+                    branch = self.branch_repo.get_branch(workflow["current_branch_id"])
                     if branch:
                         stats["already_migrated"] += 1
                         continue

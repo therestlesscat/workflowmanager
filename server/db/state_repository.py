@@ -439,3 +439,120 @@ class StateRepository(BaseRepository):
             "conversation_history": conversation_history,
             "feedback": latest_feedback,
         }
+
+    def jump_to_module(
+        self, workflow_run_id: str, target_step: str, target_module: str
+    ) -> str:
+        """
+        Jump back to a module by creating a new branch.
+
+        "Jump to module_X" means:
+        - Re-run module_X from its start
+        - Keep all state up to (but not including) module_X's first event
+        - Create new branch forking from that point
+
+        Args:
+            workflow_run_id: Workflow ID
+            target_step: Step containing the target module
+            target_module: Module to jump back to
+
+        Returns:
+            New branch ID
+
+        Raises:
+            ValueError: If target module not found in branch lineage
+        """
+        from utils import uuid7_str
+
+        current_branch_id = self.get_current_branch_id(workflow_run_id)
+        logger.info(
+            f"[DB] jump_to_module: workflow={workflow_run_id}, target={target_step}/{target_module}, current_branch={current_branch_id}"
+        )
+
+        # Get all events in current lineage
+        lineage_events = self.get_lineage_events(workflow_run_id, current_branch_id)
+
+        # Find the first event of target module
+        first_target_event = None
+        for event in lineage_events:
+            if (
+                event.get("step_id") == target_step
+                and event.get("module_name") == target_module
+            ):
+                first_target_event = event
+                break
+
+        if not first_target_event:
+            raise ValueError(
+                f"Module {target_step}/{target_module} not found in branch lineage"
+            )
+
+        logger.info(
+            f"[DB] jump_to_module: first_target_event={first_target_event.get('event_id')}"
+        )
+
+        # Find the last event BEFORE the target module
+        parent_event = None
+        for event in lineage_events:
+            if event["event_id"] >= first_target_event["event_id"]:
+                break
+            parent_event = event
+
+        # Determine which branch the parent event belongs to
+        if parent_event:
+            parent_branch_id = parent_event["branch_id"]
+            parent_event_id = parent_event["event_id"]
+            logger.info(
+                f"[DB] jump_to_module: parent_event={parent_event_id} on branch={parent_branch_id}"
+            )
+        else:
+            # Jumping to very first module - fork from root with no events
+            parent_branch_id = current_branch_id
+            parent_event_id = None
+            logger.info(f"[DB] jump_to_module: no parent event, forking from root")
+
+        # Create new branch (inline logic from branch_repo.create_branch)
+        new_branch_id = f"br_{uuid7_str()}"
+
+        # Get parent branch to copy its lineage
+        parent_branch = self.branches.find_one({"branch_id": parent_branch_id})
+
+        # Build new lineage from parent's lineage
+        new_lineage = []
+        if parent_branch and "lineage" in parent_branch:
+            for entry in parent_branch["lineage"]:
+                if entry["branch_id"] == parent_branch_id:
+                    new_lineage.append({
+                        "branch_id": entry["branch_id"],
+                        "cutoff_event_id": parent_event_id,
+                    })
+                else:
+                    new_lineage.append(entry.copy())
+        else:
+            new_lineage.append({
+                "branch_id": parent_branch_id,
+                "cutoff_event_id": parent_event_id
+            })
+
+        new_lineage.append({"branch_id": new_branch_id, "cutoff_event_id": None})
+
+        self.branches.insert_one({
+            "branch_id": new_branch_id,
+            "workflow_run_id": workflow_run_id,
+            "lineage": new_lineage,
+            "created_at": datetime.utcnow(),
+        })
+
+        # Update workflow's current branch
+        self.workflow_runs.update_one(
+            {"workflow_run_id": workflow_run_id},
+            {
+                "$set": {
+                    "current_branch_id": new_branch_id,
+                    "updated_at": datetime.utcnow(),
+                }
+            },
+        )
+
+        logger.info(f"[DB] jump_to_module: created new branch={new_branch_id}")
+        return new_branch_id

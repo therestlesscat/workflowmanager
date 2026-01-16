@@ -59,7 +59,7 @@ class InteractionHandler:
         tc0 = time.time()
 
         # Find the module that was waiting for input
-        last_interaction = self.db.get_latest_event(
+        last_interaction = self.db.event_repo.get_latest_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_REQUESTED
         )
@@ -239,7 +239,7 @@ class InteractionHandler:
         # If step completed (PROCESSING status), continue to next steps
         if result.status == WorkflowStatus.PROCESSING:
             # Mark current step as completed
-            self.db.store_event(
+            self.db.event_repo.store_event(
                 workflow_run_id=workflow_run_id,
                 event_type=DbEventType.STEP_COMPLETED,
                 step_id=step_id
@@ -250,7 +250,7 @@ class InteractionHandler:
             next_step_index = step_index + 1
 
             if next_step_index < len(steps):
-                position = self.db.get_workflow_position(workflow_run_id)
+                position = self.db.state_repo.get_workflow_position(workflow_run_id)
                 return self.executor.execute_from_position(
                     workflow_run_id=workflow_run_id,
                     workflow_def=workflow_def,
@@ -261,7 +261,7 @@ class InteractionHandler:
             else:
                 # Workflow completed
                 self.db.workflow_repo.update_workflow_status(workflow_run_id, "completed")
-                self.db.store_event(
+                self.db.event_repo.store_event(
                     workflow_run_id=workflow_run_id,
                     event_type=DbEventType.WORKFLOW_COMPLETED
                 )

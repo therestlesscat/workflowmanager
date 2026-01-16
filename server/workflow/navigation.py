@@ -61,7 +61,7 @@ class NavigationHandler:
             )
 
         # Store retry event
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.RETRY_REQUESTED,
             data={
@@ -90,7 +90,7 @@ class NavigationHandler:
             )
 
         # Get previous response and build retry context
-        retry_context = self.db.get_retry_context(workflow_run_id, target_module)
+        retry_context = self.db.state_repo.get_retry_context(workflow_run_id, target_module)
 
         # Rebuild services
         services = rebuild_services(workflow, workflow_def, self.db, self.logger)
@@ -173,7 +173,7 @@ class NavigationHandler:
 
         # Create new branch forking from just before the target module
         try:
-            new_branch_id = self.db.jump_to_module(
+            new_branch_id = self.db.state_repo.jump_to_module(
                 workflow_run_id=workflow_run_id,
                 target_step=target_step,
                 target_module=target_module
@@ -184,7 +184,7 @@ class NavigationHandler:
             new_branch_id = None
 
         # Store jump event on the new branch
-        self.db.store_event(
+        self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.JUMP_REQUESTED,
             data={
@@ -228,7 +228,7 @@ class NavigationHandler:
         response: InteractionResponseData
     ) -> WorkflowResponse:
         """Handle retry when user selects retry option in interaction"""
-        last_interaction = self.db.get_latest_event(
+        last_interaction = self.db.event_repo.get_latest_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_REQUESTED
         )
