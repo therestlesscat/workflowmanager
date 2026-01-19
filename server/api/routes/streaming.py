@@ -258,7 +258,7 @@ async def execute_sub_action(
     )
 
     # Route to appropriate module's sub-action handler
-    if module_id == "media":
+    if module_id == "media.generate":
         sub_action_request = MediaSubActionRequest(
             interaction_id=request.interaction_id,
             provider=request.provider,
