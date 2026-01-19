@@ -32,6 +32,12 @@ import type {
 import type { SchemaProperty } from "../schema-interaction/types";
 
 // =============================================================================
+// API Configuration
+// =============================================================================
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+
+// =============================================================================
 // Component
 // =============================================================================
 
@@ -159,7 +165,7 @@ export function MediaGeneration() {
         };
 
         const response = await fetch(
-          `/api/workflow/${workflowRunId}/sub-action`,
+          `${API_URL}/workflow/${workflowRunId}/sub-action`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
