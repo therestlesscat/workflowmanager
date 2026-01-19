@@ -383,18 +383,22 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         })
         step_id = interaction_request.get("step_id") if interaction_request else None
         module_name = interaction_request.get("module_name") if interaction_request else None
+        module_id = interaction_request.get("data", {}).get("module_id") if interaction_request else None
 
         # Store response event
         t1 = time.time()
+        response_data = {
+            "interaction_id": interaction_id,
+            "response": response.model_dump()
+        }
+        if module_id:
+            response_data["module_id"] = module_id
         self.db.event_repo.store_event(
             workflow_run_id=workflow_run_id,
             event_type=DbEventType.INTERACTION_RESPONSE,
             step_id=step_id,
             module_name=module_name,
-            data={
-                "interaction_id": interaction_id,
-                "response": response.model_dump()
-            }
+            data=response_data
         )
         self.logger.debug(f"[TIMING] store_event: {(time.time()-t1)*1000:.0f}ms")
 

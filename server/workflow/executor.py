@@ -268,6 +268,7 @@ class WorkflowExecutor:
                     # Store interaction requested event with resolved_inputs
                     request_data = serialize_interaction_request(interaction_request)
                     request_data['_resolved_inputs'] = resolved_inputs
+                    request_data['module_id'] = module_id  # For sub-action routing
                     if resolver_schema:
                         request_data['resolver_schema'] = resolver_schema
                     self.db.event_repo.store_event(

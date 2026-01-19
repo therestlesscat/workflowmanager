@@ -1,21 +1,26 @@
 """
-Sub-Action Executor - Execute media generation sub-actions with SSE streaming.
+Media Sub-Action Handler - Execute media generation sub-actions.
 
-This module provides the execution logic for sub-actions that are triggered
-from within workflow interactions. Sub-actions run provider operations
-(like image generation) and stream progress back to the client.
+This module provides the media-specific sub-action execution logic.
+It yields domain events that the API endpoint formats for SSE streaming.
 """
 
 import asyncio
-import json
 import logging
 import concurrent.futures
 from typing import Any, Dict, AsyncGenerator
 from dataclasses import dataclass
 
 from db import Database
-from modules.media.registry import MediaProviderRegistry
-from modules.media.base import (
+from models import (
+    SubActionStarted,
+    SubActionProgress,
+    SubActionComplete,
+    SubActionError,
+    SubActionEvent,
+)
+from .registry import MediaProviderRegistry
+from .base import (
     ProviderError,
     AuthenticationError,
     InsufficientCreditsError,
@@ -29,8 +34,8 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class SubActionRequest:
-    """Request data for a sub-action execution."""
+class MediaSubActionRequest:
+    """Request data for a media sub-action execution."""
     interaction_id: str
     provider: str           # "midjourney", "leonardo"
     action_type: str        # "txt2img", "img2img", "img2vid"
@@ -39,24 +44,19 @@ class SubActionRequest:
     source_data: Any        # Original prompt data from workflow
 
 
-def sse_event(event_type: str, data: dict) -> Dict[str, str]:
-    """Format an SSE event for the EventSourceResponse."""
-    return {"event": event_type, "data": json.dumps(data)}
-
-
-async def execute_sub_action_stream(
+async def execute_media_sub_action(
     workflow_run_id: str,
-    request: SubActionRequest,
+    request: MediaSubActionRequest,
     db: Database
-) -> AsyncGenerator[Dict[str, str], None]:
+) -> AsyncGenerator[SubActionEvent, None]:
     """
-    Execute a sub-action and stream progress via SSE.
+    Execute a media sub-action and yield domain events.
 
-    This async generator yields SSE events as the sub-action executes:
-    - started: Sub-action execution began
-    - progress: Progress update from provider polling
-    - complete: Generation finished with results
-    - error: Error occurred
+    This async generator yields domain events as the sub-action executes:
+    - SubActionStarted: Execution began
+    - SubActionProgress: Progress update from provider polling
+    - SubActionComplete: Generation finished with results
+    - SubActionError: Error occurred
 
     Args:
         workflow_run_id: The workflow run this sub-action belongs to
@@ -64,16 +64,16 @@ async def execute_sub_action_stream(
         db: Database instance for storing results
 
     Yields:
-        SSE event dicts with 'event' and 'data' keys
+        SubActionEvent dataclass instances
     """
     action_id = f"sa_{uuid7_str()[:16]}"
 
     logger.info(
-        f"[SubAction] Starting {request.action_type} for "
+        f"[MediaSubAction] Starting {request.action_type} for "
         f"provider={request.provider}, prompt_id={request.prompt_id}"
     )
 
-    yield sse_event("started", {"action_id": action_id})
+    yield SubActionStarted(action_id=action_id)
 
     # Create metadata record in database
     metadata_id = db.content_repo.store_generation(
@@ -143,7 +143,10 @@ async def execute_sub_action_stream(
             try:
                 # Check for progress with timeout
                 progress = await asyncio.wait_for(progress_queue.get(), timeout=0.5)
-                yield sse_event("progress", progress)
+                yield SubActionProgress(
+                    elapsed_ms=progress["elapsed_ms"],
+                    message=progress["message"]
+                )
             except asyncio.TimeoutError:
                 # No progress update, just continue waiting
                 pass
@@ -175,78 +178,78 @@ async def execute_sub_action_stream(
             content_ids.append(content_id)
 
         logger.info(
-            f"[SubAction] Complete: {len(result.urls)} {content_type}s generated, "
+            f"[MediaSubAction] Complete: {len(result.urls)} {content_type}s generated, "
             f"metadata_id={metadata_id}"
         )
 
-        yield sse_event("complete", {
-            "urls": result.urls,
-            "metadata_id": metadata_id,
-            "content_ids": content_ids,
-        })
+        yield SubActionComplete(
+            urls=result.urls,
+            metadata_id=metadata_id,
+            content_ids=content_ids,
+        )
 
     except AuthenticationError as e:
-        logger.error(f"[SubAction] Auth error: {e}")
+        logger.error(f"[MediaSubAction] Auth error: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": f"Authentication failed: {e.message}"})
+        yield SubActionError(message=f"Authentication failed: {e.message}")
 
     except InsufficientCreditsError as e:
-        logger.error(f"[SubAction] Credits error: {e}")
+        logger.error(f"[MediaSubAction] Credits error: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": f"Insufficient credits: {e.message}"})
+        yield SubActionError(message=f"Insufficient credits: {e.message}")
 
     except RateLimitError as e:
-        logger.error(f"[SubAction] Rate limit: {e}")
+        logger.error(f"[MediaSubAction] Rate limit: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {
-            "message": f"Rate limited: {e.message}",
-            "retry_after": e.retry_after
-        })
+        yield SubActionError(
+            message=f"Rate limited: {e.message}",
+            retry_after=e.retry_after
+        )
 
     except ProviderTimeoutError as e:
-        logger.error(f"[SubAction] Timeout: {e}")
+        logger.error(f"[MediaSubAction] Timeout: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": f"Generation timed out: {e.message}"})
+        yield SubActionError(message=f"Generation timed out: {e.message}")
 
     except GenerationError as e:
-        logger.error(f"[SubAction] Generation error: {e}")
+        logger.error(f"[MediaSubAction] Generation error: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": f"Generation failed: {e.message}"})
+        yield SubActionError(message=f"Generation failed: {e.message}")
 
     except NotImplementedError as e:
-        logger.error(f"[SubAction] Not implemented: {e}")
+        logger.error(f"[MediaSubAction] Not implemented: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": str(e)})
+        yield SubActionError(message=str(e))
 
     except Exception as e:
-        logger.exception(f"[SubAction] Unexpected error: {e}")
+        logger.exception(f"[MediaSubAction] Unexpected error: {e}")
         db.content_repo.update_generation_status(
             metadata_id=metadata_id,
             status="failed",
             error_message=str(e),
         )
-        yield sse_event("error", {"message": f"Unexpected error: {str(e)}"})
+        yield SubActionError(message=f"Unexpected error: {str(e)}")

@@ -27,9 +27,17 @@ active_streams: Dict[str, threading.Event] = {}
 # Active state streams - for state polling cancellation
 # Maps stream_key -> {last_state_hash, cancel_event}
 active_state_streams: Dict[str, Dict] = {}
-from models import RespondRequest, SubActionRequest, SSEEventType
-from workflow.sub_action import execute_sub_action_stream
-from workflow.sub_action.executor import SubActionRequest as SubActionRequestData
+from models import (
+    RespondRequest,
+    SubActionRequest,
+    SSEEventType,
+    SubActionStarted,
+    SubActionProgress,
+    SubActionComplete,
+    SubActionError,
+)
+from db import DbEventType
+from modules.media import execute_media_sub_action, MediaSubActionRequest
 
 logger = logging.getLogger('workflow.api')
 
@@ -178,6 +186,32 @@ async def cancel_workflow(
         return {"message": "No active stream found", "workflow_run_id": workflow_run_id}
 
 
+def _format_sub_action_sse(event) -> Dict[str, str]:
+    """Format a sub-action domain event as SSE."""
+    if isinstance(event, SubActionStarted):
+        return {"event": "started", "data": json.dumps({"action_id": event.action_id})}
+    elif isinstance(event, SubActionProgress):
+        return {"event": "progress", "data": json.dumps({
+            "elapsed_ms": event.elapsed_ms,
+            "message": event.message
+        })}
+    elif isinstance(event, SubActionComplete):
+        return {"event": "complete", "data": json.dumps({
+            "urls": event.urls,
+            "metadata_id": event.metadata_id,
+            "content_ids": event.content_ids
+        })}
+    elif isinstance(event, SubActionError):
+        data = {"message": event.message}
+        if event.retry_after is not None:
+            data["retry_after"] = event.retry_after
+        return {"event": "error", "data": json.dumps(data)}
+    else:
+        # Unknown event type - log and skip
+        logger.warning(f"[SSE] Unknown sub-action event type: {type(event)}")
+        return None
+
+
 @router.post("/{workflow_run_id}/sub-action")
 async def execute_sub_action(
     workflow_run_id: str,
@@ -191,6 +225,9 @@ async def execute_sub_action(
     Sub-actions allow triggering operations (like image generation) from
     within an interactive module without completing the interaction.
 
+    Routes to the appropriate module's sub-action handler based on the
+    module_id from the interaction event.
+
     Returns SSE stream with events:
     - started: Sub-action execution began (includes action_id)
     - progress: Progress update from provider polling
@@ -201,36 +238,58 @@ async def execute_sub_action(
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
+    # Look up module_id from interaction event
+    interaction_event = db.events.find_one({
+        "workflow_run_id": workflow_run_id,
+        "event_type": DbEventType.INTERACTION_REQUESTED.value,
+        "data.interaction_id": request.interaction_id
+    })
+
+    if not interaction_event:
+        raise HTTPException(status_code=404, detail="Interaction not found")
+
+    module_id = interaction_event.get("data", {}).get("module_id")
+    if not module_id:
+        raise HTTPException(status_code=400, detail="Interaction missing module_id")
+
     logger.info(
         f"[SSE] Sub-action request for workflow {workflow_run_id[:8]}..., "
-        f"provider={request.provider}, action={request.action_type}, prompt={request.prompt_id}"
+        f"module={module_id}, provider={request.provider}, action={request.action_type}, prompt={request.prompt_id}"
     )
 
-    # Convert Pydantic model to dataclass for executor
-    sub_action_request = SubActionRequestData(
-        interaction_id=request.interaction_id,
-        provider=request.provider,
-        action_type=request.action_type,
-        prompt_id=request.prompt_id,
-        params=request.params,
-        source_data=request.source_data,
-    )
+    # Route to appropriate module's sub-action handler
+    if module_id == "media":
+        sub_action_request = MediaSubActionRequest(
+            interaction_id=request.interaction_id,
+            provider=request.provider,
+            action_type=request.action_type,
+            prompt_id=request.prompt_id,
+            params=request.params,
+            source_data=request.source_data,
+        )
 
-    async def event_generator():
-        try:
-            async for event in execute_sub_action_stream(
-                workflow_run_id=workflow_run_id,
-                request=sub_action_request,
-                db=db
-            ):
-                yield event
-        except asyncio.CancelledError:
-            logger.info(f"[SSE] Sub-action client disconnected for workflow {workflow_run_id[:8]}...")
-        except Exception as e:
-            logger.error(f"[SSE] Error in sub-action stream for workflow {workflow_run_id[:8]}: {e}")
-            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
+        async def event_generator():
+            try:
+                async for event in execute_media_sub_action(
+                    workflow_run_id=workflow_run_id,
+                    request=sub_action_request,
+                    db=db
+                ):
+                    sse_event = _format_sub_action_sse(event)
+                    if sse_event:
+                        yield sse_event
+            except asyncio.CancelledError:
+                logger.info(f"[SSE] Sub-action client disconnected for workflow {workflow_run_id[:8]}...")
+            except Exception as e:
+                logger.error(f"[SSE] Error in sub-action stream for workflow {workflow_run_id[:8]}: {e}")
+                yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
 
-    return EventSourceResponse(
-        event_generator(),
-        send_timeout=5
-    )
+        return EventSourceResponse(
+            event_generator(),
+            send_timeout=5
+        )
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Module '{module_id}' does not support sub-actions"
+        )

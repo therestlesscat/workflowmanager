@@ -34,6 +34,13 @@ from .responses import (
     CompletedInteraction,
     InteractionHistoryResponse,
 )
+from .sub_action import (
+    SubActionStarted,
+    SubActionProgress,
+    SubActionComplete,
+    SubActionError,
+    SubActionEvent,
+)
 
 # Rebuild models with forward references now that all types are available
 WorkflowResponse.model_rebuild()
@@ -64,4 +71,10 @@ __all__ = [
     'EventsResponse',
     'CompletedInteraction',
     'InteractionHistoryResponse',
+    # Sub-action events
+    'SubActionStarted',
+    'SubActionProgress',
+    'SubActionComplete',
+    'SubActionError',
+    'SubActionEvent',
 ]
