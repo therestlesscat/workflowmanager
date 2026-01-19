@@ -118,6 +118,9 @@ async def execute_media_sub_action(
         prompt = request.params.get("prompt", "")
         params = {k: v for k, v in request.params.items() if k != "prompt"}
 
+        # Inject prompt_id into params for provider-level mapping (e.g., model selection)
+        params["prompt_id"] = request.prompt_id
+
         if request.action_type == "txt2img":
             future = loop.run_in_executor(
                 executor,

@@ -73,6 +73,47 @@ VIDEO_MODELS = [
     "KLING2_5",      # Kling 2.5
 ]
 
+# Prompt ID to Model ID mapping
+# Maps workflow prompt keys to Leonardo model UUIDs
+PROMPT_MODEL_MAP: Dict[str, str] = {
+    "phoenix_1_0": "de7d3faf-762f-48e0-b3b7-9d0ac3a3fcf3",  # Leonardo Phoenix 1.0
+    "anime_xl": "e71a1c2f-4f80-4800-934f-2c68979d8cc8",      # Leonardo Anime XL
+}
+
+# Dimension mapping for aspect ratio + quality combinations
+# Format: (aspect_ratio, quality) -> (width, height)
+# All dimensions are multiples of 8 as required by Leonardo API
+DIMENSION_MAP: Dict[tuple, tuple] = {
+    # 1:1 Square
+    ("1:1", "low"): (512, 512),
+    ("1:1", "balanced"): (768, 768),
+    ("1:1", "high"): (1024, 1024),
+    # 16:9 Landscape
+    ("16:9", "low"): (512, 288),
+    ("16:9", "balanced"): (768, 432),
+    ("16:9", "high"): (1344, 768),
+    # 9:16 Portrait
+    ("9:16", "low"): (288, 512),
+    ("9:16", "balanced"): (432, 768),
+    ("9:16", "high"): (768, 1344),
+    # 4:3
+    ("4:3", "low"): (512, 384),
+    ("4:3", "balanced"): (768, 576),
+    ("4:3", "high"): (1024, 768),
+    # 3:4
+    ("3:4", "low"): (384, 512),
+    ("3:4", "balanced"): (576, 768),
+    ("3:4", "high"): (768, 1024),
+    # 3:2
+    ("3:2", "low"): (576, 384),
+    ("3:2", "balanced"): (768, 512),
+    ("3:2", "high"): (1152, 768),
+    # 2:3
+    ("2:3", "low"): (384, 576),
+    ("2:3", "balanced"): (512, 768),
+    ("2:3", "high"): (768, 1152),
+}
+
 
 @register("leonardo")
 class LeonardoProvider(MediaProviderBase):
@@ -200,11 +241,14 @@ class LeonardoProvider(MediaProviderBase):
         Args:
             prompt: Text description of desired image
             params: Generation parameters:
+                - prompt_id: str - Used for model lookup via PROMPT_MODEL_MAP
                 - model: str - base model (PHOENIX, FLUX, SDXL_1_0, etc.)
                 - model_id: str - UUID for custom fine-tuned model (optional, overrides model)
+                - aspect_ratio: str - Combined with quality for dimension lookup
+                - quality: str - "low", "balanced", "high"
                 - num_images: int (1-8)
-                - width: int (32-1536, multiple of 8)
-                - height: int (32-1536, multiple of 8)
+                - width: int (32-1536, multiple of 8) - Used if no aspect_ratio/quality
+                - height: int (32-1536, multiple of 8) - Used if no aspect_ratio/quality
                 - guidance_scale: float (1-20)
                 - num_inference_steps: int (10-60)
                 - seed: int
@@ -218,21 +262,41 @@ class LeonardoProvider(MediaProviderBase):
         Returns:
             GenerationResult with image URLs
         """
+        # Resolve dimensions from aspect_ratio + quality, or use explicit width/height
+        aspect_ratio = params.get("aspect_ratio")
+        quality = params.get("quality", "balanced")
+
+        if aspect_ratio and (aspect_ratio, quality) in DIMENSION_MAP:
+            width, height = DIMENSION_MAP[(aspect_ratio, quality)]
+        else:
+            width = params.get("width", 1024)
+            height = params.get("height", 768)
+
         # Build request payload
         payload = {
             "prompt": prompt,
             "num_images": params.get("num_images", 4),
-            "width": params.get("width", 1024),
-            "height": params.get("height", 768),
+            "width": width,
+            "height": height,
         }
 
-        # Model selection: model_id (UUID) takes precedence over model (sd_version)
+        # Model selection priority:
+        # 1. Explicit model_id (UUID) - highest priority
+        # 2. Explicit model (sd_version)
+        # 3. Lookup from prompt_id via PROMPT_MODEL_MAP
         if "model_id" in params:
             # Custom fine-tuned model by UUID
             payload["modelId"] = params["model_id"]
         elif "model" in params:
             # Base model by name (maps to sd_version)
             payload["sd_version"] = params["model"]
+        elif "prompt_id" in params and params["prompt_id"] in PROMPT_MODEL_MAP:
+            # Lookup model_id from prompt_id
+            payload["modelId"] = PROMPT_MODEL_MAP[params["prompt_id"]]
+            logger.info(
+                f"[Leonardo] Using model from prompt_id mapping: "
+                f"{params['prompt_id']} -> {payload['modelId']}"
+            )
 
         # Optional parameters
         if "guidance_scale" in params:
@@ -252,7 +316,10 @@ class LeonardoProvider(MediaProviderBase):
         if "photo_real_version" in params:
             payload["photoRealVersion"] = params["photo_real_version"]
 
-        logger.info(f"[Leonardo] Starting txt2img generation")
+        logger.info(
+            f"[Leonardo] Starting txt2img generation: "
+            f"{width}x{height}, model={'modelId' in payload and 'custom' or payload.get('sd_version', 'default')}"
+        )
 
         # Make generation request
         response = requests.post(

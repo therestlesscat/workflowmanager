@@ -20,7 +20,85 @@
               "_ux": {
                 "display": true,
                 "render_as": "content-panel",
-                "display_label": "Phoenix 1.0"
+                "display_label": "Phoenix 1.0",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "quality": {
+                      "type": "string",
+                      "title": "Quality",
+                      "enum": ["low", "balanced", "high"],
+                      "default": "balanced",
+                      "_ux": {
+                        "enum_labels": {
+                          "low": "Low (Fast)",
+                          "balanced": "Balanced",
+                          "high": "High Quality"
+                        }
+                      }
+                    },
+                    "preset_style": {
+                      "type": "string",
+                      "title": "Style",
+                      "enum": ["NONE", "CINEMATIC", "PHOTOGRAPHY", "ANIME", "ILLUSTRATION", "DYNAMIC", "VIBRANT", "MOODY", "HDR", "BOKEH"],
+                      "default": "NONE",
+                      "_ux": {
+                        "enum_labels": {
+                          "NONE": "None",
+                          "CINEMATIC": "Cinematic",
+                          "PHOTOGRAPHY": "Photography",
+                          "ANIME": "Anime",
+                          "ILLUSTRATION": "Illustration",
+                          "DYNAMIC": "Dynamic",
+                          "VIBRANT": "Vibrant",
+                          "MOODY": "Moody",
+                          "HDR": "HDR",
+                          "BOKEH": "Bokeh"
+                        }
+                      }
+                    },
+                    "num_images": {
+                      "type": "integer",
+                      "title": "Images",
+                      "enum": [1, 2, 4],
+                      "default": 4,
+                      "_ux": {
+                        "enum_labels": {
+                          "1": "1",
+                          "2": "2",
+                          "4": "4"
+                        }
+                      }
+                    },
+                    "guidance_scale": {
+                      "type": "integer",
+                      "title": "Guidance",
+                      "minimum": 1,
+                      "maximum": 20,
+                      "default": 7,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               }
             },
             "anime_xl": {
@@ -28,7 +106,85 @@
               "_ux": {
                 "display": true,
                 "render_as": "content-panel",
-                "display_label": "Anime XL"
+                "display_label": "Anime XL",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "quality": {
+                      "type": "string",
+                      "title": "Quality",
+                      "enum": ["low", "balanced", "high"],
+                      "default": "balanced",
+                      "_ux": {
+                        "enum_labels": {
+                          "low": "Low (Fast)",
+                          "balanced": "Balanced",
+                          "high": "High Quality"
+                        }
+                      }
+                    },
+                    "preset_style": {
+                      "type": "string",
+                      "title": "Style",
+                      "enum": ["NONE", "ANIME", "CINEMATIC", "ILLUSTRATION", "DYNAMIC", "VIBRANT", "MOODY", "HDR", "BOKEH", "SKETCH_COLOR"],
+                      "default": "ANIME",
+                      "_ux": {
+                        "enum_labels": {
+                          "NONE": "None",
+                          "ANIME": "Anime",
+                          "CINEMATIC": "Cinematic",
+                          "ILLUSTRATION": "Illustration",
+                          "DYNAMIC": "Dynamic",
+                          "VIBRANT": "Vibrant",
+                          "MOODY": "Moody",
+                          "HDR": "HDR",
+                          "BOKEH": "Bokeh",
+                          "SKETCH_COLOR": "Sketch (Color)"
+                        }
+                      }
+                    },
+                    "num_images": {
+                      "type": "integer",
+                      "title": "Images",
+                      "enum": [1, 2, 4],
+                      "default": 4,
+                      "_ux": {
+                        "enum_labels": {
+                          "1": "1",
+                          "2": "2",
+                          "4": "4"
+                        }
+                      }
+                    },
+                    "guidance_scale": {
+                      "type": "integer",
+                      "title": "Guidance",
+                      "minimum": 1,
+                      "maximum": 20,
+                      "default": 7,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               }
             }
           }

@@ -21,7 +21,87 @@
                 "display": true,
                 "render_as": "content-panel",
                 "display_label": "Prompt A (Weighted)",
-                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}"
+                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "speed": {
+                      "type": "string",
+                      "title": "Speed",
+                      "enum": ["relaxed", "fast", "turbo"],
+                      "default": "fast",
+                      "_ux": {
+                        "enum_labels": {
+                          "relaxed": "Relaxed",
+                          "fast": "Fast",
+                          "turbo": "Turbo"
+                        }
+                      }
+                    },
+                    "version": {
+                      "type": "string",
+                      "title": "Version",
+                      "enum": ["7", "6.1", "6", "5.2", "niji6"],
+                      "default": "7",
+                      "_ux": {
+                        "enum_labels": {
+                          "7": "V7",
+                          "6.1": "V6.1",
+                          "6": "V6",
+                          "5.2": "V5.2",
+                          "niji6": "Niji 6"
+                        }
+                      }
+                    },
+                    "stylization": {
+                      "type": "integer",
+                      "title": "Stylization",
+                      "minimum": 0,
+                      "maximum": 1000,
+                      "default": 100,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "weirdness": {
+                      "type": "integer",
+                      "title": "Weirdness",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "variety": {
+                      "type": "integer",
+                      "title": "Variety",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               },
               "properties": {
                 "subject": {
@@ -56,7 +136,87 @@
                 "display": true,
                 "render_as": "content-panel",
                 "display_label": "Prompt B (Weighted)",
-                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}"
+                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ subject }}::3 {{ environment }}. {{ particles }}::2 {{ objects }}::1.5 {{ motion }}::1.5 {{ atmosphere }}::1 {{ state.selected_core_aesthetic.mj.params }}",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "speed": {
+                      "type": "string",
+                      "title": "Speed",
+                      "enum": ["relaxed", "fast", "turbo"],
+                      "default": "fast",
+                      "_ux": {
+                        "enum_labels": {
+                          "relaxed": "Relaxed",
+                          "fast": "Fast",
+                          "turbo": "Turbo"
+                        }
+                      }
+                    },
+                    "version": {
+                      "type": "string",
+                      "title": "Version",
+                      "enum": ["7", "6.1", "6", "5.2", "niji6"],
+                      "default": "7",
+                      "_ux": {
+                        "enum_labels": {
+                          "7": "V7",
+                          "6.1": "V6.1",
+                          "6": "V6",
+                          "5.2": "V5.2",
+                          "niji6": "Niji 6"
+                        }
+                      }
+                    },
+                    "stylization": {
+                      "type": "integer",
+                      "title": "Stylization",
+                      "minimum": 0,
+                      "maximum": 1000,
+                      "default": 100,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "weirdness": {
+                      "type": "integer",
+                      "title": "Weirdness",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "variety": {
+                      "type": "integer",
+                      "title": "Variety",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               },
               "properties": {
                 "subject": {
@@ -91,7 +251,87 @@
                 "display": true,
                 "render_as": "content-panel",
                 "display_label": "Prompt A (Prose)",
-                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}"
+                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "speed": {
+                      "type": "string",
+                      "title": "Speed",
+                      "enum": ["relaxed", "fast", "turbo"],
+                      "default": "fast",
+                      "_ux": {
+                        "enum_labels": {
+                          "relaxed": "Relaxed",
+                          "fast": "Fast",
+                          "turbo": "Turbo"
+                        }
+                      }
+                    },
+                    "version": {
+                      "type": "string",
+                      "title": "Version",
+                      "enum": ["7", "6.1", "6", "5.2", "niji6"],
+                      "default": "7",
+                      "_ux": {
+                        "enum_labels": {
+                          "7": "V7",
+                          "6.1": "V6.1",
+                          "6": "V6",
+                          "5.2": "V5.2",
+                          "niji6": "Niji 6"
+                        }
+                      }
+                    },
+                    "stylization": {
+                      "type": "integer",
+                      "title": "Stylization",
+                      "minimum": 0,
+                      "maximum": 1000,
+                      "default": 100,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "weirdness": {
+                      "type": "integer",
+                      "title": "Weirdness",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "variety": {
+                      "type": "integer",
+                      "title": "Variety",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               }
             },
             "prompt_b_prose": {
@@ -100,7 +340,87 @@
                 "display": true,
                 "render_as": "content-panel",
                 "display_label": "Prompt B (Prose)",
-                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}"
+                "display_format": "{{ state.selected_core_aesthetic.mj.art_style_prefix }} {{ value | replace('\\n', ' ') }} {{ state.selected_core_aesthetic.mj.params }}",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "aspect_ratio": {
+                      "type": "string",
+                      "title": "Aspect Ratio",
+                      "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+                      "default": "16:9",
+                      "_ux": {
+                        "enum_labels": {
+                          "1:1": "1:1 (Square)",
+                          "16:9": "16:9 (Landscape)",
+                          "9:16": "9:16 (Portrait)",
+                          "4:3": "4:3",
+                          "3:4": "3:4",
+                          "3:2": "3:2",
+                          "2:3": "2:3"
+                        }
+                      }
+                    },
+                    "speed": {
+                      "type": "string",
+                      "title": "Speed",
+                      "enum": ["relaxed", "fast", "turbo"],
+                      "default": "fast",
+                      "_ux": {
+                        "enum_labels": {
+                          "relaxed": "Relaxed",
+                          "fast": "Fast",
+                          "turbo": "Turbo"
+                        }
+                      }
+                    },
+                    "version": {
+                      "type": "string",
+                      "title": "Version",
+                      "enum": ["7", "6.1", "6", "5.2", "niji6"],
+                      "default": "7",
+                      "_ux": {
+                        "enum_labels": {
+                          "7": "V7",
+                          "6.1": "V6.1",
+                          "6": "V6",
+                          "5.2": "V5.2",
+                          "niji6": "Niji 6"
+                        }
+                      }
+                    },
+                    "stylization": {
+                      "type": "integer",
+                      "title": "Stylization",
+                      "minimum": 0,
+                      "maximum": 1000,
+                      "default": 100,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "weirdness": {
+                      "type": "integer",
+                      "title": "Weirdness",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "variety": {
+                      "type": "integer",
+                      "title": "Variety",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
