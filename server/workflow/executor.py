@@ -228,6 +228,7 @@ class WorkflowExecutor:
             context.current_module_index = i
             context.step_id = step_id
             context.retryable = module_config.get('retryable')
+            context.sub_actions = module_config.get('sub_actions')
 
             # Store module started event
             self.db.event_repo.store_event(

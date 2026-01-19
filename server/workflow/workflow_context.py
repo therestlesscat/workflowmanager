@@ -129,6 +129,7 @@ class WorkflowExecutionContext:
         self.step_id = None
         self.router = None  # No router in API mode
         self.retryable = None  # Module's retryable config
+        self.sub_actions = None  # Module's sub_actions config (for media.generate)
         self.cancel_event = None  # threading.Event for cancellation support
 
         # Create state proxy - use workflow_path for option usage tracking

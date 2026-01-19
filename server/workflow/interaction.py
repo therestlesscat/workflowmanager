@@ -140,6 +140,7 @@ class InteractionHandler:
         context.current_module_index = module_index
         context.step_id = step_id
         context.retryable = module_config.get('retryable')
+        context.sub_actions = module_config.get('sub_actions')
         context.cancel_event = cancel_event
         self.logger.info(f"[CANCEL] Set context.cancel_event = {cancel_event}, type={type(cancel_event)}")
 

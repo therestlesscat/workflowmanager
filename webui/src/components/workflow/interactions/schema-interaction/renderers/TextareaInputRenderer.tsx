@@ -54,9 +54,9 @@ export function TextareaInputRenderer({
   const inputContext = useInputOptional();
 
   // Determine value source
-  const value = inputContext
-    ? (inputContext.getValue(path) as string) ?? ""
-    : propValue ?? "";
+  // Use context value if set, otherwise fall back to prop value (initial/default)
+  const contextValue = inputContext?.getValue(path) as string | undefined;
+  const value = contextValue !== undefined ? contextValue : (propValue ?? "");
 
   // Determine state
   const disabled = inputContext?.disabled ?? propDisabled ?? false;

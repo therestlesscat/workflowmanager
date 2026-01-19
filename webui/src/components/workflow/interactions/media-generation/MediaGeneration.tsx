@@ -15,6 +15,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useInteraction } from "@/lib/interaction-context";
+import { useWorkflowStore } from "@/lib/workflow-store";
 import { InputProvider } from "../schema-interaction/InputContext";
 import { SchemaRenderer } from "../schema-interaction/SchemaRenderer";
 import {
@@ -36,6 +37,7 @@ import type { SchemaProperty } from "../schema-interaction/types";
 
 export function MediaGeneration() {
   const { request, disabled, updateProvider, mode } = useInteraction();
+  const workflowRunId = useWorkflowStore((state) => state.workflowRunId);
   const isReadonly = mode.type === "readonly";
 
   // Extract from display_data
@@ -143,11 +145,8 @@ export function MediaGeneration() {
       });
 
       try {
-        // Get workflow_run_id from request context
-        const workflowRunId = (request.context as Record<string, unknown>)
-          ?.workflow_run_id as string;
         if (!workflowRunId) {
-          throw new Error("Missing workflow_run_id in context");
+          throw new Error("No active workflow");
         }
 
         const subActionRequest: SubActionRequest = {
@@ -259,7 +258,7 @@ export function MediaGeneration() {
         });
       }
     },
-    [data, request.context, request.interaction_id]
+    [data, workflowRunId, request.interaction_id]
   );
 
   // Build context value

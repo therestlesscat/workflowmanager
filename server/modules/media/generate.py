@@ -116,7 +116,7 @@ class MediaGenerateModule(InteractiveModule):
             interaction_id=f"media_{uuid7_str()}",
             title=title,
             display_data={
-                "data": {"prompts": prompts},
+                "data": prompts,
                 "schema": schema,
                 "sub_actions": sub_actions,
                 "generations": {},
