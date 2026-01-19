@@ -40,6 +40,7 @@ import { FileDownload } from "./file-download";
 import { StructuredSelect } from "./structured-select";
 import { ReviewGrouped } from "./review-grouped";
 import { FormInput } from "./form-input";
+import { MediaGeneration } from "./media-generation";
 
 // =============================================================================
 // Types
@@ -146,6 +147,8 @@ function InteractionContent({ type }: { type: string }) {
       return <ReviewGrouped />;
     case "form_input":
       return <FormInput />;
+    case "media_generation":
+      return <MediaGeneration />;
     default:
       return (
         <div className="p-4 text-center text-muted-foreground">

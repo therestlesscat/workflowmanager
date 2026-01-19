@@ -1,0 +1,326 @@
+/**
+ * MediaGeneration - Main component for media generation interaction.
+ *
+ * Orchestrates:
+ * - State management (generations, selection, loading)
+ * - MediaGenerationContext for descendant components
+ * - InputProvider for editable prompts and parameters
+ * - SchemaRenderer for schema-driven layout
+ * - Sub-action API calls with SSE streaming
+ * - Readonly mode for history view
+ *
+ * The actual prompt rendering is handled by ContentPanelSchemaRenderer,
+ * which detects MediaGenerationContext and delegates to MediaPromptPanel.
+ */
+
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useInteraction } from "@/lib/interaction-context";
+import { InputProvider } from "../schema-interaction/InputContext";
+import { SchemaRenderer } from "../schema-interaction/SchemaRenderer";
+import {
+  MediaGenerationProvider,
+  type MediaGenerationContextValue,
+} from "./MediaGenerationContext";
+import { pathToKey } from "../schema-interaction/InputContext";
+import type {
+  SubActionConfig,
+  GenerationResult,
+  ProgressState,
+  SubActionRequest,
+} from "./types";
+import type { SchemaProperty } from "../schema-interaction/types";
+
+// =============================================================================
+// Component
+// =============================================================================
+
+export function MediaGeneration() {
+  const { request, disabled, updateProvider, mode } = useInteraction();
+  const isReadonly = mode.type === "readonly";
+
+  // Extract from display_data
+  const displayData = request.display_data || {};
+  const data = displayData.data as Record<string, unknown>;
+  const schema = displayData.schema as SchemaProperty | undefined;
+  const subActions = (displayData.sub_actions || []) as SubActionConfig[];
+
+  // State
+  const [promptValues, setPromptValues] = useState<Record<string, unknown>>({});
+  const [generations, setGenerations] = useState<Record<string, GenerationResult[]>>({});
+  const [selectedContentId, setSelectedContentId] = useState<string | null>(null);
+  const [loadingPrompts, setLoadingPrompts] = useState<Set<string>>(new Set());
+  const [progressByPrompt, setProgressByPrompt] = useState<Record<string, ProgressState>>({});
+  const [errorsByPrompt, setErrorsByPrompt] = useState<Record<string, string>>({});
+
+  // Refs for getResponse closure
+  const generationsRef = useRef(generations);
+  generationsRef.current = generations;
+  const selectedContentIdRef = useRef(selectedContentId);
+  selectedContentIdRef.current = selectedContentId;
+
+  // Initialize from readonly response
+  useEffect(() => {
+    if (isReadonly && mode.response) {
+      const response = mode.response as {
+        generations?: Record<string, GenerationResult[]>;
+        selected_content_id?: string;
+      };
+      if (response.generations) {
+        setGenerations(response.generations);
+      }
+      if (response.selected_content_id) {
+        setSelectedContentId(response.selected_content_id);
+      }
+    }
+  }, [isReadonly, mode]);
+
+  // Register provider with InteractionHost
+  useEffect(() => {
+    updateProvider({
+      getState: () => ({
+        isValid: selectedContentIdRef.current !== null,
+        selectedCount: selectedContentIdRef.current ? 1 : 0,
+        selectedGroupIds: [],
+      }),
+      getResponse: () => ({
+        selected_content_id: selectedContentIdRef.current ?? undefined,
+        generations: generationsRef.current,
+      }),
+    });
+  }, [updateProvider]);
+
+  // Update provider when selection changes
+  useEffect(() => {
+    updateProvider({
+      getState: () => ({
+        isValid: selectedContentId !== null,
+        selectedCount: selectedContentId ? 1 : 0,
+        selectedGroupIds: [],
+      }),
+      getResponse: () => ({
+        selected_content_id: selectedContentIdRef.current ?? undefined,
+        generations: generationsRef.current,
+      }),
+    });
+  }, [selectedContentId, updateProvider]);
+
+  // Execute sub-action with SSE streaming
+  const executeSubAction = useCallback(
+    async (
+      path: string[],
+      action: SubActionConfig,
+      params: Record<string, unknown>
+    ) => {
+      const promptKey = pathToKey(path);
+
+      // Extract provider and promptId from path
+      // Path format: ["prompts", "midjourney", "prompt_a"] or similar
+      // We need to find provider and promptId from the path
+      const provider = path.length >= 2 ? path[path.length - 2] : "unknown";
+      const promptId = path.length >= 1 ? path[path.length - 1] : "unknown";
+
+      // Get original prompt data by traversing the data object
+      let promptData: unknown = data;
+      for (const key of path) {
+        if (promptData && typeof promptData === "object") {
+          promptData = (promptData as Record<string, unknown>)[key];
+        } else {
+          promptData = undefined;
+          break;
+        }
+      }
+
+      // Set loading state
+      setLoadingPrompts((prev) => new Set(prev).add(promptKey));
+      setProgressByPrompt((prev) => ({
+        ...prev,
+        [promptKey]: { elapsed_ms: 0, message: "Starting..." },
+      }));
+      setErrorsByPrompt((prev) => {
+        const next = { ...prev };
+        delete next[promptKey];
+        return next;
+      });
+
+      try {
+        // Get workflow_run_id from request context
+        const workflowRunId = (request.context as Record<string, unknown>)
+          ?.workflow_run_id as string;
+        if (!workflowRunId) {
+          throw new Error("Missing workflow_run_id in context");
+        }
+
+        const subActionRequest: SubActionRequest = {
+          interaction_id: request.interaction_id,
+          provider,
+          action_type: action.action_type,
+          prompt_id: promptId,
+          params,
+          source_data: promptData,
+        };
+
+        const response = await fetch(
+          `/api/workflow/${workflowRunId}/sub-action`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(subActionRequest),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        // Parse SSE stream
+        const reader = response.body?.getReader();
+        if (!reader) {
+          throw new Error("No response body");
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (line.startsWith("event: ")) {
+              // Parse event type (for future use)
+              continue;
+            }
+            if (line.startsWith("data: ")) {
+              try {
+                const eventData = JSON.parse(line.slice(6));
+
+                // Progress event
+                if ("elapsed_ms" in eventData && "message" in eventData) {
+                  setProgressByPrompt((prev) => ({
+                    ...prev,
+                    [promptKey]: {
+                      elapsed_ms: eventData.elapsed_ms,
+                      message: eventData.message,
+                    },
+                  }));
+                }
+
+                // Complete event
+                if ("urls" in eventData && "content_ids" in eventData) {
+                  const result: GenerationResult = {
+                    urls: eventData.urls,
+                    metadata_id: eventData.metadata_id,
+                    content_ids: eventData.content_ids,
+                  };
+                  setGenerations((prev) => ({
+                    ...prev,
+                    [promptKey]: [...(prev[promptKey] || []), result],
+                  }));
+                }
+
+                // Error event
+                if (
+                  "message" in eventData &&
+                  !("elapsed_ms" in eventData) &&
+                  !("urls" in eventData)
+                ) {
+                  setErrorsByPrompt((prev) => ({
+                    ...prev,
+                    [promptKey]: eventData.message,
+                  }));
+                }
+              } catch (e) {
+                console.error("[MediaGeneration] Failed to parse SSE data:", line);
+              }
+            }
+          }
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        setErrorsByPrompt((prev) => ({
+          ...prev,
+          [promptKey]: message,
+        }));
+      } finally {
+        // Clear loading state
+        setLoadingPrompts((prev) => {
+          const next = new Set(prev);
+          next.delete(promptKey);
+          return next;
+        });
+        setProgressByPrompt((prev) => {
+          const next = { ...prev };
+          delete next[promptKey];
+          return next;
+        });
+      }
+    },
+    [data, request.context, request.interaction_id]
+  );
+
+  // Build context value
+  const mediaContextValue = useMemo<MediaGenerationContextValue>(
+    () => ({
+      subActions,
+      getGenerations: (path: string[]) => {
+        const key = pathToKey(path);
+        return generations[key] || [];
+      },
+      isLoading: (path: string[]) => {
+        const key = pathToKey(path);
+        return loadingPrompts.has(key);
+      },
+      getProgress: (path: string[]) => {
+        const key = pathToKey(path);
+        return progressByPrompt[key];
+      },
+      getError: (path: string[]) => {
+        const key = pathToKey(path);
+        return errorsByPrompt[key];
+      },
+      selectedContentId,
+      onSelectContent: setSelectedContentId,
+      executeSubAction,
+      readonly: isReadonly,
+    }),
+    [
+      subActions,
+      generations,
+      loadingPrompts,
+      progressByPrompt,
+      errorsByPrompt,
+      selectedContentId,
+      executeSubAction,
+      isReadonly,
+    ]
+  );
+
+  // If no data or schema, show placeholder
+  if (!data || !schema) {
+    return (
+      <div className="p-4 text-center text-muted-foreground">
+        No data available
+      </div>
+    );
+  }
+
+  return (
+    <MediaGenerationProvider value={mediaContextValue}>
+      <InputProvider
+        initialValues={promptValues}
+        onChange={setPromptValues}
+        disabled={disabled || isReadonly}
+        readonly={isReadonly}
+        schema={schema}
+      >
+        <div className="h-full overflow-auto">
+          <SchemaRenderer data={data} schema={schema} path={[]} />
+        </div>
+      </InputProvider>
+    </MediaGenerationProvider>
+  );
+}

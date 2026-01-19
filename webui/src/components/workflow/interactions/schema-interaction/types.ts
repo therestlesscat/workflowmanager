@@ -132,9 +132,13 @@ export interface UxConfig {
   highlight_color?: string;
   selectable?: boolean;
   input_schema?: Record<string, unknown>;
-  input_type?: string;
+  input_type?: "textarea" | "select" | "slider" | "checkbox" | "text";
   form_type?: string;
   enum_labels?: Record<string, string>;
+  // Validation hints
+  required?: boolean;
+  minimum?: number;
+  maximum?: number;
 }
 
 /**

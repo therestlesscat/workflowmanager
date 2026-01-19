@@ -21,6 +21,7 @@ export type InteractionType =
   | "file_input"
   | "file_download"
   | "form_input"
+  | "media_generation"
   // Workflow-level interactions (handled by workflow manager, not modules)
   | "resume_choice"
   | "retry_options";
@@ -190,6 +191,9 @@ export interface InteractionResponseData {
   file_error?: string;
   // FORM_INPUT response fields
   form_data?: Record<string, unknown>[]; // Array of form values, one per data item
+  // MEDIA_GENERATION response fields
+  selected_content_id?: string; // ID of selected generated content
+  generations?: Record<string, unknown[]>; // All generations by prompt key
 }
 
 export interface RespondRequest {

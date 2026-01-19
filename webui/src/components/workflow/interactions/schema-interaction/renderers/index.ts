@@ -21,3 +21,8 @@ export { CopyButton, ColorSwatch, ExternalLink } from "./nudges";
 
 // Decorator components
 export { DecoratorBadges } from "./DecoratorBadges";
+
+// Input renderers - editable field components
+export { TextareaInputRenderer } from "./TextareaInputRenderer";
+export { SelectInputRenderer, buildOptionsFromSchema } from "./SelectInputRenderer";
+export { SliderInputRenderer } from "./SliderInputRenderer";

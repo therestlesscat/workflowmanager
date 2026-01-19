@@ -12,6 +12,18 @@ export { normalizeDisplay, isSpecialRendererType, SPECIAL_RENDERER_TYPES } from 
 // UX utilities
 export { getUx, hasUx } from "./ux-utils";
 
+// Input context
+export {
+  InputProvider,
+  useInput,
+  useInputOptional,
+  pathToKey,
+  keyToPath,
+  type InputContextValue,
+  type InputProviderProps,
+  type ValidationError,
+} from "./InputContext";
+
 // Utilities
 export { getItemAddon, formatTimeAgo, formatLabel } from "./schema-utils";
 
