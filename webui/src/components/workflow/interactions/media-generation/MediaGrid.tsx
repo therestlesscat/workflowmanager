@@ -60,7 +60,7 @@ export function MediaGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 items-start">
       {allContent.map((item) => (
         <MediaGridItem
           key={item.contentId}
@@ -96,6 +96,7 @@ function MediaGridItem({
 }: MediaGridItemProps) {
   const [loaded, setLoaded] = useState(!lazyLoad);
   const [error, setError] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState<number>(1);
 
   const handleClick = () => {
     if (!disabled) {
@@ -103,15 +104,22 @@ function MediaGridItem({
     }
   };
 
+  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    setAspectRatio(img.naturalWidth / img.naturalHeight);
+    setLoaded(true);
+  };
+
   return (
     <div
       className={cn(
-        "relative aspect-square rounded-lg overflow-hidden border-2 transition-all",
+        "relative rounded-lg overflow-hidden border-2 transition-all bg-muted/30",
         isSelected
           ? "border-primary ring-2 ring-primary ring-offset-2"
           : "border-transparent hover:border-muted-foreground/50",
         disabled ? "cursor-default" : "cursor-pointer"
       )}
+      style={{ aspectRatio: loaded ? aspectRatio : 1 }}
       onClick={handleClick}
     >
       {/* Image */}
@@ -124,10 +132,10 @@ function MediaGridItem({
           src={item.url}
           alt=""
           loading={lazyLoad ? "lazy" : "eager"}
-          onLoad={() => setLoaded(true)}
+          onLoad={handleImageLoad}
           onError={() => setError(true)}
           className={cn(
-            "w-full h-full object-cover transition-opacity",
+            "w-full h-full object-contain transition-opacity",
             loaded ? "opacity-100" : "opacity-0"
           )}
         />
