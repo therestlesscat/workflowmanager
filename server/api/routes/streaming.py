@@ -293,3 +293,44 @@ async def execute_sub_action(
             status_code=400,
             detail=f"Module '{module_id}' does not support sub-actions"
         )
+
+
+@router.get("/{workflow_run_id}/interaction/{interaction_id}/generations")
+async def get_interaction_generations(
+    workflow_run_id: str,
+    interaction_id: str,
+    db = Depends(get_db),
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Get all generations for an interaction.
+
+    Used to restore previously generated content when returning to
+    a media generation interaction.
+
+    Returns:
+        List of generations with their content items, formatted for
+        the MediaGeneration component.
+    """
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    # Get generations from content repository
+    generations = db.content_repo.get_generations_for_interaction(interaction_id)
+
+    # Transform to frontend format
+    result = []
+    for gen in generations:
+        content_items = gen.get("content_items", [])
+        # Only include completed generations with content
+        if gen.get("status") == "completed" and content_items:
+            result.append({
+                "urls": [item.get("provider_url") for item in content_items],
+                "metadata_id": gen.get("content_generation_metadata_id"),
+                "content_ids": [item.get("generated_content_id") for item in content_items],
+                "prompt_id": gen.get("prompt_id"),
+                "provider": gen.get("provider"),
+            })
+
+    return {"generations": result}

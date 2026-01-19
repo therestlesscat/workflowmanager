@@ -77,6 +77,45 @@ export function MediaGeneration() {
     }
   }, [isReadonly, mode]);
 
+  // Load previously generated content on mount
+  useEffect(() => {
+    if (!workflowRunId || !request.interaction_id || isReadonly) {
+      return;
+    }
+
+    const loadGenerations = async () => {
+      try {
+        const response = await api.getInteractionGenerations(
+          workflowRunId,
+          request.interaction_id
+        );
+
+        if (response.generations.length > 0) {
+          // Group generations by prompt path (prompts.{provider}.{prompt_id})
+          const grouped: Record<string, GenerationResult[]> = {};
+
+          for (const gen of response.generations) {
+            const key = `prompts.${gen.provider}.${gen.prompt_id}`;
+            if (!grouped[key]) {
+              grouped[key] = [];
+            }
+            grouped[key].push({
+              urls: gen.urls,
+              metadata_id: gen.metadata_id,
+              content_ids: gen.content_ids,
+            });
+          }
+
+          setGenerations(grouped);
+        }
+      } catch (error) {
+        console.error("[MediaGeneration] Failed to load generations:", error);
+      }
+    };
+
+    loadGenerations();
+  }, [workflowRunId, request.interaction_id, isReadonly]);
+
   // Register provider with InteractionHost
   useEffect(() => {
     updateProvider({

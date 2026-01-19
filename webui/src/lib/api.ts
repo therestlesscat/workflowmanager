@@ -250,6 +250,33 @@ class ApiClient {
     );
   }
 
+  /**
+   * Get all generations for a media generation interaction.
+   * Used to restore previously generated content on page refresh.
+   */
+  async getInteractionGenerations(
+    workflowRunId: string,
+    interactionId: string
+  ): Promise<{
+    generations: Array<{
+      urls: string[];
+      metadata_id: string;
+      content_ids: string[];
+      prompt_id: string;
+      provider: string;
+    }>;
+  }> {
+    return this.request<{
+      generations: Array<{
+        urls: string[];
+        metadata_id: string;
+        content_ids: string[];
+        prompt_id: string;
+        provider: string;
+      }>;
+    }>(`/workflow/${workflowRunId}/interaction/${interactionId}/generations`);
+  }
+
   // ============================================================
   // Authentication Endpoints
   // ============================================================
