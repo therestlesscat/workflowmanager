@@ -390,3 +390,28 @@ export interface WorkflowDefinition {
   config?: Record<string, unknown>;
   status_display?: Record<string, unknown>;
 }
+
+// =============================================================================
+// Sub-Action Types
+// =============================================================================
+
+/**
+ * Request body for sub-action API call.
+ * Matches server SubActionRequest model.
+ */
+export interface SubActionRequest {
+  /** Workflow run ID */
+  workflow_run_id: string;
+  /** ID of the current interaction */
+  interaction_id: string;
+  /** Provider name: "midjourney", "leonardo" */
+  provider: string;
+  /** Operation type: "txt2img", "img2img", "img2vid" */
+  action_type: string;
+  /** Identifier for the prompt being processed */
+  prompt_id: string;
+  /** Generation parameters (includes 'prompt') */
+  params: Record<string, unknown>;
+  /** Original prompt data from workflow (for storage) */
+  source_data?: unknown;
+}

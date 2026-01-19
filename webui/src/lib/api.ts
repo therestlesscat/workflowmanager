@@ -12,6 +12,7 @@ import type {
   WorkflowDefinition,
   InteractionHistoryResponse,
   WorkflowTemplatesResponse,
+  SubActionRequest,
 } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
@@ -388,6 +389,83 @@ class ApiClient {
     const url = `${this.baseUrl}/workflow/${request.workflow_run_id}/stream/respond`;
 
     // For POST requests with SSE, we need to use fetch + ReadableStream
+    const controller = new AbortController();
+
+    (async () => {
+      try {
+        const doFetch = async () => {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: this.getHeaders(),
+            body: JSON.stringify(request),
+            signal: controller.signal,
+            credentials: "include",
+          });
+
+          if (!response.ok) {
+            throw new ApiError(response.status, response.statusText);
+          }
+          return response;
+        };
+
+        const response = await this.withAuth(doFetch);
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+          throw new Error("No response body");
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          // Parse SSE events from buffer
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          let currentEventType: SSEEventType | null = null;
+          for (const line of lines) {
+            if (line.startsWith("event: ")) {
+              currentEventType = line.slice(7).trim() as SSEEventType;
+            } else if (line.startsWith("data: ") && currentEventType) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                onEvent(currentEventType, data);
+              } catch (e) {
+                console.error("Failed to parse SSE data", e);
+              }
+              currentEventType = null;
+            }
+          }
+        }
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") {
+          onError?.(error as Error);
+        }
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }
+
+  /**
+   * Execute a sub-action and stream the results.
+   * Uses the /sub-action endpoint for media generation within interactions.
+   */
+  streamSubAction(
+    request: SubActionRequest,
+    onEvent: (eventType: SSEEventType, data: Record<string, unknown>) => void,
+    onError?: (error: Error) => void
+  ): () => void {
+    const url = `${this.baseUrl}/workflow/${request.workflow_run_id}/sub-action`;
+
     const controller = new AbortController();
 
     (async () => {

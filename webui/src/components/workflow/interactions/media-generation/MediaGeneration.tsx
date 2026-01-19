@@ -16,6 +16,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useInteraction } from "@/lib/interaction-context";
 import { useWorkflowStore } from "@/lib/workflow-store";
+import { api } from "@/lib/api";
 import { InputProvider } from "../schema-interaction/InputContext";
 import { SchemaRenderer } from "../schema-interaction/SchemaRenderer";
 import {
@@ -27,15 +28,9 @@ import type {
   SubActionConfig,
   GenerationResult,
   ProgressState,
-  SubActionRequest,
 } from "./types";
 import type { SchemaProperty } from "../schema-interaction/types";
-
-// =============================================================================
-// API Configuration
-// =============================================================================
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+import type { SubActionRequest, SSEEventType } from "@/lib/types";
 
 // =============================================================================
 // Component
@@ -150,108 +145,89 @@ export function MediaGeneration() {
         return next;
       });
 
-      try {
-        if (!workflowRunId) {
-          throw new Error("No active workflow");
-        }
-
-        const subActionRequest: SubActionRequest = {
-          interaction_id: request.interaction_id,
-          provider,
-          action_type: action.action_type,
-          prompt_id: promptId,
-          params,
-          source_data: promptData,
-        };
-
-        const response = await fetch(
-          `${API_URL}/workflow/${workflowRunId}/sub-action`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(subActionRequest),
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        // Parse SSE stream
-        const reader = response.body?.getReader();
-        if (!reader) {
-          throw new Error("No response body");
-        }
-
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            if (line.startsWith("event: ")) {
-              // Parse event type (for future use)
-              continue;
-            }
-            if (line.startsWith("data: ")) {
-              try {
-                const eventData = JSON.parse(line.slice(6));
-
-                // Progress event
-                if ("elapsed_ms" in eventData && "message" in eventData) {
-                  setProgressByPrompt((prev) => ({
-                    ...prev,
-                    [promptKey]: {
-                      elapsed_ms: eventData.elapsed_ms,
-                      message: eventData.message,
-                    },
-                  }));
-                }
-
-                // Complete event
-                if ("urls" in eventData && "content_ids" in eventData) {
-                  const result: GenerationResult = {
-                    urls: eventData.urls,
-                    metadata_id: eventData.metadata_id,
-                    content_ids: eventData.content_ids,
-                  };
-                  setGenerations((prev) => ({
-                    ...prev,
-                    [promptKey]: [...(prev[promptKey] || []), result],
-                  }));
-                }
-
-                // Error event
-                if (
-                  "message" in eventData &&
-                  !("elapsed_ms" in eventData) &&
-                  !("urls" in eventData)
-                ) {
-                  setErrorsByPrompt((prev) => ({
-                    ...prev,
-                    [promptKey]: eventData.message,
-                  }));
-                }
-              } catch (e) {
-                console.error("[MediaGeneration] Failed to parse SSE data:", line);
-              }
-            }
-          }
-        }
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+      if (!workflowRunId) {
         setErrorsByPrompt((prev) => ({
           ...prev,
-          [promptKey]: message,
+          [promptKey]: "No active workflow",
         }));
-      } finally {
-        // Clear loading state
+        setLoadingPrompts((prev) => {
+          const next = new Set(prev);
+          next.delete(promptKey);
+          return next;
+        });
+        return;
+      }
+
+      const subActionRequest: SubActionRequest = {
+        workflow_run_id: workflowRunId,
+        interaction_id: request.interaction_id,
+        provider,
+        action_type: action.action_type,
+        prompt_id: promptId,
+        params,
+        source_data: promptData,
+      };
+
+      const handleEvent = (eventType: SSEEventType, eventData: Record<string, unknown>) => {
+        switch (eventType) {
+          case "progress":
+            setProgressByPrompt((prev) => ({
+              ...prev,
+              [promptKey]: {
+                elapsed_ms: eventData.elapsed_ms as number,
+                message: eventData.message as string,
+              },
+            }));
+            break;
+
+          case "complete":
+            const result: GenerationResult = {
+              urls: eventData.urls as string[],
+              metadata_id: eventData.metadata_id as string,
+              content_ids: eventData.content_ids as string[],
+            };
+            setGenerations((prev) => ({
+              ...prev,
+              [promptKey]: [...(prev[promptKey] || []), result],
+            }));
+            // Clear loading state on complete
+            setLoadingPrompts((prev) => {
+              const next = new Set(prev);
+              next.delete(promptKey);
+              return next;
+            });
+            setProgressByPrompt((prev) => {
+              const next = { ...prev };
+              delete next[promptKey];
+              return next;
+            });
+            break;
+
+          case "error":
+            setErrorsByPrompt((prev) => ({
+              ...prev,
+              [promptKey]: eventData.message as string,
+            }));
+            // Clear loading state on error
+            setLoadingPrompts((prev) => {
+              const next = new Set(prev);
+              next.delete(promptKey);
+              return next;
+            });
+            setProgressByPrompt((prev) => {
+              const next = { ...prev };
+              delete next[promptKey];
+              return next;
+            });
+            break;
+        }
+      };
+
+      const handleError = (error: Error) => {
+        setErrorsByPrompt((prev) => ({
+          ...prev,
+          [promptKey]: error.message,
+        }));
         setLoadingPrompts((prev) => {
           const next = new Set(prev);
           next.delete(promptKey);
@@ -262,7 +238,9 @@ export function MediaGeneration() {
           delete next[promptKey];
           return next;
         });
-      }
+      };
+
+      api.streamSubAction(subActionRequest, handleEvent, handleError);
     },
     [data, workflowRunId, request.interaction_id]
   );
