@@ -113,6 +113,7 @@ Example: "embers rising through volumetric firelight, glowing orange sparks illu
 - **particles**: 10-20 words MAX
 
 **TOTAL per prompt: ~100 words MAX. MJ ignores excess text.**
+**CHARACTER LIMIT: All assembled prompts MUST be under 2000 characters total (including parameters).**
 
 ---
 
@@ -204,9 +205,10 @@ Example: "bright morning light upper left, pale blues and grays, aurora greens a
 
 ## midjourney.prompt_a_prose and midjourney.prompt_b_prose (Full Prompts)
 
-Purpose of *_prose prompts is to write condenced prompts while preserving most important details
-of the image (like subject, particles, motion anchors, environment, etc). There's no character
-limit to these prompts, but that doesn't mean everything needs to be explained in out of proportions.
+Purpose of *_prose prompts is to write condensed prompts while preserving most important details
+of the image (like subject, particles, motion anchors, environment, etc).
+
+**⚠️ CHARACTER LIMIT: Each prose prompt MUST be under 2000 characters total.** This is a hard limit - prompts exceeding 2000 characters will be rejected by Midjourney.
 
 **prompt_a_prose:** Composition-focused prose. Describe the visual arrangement naturally.
 **prompt_b_prose:** Atmosphere-focused prose. Lead with mood and feeling.
