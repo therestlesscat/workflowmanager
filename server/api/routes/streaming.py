@@ -27,7 +27,9 @@ active_streams: Dict[str, threading.Event] = {}
 # Active state streams - for state polling cancellation
 # Maps stream_key -> {last_state_hash, cancel_event}
 active_state_streams: Dict[str, Dict] = {}
-from models import RespondRequest, SSEEventType
+from models import RespondRequest, SubActionRequest, SSEEventType
+from workflow.sub_action import execute_sub_action_stream
+from workflow.sub_action.executor import SubActionRequest as SubActionRequestData
 
 logger = logging.getLogger('workflow.api')
 
@@ -174,3 +176,61 @@ async def cancel_workflow(
         return {"message": "Cancellation requested", "workflow_run_id": workflow_run_id}
     else:
         return {"message": "No active stream found", "workflow_run_id": workflow_run_id}
+
+
+@router.post("/{workflow_run_id}/sub-action")
+async def execute_sub_action(
+    workflow_run_id: str,
+    request: SubActionRequest,
+    db = Depends(get_db),
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Execute a sub-action within an interaction and stream results.
+
+    Sub-actions allow triggering operations (like image generation) from
+    within an interactive module without completing the interaction.
+
+    Returns SSE stream with events:
+    - started: Sub-action execution began (includes action_id)
+    - progress: Progress update from provider polling
+    - complete: Generation finished (includes urls, metadata_id, content_ids)
+    - error: Error occurred (includes message)
+    """
+    workflow = db.workflow_repo.get_workflow(workflow_run_id)
+    if not workflow:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    logger.info(
+        f"[SSE] Sub-action request for workflow {workflow_run_id[:8]}..., "
+        f"provider={request.provider}, action={request.action_type}, prompt={request.prompt_id}"
+    )
+
+    # Convert Pydantic model to dataclass for executor
+    sub_action_request = SubActionRequestData(
+        interaction_id=request.interaction_id,
+        provider=request.provider,
+        action_type=request.action_type,
+        prompt_id=request.prompt_id,
+        params=request.params,
+        source_data=request.source_data,
+    )
+
+    async def event_generator():
+        try:
+            async for event in execute_sub_action_stream(
+                workflow_run_id=workflow_run_id,
+                request=sub_action_request,
+                db=db
+            ):
+                yield event
+        except asyncio.CancelledError:
+            logger.info(f"[SSE] Sub-action client disconnected for workflow {workflow_run_id[:8]}...")
+        except Exception as e:
+            logger.error(f"[SSE] Error in sub-action stream for workflow {workflow_run_id[:8]}: {e}")
+            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
+
+    return EventSourceResponse(
+        event_generator(),
+        send_timeout=5
+    )

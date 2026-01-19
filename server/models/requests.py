@@ -94,3 +94,20 @@ class ResumeWorkflowRequest(BaseModel):
 
     # Client capabilities for resolution selection
     capabilities: List[str] = Field(default_factory=list)
+
+
+class SubActionRequest(BaseModel):
+    """
+    Request to execute a sub-action within an interaction.
+
+    Sub-actions are operations (like image generation) that can be triggered
+    from within an interactive module without completing the interaction.
+
+    The response is streamed via SSE with progress updates.
+    """
+    interaction_id: str  # ID of the current interaction
+    provider: str  # Provider name: "midjourney", "leonardo"
+    action_type: str  # Operation type: "txt2img", "img2img", "img2vid"
+    prompt_id: str  # Identifier for the prompt being processed
+    params: Dict[str, Any]  # Generation parameters (includes 'prompt')
+    source_data: Any = None  # Original prompt data from workflow (for storage)

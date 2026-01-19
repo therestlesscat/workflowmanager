@@ -25,6 +25,7 @@ from .requests import (
     RespondRequest,
     RetryRequest,
     ResumeWorkflowRequest,
+    SubActionRequest,
 )
 from .responses import (
     WorkflowStatusResponse,
@@ -56,6 +57,7 @@ __all__ = [
     'RespondRequest',
     'RetryRequest',
     'ResumeWorkflowRequest',
+    'SubActionRequest',
     # Responses
     'WorkflowStatusResponse',
     'EventResponse',

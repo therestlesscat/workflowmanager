@@ -30,6 +30,7 @@ from .file_repository import FileRepository
 from .state_repository import StateRepository
 from .token_repository import TokenRepository
 from .version_repository import VersionRepository
+from .content_repository import ContentRepository
 
 # Import mixins
 from .mixins.config import DatabaseConfigMixin
@@ -101,6 +102,7 @@ class Database(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixi
         self.state_repo = StateRepository(self.db)
         self.token_repo = TokenRepository(self.db)
         self.version_repo = VersionRepository(self.db)
+        self.content_repo = ContentRepository(self.db)
 
         # Direct collection access (for mixins)
         self.users: Collection = self.db.users
@@ -117,6 +119,8 @@ class Database(DatabaseHistoryMixin, DatabaseMigrationsMixin, DatabaseConfigMixi
         self.option_usage: Collection = self.db.option_usage
         self.weighted_keywords: Collection = self.db.weighted_keywords
         self.config: Collection = self.db.config
+        self.content_generation_metadata: Collection = self.db.content_generation_metadata
+        self.generated_content: Collection = self.db.generated_content
 
         # Run migrations
         self._run_migrations()
@@ -152,4 +156,5 @@ __all__ = [
     "StateRepository",
     "TokenRepository",
     "VersionRepository",
+    "ContentRepository",
 ]
