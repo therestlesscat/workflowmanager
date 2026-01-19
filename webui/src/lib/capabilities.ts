@@ -14,4 +14,5 @@ export const WEBUI_CAPABILITIES: string[] = [
   "user.form",          // Table-style form input with schema
   "user.pause",         // Pause/continue with message display
   "user.file_input",    // File upload/selection
+  "media.generate",     // Media generation and selection (images/videos)
 ];

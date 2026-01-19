@@ -14,13 +14,14 @@ from typing import List, Set
 # =============================================================================
 
 # All capabilities supported by the system
-# Each corresponds to a user.* module that requires client interaction
+# Each corresponds to a module that requires client interaction
 SUPPORTED_CAPABILITIES: Set[str] = {
     "user.text_input",      # Text input (single or multi-line)
     "user.select",          # Structured selection from options
     "user.form",            # Table-style form input with schema
     "user.pause",           # Pause/continue with message display
     "user.file_input",      # File upload/selection
+    "media.generate",       # Media generation and selection (images/videos)
 }
 
 
@@ -35,6 +36,7 @@ WEBUI_CAPABILITIES: List[str] = [
     "user.form",
     "user.pause",
     "user.file_input",
+    "media.generate",
 ]
 
 # TUI capabilities - text-based interactions only

@@ -195,63 +195,151 @@
       "name": "build_image_display_schema"
     },
     {
-      "module_id": "user.select",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "schema": { "resolver": "server" }
-          }
-        },
-        "data": "{{ state.generated_prompts }}",
-        "schema": "{{ state.dynamic_image_display_schema }}",
-        "prompt": "Review Generated Text-to-Image Prompts",
-        "mode": "review"
-      },
-      "outputs_to_state": {
-        "retry_requested": "prompts_retry_requested",
-        "retry_groups": "prompts_retry_groups"
-      },
-      "retryable": {
-        "default_option": "continue",
-        "options": [
-          {
-            "id": "continue",
-            "mode": "continue",
-            "label": "Accept and continue"
-          },
-          {
-            "id": "retry",
-            "mode": "retry",
-            "label": "Regenerate prompts",
-            "shortcut": "r",
-            "target_module": "generate_prompts_api",
-            "feedback": {
-              "enabled": true,
-              "per_group": true,
-              "single_feedback_for_all": false,
-              "prompt": "Provide feedback for regeneration:",
-              "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
+      "module_id": "pipeline.execution_groups",
+      "name": "prompt_review_group",
+      "groups": [
+        {
+          "name": "webui_path",
+          "requires": [
+            { "capability": "media.generate", "priority": 100 }
+          ],
+          "modules": [
+            {
+              "module_id": "media.generate",
+              "inputs": {
+                "resolver_schema": {
+                  "type": "object",
+                  "properties": {
+                    "prompts": { "resolver": "server" },
+                    "schema": { "resolver": "server" }
+                  }
+                },
+                "prompts": "{{ state.generated_prompts }}",
+                "schema": "{{ state.dynamic_image_display_schema }}",
+                "title": "Generate and Select Images"
+              },
+              "outputs_to_state": {
+                "selected_content_id": "selected_image_id",
+                "selected_content": "selected_image_data",
+                "generations": "image_generations"
+              },
+              "sub_actions": [
+                {
+                  "id": "generate",
+                  "label": "Generate Images",
+                  "action_type": "txt2img",
+                  "loading_label": "Generating...",
+                  "result_key": "generations"
+                }
+              ],
+              "retryable": {
+                "default_option": "continue",
+                "options": [
+                  {
+                    "id": "continue",
+                    "mode": "continue",
+                    "label": "Accept and continue"
+                  },
+                  {
+                    "id": "retry",
+                    "mode": "retry",
+                    "label": "Regenerate prompts",
+                    "shortcut": "r",
+                    "target_module": "generate_prompts_api",
+                    "feedback": {
+                      "enabled": true,
+                      "per_group": true,
+                      "single_feedback_for_all": false,
+                      "prompt": "Provide feedback for regeneration:",
+                      "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
+                    }
+                  },
+                  {
+                    "id": "pick_different_idea",
+                    "mode": "jump",
+                    "label": "Pick different idea from existing concepts",
+                    "target_step": "user_input",
+                    "target_module": "select_concept"
+                  },
+                  {
+                    "id": "regenerate_aesthetic",
+                    "mode": "jump",
+                    "label": "Regenerate aesthetic concepts",
+                    "target_step": "user_input",
+                    "target_module": "aesthetic_concepts_api"
+                  }
+                ]
+              },
+              "name": "generate_and_select_images"
             }
-          },
-          {
-            "id": "pick_different_idea",
-            "mode": "jump",
-            "label": "Pick different idea from existing concepts",
-            "target_step": "user_input",
-            "target_module": "select_concept"
-          },
-          {
-            "id": "regenerate_aesthetic",
-            "mode": "jump",
-            "label": "Regenerate aesthetic concepts",
-            "target_step": "user_input",
-            "target_module": "aesthetic_concepts_api"
-          }
-        ]
-      },
-      "name": "review_prompts"
+          ]
+        },
+        {
+          "name": "tui_path",
+          "requires": [],
+          "modules": [
+            {
+              "module_id": "user.select",
+              "inputs": {
+                "resolver_schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "resolver": "server" },
+                    "schema": { "resolver": "server" }
+                  }
+                },
+                "data": "{{ state.generated_prompts }}",
+                "schema": "{{ state.dynamic_image_display_schema }}",
+                "prompt": "Review Generated Text-to-Image Prompts",
+                "mode": "review"
+              },
+              "outputs_to_state": {
+                "retry_requested": "prompts_retry_requested",
+                "retry_groups": "prompts_retry_groups"
+              },
+              "retryable": {
+                "default_option": "continue",
+                "options": [
+                  {
+                    "id": "continue",
+                    "mode": "continue",
+                    "label": "Accept and continue"
+                  },
+                  {
+                    "id": "retry",
+                    "mode": "retry",
+                    "label": "Regenerate prompts",
+                    "shortcut": "r",
+                    "target_module": "generate_prompts_api",
+                    "feedback": {
+                      "enabled": true,
+                      "per_group": true,
+                      "single_feedback_for_all": false,
+                      "prompt": "Provide feedback for regeneration:",
+                      "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
+                    }
+                  },
+                  {
+                    "id": "pick_different_idea",
+                    "mode": "jump",
+                    "label": "Pick different idea from existing concepts",
+                    "target_step": "user_input",
+                    "target_module": "select_concept"
+                  },
+                  {
+                    "id": "regenerate_aesthetic",
+                    "mode": "jump",
+                    "label": "Regenerate aesthetic concepts",
+                    "target_step": "user_input",
+                    "target_module": "aesthetic_concepts_api"
+                  }
+                ]
+              },
+              "name": "review_prompts"
+            }
+          ]
+        }
+      ]
     },
     {
       "module_id": "io.save_json",

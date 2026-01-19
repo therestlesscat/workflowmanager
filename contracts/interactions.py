@@ -21,6 +21,7 @@ class InteractionType(Enum):
     FILE_INPUT = "file_input"
     FILE_DOWNLOAD = "file_download"  # Server sends file content for TUI to write
     FORM_INPUT = "form_input"  # Schema-driven form for structured input
+    MEDIA_GENERATION = "media_generation"  # Generate and select media (images/videos)
     # Workflow-level interactions (handled by workflow manager, not modules)
     RESUME_CHOICE = "resume_choice"
     RETRY_OPTIONS = "retry_options"
@@ -130,3 +131,8 @@ class InteractionResponse:
 
     # For FORM_INPUT response
     form_data: List[Dict[str, Any]] = field(default_factory=list)  # Submitted form values, one per data item
+
+    # For MEDIA_GENERATION response
+    selected_content_id: Optional[str] = None  # ID of selected generated content
+    selected_content: Optional[Dict[str, Any]] = None  # Full data of selected content
+    generations: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)  # All generations by prompt key

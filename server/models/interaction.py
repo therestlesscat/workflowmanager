@@ -23,6 +23,7 @@ class ApiInteractionType(str, Enum):
     FILE_INPUT = "file_input"
     FILE_DOWNLOAD = "file_download"
     FORM_INPUT = "form_input"
+    MEDIA_GENERATION = "media_generation"
     # Workflow-level interactions (handled by workflow manager, not modules)
     RESUME_CHOICE = "resume_choice"
     RETRY_OPTIONS = "retry_options"
@@ -111,3 +112,7 @@ class InteractionResponseData(BaseModel):
     file_error: str = ""
     # FORM_INPUT response fields
     form_data: List[Dict[str, Any]] = Field(default_factory=list)
+    # MEDIA_GENERATION response fields
+    selected_content_id: Optional[str] = None
+    selected_content: Optional[Dict[str, Any]] = None
+    generations: Dict[str, List[Dict[str, Any]]] = Field(default_factory=dict)
