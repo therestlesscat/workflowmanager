@@ -4,12 +4,20 @@
  * Features:
  * - Displays images from all generations for a prompt
  * - Single-select with visual indicator
+ * - Full-screen preview on image click
+ * - Selection via top-right marker
  * - Lazy loading support for readonly/history mode
  */
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import type { GenerationResult } from "./types";
 
 // =============================================================================
@@ -46,6 +54,8 @@ export function MediaGrid({
   lazyLoad = false,
   disabled = false,
 }: MediaGridProps) {
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+
   // Flatten all generations into content items
   const allContent: ContentItem[] = generations.flatMap((gen) =>
     gen.content_ids.map((contentId, idx) => ({
@@ -59,19 +69,112 @@ export function MediaGrid({
     return null;
   }
 
+  const handlePreview = (index: number) => {
+    setPreviewIndex(index);
+  };
+
+  const handlePrevious = () => {
+    if (previewIndex !== null && previewIndex > 0) {
+      setPreviewIndex(previewIndex - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (previewIndex !== null && previewIndex < allContent.length - 1) {
+      setPreviewIndex(previewIndex + 1);
+    }
+  };
+
+  const previewItem = previewIndex !== null ? allContent[previewIndex] : null;
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 items-start">
-      {allContent.map((item) => (
-        <MediaGridItem
-          key={item.contentId}
-          item={item}
-          isSelected={selectedContentId === item.contentId}
-          onSelect={onSelect}
-          lazyLoad={lazyLoad}
-          disabled={disabled}
-        />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 items-start">
+        {allContent.map((item, index) => (
+          <MediaGridItem
+            key={item.contentId}
+            item={item}
+            isSelected={selectedContentId === item.contentId}
+            onSelect={onSelect}
+            onPreview={() => handlePreview(index)}
+            lazyLoad={lazyLoad}
+            disabled={disabled}
+          />
+        ))}
+      </div>
+
+      {/* Preview Dialog */}
+      <Dialog open={previewIndex !== null} onOpenChange={(open) => !open && setPreviewIndex(null)}>
+        <DialogContent
+          className="max-w-[90vw] max-h-[90vh] p-0 bg-black/95 border-none"
+          showCloseButton={false}
+        >
+          <VisuallyHidden>
+            <DialogTitle>Image Preview</DialogTitle>
+          </VisuallyHidden>
+
+          {previewItem && (
+            <div className="relative flex items-center justify-center min-h-[50vh]">
+              {/* Close button */}
+              <button
+                onClick={() => setPreviewIndex(null)}
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+
+              {/* Previous button */}
+              {previewIndex !== null && previewIndex > 0 && (
+                <button
+                  onClick={handlePrevious}
+                  className="absolute left-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                >
+                  <ChevronLeft className="w-8 h-8" />
+                </button>
+              )}
+
+              {/* Image */}
+              <img
+                src={previewItem.url}
+                alt=""
+                className="max-w-full max-h-[85vh] object-contain"
+              />
+
+              {/* Next button */}
+              {previewIndex !== null && previewIndex < allContent.length - 1 && (
+                <button
+                  onClick={handleNext}
+                  className="absolute right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                >
+                  <ChevronRight className="w-8 h-8" />
+                </button>
+              )}
+
+              {/* Selection button in preview */}
+              {!disabled && (
+                <button
+                  onClick={() => onSelect(previewItem.contentId)}
+                  className={cn(
+                    "absolute bottom-4 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-full transition-colors flex items-center gap-2",
+                    selectedContentId === previewItem.contentId
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-black/50 text-white hover:bg-black/70"
+                  )}
+                >
+                  <Check className="w-5 h-5" />
+                  {selectedContentId === previewItem.contentId ? "Selected" : "Select this image"}
+                </button>
+              )}
+
+              {/* Image counter */}
+              <div className="absolute bottom-4 right-4 text-white/70 text-sm">
+                {(previewIndex ?? 0) + 1} / {allContent.length}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -83,6 +186,7 @@ interface MediaGridItemProps {
   item: ContentItem;
   isSelected: boolean;
   onSelect: (contentId: string) => void;
+  onPreview: () => void;
   lazyLoad: boolean;
   disabled: boolean;
 }
@@ -91,6 +195,7 @@ function MediaGridItem({
   item,
   isSelected,
   onSelect,
+  onPreview,
   lazyLoad,
   disabled,
 }: MediaGridItemProps) {
@@ -98,7 +203,12 @@ function MediaGridItem({
   const [error, setError] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
 
-  const handleClick = () => {
+  const handleImageClick = () => {
+    onPreview();
+  };
+
+  const handleSelectClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!disabled) {
       onSelect(item.contentId);
     }
@@ -113,14 +223,13 @@ function MediaGridItem({
   return (
     <div
       className={cn(
-        "relative rounded-lg overflow-hidden border-2 transition-all bg-muted/30",
+        "relative rounded-lg overflow-hidden border-2 transition-all bg-muted/30 cursor-pointer group",
         isSelected
           ? "border-primary ring-2 ring-primary ring-offset-2"
-          : "border-transparent hover:border-muted-foreground/50",
-        disabled ? "cursor-default" : "cursor-pointer"
+          : "border-transparent hover:border-muted-foreground/50"
       )}
       style={{ aspectRatio: loaded ? aspectRatio : 1 }}
-      onClick={handleClick}
+      onClick={handleImageClick}
     >
       {/* Image */}
       {error ? (
@@ -146,8 +255,24 @@ function MediaGridItem({
         <div className="absolute inset-0 bg-muted animate-pulse" />
       )}
 
-      {/* Selection indicator */}
-      {isSelected && (
+      {/* Selection marker - always visible in top-right */}
+      {!disabled && (
+        <button
+          onClick={handleSelectClick}
+          className={cn(
+            "absolute top-2 right-2 rounded-full p-1 shadow-lg transition-all",
+            isSelected
+              ? "bg-primary text-primary-foreground"
+              : "bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/70"
+          )}
+          title={isSelected ? "Selected" : "Click to select"}
+        >
+          <Check className="w-4 h-4" />
+        </button>
+      )}
+
+      {/* Show selection indicator even when disabled (readonly) */}
+      {disabled && isSelected && (
         <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1 shadow-lg">
           <Check className="w-4 h-4" />
         </div>
