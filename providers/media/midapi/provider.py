@@ -69,7 +69,7 @@ CREDIT_COSTS = {
 COST_PER_CREDIT_USD = 5 / 1000
 
 
-@register("midjourney")
+@register("midjourney", concurrency=1)
 class MidAPIProvider(MediaProviderBase):
     """
     MidJourney provider via MidAPI service.

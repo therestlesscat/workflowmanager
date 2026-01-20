@@ -167,7 +167,7 @@ def get_dimensions(aspect_ratio: str, size: str) -> tuple:
     return width, height
 
 
-@register("leonardo")
+@register("leonardo", concurrency=3)
 class LeonardoProvider(MediaProviderBase):
     """
     Leonardo AI provider for image and video generation.
