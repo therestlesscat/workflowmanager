@@ -43,6 +43,8 @@ from .routes import (
     management_router,
     files_router,
     listing_router,
+    media_router,
+    tasks_router,
 )
 
 # Configure logger for API
@@ -160,6 +162,8 @@ app.include_router(state_router)
 app.include_router(management_router)
 app.include_router(files_router)
 app.include_router(listing_router)
+app.include_router(media_router)
+app.include_router(tasks_router)
 app.include_router(auth.router)
 
 

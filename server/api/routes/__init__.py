@@ -10,6 +10,8 @@ from .state import router as state_router
 from .management import router as management_router
 from .files import router as files_router
 from .listing import router as listing_router
+from .media import router as media_router
+from .tasks import router as tasks_router
 from . import auth
 
 __all__ = [
@@ -20,4 +22,6 @@ __all__ = [
     "management_router",
     "files_router",
     "listing_router",
+    "media_router",
+    "tasks_router",
 ]

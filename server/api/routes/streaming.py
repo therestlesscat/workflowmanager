@@ -30,14 +30,11 @@ active_state_streams: Dict[str, Dict] = {}
 from models import (
     RespondRequest,
     SubActionRequest,
-    SSEEventType,
-    SubActionStarted,
-    SubActionProgress,
-    SubActionComplete,
-    SubActionError,
 )
 from db import DbEventType
-from modules.media import execute_media_sub_action, MediaSubActionRequest
+
+# Import TaskQueue for the new task-based flow
+from worker.queue import TaskQueue
 
 logger = logging.getLogger('workflow.api')
 
@@ -186,30 +183,16 @@ async def cancel_workflow(
         return {"message": "No active stream found", "workflow_run_id": workflow_run_id}
 
 
-def _format_sub_action_sse(event) -> Dict[str, str]:
-    """Format a sub-action domain event as SSE."""
-    if isinstance(event, SubActionStarted):
-        return {"event": "started", "data": json.dumps({"action_id": event.action_id})}
-    elif isinstance(event, SubActionProgress):
-        return {"event": "progress", "data": json.dumps({
-            "elapsed_ms": event.elapsed_ms,
-            "message": event.message
-        })}
-    elif isinstance(event, SubActionComplete):
-        return {"event": "complete", "data": json.dumps({
-            "urls": event.urls,
-            "metadata_id": event.metadata_id,
-            "content_ids": event.content_ids
-        })}
-    elif isinstance(event, SubActionError):
-        data = {"message": event.message}
-        if event.retry_after is not None:
-            data["retry_after"] = event.retry_after
-        return {"event": "error", "data": json.dumps(data)}
-    else:
-        # Unknown event type - log and skip
-        logger.warning(f"[SSE] Unknown sub-action event type: {type(event)}")
-        return None
+# Singleton TaskQueue for sub-action endpoint
+_sub_action_queue = None
+
+
+def _get_sub_action_queue() -> TaskQueue:
+    """Get singleton TaskQueue for sub-actions."""
+    global _sub_action_queue
+    if _sub_action_queue is None:
+        _sub_action_queue = TaskQueue()
+    return _sub_action_queue
 
 
 @router.post("/{workflow_run_id}/sub-action")
@@ -220,19 +203,18 @@ async def execute_sub_action(
     user_id: str = Depends(get_current_user_id)
 ):
     """
-    Execute a sub-action within an interaction and stream results.
+    Create a sub-action task and return the task_id.
 
     Sub-actions allow triggering operations (like image generation) from
     within an interactive module without completing the interaction.
 
-    Routes to the appropriate module's sub-action handler based on the
-    module_id from the interaction event.
+    The task is processed by a separate worker process. Use the
+    /api/task/{task_id}/stream endpoint to get progress updates.
 
-    Returns SSE stream with events:
-    - started: Sub-action execution began (includes action_id)
-    - progress: Progress update from provider polling
-    - complete: Generation finished (includes urls, metadata_id, content_ids)
-    - error: Error occurred (includes message)
+    Returns:
+        task_id: The ID of the created task
+
+    The client should then connect to /api/task/{task_id}/stream for SSE updates.
     """
     workflow = db.workflow_repo.get_workflow(workflow_run_id)
     if not workflow:
@@ -253,41 +235,30 @@ async def execute_sub_action(
         raise HTTPException(status_code=400, detail="Interaction missing module_id")
 
     logger.info(
-        f"[SSE] Sub-action request for workflow {workflow_run_id[:8]}..., "
+        f"[Task] Sub-action request for workflow {workflow_run_id[:8]}..., "
         f"module={module_id}, provider={request.provider}, action={request.action_type}, prompt={request.prompt_id}"
     )
 
-    # Route to appropriate module's sub-action handler
+    # Route to appropriate actor based on module_id
     if module_id == "media.generate":
-        sub_action_request = MediaSubActionRequest(
-            interaction_id=request.interaction_id,
-            provider=request.provider,
-            action_type=request.action_type,
-            prompt_id=request.prompt_id,
-            params=request.params,
-            source_data=request.source_data,
+        # Enqueue task for media actor
+        queue = _get_sub_action_queue()
+        task_id = queue.enqueue(
+            actor="media",
+            payload={
+                "workflow_run_id": workflow_run_id,
+                "interaction_id": request.interaction_id,
+                "provider": request.provider,
+                "action_type": request.action_type,
+                "prompt_id": request.prompt_id,
+                "params": request.params,
+                "source_data": request.source_data,
+            }
         )
 
-        async def event_generator():
-            try:
-                async for event in execute_media_sub_action(
-                    workflow_run_id=workflow_run_id,
-                    request=sub_action_request,
-                    db=db
-                ):
-                    sse_event = _format_sub_action_sse(event)
-                    if sse_event:
-                        yield sse_event
-            except asyncio.CancelledError:
-                logger.info(f"[SSE] Sub-action client disconnected for workflow {workflow_run_id[:8]}...")
-            except Exception as e:
-                logger.error(f"[SSE] Error in sub-action stream for workflow {workflow_run_id[:8]}: {e}")
-                yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
+        logger.info(f"[Task] Created task {task_id} for sub-action")
 
-        return EventSourceResponse(
-            event_generator(),
-            send_timeout=5
-        )
+        return {"task_id": task_id}
     else:
         raise HTTPException(
             status_code=400,
