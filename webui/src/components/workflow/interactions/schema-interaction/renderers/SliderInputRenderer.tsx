@@ -5,8 +5,10 @@
  * - readonly mode: renders value as number
  * - active mode: renders slider with current value display
  * - supports minimum/maximum from schema
+ * - value display is clickable to enter value manually
  */
 
+import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
 import { useInputOptional } from "../InputContext";
@@ -58,6 +60,9 @@ export function SliderInputRenderer({
   readonly: propReadonly,
 }: SliderInputRendererProps) {
   const inputContext = useInputOptional();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Determine value source - prefer context value, fall back to prop default
   const contextValue = inputContext?.getValue(path);
@@ -69,13 +74,50 @@ export function SliderInputRenderer({
   const readonly = inputContext?.readonly ?? propReadonly ?? false;
   const error = inputContext?.getError(path);
 
-  // Handle change
+  // Focus input when entering edit mode
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  // Handle slider change
   const handleChange = (values: number[]) => {
     const newValue = values[0];
     if (inputContext) {
       inputContext.setValue(path, newValue);
     } else {
       propOnChange?.(newValue);
+    }
+  };
+
+  // Handle clicking on value to edit
+  const handleValueClick = () => {
+    if (disabled) return;
+    setEditValue(String(value));
+    setIsEditing(true);
+  };
+
+  // Handle submitting the edited value
+  const handleSubmit = () => {
+    const parsed = parseFloat(editValue);
+    if (!isNaN(parsed)) {
+      // Clamp to min/max and round to step
+      const clamped = Math.min(max, Math.max(min, parsed));
+      const stepped = Math.round(clamped / step) * step;
+      handleChange([stepped]);
+    }
+    setIsEditing(false);
+  };
+
+  // Handle key press in edit input
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSubmit();
+    } else if (e.key === "Escape") {
+      setIsEditing(false);
     }
   };
 
@@ -104,9 +146,33 @@ export function SliderInputRenderer({
             </label>
           )}
           {showValue && (
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {value}
-            </span>
+            isEditing ? (
+              <input
+                ref={inputRef}
+                type="number"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onBlur={handleSubmit}
+                onKeyDown={handleKeyDown}
+                min={min}
+                max={max}
+                step={step}
+                className="w-16 px-1 py-0.5 text-sm text-right tabular-nums bg-background border border-input rounded focus:outline-none focus:ring-1 focus:ring-ring"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={handleValueClick}
+                disabled={disabled}
+                className={cn(
+                  "text-sm tabular-nums px-1 py-0.5 rounded hover:bg-muted transition-colors",
+                  disabled ? "text-muted-foreground cursor-not-allowed" : "text-foreground cursor-text"
+                )}
+                title="Click to edit value"
+              >
+                {value}
+              </button>
+            )
           )}
         </div>
       )}
