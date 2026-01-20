@@ -106,6 +106,7 @@
                       "minimum": 1,
                       "maximum": 20,
                       "default": 7,
+                      "step": 1,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -223,6 +224,7 @@
                       "minimum": 1,
                       "maximum": 20,
                       "default": 7,
+                      "step": 1,
                       "_ux": {
                         "input_type": "slider"
                       }

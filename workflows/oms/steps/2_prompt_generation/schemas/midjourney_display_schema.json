@@ -76,6 +76,7 @@
                       "minimum": 0,
                       "maximum": 1000,
                       "default": 100,
+                      "step": 10,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -86,6 +87,7 @@
                       "minimum": 0,
                       "maximum": 3000,
                       "default": 0,
+                      "step": 50,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -96,6 +98,7 @@
                       "minimum": 0,
                       "maximum": 100,
                       "default": 0,
+                      "step": 5,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -191,6 +194,7 @@
                       "minimum": 0,
                       "maximum": 1000,
                       "default": 100,
+                      "step": 10,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -201,6 +205,7 @@
                       "minimum": 0,
                       "maximum": 3000,
                       "default": 0,
+                      "step": 50,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -211,6 +216,7 @@
                       "minimum": 0,
                       "maximum": 100,
                       "default": 0,
+                      "step": 5,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -306,6 +312,7 @@
                       "minimum": 0,
                       "maximum": 1000,
                       "default": 100,
+                      "step": 10,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -316,6 +323,7 @@
                       "minimum": 0,
                       "maximum": 3000,
                       "default": 0,
+                      "step": 50,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -326,6 +334,7 @@
                       "minimum": 0,
                       "maximum": 100,
                       "default": 0,
+                      "step": 5,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -395,6 +404,7 @@
                       "minimum": 0,
                       "maximum": 1000,
                       "default": 100,
+                      "step": 10,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -405,6 +415,7 @@
                       "minimum": 0,
                       "maximum": 3000,
                       "default": 0,
+                      "step": 50,
                       "_ux": {
                         "input_type": "slider"
                       }
@@ -415,6 +426,7 @@
                       "minimum": 0,
                       "maximum": 100,
                       "default": 0,
+                      "step": 5,
                       "_ux": {
                         "input_type": "slider"
                       }

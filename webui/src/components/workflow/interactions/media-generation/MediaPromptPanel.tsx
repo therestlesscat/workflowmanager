@@ -264,6 +264,7 @@ function ParameterField({ fieldKey, path, schema, ux, disabled }: ParameterField
   const enumLabels = ux.enum_labels;
   const minimum = schemaRecord.minimum as number | undefined;
   const maximum = schemaRecord.maximum as number | undefined;
+  const step = schemaRecord.step as number | undefined;
   const defaultValue = schemaRecord.default;
 
   // Select input (enum)
@@ -287,6 +288,7 @@ function ParameterField({ fieldKey, path, schema, ux, disabled }: ParameterField
         path={path}
         min={minimum}
         max={maximum}
+        step={step}
         label={label}
         disabled={disabled}
         value={defaultValue as number}
