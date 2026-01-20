@@ -28,8 +28,12 @@ from ..base import (
     RateLimitError,
     GenerationError,
     TimeoutError,
+    ResolutionInfo,
+    CreditInfo,
+    PreviewInfo,
 )
 from ..registry import register
+import math
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +42,31 @@ MIDAPI_BASE_URL = "https://api.midapi.ai/api/v1/mj"
 POLL_INTERVAL_SECONDS = 2
 MAX_POLL_TIMEOUT_SECONDS = 300  # 5 minutes
 MAX_POLL_ATTEMPTS = MAX_POLL_TIMEOUT_SECONDS // POLL_INTERVAL_SECONDS
+
+# MidJourney base resolution is approximately 1 megapixel (1024x1024 for 1:1)
+# For other aspect ratios, total pixels stays around 1MP
+BASE_MEGAPIXELS = 1.0  # ~1,048,576 pixels
+BASE_PIXELS = 1_048_576
+
+# Credit costs by (task_type, speed) combination
+# Values are placeholders - update with actual costs
+CREDIT_COSTS = {
+    # txt2img
+    ("mj_txt2img", "relaxed"): 3,
+    ("mj_txt2img", "fast"): 8,
+    ("mj_txt2img", "turbo"): 16,
+    # video
+    ("mj_video", "relaxed"): 15,
+    ("mj_video", "fast"): 30,
+    ("mj_video", "turbo"): 60,
+    # video HD
+    ("mj_video_hd", "relaxed"): 45,
+    ("mj_video_hd", "fast"): 90,
+    ("mj_video_hd", "turbo"): 180,
+}
+
+# Cost per credit in USD (placeholder - update with actual value)
+COST_PER_CREDIT_USD = 5 / 1000
 
 
 @register("midjourney")
@@ -393,4 +422,114 @@ class MidAPIProvider(MediaProviderBase):
             urls=urls,
             raw_response=task_result,
             provider_task_id=task_id
+        )
+
+    def get_preview_info(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> PreviewInfo:
+        """
+        Get preview information for a MidJourney generation configuration.
+
+        Calculates expected output resolution and credit cost.
+
+        Args:
+            action_type: "txt2img", "img2img", or "img2vid"
+            params: Generation parameters
+
+        Returns:
+            PreviewInfo with resolution and credit information
+        """
+        # Calculate resolution
+        resolution = self._calculate_resolution(action_type, params)
+
+        # Calculate credits from fixed lookup table
+        credits = self._calculate_credits(action_type, params)
+
+        return PreviewInfo(resolution=resolution, credits=credits)
+
+    def _calculate_resolution(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> ResolutionInfo:
+        """
+        Calculate expected output resolution for MidJourney.
+
+        MidJourney maintains approximately 1 megapixel total for all aspect ratios.
+        For ratio w:h with total pixels P:
+            width = sqrt(P * w/h)
+            height = sqrt(P * h/w)
+        """
+        aspect_ratio = params.get("aspect_ratio", "1:1")
+
+        # Parse aspect ratio
+        try:
+            parts = aspect_ratio.split(":")
+            ratio_w = int(parts[0])
+            ratio_h = int(parts[1])
+        except (ValueError, IndexError):
+            # Default to 1:1 if parsing fails
+            ratio_w, ratio_h = 1, 1
+
+        # Calculate dimensions maintaining ~1MP total
+        # width = sqrt(BASE_PIXELS * ratio_w / ratio_h)
+        # height = sqrt(BASE_PIXELS * ratio_h / ratio_w)
+        width = int(math.sqrt(BASE_PIXELS * ratio_w / ratio_h))
+        height = int(math.sqrt(BASE_PIXELS * ratio_h / ratio_w))
+
+        # Round to nearest 8 (common for image generation)
+        width = (width // 8) * 8
+        height = (height // 8) * 8
+
+        megapixels = round((width * height) / 1_000_000, 2)
+
+        return ResolutionInfo(
+            width=width,
+            height=height,
+            megapixels=megapixels
+        )
+
+    def _calculate_credits(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> CreditInfo:
+        """
+        Calculate credit cost from fixed lookup table.
+
+        Credits are based on task_type and speed parameters.
+        MidJourney always generates 4 images per request.
+        """
+        # MidJourney always generates 4 images
+        num_images = 4
+
+        # Determine task type
+        if action_type == "txt2img":
+            task_type = "mj_txt2img"
+        elif action_type == "img2vid":
+            use_hd = params.get("hd", False)
+            task_type = "mj_video_hd" if use_hd else "mj_video"
+            num_images = 1  # Video is single output
+        else:
+            # Default for unsupported actions
+            task_type = "mj_txt2img"
+
+        speed = params.get("speed", "fast")
+
+        # Look up credits from table
+        credits = CREDIT_COSTS.get((task_type, speed), 0)
+
+        total_cost = credits * COST_PER_CREDIT_USD
+        credits_per_image = credits / num_images if num_images > 0 else 0
+        cost_per_image = total_cost / num_images if num_images > 0 else 0
+
+        return CreditInfo(
+            credits=credits,
+            cost_per_credit=COST_PER_CREDIT_USD,
+            total_cost_usd=round(total_cost, 4),
+            num_images=num_images,
+            credits_per_image=round(credits_per_image, 2),
+            cost_per_image_usd=round(cost_per_image, 4)
         )

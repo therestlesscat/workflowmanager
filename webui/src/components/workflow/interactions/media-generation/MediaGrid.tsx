@@ -28,6 +28,7 @@ interface ContentItem {
   contentId: string;
   url: string;
   metadataId: string;
+  generationIndex: number; // Track which generation this belongs to
 }
 
 interface MediaGridProps {
@@ -56,16 +57,18 @@ export function MediaGrid({
 }: MediaGridProps) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
-  // Flatten all generations into content items (reverse order so latest is first)
-  const allContent: ContentItem[] = [...generations]
-    .reverse()
-    .flatMap((gen) =>
-      gen.content_ids.map((contentId, idx) => ({
-        contentId,
-        url: gen.urls[idx],
-        metadataId: gen.metadata_id,
-      }))
-    );
+  // Reverse generations so latest is first, keep grouped structure
+  const reversedGenerations = [...generations].reverse();
+
+  // Flatten all generations into content items for preview navigation
+  const allContent: ContentItem[] = reversedGenerations.flatMap((gen, genIdx) =>
+    gen.content_ids.map((contentId, idx) => ({
+      contentId,
+      url: gen.urls[idx],
+      metadataId: gen.metadata_id,
+      generationIndex: genIdx,
+    }))
+  );
 
   if (allContent.length === 0) {
     return null;
@@ -89,19 +92,37 @@ export function MediaGrid({
 
   const previewItem = previewIndex !== null ? allContent[previewIndex] : null;
 
+  // Build a map of contentId to flat index for preview navigation
+  const contentIndexMap = new Map<string, number>();
+  allContent.forEach((item, index) => {
+    contentIndexMap.set(item.contentId, index);
+  });
+
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 items-start">
-        {allContent.map((item, index) => (
-          <MediaGridItem
-            key={item.contentId}
-            item={item}
-            isSelected={selectedContentId === item.contentId}
-            onSelect={onSelect}
-            onPreview={() => handlePreview(index)}
-            lazyLoad={lazyLoad}
-            disabled={disabled}
-          />
+      <div className="space-y-2">
+        {reversedGenerations.map((gen, genIdx) => (
+          <div key={gen.metadata_id} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            {gen.content_ids.map((contentId, idx) => {
+              const flatIndex = contentIndexMap.get(contentId) ?? 0;
+              return (
+                <MediaGridItem
+                  key={contentId}
+                  item={{
+                    contentId,
+                    url: gen.urls[idx],
+                    metadataId: gen.metadata_id,
+                    generationIndex: genIdx,
+                  }}
+                  isSelected={selectedContentId === contentId}
+                  onSelect={onSelect}
+                  onPreview={() => handlePreview(flatIndex)}
+                  lazyLoad={lazyLoad}
+                  disabled={disabled}
+                />
+              );
+            })}
+          </div>
         ))}
       </div>
 

@@ -128,6 +128,34 @@
                           "4.5": "4.5 (High)"
                         }
                       }
+                    },
+                    "num_inference_steps": {
+                      "type": "integer",
+                      "title": "Steps",
+                      "minimum": 10,
+                      "maximum": 60,
+                      "default": 15,
+                      "step": 1,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "scheduler": {
+                      "type": "string",
+                      "title": "Scheduler",
+                      "enum": ["EULER_DISCRETE", "EULER_ANCESTRAL_DISCRETE", "LEONARDO", "DPM_SOLVER", "DDIM", "KLMS", "PNDM"],
+                      "default": "EULER_DISCRETE",
+                      "_ux": {
+                        "enum_labels": {
+                          "EULER_DISCRETE": "Euler Discrete",
+                          "EULER_ANCESTRAL_DISCRETE": "Euler Ancestral",
+                          "LEONARDO": "Leonardo",
+                          "DPM_SOLVER": "DPM Solver",
+                          "DDIM": "DDIM",
+                          "KLMS": "KLMS",
+                          "PNDM": "PNDM"
+                        }
+                      }
                     }
                   }
                 }
@@ -244,6 +272,69 @@
                           "3.5": "3.5",
                           "4.0": "4.0",
                           "4.5": "4.5 (High)"
+                        }
+                      }
+                    },
+                    "num_inference_steps": {
+                      "type": "integer",
+                      "title": "Steps",
+                      "minimum": 10,
+                      "maximum": 60,
+                      "default": 15,
+                      "step": 1,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "scheduler": {
+                      "type": "string",
+                      "title": "Scheduler",
+                      "enum": ["EULER_DISCRETE", "EULER_ANCESTRAL_DISCRETE", "LEONARDO", "DPM_SOLVER", "DDIM", "KLMS", "PNDM"],
+                      "default": "EULER_DISCRETE",
+                      "_ux": {
+                        "enum_labels": {
+                          "EULER_DISCRETE": "Euler Discrete",
+                          "EULER_ANCESTRAL_DISCRETE": "Euler Ancestral",
+                          "LEONARDO": "Leonardo",
+                          "DPM_SOLVER": "DPM Solver",
+                          "DDIM": "DDIM",
+                          "KLMS": "KLMS",
+                          "PNDM": "PNDM"
+                        }
+                      }
+                    },
+                    "prompt_magic": {
+                      "type": "string",
+                      "title": "Prompt Magic",
+                      "enum": ["false", "true"],
+                      "default": "false",
+                      "_ux": {
+                        "enum_labels": {
+                          "false": "Off",
+                          "true": "On"
+                        }
+                      }
+                    },
+                    "prompt_magic_strength": {
+                      "type": "number",
+                      "title": "Magic Strength",
+                      "minimum": 0.1,
+                      "maximum": 1.0,
+                      "default": 0.3,
+                      "step": 0.1,
+                      "_ux": {
+                        "input_type": "slider"
+                      }
+                    },
+                    "prompt_magic_version": {
+                      "type": "string",
+                      "title": "Magic Version",
+                      "enum": ["v2", "v3"],
+                      "default": "v3",
+                      "_ux": {
+                        "enum_labels": {
+                          "v2": "V2",
+                          "v3": "V3"
                         }
                       }
                     }

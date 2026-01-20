@@ -25,6 +25,9 @@ from ..base import (
     RateLimitError,
     GenerationError,
     TimeoutError,
+    ResolutionInfo,
+    CreditInfo,
+    PreviewInfo,
 )
 from ..registry import register
 
@@ -119,6 +122,20 @@ QUALITY_TO_SIZE_MAP = {
     "balanced": "medium",
     "high": "large",
 }
+
+# Output resolution multipliers for generation modes
+# These are applied by Leonardo API to the input dimensions
+# - Fast: 1.0x (no upscale, returns input dimensions)
+# - Quality/Alchemy: ~1.5x output
+# - Ultra: ~2.0x output
+OUTPUT_MULTIPLIERS = {
+    "fast": 1.0,
+    "quality": 1.5,
+    "ultra": 2.0,
+}
+
+# Cost per API credit in USD (placeholder - update with actual value)
+COST_PER_CREDIT_USD = 9 / 3500
 
 
 def _round_to_multiple(value: int, multiple: int = 8) -> int:
@@ -358,8 +375,25 @@ class LeonardoProvider(MediaProviderBase):
             payload["seed"] = params["seed"]
         if "preset_style" in params:
             payload["presetStyle"] = params["preset_style"]
+        if "scheduler" in params:
+            payload["scheduler"] = params["scheduler"]
         if "negative_prompt" in params:
             payload["negative_prompt"] = params["negative_prompt"]
+
+        # Prompt Magic settings - only add strength/version if prompt_magic is enabled
+        if "prompt_magic" in params:
+            prompt_magic = params["prompt_magic"]
+            if isinstance(prompt_magic, str):
+                prompt_magic = prompt_magic.lower() == "true"
+            payload["promptMagic"] = prompt_magic
+            if prompt_magic:
+                if "prompt_magic_strength" in params:
+                    strength = params["prompt_magic_strength"]
+                    if isinstance(strength, str):
+                        strength = float(strength)
+                    payload["promptMagicStrength"] = strength
+                if "prompt_magic_version" in params:
+                    payload["promptMagicVersion"] = params["prompt_magic_version"]
 
         # Contrast - specifically for Phoenix and Flux models
         # Values: [1.0, 1.3, 1.8, 2.5, 3, 3.5, 4, 4.5]
@@ -484,8 +518,25 @@ class LeonardoProvider(MediaProviderBase):
             payload["seed"] = params["seed"]
         if "preset_style" in params:
             payload["presetStyle"] = params["preset_style"]
+        if "scheduler" in params:
+            payload["scheduler"] = params["scheduler"]
         if "negative_prompt" in params:
             payload["negative_prompt"] = params["negative_prompt"]
+
+        # Prompt Magic settings - only add strength/version if prompt_magic is enabled
+        if "prompt_magic" in params:
+            prompt_magic = params["prompt_magic"]
+            if isinstance(prompt_magic, str):
+                prompt_magic = prompt_magic.lower() == "true"
+            payload["promptMagic"] = prompt_magic
+            if prompt_magic:
+                if "prompt_magic_strength" in params:
+                    strength = params["prompt_magic_strength"]
+                    if isinstance(strength, str):
+                        strength = float(strength)
+                    payload["promptMagicStrength"] = strength
+                if "prompt_magic_version" in params:
+                    payload["promptMagicVersion"] = params["prompt_magic_version"]
 
         logger.info(f"[Leonardo] Starting img2img generation from {source_image}")
 
@@ -670,4 +721,197 @@ class LeonardoProvider(MediaProviderBase):
             urls=urls,
             raw_response=generation_data,
             provider_task_id=generation_id
+        )
+
+    def get_preview_info(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> PreviewInfo:
+        """
+        Get preview information for a Leonardo generation configuration.
+
+        Calculates expected output resolution and credit cost.
+
+        Args:
+            action_type: "txt2img", "img2img", or "img2vid"
+            params: Generation parameters
+
+        Returns:
+            PreviewInfo with resolution and credit information
+        """
+        # Calculate resolution
+        resolution = self._calculate_resolution(action_type, params)
+
+        # Calculate credits via pricing API
+        credits = self._calculate_credits(action_type, params, resolution)
+
+        return PreviewInfo(resolution=resolution, credits=credits)
+
+    def _calculate_resolution(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> ResolutionInfo:
+        """
+        Calculate expected output resolution for given parameters.
+
+        Takes into account:
+        - aspect_ratio + size -> base input dimensions
+        - generation_mode -> output multiplier (quality=1.5x, ultra=2x)
+        """
+        # Get base dimensions from aspect_ratio + size
+        aspect_ratio = params.get("aspect_ratio", "1:1")
+
+        # Support both "size" (preferred) and "quality" (legacy) parameters
+        size = params.get("size")
+        if not size:
+            quality = params.get("quality", "medium")
+            size = QUALITY_TO_SIZE_MAP.get(quality, quality)
+
+        if aspect_ratio in BASE_DIMENSIONS:
+            base_width, base_height = get_dimensions(aspect_ratio, size)
+        else:
+            # Fallback to explicit dimensions or defaults
+            base_width = params.get("width", 1024)
+            base_height = params.get("height", 1024)
+
+        # Apply generation mode output multiplier
+        generation_mode = params.get("generation_mode", "fast")
+        output_multiplier = OUTPUT_MULTIPLIERS.get(generation_mode, 1.0)
+
+        # Calculate final output dimensions
+        output_width = _round_to_multiple(int(base_width * output_multiplier))
+        output_height = _round_to_multiple(int(base_height * output_multiplier))
+
+        megapixels = round((output_width * output_height) / 1_000_000, 2)
+
+        return ResolutionInfo(
+            width=output_width,
+            height=output_height,
+            megapixels=megapixels
+        )
+
+    def _calculate_credits(
+        self,
+        action_type: str,
+        params: Dict[str, Any],
+        resolution: ResolutionInfo
+    ) -> CreditInfo:
+        """
+        Calculate credit cost for generation using Leonardo pricing API.
+
+        Falls back to 0 if API call fails.
+        """
+        credits = 0.0
+
+        try:
+            # Build pricing calculator request
+            # Use input dimensions (before output multiplier) for API call
+            aspect_ratio = params.get("aspect_ratio", "1:1")
+            size = params.get("size")
+            if not size:
+                quality = params.get("quality", "medium")
+                size = QUALITY_TO_SIZE_MAP.get(quality, quality)
+
+            if aspect_ratio in BASE_DIMENSIONS:
+                width, height = get_dimensions(aspect_ratio, size)
+            else:
+                width = params.get("width", 1024)
+                height = params.get("height", 1024)
+
+            num_images = params.get("num_images", 4)
+            if isinstance(num_images, str):
+                num_images = int(num_images)
+
+            generation_mode = params.get("generation_mode", "fast")
+
+            # Determine service type based on action
+            if action_type == "img2vid":
+                service = "VIDEO_GENERATION"
+            else:
+                # txt2img and img2img both use IMAGE_GENERATION
+                service = "IMAGE_GENERATION"
+
+            # Get inference steps from params or use default
+            inference_steps = params.get("num_inference_steps", 15)
+            if isinstance(inference_steps, str):
+                inference_steps = int(inference_steps)
+
+            # Get prompt magic settings
+            prompt_magic = params.get("prompt_magic", False)
+            if isinstance(prompt_magic, str):
+                prompt_magic = prompt_magic.lower() == "true"
+            prompt_magic_strength = params.get("prompt_magic_strength", 0.3)
+            if isinstance(prompt_magic_strength, str):
+                prompt_magic_strength = float(prompt_magic_strength)
+            prompt_magic_version = params.get("prompt_magic_version", "v3")
+
+            # Determine alchemy/ultra mode from generation_mode
+            is_alchemy = generation_mode in ("quality", "ultra")
+            is_ultra = generation_mode == "ultra"
+
+            # Determine model type from prompt_id
+            prompt_id = params.get("prompt_id", "")
+            is_phoenix = prompt_id == "phoenix_1_0"
+            is_sdxl = prompt_id == "anime_xl"  # Anime XL is SDXL-based
+
+            # Build service params - ALL fields are required by pricing API
+            service_params: Dict[str, Any] = {
+                "imageWidth": width,
+                "imageHeight": height,
+                "numImages": num_images,
+                "inferenceSteps": inference_steps,
+                "promptMagic": prompt_magic,
+                "alchemyMode": is_alchemy,
+                "isUltra": is_ultra,
+                "highResolution": False,
+                "isModelCustom": False,
+                "isSDXL": is_sdxl,
+                "isPhoenix": is_phoenix,
+            }
+
+            # Add prompt magic details if enabled
+            if prompt_magic:
+                service_params["promptMagicStrength"] = prompt_magic_strength
+                service_params["promptMagicVersion"] = prompt_magic_version
+
+            payload: Dict[str, Any] = {
+                "service": service,
+                "serviceParams": {
+                    service: service_params
+                }
+            }
+
+            # Make pricing API request
+            response = requests.post(
+                f"{LEONARDO_BASE_URL}/pricing-calculator",
+                json=payload,
+                headers=self._get_headers(),
+                timeout=10
+            )
+
+            if response.status_code == 200:
+                result = response.json()
+                # API returns apiCreditCost in the response
+                credits = result.get("calculateProductionApiServiceCost", {}).get("cost", 0)
+            else:
+                logger.warning(
+                    f"[Leonardo] Pricing API returned {response.status_code}: {response.text}"
+                )
+
+        except Exception as e:
+            logger.warning(f"[Leonardo] Failed to get pricing: {e}")
+
+        total_cost = credits * COST_PER_CREDIT_USD
+        credits_per_image = credits / num_images if num_images > 0 else 0
+        cost_per_image = total_cost / num_images if num_images > 0 else 0
+
+        return CreditInfo(
+            credits=credits,
+            cost_per_credit=COST_PER_CREDIT_USD,
+            total_cost_usd=round(total_cost, 4),
+            num_images=num_images,
+            credits_per_image=round(credits_per_image, 2),
+            cost_per_image_usd=round(cost_per_image, 4)
         )

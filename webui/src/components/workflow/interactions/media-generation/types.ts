@@ -149,3 +149,36 @@ export interface PromptLoadingState {
   progress?: ProgressState;
   error?: string;
 }
+
+// =============================================================================
+// Preview Types
+// =============================================================================
+
+/**
+ * Resolution information for preview.
+ */
+export interface ResolutionInfo {
+  width: number;
+  height: number;
+  megapixels: number;
+}
+
+/**
+ * Credit/cost information for preview.
+ */
+export interface CreditInfo {
+  credits: number;
+  cost_per_credit: number;
+  total_cost_usd: number;
+  num_images: number;
+  credits_per_image: number;
+  cost_per_image_usd: number;
+}
+
+/**
+ * Combined preview information for a generation configuration.
+ */
+export interface PreviewInfo {
+  resolution: ResolutionInfo;
+  credits: CreditInfo;
+}

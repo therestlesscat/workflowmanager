@@ -20,6 +20,7 @@ import type {
   SubActionConfig,
   GenerationResult,
   ProgressState,
+  PreviewInfo,
 } from "./types";
 
 // =============================================================================
@@ -57,6 +58,20 @@ export interface MediaGenerationContextValue {
 
   /** Readonly mode */
   readonly: boolean;
+
+  /** Get preview info for a prompt */
+  getPreview: (path: string[]) => PreviewInfo | undefined;
+
+  /** Check if preview is loading for a prompt */
+  isPreviewLoading: (path: string[]) => boolean;
+
+  /** Fetch preview for a prompt with given params */
+  fetchPreview: (
+    path: string[],
+    provider: string,
+    actionType: string,
+    params: Record<string, unknown>
+  ) => void;
 }
 
 export interface MediaGenerationProviderProps {

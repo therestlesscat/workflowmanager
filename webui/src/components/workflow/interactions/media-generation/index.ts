@@ -21,4 +21,7 @@ export type {
   PromptData,
   PromptsData,
   ProgressState,
+  PreviewInfo,
+  ResolutionInfo,
+  CreditInfo,
 } from "./types";

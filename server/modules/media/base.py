@@ -7,7 +7,7 @@ interface for text-to-image, image-to-image, and image-to-video operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional
 from dataclasses import dataclass
 
 
@@ -29,6 +29,55 @@ class GenerationResult:
     urls: List[str]
     raw_response: Dict[str, Any]
     provider_task_id: Optional[str] = None
+
+
+@dataclass
+class ResolutionInfo:
+    """
+    Expected output resolution for a generation.
+
+    Attributes:
+        width: Output width in pixels
+        height: Output height in pixels
+        megapixels: Total megapixels (width * height / 1_000_000)
+    """
+    width: int
+    height: int
+    megapixels: float
+
+
+@dataclass
+class CreditInfo:
+    """
+    Credit/cost information for a generation.
+
+    Attributes:
+        credits: Total credits/tokens this generation will cost
+        cost_per_credit: USD cost per credit (provider-specific)
+        total_cost_usd: Total estimated cost in USD
+        num_images: Number of images in this generation
+        credits_per_image: Credits per individual image
+        cost_per_image_usd: USD cost per individual image
+    """
+    credits: float
+    cost_per_credit: float
+    total_cost_usd: float
+    num_images: int
+    credits_per_image: float
+    cost_per_image_usd: float
+
+
+@dataclass
+class PreviewInfo:
+    """
+    Combined preview information for a generation configuration.
+
+    Attributes:
+        resolution: Expected output resolution
+        credits: Credit/cost information
+    """
+    resolution: ResolutionInfo
+    credits: CreditInfo
 
 
 class MediaProviderBase(ABC):
@@ -130,6 +179,30 @@ class MediaProviderBase(ABC):
         Raises:
             ProviderError: On API errors
             NotImplementedError: If provider doesn't support this operation
+        """
+        pass
+
+    @abstractmethod
+    def get_preview_info(
+        self,
+        action_type: str,
+        params: Dict[str, Any]
+    ) -> PreviewInfo:
+        """
+        Get preview information (resolution and credits) for a generation configuration.
+
+        This method calculates the expected output resolution and credit cost
+        without actually performing the generation. Used for UI preview.
+
+        Args:
+            action_type: Type of generation ("txt2img", "img2img", "img2vid")
+            params: Generation parameters (same as would be passed to generation methods)
+
+        Returns:
+            PreviewInfo with resolution and credit information
+
+        Raises:
+            ProviderError: If preview calculation fails
         """
         pass
 

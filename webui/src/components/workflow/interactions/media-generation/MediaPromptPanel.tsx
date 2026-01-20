@@ -9,7 +9,7 @@
  * - Action buttons
  */
 
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { renderTemplate } from "@/lib/template-service";
@@ -76,6 +76,9 @@ export function MediaPromptPanel({
     onSelectContent,
     executeSubAction,
     readonly,
+    getPreview,
+    isPreviewLoading,
+    fetchPreview,
   } = mediaContext;
 
   // Header from display_label
@@ -119,6 +122,76 @@ export function MediaPromptPanel({
   const loading = isLoading(path);
   const progress = getProgress(path);
   const error = getError(path);
+  const preview = getPreview(path);
+  const previewLoading = isPreviewLoading(path);
+
+  // Extract provider from path (e.g., ["prompts", "leonardo", "phoenix_1_0"] -> "leonardo")
+  const provider = path.length >= 2 ? path[path.length - 2] : "unknown";
+
+  // Extract prompt_id from path (e.g., ["prompts", "leonardo", "phoenix_1_0"] -> "phoenix_1_0")
+  // Used by backend to determine model type (isPhoenix, isSDXL, etc.)
+  const promptId = path.length >= 1 ? path[path.length - 1] : "unknown";
+
+  // Get first sub-action type for preview (default to txt2img)
+  const defaultActionType = subActions.length > 0 ? subActions[0].action_type : "txt2img";
+
+  // Stable path key for dependencies
+  const pathKey = path.join(".");
+
+  // Build current params object for preview
+  const currentParams = useMemo(() => {
+    const params: Record<string, unknown> = {};
+    for (const key of parameterKeys) {
+      const paramPath = [...paramsPathPrefix, key];
+      const value = inputContext.getValue(paramPath);
+      if (value !== undefined) {
+        params[key] = value;
+      } else {
+        // Use default from schema
+        const propSchema = inputProperties[key];
+        const defaultValue = (propSchema as Record<string, unknown>).default;
+        if (defaultValue !== undefined) {
+          params[key] = defaultValue;
+        }
+      }
+    }
+    return params;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathKey, parameterKeys.join(",")]); // Only recompute when path or param keys change, not on every inputContext change
+
+  // Get current param values as a stable string for change detection
+  const paramValuesKey = useMemo(() => {
+    const values: Record<string, unknown> = {};
+    for (const key of parameterKeys) {
+      const paramPath = [...paramsPathPrefix, key];
+      const value = inputContext.getValue(paramPath);
+      if (value !== undefined) {
+        values[key] = value;
+      } else {
+        const propSchema = inputProperties[key];
+        values[key] = (propSchema as Record<string, unknown>).default;
+      }
+    }
+    return JSON.stringify(values);
+  }, [parameterKeys, paramsPathPrefix, inputContext, inputProperties]);
+
+  // Fetch preview when params change (debounced)
+  useEffect(() => {
+    if (readonly) return;
+
+    // Parse current values for the API call
+    const params = JSON.parse(paramValuesKey) as Record<string, unknown>;
+    // Include prompt_id for backend to determine model type (isPhoenix, isSDXL, etc.)
+    params.prompt_id = promptId;
+
+    // Use a small delay to avoid excessive API calls during rapid changes
+    const timeoutId = setTimeout(() => {
+      fetchPreview(path, provider, defaultActionType, params);
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readonly, pathKey, provider, defaultActionType, paramValuesKey, promptId]); // Use stable keys, fetchPreview is stable from context
 
   // Handle generate button click
   const handleGenerate = (action: SubActionConfig) => {
@@ -189,6 +262,46 @@ export function MediaPromptPanel({
           </div>
         )}
 
+        {/* Preview Info - Resolution and Credits */}
+        {!readonly && (preview || previewLoading) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
+            {previewLoading ? (
+              <span className="flex items-center gap-1.5">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                Loading preview...
+              </span>
+            ) : preview ? (
+              <>
+                <span className="flex items-center gap-1.5">
+                  <span className="font-medium text-foreground">Resolution:</span>
+                  {preview.resolution.width} × {preview.resolution.height}
+                  <span className="text-xs">({preview.resolution.megapixels}MP)</span>
+                </span>
+                {preview.credits.credits > 0 && (
+                  <>
+                    <span className="text-muted-foreground/50">•</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-medium text-foreground">Credits:</span>
+                      {preview.credits.credits}
+                      {preview.credits.total_cost_usd > 0 && (
+                        <span className="text-xs">(${preview.credits.total_cost_usd.toFixed(4)})</span>
+                      )}
+                    </span>
+                    <span className="text-muted-foreground/50">•</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-medium text-foreground">Per Image:</span>
+                      {preview.credits.credits_per_image} credits
+                      {preview.credits.cost_per_image_usd > 0 && (
+                        <span className="text-xs">(${preview.credits.cost_per_image_usd.toFixed(4)})</span>
+                      )}
+                    </span>
+                  </>
+                )}
+              </>
+            ) : null}
+          </div>
+        )}
+
         {/* Action Buttons - fixed below inputs */}
         {!readonly && subActions.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -200,14 +313,7 @@ export function MediaPromptPanel({
                 onClick={() => handleGenerate(action)}
                 disabled={loading}
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    {action.loading_label || "Processing..."}
-                  </>
-                ) : (
-                  action.label
-                )}
+                {action.label}
               </Button>
             ))}
           </div>
