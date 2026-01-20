@@ -80,39 +80,74 @@ PROMPT_MODEL_MAP: Dict[str, str] = {
     "anime_xl": "e71a1c2f-4f80-4800-934f-2c68979d8cc8",      # Leonardo Anime XL
 }
 
-# Dimension mapping for aspect ratio + quality combinations
-# Format: (aspect_ratio, quality) -> (width, height)
+# Base dimensions for each aspect ratio (size="small")
+# Format: aspect_ratio -> (width, height)
 # All dimensions are multiples of 8 as required by Leonardo API
-DIMENSION_MAP: Dict[tuple, tuple] = {
-    # 1:1 Square
-    ("1:1", "low"): (512, 512),
-    ("1:1", "balanced"): (768, 768),
-    ("1:1", "high"): (1024, 1024),
-    # 16:9 Landscape
-    ("16:9", "low"): (512, 288),
-    ("16:9", "balanced"): (768, 432),
-    ("16:9", "high"): (1344, 768),
-    # 9:16 Portrait
-    ("9:16", "low"): (288, 512),
-    ("9:16", "balanced"): (432, 768),
-    ("9:16", "high"): (768, 1344),
-    # 4:3
-    ("4:3", "low"): (512, 384),
-    ("4:3", "balanced"): (768, 576),
-    ("4:3", "high"): (1024, 768),
-    # 3:4
-    ("3:4", "low"): (384, 512),
-    ("3:4", "balanced"): (576, 768),
-    ("3:4", "high"): (768, 1024),
-    # 3:2
-    ("3:2", "low"): (576, 384),
-    ("3:2", "balanced"): (768, 512),
-    ("3:2", "high"): (1152, 768),
-    # 2:3
-    ("2:3", "low"): (384, 576),
-    ("2:3", "balanced"): (512, 768),
-    ("2:3", "high"): (768, 1152),
+#
+# Size multipliers (calculated from base):
+# - small: 1.0x (base dimensions)
+# - medium: 1.5x
+# - large: 2.0x
+#
+# Generation modes (applied by Leonardo API on output):
+# - Fast: base dimensions (alchemy=false)
+# - Quality/Alchemy V2: ~1.5x output (alchemy=true)
+# - Ultra: ~2x output (ultra=true)
+#
+# Reference: 2:3 ratio from Leonardo UI (small): 736x1120
+BASE_DIMENSIONS: Dict[str, tuple] = {
+    "1:1": (896, 896),
+    "16:9": (1184, 672),
+    "9:16": (672, 1184),
+    "4:3": (1024, 768),
+    "3:4": (768, 1024),
+    "3:2": (1120, 736),
+    "2:3": (736, 1120),
 }
+
+# Size multipliers
+SIZE_MULTIPLIERS = {
+    "small": 1.0,
+    "medium": 1.5,
+    "large": 2.0,
+}
+
+# Legacy mapping for backwards compatibility
+# Maps old quality values to new size values
+QUALITY_TO_SIZE_MAP = {
+    "low": "small",
+    "balanced": "medium",
+    "high": "large",
+}
+
+
+def _round_to_multiple(value: int, multiple: int = 8) -> int:
+    """Round a value to the nearest multiple (default 8 for Leonardo API)."""
+    return round(value / multiple) * multiple
+
+
+def get_dimensions(aspect_ratio: str, size: str) -> tuple:
+    """
+    Calculate dimensions for given aspect ratio and size.
+
+    Args:
+        aspect_ratio: Aspect ratio string (e.g., "16:9", "2:3")
+        size: Size tier ("small", "medium", "large")
+
+    Returns:
+        Tuple of (width, height) rounded to multiples of 8
+    """
+    if aspect_ratio not in BASE_DIMENSIONS:
+        # Default to 1:1 if unknown aspect ratio
+        aspect_ratio = "1:1"
+
+    base_width, base_height = BASE_DIMENSIONS[aspect_ratio]
+    multiplier = SIZE_MULTIPLIERS.get(size, 1.0)
+
+    width = _round_to_multiple(int(base_width * multiplier))
+    height = _round_to_multiple(int(base_height * multiplier))
+
+    return width, height
 
 
 @register("leonardo")
@@ -244,17 +279,21 @@ class LeonardoProvider(MediaProviderBase):
                 - prompt_id: str - Used for model lookup via PROMPT_MODEL_MAP
                 - model: str - base model (PHOENIX, FLUX, SDXL_1_0, etc.)
                 - model_id: str - UUID for custom fine-tuned model (optional, overrides model)
-                - aspect_ratio: str - Combined with quality for dimension lookup
-                - quality: str - "low", "balanced", "high"
+                - aspect_ratio: str - Combined with size for dimension lookup
+                - size: str - "small", "medium", "large" (preferred)
+                - quality: str - Legacy alias for size ("low"→"small", "balanced"→"medium", "high"→"large")
                 - num_images: int (1-8)
-                - width: int (32-1536, multiple of 8) - Used if no aspect_ratio/quality
-                - height: int (32-1536, multiple of 8) - Used if no aspect_ratio/quality
+                - width: int (multiple of 8) - Used if no aspect_ratio/size
+                - height: int (multiple of 8) - Used if no aspect_ratio/size
                 - guidance_scale: float (1-20)
                 - num_inference_steps: int (10-60)
                 - seed: int
                 - preset_style: str (ANIME, CINEMATIC, PHOTOGRAPHY, etc.)
                 - negative_prompt: str
-                - alchemy: bool
+                - contrast: float - For Phoenix/Flux models (1.0-4.5)
+                - generation_mode: str - "fast", "quality", or "ultra" (preferred)
+                - alchemy: bool - Legacy: Enable Alchemy V2 (use generation_mode instead)
+                - ultra: bool - Legacy: Enable Ultra mode (use generation_mode instead)
                 - photo_real: bool
                 - photo_real_version: str (v1, v2)
             progress_callback: Optional callback for progress updates
@@ -262,20 +301,32 @@ class LeonardoProvider(MediaProviderBase):
         Returns:
             GenerationResult with image URLs
         """
-        # Resolve dimensions from aspect_ratio + quality, or use explicit width/height
-        aspect_ratio = params.get("aspect_ratio")
-        quality = params.get("quality", "balanced")
+        # Resolve dimensions from aspect_ratio + size
+        aspect_ratio = params.get("aspect_ratio", "1:1")
 
-        if aspect_ratio and (aspect_ratio, quality) in DIMENSION_MAP:
-            width, height = DIMENSION_MAP[(aspect_ratio, quality)]
+        # Support both "size" (preferred) and "quality" (legacy) parameters
+        size = params.get("size")
+        if not size:
+            # Map legacy quality values to new size values
+            quality = params.get("quality", "medium")
+            size = QUALITY_TO_SIZE_MAP.get(quality, quality)
+
+        if aspect_ratio in BASE_DIMENSIONS:
+            width, height = get_dimensions(aspect_ratio, size)
         else:
+            # Fallback to explicit dimensions or defaults
             width = params.get("width", 1024)
-            height = params.get("height", 768)
+            height = params.get("height", 1024)
 
         # Build request payload
+        # Handle num_images - UI may send as string for Select compatibility
+        num_images = params.get("num_images", 4)
+        if isinstance(num_images, str):
+            num_images = int(num_images)
+
         payload = {
             "prompt": prompt,
-            "num_images": params.get("num_images", 4),
+            "num_images": num_images,
             "width": width,
             "height": height,
         }
@@ -309,8 +360,38 @@ class LeonardoProvider(MediaProviderBase):
             payload["presetStyle"] = params["preset_style"]
         if "negative_prompt" in params:
             payload["negative_prompt"] = params["negative_prompt"]
-        if "alchemy" in params:
-            payload["alchemy"] = params["alchemy"]
+
+        # Contrast - specifically for Phoenix and Flux models
+        # Values: [1.0, 1.3, 1.8, 2.5, 3, 3.5, 4, 4.5]
+        # UI sends as string (for Select compatibility), convert to float
+        if "contrast" in params:
+            contrast_value = params["contrast"]
+            if isinstance(contrast_value, str):
+                contrast_value = float(contrast_value)
+            payload["contrast"] = contrast_value
+
+        # Generation Mode - maps to alchemy and ultra API parameters
+        # fast: alchemy=false, ultra=false (base dimensions)
+        # quality: alchemy=true, ultra=false (~1.5x output)
+        # ultra: alchemy=true, ultra=true (~2x output)
+        generation_mode = params.get("generation_mode", "fast")
+        if generation_mode == "quality":
+            payload["alchemy"] = True
+        elif generation_mode == "ultra":
+            payload["alchemy"] = True
+            payload["ultra"] = True
+
+        # Legacy support for direct alchemy parameter
+        if "alchemy" in params and "generation_mode" not in params:
+            alchemy_value = params["alchemy"]
+            if isinstance(alchemy_value, str):
+                alchemy_value = alchemy_value.lower() == "true"
+            payload["alchemy"] = alchemy_value
+
+        # Ensure contrast is at least 2.5 when alchemy is enabled
+        if payload.get("alchemy") and payload.get("contrast", 0) < 2.5:
+            payload["contrast"] = 2.5
+
         if "photo_real" in params:
             payload["photoReal"] = params["photo_real"]
         if "photo_real_version" in params:
@@ -318,8 +399,11 @@ class LeonardoProvider(MediaProviderBase):
 
         logger.info(
             f"[Leonardo] Starting txt2img generation: "
-            f"{width}x{height}, model={'modelId' in payload and 'custom' or payload.get('sd_version', 'default')}"
+            f"{width}x{height} ({aspect_ratio}, {size}), mode={generation_mode}, "
+            f"model={'modelId' in payload and 'custom' or payload.get('sd_version', 'default')}, "
+            f"contrast={payload.get('contrast', 'not set')}, alchemy={payload.get('alchemy', False)}, ultra={payload.get('ultra', False)}"
         )
+        logger.debug(f"[Leonardo] Full payload: {payload}")
 
         # Make generation request
         response = requests.post(
