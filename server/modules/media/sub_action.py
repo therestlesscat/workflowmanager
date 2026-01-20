@@ -19,16 +19,17 @@ from models import (
     SubActionError,
     SubActionEvent,
 )
-from .registry import MediaProviderRegistry
-from .base import (
+from providers.media import (
+    MediaProviderRegistry,
     ProviderError,
     AuthenticationError,
     InsufficientCreditsError,
     RateLimitError,
     GenerationError,
     TimeoutError as ProviderTimeoutError,
+    download_media,
+    DownloadError,
 )
-from .download import download_media, DownloadError
 from api.dependencies import get_media_images_path, get_media_videos_path, get_server_base_url
 from utils import uuid7_str
 

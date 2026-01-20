@@ -1,33 +1,73 @@
 """
-Media Providers Package
+Media Module - Server-side media generation functionality.
 
-This package contains media generation provider implementations and the
-media.generate module. Each provider lives in its own subfolder with:
-- provider.py: The provider implementation
+This module provides:
+- MediaGenerateModule: The workflow module for media generation interactions
+- Re-exports from providers.media for backwards compatibility
 
-Providers are auto-registered when imported via the @register decorator.
+The provider implementations have been moved to the root-level providers/
+package, which is shared between server and worker processes.
 """
 
-# Import providers to trigger registration
-from .midapi.provider import MidAPIProvider
-from .leonardo.provider import LeonardoProvider
+# Re-export from providers.media (the canonical source)
+from providers.media import (
+    # Provider classes
+    MidAPIProvider,
+    LeonardoProvider,
+    # Registry
+    MediaProviderRegistry,
+    # Base class and types
+    MediaProviderBase,
+    GenerationResult,
+    ProgressCallback,
+    ResolutionInfo,
+    CreditInfo,
+    PreviewInfo,
+    # Exceptions
+    ProviderError,
+    AuthenticationError,
+    InsufficientCreditsError,
+    RateLimitError,
+    GenerationError,
+    TimeoutError,
+    # Download
+    download_media,
+    DownloadResult,
+    DownloadError,
+)
 
-# Module
+# Server-specific modules
 from .generate import MediaGenerateModule
 
-# Sub-action handler (events are in models.sub_action)
+# Sub-action handler (will be replaced by task queue)
 from .sub_action import (
     execute_media_sub_action,
     MediaSubActionRequest,
 )
 
 __all__ = [
-    # Module
+    # Server module
     'MediaGenerateModule',
-    # Providers
-    'MidAPIProvider',
-    'LeonardoProvider',
-    # Sub-action
+    # Sub-action (legacy, will be replaced)
     'execute_media_sub_action',
     'MediaSubActionRequest',
+    # Re-exports from providers.media
+    'MidAPIProvider',
+    'LeonardoProvider',
+    'MediaProviderRegistry',
+    'MediaProviderBase',
+    'GenerationResult',
+    'ProgressCallback',
+    'ResolutionInfo',
+    'CreditInfo',
+    'PreviewInfo',
+    'ProviderError',
+    'AuthenticationError',
+    'InsufficientCreditsError',
+    'RateLimitError',
+    'GenerationError',
+    'TimeoutError',
+    'download_media',
+    'DownloadResult',
+    'DownloadError',
 ]
