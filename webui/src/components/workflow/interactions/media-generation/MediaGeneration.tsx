@@ -28,6 +28,7 @@ import type {
   SubActionConfig,
   GenerationResult,
   ProgressState,
+  PreviewInfo,
 } from "./types";
 import type { SchemaProperty } from "../schema-interaction/types";
 import type { SubActionRequest, SSEEventType } from "@/lib/types";
@@ -54,6 +55,12 @@ export function MediaGeneration() {
   const [loadingPrompts, setLoadingPrompts] = useState<Set<string>>(new Set());
   const [progressByPrompt, setProgressByPrompt] = useState<Record<string, ProgressState>>({});
   const [errorsByPrompt, setErrorsByPrompt] = useState<Record<string, string>>({});
+  // Track task IDs for reconnection support
+  const [tasksByPrompt, setTasksByPrompt] = useState<Record<string, string>>({});
+
+  // Preview state
+  const [previewByPrompt, setPreviewByPrompt] = useState<Record<string, PreviewInfo>>({});
+  const [previewLoadingPrompts, setPreviewLoadingPrompts] = useState<Set<string>>(new Set());
 
   // Refs for getResponse closure
   const generationsRef = useRef(generations);
@@ -114,6 +121,121 @@ export function MediaGeneration() {
     };
 
     loadGenerations();
+  }, [workflowRunId, request.interaction_id, isReadonly]);
+
+  // Reconnect to in-progress tasks on mount
+  useEffect(() => {
+    if (!workflowRunId || !request.interaction_id || isReadonly) {
+      return;
+    }
+
+    const reconnectTasks = async () => {
+      try {
+        const response = await api.getTasksForWorkflow(workflowRunId);
+
+        // Filter for in-progress media tasks for this interaction
+        const inProgressTasks = response.tasks.filter(
+          (task) =>
+            task.actor === "media" &&
+            task.status === "processing" &&
+            task.payload?.interaction_id === request.interaction_id
+        );
+
+        for (const task of inProgressTasks) {
+          const payload = task.payload as {
+            provider?: string;
+            prompt_id?: string;
+          };
+
+          if (!payload.provider || !payload.prompt_id) continue;
+
+          const promptKey = `prompts.${payload.provider}.${payload.prompt_id}`;
+
+          // Set loading state
+          setLoadingPrompts((prev) => new Set(prev).add(promptKey));
+          setTasksByPrompt((prev) => ({ ...prev, [promptKey]: task.task_id }));
+
+          // Set current progress if available
+          if (task.progress) {
+            setProgressByPrompt((prev) => ({
+              ...prev,
+              [promptKey]: {
+                elapsed_ms: task.progress?.elapsed_ms || 0,
+                message: task.progress?.message || "Reconnecting...",
+              },
+            }));
+          }
+
+          // Reconnect to task stream
+          api.streamTask(
+            task.task_id,
+            // onProgress
+            (status, progress) => {
+              setProgressByPrompt((prev) => ({
+                ...prev,
+                [promptKey]: {
+                  elapsed_ms: progress.elapsed_ms,
+                  message: progress.message,
+                },
+              }));
+            },
+            // onComplete
+            (result) => {
+              const genResult: GenerationResult = {
+                urls: result.urls as string[],
+                metadata_id: result.metadata_id as string,
+                content_ids: result.content_ids as string[],
+              };
+              setGenerations((prev) => ({
+                ...prev,
+                [promptKey]: [...(prev[promptKey] || []), genResult],
+              }));
+              setLoadingPrompts((prev) => {
+                const next = new Set(prev);
+                next.delete(promptKey);
+                return next;
+              });
+              setProgressByPrompt((prev) => {
+                const next = { ...prev };
+                delete next[promptKey];
+                return next;
+              });
+              setTasksByPrompt((prev) => {
+                const next = { ...prev };
+                delete next[promptKey];
+                return next;
+              });
+            },
+            // onError
+            (error) => {
+              setErrorsByPrompt((prev) => ({
+                ...prev,
+                [promptKey]: error.message,
+              }));
+              setLoadingPrompts((prev) => {
+                const next = new Set(prev);
+                next.delete(promptKey);
+                return next;
+              });
+              setProgressByPrompt((prev) => {
+                const next = { ...prev };
+                delete next[promptKey];
+                return next;
+              });
+              setTasksByPrompt((prev) => {
+                const next = { ...prev };
+                delete next[promptKey];
+                return next;
+              });
+            }
+          );
+        }
+      } catch (error) {
+        console.error("[MediaGeneration] Failed to reconnect tasks:", error);
+      }
+    };
+
+    reconnectTasks();
   }, [workflowRunId, request.interaction_id, isReadonly]);
 
   // Register provider with InteractionHost
@@ -284,6 +406,46 @@ export function MediaGeneration() {
     [data, workflowRunId, request.interaction_id]
   );
 
+  // Fetch preview for a prompt
+  const fetchPreview = useCallback(
+    async (
+      path: string[],
+      provider: string,
+      actionType: string,
+      params: Record<string, unknown>
+    ) => {
+      if (!workflowRunId || isReadonly) return;
+
+      const promptKey = pathToKey(path);
+
+      // Set loading state
+      setPreviewLoadingPrompts((prev) => new Set(prev).add(promptKey));
+
+      try {
+        const preview = await api.getMediaPreview(workflowRunId, {
+          provider,
+          action_type: actionType,
+          params,
+        });
+
+        setPreviewByPrompt((prev) => ({
+          ...prev,
+          [promptKey]: preview,
+        }));
+      } catch (error) {
+        console.error("[MediaGeneration] Failed to fetch preview:", error);
+        // Don't set error state for preview - it's not critical
+      } finally {
+        setPreviewLoadingPrompts((prev) => {
+          const next = new Set(prev);
+          next.delete(promptKey);
+          return next;
+        });
+      }
+    },
+    [workflowRunId, isReadonly]
+  );
+
   // Build context value
   const mediaContextValue = useMemo<MediaGenerationContextValue>(
     () => ({
@@ -308,6 +470,15 @@ export function MediaGeneration() {
       onSelectContent: setSelectedContentId,
       executeSubAction,
       readonly: isReadonly,
+      getPreview: (path: string[]) => {
+        const key = pathToKey(path);
+        return previewByPrompt[key];
+      },
+      isPreviewLoading: (path: string[]) => {
+        const key = pathToKey(path);
+        return previewLoadingPrompts.has(key);
+      },
+      fetchPreview,
     }),
     [
       subActions,
@@ -318,6 +489,9 @@ export function MediaGeneration() {
       selectedContentId,
       executeSubAction,
       isReadonly,
+      previewByPrompt,
+      previewLoadingPrompts,
+      fetchPreview,
     ]
   );
 
