@@ -2,6 +2,13 @@
 Worker entry point - Run with: python -m worker
 """
 
+# Load .env file before other imports that might use env vars
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 import asyncio
 import logging
 import signal
