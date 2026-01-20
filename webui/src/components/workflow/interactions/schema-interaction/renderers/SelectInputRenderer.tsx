@@ -64,10 +64,9 @@ export function SelectInputRenderer({
 }: SelectInputRendererProps) {
   const inputContext = useInputOptional();
 
-  // Determine value source
-  const value = inputContext
-    ? (inputContext.getValue(path) as string) ?? ""
-    : propValue ?? "";
+  // Determine value source - prefer context value, fall back to prop default
+  const contextValue = inputContext?.getValue(path) as string | undefined;
+  const value = contextValue ?? propValue ?? "";
 
   // Determine state
   const disabled = inputContext?.disabled ?? propDisabled ?? false;

@@ -59,10 +59,9 @@ export function SliderInputRenderer({
 }: SliderInputRendererProps) {
   const inputContext = useInputOptional();
 
-  // Determine value source
-  const rawValue = inputContext
-    ? inputContext.getValue(path)
-    : propValue;
+  // Determine value source - prefer context value, fall back to prop default
+  const contextValue = inputContext?.getValue(path);
+  const rawValue = contextValue ?? propValue;
   const value = typeof rawValue === "number" ? rawValue : min;
 
   // Determine state
