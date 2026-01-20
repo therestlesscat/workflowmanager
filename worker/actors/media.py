@@ -1,0 +1,237 @@
+"""
+Media Actor - Task handler for media generation.
+
+This actor handles media generation tasks by:
+1. Getting concurrency info from the provider registry
+2. Executing generation via the appropriate provider
+3. Downloading generated content
+4. Storing results in the database
+"""
+
+import os
+import logging
+from typing import Dict, Any, Tuple
+
+from .base import ActorBase, ProgressCallback
+
+# Import from providers package (NOT from server)
+from providers.media import (
+    MediaProviderRegistry,
+    GenerationError,
+    download_media,
+    DownloadError,
+)
+
+# Import Database for content repository access
+# The worker creates its own DB connection
+from db import Database
+
+logger = logging.getLogger("worker.actors.media")
+
+
+def _generate_content_id() -> str:
+    """Generate a unique content ID."""
+    try:
+        import uuid6
+        return f"gc_{uuid6.uuid7().hex[:24]}"
+    except ImportError:
+        import uuid
+        return f"gc_{uuid.uuid4().hex[:24]}"
+
+
+class MediaActor(ActorBase):
+    """
+    Actor for media generation tasks.
+
+    Handles txt2img, img2img, and img2vid operations by:
+    1. Calling the appropriate provider
+    2. Downloading generated content
+    3. Storing metadata and content records in the database
+
+    Required payload fields:
+        - workflow_run_id: str
+        - interaction_id: str
+        - provider: str (e.g., "leonardo", "midjourney")
+        - action_type: str (e.g., "txt2img", "img2img", "img2vid")
+        - prompt_id: str
+        - params: dict (provider-specific parameters including "prompt")
+        - source_data: Any (original prompt data from workflow)
+    """
+
+    def __init__(self):
+        # Create own database connection
+        mongo_uri = os.environ.get("MONGODB_URI", "mongodb://localhost:27017")
+        db_name = os.environ.get("MONGODB_DATABASE", "workflow_db")
+        self._db = Database(connection_string=mongo_uri, database_name=db_name)
+
+        # Media storage paths from environment
+        self._images_path = os.environ.get("MEDIA_IMAGES_PATH")
+        self._videos_path = os.environ.get("MEDIA_VIDEOS_PATH")
+        self._server_base_url = os.environ.get("SERVER_BASE_URL", "http://localhost:9000")
+
+        if not self._images_path:
+            logger.warning("MEDIA_IMAGES_PATH not set - image downloads will fail")
+        if not self._videos_path:
+            logger.warning("MEDIA_VIDEOS_PATH not set - video downloads will fail")
+
+    @property
+    def name(self) -> str:
+        return "media"
+
+    def get_concurrency_info(self, payload: Dict[str, Any]) -> Tuple[str, int]:
+        """
+        Get concurrency based on provider.
+
+        Different providers have different rate limits and capabilities.
+        The concurrency is configured in the provider registry.
+        """
+        provider_name = payload.get("provider", "unknown")
+        concurrency = MediaProviderRegistry.get_concurrency(provider_name)
+        return (provider_name, concurrency)
+
+    def execute(
+        self,
+        payload: Dict[str, Any],
+        progress_callback: ProgressCallback
+    ) -> Dict[str, Any]:
+        """
+        Execute media generation.
+
+        This method:
+        1. Creates a metadata record in the database
+        2. Calls the provider to generate content
+        3. Downloads the generated content
+        4. Stores content records in the database
+        5. Returns URLs and IDs for the generated content
+        """
+        # Extract payload fields
+        workflow_run_id = payload["workflow_run_id"]
+        interaction_id = payload["interaction_id"]
+        provider_name = payload["provider"]
+        action_type = payload["action_type"]
+        prompt_id = payload["prompt_id"]
+        params = payload["params"]
+        source_data = payload.get("source_data")
+
+        logger.info(
+            f"[MediaActor] Starting {action_type} for "
+            f"provider={provider_name}, prompt_id={prompt_id}"
+        )
+
+        # Get provider instance
+        try:
+            provider = MediaProviderRegistry.get(provider_name)
+        except ValueError as e:
+            raise GenerationError(str(e))
+
+        # Get the method to call
+        method = getattr(provider, action_type, None)
+        if method is None:
+            raise GenerationError(
+                f"Provider {provider_name} does not support {action_type}"
+            )
+
+        # Create metadata record in database
+        metadata_id = self._db.content_repo.store_generation(
+            workflow_run_id=workflow_run_id,
+            interaction_id=interaction_id,
+            provider=provider_name,
+            prompt_id=prompt_id,
+            operation=action_type,
+            request_params=params,
+            source_data=source_data,
+        )
+
+        try:
+            # Prepare arguments based on action type
+            prompt = params.get("prompt", "")
+            method_params = {k: v for k, v in params.items() if k != "prompt"}
+
+            # Inject prompt_id into params for provider-level mapping
+            method_params["prompt_id"] = prompt_id
+
+            # Call provider (synchronous - this is the long-running operation)
+            if action_type == "txt2img":
+                result = method(prompt, method_params, progress_callback=progress_callback)
+            elif action_type in ("img2img", "img2vid"):
+                source_image = params.get("source_image", "")
+                result = method(source_image, prompt, method_params, progress_callback=progress_callback)
+            else:
+                raise GenerationError(f"Unknown action type: {action_type}")
+
+            # Update metadata with completion
+            self._db.content_repo.update_generation_status(
+                metadata_id=metadata_id,
+                status="completed",
+                response_data=result.raw_response,
+                provider_task_id=result.provider_task_id,
+            )
+
+            # Download and store content items
+            content_ids = []
+            server_urls = []
+            content_type = "video" if action_type == "img2vid" else "image"
+
+            for index, provider_url in enumerate(result.urls):
+                content_id = _generate_content_id()
+
+                # Download file to local storage
+                try:
+                    download_result = download_media(
+                        url=provider_url,
+                        metadata_id=metadata_id,
+                        content_id=content_id,
+                        index=index,
+                        content_type=content_type,
+                        images_path=self._images_path,
+                        videos_path=self._videos_path,
+                    )
+                except DownloadError as e:
+                    logger.error(f"[MediaActor] Download failed: {e}")
+                    self._db.content_repo.update_generation_status(
+                        metadata_id=metadata_id,
+                        status="failed",
+                        error_message=f"Download failed: {e}",
+                    )
+                    raise GenerationError(f"Download failed: {e}")
+
+                # Store content record with download info
+                self._db.content_repo.store_content_with_download(
+                    content_id=content_id,
+                    metadata_id=metadata_id,
+                    workflow_run_id=workflow_run_id,
+                    index=index,
+                    provider_url=provider_url,
+                    content_type=content_type,
+                    extension=download_result.extension,
+                    local_path=download_result.local_path,
+                )
+
+                content_ids.append(content_id)
+
+                # Build server URL for this content
+                server_url = (
+                    f"{self._server_base_url}/workflow/{workflow_run_id}"
+                    f"/media/{content_id}.{download_result.extension}"
+                )
+                server_urls.append(server_url)
+
+            logger.info(
+                f"[MediaActor] Complete: {len(result.urls)} {content_type}s generated, "
+                f"metadata_id={metadata_id}"
+            )
+
+            return {
+                "metadata_id": metadata_id,
+                "content_ids": content_ids,
+                "urls": server_urls,
+            }
+
+        except Exception as e:
+            # Update metadata with failure
+            self._db.content_repo.update_generation_status(
+                metadata_id=metadata_id,
+                status="failed",
+                error_message=str(e),
+            )
+            raise
