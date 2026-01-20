@@ -129,6 +129,7 @@ class ContentRepository(BaseRepository):
         provider_url: str,
         content_type: str,
         provider_content_id: Optional[str] = None,
+        extension: Optional[str] = None,
     ) -> str:
         """
         Store a single generated content item.
@@ -140,6 +141,7 @@ class ContentRepository(BaseRepository):
             provider_url: URL from provider (may expire)
             content_type: Type of content ("image", "video")
             provider_content_id: Provider's content identifier
+            extension: File extension (e.g., "png", "jpg", "mp4")
 
         Returns:
             Generated content ID
@@ -154,11 +156,53 @@ class ContentRepository(BaseRepository):
             "provider_content_id": provider_content_id,
             "content_type": content_type,
             "provider_url": provider_url,
+            "extension": extension,
             "local_path": None,
             "downloaded_at": None,
         })
 
         return content_id
+
+    def store_content_with_download(
+        self,
+        content_id: str,
+        metadata_id: str,
+        workflow_run_id: str,
+        index: int,
+        provider_url: str,
+        content_type: str,
+        extension: str,
+        local_path: str,
+        provider_content_id: Optional[str] = None,
+    ) -> None:
+        """
+        Store a generated content item with download information.
+
+        Used when content_id is pre-generated for filename consistency.
+
+        Args:
+            content_id: Pre-generated content ID
+            metadata_id: Parent generation metadata ID
+            workflow_run_id: Workflow run identifier
+            index: Index of this content in the generation batch
+            provider_url: URL from provider (may expire)
+            content_type: Type of content ("image", "video")
+            extension: File extension (e.g., "png", "jpg", "mp4")
+            local_path: Local file path where content was saved
+            provider_content_id: Provider's content identifier
+        """
+        self.content.insert_one({
+            "generated_content_id": content_id,
+            "workflow_run_id": workflow_run_id,
+            "content_generation_metadata_id": metadata_id,
+            "index": index,
+            "provider_content_id": provider_content_id,
+            "content_type": content_type,
+            "provider_url": provider_url,
+            "extension": extension,
+            "local_path": local_path,
+            "downloaded_at": datetime.utcnow(),
+        })
 
     def get_generation(self, metadata_id: str) -> Optional[Dict[str, Any]]:
         """
@@ -211,7 +255,8 @@ class ContentRepository(BaseRepository):
     def update_content_local_path(
         self,
         content_id: str,
-        local_path: str
+        local_path: str,
+        extension: Optional[str] = None
     ) -> None:
         """
         Update content with local downloaded path.
@@ -219,13 +264,18 @@ class ContentRepository(BaseRepository):
         Args:
             content_id: Content ID
             local_path: Local file path where content was saved
+            extension: File extension (if updating after download)
         """
+        update_fields = {
+            "local_path": local_path,
+            "downloaded_at": datetime.utcnow()
+        }
+        if extension is not None:
+            update_fields["extension"] = extension
+
         self.content.update_one(
             {"generated_content_id": content_id},
-            {"$set": {
-                "local_path": local_path,
-                "downloaded_at": datetime.utcnow()
-            }}
+            {"$set": update_fields}
         )
 
     def delete_workflow_content(self, workflow_run_id: str) -> Dict[str, int]:

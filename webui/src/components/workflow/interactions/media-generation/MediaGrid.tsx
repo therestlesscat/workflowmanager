@@ -56,14 +56,16 @@ export function MediaGrid({
 }: MediaGridProps) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
-  // Flatten all generations into content items
-  const allContent: ContentItem[] = generations.flatMap((gen) =>
-    gen.content_ids.map((contentId, idx) => ({
-      contentId,
-      url: gen.urls[idx],
-      metadataId: gen.metadata_id,
-    }))
-  );
+  // Flatten all generations into content items (reverse order so latest is first)
+  const allContent: ContentItem[] = [...generations]
+    .reverse()
+    .flatMap((gen) =>
+      gen.content_ids.map((contentId, idx) => ({
+        contentId,
+        url: gen.urls[idx],
+        metadataId: gen.metadata_id,
+      }))
+    );
 
   if (allContent.length === 0) {
     return null;

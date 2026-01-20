@@ -12,7 +12,7 @@ from typing import Dict
 from fastapi import APIRouter, HTTPException, Query, Depends
 from sse_starlette.sse import EventSourceResponse
 
-from ..dependencies import get_db, get_processor, get_current_user_id
+from ..dependencies import get_db, get_processor, get_current_user_id, get_server_base_url
 from utils import sanitize_error_message
 
 # =============================================================================
@@ -320,13 +320,26 @@ async def get_interaction_generations(
     generations = db.content_repo.get_generations_for_interaction(interaction_id)
 
     # Transform to frontend format
+    server_base_url = get_server_base_url() or ""
     result = []
     for gen in generations:
         content_items = gen.get("content_items", [])
         # Only include completed generations with content
         if gen.get("status") == "completed" and content_items:
+            # Build URLs - prefer server URL if downloaded, fallback to provider URL
+            urls = []
+            for item in content_items:
+                if item.get("local_path") and item.get("extension"):
+                    # Use full server URL for downloaded content
+                    content_id = item.get("generated_content_id")
+                    extension = item.get("extension")
+                    urls.append(f"{server_base_url}/workflow/{workflow_run_id}/media/{content_id}.{extension}")
+                else:
+                    # Fallback to provider URL for non-downloaded content
+                    urls.append(item.get("provider_url"))
+
             result.append({
-                "urls": [item.get("provider_url") for item in content_items],
+                "urls": urls,
                 "metadata_id": gen.get("content_generation_metadata_id"),
                 "content_ids": [item.get("generated_content_id") for item in content_items],
                 "prompt_id": gen.get("prompt_id"),

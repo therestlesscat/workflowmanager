@@ -8,7 +8,7 @@ It yields domain events that the API endpoint formats for SSE streaming.
 import asyncio
 import logging
 import concurrent.futures
-from typing import Any, Dict, AsyncGenerator
+from typing import Any, Dict, AsyncGenerator, List
 from dataclasses import dataclass
 
 from db import Database
@@ -28,6 +28,8 @@ from .base import (
     GenerationError,
     TimeoutError as ProviderTimeoutError,
 )
+from .download import download_media, DownloadError
+from api.dependencies import get_media_images_path, get_media_videos_path, get_server_base_url
 from utils import uuid7_str
 
 logger = logging.getLogger(__name__)
@@ -166,27 +168,66 @@ async def execute_media_sub_action(
             provider_task_id=result.provider_task_id,
         )
 
-        # Store individual content items
-        content_ids = []
+        # Store individual content items and download files
+        content_ids: List[str] = []
+        server_urls: List[str] = []
         content_type = "video" if request.action_type == "img2vid" else "image"
 
-        for index, url in enumerate(result.urls):
-            content_id = db.content_repo.store_content(
+        # Get media storage paths and server base URL
+        images_path = get_media_images_path()
+        videos_path = get_media_videos_path()
+        server_base_url = get_server_base_url() or ""
+
+        for index, provider_url in enumerate(result.urls):
+            # Generate content_id first so we can use it for both filename and DB
+            content_id = f"gc_{uuid7_str()}"
+
+            # Download file to local storage
+            try:
+                download_result = download_media(
+                    url=provider_url,
+                    metadata_id=metadata_id,
+                    content_id=content_id,
+                    index=index,
+                    content_type=content_type,
+                    images_path=images_path,
+                    videos_path=videos_path,
+                )
+            except DownloadError as e:
+                logger.error(f"[MediaSubAction] Download failed: {e}")
+                db.content_repo.update_generation_status(
+                    metadata_id=metadata_id,
+                    status="failed",
+                    error_message=f"Download failed: {e}",
+                )
+                yield SubActionError(message=f"Download failed: {e}")
+                return
+
+            # Store content record with extension and local path
+            db.content_repo.store_content_with_download(
+                content_id=content_id,
                 metadata_id=metadata_id,
                 workflow_run_id=workflow_run_id,
                 index=index,
-                provider_url=url,
+                provider_url=provider_url,
                 content_type=content_type,
+                extension=download_result.extension,
+                local_path=download_result.local_path,
             )
+
             content_ids.append(content_id)
 
+            # Build full server URL for this content
+            server_url = f"{server_base_url}/workflow/{workflow_run_id}/media/{content_id}.{download_result.extension}"
+            server_urls.append(server_url)
+
         logger.info(
-            f"[MediaSubAction] Complete: {len(result.urls)} {content_type}s generated, "
+            f"[MediaSubAction] Complete: {len(result.urls)} {content_type}s generated and downloaded, "
             f"metadata_id={metadata_id}"
         )
 
         yield SubActionComplete(
-            urls=result.urls,
+            urls=server_urls,
             metadata_id=metadata_id,
             content_ids=content_ids,
         )

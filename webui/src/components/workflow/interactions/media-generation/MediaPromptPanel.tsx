@@ -189,34 +189,7 @@ export function MediaPromptPanel({
           </div>
         )}
 
-        {/* Generated Content */}
-        {generations.length > 0 && (
-          <MediaGrid
-            generations={generations}
-            selectedContentId={selectedContentId}
-            onSelect={onSelectContent}
-            lazyLoad={readonly}
-            disabled={readonly}
-          />
-        )}
-
-        {/* Progress */}
-        {loading && progress && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>{progress.message}</span>
-            <span className="tabular-nums">
-              ({Math.round(progress.elapsed_ms / 1000)}s)
-            </span>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="text-sm text-destructive">{error}</div>
-        )}
-
-        {/* Action Buttons */}
+        {/* Action Buttons - fixed below inputs */}
         {!readonly && subActions.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {subActions.map((action) => (
@@ -238,6 +211,33 @@ export function MediaPromptPanel({
               </Button>
             ))}
           </div>
+        )}
+
+        {/* Progress */}
+        {loading && progress && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>{progress.message}</span>
+            <span className="tabular-nums">
+              ({Math.round(progress.elapsed_ms / 1000)}s)
+            </span>
+          </div>
+        )}
+
+        {/* Error */}
+        {error && (
+          <div className="text-sm text-destructive">{error}</div>
+        )}
+
+        {/* Generated Content - latest at top */}
+        {generations.length > 0 && (
+          <MediaGrid
+            generations={generations}
+            selectedContentId={selectedContentId}
+            onSelect={onSelectContent}
+            lazyLoad={readonly}
+            disabled={readonly}
+          />
         )}
       </div>
     </div>

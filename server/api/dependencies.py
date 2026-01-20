@@ -12,6 +12,9 @@ from .auth import verify_access_token
 # Module-level references set by workflow_api on startup
 _db = None
 _processor = None
+_media_images_path = None
+_media_videos_path = None
+_server_base_url = None
 
 
 def set_db(db):
@@ -24,6 +27,19 @@ def set_processor(processor):
     """Set the workflow processor instance. Called during app startup."""
     global _processor
     _processor = processor
+
+
+def set_media_paths(images_path: Optional[str], videos_path: Optional[str]):
+    """Set the media storage paths. Called during app startup."""
+    global _media_images_path, _media_videos_path
+    _media_images_path = images_path
+    _media_videos_path = videos_path
+
+
+def set_server_base_url(base_url: Optional[str]):
+    """Set the server base URL. Called during app startup."""
+    global _server_base_url
+    _server_base_url = base_url
 
 
 def get_db():
@@ -46,6 +62,21 @@ def get_processor():
     if not _processor:
         raise HTTPException(status_code=503, detail="Service not initialized")
     return _processor
+
+
+def get_media_images_path() -> Optional[str]:
+    """Get the configured media images storage path."""
+    return _media_images_path
+
+
+def get_media_videos_path() -> Optional[str]:
+    """Get the configured media videos storage path."""
+    return _media_videos_path
+
+
+def get_server_base_url() -> Optional[str]:
+    """Get the configured server base URL."""
+    return _server_base_url
 
 
 async def get_current_user_id(

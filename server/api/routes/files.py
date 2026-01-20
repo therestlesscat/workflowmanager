@@ -3,10 +3,13 @@ Workflow Files API routes.
 
 Provides endpoints for accessing workflow files and API call logs.
 Used by TUI debug mode for file synchronization.
+Also serves downloaded media files (images/videos).
 """
 
+import os
 from typing import Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Query, Depends
+from fastapi.responses import FileResponse
 
 from ..dependencies import get_db, get_current_user_id
 
@@ -112,3 +115,76 @@ async def get_api_call_files(
     """
     files = db.file_repo.get_api_call_files(workflow_run_id, group_id)
     return {"files": list(files.values()), "count": len(files)}
+
+
+# =============================================================================
+# Media File Serving
+# =============================================================================
+
+# Content-Type mapping for media files
+MEDIA_CONTENT_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "mp4": "video/mp4",
+    "webm": "video/webm",
+    "mov": "video/quicktime",
+}
+
+
+@router.get("/{workflow_run_id}/media/{content_id}.{extension}")
+async def get_media_file(
+    workflow_run_id: str,
+    content_id: str,
+    extension: str,
+    db = Depends(get_db),
+    user_id: str = Depends(get_current_user_id)
+):
+    """
+    Serve a downloaded media file.
+
+    Validates that:
+    - Content exists in database
+    - Content belongs to the specified workflow
+    - Extension matches stored extension
+    - Local file exists
+
+    Returns the file with appropriate Content-Type and cache headers.
+    """
+    # Look up content in database
+    content = db.content_repo.get_content_by_id(content_id)
+
+    if not content:
+        raise HTTPException(status_code=404, detail="Content not found")
+
+    # Verify workflow ownership
+    if content.get("workflow_run_id") != workflow_run_id:
+        raise HTTPException(status_code=404, detail="Content not found")
+
+    # Verify extension matches
+    stored_extension = content.get("extension")
+    if stored_extension != extension:
+        raise HTTPException(status_code=404, detail="Content not found")
+
+    # Get local path
+    local_path = content.get("local_path")
+    if not local_path:
+        raise HTTPException(status_code=404, detail="Content not downloaded")
+
+    # Verify file exists
+    if not os.path.exists(local_path):
+        raise HTTPException(status_code=404, detail="File not found on disk")
+
+    # Determine content type
+    content_type = MEDIA_CONTENT_TYPES.get(extension.lower(), "application/octet-stream")
+
+    # Return file with cache headers (1 year - content is immutable)
+    return FileResponse(
+        path=local_path,
+        media_type=content_type,
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+        }
+    )
