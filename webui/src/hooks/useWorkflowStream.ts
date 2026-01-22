@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SSEEventType, InteractionRequest } from "@/lib/types";
+import { API_URL } from "@/lib/config";
 
 export interface StreamEvent {
   type: SSEEventType;
@@ -30,11 +31,9 @@ interface UseWorkflowStreamOptions {
   onError?: (error: string) => void;
 }
 
-const DEFAULT_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
-
 export function useWorkflowStream(options: UseWorkflowStreamOptions = {}) {
   const {
-    baseUrl = DEFAULT_BASE_URL,
+    baseUrl = API_URL,
     onEvent,
     onInteraction,
     onComplete,

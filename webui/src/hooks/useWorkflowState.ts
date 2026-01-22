@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { API_URL } from "@/lib/config";
 
 interface UseWorkflowStateOptions {
   baseUrl?: string;
@@ -11,14 +12,12 @@ interface UseWorkflowStateOptions {
   onStateChange?: (state: Record<string, unknown>) => void;
 }
 
-const DEFAULT_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
-
 export function useWorkflowState(
   workflowRunId: string | null,
   options: UseWorkflowStateOptions = {}
 ) {
   const {
-    baseUrl = DEFAULT_BASE_URL,
+    baseUrl = API_URL,
     autoConnect = true,
     onStateChange,
   } = options;

@@ -14,6 +14,7 @@ import { useCallback, useRef, useState } from "react";
 import { useWorkflowStore } from "@/lib/workflow-store";
 import { useShallow } from "zustand/react/shallow";
 import { api } from "@/lib/api";
+import { API_URL } from "@/lib/config";
 import type {
   CompletedInteraction,
   InteractionRequest,
@@ -37,8 +38,6 @@ export interface VersionConfirmationState {
   resumeContent?: string | Record<string, unknown>;
   resumeEntryPoint?: string;
 }
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
 
 export function useWorkflowExecution() {
   // ==========================================================================
