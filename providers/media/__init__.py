@@ -42,6 +42,7 @@ from .registry import MediaProviderRegistry, register
 # Import providers to trigger registration
 from .leonardo.provider import LeonardoProvider
 from .midapi.provider import MidAPIProvider
+from .stable_diffusion.provider import StableDiffusionProvider
 
 # Download utility
 from .download import download_media, DownloadResult, DownloadError
@@ -67,6 +68,7 @@ __all__ = [
     # Provider classes
     'LeonardoProvider',
     'MidAPIProvider',
+    'StableDiffusionProvider',
     # Download
     'download_media',
     'DownloadResult',
