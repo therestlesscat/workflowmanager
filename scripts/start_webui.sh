@@ -1,11 +1,14 @@
 #!/bin/bash
 # Start the workflow WebUI dev server
 #
-# Usage: ./scripts/start_webui.sh [--port PORT]
+# Usage: ./scripts/start_webui.sh [--port PORT] [--api-local-url URL] [--api-prod-url URL]
 #
 # Defaults:
 #   PORT: 5173
-#   API_URL: http://localhost:9000
+#   API_LOCAL_URL: http://localhost:9000
+#   API_PROD_URL: https://api.randomsite.space
+#
+# The correct URL is selected at runtime based on hostname.
 
 set -e
 
@@ -18,7 +21,8 @@ cd "$WEBUI_DIR"
 
 # Default values
 PORT="${PORT:-5173}"
-API_URL="${VITE_API_URL:-http://localhost:9000}"
+API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://localhost:9000}"
+API_PROD_URL="${VITE_API_PROD_URL:-https://api.randomsite.space}"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
@@ -27,8 +31,12 @@ while [[ $# -gt 0 ]]; do
             PORT="$2"
             shift 2
             ;;
-        --api-url)
-            API_URL="$2"
+        --api-local-url)
+            API_LOCAL_URL="$2"
+            shift 2
+            ;;
+        --api-prod-url)
+            API_PROD_URL="$2"
             shift 2
             ;;
         *)
@@ -41,7 +49,8 @@ done
 echo "=== Workflow WebUI ==="
 echo "WebUI dir: $WEBUI_DIR"
 echo "Port: $PORT"
-echo "API URL: $API_URL"
+echo "API Local URL: $API_LOCAL_URL"
+echo "API Prod URL: $API_PROD_URL"
 echo ""
 
 # Check if node_modules exists
@@ -56,4 +65,4 @@ echo "Press Ctrl+C to stop"
 echo ""
 
 # Run the dev server
-VITE_API_URL="$API_URL" npm run dev -- --port "$PORT"
+VITE_API_LOCAL_URL="$API_LOCAL_URL" VITE_API_PROD_URL="$API_PROD_URL" npm run dev -- --port "$PORT"

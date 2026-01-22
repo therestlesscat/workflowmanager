@@ -56,7 +56,7 @@ COOKIE_SAMESITE="${COOKIE_SAMESITE:-lax}"
 COOKIE_DOMAIN="${COOKIE_DOMAIN:-}"
 
 # Default values - CORS
-CORS_ORIGINS="${CORS_ORIGINS:-}"
+CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,https://randomsite.space}"
 
 # Logging flags
 VERBOSE=""
