@@ -42,7 +42,7 @@ def sanitize_error_message(error: Exception | str) -> str:
     # Remove full file paths that might contain usernames
     msg = re.sub(r'/home/[^/\s]+', '/home/[USER]', msg)
     msg = re.sub(r'/Users/[^/\s]+', '/Users/[USER]', msg)
-    msg = re.sub(r'C:\\Users\\[^\\]+', 'C:\\Users\\[USER]', msg)
+    msg = re.sub(r'C:\\Users\\[^\\]+', r'C:\\Users\\[USER]', msg)
 
     return msg
 
