@@ -147,6 +147,15 @@ class MediaActor(ActorBase):
             prompt = params.get("prompt", "")
             method_params = {k: v for k, v in params.items() if k != "prompt"}
 
+            # Extract additional fields from source_data that may not be in params
+            # (e.g., negative_prompt for Stable Diffusion)
+            if source_data and isinstance(source_data, dict):
+                # Fields that should be extracted from source_data if not in params
+                extractable_fields = ["negative_prompt"]
+                for field in extractable_fields:
+                    if field not in method_params and field in source_data:
+                        method_params[field] = source_data[field]
+
             # Inject prompt_id into params for provider-level mapping
             method_params["prompt_id"] = prompt_id
 
