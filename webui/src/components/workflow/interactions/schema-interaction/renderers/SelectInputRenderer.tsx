@@ -312,17 +312,34 @@ export function SelectInputRenderer({
   // Effect to update controlled fields when selection changes
   // Runs for both prop-based enum and controlled fields with nested controls
   useEffect(() => {
-    if (!controls || !selectedObject || !inputContext) return;
+    if (!controls || !inputContext) return;
 
     // Prevent infinite loop - only update if value actually changed
     if (lastUpdatedValueRef.current === value) return;
     lastUpdatedValueRef.current = value;
 
+    // Handle case when value is cleared (undefined/empty)
+    // We still need to reset controlled fields even if selectedObject is undefined
+    const valueIsCleared = !value || value === "";
+
     for (const [fieldName, config] of Object.entries(controls)) {
       if (config.type !== "enum") continue;
 
-      // Get the array from the selected object
       const fieldPath = [...siblingPathPrefix, fieldName];
+
+      // If value is cleared, clear all controlled fields
+      if (valueIsCleared) {
+        inputContext.setDynamicOptions(fieldPath, []);
+        if (config.reset) {
+          inputContext.setValue(fieldPath, undefined);
+        }
+        continue;
+      }
+
+      // Value is set but no selectedObject found (shouldn't happen normally)
+      if (!selectedObject) continue;
+
+      // Get the array from the selected object
       const items = getByPath(selectedObject, config.enum_path);
       if (!Array.isArray(items) || items.length === 0) {
         // Clear options and reset value if no items found
