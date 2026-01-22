@@ -24,5 +24,10 @@ export { DecoratorBadges } from "./DecoratorBadges";
 
 // Input renderers - editable field components
 export { TextareaInputRenderer } from "./TextareaInputRenderer";
-export { SelectInputRenderer, buildOptionsFromSchema } from "./SelectInputRenderer";
+export {
+  SelectInputRenderer,
+  buildOptionsFromSchema,
+  type SelectOption,
+  type ControlConfig,
+} from "./SelectInputRenderer";
 export { SliderInputRenderer } from "./SliderInputRenderer";

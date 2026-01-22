@@ -31,6 +31,14 @@ export interface ValidationError {
   message: string;
 }
 
+/** Option for dynamic dropdowns */
+export interface DynamicOption {
+  value: unknown;
+  label: string;
+  /** Full source item for nested controls (when controlled field also controls others) */
+  sourceItem?: unknown;
+}
+
 export interface InputContextValue {
   // Value access
   values: Record<string, unknown>;
@@ -49,6 +57,10 @@ export interface InputContextValue {
 
   // Schema access
   getFieldSchema: (path: string[]) => UxConfig | undefined;
+
+  // Dynamic options for controlled fields
+  getDynamicOptions: (path: string[]) => DynamicOption[] | undefined;
+  setDynamicOptions: (path: string[], options: DynamicOption[]) => void;
 }
 
 export interface InputProviderProps {
@@ -241,6 +253,9 @@ export function InputProvider({
   // Value state - keyed by path string
   const [values, setValues] = useState<Record<string, unknown>>(initialValues);
 
+  // Dynamic options state - keyed by path string
+  const [dynamicOptions, setDynamicOptionsState] = useState<Record<string, DynamicOption[]>>({});
+
   // Validation state
   const [errors, setErrors] = useState<ValidationError[]>([]);
 
@@ -293,6 +308,27 @@ export function InputProvider({
       return getUx(fieldSchema as Record<string, unknown>);
     },
     [schema]
+  );
+
+  // === Dynamic Options ===
+
+  const getDynamicOptions = useCallback(
+    (path: string[]): DynamicOption[] | undefined => {
+      const key = pathToKey(path);
+      return dynamicOptions[key];
+    },
+    [dynamicOptions]
+  );
+
+  const setDynamicOptions = useCallback(
+    (path: string[], options: DynamicOption[]) => {
+      const key = pathToKey(path);
+      setDynamicOptionsState((prev) => ({
+        ...prev,
+        [key]: options,
+      }));
+    },
+    []
   );
 
   // === Validation ===
@@ -349,6 +385,8 @@ export function InputProvider({
       getError,
       validate,
       getFieldSchema,
+      getDynamicOptions,
+      setDynamicOptions,
     }),
     [
       values,
@@ -361,6 +399,8 @@ export function InputProvider({
       getError,
       validate,
       getFieldSchema,
+      getDynamicOptions,
+      setDynamicOptions,
     ]
   );
 
