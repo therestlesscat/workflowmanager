@@ -236,11 +236,25 @@ async def stream_task(
 
                 # Check for completion
                 if task["status"] == "completed":
+                    result = task.get("result", {})
+
+                    # Transform filenames to URLs for media tasks
+                    if "filenames" in result and "workflow_run_id" in result:
+                        workflow_run_id = result["workflow_run_id"]
+                        urls = [
+                            f"/workflow/{workflow_run_id}/media/{filename}"
+                            for filename in result["filenames"]
+                        ]
+                        # Replace filenames with urls in the result
+                        result = {
+                            "metadata_id": result.get("metadata_id"),
+                            "content_ids": result.get("content_ids", []),
+                            "urls": urls,
+                        }
+
                     yield {
                         "event": "complete",
-                        "data": json.dumps({
-                            "result": task.get("result", {})
-                        })
+                        "data": json.dumps({"result": result})
                     }
                     logger.info(f"[Task] SSE stream completed for task {task_id}")
                     return

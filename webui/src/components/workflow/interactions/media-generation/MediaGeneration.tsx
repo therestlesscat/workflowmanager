@@ -17,6 +17,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useInteraction } from "@/lib/interaction-context";
 import { useWorkflowStore } from "@/lib/workflow-store";
 import { api } from "@/lib/api";
+import { toMediaUrl } from "@/lib/config";
 import { InputProvider } from "../schema-interaction/InputContext";
 import { SchemaRenderer } from "../schema-interaction/SchemaRenderer";
 import {
@@ -107,7 +108,7 @@ export function MediaGeneration() {
               grouped[key] = [];
             }
             grouped[key].push({
-              urls: gen.urls,
+              urls: gen.urls.map(toMediaUrl),
               metadata_id: gen.metadata_id,
               content_ids: gen.content_ids,
             });
@@ -182,7 +183,7 @@ export function MediaGeneration() {
             // onComplete
             (result) => {
               const genResult: GenerationResult = {
-                urls: result.urls as string[],
+                urls: (result.urls as string[]).map(toMediaUrl),
                 metadata_id: result.metadata_id as string,
                 content_ids: result.content_ids as string[],
               };
@@ -343,7 +344,7 @@ export function MediaGeneration() {
 
           case "complete":
             const result: GenerationResult = {
-              urls: eventData.urls as string[],
+              urls: (eventData.urls as string[]).map(toMediaUrl),
               metadata_id: eventData.metadata_id as string,
               content_ids: eventData.content_ids as string[],
             };

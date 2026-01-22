@@ -30,7 +30,7 @@ from providers.media import (
     download_media,
     DownloadError,
 )
-from api.dependencies import get_media_images_path, get_media_videos_path, get_server_base_url
+from api.dependencies import get_media_images_path, get_media_videos_path
 from utils import uuid7_str
 
 logger = logging.getLogger(__name__)
@@ -174,10 +174,9 @@ async def execute_media_sub_action(
         server_urls: List[str] = []
         content_type = "video" if request.action_type == "img2vid" else "image"
 
-        # Get media storage paths and server base URL
+        # Get media storage paths
         images_path = get_media_images_path()
         videos_path = get_media_videos_path()
-        server_base_url = get_server_base_url() or ""
 
         for index, provider_url in enumerate(result.urls):
             # Generate content_id first so we can use it for both filename and DB
@@ -218,8 +217,8 @@ async def execute_media_sub_action(
 
             content_ids.append(content_id)
 
-            # Build full server URL for this content
-            server_url = f"{server_base_url}/workflow/{workflow_run_id}/media/{content_id}.{download_result.extension}"
+            # Build relative path - client will prepend API_URL
+            server_url = f"/workflow/{workflow_run_id}/media/{content_id}.{download_result.extension}"
             server_urls.append(server_url)
 
         logger.info(

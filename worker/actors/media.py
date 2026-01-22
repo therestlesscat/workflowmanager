@@ -67,7 +67,6 @@ class MediaActor(ActorBase):
         # Media storage paths from environment
         self._images_path = os.environ.get("MEDIA_IMAGES_PATH")
         self._videos_path = os.environ.get("MEDIA_VIDEOS_PATH")
-        self._server_base_url = os.environ.get("SERVER_BASE_URL", "http://localhost:9000")
 
         if not self._images_path:
             logger.warning("MEDIA_IMAGES_PATH not set - image downloads will fail")
@@ -178,7 +177,7 @@ class MediaActor(ActorBase):
 
             # Download and store content items
             content_ids = []
-            server_urls = []
+            filenames = []
             content_type = "video" if action_type == "img2vid" else "image"
 
             for index, provider_url in enumerate(result.urls):
@@ -217,23 +216,19 @@ class MediaActor(ActorBase):
                 )
 
                 content_ids.append(content_id)
-
-                # Build server URL for this content
-                server_url = (
-                    f"{self._server_base_url}/workflow/{workflow_run_id}"
-                    f"/media/{content_id}.{download_result.extension}"
-                )
-                server_urls.append(server_url)
+                filenames.append(f"{content_id}.{download_result.extension}")
 
             logger.info(
                 f"[MediaActor] Complete: {len(result.urls)} {content_type}s generated, "
                 f"metadata_id={metadata_id}"
             )
 
+            # Return data only - server constructs URLs
             return {
+                "workflow_run_id": workflow_run_id,
                 "metadata_id": metadata_id,
                 "content_ids": content_ids,
-                "urls": server_urls,
+                "filenames": filenames,
             }
 
         except Exception as e:
