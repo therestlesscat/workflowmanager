@@ -36,6 +36,9 @@ from .registry import ProviderRegistry, register
 # Unified module
 from .llm_call import LLMCallModule
 
+# HTTP fetch module
+from .fetch import APIFetchModule
+
 __all__ = [
     # Base classes
     'LLMProviderBase',
@@ -47,4 +50,5 @@ __all__ = [
     'register',
     # Modules
     'LLMCallModule',
+    'APIFetchModule',
 ]
