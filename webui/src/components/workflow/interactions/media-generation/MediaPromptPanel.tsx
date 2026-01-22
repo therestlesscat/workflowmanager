@@ -9,7 +9,7 @@
  * - Action buttons
  */
 
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { renderTemplate } from "@/lib/template-service";
@@ -20,7 +20,7 @@ import {
   TextareaInputRenderer,
   SelectInputRenderer,
   SliderInputRenderer,
-  buildOptionsFromSchema,
+  type ControlConfig,
 } from "../schema-interaction/renderers";
 import { MediaGrid } from "./MediaGrid";
 import { useMediaGeneration } from "./MediaGenerationContext";
@@ -79,6 +79,7 @@ export function MediaPromptPanel({
     getPreview,
     isPreviewLoading,
     fetchPreview,
+    getDataAtPath,
   } = mediaContext;
 
   // Header from display_label
@@ -117,6 +118,54 @@ export function MediaPromptPanel({
   const inputProperties = (inputSchema?.properties || {}) as Record<string, SchemaProperty>;
   const parameterKeys = Object.keys(inputProperties);
 
+  // Get parent path and data for source_field lookups
+  // e.g., for path ["prompts", "stable_diffusion", "prompt"], parent is ["prompts", "stable_diffusion"]
+  const parentPath = useMemo(() => path.slice(0, -1), [path]);
+  const parentData = useMemo(
+    () => getDataAtPath(parentPath) as Record<string, unknown> | undefined,
+    [getDataAtPath, parentPath]
+  );
+
+  // Helper to get initial value for a parameter (checks source_field)
+  const getParamInitialValue = useCallback(
+    (key: string): unknown => {
+      const propSchema = inputProperties[key] as Record<string, unknown>;
+      const propUx = (propSchema?._ux || {}) as Record<string, unknown>;
+
+      // Check for source_field - get value from parent data
+      const sourceField = propUx.source_field as string | undefined;
+      if (sourceField && parentData && sourceField in parentData) {
+        return parentData[sourceField];
+      }
+
+      // Fall back to schema default
+      return propSchema?.default;
+    },
+    [inputProperties, parentData]
+  );
+
+  // Initialize source_field parameter values on mount
+  useEffect(() => {
+    if (readonly) return;
+
+    for (const key of parameterKeys) {
+      const propSchema = inputProperties[key] as Record<string, unknown>;
+      const propUx = (propSchema?._ux || {}) as Record<string, unknown>;
+      const sourceField = propUx.source_field as string | undefined;
+
+      // Only initialize if source_field is specified and value not already set
+      if (sourceField && parentData && sourceField in parentData) {
+        const paramPath = [...paramsPathPrefix, key];
+        const existingValue = inputContext.getValue(paramPath);
+        if (existingValue === undefined) {
+          inputContext.setValue(paramPath, parentData[sourceField]);
+        }
+      }
+    }
+    // Run only once on mount (when parentData becomes available)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parentData !== undefined]);
+
   // Get state for this prompt
   const generations = getGenerations(path);
   const loading = isLoading(path);
@@ -124,6 +173,21 @@ export function MediaPromptPanel({
   const error = getError(path);
   const preview = getPreview(path);
   const previewLoading = isPreviewLoading(path);
+
+  // Validation state
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
+  // Extract required fields from schema
+  const requiredFields = useMemo(() => {
+    const required: string[] = [];
+    for (const [key, schema] of Object.entries(inputProperties)) {
+      const schemaRecord = schema as Record<string, unknown>;
+      if (schemaRecord.required === true) {
+        required.push(key);
+      }
+    }
+    return required;
+  }, [inputProperties]);
 
   // Extract provider from path (e.g., ["prompts", "leonardo", "phoenix_1_0"] -> "leonardo")
   const provider = path.length >= 2 ? path[path.length - 2] : "unknown";
@@ -147,17 +211,16 @@ export function MediaPromptPanel({
       if (value !== undefined) {
         params[key] = value;
       } else {
-        // Use default from schema
-        const propSchema = inputProperties[key];
-        const defaultValue = (propSchema as Record<string, unknown>).default;
-        if (defaultValue !== undefined) {
-          params[key] = defaultValue;
+        // Use initial value (from source_field or schema default)
+        const initialValue = getParamInitialValue(key);
+        if (initialValue !== undefined) {
+          params[key] = initialValue;
         }
       }
     }
     return params;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathKey, parameterKeys.join(",")]); // Only recompute when path or param keys change, not on every inputContext change
+  }, [pathKey, parameterKeys.join(","), getParamInitialValue]); // Only recompute when path or param keys change, not on every inputContext change
 
   // Get current param values as a stable string for change detection
   const paramValuesKey = useMemo(() => {
@@ -168,12 +231,12 @@ export function MediaPromptPanel({
       if (value !== undefined) {
         values[key] = value;
       } else {
-        const propSchema = inputProperties[key];
-        values[key] = (propSchema as Record<string, unknown>).default;
+        // Use initial value (from source_field or schema default)
+        values[key] = getParamInitialValue(key);
       }
     }
     return JSON.stringify(values);
-  }, [parameterKeys, paramsPathPrefix, inputContext, inputProperties]);
+  }, [parameterKeys, paramsPathPrefix, inputContext, getParamInitialValue]);
 
   // Fetch preview when params change (debounced)
   useEffect(() => {
@@ -204,18 +267,36 @@ export function MediaPromptPanel({
     for (const key of parameterKeys) {
       const paramPath = [...paramsPathPrefix, key];
       const value = inputContext.getValue(paramPath);
-      if (value !== undefined) {
+      // Skip undefined, null, and empty string values
+      if (value !== undefined && value !== null && value !== "") {
         params[key] = value;
       } else {
-        // Use default from schema
-        const propSchema = inputProperties[key];
-        const defaultValue = (propSchema as Record<string, unknown>).default;
-        if (defaultValue !== undefined) {
-          params[key] = defaultValue;
+        // Use initial value (from source_field or schema default)
+        const initialValue = getParamInitialValue(key);
+        if (initialValue !== undefined && initialValue !== null && initialValue !== "") {
+          params[key] = initialValue;
         }
       }
     }
 
+    // Validate required fields
+    const errors: string[] = [];
+    for (const fieldKey of requiredFields) {
+      const value = params[fieldKey];
+      if (value === undefined || value === null || value === "") {
+        const propSchema = inputProperties[fieldKey] as Record<string, unknown>;
+        const fieldTitle = (propSchema?.title as string) || fieldKey;
+        errors.push(`${fieldTitle} is required`);
+      }
+    }
+
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+
+    // Clear any previous validation errors
+    setValidationErrors([]);
     executeSubAction(path, action, params);
   };
 
@@ -319,6 +400,15 @@ export function MediaPromptPanel({
           </div>
         )}
 
+        {/* Validation Errors */}
+        {validationErrors.length > 0 && (
+          <div className="text-sm text-destructive">
+            {validationErrors.map((err, i) => (
+              <div key={i}>{err}</div>
+            ))}
+          </div>
+        )}
+
         {/* Progress */}
         {loading && progress && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -366,20 +456,29 @@ function ParameterField({ fieldKey, path, schema, ux, disabled }: ParameterField
   const schemaRecord = schema as Record<string, unknown>;
   const label = ux.display_label || (schemaRecord.title as string) || fieldKey;
   const inputType = ux.input_type;
-  const enumValues = schemaRecord.enum as string[] | undefined;
-  const enumLabels = ux.enum_labels;
   const minimum = schemaRecord.minimum as number | undefined;
   const maximum = schemaRecord.maximum as number | undefined;
   const step = schemaRecord.step as number | undefined;
   const defaultValue = schemaRecord.default;
 
-  // Select input (enum)
-  if (enumValues || inputType === "select") {
-    const options = buildOptionsFromSchema(enumValues, enumLabels);
+  // Extract enum-related props for SelectInputRenderer
+  const enumData = schemaRecord.enum as unknown[] | undefined;
+  const valueKey = schemaRecord.value_key as string | undefined;
+  const labelKey = schemaRecord.label_key as string | undefined;
+  const controls = schemaRecord.controls as Record<string, ControlConfig> | undefined;
+  const enumLabels = ux.enum_labels;
+
+  // Select input - let SelectInputRenderer handle all modes
+  const isSelectType = enumData !== undefined || inputType === "select" || valueKey !== undefined;
+  if (isSelectType) {
     return (
       <SelectInputRenderer
         path={path}
-        options={options}
+        enumData={enumData}
+        valueKey={valueKey}
+        labelKey={labelKey}
+        controls={controls}
+        enumLabels={enumLabels}
         label={label}
         disabled={disabled}
         value={defaultValue as string}
@@ -399,6 +498,26 @@ function ParameterField({ fieldKey, path, schema, ux, disabled }: ParameterField
         disabled={disabled}
         value={defaultValue as number}
       />
+    );
+  }
+
+  // Textarea input
+  if (inputType === "textarea") {
+    const rows = (ux as Record<string, unknown>).rows as number | undefined;
+    return (
+      <div className="col-span-full">
+        <label className="block text-sm font-medium text-muted-foreground mb-1.5">
+          {label}
+        </label>
+        <TextareaInputRenderer
+          path={path}
+          value={defaultValue as string}
+          placeholder=""
+          minRows={rows || 2}
+          readonly={false}
+          disabled={disabled}
+        />
+      </div>
     );
   }
 

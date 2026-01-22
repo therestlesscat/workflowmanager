@@ -72,6 +72,9 @@ export interface MediaGenerationContextValue {
     actionType: string,
     params: Record<string, unknown>
   ) => void;
+
+  /** Get data at a given path (for accessing sibling fields) */
+  getDataAtPath: (path: string[]) => unknown;
 }
 
 export interface MediaGenerationProviderProps {

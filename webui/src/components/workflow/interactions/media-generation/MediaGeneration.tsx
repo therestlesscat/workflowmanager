@@ -479,6 +479,17 @@ export function MediaGeneration() {
         return previewLoadingPrompts.has(key);
       },
       fetchPreview,
+      getDataAtPath: (path: string[]) => {
+        let current: unknown = data;
+        for (const key of path) {
+          if (current && typeof current === "object") {
+            current = (current as Record<string, unknown>)[key];
+          } else {
+            return undefined;
+          }
+        }
+        return current;
+      },
     }),
     [
       subActions,
@@ -492,6 +503,7 @@ export function MediaGeneration() {
       previewByPrompt,
       previewLoadingPrompts,
       fetchPreview,
+      data,
     ]
   );
 
