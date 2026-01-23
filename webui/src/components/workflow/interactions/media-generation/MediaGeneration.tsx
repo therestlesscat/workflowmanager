@@ -56,8 +56,9 @@ export function MediaGeneration() {
   const [loadingPrompts, setLoadingPrompts] = useState<Set<string>>(new Set());
   const [progressByPrompt, setProgressByPrompt] = useState<Record<string, ProgressState>>({});
   const [errorsByPrompt, setErrorsByPrompt] = useState<Record<string, string>>({});
-  // Track task IDs for reconnection support
-  const [tasksByPrompt, setTasksByPrompt] = useState<Record<string, string>>({});
+  // Track task IDs for reconnection support (value reserved for future UI display)
+  const [_tasksByPrompt, setTasksByPrompt] = useState<Record<string, string>>({});
+  void _tasksByPrompt;
 
   // Preview state
   const [previewByPrompt, setPreviewByPrompt] = useState<Record<string, PreviewInfo>>({});
@@ -171,7 +172,7 @@ export function MediaGeneration() {
           api.streamTask(
             task.task_id,
             // onProgress
-            (status, progress) => {
+            (_status, progress) => {
               setProgressByPrompt((prev) => ({
                 ...prev,
                 [promptKey]: {

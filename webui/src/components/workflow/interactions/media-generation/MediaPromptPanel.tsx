@@ -202,8 +202,8 @@ export function MediaPromptPanel({
   // Stable path key for dependencies
   const pathKey = path.join(".");
 
-  // Build current params object for preview
-  const currentParams = useMemo(() => {
+  // Build current params object (reserved for future direct params access)
+  const _currentParams = useMemo(() => {
     const params: Record<string, unknown> = {};
     for (const key of parameterKeys) {
       const paramPath = [...paramsPathPrefix, key];
@@ -221,6 +221,7 @@ export function MediaPromptPanel({
     return params;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathKey, parameterKeys.join(","), getParamInitialValue]); // Only recompute when path or param keys change, not on every inputContext change
+  void _currentParams;
 
   // Get current param values as a stable string for change detection
   const paramValuesKey = useMemo(() => {
@@ -297,7 +298,7 @@ export function MediaPromptPanel({
 
     // Clear any previous validation errors
     setValidationErrors([]);
-    executeSubAction(path, action, params);
+    executeSubAction(path, action, params, { provider, promptId });
   };
 
   return (

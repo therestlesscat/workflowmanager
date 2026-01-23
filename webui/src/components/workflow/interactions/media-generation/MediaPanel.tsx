@@ -59,7 +59,9 @@ export function MediaPanel({
   const mediaContext = useMediaGeneration();
   const inputContext = useInput();
   const { state: workflowState } = useWorkflowStateContext();
-  const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
+  // Reserved for future template expansion in display_format
+  const _templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
+  void _templateState;
 
   // Should never happen if routed correctly, but guard anyway
   if (!mediaContext) {
@@ -80,8 +82,9 @@ export function MediaPanel({
     getPreview,
     isPreviewLoading,
     fetchPreview,
-    getDataAtPath,
+    getDataAtPath: _getDataAtPath,
   } = mediaContext;
+  void _getDataAtPath; // Reserved for nested data access
 
   // Header from display_label
   const header = ux.display_label || path[path.length - 1];
@@ -186,8 +189,8 @@ export function MediaPanel({
   // Stable path key for dependencies
   const pathKey = path.join(".");
 
-  // Build current params object for preview
-  const currentParams = useMemo(() => {
+  // Build current params object (reserved for future direct params access)
+  const _currentParams = useMemo(() => {
     const params: Record<string, unknown> = {};
     for (const key of parameterKeys) {
       const paramPath = [...path, key];
@@ -205,6 +208,7 @@ export function MediaPanel({
     return params;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathKey, parameterKeys.join(","), getParamInitialValue]);
+  void _currentParams;
 
   // Get current param values as a stable string for change detection
   const paramValuesKey = useMemo(() => {

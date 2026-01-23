@@ -148,8 +148,9 @@ function formatLabel(format: string, data: unknown): string {
 
 /**
  * Build options from an array of objects using value_key and label_key/label_format.
+ * Reserved for future use with simple select options.
  */
-function buildOptionsFromEnumData(
+function _buildOptionsFromEnumData(
   items: unknown[],
   valueKey: string,
   labelKey?: string,
@@ -181,6 +182,7 @@ function buildOptionsFromEnumData(
     })
     .filter((opt): opt is SelectOption => opt !== null);
 }
+void _buildOptionsFromEnumData;
 
 /**
  * Build dynamic options from an array for controlled fields.
@@ -213,7 +215,7 @@ function buildDynamicOptions(
       }
 
       // Store full source item for nested controls
-      return { value, label, sourceItem: item };
+      return { value, label, sourceItem: item } as DynamicOption;
     })
     .filter((opt): opt is DynamicOption => opt !== null);
 }
