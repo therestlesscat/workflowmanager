@@ -53,7 +53,8 @@ export interface MediaGenerationContextValue {
   executeSubAction: (
     path: string[],
     action: SubActionConfig,
-    params: Record<string, unknown>
+    params: Record<string, unknown>,
+    metadata: { provider: string; promptId: string }
   ) => void;
 
   /** Readonly mode */

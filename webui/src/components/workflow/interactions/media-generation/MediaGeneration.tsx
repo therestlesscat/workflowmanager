@@ -274,15 +274,11 @@ export function MediaGeneration() {
     async (
       path: string[],
       action: SubActionConfig,
-      params: Record<string, unknown>
+      params: Record<string, unknown>,
+      metadata: { provider: string; promptId: string }
     ) => {
       const promptKey = pathToKey(path);
-
-      // Extract provider and promptId from path
-      // Path format: ["prompts", "midjourney", "prompt_a"] or similar
-      // We need to find provider and promptId from the path
-      const provider = path.length >= 2 ? path[path.length - 2] : "unknown";
-      const promptId = path.length >= 1 ? path[path.length - 1] : "unknown";
+      const { provider, promptId } = metadata;
 
       // Get original prompt data by traversing the data object
       let promptData: unknown = data;
