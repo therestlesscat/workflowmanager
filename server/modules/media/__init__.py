@@ -5,12 +5,12 @@ This module provides:
 - MediaGenerateModule: The workflow module for media generation interactions
 - Re-exports from providers.media for backwards compatibility
 
-The provider implementations have been moved to the root-level providers/
+The provider implementations live in the backend/providers/
 package, which is shared between server and worker processes.
 """
 
 # Re-export from providers.media (the canonical source)
-from providers.media import (
+from backend.providers.media import (
     # Provider classes
     MidAPIProvider,
     LeonardoProvider,

@@ -19,7 +19,7 @@ from models import (
     SubActionError,
     SubActionEvent,
 )
-from providers.media import (
+from backend.providers.media import (
     MediaProviderRegistry,
     ProviderError,
     AuthenticationError,
