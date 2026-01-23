@@ -15,10 +15,10 @@
 // =============================================================================
 
 /** Container types - control layout of children (via layout registry) */
-export type ContainerType = "grid" | "list" | "section-list" | "card-stack";
+export type ContainerType = "grid" | "list" | "section-list" | "card-stack" | "tabs";
 
 /** Role types - metadata for parent container */
-export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle";
+export type RoleType = "column" | "row" | "cell" | "section-header" | "section-title" | "section-badge" | "section-summary" | "card-title" | "card-subtitle" | "tab";
 
 /** Terminal types - leaf value rendering */
 export type TerminalType = "text" | "color" | "url" | "datetime" | "number" | "image";
@@ -31,8 +31,9 @@ export type LayoutType = "card" | "section";
  * These need direct data/schema access for coordinated rendering.
  * - content-panel: Header from display_label, body via SchemaRenderer
  * - table: Coordinated table rendering with column discovery from schema
+ * - media: Dedicated media generation panel
  */
-export type SpecialRendererType = "content-panel" | "table";
+export type SpecialRendererType = "content-panel" | "table" | "media";
 
 // =============================================================================
 // Display Mode
@@ -63,13 +64,13 @@ export function normalizeDisplay(display: DisplayMode | boolean | undefined): Di
 export type RenderAs = ContainerType | RoleType | TerminalType | LayoutType | SpecialRendererType;
 
 /** Array of container types for runtime checking */
-export const CONTAINER_TYPES: ContainerType[] = ["grid", "list", "section-list", "card-stack"];
+export const CONTAINER_TYPES: ContainerType[] = ["grid", "list", "section-list", "card-stack", "tabs"];
 
 /** Array of role types for runtime checking */
-export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle"];
+export const ROLE_TYPES: RoleType[] = ["column", "row", "cell", "section-header", "section-title", "section-badge", "section-summary", "card-title", "card-subtitle", "tab"];
 
 /** Array of special renderer types for runtime checking */
-export const SPECIAL_RENDERER_TYPES: SpecialRendererType[] = ["content-panel", "table"];
+export const SPECIAL_RENDERER_TYPES: SpecialRendererType[] = ["content-panel", "table", "media"];
 
 /** Check if a render_as value is a special renderer type */
 export function isSpecialRendererType(value: string | undefined): value is SpecialRendererType {
@@ -142,6 +143,9 @@ export interface UxConfig {
   // Media generation metadata
   provider?: string;
   prompt_id?: string;
+  // Tab metadata
+  tab_label?: string;
+  tab_label_field?: string;
 }
 
 /**

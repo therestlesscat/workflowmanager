@@ -22,7 +22,8 @@
  * - Currently: content-panel, table
  */
 
-import type { SchemaProperty } from "./types";
+import type { ReactNode } from "react";
+import type { SchemaProperty, RenderAs } from "./types";
 import { normalizeDisplay } from "./types";
 import { getUx } from "./ux-utils";
 import { TerminalRenderer } from "./renderers";
@@ -37,6 +38,8 @@ import { ObjectSchemaRenderer } from "./ObjectSchemaRenderer";
 import { ContentPanelSchemaRenderer } from "./ContentPanelSchemaRenderer";
 import { TableSchemaRenderer } from "./TableSchemaRenderer";
 import { MediaPanel } from "../media-generation/MediaPanel";
+import { TabLayout } from "./TabLayout";
+import { TabsLayout } from "./layouts/TabsLayout";
 
 // Import layouts to trigger registration
 import "./layouts";
@@ -56,6 +59,8 @@ interface SchemaRendererProps {
   path?: string[];
   /** Pre-extracted UX config (optional - will be extracted if not provided) */
   ux?: UxConfig;
+  /** Children from compound render_as parsing (e.g., tab.media passes inner renderer) */
+  children?: ReactNode;
 }
 
 // =============================================================================
@@ -67,6 +72,7 @@ export function SchemaRenderer({
   schema,
   path = [],
   ux: uxProp,
+  children,
 }: SchemaRendererProps) {
   const { state: workflowState } = useWorkflowStateContext();
   const templateState = (workflowState.state_mapped || {}) as Record<string, unknown>;
@@ -82,7 +88,56 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 2. Special renderers (before type routing)
+  // 2. Compound render_as parsing (e.g., "tab.media")
+  // ==========================================================================
+  // Split compound render_as into outer and inner, wrap recursively.
+  // This allows "tab.media" to become <TabLayout><MediaPanel /></TabLayout>
+  if (ux.render_as && typeof ux.render_as === "string" && ux.render_as.includes(".")) {
+    const dotIndex = ux.render_as.indexOf(".");
+    const outerRenderAs = ux.render_as.slice(0, dotIndex) as RenderAs;
+    const innerRenderAs = ux.render_as.slice(dotIndex + 1) as RenderAs;
+
+    return (
+      <SchemaRenderer
+        schema={schema}
+        data={data}
+        path={path}
+        ux={{ ...ux, render_as: outerRenderAs }}
+      >
+        <SchemaRenderer
+          schema={schema}
+          data={data}
+          path={path}
+          ux={{ ...ux, render_as: innerRenderAs }}
+        />
+      </SchemaRenderer>
+    );
+  }
+
+  // ==========================================================================
+  // 3. Tab role - wraps content and registers with parent TabsLayout
+  // ==========================================================================
+  if (ux.render_as === "tab") {
+    return (
+      <TabLayout schema={schema} data={data} path={path} ux={ux}>
+        {children}
+      </TabLayout>
+    );
+  }
+
+  // ==========================================================================
+  // 4. Tabs container - provides context for tab children
+  // ==========================================================================
+  if (ux.render_as === "tabs") {
+    return (
+      <TabsLayout schema={schema} data={data} path={path} ux={ux}>
+        {children}
+      </TabsLayout>
+    );
+  }
+
+  // ==========================================================================
+  // 5. Special renderers (before type routing)
   // ==========================================================================
   // Some render_as values need direct data/schema access for coordinated rendering.
   // These are handled specially BEFORE type routing.
@@ -124,7 +179,7 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 3. Handle display_format (without render_as) - collapses content via template
+  // 6. Handle display_format (without render_as) - collapses content via template
   // ==========================================================================
   // This applies to ANY type (array, object, primitive) - the template collapses
   // the underlying content into a single rendered string.
@@ -143,7 +198,7 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 4. Route by schema type
+  // 7. Route by schema type
   // ==========================================================================
   if (schema.type === "array") {
     return (
@@ -168,7 +223,7 @@ export function SchemaRenderer({
   }
 
   // ==========================================================================
-  // 5. Primitive - check display mode and use TerminalRenderer
+  // 8. Primitive - check display mode and use TerminalRenderer
   // ==========================================================================
   const displayMode = normalizeDisplay(ux.display);
   if (displayMode === "hidden") {

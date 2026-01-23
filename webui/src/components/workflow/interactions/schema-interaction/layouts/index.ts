@@ -41,3 +41,4 @@ import "./CardStackLayout";
 import "./SectionListLayout";
 import "./CardLayout";
 import "./SectionLayout";
+import "./TabsLayout";
