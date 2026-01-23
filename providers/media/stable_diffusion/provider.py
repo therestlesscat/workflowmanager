@@ -234,6 +234,8 @@ class StableDiffusionProvider(MediaProviderBase):
 
         hires format from UI: {"upscaler": "...", "upscale": 1.5, "steps": 10, "denoising": 0.4}
         API expects: {"hires_fix": {"enable": true, ...all other fields}}
+
+        Note: Values may come as strings from extracted params, so we convert types.
         """
         hires = params.get("hires")
         if not hires:
@@ -251,9 +253,73 @@ class StableDiffusionProvider(MediaProviderBase):
         if not isinstance(hires, dict):
             return {}
 
-        # Pass all fields through with enable flag added
-        hires_fix = {"enable": True, **hires}
+        # Build hires_fix with proper types (values may be strings from extracted data)
+        hires_fix: Dict[str, Any] = {"enable": True}
+
+        if "upscaler" in hires:
+            hires_fix["upscaler"] = hires["upscaler"]
+
+        if "upscale" in hires and hires["upscale"] is not None:
+            hires_fix["upscale"] = float(hires["upscale"])
+
+        if "steps" in hires and hires["steps"] is not None:
+            hires_fix["steps"] = int(hires["steps"])
+
+        if "denoising" in hires and hires["denoising"] is not None:
+            hires_fix["denoising"] = float(hires["denoising"])
+
         return {"hires_fix": hires_fix}
+
+    def _parse_adetailer(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Parse adetailer parameter and convert to API format.
+
+        adetailer format from UI: {"model": "...", "confidence": 0.3, "denoising_strength": 0.4, ...}
+        API expects: "adetailer": [{"model": "...", ...}]  (array of configs)
+
+        Note: Values may come as strings from extracted params, so we convert types.
+        """
+        adetailer = params.get("adetailer")
+        if not adetailer:
+            return {}
+
+        # Handle JSON string (from UI)
+        if isinstance(adetailer, str):
+            try:
+                import json
+                adetailer = json.loads(adetailer)
+            except (json.JSONDecodeError, TypeError):
+                logger.warning(f"[StableDiffusion] Invalid adetailer string: {adetailer}")
+                return {}
+
+        def convert_adetailer_config(config: Dict[str, Any]) -> Dict[str, Any]:
+            """Convert adetailer config values to proper types."""
+            result: Dict[str, Any] = {}
+            if "model" in config:
+                result["model"] = config["model"]
+            if "confidence" in config and config["confidence"] is not None:
+                result["confidence"] = float(config["confidence"])
+            if "denoising_strength" in config and config["denoising_strength"] is not None:
+                result["denoising_strength"] = float(config["denoising_strength"])
+            if "dilate_erode" in config and config["dilate_erode"] is not None:
+                result["dilate_erode"] = int(config["dilate_erode"])
+            if "mask_blur" in config and config["mask_blur"] is not None:
+                result["mask_blur"] = int(config["mask_blur"])
+            if "inpaint_only_masked" in config:
+                result["inpaint_only_masked"] = bool(config["inpaint_only_masked"])
+            if "inpaint_padding" in config and config["inpaint_padding"] is not None:
+                result["inpaint_padding"] = int(config["inpaint_padding"])
+            return result
+
+        # If already an array, convert each config
+        if isinstance(adetailer, list):
+            return {"adetailer": [convert_adetailer_config(c) for c in adetailer if isinstance(c, dict)]}
+
+        # If a single dict, convert and wrap in array
+        if isinstance(adetailer, dict):
+            return {"adetailer": [convert_adetailer_config(adetailer)]}
+
+        return {}
 
     def txt2img(
         self,
@@ -281,6 +347,7 @@ class StableDiffusionProvider(MediaProviderBase):
                 - restore_faces: bool
                 - tiling: bool
                 - hires_fix: dict (enable, upscaler, steps, denoising_strength, upscale_by)
+                - adetailer: dict or list (model, confidence, denoising_strength, etc.) - parsed automatically
                 - sampler_combo: dict (steps, sampler, scheduler, cfg_scale) - parsed automatically
                 - resolution: str ("WxH") - parsed automatically
             progress_callback: Optional callback for progress updates
@@ -293,9 +360,10 @@ class StableDiffusionProvider(MediaProviderBase):
         resolution_settings = self._parse_resolution(params)
         vae_settings = self._parse_vae(params)
         hires_settings = self._parse_hires(params)
+        adetailer_settings = self._parse_adetailer(params)
 
         # Merge parsed settings (explicit params override parsed ones)
-        effective_params = {**sampler_settings, **resolution_settings, **vae_settings, **hires_settings, **params}
+        effective_params = {**sampler_settings, **resolution_settings, **vae_settings, **hires_settings, **adetailer_settings, **params}
 
         # Build request payload
         payload: Dict[str, Any] = {
@@ -347,6 +415,10 @@ class StableDiffusionProvider(MediaProviderBase):
         # Hires fix
         if "hires_fix" in effective_params and effective_params["hires_fix"]:
             payload["hires_fix"] = effective_params["hires_fix"]
+
+        # ADetailer
+        if "adetailer" in effective_params and effective_params["adetailer"]:
+            payload["adetailer"] = effective_params["adetailer"]
 
         logger.info(
             f"[StableDiffusion] Starting txt2img: "
@@ -410,6 +482,7 @@ class StableDiffusionProvider(MediaProviderBase):
                 - mask_image: str (base64 or URL for inpainting)
                 - resize_mode: int (0=resize, 1=crop, 2=fill, 3=latent upscale)
                 - Plus all txt2img parameters
+                - adetailer: dict or list (model, confidence, denoising_strength, etc.) - parsed automatically
                 - sampler_combo: dict (steps, sampler, scheduler, cfg_scale) - parsed automatically
                 - resolution: str ("WxH") - parsed automatically
             progress_callback: Optional callback for progress updates
@@ -422,9 +495,10 @@ class StableDiffusionProvider(MediaProviderBase):
         resolution_settings = self._parse_resolution(params)
         vae_settings = self._parse_vae(params)
         hires_settings = self._parse_hires(params)
+        adetailer_settings = self._parse_adetailer(params)
 
         # Merge parsed settings (explicit params override parsed ones)
-        effective_params = {**sampler_settings, **resolution_settings, **vae_settings, **hires_settings, **params}
+        effective_params = {**sampler_settings, **resolution_settings, **vae_settings, **hires_settings, **adetailer_settings, **params}
 
         # Get init image as base64
         init_image_b64 = self._get_image_as_base64(source_image)
@@ -482,6 +556,10 @@ class StableDiffusionProvider(MediaProviderBase):
         # VAE
         if "vae" in effective_params and effective_params["vae"]:
             payload["vae"] = effective_params["vae"]
+
+        # ADetailer
+        if "adetailer" in effective_params and effective_params["adetailer"]:
+            payload["adetailer"] = effective_params["adetailer"]
 
         logger.info(
             f"[StableDiffusion] Starting img2img: "
@@ -597,6 +675,8 @@ class StableDiffusionProvider(MediaProviderBase):
         Returns:
             PreviewInfo with resolution and zero credits
         """
+        logger.debug(f"[StableDiffusion] get_preview_info params: {params}")
+
         # Parse resolution string if provided
         resolution_settings = self._parse_resolution(params)
 
@@ -607,15 +687,19 @@ class StableDiffusionProvider(MediaProviderBase):
         # Parse hires parameter from dropdown if provided
         hires_settings = self._parse_hires(params)
         hires_fix = hires_settings.get("hires_fix") or params.get("hires_fix", {})
+        logger.debug(f"[StableDiffusion] hires_settings={hires_settings}, hires_fix={hires_fix}")
 
         # Apply hires fix if enabled
         if hires_fix and hires_fix.get("enable"):
             # Support both "upscale" (new format) and "upscale_by" (legacy format)
-            upscale_by = hires_fix.get("upscale") or hires_fix.get("upscale_by", 2.0)
+            # Convert to float since values may come as strings from extracted params
+            upscale_raw = hires_fix.get("upscale") or hires_fix.get("upscale_by") or 1.0
+            upscale_by = float(upscale_raw) if upscale_raw else 1.0
             width = int(width * upscale_by)
             height = int(height * upscale_by)
 
         megapixels = round((width * height) / 1_000_000, 2)
+        logger.debug(f"[StableDiffusion] preview resolution: {width}x{height} ({megapixels}MP)")
 
         resolution = ResolutionInfo(
             width=width,
