@@ -180,7 +180,7 @@ export function MediaPanel({
     throw new Error(`MediaPanel requires _ux.provider to be set in schema at path: ${path.join(".")}`);
   }
 
-  // Read prompt_id from schema metadata (optional, defaults to "default")
+  // Read prompt_id from schema metadata (defaults to "default" for DB storage)
   const promptId = ux.prompt_id || "default";
 
   // Get first sub-action type for preview (default to txt2img)

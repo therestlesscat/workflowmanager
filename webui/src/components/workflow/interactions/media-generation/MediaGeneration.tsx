@@ -100,11 +100,17 @@ export function MediaGeneration() {
         );
 
         if (response.generations.length > 0) {
-          // Group generations by prompt path (prompts.{provider}.{prompt_id})
+          // Group generations by prompt path
+          // Key format matches pathToKey(path) used by MediaPanel:
+          // - With explicit prompt_id: prompts.{provider}.{prompt_id}
+          // - With "default" prompt_id (flat schema): prompts.{provider}
           const grouped: Record<string, GenerationResult[]> = {};
 
           for (const gen of response.generations) {
-            const key = `prompts.${gen.provider}.${gen.prompt_id}`;
+            // "default" means flat schema structure - don't include in key
+            const key = gen.prompt_id && gen.prompt_id !== "default"
+              ? `prompts.${gen.provider}.${gen.prompt_id}`
+              : `prompts.${gen.provider}`;
             if (!grouped[key]) {
               grouped[key] = [];
             }
