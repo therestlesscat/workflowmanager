@@ -31,7 +31,7 @@ from models import (
     RespondRequest,
     SubActionRequest,
 )
-from db import DbEventType
+from backend.db import DbEventType
 
 # Import TaskQueue for the new task-based flow
 from worker.queue import TaskQueue
