@@ -88,6 +88,19 @@ class MediaActor(ActorBase):
         concurrency = MediaProviderRegistry.get_concurrency(provider_name)
         return (provider_name, concurrency)
 
+    def get_all_provider_concurrency(self) -> Dict[str, int]:
+        """
+        Get concurrency limits for all registered providers.
+
+        Returns:
+            Dict mapping provider_id to max_concurrency
+        """
+        providers = MediaProviderRegistry.list_providers()
+        return {
+            provider_id: MediaProviderRegistry.get_concurrency(provider_id)
+            for provider_id in providers
+        }
+
     def execute(
         self,
         payload: Dict[str, Any],

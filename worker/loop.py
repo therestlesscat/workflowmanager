@@ -3,8 +3,8 @@ Worker Loop - Main processing loop for the task queue worker.
 
 This module provides the WorkerLoop class that:
 - Polls the database for queued tasks
-- Checks concurrency limits via actors
-- Claims and processes tasks
+- Checks concurrency limits per provider
+- Claims and processes tasks in parallel
 - Updates heartbeat during processing
 - Handles stale task recovery on startup
 """
@@ -14,8 +14,9 @@ import asyncio
 import logging
 import socket
 import traceback
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Dict, Optional, Set
 
 from .queue import TaskQueue, Task
 from .actors import ActorRegistry, ensure_actors_registered
@@ -28,18 +29,26 @@ STALE_THRESHOLD = int(os.environ.get("WORKER_STALE_THRESHOLD", "30"))
 POLL_INTERVAL = float(os.environ.get("WORKER_POLL_INTERVAL", "1"))
 
 
+@dataclass
+class ActiveTask:
+    """Tracks an actively processing task."""
+    task: Task
+    process_task: asyncio.Task
+    heartbeat_task: asyncio.Task
+
+
 class WorkerLoop:
     """
-    Main worker processing loop.
+    Main worker processing loop with parallel task execution.
 
     The worker continuously:
     1. Checks for stale tasks on startup
-    2. Polls for queued tasks
-    3. Asks actor for concurrency info
-    4. Claims task if under concurrency limit
-    5. Executes task via actor
-    6. Updates heartbeat during execution
-    7. Marks task complete or failed
+    2. Polls for queued tasks per provider
+    3. Claims tasks up to each provider's concurrency limit
+    4. Executes tasks in parallel via asyncio.create_task()
+    5. Updates heartbeat during execution
+    6. Marks tasks complete or failed
+    7. Cleans up completed tasks
 
     Usage:
         worker = WorkerLoop()
@@ -51,8 +60,7 @@ class WorkerLoop:
         self.queue = TaskQueue()
         self.worker_id = self._generate_worker_id()
         self._running = True
-        self._current_task: Optional[Task] = None
-        self._heartbeat_task: Optional[asyncio.Task] = None
+        self._active_tasks: Dict[str, ActiveTask] = {}  # task_id -> ActiveTask
 
     def _generate_worker_id(self) -> str:
         """Generate unique worker identifier."""
@@ -64,8 +72,9 @@ class WorkerLoop:
         """Signal worker to stop gracefully."""
         logger.info("Stop requested")
         self._running = False
-        if self._heartbeat_task:
-            self._heartbeat_task.cancel()
+        # Cancel all heartbeat tasks
+        for active in self._active_tasks.values():
+            active.heartbeat_task.cancel()
 
     async def run(self):
         """
@@ -88,14 +97,14 @@ class WorkerLoop:
 
         while self._running:
             try:
-                # Try to get and process a task
-                task = await self._try_claim_task()
+                # Clean up completed tasks
+                await self._cleanup_completed_tasks()
 
-                if task:
-                    await self._process_task(task)
-                else:
-                    # No task available, wait before polling again
-                    await asyncio.sleep(POLL_INTERVAL)
+                # Try to claim and start new tasks
+                await self._claim_and_start_tasks()
+
+                # Brief sleep before next poll
+                await asyncio.sleep(POLL_INTERVAL)
 
             except asyncio.CancelledError:
                 logger.info("Worker loop cancelled")
@@ -104,6 +113,15 @@ class WorkerLoop:
                 logger.exception(f"Error in worker loop: {e}")
                 # Wait before retrying to avoid tight error loop
                 await asyncio.sleep(POLL_INTERVAL)
+
+        # Wait for active tasks to complete (with timeout)
+        if self._active_tasks:
+            logger.info(f"Waiting for {len(self._active_tasks)} active task(s) to complete...")
+            try:
+                pending_tasks = [at.process_task for at in self._active_tasks.values()]
+                await asyncio.wait(pending_tasks, timeout=10)
+            except Exception as e:
+                logger.warning(f"Error waiting for tasks: {e}")
 
         logger.info(f"Worker {self.worker_id} stopped")
 
@@ -114,61 +132,130 @@ class WorkerLoop:
         if recovered:
             logger.info(f"Recovered {recovered} stale task(s)")
 
-    async def _try_claim_task(self) -> Optional[Task]:
+    async def _cleanup_completed_tasks(self):
+        """Remove completed tasks from active tracking."""
+        completed_ids = []
+        for task_id, active in self._active_tasks.items():
+            if active.process_task.done():
+                completed_ids.append(task_id)
+                # Cancel heartbeat if still running
+                if not active.heartbeat_task.done():
+                    active.heartbeat_task.cancel()
+                    try:
+                        await active.heartbeat_task
+                    except asyncio.CancelledError:
+                        pass
+
+        for task_id in completed_ids:
+            del self._active_tasks[task_id]
+            logger.debug(f"Cleaned up completed task {task_id}")
+
+    async def _claim_and_start_tasks(self):
         """
-        Try to claim the next available task.
+        Claim and start tasks for all providers with available capacity.
 
-        Checks concurrency limits via the actor before claiming.
-
-        Returns:
-            Claimed Task or None if no task available/claimable
+        For each provider:
+        1. Get current processing count
+        2. Calculate available slots
+        3. Get queued tasks for that provider
+        4. Claim up to available slots
+        5. Start processing (non-blocking)
         """
-        # Get next queued task (peek, don't claim yet)
-        task = self.queue.peek_next_task()
-        if not task:
-            return None
-
-        # Get actor for this task
-        actor = ActorRegistry.get(task.actor)
+        # Get actor for media tasks (currently only actor)
+        actor = ActorRegistry.get("media")
         if not actor:
-            logger.error(f"No actor registered for: {task.actor}")
-            self.queue.fail_task(
-                task.task_id,
-                error_type="ConfigurationError",
-                message=f"No actor registered for: {task.actor}",
-                details={"actor": task.actor},
-                stack_trace=""
+            logger.debug("No media actor registered")
+            return
+
+        # Get all provider concurrency info
+        if not hasattr(actor, 'get_all_provider_concurrency'):
+            logger.error("Media actor missing get_all_provider_concurrency method")
+            return
+
+        provider_limits = actor.get_all_provider_concurrency()
+        logger.debug(f"Provider limits: {provider_limits}")
+
+        for provider_id, max_concurrent in provider_limits.items():
+            # Count currently processing for this provider
+            current_count = self.queue.count_processing(provider_id)
+            available_slots = max_concurrent - current_count
+
+            if available_slots <= 0:
+                logger.debug(
+                    f"Provider {provider_id}: at capacity "
+                    f"({current_count}/{max_concurrent})"
+                )
+                continue
+
+            # Get queued tasks for this provider
+            queued_tasks = self.queue.get_queued_tasks_by_concurrency(
+                provider_id, limit=available_slots
             )
-            return None
 
-        # Get concurrency info from actor
-        concurrency_id, max_concurrent = actor.get_concurrency_info(task.payload)
+            if not queued_tasks:
+                logger.debug(f"Provider {provider_id}: no queued tasks")
+                continue
 
-        # Check current concurrency
-        current_count = self.queue.count_processing(concurrency_id)
-        if current_count >= max_concurrent:
-            # At concurrency limit, can't process this task yet
             logger.debug(
-                f"Concurrency limit reached for {concurrency_id}: "
-                f"{current_count}/{max_concurrent}"
+                f"Provider {provider_id}: {len(queued_tasks)} queued, "
+                f"{available_slots} slots available"
             )
-            return None
 
-        # Claim the task
-        claimed = self.queue.claim_task(
-            task.task_id,
-            self.worker_id,
-            concurrency_id,
-            max_concurrent
+            # Claim and start each task
+            for task in queued_tasks:
+                # Skip if we've already started tracking this task
+                if task.task_id in self._active_tasks:
+                    continue
+
+                # Get concurrency info for this specific task
+                concurrency_id, concurrency_limit = actor.get_concurrency_info(task.payload)
+
+                # Claim the task
+                claimed = self.queue.claim_task(
+                    task.task_id,
+                    self.worker_id,
+                    concurrency_id,
+                    concurrency_limit
+                )
+
+                if not claimed:
+                    logger.debug(f"Failed to claim task {task.task_id} (already claimed?)")
+                    continue
+
+                logger.info(
+                    f"Claimed task {claimed.task_id} "
+                    f"(actor={claimed.actor}, provider={provider_id})"
+                )
+
+                # Start processing (non-blocking)
+                self._start_task(claimed)
+
+    def _start_task(self, task: Task):
+        """
+        Start processing a task in the background.
+
+        Creates both the processing task and heartbeat task.
+        """
+        # Create heartbeat task
+        heartbeat_task = asyncio.create_task(
+            self._heartbeat_loop(task.task_id),
+            name=f"heartbeat-{task.task_id}"
         )
 
-        if claimed:
-            logger.info(
-                f"Claimed task {task.task_id} "
-                f"(actor={task.actor}, concurrency={concurrency_id})"
-            )
+        # Create processing task
+        process_task = asyncio.create_task(
+            self._process_task(task),
+            name=f"process-{task.task_id}"
+        )
 
-        return claimed
+        # Track both
+        self._active_tasks[task.task_id] = ActiveTask(
+            task=task,
+            process_task=process_task,
+            heartbeat_task=heartbeat_task
+        )
+
+        logger.debug(f"Started task {task.task_id}")
 
     async def _process_task(self, task: Task):
         """
@@ -177,13 +264,6 @@ class WorkerLoop:
         Runs the actor's execute method and handles completion/failure.
         """
         logger.info(f"Processing task {task.task_id} (actor={task.actor})")
-
-        self._current_task = task
-
-        # Start heartbeat background task
-        self._heartbeat_task = asyncio.create_task(
-            self._heartbeat_loop(task.task_id)
-        )
 
         try:
             # Get actor
@@ -223,16 +303,11 @@ class WorkerLoop:
             logger.error(f"Task {task.task_id} failed: {error_message}")
 
         finally:
-            self._current_task = None
-
-            # Cancel heartbeat task
-            if self._heartbeat_task:
-                self._heartbeat_task.cancel()
-                try:
-                    await self._heartbeat_task
-                except asyncio.CancelledError:
-                    pass
-                self._heartbeat_task = None
+            # Cancel heartbeat task for this specific task
+            if task.task_id in self._active_tasks:
+                active = self._active_tasks[task.task_id]
+                if not active.heartbeat_task.done():
+                    active.heartbeat_task.cancel()
 
     async def _heartbeat_loop(self, task_id: str):
         """

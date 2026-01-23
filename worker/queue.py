@@ -485,6 +485,49 @@ class TaskQueue:
             {"_id": 0}
         ).sort("created_at", DESCENDING).limit(limit))
 
+    def get_queued_tasks_by_concurrency(
+        self,
+        concurrency_identifier: str,
+        limit: int = 10
+    ) -> List[Task]:
+        """
+        Get queued tasks for a specific concurrency identifier (provider).
+
+        Used by parallel worker to claim tasks per provider.
+
+        Args:
+            concurrency_identifier: Provider/concurrency group identifier
+            limit: Maximum tasks to return
+
+        Returns:
+            List of Task objects sorted by priority (desc) then created_at (asc)
+        """
+        docs = list(self.collection.find(
+            {
+                "status": "queued",
+                "payload.provider": concurrency_identifier,
+            },
+            {"_id": 0}
+        ).sort([
+            ("priority", DESCENDING),
+            ("created_at", ASCENDING)
+        ]).limit(limit))
+
+        return [
+            Task(
+                task_id=doc["task_id"],
+                actor=doc["actor"],
+                payload=doc["payload"],
+                status=doc["status"],
+                priority=doc["priority"],
+                concurrency_identifier=doc.get("concurrency_identifier"),
+                concurrency_limit=doc.get("concurrency_limit"),
+                retry_count=doc["retry_count"],
+                max_retries=doc["max_retries"],
+            )
+            for doc in docs
+        ]
+
     def close(self):
         """Close database connection."""
         self.client.close()

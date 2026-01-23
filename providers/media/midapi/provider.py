@@ -138,12 +138,24 @@ class MidAPIProvider(MediaProviderBase):
         start_time = time.time()
         poll_count = 0
 
+        logger.debug(
+            f"[MidAPI] Starting poll for task {task_id} "
+            f"(interval={POLL_INTERVAL_SECONDS}s, timeout={MAX_POLL_TIMEOUT_SECONDS}s, "
+            f"max_attempts={MAX_POLL_ATTEMPTS})"
+        )
+
         while poll_count < MAX_POLL_ATTEMPTS:
             elapsed_ms = int((time.time() - start_time) * 1000)
+            elapsed_s = elapsed_ms / 1000
 
             # Call progress callback
             if progress_callback:
                 progress_callback(elapsed_ms, f"Generating... ({poll_count * POLL_INTERVAL_SECONDS}s)")
+
+            logger.debug(
+                f"[MidAPI] Poll #{poll_count + 1}/{MAX_POLL_ATTEMPTS} for task {task_id} "
+                f"(elapsed: {elapsed_s:.1f}s)"
+            )
 
             # Make status request
             response = requests.get(
@@ -155,6 +167,10 @@ class MidAPIProvider(MediaProviderBase):
             self._handle_response_error(response)
             result = response.json()
 
+            logger.debug(
+                f"[MidAPI] Poll #{poll_count + 1} response: {result}"
+            )
+
             if result.get("code") != 200:
                 raise GenerationError(f"Status check failed: {result.get('msg')}")
 
@@ -165,12 +181,14 @@ class MidAPIProvider(MediaProviderBase):
             # 0 = generating, 1 = success, 2 = failed, 3 = generation failed
             if success_flag == 1:
                 # Success
+                logger.debug(f"[MidAPI] Task {task_id} completed after {elapsed_s:.1f}s ({poll_count + 1} polls)")
                 if progress_callback:
                     progress_callback(elapsed_ms, "Complete!")
                 return data
             elif success_flag in (2, 3):
                 # Failed
                 error_msg = data.get("errorMessage") or "Generation failed"
+                logger.debug(f"[MidAPI] Task {task_id} failed: {error_msg}")
                 raise GenerationError(error_msg)
             # else: still generating, continue polling
 
@@ -178,6 +196,10 @@ class MidAPIProvider(MediaProviderBase):
             poll_count += 1
 
         # Timeout
+        logger.debug(
+            f"[MidAPI] Task {task_id} timed out after {MAX_POLL_TIMEOUT_SECONDS}s "
+            f"({poll_count} polls)"
+        )
         raise TimeoutError(
             f"Generation timed out after {MAX_POLL_TIMEOUT_SECONDS} seconds"
         )

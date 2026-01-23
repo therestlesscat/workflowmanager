@@ -138,9 +138,10 @@ export SERVER_BASE_URL="$SERVER_URL"
 [ -n "$IMAGES_PATH" ] && export MEDIA_IMAGES_PATH="$IMAGES_PATH"
 [ -n "$VIDEOS_PATH" ] && export MEDIA_VIDEOS_PATH="$VIDEOS_PATH"
 
-# Set log level
+# Build worker arguments
+WORKER_ARGS=()
 if [ -n "$VERBOSE" ]; then
-    export LOG_LEVEL="DEBUG"
+    WORKER_ARGS+=("-v")
 fi
 
 # Create virtual environment if it doesn't exist
@@ -173,4 +174,4 @@ echo ""
 export PYTHONPATH="$PROJECT_ROOT:$PROJECT_ROOT/server:${PYTHONPATH:-}"
 
 # Run the worker
-python -m worker
+python -m worker "${WORKER_ARGS[@]}"
