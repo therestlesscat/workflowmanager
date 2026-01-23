@@ -45,6 +45,9 @@ from .events import (
 # Handler interface
 from .handlers import InteractionHandler
 
+# Template validation
+from .template_validator import TemplateValidator, TemplateValidationResult
+
 __all__ = [
     # Interactions
     'InteractionType',
@@ -59,4 +62,8 @@ __all__ = [
 
     # Handlers
     'InteractionHandler',
+
+    # Template validation
+    'TemplateValidator',
+    'TemplateValidationResult',
 ]
