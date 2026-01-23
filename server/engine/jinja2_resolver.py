@@ -14,7 +14,7 @@ See: architecture/2025_12_17_workflow_state_validation_proposal.md
 import logging
 from typing import Dict, Any
 from jinja2 import Environment, BaseLoader, TemplateSyntaxError, UndefinedError, Undefined
-from shared.template_validator import TemplateValidator
+from contracts.template_validator import TemplateValidator
 
 _logger = logging.getLogger(__name__)
 
