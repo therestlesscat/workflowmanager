@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ["randomsite.space"],
+    allowedHosts: ["arandomsitein.space"],
   },
 })

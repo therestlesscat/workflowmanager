@@ -6,7 +6,7 @@
 # Defaults:
 #   PORT: 5173
 #   API_LOCAL_URL: http://localhost:9000
-#   API_PROD_URL: https://api.randomsite.space
+#   API_PROD_URL: https://api.arandomsitein.space
 #
 # The correct URL is selected at runtime based on hostname.
 
@@ -22,7 +22,7 @@ cd "$WEBUI_DIR"
 # Default values
 PORT="${PORT:-5173}"
 API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://localhost:9000}"
-API_PROD_URL="${VITE_API_PROD_URL:-https://api.randomsite.space}"
+API_PROD_URL="${VITE_API_PROD_URL:-https://api.arandomsitein.space}"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
