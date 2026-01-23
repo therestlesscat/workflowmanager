@@ -31,6 +31,27 @@ export interface ValidationError {
   message: string;
 }
 
+/**
+ * Indexed value wrapper for select fields with object values.
+ * Stores both the index (for display) and the actual value (for API).
+ */
+export interface IndexedValue {
+  _idx: number;
+  _value: unknown;
+}
+
+/**
+ * Check if a value is an IndexedValue wrapper.
+ */
+export function isIndexedValue(value: unknown): value is IndexedValue {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "_idx" in value &&
+    "_value" in value
+  );
+}
+
 /** Option for dynamic dropdowns */
 export interface DynamicOption {
   value: unknown;
@@ -43,6 +64,7 @@ export interface InputContextValue {
   // Value access
   values: Record<string, unknown>;
   getValue: (path: string[]) => unknown;
+  getRawValue: (path: string[]) => unknown;
   setValue: (path: string[], value: unknown) => void;
 
   // State
@@ -268,7 +290,12 @@ export function InputProvider({
     (path: string[]): unknown => {
       const key = pathToKey(path);
       if (key in values) {
-        return values[key];
+        const stored = values[key];
+        // Unwrap IndexedValue to return actual value for API use
+        if (isIndexedValue(stored)) {
+          return stored._value;
+        }
+        return stored;
       }
       // Fallback: try to get default from schema
       const fieldSchema = getSchemaForPath(schema, path);
@@ -281,6 +308,14 @@ export function InputProvider({
       return undefined;
     },
     [values, schema]
+  );
+
+  const getRawValue = useCallback(
+    (path: string[]): unknown => {
+      const key = pathToKey(path);
+      return values[key];
+    },
+    [values]
   );
 
   const setValue = useCallback(
@@ -377,6 +412,7 @@ export function InputProvider({
     () => ({
       values,
       getValue,
+      getRawValue,
       setValue,
       disabled,
       readonly,
@@ -391,6 +427,7 @@ export function InputProvider({
     [
       values,
       getValue,
+      getRawValue,
       setValue,
       disabled,
       readonly,

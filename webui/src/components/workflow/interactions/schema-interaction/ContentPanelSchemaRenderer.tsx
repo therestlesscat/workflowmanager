@@ -6,8 +6,9 @@
  * - Header: from ux.display_label
  * - Body: delegated to SchemaRenderer (with display_label stripped)
  *
- * When used within MediaGeneration context, delegates to MediaPromptPanel
- * for media-specific rendering (editable prompts, generation grid, etc.).
+ * Note: Media generation now uses render_as: "media" explicitly,
+ * which routes to MediaPanel. This component no longer checks for
+ * MediaGenerationContext.
  *
  * The -panel suffix convention indicates special SchemaRenderer-level handling.
  */
@@ -18,10 +19,6 @@ import { cn } from "@/lib/utils";
 // Import SchemaRenderer for body delegation
 // This creates a controlled recursion - we strip render_as to prevent infinite loop
 import { SchemaRenderer } from "./SchemaRenderer";
-
-// Import media generation context check
-import { useMediaGeneration } from "../media-generation/MediaGenerationContext";
-import { MediaPromptPanel } from "../media-generation/MediaPromptPanel";
 
 // =============================================================================
 // Types
@@ -48,21 +45,6 @@ export function ContentPanelSchemaRenderer({
   path,
   ux,
 }: ContentPanelSchemaRendererProps) {
-  // Check if we're inside a MediaGeneration context
-  const mediaContext = useMediaGeneration();
-
-  // If in MediaGeneration context, use MediaPromptPanel for specialized rendering
-  if (mediaContext) {
-    return (
-      <MediaPromptPanel
-        data={data}
-        schema={schema}
-        path={path}
-        ux={ux}
-      />
-    );
-  }
-
   // Standard content-panel rendering
   // Header from display_label
   const header = ux.display_label;

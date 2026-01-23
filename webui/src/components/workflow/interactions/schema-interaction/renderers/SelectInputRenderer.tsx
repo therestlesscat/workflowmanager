@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useInputOptional, type DynamicOption } from "../InputContext";
+import { useInputOptional, isIndexedValue, type DynamicOption, type IndexedValue } from "../InputContext";
 
 // =============================================================================
 // Types
@@ -35,14 +35,26 @@ export interface SelectOption {
   label: string;
 }
 
+/** Extended option that preserves the original value for object-based selections */
+interface IndexedSelectOption {
+  /** String index for Select component matching */
+  index: string;
+  /** Display label */
+  label: string;
+  /** Original value (may be object) to store when selected */
+  originalValue: unknown;
+}
+
 /** Config for a controlled field */
 export interface ControlConfig {
-  /** Type of control - currently only "enum" is supported */
-  type: "enum";
-  /** Path to extract options from in the selected object (e.g., "params.sampler_combo") */
-  enum_path: string;
+  /** Type of control - "enum" sets options, "value" sets value directly */
+  type: "enum" | "value";
+  /** Path to extract options from in the selected object (e.g., "params.sampler_combo") - for type="enum" */
+  enum_path?: string;
+  /** Path to extract value from in the selected object (e.g., ".value") - for type="value" */
+  value_path?: string;
   /** Key in each option object to use as value */
-  value_key: string;
+  value_key?: string;
   /** Key in each option object to use as label (simple case) */
   label_key?: string;
   /** Format string for label using {field} placeholders (complex case) */
@@ -113,15 +125,23 @@ function getByPath(obj: unknown, path: string): unknown {
 }
 
 /**
- * Format a label string using {field} placeholders.
- * Example: "{sampler} / {scheduler}" with {sampler: "Euler", scheduler: "Karras"}
- * Returns: "Euler / Karras"
+ * Format a label string using {field} or {path.to.field} placeholders.
+ * Supports dot notation for nested access.
+ * Example: "{value.sampler} / {value.scheduler} ({count})"
+ * Returns: "Euler / Karras (5)"
  */
 function formatLabel(format: string, data: unknown): string {
   if (!data || typeof data !== "object") return String(data ?? "");
 
-  return format.replace(/\{(\w+)\}/g, (_, key) => {
-    const value = (data as Record<string, unknown>)[key];
+  return format.replace(/\{([\w.]+)\}/g, (_, path) => {
+    const parts = path.split(".");
+    let value: unknown = data;
+    for (const part of parts) {
+      if (value === null || value === undefined || typeof value !== "object") {
+        return "";
+      }
+      value = (value as Record<string, unknown>)[part];
+    }
     return value !== undefined ? String(value) : "";
   });
 }
@@ -149,9 +169,8 @@ function buildOptionsFromEnumData(
 
       let label: string;
       if (labelFormat) {
-        // If value is an object, use it for formatting; otherwise use the item itself
-        const valueData = typeof rawValue === "object" ? rawValue : itemRecord;
-        label = formatLabel(labelFormat, valueData);
+        // Always use item for formatting - supports {field} and {value.field} syntax
+        label = formatLabel(labelFormat, itemRecord);
       } else if (labelKey) {
         label = String(itemRecord[labelKey] ?? value);
       } else {
@@ -182,8 +201,8 @@ function buildDynamicOptions(
 
       let label: string;
       if (labelFormat) {
-        const valueData = typeof value === "object" ? value : itemRecord;
-        label = formatLabel(labelFormat, valueData);
+        // Always use item for formatting - supports {field} and {value.field} syntax
+        label = formatLabel(labelFormat, itemRecord);
       } else if (labelKey) {
         label = String(itemRecord[labelKey] ?? "");
       } else if (Array.isArray(value)) {
@@ -232,39 +251,102 @@ export function SelectInputRenderer({
     (typeof enumData[0] === "string" || typeof enumData[0] === "number");
   const hasDynamicOptions = dynamicOptions && dynamicOptions.length > 0;
 
-  // Build options based on mode (priority: dynamic > object enum > primitive enum > prop options)
-  const options = useMemo((): SelectOption[] => {
-    // Dynamic options from controller field
+  // For object values: use index-based selection
+  const useIndexSelection = hasDynamicOptions || isObjectEnumMode;
+
+  // Build indexed options array (maps index -> {label, originalValue})
+  const indexedOptions = useMemo((): IndexedSelectOption[] => {
     if (hasDynamicOptions) {
-      return dynamicOptions!.map((opt) => ({
-        value: typeof opt.value === "object" ? JSON.stringify(opt.value) : String(opt.value ?? ""),
+      return dynamicOptions!.map((opt, i) => ({
+        index: String(i),
         label: opt.label,
+        originalValue: opt.value,
       }));
     }
 
-    // Object enum with valueKey
     if (isObjectEnumMode) {
-      return buildOptionsFromEnumData(enumData!, valueKey!, labelKey, labelFormat);
-    }
-
-    // Primitive enum (string or number array)
-    if (isPrimitiveEnumMode) {
-      return (enumData as (string | number)[]).map((val) => {
-        const strVal = String(val);
-        return {
-          value: strVal,
-          label: enumLabels?.[strVal] ?? strVal,
-        };
+      return enumData!.map((item, i) => {
+        if (!item || typeof item !== "object") {
+          return { index: String(i), label: "", originalValue: undefined };
+        }
+        const rec = item as Record<string, unknown>;
+        const val = rec[valueKey!];
+        let lbl: string;
+        if (labelFormat) {
+          lbl = formatLabel(labelFormat, typeof val === "object" ? val : rec);
+        } else if (labelKey) {
+          lbl = String(rec[labelKey] ?? "");
+        } else {
+          lbl = typeof val === "object" ? String(i) : String(val ?? "");
+        }
+        return { index: String(i), label: lbl, originalValue: val };
       });
     }
 
-    // Prop options
-    return propOptions ?? [];
-  }, [hasDynamicOptions, dynamicOptions, isObjectEnumMode, enumData, valueKey, labelKey, labelFormat, isPrimitiveEnumMode, enumLabels, propOptions]);
+    return [];
+  }, [hasDynamicOptions, dynamicOptions, isObjectEnumMode, enumData, valueKey, labelKey, labelFormat]);
 
-  // Determine value source - prefer context value, fall back to prop default
-  const contextValue = inputContext?.getValue(path) as string | undefined;
-  const value = contextValue ?? propValue ?? "";
+  // Build simple options for primitive values (string/number)
+  const simpleOptions = useMemo((): SelectOption[] => {
+    if (useIndexSelection) return [];
+
+    if (isPrimitiveEnumMode) {
+      return (enumData as (string | number)[]).map((val) => {
+        const strVal = String(val);
+        return { value: strVal, label: enumLabels?.[strVal] ?? strVal };
+      });
+    }
+
+    return propOptions ?? [];
+  }, [useIndexSelection, isPrimitiveEnumMode, enumData, enumLabels, propOptions]);
+
+  // Unified options for Select rendering
+  const options: SelectOption[] = useMemo(() => {
+    if (useIndexSelection) {
+      return indexedOptions.map((o) => ({ value: o.index, label: o.label }));
+    }
+    return simpleOptions;
+  }, [useIndexSelection, indexedOptions, simpleOptions]);
+
+  // Get stored value - use getRawValue to check for IndexedValue
+  const rawStored = inputContext?.getRawValue(path);
+
+  // Determine display value for Select
+  // If stored as IndexedValue, use _idx directly (no comparison needed)
+  // Otherwise fall back to string comparison for primitive values
+  const value = useMemo(() => {
+    if (rawStored === undefined || rawStored === null) {
+      if (!propValue) return "";
+
+      // For index-based selection, find matching index from default value
+      if (useIndexSelection && valueKey) {
+        const idx = indexedOptions.findIndex((opt) => {
+          // Match by valueKey in the original source data
+          if (isObjectEnumMode && Array.isArray(enumData)) {
+            const item = enumData[parseInt(opt.index, 10)] as Record<string, unknown> | undefined;
+            return item?.[valueKey] === propValue;
+          }
+          return false;
+        });
+        return idx >= 0 ? String(idx) : "";
+      }
+
+      return String(propValue);
+    }
+
+    // IndexedValue: use _idx directly
+    if (isIndexedValue(rawStored)) {
+      return String(rawStored._idx);
+    }
+
+    // Primitive value: use as-is
+    if (!useIndexSelection) {
+      return String(rawStored);
+    }
+
+    // Legacy: stored object without _idx (shouldn't happen after migration)
+    return "";
+  }, [rawStored, propValue, useIndexSelection, valueKey, indexedOptions, isObjectEnumMode, enumData]);
 
   // Determine state
   const disabled = inputContext?.disabled ?? propDisabled ?? false;
@@ -275,36 +357,30 @@ export function SelectInputRenderer({
   const siblingPathPrefix = useMemo(() => path.slice(0, -1), [path]);
 
   // Find the currently selected object (for fields with controls)
-  // Supports both prop-based enum and dynamic options (controlled fields that also control others)
+  // Uses stored IndexedValue or falls back to computed value index
   const selectedObject = useMemo(() => {
-    if (!controls || !value) return undefined;
+    if (!controls) return undefined;
+
+    // Get index: prefer stored IndexedValue, fall back to value (which handles default)
+    let idx = isIndexedValue(rawStored) ? rawStored._idx : -1;
+    if (idx < 0 && value) {
+      idx = parseInt(value, 10);
+      if (isNaN(idx)) idx = -1;
+    }
+    if (idx < 0) return undefined;
 
     // Case 1: Prop-based enum (isObjectEnumMode)
     if (isObjectEnumMode && Array.isArray(enumData)) {
-      return enumData.find((item) => {
-        if (!item || typeof item !== "object") return false;
-        const itemValue = (item as Record<string, unknown>)[valueKey!];
-        const itemValueStr = typeof itemValue === "object"
-          ? JSON.stringify(itemValue)
-          : String(itemValue ?? "");
-        return itemValueStr === value;
-      });
+      return enumData[idx];
     }
 
     // Case 2: Dynamic options (controlled field with nested controls)
     if (hasDynamicOptions && dynamicOptions) {
-      const matchedOption = dynamicOptions.find((opt) => {
-        const optValueStr = typeof opt.value === "object"
-          ? JSON.stringify(opt.value)
-          : String(opt.value ?? "");
-        return optValueStr === value;
-      });
-      // Return the full source item for nested controls
-      return matchedOption?.sourceItem;
+      return dynamicOptions[idx]?.sourceItem;
     }
 
     return undefined;
-  }, [controls, value, isObjectEnumMode, enumData, valueKey, hasDynamicOptions, dynamicOptions]);
+  }, [controls, rawStored, value, isObjectEnumMode, enumData, hasDynamicOptions, dynamicOptions]);
 
   // Ref to track last updated value to prevent infinite loops
   const lastUpdatedValueRef = useRef<string | undefined>(undefined);
@@ -323,9 +399,36 @@ export function SelectInputRenderer({
     const valueIsCleared = !value || value === "";
 
     for (const [fieldName, config] of Object.entries(controls)) {
-      if (config.type !== "enum") continue;
-
       const fieldPath = [...siblingPathPrefix, fieldName];
+
+      // Handle type="value" - set target field value directly
+      if (config.type === "value") {
+        // If value is cleared, optionally reset the target field
+        if (valueIsCleared) {
+          if (config.reset) {
+            inputContext.setValue(fieldPath, undefined);
+          }
+          continue;
+        }
+
+        // Value is set but no selectedObject found
+        if (!selectedObject) continue;
+
+        // Extract value using value_path (strip leading "." if present)
+        if (config.value_path) {
+          const pathStr = config.value_path.startsWith(".")
+            ? config.value_path.slice(1)
+            : config.value_path;
+          const extractedValue = getByPath(selectedObject, pathStr);
+          if (extractedValue !== undefined) {
+            inputContext.setValue(fieldPath, extractedValue);
+          }
+        }
+        continue;
+      }
+
+      // Handle type="enum" - set dynamic options for select fields
+      if (config.type !== "enum") continue;
 
       // If value is cleared, clear all controlled fields
       if (valueIsCleared) {
@@ -340,7 +443,7 @@ export function SelectInputRenderer({
       if (!selectedObject) continue;
 
       // Get the array from the selected object
-      const items = getByPath(selectedObject, config.enum_path);
+      const items = getByPath(selectedObject, config.enum_path!);
       if (!Array.isArray(items) || items.length === 0) {
         // Clear options and reset value if no items found
         inputContext.setDynamicOptions(fieldPath, []);
@@ -353,7 +456,7 @@ export function SelectInputRenderer({
       // Build options for this controlled field
       const fieldOptions = buildDynamicOptions(
         items,
-        config.value_key,
+        config.value_key!,
         config.label_key,
         config.label_format
       );
@@ -372,17 +475,32 @@ export function SelectInputRenderer({
       if (defaultIndex >= 0 && fieldOptions.length > 0 && fieldOptions[defaultIndex]) {
         const currentFieldValue = config.reset ? undefined : inputContext.getValue(fieldPath);
         if (currentFieldValue === undefined) {
-          inputContext.setValue(fieldPath, fieldOptions[defaultIndex].value);
+          // Store as IndexedValue for consistent handling
+          const indexedValue: IndexedValue = {
+            _idx: defaultIndex,
+            _value: fieldOptions[defaultIndex].value,
+          };
+          inputContext.setValue(fieldPath, indexedValue);
         }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]); // Only re-run when value changes
 
-  // Handle change - effect will update controlled fields when value changes
+  // Handle change - store IndexedValue for object selections, plain value for primitives
   const handleChange = (newValue: string) => {
     if (inputContext) {
-      inputContext.setValue(path, newValue);
+      if (useIndexSelection) {
+        // Look up original value by index and store as IndexedValue
+        const idx = parseInt(newValue, 10);
+        const opt = indexedOptions[idx];
+        if (opt) {
+          const indexedValue: IndexedValue = { _idx: idx, _value: opt.originalValue };
+          inputContext.setValue(path, indexedValue);
+        }
+      } else {
+        inputContext.setValue(path, newValue);
+      }
     } else {
       propOnChange?.(newValue);
     }

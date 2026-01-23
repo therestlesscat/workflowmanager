@@ -139,6 +139,9 @@ export interface UxConfig {
   required?: boolean;
   minimum?: number;
   maximum?: number;
+  // Media generation metadata
+  provider?: string;
+  prompt_id?: string;
 }
 
 /**

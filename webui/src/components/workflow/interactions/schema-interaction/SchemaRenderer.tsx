@@ -36,6 +36,7 @@ import { ObjectSchemaRenderer } from "./ObjectSchemaRenderer";
 // Import special renderers (handled before type routing)
 import { ContentPanelSchemaRenderer } from "./ContentPanelSchemaRenderer";
 import { TableSchemaRenderer } from "./TableSchemaRenderer";
+import { MediaPanel } from "../media-generation/MediaPanel";
 
 // Import layouts to trigger registration
 import "./layouts";
@@ -90,6 +91,18 @@ export function SchemaRenderer({
   if (ux.render_as === "content-panel") {
     return (
       <ContentPanelSchemaRenderer
+        data={data}
+        schema={schema}
+        path={path}
+        ux={ux}
+      />
+    );
+  }
+
+  // media: Dedicated media generation panel with inputs and generation grid
+  if (ux.render_as === "media") {
+    return (
+      <MediaPanel
         data={data}
         schema={schema}
         path={path}
