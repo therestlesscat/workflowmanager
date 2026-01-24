@@ -6,7 +6,10 @@ Starts a FastAPI server that provides REST endpoints for workflow management.
 All workflow state is stored in MongoDB as events (event sourcing pattern).
 
 Usage:
-    python server.py --host HOST --port PORT --mongo URI --db DATABASE [options]
+    python -m backend.server.server --host HOST --port PORT --mongo URI --db DATABASE [options]
+
+    Or use the start script:
+    ./start_server.sh [options]
 
 Arguments:
     --host          Server host (required, e.g., 0.0.0.0 or 127.0.0.1)
@@ -284,7 +287,7 @@ Examples:
     print()
 
     # Import and run the FastAPI app
-    from api.app import app
+    from .api.app import app
 
     log_level = "debug" if args.verbose else "info"
     uvicorn.run(

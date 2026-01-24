@@ -193,7 +193,7 @@ echo "Press Ctrl+C to stop"
 echo ""
 
 # Build command with required arguments
-CMD=(python server.py --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB")
+CMD=(python -m backend.server.server --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB")
 
 # Add optional SSE/streaming arguments only if provided
 [ -n "$PROGRESS_INTERVAL" ] && CMD+=(--progress-interval "$PROGRESS_INTERVAL")
