@@ -189,7 +189,7 @@ Examples:
     TRACE = 5
     logging.addLevelName(TRACE, "TRACE")
 
-    log_dir = os.path.join(script_dir, 'server-logs')
+    log_dir = os.environ.get('LOG_DIR', os.path.join(script_dir, 'logs'))
     os.makedirs(log_dir, exist_ok=True)
     log_file = os.path.join(log_dir, 'server.log')
 
