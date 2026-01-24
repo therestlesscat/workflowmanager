@@ -9,7 +9,7 @@ import base64
 import os
 from contracts import InteractionRequest, InteractionResponse
 from .base import InteractionStrategy
-from ..colors import Colors
+from ui.tui.colors import Colors
 
 
 # Supported image MIME types

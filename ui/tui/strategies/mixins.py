@@ -7,7 +7,7 @@ avoiding code duplication while maintaining the Strategy pattern.
 
 import logging
 from typing import Any, List, Optional
-from ..colors import Colors
+from ui.tui.colors import Colors
 from contracts.template_validator import TemplateValidator
 from .ux_utils import get_ux_value
 

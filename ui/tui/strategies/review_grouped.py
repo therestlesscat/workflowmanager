@@ -6,7 +6,7 @@ from contracts import InteractionRequest, InteractionResponse
 from .base import InteractionStrategy
 from .mixins import SchemaRenderMixin, RetryableMixin
 from .ux_utils import get_ux_value
-from ..colors import Colors
+from ui.tui.colors import Colors
 
 
 class ReviewGroupedStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMixin):
