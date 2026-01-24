@@ -166,16 +166,25 @@ echo "Activating virtual environment..."
 source "$VENV_DIR/bin/activate"
 
 # Install/upgrade dependencies
-echo "Installing dependencies..."
-pip install --quiet --upgrade pip
-pip install --quiet -r requirements.txt
+# Use --quiet only if not verbose
+if [ -n "$VERBOSE" ]; then
+    PIP_ARGS=""
+else
+    PIP_ARGS="--quiet"
+fi
 
-# Install the project in editable mode for backend.* and contracts imports
-pip install --quiet -e .
+echo "Upgrading pip..."
+pip install $PIP_ARGS --upgrade pip
 
-# Check if backend/server/requirements.txt exists and install those too
+echo "Installing requirements.txt..."
+pip install $PIP_ARGS -r requirements.txt
+
+echo "Installing project in editable mode (pip install -e .)..."
+pip install $PIP_ARGS -e .
+
 if [ -f "backend/server/requirements.txt" ]; then
-    pip install --quiet -r backend/server/requirements.txt
+    echo "Installing backend/server/requirements.txt..."
+    pip install $PIP_ARGS -r backend/server/requirements.txt
 fi
 
 echo ""
