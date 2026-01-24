@@ -32,7 +32,7 @@ def clear_pycache(root_dir: str) -> None:
 
 def find_py_files(root_dir: str, exclude_dirs: set = None) -> list:
     """Find all Python files, excluding specified directories."""
-    exclude_dirs = exclude_dirs or {'__pycache__', '.venv', 'node_modules', '.git', 'legacy'}
+    exclude_dirs = exclude_dirs or {'__pycache__', '.venv', 'node_modules', '.git', 'legacy', 'analysis'}
     py_files = []
 
     for root, dirs, files in os.walk(root_dir):
@@ -56,11 +56,16 @@ def check_import(filepath: str, project_root: str) -> str | None:
     if project_root not in sys.path:
         sys.path.insert(0, project_root)
 
-    # Also add server/ to path (matches server.py behavior)
+    # Also add backend/server/ to path (matches server.py behavior)
     # This allows imports like 'from api.xxx' and 'from repositories.xxx'
-    server_path = os.path.join(project_root, "server")
+    server_path = os.path.join(project_root, "backend", "server")
     if server_path not in sys.path:
         sys.path.insert(0, server_path)
+
+    # Add ui/ to path for tui imports
+    ui_path = os.path.join(project_root, "ui")
+    if ui_path not in sys.path:
+        sys.path.insert(0, ui_path)
 
     # Generate module name from path
     rel_path = os.path.relpath(filepath, project_root)
@@ -89,8 +94,8 @@ def main():
     parser = argparse.ArgumentParser(description="Check Python files for import errors")
     parser.add_argument("--no-clear-cache", action="store_true",
                         help="Don't clear __pycache__ before checking")
-    parser.add_argument("--folders", nargs="+", default=["server", "tui", "contracts"],
-                        help="Folders to check (default: server tui contracts)")
+    parser.add_argument("--folders", nargs="+", default=["backend", "ui/tui", "contracts"],
+                        help="Folders to check (default: backend ui/tui contracts)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="Show all files being checked")
     args = parser.parse_args()
