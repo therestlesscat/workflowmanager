@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the task queue worker in WSL with virtual environment
 #
-# Usage: ./scripts/start_worker.sh [OPTIONS]
+# Usage: ./start_worker.sh [OPTIONS]
 #
 # Database Options:
 #   --db DATABASE              MongoDB database name (default: workflow_db)
@@ -21,16 +21,16 @@
 #   -v, --verbose              Enable verbose logging (DEBUG level)
 #
 # Examples:
-#   ./scripts/start_worker.sh
-#   ./scripts/start_worker.sh --db workflow_prod_db
-#   ./scripts/start_worker.sh --heartbeat-interval 10 --stale-threshold 60
-#   ./scripts/start_worker.sh --images-path /data/images --videos-path /data/videos
+#   ./start_worker.sh
+#   ./start_worker.sh --db workflow_prod_db
+#   ./start_worker.sh --heartbeat-interval 10 --stale-threshold 60
+#   ./start_worker.sh --images-path /data/images --videos-path /data/videos
 
 set -e
 
-# Navigate to project root
+# Navigate to project root (script is at root level)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$SCRIPT_DIR"
 cd "$PROJECT_ROOT"
 
 # Default values - Database
@@ -160,9 +160,12 @@ echo "Installing dependencies..."
 pip install --quiet --upgrade pip
 pip install --quiet -r requirements.txt
 
-# Check if server/requirements.txt exists and install those too
-if [ -f "server/requirements.txt" ]; then
-    pip install --quiet -r server/requirements.txt
+# Install the project in editable mode for backend.* and contracts imports
+pip install --quiet -e .
+
+# Check if backend/server/requirements.txt exists and install those too
+if [ -f "backend/server/requirements.txt" ]; then
+    pip install --quiet -r backend/server/requirements.txt
 fi
 
 echo ""
@@ -170,8 +173,5 @@ echo "Starting worker..."
 echo "Press Ctrl+C to stop"
 echo ""
 
-# Set PYTHONPATH to include project root and server directory
-export PYTHONPATH="$PROJECT_ROOT:$PROJECT_ROOT/server:${PYTHONPATH:-}"
-
 # Run the worker
-python -m worker "${WORKER_ARGS[@]}"
+python -m backend.worker "${WORKER_ARGS[@]}"

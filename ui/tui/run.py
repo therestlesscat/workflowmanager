@@ -6,7 +6,7 @@ Connects to a running workflow server (started via server.py) and runs
 workflows interactively through the TUI.
 
 Usage:
-    python run.py --workflow-template <path> --project-folder <path> [options]
+    python ui/tui/run.py --workflow-template <path> --project-folder <path> [options]
 
 Arguments:
     --workflow-template    Path to workflow JSON file
@@ -19,10 +19,10 @@ Arguments:
 
 Example:
     # First, start the server:
-    python server.py --port 8000
+    ./start_server.sh --port 8000
 
     # Then, run a workflow:
-    python run.py --workflow-template workflow.json --project-folder ./output
+    ./start_tui.sh --workflow workflow.json --project ./output
 """
 
 import argparse
@@ -123,8 +123,8 @@ def main():
     else:
         logging.basicConfig(level=logging.WARNING)
 
-    # Import TUI
-    from tui import run_workflow_http
+    # Import TUI (relative import since we're inside the tui package)
+    from .workflow_runner import run_workflow_http
 
     # Run workflow
     print(f"Loading workflow: {workflow_path}")

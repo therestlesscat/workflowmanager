@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the workflow WebUI dev server
 #
-# Usage: ./scripts/start_webui.sh [--port PORT] [--api-local-url URL] [--api-prod-url URL]
+# Usage: ./start_webui.sh [--port PORT] [--api-local-url URL] [--api-prod-url URL]
 #
 # Defaults:
 #   PORT: 5173
@@ -12,10 +12,10 @@
 
 set -e
 
-# Navigate to project root
+# Navigate to project root (script is at root level)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-WEBUI_DIR="$PROJECT_ROOT/webui"
+PROJECT_ROOT="$SCRIPT_DIR"
+WEBUI_DIR="$PROJECT_ROOT/ui/webui"
 
 cd "$WEBUI_DIR"
 

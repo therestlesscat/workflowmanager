@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the workflow API server in WSL with virtual environment
 #
-# Usage: ./scripts/start_server.sh [OPTIONS]
+# Usage: ./start_server.sh [OPTIONS]
 #
 # Server Options:
 #   --port PORT                Server port (default: 9000)
@@ -27,16 +27,16 @@
 #   --trace                    Enable trace logging (very verbose)
 #
 # Examples:
-#   ./scripts/start_server.sh
-#   ./scripts/start_server.sh --port 8000 --db workflow_prod_db
-#   ./scripts/start_server.sh --progress-interval 1.0 --poll-interval 0.2
-#   ./scripts/start_server.sh --cors-origins "http://localhost:3000,http://localhost:5173"
+#   ./start_server.sh
+#   ./start_server.sh --port 8000 --db workflow_prod_db
+#   ./start_server.sh --progress-interval 1.0 --poll-interval 0.2
+#   ./start_server.sh --cors-origins "http://localhost:3000,http://localhost:5173"
 
 set -e
 
-# Navigate to project root
+# Navigate to project root (script is at root level)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$SCRIPT_DIR"
 cd "$PROJECT_ROOT"
 
 # Default values - Server
@@ -170,9 +170,12 @@ echo "Installing dependencies..."
 pip install --quiet --upgrade pip
 pip install --quiet -r requirements.txt
 
-# Check if server/requirements.txt exists and install those too
-if [ -f "server/requirements.txt" ]; then
-    pip install --quiet -r server/requirements.txt
+# Install the project in editable mode for backend.* and contracts imports
+pip install --quiet -e .
+
+# Check if backend/server/requirements.txt exists and install those too
+if [ -f "backend/server/requirements.txt" ]; then
+    pip install --quiet -r backend/server/requirements.txt
 fi
 
 echo ""

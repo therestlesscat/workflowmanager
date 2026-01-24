@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the workflow TUI client in WSL with virtual environment
 #
-# Usage: ./scripts/start_tui.sh --workflow <path> --project <path> [options]
+# Usage: ./start_tui.sh --workflow <path> --project <path> [options]
 #
 # Required:
 #   --workflow    Path to workflow JSON file
@@ -15,9 +15,9 @@
 
 set -e
 
-# Navigate to project root
+# Navigate to project root (script is at root level)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$SCRIPT_DIR"
 cd "$PROJECT_ROOT"
 
 # Default values
@@ -103,12 +103,15 @@ echo "Installing dependencies..."
 pip install --quiet --upgrade pip
 pip install --quiet -r requirements.txt
 
+# Install the project in editable mode for contracts imports
+pip install --quiet -e .
+
 echo ""
 echo "Starting TUI client..."
 echo ""
 
 # Build command
-CMD="python run.py --workflow-template \"$WORKFLOW\" --project-folder \"$PROJECT\" --server-url \"$SERVER_URL\""
+CMD="python ui/tui/run.py --workflow-template \"$WORKFLOW\" --project-folder \"$PROJECT\" --server-url \"$SERVER_URL\""
 
 if [ -n "$AI_CONFIG" ]; then
     CMD="$CMD --ai-config \"$AI_CONFIG\""
