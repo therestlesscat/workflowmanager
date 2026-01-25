@@ -6,7 +6,7 @@ from typing import Any, List
 from contracts import InteractionRequest, InteractionResponse
 from .base import InteractionStrategy
 from .mixins import SchemaRenderMixin, RetryableMixin
-from ui.tui.colors import Colors
+from ..colors import Colors
 
 
 class SelectFromStructuredStrategy(InteractionStrategy, SchemaRenderMixin, RetryableMixin):
