@@ -35,7 +35,7 @@ cd "$PROJECT_ROOT"
 
 # Default values - Database
 DB="${MONGODB_DATABASE:-workflow_db}"
-MONGO_URI="${MONGODB_URI:-mongodb://localhost:27017}"
+MONGO_URI="${MONGODB_URI:-mongodb://192.168.1.181:27017}"
 
 # Default values - Worker (use env vars if set)
 HEARTBEAT_INTERVAL="${WORKER_HEARTBEAT_INTERVAL:-}"

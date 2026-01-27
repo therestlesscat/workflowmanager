@@ -21,7 +21,7 @@ cd "$WEBUI_DIR"
 
 # Default values
 PORT="${PORT:-5173}"
-API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://localhost:9000}"
+API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://192.168.1.163:9000}"
 API_PROD_URL="${VITE_API_PROD_URL:-https://api.arandomsitein.space}"
 
 # Parse arguments

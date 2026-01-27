@@ -42,7 +42,7 @@ cd "$PROJECT_ROOT"
 # Default values - Server
 PORT="${PORT:-9000}"
 DB="${DB:-workflow_db}"
-MONGO_URI="${MONGO_URI:-mongodb://localhost:27017}"
+MONGO_URI="${MONGO_URI:-mongodb://192.168.1.181:27017}"
 
 # SSE/Streaming - only set if provided (server.py has its own defaults)
 PROGRESS_INTERVAL="${PROGRESS_INTERVAL:-}"
@@ -56,7 +56,7 @@ COOKIE_SAMESITE="${COOKIE_SAMESITE:-lax}"
 COOKIE_DOMAIN="${COOKIE_DOMAIN:-}"
 
 # Default values - CORS
-CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,https://arandomsitein.space}"
+CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://192.168.1.163:5173,http://192.168.1.181:5173,https://arandomsitein.space}"
 
 # Logging flags
 VERBOSE=""
