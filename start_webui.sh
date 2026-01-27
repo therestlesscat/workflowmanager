@@ -17,8 +17,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR"
 WEBUI_DIR="$PROJECT_ROOT/ui/webui"
 
-cd "$WEBUI_DIR"
-
 # Default values
 PORT="${PORT:-5173}"
 API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://192.168.1.163:9000}"
@@ -54,9 +52,9 @@ echo "API Prod URL: $API_PROD_URL"
 echo ""
 
 # Check if node_modules exists
-if [ ! -d "node_modules" ]; then
+if [ ! -d "$WEBUI_DIR/node_modules" ]; then
     echo "Installing npm dependencies..."
-    npm install
+    npm --prefix "$WEBUI_DIR" install
 fi
 
 echo ""
@@ -65,4 +63,4 @@ echo "Press Ctrl+C to stop"
 echo ""
 
 # Run the dev server
-VITE_API_LOCAL_URL="$API_LOCAL_URL" VITE_API_PROD_URL="$API_PROD_URL" npm run dev -- --port "$PORT"
+VITE_API_LOCAL_URL="$API_LOCAL_URL" VITE_API_PROD_URL="$API_PROD_URL" npm --prefix "$WEBUI_DIR" run dev -- --port "$PORT"
