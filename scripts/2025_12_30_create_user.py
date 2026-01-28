@@ -5,17 +5,20 @@ Manually create a user with email/password for web UI login.
 Also creates an API access key for CLI usage.
 
 Usage:
-    python scripts/2025_12_30_create_user.py <db_name> --email <email> --password <password> [--username <username>]
+    .venv/bin/python scripts/2025_12_30_create_user.py <db_name> --email <email> --password <password> [--username <username>]
 
 Examples:
     # Create user in dev database
-    python scripts/2025_12_30_create_user.py workflow_db --email admin@example.com --password mysecretpassword
+    .venv/bin/python scripts/2025_12_30_create_user.py workflow_db --email admin@example.com --password mysecretpassword
 
     # Create user with custom username
-    python scripts/2025_12_30_create_user.py workflow_db --email admin@example.com --password mysecretpassword --username admin
+    .venv/bin/python scripts/2025_12_30_create_user.py workflow_db --email admin@example.com --password mysecretpassword --username admin
 
     # Create user in production database
-    python scripts/2025_12_30_create_user.py workflow_prod_db --email user@example.com --password strongpassword123
+    .venv/bin/python scripts/2025_12_30_create_user.py workflow_prod_db --email user@example.com --password strongpassword123
+
+    # Connect to remote MongoDB
+    .venv/bin/python scripts/2025_12_30_create_user.py workflow_db --email admin@example.com --password mysecretpassword --mongo-uri mongodb://192.168.1.181:27017
 """
 
 import sys
@@ -31,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pymongo import MongoClient
 
 # Import auth utilities for password hashing
-from server.api.auth import hash_password
+from backend.server.api.auth import hash_password
 
 
 def create_user(

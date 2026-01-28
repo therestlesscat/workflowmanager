@@ -62,6 +62,10 @@ CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http:/
 VERBOSE=""
 TRACE=""
 
+PROGRESS_INTERVAL="2"
+POLL_INTERVAL="1"
+CANCEL_CHECK_INTERVAL="2"
+
 # Parse arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
