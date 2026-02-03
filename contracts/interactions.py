@@ -136,3 +136,7 @@ class InteractionResponse:
     selected_content_id: Optional[str] = None  # ID of selected generated content
     selected_content: Optional[Dict[str, Any]] = None  # Full data of selected content
     generations: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)  # All generations by prompt key
+
+    # For validation
+    action_id: Optional[str] = None  # Which action triggered this response (e.g., "continue", "retry")
+    confirmed_warnings: List[str] = field(default_factory=list)  # List of validation IDs user confirmed to proceed
