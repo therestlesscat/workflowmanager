@@ -1,0 +1,63 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv
+venv
+env
+.eggs
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Node
+node_modules
+.npm
+.yarn
+
+# Build artifacts
+dist
+build
+*.log
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Environment files (we pass these via docker-compose)
+.env
+.env.local
+.env.*.local
+
+# Documentation (not needed in container)
+*.md
+!requirements.txt
+docs
+
+# Test files
+tests
+*_test.py
+test_*.py
+
+# Deploy folder (avoid recursive copy)
+deploy/backups
+
+# Local development
+.DS_Store
+Thumbs.db
+
+# Architecture docs (not needed in container)
+architecture
+issues
+
+# Scripts (run from host, not container)
+scripts
