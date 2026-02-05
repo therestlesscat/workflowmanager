@@ -15,6 +15,7 @@ set -e
 # Navigate to project root (script is at root level)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR"
+UI_DIR="$PROJECT_ROOT/ui"
 WEBUI_DIR="$PROJECT_ROOT/ui/webui"
 
 # Default values
@@ -51,10 +52,10 @@ echo "API Local URL: $API_LOCAL_URL"
 echo "API Prod URL: $API_PROD_URL"
 echo ""
 
-# Check if node_modules exists
-if [ ! -d "$WEBUI_DIR/node_modules" ]; then
+# Check if node_modules exists (at workspace root)
+if [ ! -d "$UI_DIR/node_modules" ]; then
     echo "Installing npm dependencies..."
-    npm --prefix "$WEBUI_DIR" install
+    npm --prefix "$UI_DIR" install
 fi
 
 echo ""
@@ -62,5 +63,5 @@ echo "Starting WebUI dev server on http://localhost:$PORT ..."
 echo "Press Ctrl+C to stop"
 echo ""
 
-# Run the dev server
-VITE_API_LOCAL_URL="$API_LOCAL_URL" VITE_API_PROD_URL="$API_PROD_URL" npm --prefix "$WEBUI_DIR" run dev -- --port "$PORT"
+# Run the dev server (using workspace flag)
+VITE_API_LOCAL_URL="$API_LOCAL_URL" VITE_API_PROD_URL="$API_PROD_URL" npm --prefix "$UI_DIR" run dev -w webui -- --port "$PORT"
