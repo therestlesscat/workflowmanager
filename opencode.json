@@ -10,6 +10,7 @@
       "git diff *": "allow",
       "git log *": "allow",
       "git show *": "allow",
+      "git ls-tree *": "allow",
       "npm *": "allow",
       "glob *": "allow",
       "grep *": "allow",
