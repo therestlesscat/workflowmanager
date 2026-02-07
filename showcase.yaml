@@ -1,0 +1,64 @@
+# Showcase Repository Configuration
+# This config defines what gets included in the public showcase repo.
+# Run ./create_showcase.sh to build and push the showcase.
+
+showcase:
+  # Remote repository URL (SSH or HTTPS)
+  remote: "https://github.com/SachiraChin/workflowmanager-showcase.git"
+  
+  # Branch to push to
+  branch: "main"
+  
+  # Source branch to build showcase from
+  source_branch: "dev"
+  
+  # Paths to include (with full git history)
+  # 
+  # Pattern syntax:
+  #   "folder/**" - Include folder and ALL subdirectories (recursive)
+  #   "folder/*"  - Include ONLY files directly in folder (no subdirs)
+  #   "file.txt"  - Include a single file
+  #
+  # Examples:
+  #   - "backend/**"        -> includes backend/ and everything under it
+  #   - "backend/*"         -> includes only files in backend/, not backend/server/
+  #   - "backend/server/**" -> includes backend/server/ and everything under it
+  #   - "README.md"         -> includes just README.md
+  #
+  include:
+    - "architecture/**"
+    - "backend/db/**"
+    - "backend/providers/**"
+    - "backend/worker/**"
+    - "backend/server/*"
+    - "backend/server/api/**"
+    - "backend/server/modules/**"
+    - "backend/server/models/**"
+    - "issues/**"
+    - "ui/webui/**"
+    - "ui/shared/*"
+    - "ui/shared/src/*"
+    - "ui/shared/src/components/**"
+    - "ui/shared/src/layouts/**"
+    - "ui/shared/src/schema/**"
+    - "ui/shared/src/state/**"
+    - "ui/shared/src/types/**"
+    - "ui/shared/src/utils/**"
+    - "workflows/cc/**"
+    - "README.md"
+    - "CLAUDE.md"
+    - "TECHNICAL_DEBT.md"
+    - ".gitignore"
+  
+  # Paths to exclude (even if parent is included)
+  # Supports glob patterns
+  exclude: []
+    # - "**/*.env"
+    # - "**/secrets/"
+    # - "backend/db/migrations/"
+  
+  # Optional: Remap paths in the showcase repo
+  # Each entry moves content from 'from' path to 'to' path
+  remap: []
+    # - from: "ui/webui/"
+    #   to: "frontend/"
