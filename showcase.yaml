@@ -27,6 +27,7 @@ showcase:
   #
   include:
     - "architecture/**"
+    - "deploy/**"
     - "backend/db/**"
     - "backend/providers/**"
     - "backend/worker/**"
@@ -39,6 +40,10 @@ showcase:
     - "ui/shared/*"
     - "ui/shared/src/*"
     - "ui/shared/src/components/**"
+    - "ui/shared/src/contexts/**"
+    - "ui/shared/src/core/**"
+    - "ui/shared/src/features/**"
+    - "ui/shared/src/features/**"
     - "ui/shared/src/layouts/**"
     - "ui/shared/src/schema/**"
     - "ui/shared/src/state/**"
@@ -52,7 +57,10 @@ showcase:
   
   # Paths to exclude (even if parent is included)
   # Supports glob patterns
-  exclude: []
+  exclude:
+    - "scripts/**"
+    - "contracts/**"
+    - "backend/server/tests/**"
     # - "**/*.env"
     # - "**/secrets/"
     # - "backend/db/migrations/"

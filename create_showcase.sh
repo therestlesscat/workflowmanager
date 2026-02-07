@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #
 # create_showcase.sh
 # 
@@ -10,8 +10,13 @@
 # Options:
 #   --dry-run    Build the showcase but don't push to remote
 #
+# Requires: Bash 4+ (for associative arrays)
+#
 
-set -e
+set -euo pipefail
+
+# Error trap for better debugging
+trap 'echo "[ERROR] Script failed at line $LINENO with exit code $?" >&2' ERR
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="$SCRIPT_DIR/showcase.yaml"
@@ -230,19 +235,21 @@ filter_repo() {
     #   - "file.txt"  -> single file
     
     FILTER_ARGS=()
-    SHALLOW_PATTERNS=()
+    RECURSIVE_FOLDERS=()
+    SHALLOW_FOLDERS=()
     
     for path in "${INCLUDE_PATHS[@]}"; do
         if [[ "$path" == *'/**' ]]; then
             # Recursive pattern (folder/**) - include folder and all subdirs
             folder="${path%/**}/"
             FILTER_ARGS+=("--path" "$folder")
+            RECURSIVE_FOLDERS+=("$folder")
         elif [[ "$path" == *'/*' ]]; then
             # Shallow pattern (folder/*) - we'll handle after initial filter
             # First include the folder recursively, then we'll prune subdirs
             folder="${path%/*}/"
             FILTER_ARGS+=("--path" "$folder")
-            SHALLOW_PATTERNS+=("$folder")
+            SHALLOW_FOLDERS+=("$folder")
         else
             # Single file (e.g., README.md)
             FILTER_ARGS+=("--path" "$path")
@@ -253,21 +260,7 @@ filter_repo() {
     log_info "Running git-filter-repo with paths: ${INCLUDE_PATHS[*]}"
     git-filter-repo "${FILTER_ARGS[@]}" --force
     
-    # Handle shallow patterns - remove subdirectories, keep only direct files
-    if [[ ${#SHALLOW_PATTERNS[@]} -gt 0 ]]; then
-        log_info "Applying shallow filters (removing subdirectories)..."
-        
-        # Build exclusion patterns for subdirectories of shallow folders
-        EXCLUDE_ARGS=("--invert-paths")
-        for folder in "${SHALLOW_PATTERNS[@]}"; do
-            # Exclude anything that has another / after the folder
-            # e.g., for "backend/" exclude "backend/*/*" (subdirs)
-            EXCLUDE_ARGS+=("--path-glob" "${folder}*/*")
-        done
-        git-filter-repo "${EXCLUDE_ARGS[@]}" --force
-    fi
-    
-    # Handle excludes if any
+    # Handle excludes if any (must run before shallow processing)
     if [[ ${#EXCLUDE_PATHS[@]} -gt 0 ]]; then
         log_info "Applying exclusions..."
         EXCLUDE_ARGS=("--invert-paths")
@@ -277,7 +270,7 @@ filter_repo() {
         git-filter-repo "${EXCLUDE_ARGS[@]}" --force
     fi
     
-    # Handle remaps if any
+    # Handle remaps if any (must run before shallow processing)
     if [[ ${#REMAP_FROM[@]} -gt 0 ]]; then
         log_info "Applying path remaps..."
         REMAP_ARGS=()
@@ -292,6 +285,163 @@ filter_repo() {
     # Show stats
     commit_count=$(git rev-list --count HEAD 2>/dev/null || echo "0")
     log_info "Showcase repository has $commit_count commits."
+    
+    # Handle shallow patterns - remove subdirectories, keep only direct files
+    # This runs AFTER all git-filter-repo operations to avoid history rewrites undoing our changes
+    if [[ ${#SHALLOW_FOLDERS[@]} -gt 0 ]]; then
+        log_info "Applying shallow filters (removing non-included subdirectories)..."
+        
+        for shallow_folder in "${SHALLOW_FOLDERS[@]}"; do
+            # Remove trailing slash for consistent comparison
+            local shallow_base="${shallow_folder%/}"
+            
+            # Find all subdirectories of this shallow folder
+            if [[ -d "$shallow_base" ]]; then
+                # Use process substitution to avoid subshell issues
+                while IFS= read -r subdir; do
+                    [[ -z "$subdir" ]] && continue
+                    
+                    # Get just the subdirectory name
+                    local subdir_name
+                    subdir_name=$(basename "$subdir")
+                    local full_subdir_path="${shallow_base}/${subdir_name}"
+                    
+                    # Check if this subdir is explicitly included recursively
+                    local is_included=false
+                    for recursive_folder in "${RECURSIVE_FOLDERS[@]}"; do
+                        local recursive_base="${recursive_folder%/}"
+                        # Check if the recursive path starts with or equals this subdir
+                        if [[ "$recursive_base" == "$full_subdir_path" ]] || \
+                           [[ "$recursive_base" == "$full_subdir_path/"* ]]; then
+                            is_included=true
+                            log_info "  Keeping (explicitly included): $full_subdir_path"
+                            break
+                        fi
+                    done
+                    
+                    # If not explicitly included, remove it
+                    if [[ "$is_included" == false ]]; then
+                        rm -rf "$subdir"
+                        log_info "  Removed (shallow): $full_subdir_path"
+                    fi
+                done < <(find "$shallow_base" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)
+            fi
+        done
+        
+        # Commit the removals if any
+        if ! git diff --quiet HEAD 2>/dev/null || [[ -n "$(git status --porcelain)" ]]; then
+            git add -A
+            git commit -m "Apply shallow directory filters" --allow-empty 2>/dev/null || true
+        fi
+    fi
+}
+
+# Add placeholder files for excluded directories
+add_excluded_placeholders() {
+    log_info "Adding placeholder files for excluded directories..."
+    
+    cd "$TEMP_DIR/showcase"
+    
+    local placeholder_file="not_included_in_showcase.txt"
+    local placeholder_content="This directory is not included in the showcase repository.
+
+For full access to the complete codebase, please contact:
+sachira@live.com"
+    
+    # Build list of explicitly excluded paths (from config exclude section)
+    # These directories should NOT get placeholder files
+    declare -A explicitly_excluded_map
+    for exclude_path in "${EXCLUDE_PATHS[@]}"; do
+        # Normalize: remove trailing glob patterns
+        local normalized="${exclude_path%\*\*}"
+        normalized="${normalized%\*}"
+        normalized="${normalized%/}"
+        [[ -n "$normalized" ]] && explicitly_excluded_map["$normalized"]=1
+    done
+    
+    # Get all directories in the source repo
+    local source_dirs=()
+    while IFS= read -r dir; do
+        # Remove leading ./
+        dir="${dir#./}"
+        [[ -n "$dir" ]] && source_dirs+=("$dir")
+    done < <(cd "$SCRIPT_DIR" && find . -type d -not -path './.git/*' -not -path './.git' -not -name '.' 2>/dev/null)
+    
+    # Get all directories in the filtered showcase repo
+    local showcase_dirs=()
+    while IFS= read -r dir; do
+        dir="${dir#./}"
+        [[ -n "$dir" ]] && showcase_dirs+=("$dir")
+    done < <(find . -type d -not -path './.git/*' -not -path './.git' -not -name '.' 2>/dev/null)
+    
+    # Create associative array of showcase dirs for quick lookup
+    declare -A showcase_dir_map
+    for dir in "${showcase_dirs[@]}"; do
+        showcase_dir_map["$dir"]=1
+    done
+    
+    # Find excluded directories (in source but not in showcase)
+    # Only add placeholder if parent directory exists in showcase
+    local placeholders_added=0
+    declare -A placeholder_added_map
+    
+    local checked=0
+    for source_dir in "${source_dirs[@]}"; do
+        checked=$((checked + 1))
+        
+        # Skip if this directory exists in showcase
+        if [[ -v showcase_dir_map[$source_dir] ]]; then
+            continue
+        fi
+        
+        # Skip if this directory is explicitly excluded (no placeholder for these)
+        if [[ -v explicitly_excluded_map[$source_dir] ]]; then
+            log_info "  Skipping (explicitly excluded): $source_dir"
+            continue
+        fi
+        
+        # Skip if any parent is explicitly excluded
+        local is_under_excluded=false
+        for excluded_path in "${!explicitly_excluded_map[@]}"; do
+            if [[ "$source_dir" == "$excluded_path"/* ]]; then
+                is_under_excluded=true
+                break
+            fi
+        done
+        if [[ "$is_under_excluded" == true ]]; then
+            continue
+        fi
+        
+        # Get parent directory
+        local parent_dir="${source_dir%/*}"
+        
+        # If no parent (top-level dir), parent is empty
+        if [[ "$parent_dir" == "$source_dir" ]]; then
+            parent_dir=""
+        fi
+        
+        # Check if parent exists in showcase (or is root)
+        if [[ -z "$parent_dir" ]] || [[ -v showcase_dir_map[$parent_dir] ]]; then
+            # Check if we already added a placeholder for this excluded dir
+            if [[ ! -v placeholder_added_map[$source_dir] ]]; then
+                # Create the directory and add placeholder
+                mkdir -p "$source_dir" || { log_error "Failed to mkdir: $source_dir"; continue; }
+                echo "$placeholder_content" > "$source_dir/$placeholder_file" || { log_error "Failed to write: $source_dir/$placeholder_file"; continue; }
+                placeholder_added_map["$source_dir"]=1
+                placeholders_added=$((placeholders_added + 1))
+                log_info "  Added placeholder: $source_dir/$placeholder_file"
+            fi
+        fi
+    done
+    
+    if [[ $placeholders_added -gt 0 ]]; then
+        # Commit the placeholder files
+        git add -A
+        git commit -m "Add placeholder files for excluded directories" --allow-empty
+        log_success "Added $placeholders_added placeholder file(s)."
+    else
+        log_info "No placeholder files needed."
+    fi
 }
 
 # Push to remote
@@ -342,6 +492,7 @@ main() {
     create_temp_dir
     clone_repo
     filter_repo
+    add_excluded_placeholders
     push_to_remote
     
     echo ""
