@@ -56,7 +56,7 @@ COOKIE_SAMESITE="${COOKIE_SAMESITE:-lax}"
 COOKIE_DOMAIN="${COOKIE_DOMAIN:-}"
 
 # Default values - CORS
-CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://192.168.1.163:5173,http://192.168.1.181:5173,https://arandomsitein.space}"
+CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174,http://localhost:3000,http://192.168.1.163:5173,http://192.168.1.181:5173,http://192.168.1.163:5174,http://192.168.1.181:5174,https://arandomsitein.space}"
 
 # Logging flags
 VERBOSE=""
