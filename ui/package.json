@@ -1,5 +1,5 @@
 {
   "name": "workflow-manager-ui",
   "private": true,
-  "workspaces": ["shared", "webui"]
+  "workspaces": ["shared", "webui", "editor"]
 }
