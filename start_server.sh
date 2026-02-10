@@ -43,6 +43,8 @@ cd "$PROJECT_ROOT"
 PORT="${PORT:-9000}"
 DB="${DB:-workflow_db}"
 MONGO_URI="${MONGO_URI:-mongodb://192.168.1.181:27017}"
+# Virtual execution uses same MongoDB in dev (separate DB per run), different instance in prod
+MONGO_VIRTUAL_URI="${MONGO_VIRTUAL_URI:-$MONGO_URI}"
 
 # SSE/Streaming - only set if provided (server.py has its own defaults)
 PROGRESS_INTERVAL="${PROGRESS_INTERVAL:-}"
@@ -140,6 +142,7 @@ echo "Server:"
 echo "  Port: $PORT"
 echo "  Database: $DB"
 echo "  MongoDB URI: $MONGO_URI"
+echo "  MongoDB Virtual URI: $MONGO_VIRTUAL_URI"
 
 # Only show SSE settings if any are customized
 if [ -n "$PROGRESS_INTERVAL" ] || [ -n "$POLL_INTERVAL" ] || [ -n "$CANCEL_CHECK_INTERVAL" ]; then
@@ -157,6 +160,7 @@ echo ""
 [ "$COOKIE_SECURE" = "true" ] && export COOKIE_SECURE="true"
 [ "$COOKIE_SAMESITE" != "lax" ] && export COOKIE_SAMESITE="$COOKIE_SAMESITE"
 [ -n "$CORS_ORIGINS" ] && export CORS_ORIGINS="$CORS_ORIGINS"
+[ -n "$MONGO_VIRTUAL_URI" ] && export MONGODB_VIRTUAL_URI="$MONGO_VIRTUAL_URI"
 
 # Create virtual environment if it doesn't exist
 VENV_DIR="$PROJECT_ROOT/.venv"
