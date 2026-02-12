@@ -19,7 +19,7 @@ from ..models import (
     WorkflowResponse,
 )
 from backend.db import DbEventType
-from utils import sanitize_error_message
+from ..utils import sanitize_error_message
 
 from .workflow_utils import get_workflow_def, rebuild_services
 

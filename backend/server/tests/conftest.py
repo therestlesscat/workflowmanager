@@ -8,13 +8,9 @@ import os
 import json
 from pathlib import Path
 
-# Add parent directory to path for imports
-import sys
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-from engine.state_manager import StateManager
-from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
-from engine.module_registry import ModuleRegistry
+from backend.workflow_engine.engine.state_manager import StateManager
+from backend.workflow_engine.engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
+from backend.workflow_engine.engine.module_registry import ModuleRegistry
 
 
 @pytest.fixture
