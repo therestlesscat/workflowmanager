@@ -142,7 +142,7 @@ class ModuleRegistry:
                 # Import the module
                 try:
                     module_name = py_file.stem
-                    import_path = f"modules.{category_dir.name}.{module_name}"
+                    import_path = f"backend.workflow_engine.modules.{category_dir.name}.{module_name}"
 
                     module = importlib.import_module(import_path)
 
