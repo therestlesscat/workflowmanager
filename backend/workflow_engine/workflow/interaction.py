@@ -11,7 +11,7 @@ import asyncio
 from typing import Dict, Any, Optional, Union
 
 from backend.db import Database, DbEventType
-from models import (
+from ..models import (
     WorkflowStatus,
     WorkflowResponse,
     InteractionResponseData,
@@ -20,9 +20,9 @@ from models import (
 from .workflow_context import WorkflowExecutionContext, StateProxy
 from .validation import validate_response, get_validations_for_action
 from utils import sanitize_error_message, get_nested_value
-from engine.module_registry import ModuleRegistry
-from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
-from engine.module_interface import InteractionResponse as EngineInteractionResponse
+from ..engine.module_registry import ModuleRegistry
+from ..engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
+from ..engine.module_interface import InteractionResponse as EngineInteractionResponse
 
 
 class InteractionHandler:

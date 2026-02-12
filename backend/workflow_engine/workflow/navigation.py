@@ -8,7 +8,7 @@ import logging
 from typing import Dict, Any, Optional
 
 from backend.db import Database, DbEventType
-from models import (
+from ..models import (
     WorkflowStatus,
     WorkflowResponse,
     InteractionResponseData,

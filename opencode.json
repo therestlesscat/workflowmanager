@@ -1,10 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "lsp": {
-    “pyright”: {
-       "disabled": true
-    }
-  },
+  "plugin": ["@plannotator/opencode"],
   "permission": {
     "*": "ask",
     "read": "allow",

@@ -18,9 +18,9 @@ from typing import Dict, Any, Tuple, Optional, AsyncIterator
 
 from backend.db import Database, DbEventType
 from backend.db.utils import uuid7_str
-from models import WorkflowStatus, SSEEvent, SSEEventType
-from engine.module_registry import ModuleRegistry
-from engine.module_interface import InteractiveModule
+from ..models import WorkflowStatus, SSEEvent, SSEEventType
+from ..engine.module_registry import ModuleRegistry
+from ..engine.module_interface import InteractiveModule
 
 from .executor import WorkflowExecutor
 from .workflow_utils import get_workflow_def, rebuild_services

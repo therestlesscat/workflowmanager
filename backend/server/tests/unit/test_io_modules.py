@@ -5,8 +5,8 @@ Unit tests for I/O modules
 import pytest
 import os
 import json
-from modules.io.save_json import SaveJSONModule
-from modules.io.load_json import LoadJSONModule
+from backend.workflow_engine.modules.io.save_json import SaveJSONModule
+from backend.workflow_engine.modules.io.load_json import LoadJSONModule
 
 
 @pytest.mark.unit

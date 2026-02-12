@@ -11,7 +11,7 @@ import os
 import time
 from typing import Dict, Any, Optional, TYPE_CHECKING
 
-from models import (
+from ..models import (
     WorkflowStatus,
     InteractionResponseData,
     SSEEvent,

@@ -8,13 +8,13 @@ from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
 import os
 
-from models import (
+from ..models import (
     WorkflowProgress,
     ApiInteractionRequest,
     ApiSelectOption,
     ApiInteractionType,
 )
-from engine.module_interface import InteractionRequest as EngineInteractionRequest
+from ..engine.module_interface import InteractionRequest as EngineInteractionRequest
 
 
 def find_module_in_workflow(

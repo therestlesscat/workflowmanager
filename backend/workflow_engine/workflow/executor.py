@@ -8,7 +8,7 @@ import logging
 from typing import Dict, Any, Optional, TYPE_CHECKING
 
 from backend.db import Database, DbEventType
-from models import (
+from ..models import (
     WorkflowStatus,
     WorkflowResponse,
     WorkflowProgress,
@@ -16,10 +16,10 @@ from models import (
 )
 from .workflow_context import WorkflowExecutionContext, StateProxy
 from utils import sanitize_error_message, get_nested_value
-from engine.module_registry import ModuleRegistry
-from engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
-from engine.module_interface import InteractiveModule
-from modules.addons.processor import AddonProcessor
+from ..engine.module_registry import ModuleRegistry
+from ..engine.jinja2_resolver import Jinja2Resolver as ParameterResolver
+from ..engine.module_interface import InteractiveModule
+from ..modules.addons.processor import AddonProcessor
 
 from .workflow_utils import (
     serialize_interaction_request,
