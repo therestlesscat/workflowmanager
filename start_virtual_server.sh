@@ -7,6 +7,7 @@
 #   --port PORT                Server port (default: 9001)
 #   --db DATABASE              MongoDB database name for auth (default: workflow_db)
 #   --mongo URI                MongoDB connection URI for auth (default: mongodb://localhost:27017)
+#   --mongo-virtual URI        MongoDB connection URI for virtual execution (default: mongodb://localhost:27018)
 #
 # Auth/Cookie Options:
 #   --jwt-secret KEY           JWT secret key (default: dev-secret-key-change-in-production)
@@ -20,12 +21,13 @@
 # Logging Options:
 #   -v, --verbose              Enable verbose logging (DEBUG level)
 #
-# Note: Virtual server uses mongomock for workflow execution (in-memory).
-#       The --mongo and --db arguments are only used for user authentication.
+# Note: --mongo and --db are used for user authentication (production database).
+#       --mongo-virtual is used for virtual workflow execution (ephemeral data).
 #
 # Examples:
 #   ./start_virtual_server.sh
 #   ./start_virtual_server.sh --port 9002 --db workflow_prod_db
+#   ./start_virtual_server.sh --mongo-virtual mongodb://192.168.1.181:27018
 #   ./start_virtual_server.sh --cors-origins "http://localhost:3000,http://localhost:5173"
 
 set -e
@@ -39,6 +41,7 @@ cd "$PROJECT_ROOT"
 PORT="${PORT:-9001}"
 DB="${DB:-workflow_db}"
 MONGO_URI="${MONGO_URI:-mongodb://192.168.1.181:27017}"
+MONGO_VIRTUAL_URI="${MONGO_VIRTUAL_URI:-mongodb://192.168.1.181:27018}"
 
 # Default values - Auth (use env vars if set)
 JWT_SECRET="${JWT_SECRET_KEY:-}"
@@ -65,6 +68,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --mongo)
             MONGO_URI="$2"
+            shift 2
+            ;;
+        --mongo-virtual)
+            MONGO_VIRTUAL_URI="$2"
             shift 2
             ;;
         --jwt-secret)
@@ -110,8 +117,7 @@ echo "Server:"
 echo "  Port: $PORT"
 echo "  Auth Database: $DB"
 echo "  Auth MongoDB URI: $MONGO_URI"
-echo ""
-echo "Note: Workflow execution uses mongomock (in-memory)"
+echo "  Virtual MongoDB URI: $MONGO_VIRTUAL_URI"
 echo ""
 
 # Export environment variables for settings read via os.environ
@@ -160,7 +166,7 @@ echo "Press Ctrl+C to stop"
 echo ""
 
 # Build command with required arguments
-CMD=(python -m backend.virtual_server.server --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB")
+CMD=(python -m backend.virtual_server.server --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB" --mongo-virtual "$MONGO_VIRTUAL_URI")
 
 # Add logging flags
 [ -n "$VERBOSE" ] && CMD+=($VERBOSE)
