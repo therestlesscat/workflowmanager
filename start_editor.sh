@@ -10,7 +10,7 @@
 #   API_LOCAL_URL: http://192.168.1.163:9000
 #   API_PROD_URL: https://api.arandomsitein.space
 #   VIRTUAL_API_LOCAL_URL: http://192.168.1.163:9001
-#   VIRTUAL_API_PROD_URL: https://virtual.arandomsitein.space
+#   VIRTUAL_API_PROD_URL: https://virtual.api.arandomsitein.space
 #
 # The correct API URL is selected at runtime based on hostname.
 
@@ -27,7 +27,7 @@ PORT="${PORT:-5174}"
 API_LOCAL_URL="${VITE_API_LOCAL_URL:-http://192.168.1.163:9000}"
 API_PROD_URL="${VITE_API_PROD_URL:-https://api.arandomsitein.space}"
 VIRTUAL_API_LOCAL_URL="${VITE_VIRTUAL_API_LOCAL_URL:-http://192.168.1.163:9001}"
-VIRTUAL_API_PROD_URL="${VITE_VIRTUAL_API_PROD_URL:-https://virtual.arandomsitein.space}"
+VIRTUAL_API_PROD_URL="${VITE_VIRTUAL_API_PROD_URL:-https://virtual.api.arandomsitein.space}"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
