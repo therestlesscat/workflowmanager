@@ -41,7 +41,7 @@ cd "$PROJECT_ROOT"
 PORT="${PORT:-9001}"
 DB="${DB:-workflow_db}"
 MONGO_URI="${MONGO_URI:-mongodb://192.168.1.181:27017}"
-MONGO_VIRTUAL_URI="${MONGO_VIRTUAL_URI:-mongodb://192.168.1.181:27018}"
+MONGO_VIRTUAL_URI="${MONGO_VIRTUAL_URI:-mongodb://192.168.1.181:27017}"
 
 # Default values - Auth (use env vars if set)
 JWT_SECRET="${JWT_SECRET_KEY:-}"
@@ -54,6 +54,9 @@ CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174,http:/
 
 # Logging flags
 VERBOSE=""
+
+# SD Forge WebUI
+SD_FORGE_API_URL=http://192.168.1.181:7860
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
