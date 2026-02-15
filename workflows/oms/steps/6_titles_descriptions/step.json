@@ -24,6 +24,7 @@
           "$ref": "schemas/titles_descriptions_schema.json",
           "type": "json"
         },
+        "ai_config": {},
         "metadata": {
           "step_id": "{{ step.step_id }}"
         },
@@ -69,7 +70,31 @@
         "mode": "select"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_title_indices"
+        "selected_indices": "selected_title_indices",
+        "selected_data": "selected_title"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate titles & descriptions",
+            "shortcut": "r",
+            "hidden": true,
+            "target_module": "generate_titles_descriptions",
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be different?",
+              "default_message": "Please generate different titles and descriptions with a fresh social framing approach."
+            }
+          }
+        ]
       },
       "name": "review_titles"
     },
@@ -92,7 +117,31 @@
         "mode": "select"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_description_indices"
+        "selected_indices": "selected_description_indices",
+        "selected_data": "selected_description"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate titles & descriptions",
+            "shortcut": "r",
+            "hidden": true,
+            "target_module": "generate_titles_descriptions",
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be different?",
+              "default_message": "Please generate different titles and descriptions with a fresh social framing approach."
+            }
+          }
+        ]
       },
       "name": "review_descriptions"
     },

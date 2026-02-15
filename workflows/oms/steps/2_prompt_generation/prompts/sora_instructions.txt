@@ -1,3 +1,9 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Generate a single OpenAI image prompt in:
+  - `prompts.openai.prompt`
+  - `prompts.openai.camera_notes`
+- Synthesize the best parts of the Sora guidance below into one prompt.
+
 1. sora.sora_2 — Ultra-Cinematic Anime Realism:
    • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics
    • Include the words "cel-shaded" and "hand-drawn"

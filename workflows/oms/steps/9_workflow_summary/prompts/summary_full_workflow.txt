@@ -2,9 +2,8 @@
 {% set concept = state.aesthetic_concepts_response[cidx[0]][cidx[1]] %}
 {% set idea = concept.ideas[cidx[2]] %}
 
-{% set colidx = state.selected_color_indices %}
-{% set color_theme = state.text_color_combinations[colidx[0]][colidx[1]] %}
-{% set color_option = color_theme.options[colidx[2]] %}
+{% set color_theme = state.selected_color_theme %}
+{% set color_option = state.selected_color_option %}
 
 {% set pidx = state.selected_paragraph_indices %}
 {% set paragraph = state.text_sets_response[pidx[0]][pidx[1]].paragraphs[pidx[2]] %}
@@ -114,16 +113,13 @@ STEP 7: MUSIC GENERATION
 
 Option: {{ state.selected_music_option.name }}
 Description: {{ state.selected_music_option.description }}
+Suggested BPM: {{ state.selected_music_option.suggested_bpm }}
+Instruments: {{ state.selected_music_option.instruments | join(', ') }}
+Mood: {{ state.selected_music_option.mood | join(', ') }}
+Energy: {{ state.selected_music_option.energy }}
 
---- Generated Track ---
-
-Track Title: {{ state.elevenlabs_prompts_response.track_title }}
-
-ElevenLabs Prompt (Technical):
-{{ state.elevenlabs_prompts_response.elevenlabs_prompt_technical }}
-
-ElevenLabs Prompt (Theatrical):
-{{ state.elevenlabs_prompts_response.elevenlabs_prompt_theatrical }}
+ElevenLabs Prompt:
+{{ state.selected_music_option.prompt }}
 
 ================================================================================
 END OF WORKFLOW SUMMARY

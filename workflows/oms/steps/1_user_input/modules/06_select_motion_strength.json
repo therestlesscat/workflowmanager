@@ -1,6 +1,12 @@
 {
   "module_id": "user.select",
   "inputs": {
+    "resolver_schema": {
+      "type": "object",
+      "properties": {
+        "data": { "resolver": "server" }
+      }
+    },
     "prompt": "Select motion strength",
     "schema": {
       "$ref": "../schemas/motion_strength_display_schema.json",

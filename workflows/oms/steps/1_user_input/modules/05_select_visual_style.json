@@ -1,6 +1,12 @@
 {
   "module_id": "user.select",
   "inputs": {
+    "resolver_schema": {
+      "type": "object",
+      "properties": {
+        "data": { "resolver": "server" }
+      }
+    },
     "prompt": "Select visual style",
     "schema": {
       "$ref": "../schemas/visual_style_display_schema.json",

@@ -11,8 +11,6 @@ Generate **{{ state.total_concepts_required }}** distinct aesthetics following t
   - Visual style: {{ state.visual_style.label }} — {{ state.visual_style.description }}
   - Motion: {{ state.motion_strength.label }} — {{ state.motion_strength.description }}
 
-{{ state.user_direction_section }}
-
 ---
 
 ## Keyword Avoidance
@@ -22,14 +20,14 @@ You will receive two weighted keyword groups. Higher weight = higher priority to
 ### Critically Prohibited (hard ban)
 Treat as semantic ban — avoid synonyms and related concepts.
 
-**Total weight: {{ state.keyword_query_results_selected | sum(attribute='weight') }}**
-{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
+**Total weight: {{ state.keyword_exclusions_selected | sum(attribute='weight') }}**
+{% for kw in state.keyword_exclusions_selected %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
 
 ### Optionally Prohibited (strongly discouraged)
 Avoid unless necessary for distribution requirements. If used, keep minimal and non-central.
 
-**Total weight: {{ state.keyword_query_results_generated | sum(attribute='weight') }}**
-{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
+**Total weight: {{ state.keyword_exclusions_generated | sum(attribute='weight') }}**
+{% for kw in state.keyword_exclusions_generated %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}
 
 ---
 

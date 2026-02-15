@@ -6,6 +6,12 @@
     {
       "module_id": "user.select",
       "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "data": { "resolver": "server" }
+          }
+        },
         "data": [
           {
             "id": 1,
@@ -62,6 +68,7 @@
           "$ref": "schemas/color_combinations_schema.json",
           "type": "json"
         },
+        "ai_config": {},
         "metadata": {
           "step_id": "{{ step.step_id }}"
         },
@@ -103,9 +110,52 @@
         "mode": "select"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_color_indices"
+        "selected_indices": "selected_color_indices",
+        "selected_data": "selected_color_option"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate color combinations",
+            "shortcut": "r",
+            "hidden": true,
+            "target_module": "generate_color_combinations",
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be different?",
+              "default_message": "Please generate different text color combinations with stronger readability and visual contrast."
+            }
+          }
+        ]
       },
       "name": "select_color_combo"
+    },
+    {
+      "module_id": "transform.extract",
+      "inputs": {
+        "resolver_schema": {
+          "type": "object",
+          "properties": {
+            "selected_theme": { "resolver": "server" },
+            "selected_option": { "resolver": "server" }
+          }
+        },
+        "selected_theme": "{{ state.text_color_combinations.themes[state.selected_color_indices[1]] }}",
+        "selected_option": "{{ state.text_color_combinations.themes[state.selected_color_indices[1]].options[state.selected_color_indices[2]] }}"
+      },
+      "outputs_to_state": {
+        "selected_theme": "selected_color_theme",
+        "selected_option": "selected_color_option"
+      },
+      "name": "store_selected_color_combo"
     },
     {
       "module_id": "io.save_json",
@@ -119,7 +169,9 @@
         "data": {
           "all_combinations": "{{ state.text_color_combinations }}",
           "text_placement": "{{ state.text_placement }}",
-          "selected_indices": "{{ state.selected_color_indices }}"
+          "selected_indices": "{{ state.selected_color_indices }}",
+          "selected_theme": "{{ state.selected_color_theme }}",
+          "selected_option": "{{ state.selected_color_option }}"
         },
         "file_path": "text_color_combinations.json"
       },

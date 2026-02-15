@@ -1,0 +1,22 @@
+Provider target: ElevenLabs Music.
+
+Use {{shared_prompt_ref}}.
+
+Return fields:
+- data (array of exactly 15 options)
+
+Per-item constraints:
+- name, description, prompt, suggested_bpm, instruments, mood, energy
+- prompt should be 100-200 chars and focused on sonic texture and feel
+- suggested_bpm must match the option bpm intent from shared instructions
+- instruments must be concrete with texture descriptors
+- mood must align with project emotional tone
+- all 15 options must be musically distinct but context-appropriate
+
+Anchored names requirement:
+- Keep these exact names for items 1-5 in this order:
+  1) Lo-Fi Warm Horizon
+  2) Soft Piano Glow
+  3) Acoustic Gentle Brightness
+  4) Ambient Reflection
+  5) Minimal Strings of Hope

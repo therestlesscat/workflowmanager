@@ -4,47 +4,82 @@
   "description": "Analyze generated image to extract environment details and motion elements",
   "modules": [
     {
-      "module_id": "user.file_input",
-      "inputs": {
-        "prompt": "Enter image file path",
-        "extensions": [
-          ".png",
-          ".jpg",
-          ".jpeg",
-          ".webp",
-          ".gif"
-        ]
-      },
-      "outputs_to_state": {
-        "value": "image_path",
-        "filename": "image_filename"
-      },
-      "retryable": {
-        "options": [
-          {
-            "id": "restart_tone_theme",
-            "mode": "jump",
-            "label": "Go back to tone/theme selection",
-            "target_step": "user_input",
-            "target_module": "select_tone"
-          },
-          {
-            "id": "restart_aesthetic",
-            "mode": "jump",
-            "label": "Go back to aesthetic selection",
-            "target_step": "user_input",
-            "target_module": "select_concept"
-          },
-          {
-            "id": "restart_prompts",
-            "mode": "jump",
-            "label": "Go back to image prompt generation",
-            "target_step": "prompt_generation",
-            "target_module": "review_prompts"
-          }
-        ]
-      },
-      "name": "get_image_path"
+      "module_id": "pipeline.execution_groups",
+      "name": "resolve_image_source",
+      "groups": [
+        {
+          "name": "webui_path",
+          "requires": [
+            { "capability": "media.generate", "priority": 100 }
+          ],
+          "modules": [
+            {
+              "module_id": "transform.extract",
+              "inputs": {
+                "resolver_schema": {
+                  "type": "object",
+                  "properties": {
+                    "image_path": { "resolver": "server" }
+                  }
+                },
+                "image_path": "{{ state.selected_image_data.local_path }}"
+              },
+              "outputs_to_state": {
+                "image_path": "image_path"
+              },
+              "name": "get_selected_image_path"
+            }
+          ]
+        },
+        {
+          "name": "tui_path",
+          "requires": [],
+          "modules": [
+            {
+              "module_id": "user.file_input",
+              "inputs": {
+                "prompt": "Enter image file path",
+                "extensions": [
+                  ".png",
+                  ".jpg",
+                  ".jpeg",
+                  ".webp",
+                  ".gif"
+                ]
+              },
+              "outputs_to_state": {
+                "value": "image_path"
+              },
+              "retryable": {
+                "options": [
+                  {
+                    "id": "restart_tone_theme",
+                    "mode": "jump",
+                    "label": "Go back to tone/theme selection",
+                    "target_step": "user_input",
+                    "target_module": "select_tone"
+                  },
+                  {
+                    "id": "restart_aesthetic",
+                    "mode": "jump",
+                    "label": "Go back to aesthetic selection",
+                    "target_step": "user_input",
+                    "target_module": "select_concept"
+                  },
+                  {
+                    "id": "restart_prompts",
+                    "mode": "jump",
+                    "label": "Go back to image prompt generation",
+                    "target_step": "prompt_generation",
+                    "target_module": "generate_and_select_images_v2"
+                  }
+                ]
+              },
+              "name": "get_image_path"
+            }
+          ]
+        }
+      ]
     },
     {
       "module_id": "api.llm",
@@ -53,6 +88,7 @@
           "type": "object",
           "properties": {
             "input": { "resolver": "server" },
+            "system": { "resolver": "server" },
             "metadata": { "resolver": "server" }
           }
         },

@@ -1,182 +1,123 @@
 {
   "step_id": "music_generation",
   "name": "Step {step_number}: Music Generation",
-  "description": "Generate music options and ElevenLabs prompts for soundtrack",
+  "description": "Generate and select background music options",
   "modules": [
     {
-      "module_id": "api.llm",
+      "module_id": "media.generateV2",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "metadata": { "resolver": "server" },
-            "system": { "resolver": "server" }
+            "prompt_config": { "resolver": "server" },
+            "display_schema": { "resolver": "server" }
           }
         },
-        "ai_config": {
-          "model": "gpt-5.1"
-        },
-        "input": [
-          {
+        "action_type": "txt2audio",
+        "providers": ["elevenlabs"],
+        "prompt_config": {
+          "resolver_schema": {
+            "type": "object",
+            "properties": {
+              "system": { "resolver": "server" },
+              "user": { "resolver": "server" },
+              "shared_prompt": { "resolver": "server" },
+              "provider_prompts": { "resolver": "server" },
+              "metadata": { "resolver": "server" }
+            }
+          },
+          "provider": "openai",
+          "ai_config": {
+            "model": "gpt-5.1"
+          },
+          "metadata": {
+            "step_id": "{{ step.step_id }}"
+          },
+          "system": [
+            {
+              "$ref": "prompts/role_music_director.txt",
+              "type": "text",
+              "cache_ttl": 10800
+            },
+            {
+              "$ref": "prompts/project_context.txt",
+              "type": "jinja2"
+            }
+          ],
+          "user": {
             "$ref": "prompts/music_dynamic_options_user.txt",
             "type": "text"
-          }
-        ],
-        "output_schema": {
-          "$ref": "schemas/music_options_schema.json",
-          "type": "json"
-        },
-        "metadata": {
-          "step_id": "{{ step.step_id }}"
-        },
-        "system": [
-          {
-            "$ref": "prompts/role_music_director.txt",
-            "type": "text",
-            "cache_ttl": 10800
           },
-          {
+          "shared_prompt": {
             "$ref": "prompts/music_dynamic_options_system.txt",
-            "type": "text",
-            "cache_ttl": 10800
+            "type": "text"
           },
-          {
-            "$ref": "prompts/project_context.txt",
-            "type": "jinja2"
-          }
-        ],
-        "provider": "openai"
-      },
-      "outputs_to_state": {
-        "response": "music_options_response"
-      },
-      "name": "generate_music_options"
-    },
-    {
-      "module_id": "user.select",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" }
+          "provider_prompts": {
+            "elevenlabs": {
+              "$ref": "prompts/music_prompts_provider_elevenlabs.txt",
+              "type": "text"
+            }
           }
         },
-        "data": "{{ state.music_options_response.options }}",
-        "schema": {
-          "$ref": "schemas/music_options_display_schema.json",
+        "display_schema": {
+          "$ref": "schemas/cc_audio_generation_display_schema.json",
           "type": "json"
         },
-        "prompt": "Select a music option:",
-        "multi_select": false,
-        "mode": "select"
+        "title": "Generate and Select Music"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_music_option_indices",
-        "selected_data": "selected_music_option"
+        "selected_content_id": "selected_music_id",
+        "selected_content": "selected_music_option",
+        "generations": "music_generations",
+        "generated_prompts": "music_prompts"
       },
-      "name": "select_music_option"
-    },
-    {
-      "module_id": "api.llm",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "input": { "resolver": "server" },
-            "metadata": { "resolver": "server" },
-            "system": { "resolver": "server" }
-          }
-        },
-        "ai_config": {
-          "model": "gpt-5.1"
-        },
-        "input": [
-          {
-            "$ref": "prompts/elevenlabs_user.txt",
-            "type": "jinja2"
-          }
-        ],
-        "output_schema": {
-          "$ref": "schemas/elevenlabs_schemas_schema.json",
-          "type": "json"
-        },
-        "metadata": {
-          "step_id": "{{ step.step_id }}"
-        },
-        "system": [
-          {
-            "$ref": "prompts/role_music_prompt_engineer.txt",
-            "type": "text",
-            "cache_ttl": 10800
-          },
-          {
-            "$ref": "prompts/elevenlabs_system.txt",
-            "type": "text",
-            "cache_ttl": 10800
-          },
-          {
-            "$ref": "prompts/project_context.txt",
-            "type": "jinja2"
-          }
-        ],
-        "provider": "openai"
-      },
-      "outputs_to_state": {
-        "response": "elevenlabs_prompts_response"
-      },
-      "name": "elevenlabs_api"
-    },
-    {
-      "module_id": "user.select",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" }
-          }
-        },
-        "data": "{{ state.elevenlabs_prompts_response }}",
-        "schema": {
-          "$ref": "schemas/elevenlabs_display_schema.json",
-          "type": "json"
-        },
-        "prompt": "Review ElevenLabs prompts",
-        "mode": "review"
-      },
-      "outputs_to_state": {
-        "retry_requested": "elevenlabs_retry_requested",
-        "retry_groups": "elevenlabs_retry_groups"
-      },
+      "sub_actions": [
+        {
+          "id": "audio_generation",
+          "label": "Generate Music",
+          "loading_label": "Generating...",
+          "hidden": true,
+          "actions": [
+            {
+              "type": "self_sub_action"
+            }
+          ]
+        }
+      ],
       "retryable": {
         "default_option": "continue",
         "options": [
           {
             "id": "continue",
             "mode": "continue",
-            "label": "Accept and continue"
+            "label": "Accept and continue",
+            "validations": [
+              {
+                "id": "warn_no_music_generation",
+                "rule": "response_field_not_empty",
+                "field": "generations",
+                "severity": "warning",
+                "message": "You haven't generated any music yet. Continue without generating?",
+                "validator": ["webui", "server"]
+              }
+            ]
           },
           {
             "id": "retry",
             "mode": "retry",
-            "label": "Regenerate prompts",
+            "label": "Regenerate music prompts",
             "shortcut": "r",
-            "target_module": "elevenlabs_api",
+            "hidden": true,
+            "target_module": "generate_and_select_music_v2",
             "feedback": {
               "enabled": true,
-              "prompt": "Provide feedback for regeneration:",
-              "default_message": "The previous music prompts were not satisfactory. Please generate completely new and different music generation prompts with improved variety."
+              "prompt": "What should be different?",
+              "default_message": "Please generate different music prompts with improved variety and emotional fit."
             }
-          },
-          {
-            "id": "restart_music",
-            "mode": "jump",
-            "label": "Go back to music selection",
-            "target_step": "music_generation",
-            "target_module": "select_music_option"
           }
         ]
       },
-      "name": "review_elevenlabs"
+      "name": "generate_and_select_music_v2"
     },
     {
       "module_id": "io.save_json",
@@ -188,13 +129,9 @@
           }
         },
         "data": {
-          "all_options": "{{ state.music_options_response.options }}",
-          "selected_option_index": "{{ state.selected_music_option_indices[0] }}",
-          "selected_option": "{{ state.selected_music_option }}",
-          "track_title": "{{ state.elevenlabs_prompts_response.track_title }}",
-          "elevenlabs_prompt_precise": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_precise }}",
-          "elevenlabs_prompt_evocative": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_evocative }}",
-          "elevenlabs_prompt_voiceover": "{{ state.elevenlabs_prompts_response.elevenlabs_prompt_voiceover }}"
+          "selected_music_id": "{{ state.selected_music_id }}",
+          "selected_music_option": "{{ state.selected_music_option }}",
+          "music_prompts": "{{ state.music_prompts }}"
         },
         "file_path": "music_generation.json"
       },

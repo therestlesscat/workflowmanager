@@ -1,345 +1,156 @@
 {
   "step_id": "prompt_generation",
   "name": "Step {step_number}: Text-to-Image Prompt Generation",
-  "description": "Generate model-optimized image prompts for selected model groups",
-  "model_groups": {
-    "sora": {
-      "models": [
-        "SORA_2_A",
-        "SORA_1_A"
-      ],
-      "label": "Sora (2.0 & 1.0)",
-      "description": "Ultra-cinematic anime realism",
-      "prompt_instructions": { "$ref": "prompts/sora_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/sora_schema.json", "type": "json" }
-    },
-    "leonardo": {
-      "models": [
-        "PHOENIX_1_0_A",
-        "LEONARDO_ANIME_XL_A"
-      ],
-      "label": "Leonardo & Phoenix",
-      "description": "Vivid anime illustrations + filmic depth",
-      "prompt_instructions": { "$ref": "prompts/leonardo_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/leonardo_schema.json", "type": "json" }
-    },
-    "midjourney": {
-      "models": [
-        "MIDJOURNEY_A",
-        "MIDJOURNEY_B",
-        "MIDJOURNEY_A_PROSE",
-        "MIDJOURNEY_B_PROSE"
-      ],
-      "label": "Midjourney (Weighted & Prose)",
-      "description": "Structured weighted + natural prose prompts",
-      "prompt_instructions": { "$ref": "prompts/midjourney_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/midjourney_schema.json", "type": "json" }
-    },
-    "stable_diffusion": {
-      "models": [
-        "STABLE_DIFFUSION_A",
-        "STABLE_DIFFUSION_B",
-        "STABLE_DIFFUSION_C"
-      ],
-      "label": "Stable Diffusion (3 variants)",
-      "description": "Open-source generation",
-      "prompt_instructions": { "$ref": "prompts/stable_diffusion_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/stable_diffusion_schema.json", "type": "json" }
-    }
-  },
-  "default_groups": "",
+  "description": "Generate provider-optimized image prompts and select an image",
   "modules": [
     {
-      "module_id": "user.select",
+      "module_id": "media.generateV2",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "data": { "resolver": "server" }
+            "prompt_config": { "resolver": "server" },
+            "display_schema": { "resolver": "server" }
           }
         },
-        "data": "{{ step.model_groups }}",
-        "schema": {
-          "$ref": "schemas/model_groups_display_schema.json",
-          "type": "json"
-        },
-        "prompt": "Select image model groups to generate prompts for",
-        "multi_select": true,
-        "mode": "select"
-      },
-      "outputs_to_state": {
-        "selected_indices": "selected_image_groups"
-      },
-      "name": "select_image_groups"
-    },
-    {
-      "module_id": "prompt.build_grouped_prompt",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "selected_indices": { "resolver": "server" }
-          }
-        },
-        "shared_instructions": { "$ref": "prompts/_shared_instructions.txt", "type": "text" },
-        "data": "{{ step.model_groups }}",
-        "selected_indices": "{{ state.selected_image_groups }}"
-      },
-      "outputs_to_state": {
-        "merged_prompt": "dynamic_image_system_prompt"
-      },
-      "name": "build_image_prompt"
-    },
-    {
-      "module_id": "transform.build_dynamic_schema",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "selected_indices": { "resolver": "server" }
-          }
-        },
-        "data": "{{ step.model_groups }}",
-        "selected_indices": "{{ state.selected_image_groups }}"
-      },
-      "outputs_to_state": {
-        "merged_schema": "dynamic_image_schema"
-      },
-      "name": "build_image_schema"
-    },
-    {
-      "module_id": "api.llm",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "input": { "resolver": "server" },
-            "output_schema": { "resolver": "server" },
-            "metadata": { "resolver": "server" },
-            "system": { "resolver": "server" }
-          }
-        },
-        "ai_config": {
-          "model": "gpt-5.1"
-        },
-        "input": [
-          {
+        "action_type": "txt2img",
+        "providers": [
+          "midjourney",
+          "leonardo",
+          "openai",
+          "stable_diffusion"
+        ],
+        "prompt_config": {
+          "resolver_schema": {
+            "type": "object",
+            "properties": {
+              "system": { "resolver": "server" },
+              "user": { "resolver": "server" },
+              "shared_prompt": { "resolver": "server" },
+              "provider_prompts": { "resolver": "server" },
+              "metadata": { "resolver": "server" }
+            }
+          },
+          "provider": "openai",
+          "ai_config": {
+            "model": "gpt-5.1"
+          },
+          "metadata": {
+            "step_id": "{{ step.step_id }}"
+          },
+          "system": [
+            {
+              "$ref": "prompts/role_prompt_engineer.txt",
+              "type": "text",
+              "cache_ttl": 10800
+            },
+            {
+              "$ref": "prompts/project_context.txt",
+              "type": "jinja2"
+            }
+          ],
+          "user": {
             "$ref": "prompts/image_prompts_generation_user.txt",
             "type": "jinja2"
-          }
-        ],
-        "output_schema": "{{ state.dynamic_image_schema }}",
-        "metadata": {
-          "step_id": "{{ step.step_id }}"
-        },
-        "system": [
-          {
-            "$ref": "prompts/role_prompt_engineer.txt",
-            "type": "text",
-            "cache_ttl": 10800
           },
-          {
-            "content": "{{ state.dynamic_image_system_prompt }}",
-            "type": "state"
+          "shared_prompt": {
+            "$ref": "prompts/_shared_instructions.txt",
+            "type": "text"
           },
-          {
-            "$ref": "prompts/project_context.txt",
-            "type": "jinja2"
-          }
-        ],
-        "provider": "openai"
-      },
-      "outputs_to_state": {
-        "response": "generated_prompts"
-      },
-      "name": "generate_prompts_api"
-    },
-    {
-      "module_id": "transform.build_dynamic_schema",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "selected_indices": { "resolver": "server" }
+          "provider_prompts": {
+            "midjourney": {
+              "$ref": "prompts/midjourney_instructions.txt",
+              "type": "text"
+            },
+            "leonardo": {
+              "$ref": "prompts/leonardo_instructions.txt",
+              "type": "text"
+            },
+            "openai": {
+              "$ref": "prompts/sora_instructions.txt",
+              "type": "text"
+            },
+            "stable_diffusion": {
+              "$ref": "prompts/stable_diffusion_instructions.txt",
+              "type": "text"
+            }
           }
         },
-        "selected_indices": "{{ state.selected_image_groups }}",
-        "schema_paths": {
-          "sora": {
-            "$ref": "schemas/sora_display_schema.json",
-            "type": "json"
-          },
-          "leonardo": {
-            "$ref": "schemas/leonardo_display_schema.json",
-            "type": "json"
-          },
-          "midjourney": {
-            "$ref": "schemas/midjourney_display_schema.json",
-            "type": "json"
-          },
-          "stable_diffusion": {
-            "$ref": "schemas/stable_diffusion_display_schema.json",
-            "type": "json"
-          }
-        },
-        "wrapper_schema": {
-          "$ref": "schemas/prompts_display_wrapper_schema.json",
+        "display_schema": {
+          "$ref": "schemas/cc_image_prompts_display_schema.json",
           "type": "json"
-        }
+        },
+        "title": "Generate and Select Images"
       },
       "outputs_to_state": {
-        "merged_schema": "dynamic_image_display_schema"
+        "selected_content_id": "selected_image_id",
+        "selected_content": "selected_image_data",
+        "generations": "image_generations",
+        "generated_prompts": "image_prompts"
       },
-      "name": "build_image_display_schema"
-    },
-    {
-      "module_id": "pipeline.execution_groups",
-      "name": "prompt_review_group",
-      "groups": [
+      "sub_actions": [
         {
-          "name": "webui_path",
-          "requires": [
-            { "capability": "media.generate", "priority": 100 }
-          ],
-          "modules": [
+          "id": "image_generation",
+          "label": "Generate Images",
+          "loading_label": "Generating...",
+          "hidden": true,
+          "actions": [
             {
-              "module_id": "media.generate",
-              "inputs": {
-                "resolver_schema": {
-                  "type": "object",
-                  "properties": {
-                    "prompts": { "resolver": "server" },
-                    "schema": { "resolver": "server" }
-                  }
-                },
-                "prompts": "{{ state.generated_prompts }}",
-                "schema": "{{ state.dynamic_image_display_schema }}",
-                "title": "Generate and Select Images"
-              },
-              "outputs_to_state": {
-                "selected_content_id": "selected_image_id",
-                "selected_content": "selected_image_data",
-                "generations": "image_generations"
-              },
-              "sub_actions": [
-                {
-                  "id": "generate",
-                  "label": "Generate Images",
-                  "action_type": "txt2img",
-                  "loading_label": "Generating...",
-                  "result_key": "generations"
-                }
-              ],
-              "retryable": {
-                "default_option": "continue",
-                "options": [
-                  {
-                    "id": "continue",
-                    "mode": "continue",
-                    "label": "Accept and continue"
-                  },
-                  {
-                    "id": "retry",
-                    "mode": "retry",
-                    "label": "Regenerate prompts",
-                    "shortcut": "r",
-                    "target_module": "generate_prompts_api",
-                    "feedback": {
-                      "enabled": true,
-                      "per_group": true,
-                      "single_feedback_for_all": false,
-                      "prompt": "Provide feedback for regeneration:",
-                      "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
-                    }
-                  },
-                  {
-                    "id": "pick_different_idea",
-                    "mode": "jump",
-                    "label": "Pick different idea from existing concepts",
-                    "target_step": "user_input",
-                    "target_module": "select_concept"
-                  },
-                  {
-                    "id": "regenerate_aesthetic",
-                    "mode": "jump",
-                    "label": "Regenerate aesthetic concepts",
-                    "target_step": "user_input",
-                    "target_module": "aesthetic_concepts_api"
-                  }
-                ]
-              },
-              "name": "generate_and_select_images"
-            }
-          ]
-        },
-        {
-          "name": "tui_path",
-          "requires": [],
-          "modules": [
-            {
-              "module_id": "user.select",
-              "inputs": {
-                "resolver_schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": { "resolver": "server" },
-                    "schema": { "resolver": "server" }
-                  }
-                },
-                "data": "{{ state.generated_prompts }}",
-                "schema": "{{ state.dynamic_image_display_schema }}",
-                "prompt": "Review Generated Text-to-Image Prompts",
-                "mode": "review"
-              },
-              "outputs_to_state": {
-                "retry_requested": "prompts_retry_requested",
-                "retry_groups": "prompts_retry_groups"
-              },
-              "retryable": {
-                "default_option": "continue",
-                "options": [
-                  {
-                    "id": "continue",
-                    "mode": "continue",
-                    "label": "Accept and continue"
-                  },
-                  {
-                    "id": "retry",
-                    "mode": "retry",
-                    "label": "Regenerate prompts",
-                    "shortcut": "r",
-                    "target_module": "generate_prompts_api",
-                    "feedback": {
-                      "enabled": true,
-                      "per_group": true,
-                      "single_feedback_for_all": false,
-                      "prompt": "Provide feedback for regeneration:",
-                      "default_message": "The previous image prompts were not satisfactory. Please generate completely new and different prompts with more variety and creativity."
-                    }
-                  },
-                  {
-                    "id": "pick_different_idea",
-                    "mode": "jump",
-                    "label": "Pick different idea from existing concepts",
-                    "target_step": "user_input",
-                    "target_module": "select_concept"
-                  },
-                  {
-                    "id": "regenerate_aesthetic",
-                    "mode": "jump",
-                    "label": "Regenerate aesthetic concepts",
-                    "target_step": "user_input",
-                    "target_module": "aesthetic_concepts_api"
-                  }
-                ]
-              },
-              "name": "review_prompts"
+              "type": "self_sub_action"
             }
           ]
         }
-      ]
+      ],
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Accept and continue",
+            "validations": [
+              {
+                "id": "require_image_selection",
+                "rule": "response_field_required",
+                "field": "selected_content_id",
+                "severity": "error",
+                "message": "Please select an image before continuing",
+                "validator": ["webui", "server"]
+              }
+            ]
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate prompts",
+            "shortcut": "r",
+            "target_module": "generate_and_select_images_v2",
+            "hidden": true,
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be different?",
+              "default_message": "Please generate different image prompts with more variety in composition and mood."
+            }
+          },
+          {
+            "id": "pick_different_idea",
+            "mode": "jump",
+            "label": "Pick different idea from existing concepts",
+            "hidden": true,
+            "target_step": "user_input",
+            "target_module": "select_concept"
+          },
+          {
+            "id": "regenerate_aesthetic",
+            "mode": "jump",
+            "label": "Regenerate aesthetic concepts",
+            "hidden": true,
+            "target_step": "user_input",
+            "target_module": "aesthetic_concepts_api"
+          }
+        ]
+      },
+      "name": "generate_and_select_images_v2"
     },
     {
       "module_id": "io.save_json",
@@ -350,7 +161,7 @@
             "data": { "resolver": "server" }
           }
         },
-        "data": "{{ state.generated_prompts }}",
+        "data": "{{ state.image_prompts }}",
         "file_path": "generated_prompts.json"
       },
       "name": "save_generated_prompts"

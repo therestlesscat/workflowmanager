@@ -1,28 +1,7 @@
 {
   "step_id": "video_prompt_generation",
-  "name": "Step {step_number}: Image → Video Generation",
-  "description": "Generate video prompts for selected model groups using analyzed motion elements",
-  "model_groups": {
-    "motion_2_0": {
-      "models": [
-        "MOTION_2_0"
-      ],
-      "label": "Motion 2.0",
-      "description": "Advanced motion synthesis (4 variants)",
-      "prompt_instructions": { "$ref": "prompts/motion_2_0_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/motion_2_0_schema.json", "type": "json" }
-    },
-    "midjourney_animate": {
-      "models": [
-        "MIDJOURNEY_ANIMATE"
-      ],
-      "label": "Midjourney Animate",
-      "description": "Midjourney video generation (2 variants)",
-      "prompt_instructions": { "$ref": "prompts/midjourney_animate_instructions.txt", "type": "text" },
-      "schema": { "$ref": "schemas/midjourney_animate_schema.json", "type": "json" }
-    }
-  },
-  "default_groups": "",
+  "name": "Step {step_number}: Image -> Video Generation",
+  "description": "Select motion anchors, generate video prompts, and create videos",
   "modules": [
     {
       "module_id": "user.select",
@@ -41,210 +20,153 @@
           "$ref": "schemas/motion_anchors_display_schema.json",
           "type": "json"
         },
-        "prompt": "Select which motion anchors to use for video prompts",
+        "prompt": "Select which motion anchors to animate in your video",
         "multi_select": true,
         "mode": "select"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_motion_anchor_indices"
+        "selected_indices": "selected_motion_anchor_indices",
+        "selected_data": "selected_motion_anchors"
       },
       "name": "select_motion_anchors"
     },
     {
-      "module_id": "user.select",
+      "module_id": "media.generateV2",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "data": { "resolver": "server" }
+            "prompt_config": { "resolver": "server" },
+            "display_schema": { "resolver": "server" },
+            "source_image": { "resolver": "server" }
           }
         },
-        "data": "{{ step.model_groups }}",
-        "schema": {
-          "$ref": "../2_prompt_generation/schemas/model_groups_display_schema.json",
-          "type": "json"
-        },
-        "prompt": "Select video model groups to generate prompts for",
-        "multi_select": true,
-        "mode": "select"
-      },
-      "outputs_to_state": {
-        "selected_indices": "selected_video_groups"
-      },
-      "name": "select_video_groups"
-    },
-    {
-      "module_id": "prompt.build_grouped_prompt",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "selected_indices": { "resolver": "server" }
-          }
-        },
-        "shared_instructions": { "$ref": "prompts/_shared_instructions.txt", "type": "text" },
-        "data": "{{ step.model_groups }}",
-        "selected_indices": "{{ state.selected_video_groups }}"
-      },
-      "outputs_to_state": {
-        "merged_prompt": "dynamic_video_system_prompt"
-      },
-      "name": "build_video_prompt"
-    },
-    {
-      "module_id": "transform.build_dynamic_schema",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "selected_indices": { "resolver": "server" }
-          }
-        },
-        "data": "{{ step.model_groups }}",
-        "selected_indices": "{{ state.selected_video_groups }}"
-      },
-      "outputs_to_state": {
-        "merged_schema": "dynamic_video_schema"
-      },
-      "name": "build_video_schema"
-    },
-    {
-      "module_id": "api.llm",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "output_schema": { "resolver": "server" },
-            "metadata": { "resolver": "server" },
-            "system": { "resolver": "server" }
-          }
-        },
-        "ai_config": {
-          "model": "gpt-5.1"
-        },
-        "input": [
-          {
+        "action_type": "img2vid",
+        "providers": ["leonardo", "openai"],
+        "prompt_config": {
+          "resolver_schema": {
+            "type": "object",
+            "properties": {
+              "system": { "resolver": "server" },
+              "user": { "resolver": "server" },
+              "shared_prompt": { "resolver": "server" },
+              "provider_prompts": { "resolver": "server" },
+              "metadata": { "resolver": "server" }
+            }
+          },
+          "provider": "openai",
+          "ai_config": {
+            "model": "gpt-5.1"
+          },
+          "metadata": {
+            "step_id": "{{ step.step_id }}"
+          },
+          "system": [
+            {
+              "$ref": "prompts/role_prompt_engineer.txt",
+              "type": "text",
+              "cache_ttl": 10800
+            },
+            {
+              "$ref": "prompts/selected_motion_anchors.txt",
+              "type": "jinja2"
+            },
+            {
+              "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to block elements NOT used in each prompt:\n\n{{ state.image_analysis.motion_elements.all_potential_elements }}",
+              "type": "state"
+            }
+          ],
+          "user": {
             "$ref": "prompts/video_animation_prompts_user.txt",
             "type": "text"
-          }
-        ],
-        "output_schema": "{{ state.dynamic_video_schema }}",
-        "metadata": {
-          "step_id": "{{ step.step_id }}"
-        },
-        "system": [
-          {
-            "$ref": "prompts/role_prompt_engineer.txt",
-            "type": "text",
-            "cache_ttl": 10800
           },
-          {
-            "$ref": "prompts/selected_motion_anchors.txt",
-            "type": "jinja2"
+          "shared_prompt": {
+            "$ref": "prompts/_shared_instructions.txt",
+            "type": "text"
           },
-          {
-            "content": "# ALL POTENTIAL MOTION ELEMENTS (For Negative Prompts)\nThese are ALL elements in the image that could potentially move. Use this list to build negative prompts - block elements NOT used in each prompt:\n\n{{ state.image_analysis.motion_elements.all_potential_elements }}",
-            "type": "state"
-          },
-          {
-            "content": "{{ state.dynamic_video_system_prompt }}",
-            "type": "state"
-          }
-        ],
-        "provider": "openai"
-      },
-      "outputs_to_state": {
-        "response": "video_prompts"
-      },
-      "name": "generate_video_prompts_api"
-    },
-    {
-      "module_id": "transform.build_dynamic_schema",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "selected_indices": { "resolver": "server" }
+          "provider_prompts": {
+            "leonardo": {
+              "$ref": "prompts/motion_2_0_instructions.txt",
+              "type": "text"
+            },
+            "openai": {
+              "$ref": "prompts/midjourney_animate_instructions.txt",
+              "type": "text"
+            }
           }
         },
-        "selected_indices": "{{ state.selected_video_groups }}",
-        "schema_paths": {
-          "motion_2_0": {
-            "$ref": "schemas/motion_2_0_display_schema.json",
-            "type": "json"
-          },
-          "midjourney_animate": {
-            "$ref": "schemas/midjourney_animate_display_schema.json",
-            "type": "json"
-          }
-        },
-        "wrapper_schema": {
-          "$ref": "schemas/video_prompts_display_wrapper_schema.json",
+        "display_schema": {
+          "$ref": "schemas/cc_video_generation_display_schema.json",
           "type": "json"
-        }
-      },
-      "outputs_to_state": {
-        "merged_schema": "dynamic_video_display_schema"
-      },
-      "name": "build_video_display_schema"
-    },
-    {
-      "module_id": "user.select",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" },
-            "schema": { "resolver": "server" }
-          }
         },
-        "data": "{{ state.video_prompts }}",
-        "schema": "{{ state.dynamic_video_display_schema }}",
-        "prompt": "Generated Video Prompts",
-        "mode": "review"
+        "title": "Generate and Select Videos",
+        "source_image": "{{ state.selected_image_data }}"
       },
       "outputs_to_state": {
-        "retry_requested": "video_prompts_retry_requested",
-        "retry_groups": "video_prompts_retry_groups",
-        "retry_feedback": "video_retry_feedback"
+        "selected_content_id": "selected_video_id",
+        "selected_content": "selected_video_data",
+        "generations": "video_generations",
+        "generated_prompts": "video_prompts"
       },
+      "sub_actions": [
+        {
+          "id": "video_generation",
+          "label": "Generate Videos",
+          "loading_label": "Generating...",
+          "hidden": true,
+          "actions": [
+            {
+              "type": "self_sub_action"
+            }
+          ]
+        }
+      ],
       "retryable": {
         "default_option": "continue",
         "options": [
           {
             "id": "continue",
             "mode": "continue",
-            "label": "Accept and continue"
+            "label": "Accept and continue",
+            "validations": [
+              {
+                "id": "warn_no_video_generation",
+                "rule": "response_field_not_empty",
+                "field": "generations",
+                "severity": "warning",
+                "message": "You haven't generated any videos yet. Continue without generating?",
+                "validator": ["webui", "server"]
+              }
+            ]
           },
           {
-            "id": "retry",
+            "id": "retry_prompts",
             "mode": "retry",
             "label": "Regenerate video prompts",
             "shortcut": "r",
-            "target_module": "generate_video_prompts_api",
+            "target_module": "generate_and_select_videos_v2",
+            "hidden": true,
             "feedback": {
               "enabled": true,
-              "per_group": true,
-              "single_feedback_for_all": false,
-              "prompt": "Provide feedback for regeneration:",
-              "default_message": "The previous video prompts were not satisfactory. Please generate completely new and different video prompts with improved motion descriptions and cinematography."
+              "prompt": "What should be different?",
+              "default_message": "Please generate different video prompts with improved motion descriptions and cinematography."
             }
           },
           {
-            "id": "reselect_models",
+            "id": "change_motion_elements",
             "mode": "jump",
-            "label": "Go back to model group selection",
+            "label": "Change motion elements",
             "target_step": "video_prompt_generation",
-            "target_module": "select_video_groups"
+            "hidden": true,
+            "target_module": "select_motion_anchors"
           },
           {
-            "id": "restart_prompts",
+            "id": "change_image",
             "mode": "jump",
-            "label": "Go back to text-to-image prompts review",
+            "label": "Go back to image selection",
+            "hidden": true,
             "target_step": "prompt_generation",
-            "target_module": "review_prompts"
+            "target_module": "generate_and_select_images_v2"
           },
           {
             "id": "restart_full",
@@ -262,7 +184,7 @@
           }
         ]
       },
-      "name": "review_video_prompts"
+      "name": "generate_and_select_videos_v2"
     },
     {
       "module_id": "io.save_json",

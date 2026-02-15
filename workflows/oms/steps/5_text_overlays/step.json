@@ -70,7 +70,31 @@
         "mode": "select"
       },
       "outputs_to_state": {
-        "selected_indices": "selected_paragraph_indices"
+        "selected_indices": "selected_paragraph_indices",
+        "selected_data": "selected_paragraph"
+      },
+      "retryable": {
+        "default_option": "continue",
+        "options": [
+          {
+            "id": "continue",
+            "mode": "continue",
+            "label": "Continue"
+          },
+          {
+            "id": "retry",
+            "mode": "retry",
+            "label": "Regenerate text",
+            "shortcut": "r",
+            "hidden": true,
+            "target_module": "generate_text_overlays",
+            "feedback": {
+              "enabled": true,
+              "prompt": "What should be different?",
+              "default_message": "Please generate different text overlays with a fresh emotional narrative approach."
+            }
+          }
+        ]
       },
       "name": "select_paragraph"
     },

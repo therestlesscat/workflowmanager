@@ -18,8 +18,6 @@ INPUT CONTEXT
   -- Visual style: {{ state.visual_style.label }} ({{ state.visual_style.description }})
   -- Motion strength: {{ state.motion_strength.label }} ({{ state.motion_strength.description }})
 
-{{ state.user_direction_section }}
-
 Aesthetic:
 -- Title: {{ concept.aesthetic_title }}
 -- Visual description: {{ concept.aesthetic_description }}

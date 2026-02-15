@@ -1,3 +1,16 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Provider target: Leonardo video generation.
+- Return fields:
+  - `positive_prompt`
+  - `negative_prompt`
+  - `motion_strength` (`subtle`|`moderate`|`dynamic`)
+  - `motion_notes`
+- Build `positive_prompt` from the strongest complete variant (use prompt_full
+  strategy).
+- Build `negative_prompt` from the matching complete negative strategy
+  (negative_full rules).
+- `motion_notes` should summarize which selected anchors are emphasized.
+
 # MOTION 2.0 OUTPUT FORMAT
 
 CRITICAL: Motion 2.0 works best with SHORT, ACTION-FOCUSED prompts.

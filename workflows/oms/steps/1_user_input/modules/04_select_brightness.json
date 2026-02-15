@@ -1,6 +1,12 @@
 {
   "module_id": "user.select",
   "inputs": {
+    "resolver_schema": {
+      "type": "object",
+      "properties": {
+        "data": { "resolver": "server" }
+      }
+    },
     "prompt": "Select brightness level",
     "schema": {
       "$ref": "../schemas/brightness_display_schema.json",

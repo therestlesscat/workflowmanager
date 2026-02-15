@@ -1,3 +1,11 @@
+## OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW)
+
+- Generate a single Midjourney prompt in `prompts.midjourney.prompt`.
+- Use the **prompt_a_prose** strategy as the selected canonical output.
+- Do not emit `prompt_a`, `prompt_b`, or `prompt_b_prose` in the final JSON.
+- Keep all quality constraints below; they still govern how you build the
+  single prompt.
+
 # MIDJOURNEY PROMPTS (Niji 6) - STRUCTURED SEGMENTS
 
 ## Particles (REQUIRED)

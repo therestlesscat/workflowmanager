@@ -1,23 +1,35 @@
-SORA 2A Prompt:
-{{ state.generated_prompts.SORA_2_A }}
+{% set prompts = state.image_prompts.prompts %}
+{% if prompts.openai is defined %}
+OpenAI Prompt:
+{{ prompts.openai.prompt }}
 
-SORA 1A Prompt:
-{{ state.generated_prompts.SORA_1_A }}
+OpenAI Camera Notes:
+{{ prompts.openai.camera_notes }}
+{% endif %}
+{% if prompts.leonardo is defined %}
+Leonardo Prompt:
+{{ prompts.leonardo.prompt }}
 
-Phoenix 1.0 Prompt:
-{{ state.generated_prompts.PHOENIX_1_0_A }}
+Leonardo Style Notes:
+{{ prompts.leonardo.style_notes }}
+{% endif %}
+{% if prompts.midjourney is defined %}
+Midjourney Prompt:
+{{ prompts.midjourney.prompt }}
 
-Leonardo Anime XL Prompt:
-{{ state.generated_prompts.LEONARDO_ANIME_XL_A }}
+Midjourney Style Notes:
+{{ prompts.midjourney.style_notes }}
+{% endif %}
+{% if prompts.stable_diffusion is defined %}
+Stable Diffusion Tag Prompt:
+{{ prompts.stable_diffusion.tag_prompt }}
 
-Midjourney A (Weighted):
-{{ state.generated_prompts.MIDJOURNEY_A }}
+Stable Diffusion Natural Prompt:
+{{ prompts.stable_diffusion.natural_prompt }}
 
-Midjourney B (Weighted):
-{{ state.generated_prompts.MIDJOURNEY_B }}
+Stable Diffusion Negative Prompt:
+{{ prompts.stable_diffusion.negative_prompt }}
 
-Midjourney A (Prose):
-{{ state.generated_prompts.MIDJOURNEY_A_PROSE }}
-
-Midjourney B (Prose):
-{{ state.generated_prompts.MIDJOURNEY_B_PROSE }}
+Stable Diffusion Style Notes:
+{{ prompts.stable_diffusion.style_notes }}
+{% endif %}

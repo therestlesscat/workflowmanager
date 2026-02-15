@@ -1,6 +1,12 @@
 {
   "module_id": "user.select",
   "inputs": {
+    "resolver_schema": {
+      "type": "object",
+      "properties": {
+        "data": { "resolver": "server" }
+      }
+    },
     "prompt": "Select the emotional tone(s) for your video (you can select multiple)",
     "multi_select": true,
     "schema": {

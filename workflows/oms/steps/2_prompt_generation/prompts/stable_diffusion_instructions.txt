@@ -1,3 +1,12 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Generate Stable Diffusion output in:
+  - `prompts.stable_diffusion.tag_prompt`
+  - `prompts.stable_diffusion.natural_prompt`
+  - `prompts.stable_diffusion.negative_prompt`
+- Use **stable_diffusion.prompt_a** as the selected canonical positive prompt.
+- Do not emit a separate `prompt_b` output in final JSON.
+- `negative_prompt` should follow the guidance below from prompt_c rules.
+
 1. stable_diffusion.prompt_a — Technical Structured Prompt
 
 CRITICAL AESTHETIC FOUNDATION:

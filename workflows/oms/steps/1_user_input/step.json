@@ -38,9 +38,9 @@
           {
             "id": 3,
             "label": "60 seconds",
-            "description": "4 sentences per paragraph, 65s soundtrack",
+            "description": "5 sentences per paragraph, 65s soundtrack",
             "video_duration": 60,
-            "paragraph_line_count": 4,
+            "paragraph_line_count": 5,
             "sound_track_duration": 70
           }
         ],
@@ -104,53 +104,26 @@
       "name": "render_aesthetic_sections"
     },
     {
-      "module_id": "user.pause",
+      "module_id": "io.weighted_keywords",
       "inputs": {
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "message": {
-              "resolver": "server"
-            }
+            "pipeline": { "resolver": "server" }
           }
         },
-        "message": "Generated Aesthetic Prompt Sections:\n\n{{ state.aesthetic_prompt_sections }}"
-      },
-      "name": "preview_aesthetic_prompt"
-    },
-    {
-      "module_id": "user.text_input",
-      "inputs": {
-        "prompt": "Optional: Enter any specific direction or guidance for aesthetic/idea generation (press Enter to skip)",
-        "allow_empty": true
+        "mode": "load",
+        "pipeline": [
+          {"$match": {"source": "selected"}},
+          {"$sort": {"weight": -1}},
+          {"$limit": 100}
+        ]
       },
       "outputs_to_state": {
-        "value": "user_direction"
+        "weighted_keywords": "keyword_exclusions_selected",
+        "count": "keyword_count_selected"
       },
-      "name": "get_user_direction"
-    },
-    {
-      "module_id": "transform.conditional_text",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "condition_value": {
-              "resolver": "server"
-            },
-            "text_if_not_empty": {
-              "resolver": "server"
-            }
-          }
-        },
-        "condition_value": "{{ state.user_direction }}",
-        "text_if_not_empty": "- User Direction: {{ state.condition_value }}\n  ⚠️ CRITICAL: This user-provided direction MUST be treated as a top priority consideration when generating aesthetics and ideas. Ensure all concepts strongly align with this guidance while still respecting the tone, theme, and clarifiers above.",
-        "text_if_empty": ""
-      },
-      "outputs_to_state": {
-        "result": "user_direction_section"
-      },
-      "name": "format_user_direction"
+      "name": "load_selected_keywords_for_exclusion"
     },
     {
       "module_id": "io.weighted_keywords",
@@ -163,76 +136,16 @@
         },
         "mode": "load",
         "pipeline": [
-          {"$match": {"category": {"$in": ["setting", "object"]}}},
+          {"$match": {"source": "generated"}},
           {"$sort": {"weight": -1}},
           {"$limit": 100}
         ]
       },
       "outputs_to_state": {
-        "weighted_keywords": "all_keywords",
-        "count": "keyword_count"
+        "weighted_keywords": "keyword_exclusions_generated",
+        "count": "keyword_count_generated"
       },
-      "name": "load_keywords"
-    },
-    {
-      "module_id": "transform.query",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" }
-          }
-        },
-        "data": "{{ state.all_keywords }}",
-        "pipeline": [
-          {"$match": {"source": "generated"}},
-          {"$project": {"keyword": 1, "weight": 1, "category": 1, "source": 1, "_id": 0}}
-        ]
-      },
-      "outputs_to_state": {
-        "result": "keyword_query_results_generated"
-      },
-      "name": "filter_generated_keywords"
-    },
-    {
-      "module_id": "transform.query",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "data": { "resolver": "server" }
-          }
-        },
-        "data": "{{ state.all_keywords }}",
-        "pipeline": [
-          {"$match": {"source": "selected"}},
-          {"$project": {"keyword": 1, "weight": 1, "category": 1, "source": 1, "_id": 0}}
-        ]
-      },
-      "outputs_to_state": {
-        "result": "keyword_query_results_selected"
-      },
-      "name": "filter_selected_keywords"
-    },
-    {
-      "module_id": "user.pause",
-      "inputs": {
-        "resolver_schema": {
-          "type": "object",
-          "properties": {
-            "jinja2_test": {
-              "resolver": "server"
-            }
-          }
-        },
-        "message": "Press Enter to continue to LLM call...",
-        "show_state": [
-          "keyword_count",
-          "keyword_count_selected"
-        ],
-        "jinja2_test": "Critically prohibited keywords (total weight: {{ state.keyword_query_results_selected | sum(attribute='weight') }}),\n{% for kw in state.keyword_query_results_selected %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}\n\nOptionally prohibited keywords (total weight: {{ state.keyword_query_results_generated | sum(attribute='weight') }}),\n{% for kw in state.keyword_query_results_generated %}{{ kw.keyword }}:{{ kw.weight }}{% if not loop.last %}, {% endif %}{% endfor %}"
-      },
-      "name": "debug_keyword_query"
+      "name": "load_generated_keywords_for_exclusion"
     },
     {
       "module_id": "api.llm",

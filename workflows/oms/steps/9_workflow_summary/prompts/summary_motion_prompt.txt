@@ -1,28 +1,21 @@
 {% set prompts = state.video_prompts.prompts %}
-{% if prompts.motion_2_0 is defined %}
-Motion 2.0 Prompt A:
-{{ prompts.motion_2_0.prompt_a }}
+{% if prompts.leonardo is defined %}
+Leonardo Positive Prompt:
+{{ prompts.leonardo.positive_prompt }}
 
-Motion 2.0 Prompt B:
-{{ prompts.motion_2_0.prompt_b }}
+Leonardo Negative Prompt:
+{{ prompts.leonardo.negative_prompt }}
 
-Motion 2.0 Prompt C:
-{{ prompts.motion_2_0.prompt_c }}
+Leonardo Motion Strength:
+{{ prompts.leonardo.motion_strength }}
 
-Motion 2.0 Negative Prompt:
-{{ prompts.motion_2_0.negative_full }}
+Leonardo Motion Notes:
+{{ prompts.leonardo.motion_notes }}
 {% endif %}
-{% if prompts.midjourney_animate is defined %}
-Midjourney Animate A:
-{{ prompts.midjourney_animate.prompt_a }}
+{% if prompts.openai is defined %}
+OpenAI Video Prompt:
+{{ prompts.openai.prompt }}
 
-Midjourney Animate B:
-{{ prompts.midjourney_animate.prompt_b }}
-{% endif %}
-{% if prompts.sora is defined %}
-Sora Prompt:
-{{ prompts.sora.prompt }}
-
-Sora Negative:
-{{ prompts.sora.negative }}
+OpenAI Style Notes:
+{{ prompts.openai.style_notes }}
 {% endif %}

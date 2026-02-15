@@ -1,3 +1,13 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Provider target: OpenAI video generation.
+- Return fields:
+  - `prompt`
+  - `style_notes`
+- Use the most complete motion variant (prompt_full strategy) as the canonical
+  `prompt`.
+- `style_notes` should summarize motion feel, freeze constraints, and framing
+  stability.
+
 # MIDJOURNEY ANIMATE OUTPUT FORMAT
 
 You have been given:
