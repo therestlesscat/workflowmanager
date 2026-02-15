@@ -304,13 +304,31 @@ class NavigationHandler:
         self,
         workflow_run_id: str,
         workflow: Dict,
-        response: InteractionResponseData
+        response: InteractionResponseData,
+        interaction_id: Optional[str] = None,
     ) -> WorkflowResponse:
         """Handle retry when user selects retry option in interaction"""
-        last_interaction = self.db.event_repo.get_latest_event(
-            workflow_run_id=workflow_run_id,
-            event_type=DbEventType.INTERACTION_REQUESTED
-        )
+        current_branch_id = self.db.state_repo.get_current_branch_id(workflow_run_id)
+        if current_branch_id:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                branch_id=current_branch_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        else:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+
+        last_interaction = None
+        if interaction_id:
+            for event in reversed(lineage_interactions):
+                if event.get("data", {}).get("interaction_id") == interaction_id:
+                    last_interaction = event
+                    break
+        elif lineage_interactions:
+            last_interaction = lineage_interactions[-1]
 
         if not last_interaction:
             return WorkflowResponse(

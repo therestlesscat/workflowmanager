@@ -135,18 +135,45 @@ class WorkflowStreamingMixin:
             async for event in self._handle_retry_stream(
                 workflow_run_id,
                 workflow,
+                interaction_id,
                 response,
                 cancel_event,
             ):
                 yield event
             return
 
-        # Find interaction request
-        interaction_request = self.db.events.find_one({
-            "workflow_run_id": workflow_run_id,
-            "event_type": DbEventType.INTERACTION_REQUESTED.value,
-            "data.interaction_id": interaction_id
-        })
+        # Find interaction request from current branch lineage only
+        interaction_request = None
+        current_branch_id = workflow.get("current_branch_id")
+        if current_branch_id:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                branch_id=current_branch_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        else:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        for event in reversed(lineage_interactions):
+            if event.get("data", {}).get("interaction_id") == interaction_id:
+                interaction_request = event
+                break
+
+        if not interaction_request:
+            yield SSEEvent(
+                type=SSEEventType.ERROR,
+                data={
+                    "workflow_run_id": workflow_run_id,
+                    "message": (
+                        "Interaction not found in current branch lineage: "
+                        f"{interaction_id}"
+                    ),
+                },
+            )
+            return
+
         step_id = interaction_request.get("step_id") if interaction_request else None
         module_name = interaction_request.get("module_name") if interaction_request else None
         module_id = interaction_request.get("data", {}).get("module_id") if interaction_request else None
@@ -193,6 +220,7 @@ class WorkflowStreamingMixin:
         # Continue execution with streaming
         async for event in self._continue_after_interaction_stream(
             workflow_run_id=workflow_run_id,
+            interaction_id=interaction_id,
             workflow_def=workflow_def,
             position=position,
             services=services,
@@ -206,6 +234,7 @@ class WorkflowStreamingMixin:
         self: "WorkflowProcessor",
         workflow_run_id: str,
         workflow: Dict,
+        interaction_id: str,
         response: InteractionResponseData,
         cancel_event: asyncio.Event,
     ):
@@ -220,6 +249,7 @@ class WorkflowStreamingMixin:
                 workflow_run_id,
                 workflow,
                 response,
+                interaction_id=interaction_id,
             ),
         ):
             yield event
@@ -227,6 +257,7 @@ class WorkflowStreamingMixin:
     async def _continue_after_interaction_stream(
         self: "WorkflowProcessor",
         workflow_run_id: str,
+        interaction_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -249,6 +280,7 @@ class WorkflowStreamingMixin:
             cancel_event=cancel_event,
             sync_func=lambda: self.interaction_handler.continue_after_interaction(
                 workflow_run_id=workflow_run_id,
+                interaction_id=interaction_id,
                 workflow_def=workflow_def,
                 position=position,
                 services=services,

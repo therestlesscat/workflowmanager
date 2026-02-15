@@ -50,6 +50,7 @@ class InteractionHandler:
     def continue_after_interaction(
         self,
         workflow_run_id: str,
+        interaction_id: str,
         workflow_def: Dict,
         position: Dict,
         services: Dict,
@@ -61,18 +62,34 @@ class InteractionHandler:
         """Continue execution after receiving interaction response"""
         tc0 = time.time()
 
-        # Find the module that was waiting for input
-        last_interaction = self.db.event_repo.get_latest_event(
-            workflow_run_id=workflow_run_id,
-            event_type=DbEventType.INTERACTION_REQUESTED
-        )
+        # Find interaction request within current branch lineage only
+        current_branch_id = self.db.state_repo.get_current_branch_id(workflow_run_id)
+        if current_branch_id:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                branch_id=current_branch_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        else:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        last_interaction = None
+        for event in reversed(lineage_interactions):
+            if event.get("data", {}).get("interaction_id") == interaction_id:
+                last_interaction = event
+                break
         self.logger.debug(f"[TIMING]   get_latest_event: {(time.time()-tc0)*1000:.0f}ms")
 
         if not last_interaction:
             return WorkflowResponse(
                 workflow_run_id=workflow_run_id,
                 status=WorkflowStatus.ERROR,
-                error="No pending interaction found"
+                error=(
+                    "Interaction not found in current branch lineage: "
+                    f"{interaction_id}"
+                ),
             )
 
         step_id = last_interaction.get('step_id')

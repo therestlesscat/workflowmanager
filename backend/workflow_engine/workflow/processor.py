@@ -410,12 +410,35 @@ class WorkflowProcessor(WorkflowStreamingMixin):
                 error="Workflow not found"
             )
 
-        # Find the interaction request to get step_id and module_name
-        interaction_request = self.db.events.find_one({
-            "workflow_run_id": workflow_run_id,
-            "event_type": DbEventType.INTERACTION_REQUESTED.value,
-            "data.interaction_id": interaction_id
-        })
+        # Find interaction request from current branch lineage only
+        interaction_request = None
+        current_branch_id = workflow.get("current_branch_id")
+        if current_branch_id:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                branch_id=current_branch_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        else:
+            lineage_interactions = self.db.state_repo.get_lineage_events(
+                workflow_run_id=workflow_run_id,
+                event_type=DbEventType.INTERACTION_REQUESTED,
+            )
+        for event in reversed(lineage_interactions):
+            if event.get("data", {}).get("interaction_id") == interaction_id:
+                interaction_request = event
+                break
+
+        if not interaction_request:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error=(
+                    "Interaction not found in current branch lineage: "
+                    f"{interaction_id}"
+                ),
+            )
+
         step_id = interaction_request.get("step_id") if interaction_request else None
         module_name = interaction_request.get("module_name") if interaction_request else None
         module_id = interaction_request.get("data", {}).get("module_id") if interaction_request else None
@@ -439,7 +462,12 @@ class WorkflowProcessor(WorkflowStreamingMixin):
 
         # Check if this is a retry request
         if self.navigator.is_retry_response(response):
-            return self.navigator.handle_retry_from_response(workflow_run_id, workflow, response)
+            return self.navigator.handle_retry_from_response(
+                workflow_run_id,
+                workflow,
+                response,
+                interaction_id=interaction_id,
+            )
 
         # Get workflow definition
         t2 = time.time()
@@ -475,6 +503,7 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         t5 = time.time()
         result = self.interaction_handler.continue_after_interaction(
             workflow_run_id=workflow_run_id,
+            interaction_id=interaction_id,
             workflow_def=workflow_def,
             position=position,
             services=services,
