@@ -132,7 +132,12 @@ class WorkflowStreamingMixin:
 
         # Check for retry response
         if self.navigator.is_retry_response(response):
-            async for event in self._handle_retry_stream(workflow_run_id, workflow, response):
+            async for event in self._handle_retry_stream(
+                workflow_run_id,
+                workflow,
+                response,
+                cancel_event,
+            ):
                 yield event
             return
 
@@ -201,21 +206,23 @@ class WorkflowStreamingMixin:
         self: "WorkflowProcessor",
         workflow_run_id: str,
         workflow: Dict,
-        response: InteractionResponseData
+        response: InteractionResponseData,
+        cancel_event: asyncio.Event,
     ):
         """Handle retry when user selects retry option - streaming version."""
-        result = self.navigator.handle_retry_from_response(workflow_run_id, workflow, response)
+        start_time = time.time()
 
-        if result.status == WorkflowStatus.AWAITING_INPUT and result.interaction_request:
-            # interaction_request already contains workflow_run_id from model_dump()
-            yield SSEEvent(
-                type=SSEEventType.INTERACTION,
-                data=result.interaction_request.model_dump()
-            )
-        elif result.status == WorkflowStatus.COMPLETED:
-            yield SSEEvent(type=SSEEventType.COMPLETE, data={"workflow_run_id": workflow_run_id, **(result.result or {})})
-        elif result.status == WorkflowStatus.ERROR:
-            yield SSEEvent(type=SSEEventType.ERROR, data={"workflow_run_id": workflow_run_id, "message": result.error})
+        async for event in self._run_sync_with_progress(
+            workflow_run_id=workflow_run_id,
+            start_time=start_time,
+            cancel_event=cancel_event,
+            sync_func=lambda: self.navigator.handle_retry_from_response(
+                workflow_run_id,
+                workflow,
+                response,
+            ),
+        ):
+            yield event
 
     async def _continue_after_interaction_stream(
         self: "WorkflowProcessor",
