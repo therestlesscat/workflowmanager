@@ -14,7 +14,13 @@ from ..models import (
     InteractionResponseData,
 )
 
-from .workflow_utils import find_module_in_workflow, get_workflow_def, rebuild_services
+from .workflow_utils import (
+    find_module_in_workflow,
+    get_workflow_def,
+    rebuild_services,
+    convert_interaction_request,
+    build_progress,
+)
 
 
 class NavigationHandler:
@@ -212,6 +218,72 @@ class NavigationHandler:
             module_index=module_index,
             services=services,
             retry_context=None
+        )
+
+    def jump_to_interaction(
+        self,
+        workflow_run_id: str,
+        interaction_id: str,
+    ) -> WorkflowResponse:
+        """
+        Jump to a specific historical interaction by switching to a new branch.
+
+        This creates a branch that includes events up to the selected
+        INTERACTION_REQUESTED event and returns that interaction as pending.
+        """
+        workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
+        if not workflow:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow not found"
+            )
+
+        workflow_def = get_workflow_def(workflow, self.db, self.logger)
+        if workflow_def is None:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error="Workflow definition not found in database"
+            )
+
+        try:
+            new_branch_id = self.db.state_repo.branch_from_interaction_request(
+                workflow_run_id=workflow_run_id,
+                interaction_id=interaction_id,
+            )
+        except ValueError as e:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error=str(e),
+            )
+
+        self.db.event_repo.store_event(
+            workflow_run_id=workflow_run_id,
+            event_type=DbEventType.JUMP_REQUESTED,
+            data={
+                "target_interaction_id": interaction_id,
+                "new_branch_id": new_branch_id,
+            },
+        )
+
+        position = self.db.state_repo.get_workflow_position(workflow_run_id)
+        pending_interaction = position.get("pending_interaction")
+        if not pending_interaction:
+            return WorkflowResponse(
+                workflow_run_id=workflow_run_id,
+                status=WorkflowStatus.ERROR,
+                error="Selected interaction did not produce a pending state",
+            )
+
+        return WorkflowResponse(
+            workflow_run_id=workflow_run_id,
+            status=WorkflowStatus.AWAITING_INPUT,
+            message="Workflow moved to selected interaction",
+            interaction_request=convert_interaction_request(pending_interaction),
+            progress=build_progress(workflow_def, position),
+            result={"branch_id": new_branch_id},
         )
 
     def is_retry_response(self, response: InteractionResponseData) -> bool:

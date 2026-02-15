@@ -514,6 +514,14 @@ class WorkflowProcessor(WorkflowStreamingMixin):
         """Jump to a specific step/module by creating a new branch."""
         return self.navigator.jump(workflow_run_id, target_step, target_module)
 
+    def jump_to_interaction(
+        self,
+        workflow_run_id: str,
+        interaction_id: str,
+    ) -> WorkflowResponse:
+        """Jump to a historical interaction by creating/switching branch."""
+        return self.navigator.jump_to_interaction(workflow_run_id, interaction_id)
+
     def get_status(self, workflow_run_id: str) -> Optional[Dict[str, Any]]:
         """Get workflow status"""
         workflow = self.db.workflow_repo.get_workflow(workflow_run_id)
