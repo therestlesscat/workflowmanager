@@ -15,6 +15,7 @@
  * - Computed fields are evaluated via display_format template
  */
 
+import { useMemo } from "react";
 import { Check } from "lucide-react";
 import { cn } from "../utils/cn";
 import type { SchemaProperty, ComputedField, UxConfig } from "../types/schema";
@@ -249,7 +250,10 @@ export function TableSchemaRenderer({
   const computed = itemUx.computed || {};
 
   // Discover columns from schema
-  const discoveryResult = discoverColumns(properties, computed);
+  const discoveryResult = useMemo(
+    () => discoverColumns(properties, computed),
+    [properties, computed]
+  );
 
   if (discoveryResult.error) {
     return (
@@ -262,9 +266,11 @@ export function TableSchemaRenderer({
   }
 
   // Sort columns by display_order
-  const columns = [...discoveryResult.columns].sort(
-    (a, b) => a.displayOrder - b.displayOrder
-  );
+  const columns = useMemo(() => {
+    return [...discoveryResult.columns].sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }, [discoveryResult.columns]);
 
   if (columns.length === 0) {
     return (
