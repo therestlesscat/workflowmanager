@@ -4,7 +4,7 @@
 
 showcase:
   # Remote repository URL (SSH or HTTPS)
-  remote: "https://github.com/SachiraChin/workflowmanager-showcase.git"
+  remote: "git@github.com:SachiraChin/workflowmanager-showcase.git"
   
   # Branch to push to
   branch: "main"
@@ -31,12 +31,14 @@ showcase:
     - "backend/db/**"
     - "backend/providers/**"
     - "backend/worker/**"
-    - "backend/server/*"
-    - "backend/server/api/**"
-    - "backend/server/modules/**"
-    - "backend/server/models/**"
+    - "backend/server/**"
+    - "backend/virtual_server/**"
+    - "backend/workflow_engine/modules/**"
+    - "backend/workflow_engine/models/**"
+    - "backend/workflow_engine/utils/**"
     - "issues/**"
     - "ui/webui/**"
+    - "ui/editor/**"
     - "ui/shared/*"
     - "ui/shared/src/*"
     - "ui/shared/src/components/**"

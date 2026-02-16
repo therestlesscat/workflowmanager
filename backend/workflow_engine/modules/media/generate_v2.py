@@ -15,9 +15,6 @@ from .generate import MediaGenerateModule
 from backend.providers.media.registry import MediaProviderRegistry
 
 
-SHARED_PROMPT_REF_TOKEN = "{{shared_prompt_ref}}"
-
-
 class MediaGenerateV2Module(MediaGenerateModule):
     @property
     def module_id(self) -> str:
@@ -110,30 +107,29 @@ class MediaGenerateV2Module(MediaGenerateModule):
         if not isinstance(provider_prompts, dict):
             provider_prompts = {}
 
-        provider_blocks: List[str] = []
+        non_empty_provider_prompts: List[Dict[str, str]] = []
         for provider in providers:
             body = provider_prompts.get(provider)
-            if not isinstance(body, str) or not body.strip():
-                body = f"Use {SHARED_PROMPT_REF_TOKEN}."
+            if isinstance(body, str) and body.strip():
+                non_empty_provider_prompts.append({"provider": provider, "body": body})
 
-            provider_blocks.append(
-                "\n".join(
-                    [
-                        f"## Provider: {provider}",
-                        "Follow provider-specific output requirements.",
-                        body,
-                    ]
-                )
+        non_empty_providers = [item["provider"] for item in non_empty_provider_prompts]
+        if non_empty_providers:
+            shared_prefix = (
+                "This message applies to "
+                f"{', '.join(non_empty_providers)}. "
+                "Provider-specific instructions follow in subsequent system messages."
+            )
+        else:
+            shared_prefix = (
+                "This message applies to all providers. "
+                "No provider-specific system messages follow."
             )
 
-        stitched_prompt_instructions = "\n\n".join(
-            [
-                "## Shared Provider Instructions",
-                str(shared_prompt),
-                "Reference: {{shared_prompt_ref}} means 'shared instructions above'.",
-                *provider_blocks,
-            ]
-        )
+        shared_parts = [shared_prefix]
+        if isinstance(shared_prompt, str) and shared_prompt.strip():
+            shared_parts.append(shared_prompt)
+        shared_system_content = "\n\n".join(shared_parts)
 
         system_input = prompt_config.get("system")
         if isinstance(system_input, list):
@@ -146,10 +142,24 @@ class MediaGenerateV2Module(MediaGenerateModule):
         llm_system.append(
             {
                 "type": "text",
-                "content": stitched_prompt_instructions,
+                "content": shared_system_content,
                 "cache_ttl": 10800,
             }
         )
+
+        for item in non_empty_provider_prompts:
+            llm_system.append(
+                {
+                    "type": "text",
+                    "content": "\n\n".join(
+                        [
+                            f"# Provider: {item['provider']}",
+                            item["body"],
+                        ]
+                    ),
+                    "cache_ttl": 10800,
+                }
+            )
 
         llm_inputs: Dict[str, Any] = {
             "provider": prompt_config.get("provider") or "openai",

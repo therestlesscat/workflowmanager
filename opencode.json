@@ -13,6 +13,7 @@
       "git show *": "allow",
       "git branch *": "allow",
       "git ls-tree *": "allow",
+      "git tag *": "allow",
       "npm *": "allow",
       "glob *": "allow",
       "grep *": "allow",
