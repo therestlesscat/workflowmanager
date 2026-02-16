@@ -86,7 +86,7 @@ export function EmbeddedRuntimePreview({
         <ApiClientProvider client={virtualApiClient}>
           <RenderProvider value={{ debugMode: false, readonly: false, mockMode }}>
             <InteractionHost
-              disabled={true}
+              disabled={false}
               onSubmit={() => {}}
               request={request}
               mockMode={mockMode}

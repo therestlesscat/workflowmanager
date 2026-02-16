@@ -1,0 +1,180 @@
+{
+  "leonardo": {
+    "type": "object",
+    "_ux": {
+      "display": "visible",
+      "tab_label": "Leonardo",
+      "render_as": "tab.media[input_schema,image_generation]",
+      "provider": "leonardo",
+      "input_schema": {
+        "type": "object",
+        "_ux": {
+          "layout": "grid",
+          "layout_columns": 3,
+          "layout_columns_sm": 2
+        },
+        "properties": {
+          "_text": {
+            "type": "string",
+            "title": "Prompt",
+            "destination_field": "prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "prompt"
+            }
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model",
+            "value_key": "key",
+            "label_key": "label",
+            "default": "de7d3faf-762f-48e0-b3b7-9d0ac3a3fcf3",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.models"
+            },
+            "controls": {
+              "style_uuid": {
+                "type": "enum",
+                "enum_path": "styles",
+                "value_key": "key",
+                "label_key": "label",
+                "default_index": 0,
+                "reset": true
+              },
+              "preset_style": {
+                "type": "enum",
+                "enum_path": "presets",
+                "value_key": "key",
+                "label_key": "label",
+                "default_index": 0,
+                "reset": true
+              }
+            }
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "9:16",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.aspect_ratio"
+            }
+          },
+          "size": {
+            "type": "string",
+            "title": "Size",
+            "default": "medium",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.size"
+            }
+          },
+          "generation_mode": {
+            "type": "string",
+            "title": "Generation Mode",
+            "default": "fast",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.generation_mode"
+            }
+          },
+          "style_uuid": {
+            "type": "string",
+            "title": "Style",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "preset_style": {
+            "type": "string",
+            "title": "Preset Style",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "num_images": {
+            "type": "string",
+            "title": "Images",
+            "default": "4",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.num_images"
+            }
+          },
+          "guidance_scale": {
+            "type": "integer",
+            "title": "Guidance",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 7,
+            "step": 1,
+            "_ux": {
+              "input_type": "slider"
+            }
+          },
+          "contrast": {
+            "type": "string",
+            "title": "Contrast",
+            "default": "3.0",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.contrast"
+            }
+          },
+          "num_inference_steps": {
+            "type": "integer",
+            "title": "Steps",
+            "minimum": 10,
+            "maximum": 60,
+            "default": 15,
+            "step": 1,
+            "_ux": {
+              "input_type": "slider"
+            }
+          },
+          "scheduler": {
+            "type": "string",
+            "title": "Scheduler",
+            "default": "EULER_DISCRETE",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.scheduler"
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Style",
+          "highlight": true,
+          "highlight_color": "#FF6B6B"
+        }
+      }
+    }
+  }
+}

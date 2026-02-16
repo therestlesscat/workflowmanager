@@ -18,6 +18,8 @@ registerModule("media.generateV2", {
       onExpandedChange: params.onExpandedChange,
       onViewState: params.onViewState,
       onPreview: params.onPreview,
+      onPreviewWithOverride: params.onPreviewWithOverride,
+      runtimePreview: params.runtimePreview,
     }) satisfies MediaGenerateV2NodeData,
 });
 

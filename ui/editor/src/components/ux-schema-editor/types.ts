@@ -46,7 +46,12 @@ export type ConfiguredNode = {
   schemaType: string;
   isLeaf: boolean;
   children?: ConfiguredNode[];
-  ux: NodeUxConfig;
+  /** Immutable exact schema node value from input display schema. */
+  schema_exact?: Readonly<SchemaProperty>;
+  /** UX values actively edited in the UX editor controls. */
+  ux_managed: NodeUxConfig;
+  /** UX values present in schema but not managed by the UX editor controls. */
+  ux_unmanaged: Record<string, unknown>;
   /** Diff status when comparing displaySchema vs dataSchema */
   diffStatus: NodeDiffStatus;
 };
@@ -103,4 +108,16 @@ export interface UxSchemaEditorProps {
 
   /** Optional controls shown right-aligned in the preview header. */
   previewControls?: ReactNode;
+
+  /**
+   * Absolute path array that marks readonly section start.
+   * Example: ["properties", "prompts", "properties"]
+   */
+  readonly_start?: string[];
+
+  /**
+   * Absolute path array that marks readonly section end.
+   * If equal to readonly_start, readonly applies to that subtree.
+   */
+  readonly_end?: string[];
 }

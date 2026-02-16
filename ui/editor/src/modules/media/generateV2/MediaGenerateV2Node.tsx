@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useReportNodeHeight } from "@/hooks/useNodeHeights";
 import {
@@ -8,24 +8,242 @@ import {
 } from "@/components/prompt-editor";
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Input,
   Label,
+  Checkbox,
+  type SchemaProperty,
+  type InteractionRequest,
 } from "@wfm/shared";
 import { ModuleNodeShell } from "@/components/module-node/ModuleNodeShell";
+import { UxSchemaEditor, type DataSchemaNode } from "@/components/ux-schema-editor";
+import { EmbeddedRuntimePreview } from "@/runtime";
+import type { NodeDataFactoryParams } from "@/modules";
 import {
   ACTION_TYPE_LABELS,
   PROVIDERS_BY_ACTION,
   PROVIDER_LABELS,
   SHARED_PROMPT_REF_TOKEN,
+  createDefaultContainerSchema,
+  createDefaultProviderConfig,
+  stitchContainerWithProviders,
   type ActionType,
   type MediaGenerateV2Module,
+  type ProviderConfig,
   type ProviderId,
 } from "./types";
 import type {
   ContentRef,
   InputContent,
-  SystemMessageItem,
 } from "@/modules/api/llm";
+
+function isJsonRefObject(value: unknown): value is { $ref: string; type?: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "$ref" in value &&
+    typeof (value as { $ref?: unknown }).$ref === "string"
+  );
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
+function extractProviderSchemaForEditor(
+  provider: ProviderId,
+  value: unknown,
+  actionType: ActionType
+): Record<string, unknown> {
+  const direct = asRecord(value);
+  if (!direct || isJsonRefObject(direct)) {
+    return createDefaultProviderConfig(provider, actionType).display_schema || {};
+  }
+
+  const providerNode = asRecord(direct[provider]);
+  if (providerNode) {
+    return providerNode;
+  }
+
+  const nested = asRecord(direct.properties);
+  const prompts = nested ? asRecord(nested.prompts) : null;
+  const promptProps = prompts ? asRecord(prompts.properties) : null;
+  const nestedProviderNode = promptProps ? asRecord(promptProps[provider]) : null;
+  if (nestedProviderNode) {
+    return nestedProviderNode;
+  }
+
+  return direct;
+}
+
+function normalizeContainerSchemaForEditor(
+  module: MediaGenerateV2Module,
+  actionType: ActionType
+): Record<string, unknown> {
+  const raw = module.inputs.prompt_config.container_schema;
+  if (isJsonRefObject(raw)) {
+    const providerConfigs = module.inputs.prompt_config.provider_configs || {};
+    return stitchContainerWithProviders(
+      createDefaultContainerSchema(),
+      module.inputs.providers,
+      providerConfigs,
+      actionType
+    );
+  }
+
+  const container = asRecord(raw);
+  if (container) {
+    return container;
+  }
+
+  const providerConfigs = module.inputs.prompt_config.provider_configs || {};
+  return stitchContainerWithProviders(
+    createDefaultContainerSchema(),
+    module.inputs.providers,
+    providerConfigs,
+    actionType
+  );
+}
+
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function getAtPath(value: unknown, path: string[]): unknown {
+  let current: unknown = value;
+  for (const key of path) {
+    if (typeof current !== "object" || current === null || !(key in current)) {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[key];
+  }
+  return current;
+}
+
+function setAtPath(value: Record<string, unknown>, path: string[], leaf: unknown): Record<string, unknown> {
+  if (path.length === 0) {
+    return asRecord(leaf) || {};
+  }
+
+  const next = deepClone(value);
+  let current: Record<string, unknown> = next;
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const key = path[i];
+    const child = asRecord(current[key]);
+    if (!child) {
+      current[key] = {};
+    }
+    current = current[key] as Record<string, unknown>;
+  }
+  current[path[path.length - 1]] = leaf;
+  return next;
+}
+
+function stripProviderBlocksFromContainer(value: Record<string, unknown>): Record<string, unknown> {
+  const next = deepClone(value);
+  const properties = asRecord(next.properties);
+  const prompts = properties ? asRecord(properties.prompts) : null;
+  if (prompts && "properties" in prompts) {
+    delete prompts.properties;
+  }
+  return next;
+}
+
+function schemaToDataSchema(schema: unknown): DataSchemaNode {
+  const node = asRecord(schema);
+  const typeValue = node?.type;
+  const normalizedType: DataSchemaNode["type"] =
+    typeValue === "array" ||
+    typeValue === "object" ||
+    typeValue === "string" ||
+    typeValue === "number" ||
+    typeValue === "boolean"
+      ? typeValue
+      : "object";
+
+  if (normalizedType === "object") {
+    const properties = asRecord(node?.properties);
+    const dataProperties: Record<string, DataSchemaNode> = {};
+    if (properties) {
+      for (const [key, child] of Object.entries(properties)) {
+        dataProperties[key] = schemaToDataSchema(child);
+      }
+    }
+    return { type: "object", properties: dataProperties };
+  }
+
+  if (normalizedType === "array") {
+    return {
+      type: "array",
+      items: schemaToDataSchema(node?.items),
+    };
+  }
+
+  return { type: normalizedType };
+}
+
+function buildPreviewData(schema: unknown): unknown {
+  const node = asRecord(schema);
+  if (!node) return {};
+
+  const nodeType = node.type;
+  if (nodeType === "object") {
+    const properties = asRecord(node.properties);
+    const out: Record<string, unknown> = {};
+    if (properties) {
+      for (const [key, child] of Object.entries(properties)) {
+        out[key] = buildPreviewData(child);
+      }
+    }
+    return out;
+  }
+
+  if (nodeType === "array") return [];
+  if (nodeType === "boolean") return typeof node.default === "boolean" ? node.default : false;
+  if (nodeType === "number" || nodeType === "integer") {
+    return typeof node.default === "number" ? node.default : 0;
+  }
+  return typeof node.default === "string" ? node.default : "";
+}
+
+function getProviderReadonlyRangePaths(
+  schema: Record<string, unknown>
+): { start?: string[]; end?: string[] } {
+  const properties = asRecord(schema.properties);
+  if (!properties) {
+    return {};
+  }
+
+  const promptsNode = asRecord(properties.prompts);
+  if (promptsNode) {
+    return {
+      start: [],
+      end: ["properties", "prompts"],
+    };
+  }
+
+  const staticKeys = Object.keys(properties).filter((key) => {
+    if (key === "prompts") return false;
+    if (key.startsWith("_ux.")) return false;
+    return asRecord(properties[key]) !== null;
+  });
+  if (staticKeys.length === 0) {
+    return {};
+  }
+
+  return {
+    start: ["properties", staticKeys[0]],
+    end: ["properties", staticKeys[staticKeys.length - 1]],
+  };
+}
 
 export type MediaGenerateV2NodeData = {
   module: MediaGenerateV2Module;
@@ -34,10 +252,19 @@ export type MediaGenerateV2NodeData = {
   onExpandedChange: (expanded: boolean) => void;
   onViewState?: () => void;
   onPreview?: () => void;
+  onPreviewWithOverride?: (moduleOverride: MediaGenerateV2Module) => Promise<void>;
+  runtimePreview?: NodeDataFactoryParams["runtimePreview"];
 };
 
 function getSharedPrompt(module: MediaGenerateV2Module): string {
   return getPromptText(module.inputs.prompt_config.shared_prompt);
+}
+
+function getProviderPrompt(
+  module: MediaGenerateV2Module,
+  provider: ProviderId
+): string {
+  return getPromptText(module.inputs.prompt_config.provider_configs?.[provider]?.prompt);
 }
 
 function getPromptText(value: unknown): string {
@@ -147,17 +374,43 @@ function ExpandedView({
   onCollapse,
   onViewState,
   onPreview,
+  onPreviewWithOverride,
+  runtimePreview,
 }: {
   module: MediaGenerateV2Module;
   onChange: (module: MediaGenerateV2Module) => void;
   onCollapse: () => void;
   onViewState?: () => void;
   onPreview?: () => void;
+  onPreviewWithOverride?: (moduleOverride: MediaGenerateV2Module) => Promise<void>;
+  runtimePreview?: NodeDataFactoryParams["runtimePreview"];
 }) {
   const [isPromptEditorOpen, setIsPromptEditorOpen] = useState(false);
+  const [isUxEditorOpen, setIsUxEditorOpen] = useState(false);
+  const [uxEditMode, setUxEditMode] = useState<"container" | "provider">("container");
+  const [uxProviderId, setUxProviderId] = useState<ProviderId | null>(null);
+  const [uxDraftSchema, setUxDraftSchema] = useState<SchemaProperty | undefined>(undefined);
+  const [uxEditablePath, setUxEditablePath] = useState<string[]>([]);
+  const [uxReadonlyStartPath, setUxReadonlyStartPath] = useState<string[] | undefined>(
+    undefined
+  );
+  const [uxReadonlyEndPath, setUxReadonlyEndPath] = useState<string[] | undefined>(
+    undefined
+  );
+  const [uxPreviewProviderId, setUxPreviewProviderId] = useState<ProviderId | null>(null);
+  const [autoRefreshPreview, setAutoRefreshPreview] = useState(true);
+  const [isPreviewRefreshing, setIsPreviewRefreshing] = useState(false);
+  const [didInitialPreview, setDidInitialPreview] = useState(false);
+  const [hasEditedUxSchema, setHasEditedUxSchema] = useState(false);
+  const [previewScale, setPreviewScale] = useState(0.7);
+  const previewRequestSeqRef = useRef(0);
 
   const actionType = module.inputs.action_type;
   const availableProviders = PROVIDERS_BY_ACTION[actionType];
+  const uxDataSchema = useMemo(() => schemaToDataSchema(uxDraftSchema), [uxDraftSchema]);
+  const uxPreviewData = useMemo(() => buildPreviewData(uxDraftSchema), [uxDraftSchema]);
+  const runtimeRequest =
+    (runtimePreview?.getPreviewRequest() as InteractionRequest | null) ?? null;
 
   const updateInputs = (patch: Partial<MediaGenerateV2Module["inputs"]>) => {
     onChange({ ...module, inputs: { ...module.inputs, ...patch } });
@@ -173,23 +426,295 @@ function ExpandedView({
     });
   };
 
+  const openContainerSchemaEditor = () => {
+    setUxEditMode("container");
+    setUxProviderId(null);
+    setUxEditablePath([]);
+    const providerConfigs = module.inputs.prompt_config.provider_configs || {};
+    const previewProvider = module.inputs.providers[0] || null;
+    setUxPreviewProviderId(previewProvider);
+    const previewProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> =
+      previewProvider
+        ? {
+            [previewProvider]:
+              providerConfigs[previewProvider] ||
+              createDefaultProviderConfig(previewProvider, actionType),
+          }
+        : {};
+
+    const composedContainer = stitchContainerWithProviders(
+      normalizeContainerSchemaForEditor(module, actionType),
+      previewProvider ? [previewProvider] : [],
+      previewProviderConfigs,
+      actionType
+    );
+    setUxDraftSchema(composedContainer as SchemaProperty);
+    if (previewProvider) {
+      setUxReadonlyStartPath(["properties", "prompts", "properties", previewProvider]);
+      setUxReadonlyEndPath(["properties", "prompts", "properties", previewProvider]);
+    } else {
+      setUxReadonlyStartPath(undefined);
+      setUxReadonlyEndPath(undefined);
+    }
+    setDidInitialPreview(false);
+    setHasEditedUxSchema(false);
+    setIsUxEditorOpen(true);
+  };
+
+  const openProviderSchemaEditor = (provider: ProviderId) => {
+    setUxEditMode("provider");
+    setUxProviderId(provider);
+    const editablePath = ["properties", "prompts", "properties", provider];
+    setUxEditablePath(editablePath);
+    const providerSchema = extractProviderSchemaForEditor(
+      provider,
+      module.inputs.prompt_config.provider_configs?.[provider]?.display_schema,
+      actionType
+    );
+    const providerConfigs = module.inputs.prompt_config.provider_configs || {};
+    const selectedProviderConfig: Partial<Record<ProviderId, ProviderConfig>> = {
+      [provider]: {
+        ...(providerConfigs[provider] || createDefaultProviderConfig(provider, actionType)),
+        display_schema: providerSchema,
+      },
+    };
+
+    const staticSchema = stitchContainerWithProviders(
+      normalizeContainerSchemaForEditor(module, actionType),
+      [provider],
+      selectedProviderConfig,
+      actionType
+    );
+    const composed = setAtPath(staticSchema, editablePath, providerSchema);
+    setUxDraftSchema(composed as SchemaProperty);
+    const readonlyRange = getProviderReadonlyRangePaths(composed);
+    setUxReadonlyStartPath(readonlyRange.start);
+    setUxReadonlyEndPath(readonlyRange.end);
+    setUxPreviewProviderId(provider);
+    setDidInitialPreview(false);
+    setHasEditedUxSchema(false);
+    setIsUxEditorOpen(true);
+  };
+
+  const buildPreviewModuleOverride = useCallback((): MediaGenerateV2Module | null => {
+    if (!uxDraftSchema) {
+      return null;
+    }
+
+    const basePromptConfig = module.inputs.prompt_config;
+
+    if (uxEditMode === "provider" && uxProviderId) {
+      const extractedProviderSchema = asRecord(getAtPath(uxDraftSchema, uxEditablePath));
+      if (!extractedProviderSchema) {
+        return null;
+      }
+      const existingProviderConfig =
+        basePromptConfig.provider_configs?.[uxProviderId] ||
+        createDefaultProviderConfig(uxProviderId, actionType);
+
+      return {
+        ...module,
+        inputs: {
+          ...module.inputs,
+          providers: [uxProviderId],
+          prompt_config: {
+            ...basePromptConfig,
+            container_schema: stripProviderBlocksFromContainer(
+              uxDraftSchema as Record<string, unknown>
+            ),
+            provider_configs: {
+              [uxProviderId]: {
+                ...existingProviderConfig,
+                display_schema: extractedProviderSchema,
+              },
+            },
+          },
+        },
+      };
+    }
+
+    return {
+      ...module,
+      inputs: {
+        ...module.inputs,
+        providers:
+          uxEditMode === "container" && uxPreviewProviderId
+            ? [uxPreviewProviderId]
+            : module.inputs.providers,
+        prompt_config: {
+          ...basePromptConfig,
+          container_schema: stripProviderBlocksFromContainer(
+            uxDraftSchema as Record<string, unknown>
+          ),
+          provider_configs:
+            uxEditMode === "container" && uxPreviewProviderId
+              ? {
+                  [uxPreviewProviderId]:
+                    basePromptConfig.provider_configs?.[uxPreviewProviderId] ||
+                    createDefaultProviderConfig(uxPreviewProviderId, actionType),
+                }
+              : basePromptConfig.provider_configs,
+        },
+      },
+    };
+  }, [
+    uxDraftSchema,
+    module,
+    uxEditMode,
+    uxProviderId,
+    uxEditablePath,
+    actionType,
+    uxPreviewProviderId,
+  ]);
+
+  const runRuntimePreview = useCallback(async () => {
+    if (!onPreviewWithOverride || isPreviewRefreshing) return;
+    const moduleOverride = buildPreviewModuleOverride();
+    if (!moduleOverride) return;
+
+    const runId = ++previewRequestSeqRef.current;
+    setIsPreviewRefreshing(true);
+    try {
+      await onPreviewWithOverride(moduleOverride);
+    } finally {
+      if (runId === previewRequestSeqRef.current) {
+        setIsPreviewRefreshing(false);
+      }
+    }
+  }, [onPreviewWithOverride, isPreviewRefreshing, buildPreviewModuleOverride]);
+
+  useEffect(() => {
+    if (!isUxEditorOpen || didInitialPreview || !onPreviewWithOverride) {
+      return;
+    }
+    setDidInitialPreview(true);
+    void runRuntimePreview();
+  }, [isUxEditorOpen, didInitialPreview, onPreviewWithOverride, runRuntimePreview]);
+
+  useEffect(() => {
+    if (
+      !isUxEditorOpen ||
+      !autoRefreshPreview ||
+      !onPreviewWithOverride ||
+      !hasEditedUxSchema
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      void runRuntimePreview();
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [
+    isUxEditorOpen,
+    autoRefreshPreview,
+    onPreviewWithOverride,
+    hasEditedUxSchema,
+    uxDraftSchema,
+    runRuntimePreview,
+  ]);
+
+  const handleSaveUxSchema = () => {
+    if (!uxDraftSchema) {
+      setIsUxEditorOpen(false);
+      return;
+    }
+
+    if (uxEditMode === "container") {
+      const providerConfigs = module.inputs.prompt_config.provider_configs || {};
+      const containerOnlySchema = stripProviderBlocksFromContainer(
+        uxDraftSchema as Record<string, unknown>
+      );
+      const stitchedContainer = stitchContainerWithProviders(
+        containerOnlySchema,
+        module.inputs.providers,
+        providerConfigs,
+        actionType
+      );
+      updateInputs({
+        prompt_config: {
+          ...module.inputs.prompt_config,
+          container_schema: stitchedContainer,
+          provider_configs: providerConfigs,
+        },
+      });
+      setIsUxEditorOpen(false);
+      return;
+    }
+
+    if (uxEditMode === "provider" && uxProviderId) {
+      const extractedEditable = getAtPath(uxDraftSchema, uxEditablePath);
+      const extractedProviderSchema = asRecord(extractedEditable);
+      if (!extractedProviderSchema) {
+        setIsUxEditorOpen(false);
+        return;
+      }
+
+      const providerConfigs: Partial<Record<ProviderId, ProviderConfig>> = {
+        ...(module.inputs.prompt_config.provider_configs || {}),
+      };
+      const currentConfig =
+        providerConfigs[uxProviderId] || createDefaultProviderConfig(uxProviderId, actionType);
+      providerConfigs[uxProviderId] = {
+        ...currentConfig,
+        display_schema: extractedProviderSchema,
+      };
+
+      const baseContainerSchema =
+        module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
+      const stitchedContainer = stitchContainerWithProviders(
+        baseContainerSchema,
+        module.inputs.providers,
+        providerConfigs,
+        actionType
+      );
+
+      updateInputs({
+        prompt_config: {
+          ...module.inputs.prompt_config,
+          container_schema: stitchedContainer,
+          provider_configs: providerConfigs,
+        },
+      });
+      setIsUxEditorOpen(false);
+    }
+  };
+
   const handleActionTypeChange = (next: ActionType) => {
     const allowed = new Set(PROVIDERS_BY_ACTION[next]);
     const filteredProviders = module.inputs.providers.filter((p) => allowed.has(p));
     const nextProviders = filteredProviders.length > 0 ? filteredProviders : [PROVIDERS_BY_ACTION[next][0]];
-    const nextPromptMap = { ...(module.inputs.prompt_config.provider_prompts || {}) };
-    for (const key of Object.keys(nextPromptMap) as ProviderId[]) {
-      if (!nextProviders.includes(key)) {
-        delete nextPromptMap[key];
+    const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {};
+    const currentProviderConfigs = module.inputs.prompt_config.provider_configs || {};
+    for (const provider of nextProviders) {
+      const currentConfig = currentProviderConfigs[provider];
+      if (currentConfig) {
+        nextProviderConfigs[provider] = {
+          ...currentConfig,
+          display_schema:
+            currentConfig.display_schema ||
+            createDefaultProviderConfig(provider, next).display_schema,
+        };
+      } else {
+        nextProviderConfigs[provider] = createDefaultProviderConfig(provider, next);
       }
     }
+
+    const baseContainerSchema =
+      module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
+    const stitchedContainer = stitchContainerWithProviders(
+      baseContainerSchema,
+      nextProviders,
+      nextProviderConfigs,
+      next
+    );
 
     updateInputs({
       action_type: next,
       providers: nextProviders,
       prompt_config: {
         ...module.inputs.prompt_config,
-        provider_prompts: nextPromptMap,
+        container_schema: stitchedContainer,
+        provider_configs: nextProviderConfigs,
       },
     });
   };
@@ -204,19 +729,31 @@ function ExpandedView({
       nextProviders = [...module.inputs.providers, provider];
     }
 
-    const nextPromptMap = { ...(module.inputs.prompt_config.provider_prompts || {}) };
-    if (!has && !nextPromptMap[provider]) {
-      nextPromptMap[provider] = `Use ${SHARED_PROMPT_REF_TOKEN}.`;
+    const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {
+      ...(module.inputs.prompt_config.provider_configs || {}),
+    };
+    if (!has && !nextProviderConfigs[provider]) {
+      nextProviderConfigs[provider] = createDefaultProviderConfig(provider, actionType);
     }
-    if (has) {
-      delete nextPromptMap[provider];
+    if (has && nextProviderConfigs[provider]) {
+      delete nextProviderConfigs[provider];
     }
+
+    const baseContainerSchema =
+      module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
+    const stitchedContainer = stitchContainerWithProviders(
+      baseContainerSchema,
+      nextProviders,
+      nextProviderConfigs,
+      actionType
+    );
 
     updateInputs({
       providers: nextProviders,
       prompt_config: {
         ...module.inputs.prompt_config,
-        provider_prompts: nextPromptMap,
+        container_schema: stitchedContainer,
+        provider_configs: nextProviderConfigs,
       },
     });
   };
@@ -237,7 +774,7 @@ function ExpandedView({
       ...module.inputs.providers.map((provider) => ({
         key: `provider:${provider}`,
         label: `${PROVIDER_LABELS[provider]} Prompt`,
-        value: getPromptText(module.inputs.prompt_config.provider_prompts?.[provider]),
+        value: getProviderPrompt(module, provider),
         inputType: "textarea" as const,
         defaultValue: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
         description:
@@ -334,23 +871,49 @@ function ExpandedView({
           <div className="rounded-md border p-2 space-y-2">
             <div className="flex items-center justify-between">
               <Label className="text-xs">Prompt Configuration</Label>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-6 px-2 text-xs"
-                onClick={() => setIsPromptEditorOpen(true)}
-              >
-                Edit Prompts
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-xs"
+                  onClick={openContainerSchemaEditor}
+                >
+                  Edit Container UX
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-xs"
+                  onClick={() => setIsPromptEditorOpen(true)}
+                >
+                  Edit Prompts
+                </Button>
+              </div>
             </div>
             <div className="space-y-1 text-[11px] text-muted-foreground">
               <p>{module.inputs.prompt_config.system ? "System configured" : "No system prompt"}</p>
               <p>{module.inputs.prompt_config.user ? "User prompt configured" : "No user prompt"}</p>
               <p>
-                {Object.values(module.inputs.prompt_config.provider_prompts || {}).filter(
-                  (v) => getPromptText(v).trim().length > 0
+                {Object.values(module.inputs.prompt_config.provider_configs || {}).filter(
+                  (v) => getPromptText(v?.prompt).trim().length > 0
                 ).length} provider-specific prompt(s)
               </p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[11px] text-muted-foreground">Provider Display Schemas</Label>
+              <div className="flex flex-wrap gap-1">
+              {module.inputs.providers.map((provider) => (
+                <Button
+                  key={`ux:${provider}`}
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[11px]"
+                  onClick={() => openProviderSchemaEditor(provider)}
+                >
+                  Edit {PROVIDER_LABELS[provider]} UX
+                </Button>
+              ))}
+              </div>
             </div>
           </div>
 
@@ -381,29 +944,48 @@ function ExpandedView({
           });
         }}
         onStructuredSave={(values) => {
-          const nextProviderPrompts: Partial<Record<ProviderId, SystemMessageItem>> = {};
+          const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {};
 
-          const currentProviderPrompts =
-            module.inputs.prompt_config.provider_prompts || {};
+          const currentProviderConfigs =
+            module.inputs.prompt_config.provider_configs || {};
 
           for (const provider of module.inputs.providers) {
             const value = values[`provider:${provider}`];
-            const currentRaw = currentProviderPrompts[provider];
+            const currentConfig = currentProviderConfigs[provider];
+            const currentRaw = currentConfig?.prompt;
             const currentText = getPromptText(currentRaw);
-            if (typeof value !== "string" || value.trim().length === 0) {
-              continue;
-            }
+            const nextPromptValue = typeof value === "string" ? value : "";
+            const ensuredDisplaySchema =
+              currentConfig?.display_schema ||
+              createDefaultProviderConfig(provider, actionType).display_schema;
 
-            if (currentRaw && value === currentText) {
-              nextProviderPrompts[provider] = currentRaw;
+            if (currentRaw && nextPromptValue === currentText) {
+              nextProviderConfigs[provider] = {
+                ...(currentConfig || {}),
+                prompt: currentRaw,
+                display_schema: ensuredDisplaySchema,
+              };
             } else {
-              nextProviderPrompts[provider] = value;
+              nextProviderConfigs[provider] = {
+                ...(currentConfig || {}),
+                prompt: nextPromptValue,
+                display_schema: ensuredDisplaySchema,
+              };
             }
           }
 
           const currentSharedRaw = module.inputs.prompt_config.shared_prompt;
           const currentSharedText = getPromptText(currentSharedRaw);
           const nextSharedValue = values.shared_prompt || "";
+
+          const baseContainerSchema =
+            module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
+          const stitchedContainer = stitchContainerWithProviders(
+            baseContainerSchema,
+            module.inputs.providers,
+            nextProviderConfigs,
+            actionType
+          );
 
           updateInputs({
             prompt_config: {
@@ -412,11 +994,108 @@ function ExpandedView({
                 currentSharedRaw && nextSharedValue === currentSharedText
                   ? currentSharedRaw
                   : nextSharedValue,
-              provider_prompts: nextProviderPrompts,
+              container_schema: stitchedContainer,
+              provider_configs: nextProviderConfigs,
             },
           });
         }}
       />
+
+      <Dialog open={isUxEditorOpen} onOpenChange={setIsUxEditorOpen}>
+        <DialogContent size="full" className="h-[90vh] max-h-[90vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-2">
+            <DialogTitle>
+              {uxEditMode === "container"
+                ? "Edit Container Display Schema"
+                : `Edit ${uxProviderId ? PROVIDER_LABELS[uxProviderId] : "Provider"} Display Schema`}
+            </DialogTitle>
+            <DialogDescription>
+              {uxEditMode === "container"
+                ? "Edit container-level UX schema. Provider blocks are stitched from provider configs when saved."
+                : "Edit selected provider UX schema only. Container schema remains unchanged."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <UxSchemaEditor
+              displaySchema={uxDraftSchema}
+              dataSchema={uxDataSchema}
+              data={uxPreviewData}
+              onChange={(next) => {
+                setUxDraftSchema(next);
+                setHasEditedUxSchema(true);
+              }}
+              customPreview={
+                runtimePreview ? (
+                  <EmbeddedRuntimePreview
+                    request={runtimeRequest}
+                    busy={runtimePreview.busy || isPreviewRefreshing}
+                    error={runtimePreview.error}
+                    mockMode={runtimePreview.mockMode}
+                    scale={previewScale}
+                    getVirtualDb={runtimePreview.getVirtualDb}
+                    getVirtualRunId={runtimePreview.getVirtualRunId}
+                    getWorkflow={runtimePreview.getWorkflow}
+                    onVirtualDbUpdate={runtimePreview.onVirtualDbUpdate}
+                  />
+                ) : (
+                  <div className="p-3 text-xs text-muted-foreground">
+                    Runtime preview is unavailable for this editor context.
+                  </div>
+                )
+              }
+              previewControls={
+                onPreviewWithOverride ? (
+                  <>
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Checkbox
+                        checked={autoRefreshPreview}
+                        onCheckedChange={(checked) =>
+                          setAutoRefreshPreview(checked === true)
+                        }
+                      />
+                      Auto-refresh
+                    </label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-32"
+                      onClick={() => {
+                        void runRuntimePreview();
+                      }}
+                      disabled={isPreviewRefreshing}
+                    >
+                      {isPreviewRefreshing ? "Refreshing..." : "Refresh Preview"}
+                    </Button>
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      Zoom
+                      <select
+                        className="ui-control-compact h-8"
+                        value={String(previewScale)}
+                        onChange={(e) => setPreviewScale(Number(e.target.value))}
+                      >
+                        <option value="0.6">60%</option>
+                        <option value="0.7">70%</option>
+                        <option value="0.85">85%</option>
+                        <option value="1">100%</option>
+                      </select>
+                    </label>
+                  </>
+                ) : undefined
+              }
+              readonly_start={uxReadonlyStartPath}
+              readonly_end={uxReadonlyEndPath}
+            />
+          </div>
+
+          <DialogFooter className="px-6 py-4 border-t">
+            <Button variant="outline" onClick={() => setIsUxEditorOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveUxSchema}>Save UX Schema</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -429,6 +1108,8 @@ function MediaGenerateV2NodeComponent({ id, data }: NodeProps) {
     onExpandedChange,
     onViewState,
     onPreview,
+    onPreviewWithOverride,
+    runtimePreview,
   } = data as unknown as MediaGenerateV2NodeData;
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -452,6 +1133,8 @@ function MediaGenerateV2NodeComponent({ id, data }: NodeProps) {
           onCollapse={handleCollapse}
           onViewState={onViewState}
           onPreview={onPreview}
+          onPreviewWithOverride={onPreviewWithOverride}
+          runtimePreview={runtimePreview}
         />
       ) : (
         <CollapsedView

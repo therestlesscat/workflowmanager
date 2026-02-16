@@ -11,9 +11,6 @@
           "properties": {
             "prompt_config": {
               "resolver": "server"
-            },
-            "display_schema": {
-              "resolver": "server"
             }
           }
         },
@@ -37,7 +34,10 @@
               "shared_prompt": {
                 "resolver": "server"
               },
-              "provider_prompts": {
+              "container_schema": {
+                "resolver": "server"
+              },
+              "provider_configs": {
                 "resolver": "server"
               },
               "metadata": {
@@ -70,28 +70,52 @@
             "$ref": "prompts/cc_image_prompts_shared.txt",
             "type": "text"
           },
-          "provider_prompts": {
+          "container_schema": {
+            "$ref": "schemas/cc_image_prompts_display_schema.json",
+            "type": "json"
+          },
+          "provider_configs": {
             "midjourney": {
-              "$ref": "prompts/cc_image_prompts_provider_midjourney.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_image_prompts_provider_midjourney.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/midjourney_display_schema.json",
+                "type": "json"
+              }
             },
             "leonardo": {
-              "$ref": "prompts/cc_image_prompts_provider_leonardo.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_image_prompts_provider_leonardo.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/leonardo_display_schema.json",
+                "type": "json"
+              }
             },
             "openai": {
-              "$ref": "prompts/cc_image_prompts_provider_openai.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_image_prompts_provider_openai.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/openai_display_schema.json",
+                "type": "json"
+              }
             },
             "stable_diffusion": {
-              "$ref": "prompts/cc_image_prompts_provider_stable_diffusion.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_image_prompts_provider_stable_diffusion.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/stable_diffusion_display_schema.json",
+                "type": "json"
+              }
             }
           }
-        },
-        "display_schema": {
-          "$ref": "schemas/cc_image_prompts_display_schema.json",
-          "type": "json"
         },
         "title": "Generate and Select Images"
       },
@@ -128,7 +152,10 @@
                 "field": "selected_content_id",
                 "severity": "error",
                 "message": "Please select an image before continuing",
-                "validator": ["webui", "server"]
+                "validator": [
+                  "webui",
+                  "server"
+                ]
               }
             ]
           },

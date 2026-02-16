@@ -9,21 +9,37 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "prompt_config": { "resolver": "server" },
-            "display_schema": { "resolver": "server" }
+            "prompt_config": {
+              "resolver": "server"
+            }
           }
         },
         "action_type": "txt2audio",
-        "providers": ["elevenlabs"],
+        "providers": [
+          "elevenlabs"
+        ],
         "prompt_config": {
           "resolver_schema": {
             "type": "object",
             "properties": {
-              "system": { "resolver": "server" },
-              "user": { "resolver": "server" },
-              "shared_prompt": { "resolver": "server" },
-              "provider_prompts": { "resolver": "server" },
-              "metadata": { "resolver": "server" }
+              "system": {
+                "resolver": "server"
+              },
+              "user": {
+                "resolver": "server"
+              },
+              "shared_prompt": {
+                "resolver": "server"
+              },
+              "container_schema": {
+                "resolver": "server"
+              },
+              "provider_configs": {
+                "resolver": "server"
+              },
+              "metadata": {
+                "resolver": "server"
+              }
             }
           },
           "provider": "openai",
@@ -52,16 +68,22 @@
             "$ref": "prompts/music_dynamic_options_system.txt",
             "type": "text"
           },
-          "provider_prompts": {
+          "container_schema": {
+            "$ref": "schemas/cc_audio_generation_display_schema.json",
+            "type": "json"
+          },
+          "provider_configs": {
             "elevenlabs": {
-              "$ref": "prompts/music_prompts_provider_elevenlabs.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/music_prompts_provider_elevenlabs.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/elevenlabs_display_schema.json",
+                "type": "json"
+              }
             }
           }
-        },
-        "display_schema": {
-          "$ref": "schemas/cc_audio_generation_display_schema.json",
-          "type": "json"
         },
         "title": "Generate and Select Music"
       },
@@ -98,7 +120,10 @@
                 "field": "generations",
                 "severity": "warning",
                 "message": "You haven't generated any music yet. Continue without generating?",
-                "validator": ["webui", "server"]
+                "validator": [
+                  "webui",
+                  "server"
+                ]
               }
             ]
           },
@@ -125,7 +150,9 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "data": { "resolver": "server" }
+            "data": {
+              "resolver": "server"
+            }
           }
         },
         "data": {

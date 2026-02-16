@@ -26,7 +26,6 @@ class MediaGenerateV2Module(MediaGenerateModule):
             ModuleInput("action_type", "string", required=False, default="txt2img"),
             ModuleInput("providers", "array", required=True),
             ModuleInput("prompt_config", "object", required=True),
-            ModuleInput("display_schema", "object", required=False, default=None),
             ModuleInput("title", "string", required=False, default="Generate Media"),
             ModuleInput("source_image", "string", required=False, default=None),
         ]
@@ -49,15 +48,23 @@ class MediaGenerateV2Module(MediaGenerateModule):
         providers = self._normalize_providers(inputs.get("providers"))
         self._validate_provider_constraints(action_type, providers)
 
+        prompt_config = inputs.get("prompt_config")
+        if not isinstance(prompt_config, dict):
+            raise ValueError("prompt_config must be an object")
+        resolved_prompt_config = self._resolve_prompt_config(prompt_config, providers)
+
         generated_prompts = self._generate_prompts(
             inputs,
             providers,
             action_type,
             context,
+            resolved_prompt_config,
         )
-        display_schema = inputs.get("display_schema")
-        if not isinstance(display_schema, dict):
-            display_schema = self._build_default_display_schema(providers, action_type)
+        display_schema = self._stitch_display_schema(
+            resolved_prompt_config["container_schema"],
+            providers,
+            resolved_prompt_config["provider_display_schemas"],
+        )
 
         proxy_inputs = {
             "prompts": generated_prompts,
@@ -93,24 +100,23 @@ class MediaGenerateV2Module(MediaGenerateModule):
         providers: List[str],
         action_type: str,
         context,
+        resolved_prompt_config: Dict[str, Any],
     ) -> Dict[str, Any]:
         prompt_config = inputs.get("prompt_config")
         if not isinstance(prompt_config, dict):
             raise ValueError("prompt_config must be an object")
 
-        user_prompt = prompt_config.get("user")
-        if not isinstance(user_prompt, str) or not user_prompt.strip():
+        user_prompt = self._extract_prompt_text(prompt_config.get("user"))
+        if not user_prompt.strip():
             raise ValueError("prompt_config.user must be a non-empty string")
 
-        shared_prompt = prompt_config.get("shared_prompt") or ""
-        provider_prompts = prompt_config.get("provider_prompts")
-        if not isinstance(provider_prompts, dict):
-            provider_prompts = {}
+        shared_prompt = resolved_prompt_config["shared_prompt_text"]
+        provider_prompts = resolved_prompt_config["provider_prompt_texts"]
 
         non_empty_provider_prompts: List[Dict[str, str]] = []
         for provider in providers:
-            body = provider_prompts.get(provider)
-            if isinstance(body, str) and body.strip():
+            body = provider_prompts.get(provider, "")
+            if body.strip():
                 non_empty_provider_prompts.append({"provider": provider, "body": body})
 
         non_empty_providers = [item["provider"] for item in non_empty_provider_prompts]
@@ -180,6 +186,135 @@ class MediaGenerateV2Module(MediaGenerateModule):
         if not isinstance(prompts, dict):
             raise ValueError("V2 LLM response must include prompts object")
         return parsed
+
+    def _resolve_prompt_config(
+        self,
+        prompt_config: Dict[str, Any],
+        providers: List[str],
+    ) -> Dict[str, Any]:
+        container_schema = prompt_config.get("container_schema")
+        if not isinstance(container_schema, dict):
+            raise ValueError("prompt_config.container_schema must be an object")
+
+        provider_configs = prompt_config.get("provider_configs")
+        if not isinstance(provider_configs, dict):
+            raise ValueError("prompt_config.provider_configs must be an object")
+
+        config_keys = list(provider_configs.keys())
+        unknown_provider_keys = [key for key in config_keys if key not in providers]
+        if unknown_provider_keys:
+            raise ValueError(
+                "prompt_config.provider_configs contains providers not present in inputs.providers: "
+                + ", ".join(unknown_provider_keys)
+            )
+
+        missing_provider_keys = [provider for provider in providers if provider not in provider_configs]
+        if missing_provider_keys:
+            raise ValueError(
+                "prompt_config.provider_configs is missing selected providers: "
+                + ", ".join(missing_provider_keys)
+            )
+
+        resolved_provider_prompt_texts: Dict[str, str] = {}
+        resolved_provider_display_schemas: Dict[str, Dict[str, Any]] = {}
+
+        for provider in providers:
+            provider_config = provider_configs.get(provider)
+            if not isinstance(provider_config, dict):
+                raise ValueError(f"prompt_config.provider_configs.{provider} must be an object")
+
+            if "prompt" not in provider_config:
+                raise ValueError(f"prompt_config.provider_configs.{provider}.prompt is required")
+            if "display_schema" not in provider_config:
+                raise ValueError(
+                    f"prompt_config.provider_configs.{provider}.display_schema is required"
+                )
+
+            resolved_provider_prompt_texts[provider] = self._extract_prompt_text(
+                provider_config.get("prompt")
+            )
+
+            display_schema = provider_config.get("display_schema")
+            if not isinstance(display_schema, dict):
+                raise ValueError(
+                    f"prompt_config.provider_configs.{provider}.display_schema must be an object"
+                )
+            resolved_provider_display_schemas[provider] = self._extract_provider_display_schema(
+                provider,
+                display_schema,
+            )
+
+        return {
+            "container_schema": deepcopy(container_schema),
+            "shared_prompt_text": self._extract_prompt_text(prompt_config.get("shared_prompt")),
+            "provider_prompt_texts": resolved_provider_prompt_texts,
+            "provider_display_schemas": resolved_provider_display_schemas,
+        }
+
+    def _extract_prompt_text(self, value: Any) -> str:
+        if isinstance(value, str):
+            return value
+        if isinstance(value, dict):
+            content = value.get("content")
+            if isinstance(content, str):
+                return content
+            ref_value = value.get("$ref")
+            if isinstance(ref_value, str):
+                return ref_value
+        if value is None:
+            return ""
+        raise ValueError("Prompt content values must be string or text-like objects")
+
+    def _stitch_display_schema(
+        self,
+        container_schema: Dict[str, Any],
+        providers: List[str],
+        provider_display_schemas: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        stitched = deepcopy(container_schema)
+
+        properties = stitched.get("properties")
+        if not isinstance(properties, dict):
+            properties = {}
+            stitched["properties"] = properties
+
+        prompts_node = properties.get("prompts")
+        if not isinstance(prompts_node, dict):
+            prompts_node = {
+                "type": "object",
+                "_ux": {"display": "visible", "render_as": "tabs"},
+            }
+            properties["prompts"] = prompts_node
+
+        prompt_properties: Dict[str, Any] = {}
+        for provider in providers:
+            provider_schema = provider_display_schemas.get(provider)
+            if not isinstance(provider_schema, dict):
+                raise ValueError(f"Missing provider display schema for {provider}")
+            prompt_properties[provider] = deepcopy(provider_schema)
+
+        prompts_node["properties"] = prompt_properties
+        return stitched
+
+    def _extract_provider_display_schema(
+        self,
+        provider: str,
+        value: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        direct_provider = value.get(provider)
+        if isinstance(direct_provider, dict):
+            return deepcopy(direct_provider)
+
+        nested_provider = (
+            value.get("properties", {})
+            .get("prompts", {})
+            .get("properties", {})
+            .get(provider)
+        )
+        if isinstance(nested_provider, dict):
+            return deepcopy(nested_provider)
+
+        return deepcopy(value)
 
     def _build_prompt_output_schema(
         self,

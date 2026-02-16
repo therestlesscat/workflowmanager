@@ -1,0 +1,265 @@
+{
+  "stable_diffusion": {
+    "type": "object",
+    "_ux": {
+      "display": "visible",
+      "tab_label": "Stable Diffusion",
+      "render_as": "tab.media[input_schema,image_generation]",
+      "provider": "stable_diffusion",
+      "input_schema": {
+        "type": "object",
+        "_ux": {
+          "layout": "grid",
+          "layout_columns": 3,
+          "layout_columns_sm": 2
+        },
+        "properties": {
+          "prompt_type": {
+            "type": "string",
+            "title": "Prompt Style",
+            "enum": [
+              "tag",
+              "natural"
+            ],
+            "enum_labels": {
+              "tag": "Tag-based",
+              "natural": "Natural Language"
+            },
+            "default": "tag",
+            "_ux": {
+              "input_type": "select",
+              "enum_labels": {
+                "tag": "Tag-based",
+                "natural": "Natural Language"
+              }
+            },
+            "controls": {
+              "tag_prompt": {
+                "type": "visibility",
+                "visible_when": "tag"
+              },
+              "natural_prompt": {
+                "type": "visibility",
+                "visible_when": "natural"
+              }
+            }
+          },
+          "tag_prompt": {
+            "type": "string",
+            "title": "Tag Prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "tag_prompt"
+            }
+          },
+          "natural_prompt": {
+            "type": "string",
+            "title": "Natural Prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "natural_prompt"
+            }
+          },
+          "negative_prompt": {
+            "type": "string",
+            "title": "Negative Prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "negative_prompt"
+            }
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "value_key": "id",
+            "label_key": "name",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.categories"
+            },
+            "controls": {
+              "checkpoint": {
+                "type": "enum",
+                "enum_path": "models",
+                "value_key": "checkpoint_name",
+                "label_key": "model_name",
+                "default_index": 0,
+                "reset": true
+              }
+            }
+          },
+          "checkpoint": {
+            "type": "string",
+            "title": "Model",
+            "_ux": {
+              "input_type": "select"
+            },
+            "controls": {
+              "sampler_combo": {
+                "type": "enum",
+                "enum_path": "params.sampler_combo",
+                "value_key": "value",
+                "label_format": "{value.sampler} / {value.scheduler} ({value.steps} steps, CFG {value.cfg_scale}) (count: {count})",
+                "default_index": 0,
+                "reset": true
+              },
+              "resolution": {
+                "type": "enum",
+                "enum_path": "params.resolution",
+                "value_key": "value",
+                "label_format": "{value.text} (count: {count})",
+                "default_index": 0,
+                "reset": true
+              },
+              "vae": {
+                "type": "enum",
+                "enum_path": "params.vae",
+                "value_key": "value",
+                "default_index": 0,
+                "reset": true
+              },
+              "hires": {
+                "type": "enum",
+                "enum_path": "params.hires",
+                "value_key": "value",
+                "label_format": "{value.upscale}x - {value.upscaler} (denoise: {value.denoising}) (count: {count})",
+                "default_index": -1,
+                "reset": true
+              },
+              "adetailer": {
+                "type": "enum",
+                "enum_path": "params.adetailer",
+                "value_key": "value",
+                "label_format": "{value.model} (conf: {value.confidence}, denoise: {value.denoising_strength}) (count: {count})",
+                "default_index": 0,
+                "reset": true
+              }
+            }
+          },
+          "sampler_combo": {
+            "type": "string",
+            "title": "Sampler",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "resolution": {
+            "type": "string",
+            "title": "Resolution",
+            "_ux": {
+              "input_type": "select"
+            },
+            "alternative": {
+              "compose": {
+                "text": "{width}x{height}"
+              },
+              "layout": "inline",
+              "fields": [
+                {
+                  "key": "width",
+                  "type": "integer",
+                  "title": "W",
+                  "minimum": 64,
+                  "maximum": 2048,
+                  "step": 64,
+                  "default": 512,
+                  "_ux": {
+                    "input_type": "number"
+                  }
+                },
+                {
+                  "content": "x",
+                  "_ux": {
+                    "render_as": "text"
+                  }
+                },
+                {
+                  "key": "height",
+                  "type": "integer",
+                  "title": "H",
+                  "minimum": 64,
+                  "maximum": 2048,
+                  "step": 64,
+                  "default": 768,
+                  "_ux": {
+                    "input_type": "number"
+                  }
+                }
+              ]
+            }
+          },
+          "vae": {
+            "type": "string",
+            "title": "VAE",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "hires": {
+            "type": "string",
+            "title": "Hires Fix",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "adetailer": {
+            "type": "string",
+            "title": "ADetailer",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "batch_size": {
+            "type": "integer",
+            "title": "Images",
+            "enum": [
+              1,
+              2,
+              4,
+              8
+            ],
+            "default": 4,
+            "_ux": {
+              "input_type": "select"
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "tag_prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "natural_prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "negative_prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Style",
+          "highlight": true,
+          "highlight_color": "#9B59B6"
+        }
+      }
+    }
+  }
+}

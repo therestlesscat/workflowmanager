@@ -39,6 +39,13 @@ type TextRange = {
   endColumn: number;
 };
 
+type MonacoTextRange = {
+  startLineNumber: number;
+  startColumn: number;
+  endLineNumber: number;
+  endColumn: number;
+};
+
 const RENDER_AS_OPTIONS = [
   "card-stack",
   "grid",
@@ -112,8 +119,67 @@ function extractUxFromSchema(schema?: SchemaProperty): NodeUxConfig {
   };
 }
 
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function deepFreeze<T>(value: T): T {
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  Object.freeze(value);
+  for (const key of Object.keys(value as Record<string, unknown>)) {
+    const child = (value as Record<string, unknown>)[key];
+    if (child && typeof child === "object" && !Object.isFrozen(child)) {
+      deepFreeze(child);
+    }
+  }
+  return value;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+const MANAGED_UX_KEYS = new Set([
+  "render_as",
+  "display",
+  "display_format",
+  "nudges",
+  "selectable",
+  "highlight",
+  "display_label",
+  "display_order",
+]);
+
+function extractUnmanagedUxFromSchema(schema?: SchemaProperty): Record<string, unknown> {
+  const record = asRecord(schema);
+  const rawUx = asRecord(record?._ux);
+  if (!rawUx) return {};
+
+  const unmanaged: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(rawUx)) {
+    if (!MANAGED_UX_KEYS.has(key)) {
+      unmanaged[key] = deepClone(val);
+    }
+  }
+  return unmanaged;
+}
+
 function getSchemaType(schema?: SchemaProperty): DataSchemaNode["type"] {
-  return schema?.type || "object";
+  const record = asRecord(schema);
+  const typeValue = record?.type;
+  if (
+    typeValue === "object" ||
+    typeValue === "array" ||
+    typeValue === "string" ||
+    typeValue === "number" ||
+    typeValue === "boolean"
+  ) {
+    return typeValue;
+  }
+  return "object";
 }
 
 function buildConfiguredTree(
@@ -136,21 +202,36 @@ function buildConfiguredTree(
     path,
     schemaType,
     isLeaf: schemaType !== "object" && schemaType !== "array",
-    ux: extractUxFromSchema(displaySchema),
+    schema_exact: asRecord(displaySchema)
+      ? (deepFreeze(deepClone(displaySchema)) as Readonly<SchemaProperty>)
+      : undefined,
+    ux_managed: extractUxFromSchema(displaySchema),
+    ux_unmanaged: extractUnmanagedUxFromSchema(displaySchema),
     diffStatus,
   };
 
   const children: ConfiguredNode[] = [];
 
   if (schemaType === "object") {
-    const displayProps = displaySchema?.properties || {};
+    const displayProps = asRecord(asRecord(displaySchema)?.properties) || {};
     const displayAdditional = displaySchema?.additionalProperties;
     const dataProps = dataSchema?.type === "object" ? dataSchema.properties || {} : {};
 
     for (const [key, childDisplaySchema] of Object.entries(displayProps)) {
+      if (key.startsWith("_ux.")) {
+        continue;
+      }
+      if (!asRecord(childDisplaySchema)) {
+        continue;
+      }
       const childDataSchema = dataProps[key];
       children.push(
-        buildConfiguredTree(childDisplaySchema, childDataSchema, [...path, key], key)
+        buildConfiguredTree(
+          childDisplaySchema as SchemaProperty,
+          childDataSchema,
+          [...path, key],
+          key
+        )
       );
     }
 
@@ -194,7 +275,9 @@ function buildConfiguredTreeFromDataOnly(
     path,
     schemaType: dataSchema.type,
     isLeaf: dataSchema.type !== "object" && dataSchema.type !== "array",
-    ux: {},
+    schema_exact: undefined,
+    ux_managed: {},
+    ux_unmanaged: {},
     diffStatus: "addable",
   };
 
@@ -255,38 +338,58 @@ function updateNode(
 
 function shouldIncludeNode(node: ConfiguredNode): boolean {
   if (node.diffStatus !== "addable") return true;
-  if (hasAnyUx(node.ux)) return true;
+  if (hasAnyUx(node.ux_managed)) return true;
   return Boolean(node.children?.some((child) => shouldIncludeNode(child)));
 }
 
 function generateDisplaySchema(node: ConfiguredNode): SchemaProperty {
-  const schema: SchemaProperty = {
-    type: node.schemaType as SchemaProperty["type"],
-  };
+  const schemaSeed = asRecord(node.schema_exact);
+  const schema: SchemaProperty = schemaSeed
+    ? (deepClone(schemaSeed) as SchemaProperty)
+    : {
+        type: node.schemaType as SchemaProperty["type"],
+      };
 
-  const uxConfig: Record<string, unknown> = {};
-  if (node.ux.display !== undefined) {
-    uxConfig.display = normalizeDisplay(node.ux.display);
+  (schema as Record<string, unknown>).type = node.schemaType;
+
+  const uxConfig: Record<string, unknown> = {
+    ...deepClone(node.ux_unmanaged),
+  };
+  if (node.ux_managed.display !== undefined) {
+    uxConfig.display = normalizeDisplay(node.ux_managed.display);
   }
-  if (node.ux.render_as) uxConfig.render_as = node.ux.render_as;
-  if (node.ux.display_format) uxConfig.display_format = node.ux.display_format;
-  if (node.ux.display_label) uxConfig.display_label = node.ux.display_label;
-  if (node.ux.display_order !== undefined) uxConfig.display_order = node.ux.display_order;
-  if (node.ux.nudges && node.ux.nudges.length > 0) uxConfig.nudges = node.ux.nudges;
-  if (node.ux.selectable) uxConfig.selectable = true;
-  if (node.ux.highlight) uxConfig.highlight = true;
+  if (node.ux_managed.render_as) uxConfig.render_as = node.ux_managed.render_as;
+  if (node.ux_managed.display_format) uxConfig.display_format = node.ux_managed.display_format;
+  if (node.ux_managed.display_label) uxConfig.display_label = node.ux_managed.display_label;
+  if (node.ux_managed.display_order !== undefined) uxConfig.display_order = node.ux_managed.display_order;
+  if (node.ux_managed.nudges && node.ux_managed.nudges.length > 0) {
+    uxConfig.nudges = node.ux_managed.nudges;
+  }
+  if (node.ux_managed.selectable) uxConfig.selectable = true;
+  if (node.ux_managed.highlight) uxConfig.highlight = true;
 
   if (Object.keys(uxConfig).length > 0) {
     (schema as Record<string, unknown>)._ux = uxConfig;
+  } else {
+    delete (schema as Record<string, unknown>)._ux;
   }
 
   if (node.schemaType === "object" && node.children) {
-    schema.properties = {};
-    for (const child of node.children) {
-      if (shouldIncludeNode(child)) {
-        schema.properties[child.name] = generateDisplaySchema(child);
+    const existingProperties = asRecord((schema as Record<string, unknown>).properties) || {};
+    const nextProperties: Record<string, unknown> = {};
+
+    for (const [key, val] of Object.entries(existingProperties)) {
+      if (key.startsWith("_ux.") || !asRecord(val)) {
+        nextProperties[key] = val;
       }
     }
+
+    for (const child of node.children) {
+      if (shouldIncludeNode(child)) {
+        nextProperties[child.name] = generateDisplaySchema(child);
+      }
+    }
+    (schema as Record<string, unknown>).properties = nextProperties;
   } else if (node.schemaType === "array" && node.children?.[0]) {
     schema.items = generateDisplaySchema(node.children[0]);
   }
@@ -371,6 +474,77 @@ function findSelectedPathRange(text: string, selectedPath: string[]): TextRange 
   };
 }
 
+function pathsEqual(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function pathHasPrefix(path: string[], prefix: string[]): boolean {
+  if (prefix.length > path.length) return false;
+  for (let i = 0; i < prefix.length; i += 1) {
+    if (path[i] !== prefix[i]) return false;
+  }
+  return true;
+}
+
+function schemaPathToNodePath(path: string[]): string[] {
+  const out: string[] = [];
+  for (const token of path) {
+    if (token === "properties") continue;
+    if (token === "items") {
+      out.push("[items]");
+      continue;
+    }
+    out.push(token);
+  }
+  return out;
+}
+
+function nodePathToId(path: string[]): string {
+  return path.length === 0 ? "(root)" : path.join(".");
+}
+
+function compareLineCol(
+  aLine: number,
+  aCol: number,
+  bLine: number,
+  bCol: number
+): number {
+  if (aLine < bLine) return -1;
+  if (aLine > bLine) return 1;
+  if (aCol < bCol) return -1;
+  if (aCol > bCol) return 1;
+  return 0;
+}
+
+function overlapsRange(a: MonacoTextRange, b: MonacoTextRange): boolean {
+  const aStartsAfterBEnds = compareLineCol(
+    a.startLineNumber,
+    a.startColumn,
+    b.endLineNumber,
+    b.endColumn
+  ) >= 0;
+  const bStartsAfterAEnds = compareLineCol(
+    b.startLineNumber,
+    b.startColumn,
+    a.endLineNumber,
+    a.endColumn
+  ) >= 0;
+  return !(aStartsAfterBEnds || bStartsAfterAEnds);
+}
+
+function toMonacoRange(range: TextRange): MonacoTextRange {
+  return {
+    startLineNumber: range.startLine,
+    startColumn: range.startColumn,
+    endLineNumber: range.endLine,
+    endColumn: range.endColumn,
+  };
+}
+
 function DiffBadge({ status }: { status: NodeDiffStatus }) {
   if (status === "deleted") {
     return <Badge className="text-[10px] bg-red-500/15 text-red-600">deleted</Badge>;
@@ -390,6 +564,8 @@ export function UxSchemaEditor({
   className,
   customPreview,
   previewControls,
+  readonly_start,
+  readonly_end,
 }: UxSchemaEditorProps) {
   const monacoTheme = useMonacoTheme();
   const [levelColorMode, setLevelColorMode] = useState<LevelColorMode>("generated");
@@ -409,8 +585,12 @@ export function UxSchemaEditor({
   const monacoEditorRef = useRef<import("monaco-editor").editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<typeof import("monaco-editor") | null>(null);
   const decorationIdsRef = useRef<string[]>([]);
+  const readonlyDecorationIdsRef = useRef<string[]>([]);
   const lastCenteredPathRef = useRef<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressEditorChangeRef = useRef(false);
+  const lastValidEditorTextRef = useRef("");
+  const readonlyRangesRef = useRef<MonacoTextRange[]>([]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -427,11 +607,80 @@ export function UxSchemaEditor({
   const displaySchema = useMemo(() => generateDisplaySchema(configuredTree), [configuredTree]);
 
   const flatNodes = useMemo(() => flattenTree(configuredTree), [configuredTree]);
+  const readonlyNodeIds = useMemo(() => {
+    if (!readonly_start || !readonly_end) return new Set<string>();
+
+    const nodeStartPath = schemaPathToNodePath(readonly_start);
+    const nodeEndPath = schemaPathToNodePath(readonly_end);
+
+    if (pathsEqual(nodeStartPath, nodeEndPath)) {
+      return new Set(
+        flatNodes
+          .filter(({ node }) => pathHasPrefix(node.path, nodeStartPath))
+          .map(({ node }) => node.id)
+      );
+    }
+
+    const startId = nodePathToId(nodeStartPath);
+    const endId = nodePathToId(nodeEndPath);
+    const startIndex = flatNodes.findIndex(({ node }) => node.id === startId);
+    const endIndex = flatNodes.findIndex(({ node }) => node.id === endId);
+    if (startIndex < 0 || endIndex < 0) return new Set<string>();
+
+    const from = Math.min(startIndex, endIndex);
+    const to = Math.max(startIndex, endIndex);
+    return new Set(flatNodes.slice(from, to + 1).map(({ node }) => node.id));
+  }, [flatNodes, readonly_start, readonly_end]);
+
   const selected =
     flatNodes.find((x) => x.node.id === selectedNodeId) || flatNodes[0];
   const selectedNode = selected.node;
   const selectedDepth = selected.depth;
   const selectedColor = getSelectionColor(selectedDepth, levelColorMode);
+  const isSelectedReadonly = readonlyNodeIds.has(selectedNode.id);
+
+  const readonlyRanges = useMemo(() => {
+    if (!readonly_start || !readonly_end || !editorText.trim()) return [] as MonacoTextRange[];
+    const startRange = findSelectedPathRange(editorText, readonly_start);
+    const endRange = findSelectedPathRange(editorText, readonly_end);
+    if (!startRange || !endRange) return [] as MonacoTextRange[];
+
+    if (pathsEqual(readonly_start, readonly_end)) {
+      return [toMonacoRange(startRange)];
+    }
+
+    const startsBefore =
+      compareLineCol(
+        startRange.startLine,
+        startRange.startColumn,
+        endRange.startLine,
+        endRange.startColumn
+      ) <= 0;
+
+    if (startsBefore) {
+      return [
+        {
+          startLineNumber: startRange.startLine,
+          startColumn: startRange.startColumn,
+          endLineNumber: endRange.endLine,
+          endColumn: endRange.endColumn,
+        },
+      ];
+    }
+
+    return [
+      {
+        startLineNumber: endRange.startLine,
+        startColumn: endRange.startColumn,
+        endLineNumber: startRange.endLine,
+        endColumn: startRange.endColumn,
+      },
+    ];
+  }, [editorText, readonly_start, readonly_end]);
+
+  useEffect(() => {
+    readonlyRangesRef.current = readonlyRanges;
+  }, [readonlyRanges]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -445,6 +694,7 @@ export function UxSchemaEditor({
   useEffect(() => {
     if (!isEditorFocused) {
       setEditorText(JSON.stringify(displaySchema, null, 2));
+      lastValidEditorTextRef.current = JSON.stringify(displaySchema, null, 2);
       setEditorError(null);
     }
   }, [displaySchema, isEditorFocused]);
@@ -502,11 +752,37 @@ export function UxSchemaEditor({
     }
   }, [selectedNode.path, editorText, selectedColor]);
 
+  useEffect(() => {
+    const editor = monacoEditorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+
+    readonlyDecorationIdsRef.current = editor.deltaDecorations(
+      readonlyDecorationIdsRef.current,
+      readonlyRanges.map((range) => ({
+        range: new monaco.Range(
+          range.startLineNumber,
+          range.startColumn,
+          range.endLineNumber,
+          range.endColumn
+        ),
+        options: {
+          className: "ux-poc-json-readonly",
+          minimap: { color: "#ef4444", position: 1 },
+          overviewRuler: { color: "#ef4444", position: 2 },
+        },
+      }))
+    );
+  }, [readonlyRanges]);
+
   const updateSelectedUx = useCallback(
     (patch: Partial<NodeUxConfig>) => {
+      if (isSelectedReadonly) {
+        return;
+      }
       setConfiguredTree((prev) =>
         updateNode(prev, selectedNode.id, (node) => {
-          const nextUx = { ...node.ux, ...patch };
+          const nextUx = { ...node.ux_managed, ...patch };
           Object.keys(nextUx).forEach((k) => {
             const key = k as keyof NodeUxConfig;
             const val = nextUx[key];
@@ -521,45 +797,49 @@ export function UxSchemaEditor({
 
           return {
             ...node,
-            ux: nextUx,
+            ux_managed: nextUx,
             diffStatus: node.diffStatus === "addable" && hasAnyUx(nextUx) ? "normal" : node.diffStatus,
           };
         })
       );
       setIsDirty(true);
     },
-    [selectedNode.id]
+    [selectedNode.id, isSelectedReadonly]
   );
 
   const clearUxKey = useCallback(
     (key: keyof NodeUxConfig) => {
+      if (isSelectedReadonly) {
+        return;
+      }
       setConfiguredTree((prev) =>
         updateNode(prev, selectedNode.id, (node) => {
-          const ux = { ...node.ux };
+          const ux = { ...node.ux_managed };
           delete ux[key];
-          return { ...node, ux };
+          return { ...node, ux_managed: ux };
         })
       );
       setIsDirty(true);
     },
-    [selectedNode.id]
+    [selectedNode.id, isSelectedReadonly]
   );
 
   const toggleNudge = useCallback(
     (nudge: string) => {
-      const current = selectedNode.ux.nudges || [];
+      const current = selectedNode.ux_managed.nudges || [];
       if (current.includes(nudge)) {
-        updateSelectedUx({ nudges: current.filter((x) => x !== nudge) });
+        updateSelectedUx({ nudges: current.filter((x: string) => x !== nudge) });
       } else {
         updateSelectedUx({ nudges: [...current, nudge] });
       }
     },
-    [selectedNode.ux.nudges, updateSelectedUx]
+    [selectedNode.ux_managed.nudges, updateSelectedUx]
   );
 
   const handleEditorChange = useCallback(
     (value: string | undefined) => {
       if (value === undefined) return;
+      if (suppressEditorChangeRef.current) return;
       setEditorText(value);
       if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -567,6 +847,7 @@ export function UxSchemaEditor({
         try {
           const parsed = JSON.parse(value) as SchemaProperty;
           setConfiguredTree(buildConfiguredTree(parsed, dataSchema));
+          lastValidEditorTextRef.current = value;
           setEditorError(null);
           setIsDirty(true);
         } catch (e) {
@@ -630,16 +911,19 @@ export function UxSchemaEditor({
                   <span className="font-medium">{node.name}</span>
                   <span className="text-muted-foreground">[{node.schemaType}]</span>
                   <DiffBadge status={node.diffStatus} />
-                  {node.ux.render_as ? <Badge variant="outline" className="text-[10px]">{node.ux.render_as}</Badge> : null}
-                  {node.ux.display !== undefined ? <Badge variant="outline" className="text-[10px]">display={String(node.ux.display)}</Badge> : null}
-                  {node.ux.display_label ? <Badge variant="outline" className="text-[10px]">display_label={node.ux.display_label}</Badge> : null}
-                  {node.ux.display_format ? <Badge variant="outline" className="text-[10px]">display_format={node.ux.display_format}</Badge> : null}
-                  {node.ux.display_order !== undefined ? <Badge variant="outline" className="text-[10px]">display_order={node.ux.display_order}</Badge> : null}
-                  {node.ux.nudges?.map((n) => (
+                  {readonlyNodeIds.has(node.id) ? (
+                    <Badge className="text-[10px] bg-amber-500/15 text-amber-700">readonly</Badge>
+                  ) : null}
+                  {node.ux_managed.render_as ? <Badge variant="outline" className="text-[10px]">{node.ux_managed.render_as}</Badge> : null}
+                  {node.ux_managed.display !== undefined ? <Badge variant="outline" className="text-[10px]">display={String(node.ux_managed.display)}</Badge> : null}
+                  {node.ux_managed.display_label ? <Badge variant="outline" className="text-[10px]">display_label={node.ux_managed.display_label}</Badge> : null}
+                  {node.ux_managed.display_format ? <Badge variant="outline" className="text-[10px]">display_format={node.ux_managed.display_format}</Badge> : null}
+                  {node.ux_managed.display_order !== undefined ? <Badge variant="outline" className="text-[10px]">display_order={node.ux_managed.display_order}</Badge> : null}
+                  {node.ux_managed.nudges?.map((n: string) => (
                     <Badge key={`${node.id}-${n}`} variant="outline" className="text-[10px]">{n}</Badge>
                   ))}
-                  {node.ux.selectable ? <Badge variant="outline" className="text-[10px]">selectable</Badge> : null}
-                  {node.ux.highlight ? <Badge variant="outline" className="text-[10px]">highlight</Badge> : null}
+                  {node.ux_managed.selectable ? <Badge variant="outline" className="text-[10px]">selectable</Badge> : null}
+                  {node.ux_managed.highlight ? <Badge variant="outline" className="text-[10px]">highlight</Badge> : null}
                 </button>
               );
             })}
@@ -663,6 +947,11 @@ export function UxSchemaEditor({
               >
                 Linked Selection
               </Badge>
+              {isSelectedReadonly ? (
+                <Badge className="text-[10px] bg-amber-500/15 text-amber-700">
+                  Readonly Node
+                </Badge>
+              ) : null}
             </div>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
@@ -683,7 +972,8 @@ export function UxSchemaEditor({
                 <span>Display</span>
                 <select
                   className="ui-control-compact w-full"
-                  value={selectedNode.ux.display === undefined ? "" : String(selectedNode.ux.display)}
+                  value={selectedNode.ux_managed.display === undefined ? "" : String(selectedNode.ux_managed.display)}
+                  disabled={isSelectedReadonly}
                   onChange={(e) =>
                     updateSelectedUx({
                       display: (e.target.value || undefined) as DisplayMode | undefined,
@@ -701,7 +991,8 @@ export function UxSchemaEditor({
                 <span>render_as</span>
                 <select
                   className="ui-control-compact w-full"
-                  value={selectedNode.ux.render_as || ""}
+                  value={selectedNode.ux_managed.render_as || ""}
+                  disabled={isSelectedReadonly}
                   onChange={(e) => updateSelectedUx({ render_as: e.target.value || undefined })}
                 >
                   <option value="">(unset)</option>
@@ -717,7 +1008,8 @@ export function UxSchemaEditor({
                 <span>display_label</span>
                 <input
                   className="ui-control-compact w-full"
-                  value={selectedNode.ux.display_label || ""}
+                  value={selectedNode.ux_managed.display_label || ""}
+                  disabled={isSelectedReadonly}
                   onChange={(e) => updateSelectedUx({ display_label: e.target.value || undefined })}
                 />
               </label>
@@ -726,7 +1018,8 @@ export function UxSchemaEditor({
                 <input
                   type="number"
                   className="ui-control-compact w-full"
-                  value={selectedNode.ux.display_order ?? ""}
+                  value={selectedNode.ux_managed.display_order ?? ""}
+                  disabled={isSelectedReadonly}
                   onChange={(e) => {
                     const v = e.target.value;
                     updateSelectedUx({ display_order: v === "" ? undefined : Number(v) });
@@ -739,7 +1032,8 @@ export function UxSchemaEditor({
               <span>display_format</span>
               <input
                 className="ui-control-compact w-full"
-                value={selectedNode.ux.display_format || ""}
+                value={selectedNode.ux_managed.display_format || ""}
+                disabled={isSelectedReadonly}
                 onChange={(e) => updateSelectedUx({ display_format: e.target.value || undefined })}
               />
             </label>
@@ -748,7 +1042,7 @@ export function UxSchemaEditor({
               <span>Nudges</span>
               <div className="flex flex-wrap gap-1">
                 {NUDGE_OPTIONS.map((nudge) => {
-                  const active = (selectedNode.ux.nudges || []).includes(nudge);
+                  const active = (selectedNode.ux_managed.nudges || []).includes(nudge);
                   return (
                     <button
                       key={nudge}
@@ -758,6 +1052,7 @@ export function UxSchemaEditor({
                         "ui-focus-ring",
                         active ? "bg-primary/15 border-primary" : "bg-card",
                       ].join(" ")}
+                      disabled={isSelectedReadonly}
                       onClick={() => toggleNudge(nudge)}
                     >
                       {nudge}
@@ -771,7 +1066,8 @@ export function UxSchemaEditor({
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={selectedNode.ux.selectable === true}
+                  checked={selectedNode.ux_managed.selectable === true}
+                  disabled={isSelectedReadonly}
                   onChange={(e) => updateSelectedUx({ selectable: e.target.checked || undefined })}
                 />
                 selectable
@@ -779,7 +1075,8 @@ export function UxSchemaEditor({
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={selectedNode.ux.highlight === true}
+                  checked={selectedNode.ux_managed.highlight === true}
+                  disabled={isSelectedReadonly}
                   onChange={(e) => updateSelectedUx({ highlight: e.target.checked || undefined })}
                 />
                 highlight
@@ -787,8 +1084,8 @@ export function UxSchemaEditor({
             </div>
 
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => clearUxKey("render_as")}>Clear render_as</Button>
-              <Button size="sm" variant="outline" onClick={() => clearUxKey("display")}>Clear display</Button>
+              <Button size="sm" variant="outline" onClick={() => clearUxKey("render_as")} disabled={isSelectedReadonly}>Clear render_as</Button>
+              <Button size="sm" variant="outline" onClick={() => clearUxKey("display")} disabled={isSelectedReadonly}>Clear display</Button>
             </div>
           </CardContent>
         </Card>
@@ -811,6 +1108,12 @@ export function UxSchemaEditor({
             ) : null}
           </CardHeader>
           <CardContent className="h-[calc(100%-3.5rem)] p-0">
+            <style>{`
+              .ux-poc-json-readonly {
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.35);
+              }
+            `}</style>
             <Editor
               height="100%"
               defaultLanguage="json"
@@ -821,6 +1124,25 @@ export function UxSchemaEditor({
                 monacoRef.current = monaco;
                 editor.onDidFocusEditorText(() => setIsEditorFocused(true));
                 editor.onDidBlurEditorText(() => setIsEditorFocused(false));
+                editor.onDidChangeModelContent((event) => {
+                  if (suppressEditorChangeRef.current || readonlyRangesRef.current.length === 0) {
+                    return;
+                  }
+
+                  const touchedReadonly = event.changes.some((change) =>
+                    readonlyRangesRef.current.some((readonlyRange) =>
+                      overlapsRange(change.range, readonlyRange)
+                    )
+                  );
+
+                  if (!touchedReadonly) return;
+
+                  suppressEditorChangeRef.current = true;
+                  editor.setValue(lastValidEditorTextRef.current);
+                  suppressEditorChangeRef.current = false;
+                  setEditorText(lastValidEditorTextRef.current);
+                  setEditorError("Readonly section cannot be edited");
+                });
               }}
               options={{
                 readOnly: false,

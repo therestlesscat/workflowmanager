@@ -1,4 +1,9 @@
 import type { AIConfig, InputContent, SystemMessageItem } from "@/modules/api/llm";
+import containerSchemaTemplate from "./single-prompt/container_schema.json";
+import midjourneyProviderTemplate from "./single-prompt/providers/midjourney.json";
+import leonardoProviderTemplate from "./single-prompt/providers/leonardo.json";
+import openaiProviderTemplate from "./single-prompt/providers/openai.json";
+import stableDiffusionProviderTemplate from "./single-prompt/providers/stable_diffusion.json";
 
 export type ActionType = "txt2img" | "img2vid" | "txt2audio";
 
@@ -31,13 +36,19 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
 
 export const SHARED_PROMPT_REF_TOKEN = "{{shared_prompt_ref}}";
 
+export type ProviderConfig = {
+  prompt?: SystemMessageItem;
+  display_schema?: Record<string, unknown>;
+};
+
 export type PromptConfig = {
   provider?: string;
   model?: string;
   system?: string | SystemMessageItem[];
   user?: InputContent;
   shared_prompt?: SystemMessageItem;
-  provider_prompts?: Partial<Record<ProviderId, SystemMessageItem>>;
+  container_schema?: Record<string, unknown>;
+  provider_configs?: Partial<Record<ProviderId, ProviderConfig>>;
   ai_config?: AIConfig;
   metadata?: Record<string, unknown>;
 };
@@ -46,7 +57,6 @@ export type MediaGenerateV2Inputs = {
   action_type: ActionType;
   providers: ProviderId[];
   prompt_config: PromptConfig;
-  display_schema?: Record<string, unknown>;
   title?: string;
   source_image?: string;
 };
@@ -76,4 +86,125 @@ export function isMediaGenerateV2Module(
     "module_id" in module &&
     (module as { module_id: string }).module_id === "media.generateV2"
   );
+}
+
+const PROVIDER_DISPLAY_SCHEMA_TEMPLATES: Partial<
+  Record<ProviderId, Record<string, unknown>>
+> = {
+  midjourney: midjourneyProviderTemplate as Record<string, unknown>,
+  leonardo: leonardoProviderTemplate as Record<string, unknown>,
+  openai: openaiProviderTemplate as Record<string, unknown>,
+  stable_diffusion: stableDiffusionProviderTemplate as Record<string, unknown>,
+};
+
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function getDefaultRenderAs(actionType: ActionType): string {
+  if (actionType === "img2vid") {
+    return "tab.media[input_schema,video_generation]";
+  }
+  if (actionType === "txt2audio") {
+    return "tab.media[input_schema,audio_generation]";
+  }
+  return "tab.media[input_schema,image_generation]";
+}
+
+export function createDefaultContainerSchema(): Record<string, unknown> {
+  return deepClone(containerSchemaTemplate as Record<string, unknown>);
+}
+
+export function createDefaultProviderDisplaySchema(
+  provider: ProviderId,
+  actionType: ActionType
+): Record<string, unknown> {
+  const template = PROVIDER_DISPLAY_SCHEMA_TEMPLATES[provider];
+  const providerNode =
+    template && typeof template[provider] === "object" && template[provider] !== null
+      ? deepClone(template[provider] as Record<string, unknown>)
+      : {
+          type: "object",
+          _ux: {
+            display: "visible",
+            tab_label: PROVIDER_LABELS[provider],
+            provider,
+            input_schema: {
+              type: "object",
+              properties: {
+                _text: {
+                  type: "string",
+                  title: "Prompt",
+                  destination_field: "prompt",
+                  _ux: {
+                    input_type: "textarea",
+                    col_span: "full",
+                    rows: 4,
+                    source_field: "prompt",
+                  },
+                },
+              },
+            },
+          },
+          properties: {
+            prompt: {
+              type: "string",
+              _ux: { display: false },
+            },
+          },
+        };
+
+  const ux =
+    typeof providerNode._ux === "object" && providerNode._ux !== null
+      ? (providerNode._ux as Record<string, unknown>)
+      : {};
+
+  providerNode._ux = {
+    ...ux,
+    tab_label: PROVIDER_LABELS[provider],
+    provider,
+    render_as: getDefaultRenderAs(actionType),
+  };
+
+  return providerNode;
+}
+
+export function createDefaultProviderConfig(
+  provider: ProviderId,
+  actionType: ActionType
+): ProviderConfig {
+  return {
+    prompt: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+    display_schema: createDefaultProviderDisplaySchema(provider, actionType),
+  };
+}
+
+export function stitchContainerWithProviders(
+  containerSchema: Record<string, unknown>,
+  providers: ProviderId[],
+  providerConfigs: Partial<Record<ProviderId, ProviderConfig>>,
+  actionType: ActionType
+): Record<string, unknown> {
+  const next = deepClone(containerSchema);
+  const rootProps =
+    typeof next.properties === "object" && next.properties !== null
+      ? (next.properties as Record<string, unknown>)
+      : {};
+  const promptsNode =
+    typeof rootProps.prompts === "object" && rootProps.prompts !== null
+      ? (rootProps.prompts as Record<string, unknown>)
+      : { type: "object", _ux: { display: "visible", render_as: "tabs" } };
+
+  const stitchedPromptProps: Record<string, unknown> = {};
+  for (const provider of providers) {
+    stitchedPromptProps[provider] =
+      providerConfigs[provider]?.display_schema ||
+      createDefaultProviderDisplaySchema(provider, actionType);
+  }
+
+  promptsNode.properties = stitchedPromptProps;
+  rootProps.prompts = promptsNode;
+  next.properties = rootProps;
+
+  return next;
 }

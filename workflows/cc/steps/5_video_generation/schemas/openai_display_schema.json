@@ -1,0 +1,134 @@
+{
+  "openai": {
+    "type": "object",
+    "_ux": {
+      "display": "visible",
+      "tab_label": "Sora 2",
+      "render_as": "tab.media[input_schema,video_generation]",
+      "provider": "openai",
+      "input_schema": {
+        "type": "object",
+        "_ux": {
+          "layout": "grid",
+          "layout_columns": 3,
+          "layout_columns_sm": 2
+        },
+        "properties": {
+          "_text": {
+            "type": "string",
+            "title": "Prompt",
+            "destination_field": "prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "prompt"
+            }
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "enum": [
+              {
+                "key": "sora-2",
+                "label": "Sora 2 (Fast)",
+                "qualities": [
+                  {
+                    "key": "720p",
+                    "label": "720p ($0.10/sec)"
+                  }
+                ]
+              },
+              {
+                "key": "sora-2-pro",
+                "label": "Sora 2 Pro (Quality)",
+                "qualities": [
+                  {
+                    "key": "720p",
+                    "label": "720p ($0.30/sec)"
+                  },
+                  {
+                    "key": "HD",
+                    "label": "HD ($0.50/sec)"
+                  }
+                ]
+              }
+            ],
+            "value_key": "key",
+            "label_key": "label",
+            "default": "sora-2",
+            "_ux": {
+              "input_type": "select"
+            },
+            "controls": {
+              "quality": {
+                "type": "enum",
+                "enum_path": "qualities",
+                "value_key": "key",
+                "label_key": "label",
+                "default_index": 0,
+                "reset": true
+              }
+            }
+          },
+          "quality": {
+            "type": "string",
+            "title": "Quality",
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "duration": {
+            "type": "string",
+            "title": "Duration",
+            "enum": [
+              "4",
+              "8",
+              "12"
+            ],
+            "default": "4",
+            "enum_labels": {
+              "4": "4 sec",
+              "8": "8 sec",
+              "12": "12 sec"
+            },
+            "_ux": {
+              "input_type": "select"
+            }
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "title": "Aspect Ratio",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1"
+            ],
+            "default": "9:16",
+            "enum_labels": {
+              "16:9": "16:9 (Landscape)",
+              "9:16": "9:16 (Portrait)",
+              "1:1": "1:1 (Square)"
+            },
+            "_ux": {
+              "input_type": "select"
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "_ux.display": false
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux.display": true,
+        "_ux.display_label": "Style",
+        "_ux.highlight": true,
+        "_ux.highlight_color": "#4ECDC4"
+      }
+    }
+  }
+}

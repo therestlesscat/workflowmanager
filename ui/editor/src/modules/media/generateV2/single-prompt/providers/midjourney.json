@@ -1,0 +1,115 @@
+{
+  "midjourney": {
+    "type": "object",
+    "_ux": {
+      "display": "visible",
+      "tab_label": "Midjourney",
+      "render_as": "tab.media[input_schema,image_generation]",
+      "provider": "midjourney",
+      "input_schema": {
+        "type": "object",
+        "_ux": {
+          "layout": "grid",
+          "layout_columns": 3,
+          "layout_columns_sm": 2
+        },
+        "properties": {
+          "_text": {
+            "type": "string",
+            "title": "Prompt",
+            "destination_field": "prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "prompt"
+            }
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "title": "Aspect Ratio",
+            "default": "9:16",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.aspect_ratio"
+            }
+          },
+          "speed": {
+            "type": "string",
+            "title": "Speed",
+            "default": "fast",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.speed"
+            }
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "7",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.versions"
+            }
+          },
+          "stylization": {
+            "type": "integer",
+            "title": "Stylization",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 100,
+            "step": 10,
+            "_ux": {
+              "input_type": "slider"
+            }
+          },
+          "weirdness": {
+            "type": "integer",
+            "title": "Weirdness",
+            "minimum": 0,
+            "maximum": 3000,
+            "default": 0,
+            "step": 50,
+            "_ux": {
+              "input_type": "slider"
+            }
+          },
+          "variety": {
+            "type": "integer",
+            "title": "Variety",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 0,
+            "step": 5,
+            "_ux": {
+              "input_type": "slider"
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Style",
+          "highlight": true,
+          "highlight_color": "#7B68EE"
+        }
+      }
+    }
+  }
+}

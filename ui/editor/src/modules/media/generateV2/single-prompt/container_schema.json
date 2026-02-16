@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "_ux.display": "passthrough",
+  "properties": {
+    "_ux.display": "passthrough",
+    "scene_title": {
+      "type": "string",
+      "_ux.display": false
+    },
+    "key_moment": {
+      "type": "string",
+      "_ux.display": false
+    },
+    "prompts": {
+      "type": "object",
+      "_ux": {
+        "display": "visible",
+        "render_as": "tabs"
+      }
+    }
+  }
+}

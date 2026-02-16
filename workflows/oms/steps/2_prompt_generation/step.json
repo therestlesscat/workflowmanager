@@ -9,8 +9,9 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "prompt_config": { "resolver": "server" },
-            "display_schema": { "resolver": "server" }
+            "prompt_config": {
+              "resolver": "server"
+            }
           }
         },
         "action_type": "txt2img",
@@ -24,11 +25,24 @@
           "resolver_schema": {
             "type": "object",
             "properties": {
-              "system": { "resolver": "server" },
-              "user": { "resolver": "server" },
-              "shared_prompt": { "resolver": "server" },
-              "provider_prompts": { "resolver": "server" },
-              "metadata": { "resolver": "server" }
+              "system": {
+                "resolver": "server"
+              },
+              "user": {
+                "resolver": "server"
+              },
+              "shared_prompt": {
+                "resolver": "server"
+              },
+              "container_schema": {
+                "resolver": "server"
+              },
+              "provider_configs": {
+                "resolver": "server"
+              },
+              "metadata": {
+                "resolver": "server"
+              }
             }
           },
           "provider": "openai",
@@ -57,28 +71,52 @@
             "$ref": "prompts/_shared_instructions.txt",
             "type": "text"
           },
-          "provider_prompts": {
+          "container_schema": {
+            "$ref": "schemas/cc_image_prompts_display_schema.json",
+            "type": "json"
+          },
+          "provider_configs": {
             "midjourney": {
-              "$ref": "prompts/midjourney_instructions.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/midjourney_instructions.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/midjourney_display_schema.json",
+                "type": "json"
+              }
             },
             "leonardo": {
-              "$ref": "prompts/leonardo_instructions.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/leonardo_instructions.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/leonardo_display_schema.json",
+                "type": "json"
+              }
             },
             "openai": {
-              "$ref": "prompts/sora_instructions.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/sora_instructions.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/openai_display_schema.json",
+                "type": "json"
+              }
             },
             "stable_diffusion": {
-              "$ref": "prompts/stable_diffusion_instructions.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/stable_diffusion_instructions.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/stable_diffusion_display_schema.json",
+                "type": "json"
+              }
             }
           }
-        },
-        "display_schema": {
-          "$ref": "schemas/cc_image_prompts_display_schema.json",
-          "type": "json"
         },
         "title": "Generate and Select Images"
       },
@@ -115,7 +153,10 @@
                 "field": "selected_content_id",
                 "severity": "error",
                 "message": "Please select an image before continuing",
-                "validator": ["webui", "server"]
+                "validator": [
+                  "webui",
+                  "server"
+                ]
               }
             ]
           },
@@ -158,7 +199,9 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "data": { "resolver": "server" }
+            "data": {
+              "resolver": "server"
+            }
           }
         },
         "data": "{{ state.image_prompts }}",

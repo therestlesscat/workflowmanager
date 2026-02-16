@@ -1,0 +1,115 @@
+{
+  "openai": {
+    "type": "object",
+    "_ux": {
+      "display": "visible",
+      "tab_label": "OpenAI",
+      "render_as": "tab.media[input_schema,image_generation]",
+      "provider": "openai",
+      "input_schema": {
+        "type": "object",
+        "_ux": {
+          "layout": "grid",
+          "layout_columns": 3,
+          "layout_columns_sm": 2
+        },
+        "properties": {
+          "_text": {
+            "type": "string",
+            "title": "Prompt",
+            "destination_field": "prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "prompt"
+            }
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "gpt-image-1-mini",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.models"
+            }
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "title": "Size",
+            "default": "2:3",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.aspect_ratio"
+            }
+          },
+          "quality": {
+            "type": "string",
+            "title": "Quality",
+            "default": "medium",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.quality"
+            }
+          },
+          "num_images": {
+            "type": "string",
+            "title": "Images",
+            "default": "4",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.num_images"
+            }
+          },
+          "background": {
+            "type": "string",
+            "title": "Background",
+            "default": "auto",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.background"
+            }
+          },
+          "output_format": {
+            "type": "string",
+            "title": "Format",
+            "default": "png",
+            "value_key": "key",
+            "label_key": "label",
+            "_ux": {
+              "input_type": "select",
+              "enum_source": "_provider_metadata.output_format"
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "camera_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Camera",
+          "highlight": true,
+          "highlight_color": "#4ECDC4"
+        }
+      }
+    }
+  }
+}

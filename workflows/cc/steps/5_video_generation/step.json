@@ -9,7 +9,9 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "data": { "resolver": "server" }
+            "data": {
+              "resolver": "server"
+            }
           }
         },
         "data": {
@@ -35,22 +37,41 @@
         "resolver_schema": {
           "type": "object",
           "properties": {
-            "prompt_config": { "resolver": "server" },
-            "display_schema": { "resolver": "server" },
-            "source_image": { "resolver": "server" }
+            "prompt_config": {
+              "resolver": "server"
+            },
+            "source_image": {
+              "resolver": "server"
+            }
           }
         },
         "action_type": "img2vid",
-        "providers": ["leonardo", "openai"],
+        "providers": [
+          "leonardo",
+          "openai"
+        ],
         "prompt_config": {
           "resolver_schema": {
             "type": "object",
             "properties": {
-              "system": { "resolver": "server" },
-              "user": { "resolver": "server" },
-              "shared_prompt": { "resolver": "server" },
-              "provider_prompts": { "resolver": "server" },
-              "metadata": { "resolver": "server" }
+              "system": {
+                "resolver": "server"
+              },
+              "user": {
+                "resolver": "server"
+              },
+              "shared_prompt": {
+                "resolver": "server"
+              },
+              "container_schema": {
+                "resolver": "server"
+              },
+              "provider_configs": {
+                "resolver": "server"
+              },
+              "metadata": {
+                "resolver": "server"
+              }
             }
           },
           "provider": "openai",
@@ -78,20 +99,32 @@
             "$ref": "prompts/cc_video_prompts_shared.txt",
             "type": "text"
           },
-          "provider_prompts": {
+          "container_schema": {
+            "$ref": "schemas/cc_video_generation_display_schema.json",
+            "type": "json"
+          },
+          "provider_configs": {
             "leonardo": {
-              "$ref": "prompts/cc_video_prompts_provider_leonardo.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_video_prompts_provider_leonardo.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/leonardo_display_schema.json",
+                "type": "json"
+              }
             },
             "openai": {
-              "$ref": "prompts/cc_video_prompts_provider_openai.txt",
-              "type": "text"
+              "prompt": {
+                "$ref": "prompts/cc_video_prompts_provider_openai.txt",
+                "type": "text"
+              },
+              "display_schema": {
+                "$ref": "schemas/openai_display_schema.json",
+                "type": "json"
+              }
             }
           }
-        },
-        "display_schema": {
-          "$ref": "schemas/cc_video_generation_display_schema.json",
-          "type": "json"
         },
         "title": "Generate and Select Videos",
         "source_image": "{{ state.selected_image_data }}"
@@ -129,7 +162,10 @@
                 "field": "generations",
                 "severity": "warning",
                 "message": "You haven't generated any videos yet. Continue without generating?",
-                "validator": ["webui", "server"]
+                "validator": [
+                  "webui",
+                  "server"
+                ]
               }
             ]
           },
