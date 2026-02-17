@@ -1,0 +1,5 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Generate a single OpenAI image prompt in:
+  - `prompts.openai.prompt`
+  - `prompts.openai.camera_notes`
+- Synthesize the best parts of the Sora guidance below into one prompt.

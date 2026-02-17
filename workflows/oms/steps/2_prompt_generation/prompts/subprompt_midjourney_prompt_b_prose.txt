@@ -1,0 +1,27 @@
+### prompt_b_prose (Atmosphere-Focused)
+
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
+
+LAYER 2 - ENVIRONMENT:
+[Atmosphere/mood], [setting], [composition], [motion anchors], [lighting]
+
+Example:
+"A solitary painter seen from behind, hunched slightly forward in concentration, wearing a weathered coat, back and shoulder prominent in close foreground, brush in hand making delicate strokes on canvas, other hand resting on knee. Quiet rainy solitude with bittersweet warmth, sheltered workspace beneath wide umbrella in rain-glazed alley, over-the-shoulder composition with painter's canvas filling center frame, canvas shows idealized dry alley contrasting the wet reality beyond, soft lamp glow shimmering on paint surface, raindrops sliding down umbrella rim, warm amber tones on canvas against cool blue rain atmosphere."
+
+### Example B (Atmosphere-Focused):
+```json
+{
+  "subject": "solitary painter from behind, hunched in concentration, weathered coat, brush making delicate strokes, peaceful absorption",
+  "environment": "quiet rainy solitude, European alley corner, textured stone walls, glistening cobblestones, misty distance",
+  "objects": "canvas showing sunny alley version, mounted umbrella, potted plants on balconies, worn stool",
+  "motion": "raindrops splashing in puddle, steam rising from drain, drips from umbrella edge",
+  "atmosphere": "diffused overcast, warm amber against cool blue-gray, intimate",
+  "particles": "volumetric fog wisps glowing in soft ambient light, atmospheric haze with visible moisture in air"
+}
+```
+
+### Example Prose B (Atmosphere-Focused):
+```
+"Quiet rainy solitude surrounds a solitary painter hunched in peaceful concentration, weathered coat damp with mist. European alley corner with textured stone walls and glistening cobblestones. Volumetric fog wisps glow in soft ambient light, atmospheric haze filling the misty distance. Warm amber tones from the canvas contrast against cool blue-gray rain."
+```

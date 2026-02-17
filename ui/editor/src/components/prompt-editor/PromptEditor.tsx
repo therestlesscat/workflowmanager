@@ -8,7 +8,7 @@
  * - Support for text prompts, file references, and Jinja2 templates
  */
 
-import { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type * as Monaco from "monaco-editor";
 import {
   DndContext,
@@ -64,10 +64,16 @@ export type PromptEditorStructuredField = {
   key: string;
   label: string;
   value: string;
+  parentKey?: string;
   placeholder?: string;
   description?: string;
   inputType?: "text" | "textarea";
   defaultValue?: string;
+  actions?: Array<{
+    id: string;
+    label: string;
+    onClick: () => void;
+  }>;
 };
 
 export type PromptEditorStructuredConfig = {
@@ -91,6 +97,8 @@ export type PromptEditorProps = {
   onSave: (system: SystemMessageItem[], input: InputContent) => void;
   /** Callback for structured fields save (if structuredConfig is provided) */
   onStructuredSave?: (values: Record<string, string>) => void;
+  /** Optional custom content block rendered inside structured section */
+  structuredCustomContent?: ReactNode;
 };
 
 // =============================================================================
@@ -642,6 +650,7 @@ export function PromptEditor({
   structuredConfig,
   onSave,
   onStructuredSave,
+  structuredCustomContent,
 }: PromptEditorProps) {
   // Convert inputs to prompt items
   const [prompts, setPrompts] = useState<PromptItem[]>(() => {
@@ -665,6 +674,7 @@ export function PromptEditor({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [structuredValues, setStructuredValues] = useState<Record<string, string>>({});
+  const [structuredOrder, setStructuredOrder] = useState<string[]>([]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -679,6 +689,7 @@ export function PromptEditor({
       initialValues[field.key] = field.value ?? "";
     }
     setStructuredValues(initialValues);
+    setStructuredOrder(structuredConfig.fields.map((f) => f.key));
   }, [open, structuredConfig]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -702,6 +713,55 @@ export function PromptEditor({
       label: field.label,
     }));
   }, [structuredConfig, structuredValues]);
+
+  const isHierarchicalStructured = useMemo(
+    () => !!structuredConfig?.fields.some((f) => !!f.parentKey),
+    [structuredConfig]
+  );
+
+  const orderedStructuredFields = useMemo(() => {
+    if (!structuredConfig) return [] as PromptEditorStructuredField[];
+    const byKey = new Map(structuredConfig.fields.map((f) => [f.key, f] as const));
+    const ordered = structuredOrder
+      .map((key) => byKey.get(key))
+      .filter((f): f is PromptEditorStructuredField => !!f);
+    const missing = structuredConfig.fields.filter((f) => !structuredOrder.includes(f.key));
+    return [...ordered, ...missing];
+  }, [structuredConfig, structuredOrder]);
+
+  const structuredChildrenByParent = useMemo(() => {
+    const groups: Record<string, PromptEditorStructuredField[]> = {};
+    for (const field of orderedStructuredFields) {
+      const parent = field.parentKey || "__root__";
+      if (!groups[parent]) groups[parent] = [];
+      groups[parent].push(field);
+    }
+    return groups;
+  }, [orderedStructuredFields]);
+
+  const moveStructuredSibling = useCallback(
+    (fieldKey: string, direction: "up" | "down") => {
+      if (!structuredConfig) return;
+      const field = structuredConfig.fields.find((f) => f.key === fieldKey);
+      if (!field) return;
+      const parent = field.parentKey || "__root__";
+      const siblings = (structuredChildrenByParent[parent] || []).map((f) => f.key);
+      const idx = siblings.indexOf(fieldKey);
+      if (idx < 0) return;
+      const target = direction === "up" ? idx - 1 : idx + 1;
+      if (target < 0 || target >= siblings.length) return;
+      const swapWith = siblings[target];
+      setStructuredOrder((prev) => {
+        const next = [...prev];
+        const a = next.indexOf(fieldKey);
+        const b = next.indexOf(swapWith);
+        if (a < 0 || b < 0) return prev;
+        [next[a], next[b]] = [next[b], next[a]];
+        return next;
+      });
+    },
+    [structuredConfig, structuredChildrenByParent]
+  );
 
   // DnD sensors
   const sensors = useSensors(
@@ -882,20 +942,109 @@ export function PromptEditor({
                     )}
                   </div>
                   <div className="space-y-2 min-h-[60px] rounded-md border border-dashed p-2">
-                    <SortableContext
-                      items={suggestedPrompts.map((p) => p.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {suggestedPrompts.map((item) => (
-                        <SortablePromptItem
-                          key={item.id}
-                          item={item}
-                          onEdit={setEditingId}
-                          onRemove={handleRemovePrompt}
-                        />
-                      ))}
-                    </SortableContext>
+                    {isHierarchicalStructured ? (
+                      (structuredChildrenByParent["__root__"] || []).map((rootField) => {
+                        const rootId = getSuggestedItemId(rootField.key);
+                        const childFields = structuredChildrenByParent[rootField.key] || [];
+                        return (
+                          <div key={rootField.key} className="space-y-1">
+                            <div className="rounded border bg-card p-2">
+                              <div className="flex items-center gap-2">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
+                                  Suggested
+                                </span>
+                                <span className="flex-1 text-xs text-muted-foreground truncate">
+                                  {rootField.label}: {getPromptSummary(structuredValues[rootField.key] || "")}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                                  onClick={() => setEditingId(rootId)}
+                                >
+                                  Edit
+                                </button>
+                                {rootField.actions?.map((action) => (
+                                  <Button
+                                    key={`${rootField.key}:${action.id}`}
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-6 px-2 text-[11px]"
+                                    onClick={action.onClick}
+                                  >
+                                    {action.label}
+                                  </Button>
+                                ))}
+                              </div>
+                            </div>
+                            {childFields.map((childField) => {
+                              const childId = getSuggestedItemId(childField.key);
+                              return (
+                                <div key={childField.key} className="ml-4 border-l pl-2">
+                                  <div className="rounded border bg-card p-2">
+                                    <div className="flex items-center gap-2">
+                                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
+                                        Suggested
+                                      </span>
+                                      <span className="flex-1 text-xs text-muted-foreground truncate">
+                                        {childField.label}: {getPromptSummary(structuredValues[childField.key] || "")}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                                        onClick={() => moveStructuredSibling(childField.key, "up")}
+                                      >
+                                        ↑
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                                        onClick={() => moveStructuredSibling(childField.key, "down")}
+                                      >
+                                        ↓
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                                        onClick={() => setEditingId(childId)}
+                                      >
+                                        Edit
+                                      </button>
+                                      {childField.actions?.map((action) => (
+                                        <Button
+                                          key={`${childField.key}:${action.id}`}
+                                          size="sm"
+                                          variant="outline"
+                                          className="h-6 px-2 text-[11px]"
+                                          onClick={action.onClick}
+                                        >
+                                          {action.label}
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <SortableContext
+                        items={suggestedPrompts.map((p) => p.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {suggestedPrompts.map((item) => (
+                          <SortablePromptItem
+                            key={item.id}
+                            item={item}
+                            onEdit={setEditingId}
+                            onRemove={handleRemovePrompt}
+                          />
+                        ))}
+                      </SortableContext>
+                    )}
                   </div>
+                  {structuredCustomContent}
                 </div>
               )}
 

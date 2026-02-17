@@ -1,0 +1,39 @@
+2. stable_diffusion.prompt_b — Full Cinematic / Theatrical Description
+
+CRITICAL AESTHETIC FOUNDATION:
+• Begin by grounding the description in the selected Aesthetic and Idea
+• The aesthetic's visual style and idea's emotional tone MUST permeate the entire description
+• Reference the aesthetic's key visual elements explicitly in the description
+
+STABLE DIFFUSION BEHAVIOR NOTES:
+• Stable Diffusion prioritizes token order (early tokens = strongest)
+• SD responds best to clear descriptive text flowing naturally
+• Write as pure descriptive prose, not structured sections
+
+FORMAT: Write as flowing cinematic description (PURE PROMPT - NO STRUCTURE)
+• Full cinematic narrative that paints the complete picture
+• Rich, immersive prose that describes the scene as if directing a film
+• Natural flowing language optimized for SD's token-order processing
+
+CONTENT TO INCLUDE (in natural flowing prose):
+• Start with subject and aesthetic style integrated together
+• Complete scene setting and environment with layered atmospheric depth
+• Materials with subtle texture and clarity (foreground crisp, mid-ground structured, background soft gradients)
+• Silhouettes remain well-defined for all major shapes
+• Lighting flows gently with controlled gradients, soft highlights, diffused shadows, natural falloff
+• Color relationships harmonious (primary hues balanced with selective accent colors)
+• Ambient haze, faint particles, or volumetric softness for depth
+• Motion elements as described in Motion Anchors
+• Unified cinematic mood — clarity of form, stability of shape, absence of distortion
+• Emotional atmosphere aligned with aesthetic concept
+
+FOR THIS VARIANT (B - Full Cinematic):
+• Pure descriptive prose optimized for SD's processing
+• Layered atmospheric depth with clear foreground/mid-ground/background separation
+• Cohesive, atmospheric, and grounded in the selected aesthetic
+• Include all motion anchors from animation plan
+
+IMPORTANT LIMITATIONS:
+• DO NOT include --steps or --sampler parameters (these are set separately)
+• Every element must be self-contained - no cross-references
+• Write as continuous flowing prose, not structured sections

@@ -34,13 +34,10 @@ import {
   stitchContainerWithProviders,
   type ActionType,
   type MediaGenerateV2Module,
+  type PromptMode,
   type ProviderConfig,
   type ProviderId,
 } from "./types";
-import type {
-  ContentRef,
-  InputContent,
-} from "@/modules/api/llm";
 
 function isJsonRefObject(value: unknown): value is { $ref: string; type?: string } {
   return (
@@ -264,7 +261,58 @@ function getProviderPrompt(
   module: MediaGenerateV2Module,
   provider: ProviderId
 ): string {
-  return getPromptText(module.inputs.prompt_config.provider_configs?.[provider]?.prompt);
+  return getPromptText(
+    module.inputs.prompt_config.provider_configs?.[provider]?.provider_prompt
+  );
+}
+
+function getPromptMode(module: MediaGenerateV2Module): PromptMode {
+  return module.inputs.prompt_config.prompt_mode === "multiple" ? "multiple" : "single";
+}
+
+function getProviderPromptsMap(
+  module: MediaGenerateV2Module,
+  provider: ProviderId
+): Record<string, { label?: string; prompt?: unknown }> {
+  const raw = module.inputs.prompt_config.provider_configs?.[provider]?.prompts;
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return { default: { label: "Default", prompt: "" } };
+  }
+
+  const entries = Object.entries(raw).filter(([key, value]) => {
+    if (!key) return false;
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  });
+
+  if (entries.length === 0) {
+    return { default: { label: "Default", prompt: "" } };
+  }
+
+  return Object.fromEntries(entries) as Record<string, { label?: string; prompt?: unknown }>;
+}
+
+function normalizePromptsForMode(
+  prompts: Record<string, { label?: string; prompt?: unknown }>,
+  mode: PromptMode
+): Record<string, { label?: string; prompt?: unknown }> {
+  if (mode === "single") {
+    const defaultPrompt = prompts.default;
+    if (defaultPrompt && typeof defaultPrompt === "object") {
+      return { default: defaultPrompt };
+    }
+    const first = Object.values(prompts)[0];
+    return {
+      default:
+        first && typeof first === "object"
+          ? first
+          : { label: "Default", prompt: "" },
+    };
+  }
+
+  if (Object.keys(prompts).length === 0) {
+    return { default: { label: "Default", prompt: "" } };
+  }
+  return prompts;
 }
 
 function getPromptText(value: unknown): string {
@@ -281,19 +329,6 @@ function getPromptText(value: unknown): string {
     }
   }
   return "";
-}
-
-function getUserInputContent(value: unknown): InputContent {
-  if (typeof value === "string") return value;
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "$ref" in value &&
-    typeof (value as { $ref?: unknown }).$ref === "string"
-  ) {
-    return value as ContentRef;
-  }
-  return getPromptText(value);
 }
 
 function CollapsedView({
@@ -385,7 +420,7 @@ function ExpandedView({
   onPreviewWithOverride?: (moduleOverride: MediaGenerateV2Module) => Promise<void>;
   runtimePreview?: NodeDataFactoryParams["runtimePreview"];
 }) {
-  const [isPromptEditorOpen, setIsPromptEditorOpen] = useState(false);
+  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
   const [isUxEditorOpen, setIsUxEditorOpen] = useState(false);
   const [uxEditMode, setUxEditMode] = useState<"container" | "provider">("container");
   const [uxProviderId, setUxProviderId] = useState<ProviderId | null>(null);
@@ -406,6 +441,7 @@ function ExpandedView({
   const previewRequestSeqRef = useRef(0);
 
   const actionType = module.inputs.action_type;
+  const promptMode = getPromptMode(module);
   const availableProviders = PROVIDERS_BY_ACTION[actionType];
   const uxDataSchema = useMemo(() => schemaToDataSchema(uxDraftSchema), [uxDraftSchema]);
   const uxPreviewData = useMemo(() => buildPreviewData(uxDraftSchema), [uxDraftSchema]);
@@ -688,8 +724,15 @@ function ExpandedView({
     for (const provider of nextProviders) {
       const currentConfig = currentProviderConfigs[provider];
       if (currentConfig) {
+        const normalizedPrompts = normalizePromptsForMode(
+          getProviderPromptsMap(module, provider),
+          promptMode
+        );
         nextProviderConfigs[provider] = {
           ...currentConfig,
+          provider_prompt:
+            currentConfig.provider_prompt ?? `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+          prompts: normalizedPrompts,
           display_schema:
             currentConfig.display_schema ||
             createDefaultProviderConfig(provider, next).display_schema,
@@ -735,6 +778,17 @@ function ExpandedView({
     if (!has && !nextProviderConfigs[provider]) {
       nextProviderConfigs[provider] = createDefaultProviderConfig(provider, actionType);
     }
+    if (!has && nextProviderConfigs[provider]) {
+      const existing = nextProviderConfigs[provider] as ProviderConfig;
+      nextProviderConfigs[provider] = {
+        ...existing,
+        provider_prompt: existing.provider_prompt ?? `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+        prompts: normalizePromptsForMode(
+          getProviderPromptsMap(module, provider),
+          promptMode
+        ),
+      };
+    }
     if (has && nextProviderConfigs[provider]) {
       delete nextProviderConfigs[provider];
     }
@@ -758,28 +812,88 @@ function ExpandedView({
     });
   };
 
+  const handlePromptModeChange = (mode: PromptMode) => {
+    const currentProviderConfigs = module.inputs.prompt_config.provider_configs || {};
+    const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {};
+    for (const provider of module.inputs.providers) {
+      const current =
+        currentProviderConfigs[provider] || createDefaultProviderConfig(provider, actionType);
+      const nextPrompts = normalizePromptsForMode(getProviderPromptsMap(module, provider), mode);
+      nextProviderConfigs[provider] = {
+        ...current,
+        provider_prompt: current.provider_prompt ?? `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+        prompts: nextPrompts,
+      };
+    }
+
+    updateInputs({
+      prompt_config: {
+        ...module.inputs.prompt_config,
+        prompt_mode: mode,
+        provider_configs: nextProviderConfigs,
+      },
+    });
+  };
+
   const structuredConfig: PromptEditorStructuredConfig = {
-    title: "Suggested Prompt Structure",
-    description:
-      "These fields guide media.generateV2 prompt config. You can still add any normal prompts below.",
+    title: "Prompt Workspace",
+    description: "Unified editing for shared, provider, and subprompt prompts.",
     fields: [
       {
         key: "shared_prompt",
         label: "Shared Prompt",
         value: getSharedPrompt(module),
         inputType: "textarea",
-        description:
-          "Common instructions shared by all selected providers.",
+        actions: [
+          {
+            id: "edit-shared-schema",
+            label: "Schema",
+            onClick: openContainerSchemaEditor,
+          },
+        ],
       },
-      ...module.inputs.providers.map((provider) => ({
-        key: `provider:${provider}`,
-        label: `${PROVIDER_LABELS[provider]} Prompt`,
-        value: getProviderPrompt(module, provider),
-        inputType: "textarea" as const,
-        defaultValue: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
-        description:
-          "Optional provider-specific instructions. Leave empty to omit this provider block.",
-      })),
+      ...module.inputs.providers.flatMap((provider) => {
+        const prompts = normalizePromptsForMode(
+          getProviderPromptsMap(module, provider),
+          promptMode
+        );
+        const providerFieldKey = `provider:${provider}`;
+        const fields: PromptEditorStructuredConfig["fields"] = [
+          {
+            key: providerFieldKey,
+            label: `${PROVIDER_LABELS[provider]} Provider Prompt`,
+            value: getProviderPrompt(module, provider),
+            inputType: "textarea",
+            defaultValue: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+            actions: [
+              {
+                id: `edit-provider-schema:${provider}`,
+                label: "Schema",
+                onClick: () => openProviderSchemaEditor(provider),
+              },
+            ],
+          },
+        ];
+
+        for (const promptId of Object.keys(prompts)) {
+          fields.push({
+            key: `subprompt:${provider}:${promptId}`,
+            label: `${PROVIDER_LABELS[provider]} / ${promptId}`,
+            value: getPromptText(prompts[promptId]?.prompt),
+            parentKey: providerFieldKey,
+            inputType: "textarea",
+            defaultValue: "",
+            actions: [
+              {
+                id: `edit-subprompt-schema:${provider}:${promptId}`,
+                label: "Schema",
+                onClick: () => openProviderSchemaEditor(provider),
+              },
+            ],
+          });
+        }
+        return fields;
+      }),
     ],
   };
 
@@ -876,43 +990,35 @@ function ExpandedView({
                   size="sm"
                   variant="outline"
                   className="h-6 px-2 text-xs"
-                  onClick={openContainerSchemaEditor}
+                  onClick={() => setIsWorkspaceOpen(true)}
                 >
-                  Edit Container UX
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-6 px-2 text-xs"
-                  onClick={() => setIsPromptEditorOpen(true)}
-                >
-                  Edit Prompts
+                  Open Prompt Workspace
                 </Button>
               </div>
             </div>
             <div className="space-y-1 text-[11px] text-muted-foreground">
               <p>{module.inputs.prompt_config.system ? "System configured" : "No system prompt"}</p>
               <p>{module.inputs.prompt_config.user ? "User prompt configured" : "No user prompt"}</p>
+              <p>Mode: {promptMode}</p>
               <p>
                 {Object.values(module.inputs.prompt_config.provider_configs || {}).filter(
-                  (v) => getPromptText(v?.prompt).trim().length > 0
+                  (v) => getPromptText(v?.provider_prompt).trim().length > 0
                 ).length} provider-specific prompt(s)
               </p>
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-muted-foreground">Provider Display Schemas</Label>
-              <div className="flex flex-wrap gap-1">
-              {module.inputs.providers.map((provider) => (
-                <Button
-                  key={`ux:${provider}`}
-                  size="sm"
-                  variant="outline"
-                  className="h-6 px-2 text-[11px]"
-                  onClick={() => openProviderSchemaEditor(provider)}
-                >
-                  Edit {PROVIDER_LABELS[provider]} UX
-                </Button>
-              ))}
+              <Label className="text-[11px] text-muted-foreground">Prompt Mode</Label>
+              <div className="ui-segmented-track">
+                {(["single", "multiple"] as PromptMode[]).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`flex-1 rounded px-2 py-1 text-[11px] ${promptMode === mode ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                    onClick={() => handlePromptModeChange(mode)}
+                  >
+                    {mode}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -928,10 +1034,10 @@ function ExpandedView({
       </ModuleNodeShell>
 
       <PromptEditor
-        open={isPromptEditorOpen}
-        onOpenChange={setIsPromptEditorOpen}
+        open={isWorkspaceOpen}
+        onOpenChange={setIsWorkspaceOpen}
         system={module.inputs.prompt_config.system}
-        input={getUserInputContent(module.inputs.prompt_config.user)}
+        input={getPromptText(module.inputs.prompt_config.user)}
         stateVariables={[] as StateVariable[]}
         structuredConfig={structuredConfig}
         onSave={(system, input) => {
@@ -945,39 +1051,43 @@ function ExpandedView({
         }}
         onStructuredSave={(values) => {
           const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {};
-
-          const currentProviderConfigs =
-            module.inputs.prompt_config.provider_configs || {};
+          const currentProviderConfigs = module.inputs.prompt_config.provider_configs || {};
 
           for (const provider of module.inputs.providers) {
-            const value = values[`provider:${provider}`];
             const currentConfig = currentProviderConfigs[provider];
-            const currentRaw = currentConfig?.prompt;
+            const currentRaw = currentConfig?.provider_prompt;
             const currentText = getPromptText(currentRaw);
-            const nextPromptValue = typeof value === "string" ? value : "";
+            const providerValue = values[`provider:${provider}`];
+            const nextProviderPromptValue = typeof providerValue === "string" ? providerValue : "";
             const ensuredDisplaySchema =
               currentConfig?.display_schema ||
               createDefaultProviderConfig(provider, actionType).display_schema;
 
-            if (currentRaw && nextPromptValue === currentText) {
-              nextProviderConfigs[provider] = {
-                ...(currentConfig || {}),
-                prompt: currentRaw,
-                display_schema: ensuredDisplaySchema,
-              };
-            } else {
-              nextProviderConfigs[provider] = {
-                ...(currentConfig || {}),
-                prompt: nextPromptValue,
-                display_schema: ensuredDisplaySchema,
-              };
+            const prompts = normalizePromptsForMode(getProviderPromptsMap(module, provider), promptMode);
+            for (const promptId of Object.keys(prompts)) {
+              const subpromptValue = values[`subprompt:${provider}:${promptId}`];
+              if (typeof subpromptValue === "string") {
+                prompts[promptId] = {
+                  ...prompts[promptId],
+                  prompt: subpromptValue,
+                };
+              }
             }
+
+            nextProviderConfigs[provider] = {
+              ...(currentConfig || {}),
+              provider_prompt:
+                currentRaw && nextProviderPromptValue === currentText
+                  ? currentRaw
+                  : nextProviderPromptValue,
+              prompts,
+              display_schema: ensuredDisplaySchema,
+            };
           }
 
           const currentSharedRaw = module.inputs.prompt_config.shared_prompt;
           const currentSharedText = getPromptText(currentSharedRaw);
           const nextSharedValue = values.shared_prompt || "";
-
           const baseContainerSchema =
             module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
           const stitchedContainer = stitchContainerWithProviders(
@@ -990,6 +1100,7 @@ function ExpandedView({
           updateInputs({
             prompt_config: {
               ...module.inputs.prompt_config,
+              prompt_mode: promptMode,
               shared_prompt:
                 currentSharedRaw && nextSharedValue === currentSharedText
                   ? currentSharedRaw

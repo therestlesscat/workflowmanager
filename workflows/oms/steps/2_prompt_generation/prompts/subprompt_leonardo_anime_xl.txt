@@ -1,0 +1,7 @@
+2. leonardo.anime_xl — Vivid Anime Realism:
+   • You are generating a prompt for LEONARDO Anime XL, which creates vivid anime illustrations with micro-details
+   • Use "anime illustration" and "hand-drawn Japanese animation style"
+   • Include micro-details (hair strands, cel folds, fabric textures)
+   • Emphasize balanced lighting and expressive color
+   • Prioritize color vibrancy over photorealism
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors

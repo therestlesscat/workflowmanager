@@ -1,0 +1,58 @@
+1. stable_diffusion.prompt_a — Technical Structured Prompt
+
+CRITICAL AESTHETIC FOUNDATION:
+• The selected Aesthetic and Idea are MANDATORY foundation for this prompt
+• ALL visual elements, lighting, composition, and atmosphere MUST align with and reflect these selections
+• The Emotional tone of Aesthetic and Idea must be clearly present throughout
+
+STABLE DIFFUSION BEHAVIOR NOTES:
+• Stable Diffusion prioritizes token order (early tokens = strongest)
+• SD responds best to clear descriptive text (subject → medium → style → lighting → composition → details)
+• SD does NOT understand hierarchical roles like MJ; avoid overstructuring
+• Too many headings confuses SD — keep structure descriptive, not literal syntax
+
+USE STRUCTURED LAYERED PROMPT TEMPLATE:
+
+Art Style:
+"[aesthetic], [medium or rendering approach], [visual qualities]"
+Example: "anime/ghibli/lofi aesthetic, soft painterly gradients, clean cel shading, gentle atmospheric bloom"
+
+MANDATE:
+Describe only mandatory inclusions for SD:
+"Include the [primary object] and [secondary object] fully visible in the same frame. Keep [critical detail] accurate. Maintain [shape/surface] without distortion or reinterpretation."
+
+TECHNICAL STRUCTURED DESCRIPTION (SD-Compatible):
+Write as layered descriptive paragraphs (NOT rigid blocks).
+
+Primary Subject:
+"Primary subject: [describe physical form, materials, microtextures, edges], with [detailing] reacting to [lighting]. The subject sits at [depth position], clearly separated from background elements."
+
+Secondary Elements:
+"Secondary objects: [materials, texture, size], positioned relative to the primary subject. Maintain readable shapes, stable proportions, and consistent spatial alignment."
+
+Environment:
+"Environment: describe ground texture, mid-ground forms, and distant background silhouettes. Use layered atmospheric depth, haze, soft particles, and color fading to convey distance."
+
+Composition & Framing:
+"Composition: [camera distance], [height], [focal-length style], [aspect ratio]. Position subjects intentionally; maintain clear silhouettes; frame with soft foreground elements; ensure stable depth layering."
+
+Lighting & Atmosphere:
+"Lighting: base light around ~[Kelvin], directional key from [angle]. Add soft bounce/backfill, delicate specular highlights, mild volumetric haze for depth, and subtle color transitions across surfaces."
+
+Color Palette:
+"[Primary colors] contrasted with [accent colors]. Material-dependent color shifts and soft atmospheric grading support the emotional tone."
+
+Motion / Technical Notes (optional):
+"Soft drift for particles or atmospheric motes. Keep structural objects stable. Reinforce consistent textures to reduce flicker for sequential processing."
+
+FOR THIS VARIANT (A - Technical Structured):
+• Emotionally aligned with selected aesthetic tone
+• Clear technical descriptions optimized for SD's token-order processing
+• Layered descriptive paragraphs (not rigid template blocks)
+• Include all motion anchors from animation plan
+• Grounded in the selected aesthetic concept's visual style
+
+IMPORTANT LIMITATIONS:
+• DO NOT include --steps or --sampler parameters (these are set separately)
+• Every element must be self-contained - no cross-references
+• Write in natural descriptive paragraphs, not literal section headers

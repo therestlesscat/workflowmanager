@@ -7,6 +7,7 @@ Combines prompt generation and media generation interaction in a single module.
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import Any, Dict, List, Optional
 
 from ...engine.module_interface import InteractionRequest, ModuleInput, ModuleOutput
@@ -16,6 +17,8 @@ from backend.providers.media.registry import MediaProviderRegistry
 
 
 class MediaGenerateV2Module(MediaGenerateModule):
+    DEFAULT_PROMPT_ID = "default"
+
     @property
     def module_id(self) -> str:
         return "media.generateV2"
@@ -110,27 +113,16 @@ class MediaGenerateV2Module(MediaGenerateModule):
         if not user_prompt.strip():
             raise ValueError("prompt_config.user must be a non-empty string")
 
+        prompt_mode = resolved_prompt_config["prompt_mode"]
         shared_prompt = resolved_prompt_config["shared_prompt_text"]
         provider_prompts = resolved_prompt_config["provider_prompt_texts"]
+        provider_subprompt_prompts = resolved_prompt_config["provider_subprompt_prompt_texts"]
+        provider_prompt_ids = resolved_prompt_config["provider_prompt_ids"]
 
-        non_empty_provider_prompts: List[Dict[str, str]] = []
-        for provider in providers:
-            body = provider_prompts.get(provider, "")
-            if body.strip():
-                non_empty_provider_prompts.append({"provider": provider, "body": body})
-
-        non_empty_providers = [item["provider"] for item in non_empty_provider_prompts]
-        if non_empty_providers:
-            shared_prefix = (
-                "This message applies to "
-                f"{', '.join(non_empty_providers)}. "
-                "Provider-specific instructions follow in subsequent system messages."
-            )
-        else:
-            shared_prefix = (
-                "This message applies to all providers. "
-                "No provider-specific system messages follow."
-            )
+        shared_prefix = (
+            "This message applies to all providers. "
+            "Provider-specific instructions follow in subsequent system messages."
+        )
 
         shared_parts = [shared_prefix]
         if isinstance(shared_prompt, str) and shared_prompt.strip():
@@ -153,19 +145,69 @@ class MediaGenerateV2Module(MediaGenerateModule):
             }
         )
 
-        for item in non_empty_provider_prompts:
+        required_prompt_keys = {
+            provider: list(provider_prompt_ids.get(provider, []))
+            for provider in providers
+        }
+        llm_system.append(
+            {
+                "type": "text",
+                "content": "\n\n".join(
+                    [
+                        "# Output Contract",
+                        "Return JSON that matches output_schema exactly.",
+                        "Populate all required provider/prompt_id keys.",
+                        "Do not invent extra keys.",
+                        f"Prompt mode: {prompt_mode}",
+                        "Required prompt keys:",
+                        json.dumps(required_prompt_keys, ensure_ascii=True, indent=2),
+                    ]
+                ),
+                "cache_ttl": 10800,
+            }
+        )
+
+        for provider in providers:
+            body = provider_prompts.get(provider, "")
+            if body.strip():
+                provider_body = body
+            else:
+                provider_body = (
+                    "Inherit from shared instructions only. "
+                    "No provider-specific overrides."
+                )
+
             llm_system.append(
                 {
                     "type": "text",
                     "content": "\n\n".join(
                         [
-                            f"# Provider: {item['provider']}",
-                            item["body"],
+                            f"# Provider: {provider}",
+                            provider_body,
                         ]
                     ),
                     "cache_ttl": 10800,
                 }
             )
+
+        for provider in providers:
+            prompt_texts = provider_subprompt_prompts.get(provider, {})
+            for prompt_id in provider_prompt_ids.get(provider, []):
+                subprompt_prompt = prompt_texts.get(prompt_id, "")
+                if not subprompt_prompt.strip():
+                    continue
+                llm_system.append(
+                    {
+                        "type": "text",
+                        "content": "\n\n".join(
+                            [
+                                f"# Provider: {provider} / Prompt: {prompt_id}",
+                                subprompt_prompt,
+                            ]
+                        ),
+                        "cache_ttl": 10800,
+                    }
+                )
 
         llm_inputs: Dict[str, Any] = {
             "provider": prompt_config.get("provider") or "openai",
@@ -173,7 +215,11 @@ class MediaGenerateV2Module(MediaGenerateModule):
             "system": llm_system,
             "input": user_prompt,
             "ai_config": prompt_config.get("ai_config") or {},
-            "output_schema": self._build_prompt_output_schema(providers, action_type),
+            "output_schema": self._build_prompt_output_schema(
+                providers,
+                action_type,
+                provider_prompt_ids,
+            ),
             "metadata": prompt_config.get("metadata")
             or {"step_id": getattr(context, "step_id", None)},
         }
@@ -185,6 +231,20 @@ class MediaGenerateV2Module(MediaGenerateModule):
         prompts = parsed.get("prompts")
         if not isinstance(prompts, dict):
             raise ValueError("V2 LLM response must include prompts object")
+
+        for provider in providers:
+            provider_prompts = prompts.get(provider)
+            if not isinstance(provider_prompts, dict):
+                raise ValueError(
+                    f"V2 LLM response prompts.{provider} must be an object"
+                )
+            for prompt_id in provider_prompt_ids.get(provider, []):
+                if prompt_id not in provider_prompts:
+                    raise ValueError(
+                        "V2 LLM response missing required prompt key: "
+                        f"prompts.{provider}.{prompt_id}"
+                    )
+
         return parsed
 
     def _resolve_prompt_config(
@@ -192,6 +252,10 @@ class MediaGenerateV2Module(MediaGenerateModule):
         prompt_config: Dict[str, Any],
         providers: List[str],
     ) -> Dict[str, Any]:
+        prompt_mode = prompt_config.get("prompt_mode", "single")
+        if prompt_mode not in {"single", "multiple"}:
+            raise ValueError("prompt_config.prompt_mode must be 'single' or 'multiple'")
+
         container_schema = prompt_config.get("container_schema")
         if not isinstance(container_schema, dict):
             raise ValueError("prompt_config.container_schema must be an object")
@@ -216,6 +280,8 @@ class MediaGenerateV2Module(MediaGenerateModule):
             )
 
         resolved_provider_prompt_texts: Dict[str, str] = {}
+        resolved_provider_subprompt_prompt_texts: Dict[str, Dict[str, str]] = {}
+        resolved_provider_prompt_ids: Dict[str, List[str]] = {}
         resolved_provider_display_schemas: Dict[str, Dict[str, Any]] = {}
 
         for provider in providers:
@@ -223,16 +289,60 @@ class MediaGenerateV2Module(MediaGenerateModule):
             if not isinstance(provider_config, dict):
                 raise ValueError(f"prompt_config.provider_configs.{provider} must be an object")
 
-            if "prompt" not in provider_config:
-                raise ValueError(f"prompt_config.provider_configs.{provider}.prompt is required")
             if "display_schema" not in provider_config:
                 raise ValueError(
                     f"prompt_config.provider_configs.{provider}.display_schema is required"
                 )
+            prompts = provider_config.get("prompts")
+            if not isinstance(prompts, dict):
+                raise ValueError(
+                    f"prompt_config.provider_configs.{provider}.prompts must be an object"
+                )
+            if not prompts:
+                raise ValueError(
+                    f"prompt_config.provider_configs.{provider}.prompts cannot be empty"
+                )
+
+            prompt_ids = list(prompts.keys())
+            for prompt_id in prompt_ids:
+                if not isinstance(prompt_id, str) or not prompt_id:
+                    raise ValueError(
+                        "prompt_config.provider_configs."
+                        f"{provider}.prompts contains an invalid prompt_id"
+                    )
+
+            if prompt_mode == "single":
+                if len(prompt_ids) != 1 or prompt_ids[0] != self.DEFAULT_PROMPT_ID:
+                    raise ValueError(
+                        "prompt_config.provider_configs."
+                        f"{provider}.prompts must contain exactly one key: "
+                        f"{self.DEFAULT_PROMPT_ID}"
+                    )
+
+            prompt_texts: Dict[str, str] = {}
+            for prompt_id, prompt_variant in prompts.items():
+                if not isinstance(prompt_variant, dict):
+                    raise ValueError(
+                        "prompt_config.provider_configs."
+                        f"{provider}.prompts.{prompt_id} must be an object"
+                    )
+
+                label = prompt_variant.get("label")
+                if label is not None and not isinstance(label, str):
+                    raise ValueError(
+                        "prompt_config.provider_configs."
+                        f"{provider}.prompts.{prompt_id}.label must be a string"
+                    )
+
+                prompt_texts[prompt_id] = self._extract_prompt_text(
+                    prompt_variant.get("prompt")
+                )
 
             resolved_provider_prompt_texts[provider] = self._extract_prompt_text(
-                provider_config.get("prompt")
+                provider_config.get("provider_prompt")
             )
+            resolved_provider_subprompt_prompt_texts[provider] = prompt_texts
+            resolved_provider_prompt_ids[provider] = prompt_ids
 
             display_schema = provider_config.get("display_schema")
             if not isinstance(display_schema, dict):
@@ -245,9 +355,12 @@ class MediaGenerateV2Module(MediaGenerateModule):
             )
 
         return {
+            "prompt_mode": prompt_mode,
             "container_schema": deepcopy(container_schema),
             "shared_prompt_text": self._extract_prompt_text(prompt_config.get("shared_prompt")),
             "provider_prompt_texts": resolved_provider_prompt_texts,
+            "provider_subprompt_prompt_texts": resolved_provider_subprompt_prompt_texts,
+            "provider_prompt_ids": resolved_provider_prompt_ids,
             "provider_display_schemas": resolved_provider_display_schemas,
         }
 
@@ -320,6 +433,7 @@ class MediaGenerateV2Module(MediaGenerateModule):
         self,
         providers: List[str],
         action_type: str,
+        provider_prompt_ids: Dict[str, List[str]],
     ) -> Dict[str, Any]:
         prompt_props: Dict[str, Any] = {}
         for provider_name in providers:
@@ -329,7 +443,23 @@ class MediaGenerateV2Module(MediaGenerateModule):
                 raise ValueError(
                     f"Provider '{provider_name}' does not expose data schema for action_type '{action_type}'"
                 )
-            prompt_props[provider_name] = deepcopy(provider_schema)
+
+            prompt_ids = provider_prompt_ids.get(provider_name, [])
+            if not prompt_ids:
+                raise ValueError(
+                    f"No prompt ids configured for provider '{provider_name}'"
+                )
+
+            provider_prompt_props: Dict[str, Any] = {}
+            for prompt_id in prompt_ids:
+                provider_prompt_props[prompt_id] = deepcopy(provider_schema)
+
+            prompt_props[provider_name] = {
+                "type": "object",
+                "properties": provider_prompt_props,
+                "required": prompt_ids,
+                "additionalProperties": False,
+            }
 
         top_level_properties: Dict[str, Any] = {"prompts": {
             "type": "object",

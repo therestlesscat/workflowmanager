@@ -1,0 +1,7 @@
+1. leonardo.phoenix_1_0 — Filmic Anime Depth + Environment Richness:
+   • You are generating a prompt for PHOENIX 1.0, which excels at filmic depth and hand-painted backgrounds
+   • Use "anime film still," "hand-painted background," "painterly gradient lighting"
+   • Describe environment materials in detail (wood grain, foliage texture, cloud layers)
+   • Avoid harsh digital sharpness
+   • Emphasize atmospheric depth and painterly quality
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors

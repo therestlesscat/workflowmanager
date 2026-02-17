@@ -45,6 +45,7 @@
               }
             }
           },
+          "prompt_mode": "multiple",
           "provider": "openai",
           "ai_config": {
             "model": "gpt-5.1"
@@ -77,9 +78,39 @@
           },
           "provider_configs": {
             "midjourney": {
-              "prompt": {
-                "$ref": "prompts/midjourney_instructions.txt",
+              "provider_prompt": {
+                "$ref": "prompts/provider_midjourney_common.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "prompt_a": {
+                  "label": "Prompt A",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_midjourney_prompt_a.txt",
+                    "type": "text"
+                  }
+                },
+                "prompt_b": {
+                  "label": "Prompt B",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_midjourney_prompt_b.txt",
+                    "type": "text"
+                  }
+                },
+                "prompt_a_prose": {
+                  "label": "Prompt A Prose",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_midjourney_prompt_a_prose.txt",
+                    "type": "text"
+                  }
+                },
+                "prompt_b_prose": {
+                  "label": "Prompt B Prose",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_midjourney_prompt_b_prose.txt",
+                    "type": "text"
+                  }
+                }
               },
               "display_schema": {
                 "$ref": "schemas/midjourney_display_schema.json",
@@ -87,9 +118,25 @@
               }
             },
             "leonardo": {
-              "prompt": {
-                "$ref": "prompts/leonardo_instructions.txt",
+              "provider_prompt": {
+                "$ref": "prompts/provider_leonardo_common.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "phoenix_1_0": {
+                  "label": "Phoenix 1.0",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_leonardo_phoenix_1_0.txt",
+                    "type": "text"
+                  }
+                },
+                "anime_xl": {
+                  "label": "Anime XL",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_leonardo_anime_xl.txt",
+                    "type": "text"
+                  }
+                }
               },
               "display_schema": {
                 "$ref": "schemas/leonardo_display_schema.json",
@@ -97,9 +144,25 @@
               }
             },
             "openai": {
-              "prompt": {
-                "$ref": "prompts/sora_instructions.txt",
+              "provider_prompt": {
+                "$ref": "prompts/provider_openai_common.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "sora_2": {
+                  "label": "Sora 2",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_openai_sora_2.txt",
+                    "type": "text"
+                  }
+                },
+                "sora_1": {
+                  "label": "Sora 1",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_openai_sora_1.txt",
+                    "type": "text"
+                  }
+                }
               },
               "display_schema": {
                 "$ref": "schemas/openai_display_schema.json",
@@ -107,9 +170,32 @@
               }
             },
             "stable_diffusion": {
-              "prompt": {
-                "$ref": "prompts/stable_diffusion_instructions.txt",
+              "provider_prompt": {
+                "$ref": "prompts/provider_stable_diffusion_common.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "prompt_a": {
+                  "label": "Prompt A",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_stable_diffusion_prompt_a.txt",
+                    "type": "text"
+                  }
+                },
+                "prompt_b": {
+                  "label": "Prompt B",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_stable_diffusion_prompt_b.txt",
+                    "type": "text"
+                  }
+                },
+                "prompt_c": {
+                  "label": "Prompt C Negative",
+                  "prompt": {
+                    "$ref": "prompts/subprompt_stable_diffusion_prompt_c.txt",
+                    "type": "text"
+                  }
+                }
               },
               "display_schema": {
                 "$ref": "schemas/stable_diffusion_display_schema.json",

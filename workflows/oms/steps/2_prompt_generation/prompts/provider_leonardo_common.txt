@@ -1,0 +1,6 @@
+OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW):
+- Generate a single Leonardo prompt in:
+  - `prompts.leonardo.prompt`
+  - `prompts.leonardo.style_notes`
+- Synthesize the best parts of PHOENIX 1.0 and Anime XL guidance into one
+  canonical prompt.

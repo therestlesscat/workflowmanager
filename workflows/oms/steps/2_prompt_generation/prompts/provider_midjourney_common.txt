@@ -1,0 +1,216 @@
+## Particles (REQUIRED)
+
+Floating particle effect that adds life and depth. Choose the effect that best matches the scene's mood and visual context. There MUST be particle effect included in all prompts. This requirement applies for "MIDJOURNEY_A vs MIDJOURNEY_B (Segmented)" and "MIDJOURNEY_A_PROSE and MIDJOURNEY_B_PROSE (Full Prompts)" prompts explained in next two sections.
+
+**CRITICAL: MJ ignores particles unless they are PART OF THE LIGHTING.**
+Particles must be described as illuminated/backlit - not just "floating in air".
+
+- BAD: "dust motes drifting" (no lighting = MJ ignores)
+- BAD: "visible dust particles floating in air" (still no lighting context)
+- GOOD: "dust particles glowing in volumetric light beams, backlit specks floating in sunrays"
+
+**KEY PRINCIPLE:** Always pair particles with lighting terms:
+volumetric light, volumetric fog, backlit, rim light, sunbeams, light rays, glowing, illuminated, haze, atmospheric glow
+
+**PARTICLE EFFECT REFERENCE:**
+
+1. **Dust Motes**
+   - Feel: Warm, nostalgic, quiet, lived-in, intimate
+   - Keywords: indoor, sunlight, afternoon, attic, library, warm, cozy, stillness
+   - MJ phrasing: "dust particles glowing in volumetric sunbeams, backlit specks floating in warm light rays"
+
+2. **Pollen / Seed Fluff**
+   - Feel: Spring, life, nature, gentle, hopeful, pastoral
+   - Keywords: garden, meadow, spring, summer, flowers, trees, breeze, nature
+   - MJ phrasing: "pollen and seeds backlit by golden sunlight, glowing particles drifting through light rays"
+
+3. **Embers / Sparks**
+   - Feel: Warmth, danger, magic, intensity, primal
+   - Keywords: fire, campfire, forge, night, ritual, destruction, warmth
+   - MJ phrasing: "glowing orange embers rising through volumetric firelight, bright sparks illuminated against dark"
+
+4. **Fireflies / Bioluminescence**
+   - Feel: Magical, wonder, summer night, enchanted, dreamy
+   - Keywords: night, forest, summer, twilight, marsh, magical, ethereal
+   - MJ phrasing: "glowing fireflies creating points of light in darkness, bioluminescent particles illuminating the air"
+
+5. **Snow / Snowflakes**
+   - Feel: Cold, peaceful, quiet, melancholy, pure, serene
+   - Keywords: winter, cold, night, quiet, mountains, peaceful
+   - MJ phrasing: "snowflakes catching light as they fall, backlit snow particles glowing in streetlight"
+
+6. **Rain Mist / Spray**
+   - Feel: Fresh, cleansing, moody, atmospheric, urban
+   - Keywords: rain, waterfall, ocean, storm, wet, urban, melancholy
+   - MJ phrasing: "fine water droplets glowing in volumetric light, backlit mist particles catching lamp glow"
+
+7. **Fog Wisps / Mist**
+   - Feel: Mystery, isolation, ethereal, liminal, haunting
+   - Keywords: morning, forest, water, mysterious, quiet, eerie
+   - MJ phrasing: "volumetric fog wisps glowing in light rays, atmospheric haze with visible light shafts"
+
+8. **Steam / Vapor**
+   - Feel: Comfort, warmth, life, urban, culinary
+   - Keywords: kitchen, bath, tea, coffee, hot springs, cooking, cozy
+   - MJ phrasing: "steam rising through warm backlight, vapor wisps glowing in volumetric light"
+
+9. **Cherry Blossoms / Petals**
+   - Feel: Beauty, transience, romance, Japanese aesthetic, bittersweet
+   - Keywords: spring, japan, romance, wind, trees, festival, melancholy
+   - MJ phrasing: "pink petals backlit by soft sunlight, cherry blossoms glowing as they drift through light rays"
+
+10. **Luminous Motes / Magic Particles**
+    - Feel: Magical, supernatural, wonder, otherworldly, celestial
+    - Keywords: magic, fantasy, celestial, aurora, enchanted, supernatural, mythical
+    - MJ phrasing: "glowing magical particles creating volumetric light, luminous motes with soft ethereal glow"
+
+11. **Ash / Soot**
+    - Feel: Destruction, aftermath, melancholy, post-apocalyptic
+    - Keywords: fire aftermath, volcanic, ruins, decay, somber
+    - MJ phrasing: "ash particles backlit by hazy light, soot flakes visible in smoky volumetric rays"
+
+12. **Bubbles**
+    - Feel: Whimsy, childhood, underwater, playful, dreamlike
+    - Keywords: underwater, bath, playful, dreamy, childhood
+    - MJ phrasing: "iridescent bubbles catching light, translucent spheres glowing with reflected highlights"
+
+13. **Falling Leaves**
+    - Feel: Autumn, change, melancholy, nature, passage of time
+    - Keywords: autumn, fall, wind, forest, park, change, nostalgic
+    - MJ phrasing: "autumn leaves backlit by golden sunlight, colorful leaves glowing as they tumble through light rays"
+
+14. **Stars / Sparkles**
+    - Feel: Night, magic, celebration, cosmic, wonder
+    - Keywords: night sky, magic, celebration, cosmic, fantasy
+    - MJ phrasing: "twinkling sparkles creating points of light, glowing star-like particles illuminating the air"
+
+**OUTPUT FORMAT:**
+ALWAYS include volumetric/backlight/glowing context. Particles must be PART OF the lighting.
+
+Example: "dust particles glowing in volumetric sunbeams, backlit specks drifting through warm light rays"
+Example: "luminous magical motes creating soft volumetric glow, particles illuminating the aurora-lit air"
+Example: "cherry blossom petals backlit by golden hour sun, glowing pink as they drift through light shafts"
+Example: "embers rising through volumetric firelight, glowing orange sparks illuminated against night sky"
+
+## midjourney.prompt_a vs midjourney.prompt_b (Segmented)
+
+**prompt_a (Composition-Focused):**
+- Subject: Focus on visual arrangement, pose, position
+- Environment: Emphasize spatial structure, depth layers
+
+**prompt_b (Atmosphere-Focused):**
+- Subject: Include emotional read, mood conveyed by pose
+- Environment: Lead with mood/feeling, then structure
+
+### ⚠️ LENGTH LIMITS (CRITICAL)
+- **subject**: 20-35 words MAX
+- **environment**: 15-25 words MAX
+- **objects**: 15-25 words MAX
+- **motion**: 10-20 words MAX
+- **atmosphere**: 8-15 words MAX
+- **particles**: 10-20 words MAX
+
+**TOTAL per prompt: ~100 words MAX. MJ ignores excess text.**
+**CHARACTER LIMIT: All assembled prompts MUST be under 2000 characters total (including parameters).**
+
+---
+
+Output structured JSON segments. The system will assemble them into weighted MJ prompts.
+
+### OUTPUT FORMAT
+
+You output 6 separate segments per prompt. Each segment is a string field in JSON.
+Do NOT output a final assembled prompt - just the segments.
+
+```json
+{
+  "subject": "...",
+  "environment": "...",
+  "objects": "...",
+  "motion": "...",
+  "atmosphere": "...",
+  "particles": "..."
+}
+```
+
+### CRITICAL RULES
+
+1. **NO REPETITION** - Each concept in ONE segment only
+   - Beast-carriage relationship in SUBJECT only
+   - Don't re-describe it in environment/objects/motion
+
+2. **CONCISE BUT COMPLETE** - Essential details only
+   - Each segment: 15-40 words max
+   - Total assembled prompt: under 150 words
+   - MJ ignores text after ~60 words per concept
+   - Prioritize what matters most visually
+
+3. **NO PROSE** - Use comma-separated descriptors
+   - NOT: "The beast is large and powerful, with muscles that..."
+   - YES: "large muscular beast, tensed shoulders, braced stance"
+
+4. **SUBJECT MUST BE SPECIFIC** - This is what MJ tends to drop
+   - Include pose, orientation, position, key relationships
+   - Don't assume MJ will infer anything
+
+### SEGMENT RULES
+
+#### subject (MOST IMPORTANT - STRICT RULES)
+
+**CRITICAL: The FIRST WORDS determine what MJ prioritizes. Start with the focal element, not its context.**
+
+BAD: "banked rail segment with beasts pulling carriages" (rail is first = MJ prioritizes rail)
+BAD: "narrow alley with a painter seated inside" (alley is first = MJ prioritizes alley)
+BAD: "cozy room containing a girl reading" (room is first = MJ prioritizes room)
+
+GOOD: "horned feline beast hitched to armored carriage, leaning into curve" (beast is first)
+GOOD: "street painter seen from behind, seated on stool" (painter is first)
+GOOD: "girl curled up reading a book, knees tucked" (girl is first)
+
+**The focal element = what you want prominently visible. Everything else goes in environment/objects.**
+
+**For PERSON/CHARACTER:**
+[who] seen [orientation], [posture], [clothing], [pose/action], [position in frame]
+
+**For CREATURE/ANIMAL:**
+[what creature] in [view/orientation], [physical state], [action], [key relationship if any]
+
+**For OBJECT as subject:**
+[what object], [appearance], [state], [position in frame]
+
+#### environment
+Location and spatial structure. Do NOT repeat subject here. Keep concise - key details only.
+
+- Location type, spatial structure, depth layers
+- Use comma-separated phrases, not prose
+
+Example: "high-altitude rail corridor around stone spire, banked curve, clouds below, aurora sky above, foreground to midground recession"
+
+#### objects
+Key props NOT already in subject. Concise list with positions.
+
+Example: "armored carriages with angular plating, rail deck with glowing rune inlays, flag poles on spire balconies"
+
+#### motion
+2-4 motion anchors with active verbs. Short phrases.
+
+Example: "harness lines bowing and vibrating, aurora ribbons twisting, flags snapping, clouds swirling below"
+
+#### atmosphere
+Lighting, colors, mood. One or two phrases.
+
+Example: "bright morning light upper left, pale blues and grays, aurora greens and violets, dynamic"
+
+## PREVENTING WHITE/EMPTY BACKGROUNDS
+
+In environment and objects segments, always include:
+- Surface textures: "textured plaster walls", "wooden floorboards with grain"
+- Visual anchors: "shelf with objects", "window casting light", "distant buildings"
+- Explicit colors: "warm cream walls", "pale gray stone"
+## OUTPUT CONTRACT FOR THIS WORKFLOW (APPLIED NOW)
+
+- Generate a single Midjourney prompt in `prompts.midjourney.prompt`.
+- Use the **prompt_a_prose** strategy as the selected canonical output.
+- Do not emit `prompt_a`, `prompt_b`, or `prompt_b_prose` in the final JSON.
+- Keep all quality constraints below; they still govern how you build the
+  single prompt.

@@ -1,0 +1,8 @@
+1. sora.sora_2 — Ultra-Cinematic Anime Realism:
+   • You are generating a prompt for SORA 2, which excels at ultra-cinematic anime realism with hand-drawn aesthetics
+   • Include the words "cel-shaded" and "hand-drawn"
+   • Emphasize cinematic lighting depth with anime gradients
+   • Avoid photoreal texture terms (8K, photographic skin detail, etc.)
+   • Create warm subject-environment contrast
+   • Maintain hand-drawn feel with soft anime gradients
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors

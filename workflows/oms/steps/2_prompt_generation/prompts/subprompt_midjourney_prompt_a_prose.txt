@@ -1,0 +1,29 @@
+### prompt_a_prose (Composition-Focused)
+
+LAYER 1 - SUBJECT:
+[Detailed subject description with pose, orientation, position, props]
+
+LAYER 2 - ENVIRONMENT:
+[Setting], [composition/framing], [motion anchors], [lighting]
+
+Example:
+"A street painter seen from behind, seated on a low stool, wearing a loose jacket and beret, back and shoulder filling the close foreground, right hand holding a brush touching the canvas surface, left hand steadying the easel edge, head slightly tilted studying their work. Large canvas on wooden easel directly ahead filling center of frame, canvas depicts a warm sunny version of the same alley, real rainy alley visible as soft blur beyond canvas edges, protective umbrella arching overhead, lamp glow shimmering on wet paint surface, raindrops sliding down umbrella edge, puddle ripples in blurred background, warm amber light on canvas contrasting cool blue rain in surroundings."
+
+---
+
+### Example A (Composition-Focused):
+```json
+{
+  "subject": "street painter seen from behind, seated on low stool, loose jacket and beret, back filling foreground, brush to canvas, steadying easel",
+  "environment": "narrow rain-glazed alley, brick walls to second floor, wet cobblestones, lower third frame, receding to soft blur",
+  "objects": "wooden easel with sunny alley canvas, protective umbrella overhead, distant streetlamp, iron balconies",
+  "motion": "raindrops sliding down umbrella, puddle ripples on cobblestones, lamp glow shimmering on wet paint",
+  "atmosphere": "diffused overcast, warm amber canvas against cool blue rain, contemplative",
+  "particles": "fine mist droplets glowing in diffused overcast light, backlit rain particles catching streetlamp glow"
+}
+```
+
+### Example Prose A (Composition-Focused):
+```
+"A street painter seen from behind sits on a low stool in a narrow rain-glazed alley, brush raised to canvas. Brick walls rise to the second floor, wet cobblestones receding into soft blur. Fine mist droplets glow in diffused overcast light as raindrops slide down the protective umbrella overhead. Warm amber canvas against cool blue rain."
+```

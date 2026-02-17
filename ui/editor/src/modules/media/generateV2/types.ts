@@ -36,12 +36,21 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
 
 export const SHARED_PROMPT_REF_TOKEN = "{{shared_prompt_ref}}";
 
+export type PromptMode = "single" | "multiple";
+
+export type PromptVariantConfig = {
+  label?: string;
+  prompt?: unknown;
+};
+
 export type ProviderConfig = {
-  prompt?: SystemMessageItem;
+  provider_prompt?: SystemMessageItem;
+  prompts?: Record<string, PromptVariantConfig>;
   display_schema?: Record<string, unknown>;
 };
 
 export type PromptConfig = {
+  prompt_mode?: PromptMode;
   provider?: string;
   model?: string;
   system?: string | SystemMessageItem[];
@@ -174,7 +183,13 @@ export function createDefaultProviderConfig(
   actionType: ActionType
 ): ProviderConfig {
   return {
-    prompt: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+    provider_prompt: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
+    prompts: {
+      default: {
+        label: "Default",
+        prompt: "",
+      },
+    },
     display_schema: createDefaultProviderDisplaySchema(provider, actionType),
   };
 }

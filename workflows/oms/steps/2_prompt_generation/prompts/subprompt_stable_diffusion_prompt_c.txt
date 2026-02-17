@@ -1,0 +1,30 @@
+3. stable_diffusion.prompt_c — Negative Prompt
+
+CRITICAL CONTEXT:
+• Based on the image description, aesthetic, and style requirements
+• This negative prompt applies to BOTH stable_diffusion.prompt_a and stable_diffusion.prompt_b
+• Negative prompts heavily influence SD output
+
+FORMAT: Comma-separated list of forbidden elements
+• Pure keyword/phrase list (NOT sentences)
+• Do NOT use "no" or sentence-like structure
+• List things to avoid that would break the style or motion rules
+
+CONTENT TO INCLUDE (as comma-separated keywords):
+• Elements that contradict the selected aesthetic style
+• Visual qualities that oppose the chosen tone and atmosphere
+• Technical artifacts or distortions to avoid
+• Composition issues that break the intended framing
+• Lighting problems that contradict the mood
+• Color issues that clash with the palette
+• Motion elements that violate the animation plan
+• Any photoreal elements if anime style is required
+• Harsh digital effects if soft painterly quality is needed
+
+EXAMPLE FORMAT:
+"photorealistic skin texture, harsh shadows, oversaturated colors, motion blur, lens flare, chromatic aberration, noise, grain, distorted proportions, cropped subjects, cluttered composition"
+
+IMPORTANT LIMITATIONS:
+• Write ONLY as comma-separated keywords/phrases
+• NO sentence structure or explanations
+• NO "no" or "without" or "avoid" - pure keyword list

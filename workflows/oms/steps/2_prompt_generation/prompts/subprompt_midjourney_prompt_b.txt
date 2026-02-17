@@ -1,0 +1,21 @@
+**prompt_b (Atmosphere-Focused):**
+- Subject: Include emotional read, mood conveyed by pose
+- Environment: Lead with mood/feeling, then structure
+
+Output structured JSON segments. The system will assemble them into weighted MJ prompts.
+
+### OUTPUT FORMAT
+
+You output 6 separate segments per prompt. Each segment is a string field in JSON.
+Do NOT output a final assembled prompt - just the segments.
+
+```json
+{
+  "subject": "...",
+  "environment": "...",
+  "objects": "...",
+  "motion": "...",
+  "atmosphere": "...",
+  "particles": "..."
+}
+```

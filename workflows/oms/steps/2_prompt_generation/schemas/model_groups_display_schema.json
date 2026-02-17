@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "_ux.display": "passthrough",
+  "additionalProperties": {
+    "type": "object",
+    "_ux.display": "visible",
+    "_ux.selectable": true,
+    "properties": {
+      "label": {
+        "type": "string",
+        "_ux": {
+          "display": "visible",
+          "display_label": "Model Group",
+          "highlight": true
+        }
+      },
+      "description": {
+        "type": "string",
+        "_ux.display_label": "Description",
+        "_ux.display": "visible"
+      },
+      "models": {
+        "type": "array",
+        "_ux.display": "hidden"
+      },
+      "prompt_instructions": {
+        "type": "string",
+        "_ux.display": "hidden"
+      },
+      "schema": {
+        "type": "string",
+        "_ux.display": "hidden"
+      }
+    }
+  }
+}

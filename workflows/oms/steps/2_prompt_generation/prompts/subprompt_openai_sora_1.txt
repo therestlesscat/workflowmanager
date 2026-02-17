@@ -1,0 +1,7 @@
+2. sora.sora_1 — Stability-Focused Anime Base:
+   • You are generating a prompt for SORA 1, which prioritizes stability and consistent geometry
+   • Use short, balanced phrasing (e.g., "soft morning anime light," "gentle gradient shade")
+   • Avoid complex camera angles and elaborate light rigs
+   • Prioritize consistent geometry and exposure
+   • Keep descriptions concise (2-3 sentences ideal)
+   • Restate full scene context: environment, lighting, camera, palette, and all motion anchors
