@@ -96,6 +96,8 @@ check_env() {
         log_info "  cp .env.example .env"
         exit 1
     fi
+
+    bash "$SCRIPT_DIR/validate-env.sh"
     
     source .env
     if [ -z "$JWT_SECRET_KEY" ] || [ "$JWT_SECRET_KEY" = "your-secret-key-change-in-production" ]; then

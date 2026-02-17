@@ -97,6 +97,8 @@ services:
     volumes:
       # Media storage - mount host path for persistence
       - ${MEDIA_HOST_PATH:-/tmp/wfm-media}:/app/media
+      # Application logs - mount host path for persistence
+      - ${LOG_HOST_PATH:-/tmp/wfm-prod-logs}:/app/logs
       # Workflows directory (if you want to update without rebuild)
       - ../workflows:/app/workflows:ro
     environment:
@@ -113,6 +115,7 @@ services:
       PROGRESS_INTERVAL: ${PROGRESS_INTERVAL:-0.1}
       POLL_INTERVAL: ${POLL_INTERVAL:-0.05}
       CANCEL_CHECK_INTERVAL: ${CANCEL_CHECK_INTERVAL:-0.1}
+      LLM_STREAM_CHUNK_TIMEOUT: ${LLM_STREAM_CHUNK_TIMEOUT:-180}
       
       # Authentication
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
@@ -137,6 +140,9 @@ services:
       
       # Media
       MEDIA_BASE_PATH: /app/media
+
+      # Logs
+      LOG_DIR: /app/logs
       
       # Timezone
       TZ: ${TZ:-UTC}
@@ -168,6 +174,9 @@ services:
     ports:
       # Exposed on 9091, for editor virtual execution
       - "9091:9001"
+    volumes:
+      # Application logs - mount host path for persistence
+      - ${LOG_HOST_PATH:-/tmp/wfm-prod-logs}:/app/logs
     environment:
       # Auth database (production - for user authentication)
       MONGODB_URI: mongodb://mongo:27017
@@ -189,9 +198,15 @@ services:
       LEONARDO_API_KEY: ${LEONARDO_API_KEY:-}
       MIDAPI_API_KEY: ${MIDAPI_API_KEY:-}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+
+      # LLM streaming timeout guard (seconds)
+      LLM_STREAM_CHUNK_TIMEOUT: ${LLM_STREAM_CHUNK_TIMEOUT:-180}
       
       # SD Forge (local Stable Diffusion)
       SD_FORGE_API_URL: ${SD_FORGE_API_URL:-}
+
+      # Logs
+      LOG_DIR: /app/logs
       
       # Timezone
       TZ: ${TZ:-UTC}
@@ -232,6 +247,7 @@ services:
       WORKER_STALE_THRESHOLD: ${WORKER_STALE_THRESHOLD:-30}
       WORKER_POLL_INTERVAL: ${WORKER_POLL_INTERVAL:-1}
       WORKER_VERBOSE: ${WORKER_VERBOSE:-false}
+      LLM_STREAM_CHUNK_TIMEOUT: ${LLM_STREAM_CHUNK_TIMEOUT:-180}
       
       # API Keys - LLM
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}

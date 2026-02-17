@@ -82,6 +82,8 @@ check_env() {
         log_info "  cp .env.example .env"
         exit 1
     fi
+
+    bash "$SCRIPT_DIR/validate-env.sh"
     
     # Check required variables
     source .env
