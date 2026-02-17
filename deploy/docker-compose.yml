@@ -112,9 +112,9 @@ services:
       SERVER_BASE_URL: ${SERVER_BASE_URL:-http://localhost:9000}
       
       # SSE/Streaming settings
-      PROGRESS_INTERVAL: ${PROGRESS_INTERVAL:-0.1}
-      POLL_INTERVAL: ${POLL_INTERVAL:-0.05}
-      CANCEL_CHECK_INTERVAL: ${CANCEL_CHECK_INTERVAL:-0.1}
+      PROGRESS_INTERVAL: ${PROGRESS_INTERVAL:-2}
+      POLL_INTERVAL: ${POLL_INTERVAL:-1}
+      CANCEL_CHECK_INTERVAL: ${CANCEL_CHECK_INTERVAL:-2}
       LLM_STREAM_CHUNK_TIMEOUT: ${LLM_STREAM_CHUNK_TIMEOUT:-180}
       
       # Authentication
@@ -193,7 +193,12 @@ services:
       # API Keys - LLM (for non-mock execution)
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      
+
+      # SSE/Streaming settings
+      PROGRESS_INTERVAL: ${PROGRESS_INTERVAL:-2}
+      POLL_INTERVAL: ${POLL_INTERVAL:-1}
+      CANCEL_CHECK_INTERVAL: ${CANCEL_CHECK_INTERVAL:-1}
+
       # API Keys - Media providers (for non-mock execution)
       LEONARDO_API_KEY: ${LEONARDO_API_KEY:-}
       MIDAPI_API_KEY: ${MIDAPI_API_KEY:-}

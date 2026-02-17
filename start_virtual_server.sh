@@ -9,6 +9,11 @@
 #   --mongo URI                MongoDB connection URI for auth (default: mongodb://localhost:27017)
 #   --mongo-virtual URI        MongoDB connection URI for virtual execution (default: mongodb://localhost:27018)
 #
+# SSE/Streaming Options:
+#   --progress-interval SECS      How often to emit SSE progress events (default: 0.1)
+#   --poll-interval SECS          Internal loop poll interval (default: 0.05)
+#   --cancel-check-interval SECS  AI provider cancel check interval (default: 0.1)
+#
 # Auth/Cookie Options:
 #   --jwt-secret KEY           JWT secret key (default: dev-secret-key-change-in-production)
 #   --cookie-secure            Enable secure cookies (default: false, set for HTTPS)
@@ -55,6 +60,11 @@ CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174,http:/
 # Logging flags
 VERBOSE=""
 
+# SSE/Streaming - only set if provided (server defaults if omitted)
+PROGRESS_INTERVAL="${PROGRESS_INTERVAL:-2}"
+POLL_INTERVAL="${POLL_INTERVAL:-1}"
+CANCEL_CHECK_INTERVAL="${CANCEL_CHECK_INTERVAL:-2}"
+
 # SD Forge WebUI
 SD_FORGE_API_URL=http://192.168.1.181:7860
 
@@ -75,6 +85,18 @@ while [[ $# -gt 0 ]]; do
             ;;
         --mongo-virtual)
             MONGO_VIRTUAL_URI="$2"
+            shift 2
+            ;;
+        --progress-interval)
+            PROGRESS_INTERVAL="$2"
+            shift 2
+            ;;
+        --poll-interval)
+            POLL_INTERVAL="$2"
+            shift 2
+            ;;
+        --cancel-check-interval)
+            CANCEL_CHECK_INTERVAL="$2"
             shift 2
             ;;
         --jwt-secret)
@@ -121,6 +143,14 @@ echo "  Port: $PORT"
 echo "  Auth Database: $DB"
 echo "  Auth MongoDB URI: $MONGO_URI"
 echo "  Virtual MongoDB URI: $MONGO_VIRTUAL_URI"
+
+if [ -n "$PROGRESS_INTERVAL" ] || [ -n "$POLL_INTERVAL" ] || [ -n "$CANCEL_CHECK_INTERVAL" ]; then
+    echo ""
+    echo "SSE/Streaming:"
+    [ -n "$PROGRESS_INTERVAL" ] && echo "  Progress interval: ${PROGRESS_INTERVAL}s"
+    [ -n "$POLL_INTERVAL" ] && echo "  Poll interval: ${POLL_INTERVAL}s"
+    [ -n "$CANCEL_CHECK_INTERVAL" ] && echo "  Cancel check interval: ${CANCEL_CHECK_INTERVAL}s"
+fi
 echo ""
 
 # Export environment variables for settings read via os.environ
@@ -170,6 +200,11 @@ echo ""
 
 # Build command with required arguments
 CMD=(python -m backend.virtual_server.server --host 0.0.0.0 --port "$PORT" --mongo "$MONGO_URI" --db "$DB" --mongo-virtual "$MONGO_VIRTUAL_URI")
+
+# Add optional SSE/streaming arguments only if provided
+[ -n "$PROGRESS_INTERVAL" ] && CMD+=(--progress-interval "$PROGRESS_INTERVAL")
+[ -n "$POLL_INTERVAL" ] && CMD+=(--poll-interval "$POLL_INTERVAL")
+[ -n "$CANCEL_CHECK_INTERVAL" ] && CMD+=(--cancel-check-interval "$CANCEL_CHECK_INTERVAL")
 
 # Add logging flags
 [ -n "$VERBOSE" ] && CMD+=($VERBOSE)

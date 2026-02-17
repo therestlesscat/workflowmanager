@@ -13,5 +13,10 @@ CMD=(python -m backend.virtual_server.server
     --mongo-virtual "${MONGODB_VIRTUAL_URI:-mongodb://mongo-virtual:27017}"
 )
 
+# Add optional SSE/streaming arguments if set
+[ -n "$PROGRESS_INTERVAL" ] && CMD+=(--progress-interval "$PROGRESS_INTERVAL")
+[ -n "$POLL_INTERVAL" ] && CMD+=(--poll-interval "$POLL_INTERVAL")
+[ -n "$CANCEL_CHECK_INTERVAL" ] && CMD+=(--cancel-check-interval "$CANCEL_CHECK_INTERVAL")
+
 # Execute
 exec "${CMD[@]}"

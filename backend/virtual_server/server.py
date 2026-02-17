@@ -16,6 +16,9 @@ Arguments:
     --mongo          MongoDB connection URI for auth (required)
     --db             MongoDB database name for auth (required)
     --mongo-virtual  MongoDB connection URI for virtual execution (required)
+    --progress-interval      SSE progress event interval in seconds (default: 0.1)
+    --poll-interval          SSE loop poll/sleep interval in seconds (default: 0.05)
+    --cancel-check-interval  AI provider cancel check interval in seconds (default: 0.1)
     -v, --verbose    Enable verbose logging
 
 Note: --mongo and --db are used for user authentication (production database).
@@ -155,6 +158,24 @@ Examples:
         help="MongoDB connection URI for virtual execution (e.g., mongodb://localhost:27018)"
     )
     parser.add_argument(
+        "--progress-interval",
+        type=float,
+        default=0.1,
+        help="SSE progress event interval in seconds (default: 0.1)"
+    )
+    parser.add_argument(
+        "--poll-interval",
+        type=float,
+        default=0.05,
+        help="SSE loop poll/sleep interval in seconds (default: 0.05)"
+    )
+    parser.add_argument(
+        "--cancel-check-interval",
+        type=float,
+        default=0.1,
+        help="AI provider cancel check interval in seconds (default: 0.1)"
+    )
+    parser.add_argument(
         "-v", "--verbose",
         action="store_true",
         help="Enable verbose logging (DEBUG level)"
@@ -205,6 +226,9 @@ Examples:
     os.environ["MONGODB_URI"] = args.mongo
     os.environ["MONGODB_DATABASE"] = args.db
     os.environ["MONGODB_VIRTUAL_URI"] = args.mongo_virtual
+    os.environ["PROGRESS_INTERVAL"] = str(args.progress_interval)
+    os.environ["POLL_INTERVAL"] = str(args.poll_interval)
+    os.environ["CANCEL_CHECK_INTERVAL"] = str(args.cancel_check_interval)
 
     # Import uvicorn
     import uvicorn
@@ -217,6 +241,11 @@ Examples:
     print(f"  Auth MongoDB: {args.mongo}")
     print(f"  Auth Database: {args.db}")
     print(f"  Virtual MongoDB: {args.mongo_virtual}")
+    print()
+    print("Intervals:")
+    print(f"  PROGRESS_INTERVAL:     {args.progress_interval}s")
+    print(f"  POLL_INTERVAL:         {args.poll_interval}s")
+    print(f"  CANCEL_CHECK_INTERVAL: {args.cancel_check_interval}s")
     print()
     print("Endpoints:")
     print(f"  POST http://{args.host}:{args.port}/workflow/start")
