@@ -1,0 +1,109 @@
+"""Route handler for virtual POST /workflow/resume/confirm."""
+
+import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends
+
+from backend.db.virtual import VirtualDatabase
+from backend.workflow_engine import WorkflowProcessor
+from backend.workflow_engine.models import (
+    ExecutionTarget,
+    VirtualWorkflowResponse,
+    WorkflowStatus,
+)
+from backend.workflow_engine.services import ResumeConfirmWorkflowUseCase
+
+from .....dependencies import get_current_user_id
+from ...legacy import to_virtual_response
+from .policy import VirtualResumeConfirmPolicy
+from .schemas import VirtualResumeConfirmRequest
+
+logger = logging.getLogger("workflow.virtual")
+
+router = APIRouter(prefix="/workflow", tags=["workflow"])
+
+@router.post("/resume/confirm", response_model=VirtualWorkflowResponse)
+async def resume_confirm_virtual(
+    request: VirtualResumeConfirmRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    """Resume virtual workflow with updated workflow and execute to target."""
+
+    vdb: Optional[VirtualDatabase] = None
+    virtual_run_id = ""
+
+    try:
+        vdb = VirtualDatabase(request.virtual_db)
+
+        collection_names = vdb.db.list_collection_names()
+        workflow_runs_count = vdb.workflow_runs.count_documents({})
+        logger.info(
+            "Virtual resume/confirm - imported db has collections=%s, workflow_runs_count=%d",
+            collection_names,
+            workflow_runs_count,
+        )
+
+        target = ExecutionTarget(
+            step_id=request.target_step_id,
+            module_name=request.target_module_name,
+        )
+
+        logger.info(
+            "Virtual resume/confirm - target: step_id=%s, module_name=%s",
+            request.target_step_id,
+            request.target_module_name,
+        )
+
+        processor = WorkflowProcessor(vdb)
+        policy = VirtualResumeConfirmPolicy(
+            workflow=request.workflow,
+            target=target,
+            mock=request.mock,
+            capabilities=request.capabilities,
+        )
+        use_case = ResumeConfirmWorkflowUseCase()
+        result = await use_case.run(
+            db=vdb,
+            processor=processor,
+            request_user_id=user_id,
+            policy=policy,
+        )
+
+        virtual_run_id = result.workflow_run_id
+
+        return to_virtual_response(result, vdb, virtual_run_id)
+
+    except ValueError as e:
+        logger.exception("Virtual resume/confirm failed: %s", e)
+        return VirtualWorkflowResponse(
+            workflow_run_id=virtual_run_id,
+            status=WorkflowStatus.ERROR,
+            error=str(e),
+            result={
+                "error_type": "execution_failed",
+                "details": {"exception": str(e)},
+            },
+            virtual_run_id=virtual_run_id,
+            virtual_db=vdb.export_state() if vdb else None,
+            state=vdb.state_repo.get_module_outputs(virtual_run_id)
+            if vdb and virtual_run_id
+            else None,
+        )
+
+    except Exception as e:
+        logger.exception("Virtual resume/confirm failed: %s", e)
+        return VirtualWorkflowResponse(
+            workflow_run_id=virtual_run_id,
+            status=WorkflowStatus.ERROR,
+            error=str(e),
+            result={
+                "error_type": "execution_failed",
+                "details": {"exception": str(e)},
+            },
+            virtual_run_id=virtual_run_id,
+            virtual_db=vdb.export_state() if vdb else None,
+            state=vdb.state_repo.get_module_outputs(virtual_run_id)
+            if vdb and virtual_run_id
+            else None,
+        )

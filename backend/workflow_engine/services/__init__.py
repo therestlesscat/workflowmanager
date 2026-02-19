@@ -11,6 +11,12 @@ from .respond_workflow import (
     RespondWorkflowPolicy,
     RespondWorkflowUseCase,
 )
+from .resume_confirm_workflow import (
+    ResumeConfirmExecutionParams,
+    ResumeConfirmResolution,
+    ResumeConfirmWorkflowPolicy,
+    ResumeConfirmWorkflowUseCase,
+)
 
 __all__ = [
     "StartExecutionParams",
@@ -20,4 +26,8 @@ __all__ = [
     "RespondExecutionParams",
     "RespondWorkflowPolicy",
     "RespondWorkflowUseCase",
+    "ResumeConfirmExecutionParams",
+    "ResumeConfirmResolution",
+    "ResumeConfirmWorkflowPolicy",
+    "ResumeConfirmWorkflowUseCase",
 ]
