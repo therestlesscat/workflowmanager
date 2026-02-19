@@ -6,6 +6,7 @@ Each module contains related endpoints that are mounted on the main app.
 
 from .execution import router as execution_router
 from .workflow.start import router as workflow_start_router
+from .workflow.respond import router as workflow_respond_router
 from .streaming import router as streaming_router
 from .state import router as state_router
 from .management import router as management_router
@@ -19,6 +20,7 @@ from . import auth
 __all__ = [
     "auth",
     "workflow_start_router",
+    "workflow_respond_router",
     "execution_router",
     "streaming_router",
     "state_router",

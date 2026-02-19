@@ -51,7 +51,11 @@ async def start_virtual_module(
             step_id=request.target_step_id,
             module_name=request.target_module_name,
         )
-        policy = VirtualStartPolicy(target=target, mock=request.mock)
+        policy = VirtualStartPolicy(
+            target=target,
+            mock=request.mock,
+            capabilities=request.capabilities,
+        )
         use_case = StartWorkflowUseCase()
 
         result = await use_case.run(

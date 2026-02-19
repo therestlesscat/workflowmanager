@@ -167,7 +167,7 @@ class EnrichModule(ExecutableModule):
                 for id_field in enrichment_lookups.keys():
                     id_value = enrichment.get(id_field)
                     if id_value is not None:
-                        id_str = str(id_value)
+                        id_str = str(id_value).strip()
                         if id_str in enrichment_lookups[id_field]:
                             raise ModuleExecutionError(
                                 self.module_id,
@@ -227,7 +227,7 @@ class EnrichModule(ExecutableModule):
                                     f"Missing document_data_id_field '{doc_id_field}' at {path}"
                                 )
 
-                            id_str = str(id_value)
+                            id_str = str(id_value).strip()
                             lookup = enrichment_lookups.get(enrich_id_field, {})
 
                             # Look up enrichment

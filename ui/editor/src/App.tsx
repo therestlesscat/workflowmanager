@@ -10,8 +10,9 @@ import {
 } from "react-router-dom";
 import { Suspense, lazy, useState, useEffect, type ReactNode } from "react";
 import { Moon, Sun, LogOut } from "lucide-react";
-import { EDITOR_URL, api } from "@wfm/shared";
+import { EDITOR_URL, api, setCapabilities } from "@wfm/shared";
 import { useTheme } from "@/components/theme-provider";
+import { EDITOR_CAPABILITIES } from "@/lib/capabilities";
 
 const WorkflowStartPage = lazy(() =>
   import("@/features/start/WorkflowStartPage").then((module) => ({
@@ -194,6 +195,10 @@ function AppShell() {
 export default function App() {
   // Use EDITOR_URL as basename for subdirectory deployment (e.g., /editor in production)
   const basename = EDITOR_URL || undefined;
+
+  useEffect(() => {
+    setCapabilities(EDITOR_CAPABILITIES);
+  }, []);
 
   return (
     <BrowserRouter basename={basename}>

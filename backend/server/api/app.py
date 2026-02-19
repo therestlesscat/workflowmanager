@@ -45,6 +45,7 @@ from .contract_validation import validate_all_contracts
 from .routes.streaming import active_streams, active_state_streams
 from .routes import (
     workflow_start_router,
+    workflow_respond_router,
     execution_router,
     streaming_router,
     state_router,
@@ -167,6 +168,7 @@ async def shutdown():
 
 app.include_router(execution_router)
 app.include_router(workflow_start_router)
+app.include_router(workflow_respond_router)
 app.include_router(streaming_router)
 app.include_router(state_router)
 app.include_router(management_router)

@@ -21,6 +21,7 @@ class VirtualStartPolicy:
 
     target: ExecutionTarget
     mock: bool
+    capabilities: list[str]
 
     def resolve_version(
         self,
@@ -57,6 +58,7 @@ class VirtualStartPolicy:
             user_id=VIRTUAL_USER_ID,
             ai_config=VIRTUAL_AI_CONFIG,
             force_new=not has_existing_state,
+            capabilities=self.capabilities,
             target=self.target,
             mock_mode=self.mock,
         )

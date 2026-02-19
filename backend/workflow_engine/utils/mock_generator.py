@@ -19,6 +19,7 @@ Libraries:
 from typing import Any, Dict, Optional
 import logging
 import random
+import re
 
 from jsf import JSF
 from lorem_text import lorem
@@ -124,7 +125,8 @@ class LoremFaker:
 
 def generate_mock_from_schema(
     schema: Dict[str, Any],
-    seed: Optional[int] = DEFAULT_SEED
+    seed: Optional[int] = DEFAULT_SEED,
+    input_context: Any = None,
 ) -> Any:
     """
     Generate mock data that conforms to a JSON schema.
@@ -162,30 +164,142 @@ def generate_mock_from_schema(
         # Returns 3-5 items, each with score between 1-10
     """
     try:
-        # Seed for deterministic output
-        if seed is not None:
-            random.seed(seed)
-
-        # Create custom context with LoremFaker instead of default Faker
+        # Primary path: keep custom lorem faker behavior for preview readability.
         lorem_faker = LoremFaker(seed=seed)
         context = {
             'faker': lorem_faker,
-            'random': random,
         }
-
-        # Create JSF instance with custom context
         faker = JSF(schema, context=context)
-
         return faker.generate()
     except Exception as e:
         logger.warning(f"Failed to generate mock from schema: {e}")
-        # Return a simple fallback that also honors constraints
+
+        # Secondary path: JSF without custom context can avoid deepcopy/pickle
+        # issues triggered by some faker/context internals.
+        try:
+            faker = JSF(schema)
+            return faker.generate()
+        except Exception as plain_e:
+            logger.warning(f"Failed plain JSF mock generation: {plain_e}")
+
+        # Final fallback that still attempts to honor schema constraints.
         if seed is not None:
             random.seed(seed)
-        return _generate_fallback_from_schema(schema)
+        return _generate_fallback_from_schema(schema, input_context=input_context)
 
 
-def _generate_fallback_from_schema(schema: Dict[str, Any]) -> Any:
+def _extract_enum_values_for_id(items_schema: Dict[str, Any]) -> tuple[str, list[Any]]:
+    """Extract enum values from id-like fields in array item schema."""
+
+    if not isinstance(items_schema, dict):
+        return "", []
+
+    schema_type = items_schema.get("type")
+    properties = items_schema.get("properties", {})
+    if schema_type == "object" and isinstance(properties, dict):
+        for key in ("id", "item_id", "concept_id"):
+            prop = properties.get(key)
+            if isinstance(prop, dict) and isinstance(prop.get("enum"), list):
+                vals = [v for v in prop.get("enum", []) if v is not None]
+                if vals:
+                    return key, vals
+
+        for key, prop in properties.items():
+            if isinstance(prop, dict) and isinstance(prop.get("enum"), list):
+                vals = [v for v in prop.get("enum", []) if v is not None]
+                if vals:
+                    return key, vals
+
+    for branch_key in ("allOf", "anyOf", "oneOf"):
+        branches = items_schema.get(branch_key)
+        if isinstance(branches, list):
+            for branch in branches:
+                name, values = _extract_enum_values_for_id(branch)
+                if values:
+                    return name, values
+
+    return "", []
+
+
+def _extract_ids_from_context(value: Any) -> list[str]:
+    """Extract candidate IDs from prompt/context payloads."""
+
+    collected_texts: list[str] = []
+
+    def collect(node: Any) -> None:
+        if node is None:
+            return
+        if isinstance(node, str):
+            collected_texts.append(node)
+            return
+        if isinstance(node, dict):
+            for item in node.values():
+                collect(item)
+            return
+        if isinstance(node, list):
+            for item in node:
+                collect(item)
+
+    collect(value)
+
+    id_patterns = [
+        re.compile(r'"id"\s*:\s*"([^"]+)"'),
+        re.compile(r"'id'\s*:\s*'([^']+)'")
+    ]
+
+    ids: list[str] = []
+    seen = set()
+    for text in collected_texts:
+        for pattern in id_patterns:
+            for match in pattern.findall(text):
+                candidate = match.strip()
+                if candidate and candidate not in seen:
+                    seen.add(candidate)
+                    ids.append(candidate)
+
+    return ids
+
+
+def _generate_summaries_fallback(
+    schema: Dict[str, Any],
+    input_context: Any,
+) -> Optional[Dict[str, Any]]:
+    """Generate ID-preserving summaries payload for enrichment workflows."""
+
+    if schema.get("type") != "object":
+        return None
+
+    properties = schema.get("properties", {})
+    summaries_schema = properties.get("summaries") if isinstance(properties, dict) else None
+    if not isinstance(summaries_schema, dict) or summaries_schema.get("type") != "array":
+        return None
+
+    item_schema = summaries_schema.get("items", {})
+    item_props = item_schema.get("properties", {}) if isinstance(item_schema, dict) else {}
+    required_fields = {"id", "generated_summary", "subject_framing"}
+    if not isinstance(item_props, dict) or not required_fields.issubset(set(item_props.keys())):
+        return None
+
+    ids = _extract_ids_from_context(input_context)
+    if not ids:
+        return None
+
+    return {
+        "summaries": [
+            {
+                "id": item_id,
+                "generated_summary": generate_lorem_sentence(),
+                "subject_framing": generate_lorem_sentence(),
+            }
+            for item_id in ids
+        ]
+    }
+
+
+def _generate_fallback_from_schema(
+    schema: Dict[str, Any],
+    input_context: Any = None,
+) -> Any:
     """
     Simple fallback mock generator when jsf fails.
     Also honors schema constraints like minItems, maxItems, minimum, maximum.
@@ -196,6 +310,10 @@ def _generate_fallback_from_schema(schema: Dict[str, Any]) -> Any:
     Returns:
         Basic mock data matching schema structure and constraints
     """
+    summaries_payload = _generate_summaries_fallback(schema, input_context)
+    if summaries_payload is not None:
+        return summaries_payload
+
     schema_type = schema.get('type', 'string')
 
     if schema_type == 'string':
@@ -256,14 +374,33 @@ def _generate_fallback_from_schema(schema: Dict[str, Any]) -> Any:
 
     elif schema_type == 'array':
         items_schema = schema.get('items', {'type': 'string'})
-        min_items = schema.get('minItems', 2)
-        max_items = schema.get('maxItems', 3)
+        min_items = schema.get('minItems')
+        max_items = schema.get('maxItems')
 
-        # Ensure min_items <= max_items
-        min_items = min(min_items, max_items)
+        # If item objects expose enum IDs, generate one item per enum value so
+        # downstream joins (e.g. enrich by id) have complete coverage.
+        enum_prop_name, enum_values = _extract_enum_values_for_id(items_schema)
 
-        count = random.randint(min_items, max_items)
-        return [_generate_fallback_from_schema(items_schema) for _ in range(count)]
+        if min_items is None and max_items is None:
+            if enum_values:
+                count = len(enum_values)
+            else:
+                count = random.randint(2, 3)
+        else:
+            min_count = int(min_items if min_items is not None else 0)
+            max_count = int(max_items if max_items is not None else max(min_count, 3))
+            if max_count < min_count:
+                max_count = min_count
+            count = random.randint(min_count, max_count)
+
+        result = [_generate_fallback_from_schema(items_schema) for _ in range(count)]
+
+        if enum_values and enum_prop_name:
+            for idx, item in enumerate(result):
+                if isinstance(item, dict):
+                    item[enum_prop_name] = enum_values[idx % len(enum_values)]
+
+        return result
 
     elif schema_type == 'object':
         obj = {}

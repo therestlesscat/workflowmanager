@@ -5,19 +5,16 @@ Provides endpoints for starting, responding to, and retrying workflows.
 """
 
 import os
-import json
 import time
 import asyncio
 import logging
 from fastapi import APIRouter, HTTPException, Query, Depends
-from fastapi.responses import Response
 
 from ..dependencies import get_db, get_processor, get_current_user_id
-from ..api_utils import resolve_workflow_from_content, summarize_response, set_api_keys_from_config
+from ..api_utils import resolve_workflow_from_content, set_api_keys_from_config
 from backend.workflow_engine.models import (
     StartWorkflowRequest,
     StartWorkflowByVersionRequest,
-    RespondRequest,
     RetryRequest,
     JumpToInteractionRequest,
     WorkflowResponse,
@@ -235,43 +232,6 @@ async def check_existing_workflow(
             "updated_at": workflow.get("updated_at")
         }
     return {"exists": False}
-
-
-@router.post("/respond")
-async def respond_to_interaction(
-    request: RespondRequest,
-    processor = Depends(get_processor),
-    user_id: str = Depends(get_current_user_id)
-):
-    """
-    Respond to a pending interaction.
-
-    The interaction_id must match the pending interaction's ID.
-
-    Returns the next workflow state (may be another interaction or completion).
-    """
-    start_time = time.time()
-
-    # Log request - summarize response content
-    response_summary = summarize_response(request.response)
-    logger.info(f"[API REQUEST] POST /workflow/respond - workflow={request.workflow_run_id[:8]}..., interaction={request.interaction_id}, response={response_summary}")
-
-    result = await asyncio.to_thread(
-        processor.respond,
-        workflow_run_id=request.workflow_run_id,
-        interaction_id=request.interaction_id,
-        response=request.response,
-        ai_config=request.ai_config
-    )
-
-    # Convert to dict and serialize
-    response_dict = result.model_dump()
-    json_str = json.dumps(response_dict)
-
-    elapsed_ms = (time.time() - start_time) * 1000
-    logger.info(f"[API RESPONSE] POST /workflow/respond - status={result.status}, elapsed={elapsed_ms:.0f}ms")
-
-    return Response(content=json_str, media_type="application/json")
 
 
 @router.post("/retry", response_model=WorkflowResponse)

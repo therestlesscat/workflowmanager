@@ -26,7 +26,6 @@ from backend.db.virtual import VIRTUAL_USER_ID, VirtualDatabase
 from backend.providers.media.base import GenerationError
 from backend.workflow_engine.models import (
     ExecutionTarget,
-    InteractionResponseData,
     VirtualWorkflowResponse,
     WorkflowResponse,
     WorkflowStatus,
@@ -49,38 +48,9 @@ VIRTUAL_AI_CONFIG = {
 }
 
 
-class VirtualRespondRequest(BaseModel):
-    """Request to respond to virtual interaction."""
-
-    workflow: Dict[str, Any] = Field(
-        ..., description="Full resolved workflow JSON"
-    )
-    virtual_db: str = Field(
-        ...,
-        description="Base64-encoded gzip of virtual database JSON from start response",
-    )
-    virtual_run_id: str = Field(
-        ..., description="Virtual run ID from start response"
-    )
-    target_step_id: str = Field(
-        ..., description="Step ID containing target module"
-    )
-    target_module_name: str = Field(..., description="Module name")
-    interaction_id: str = Field(
-        ..., description="Interaction ID from start response"
-    )
-    response: InteractionResponseData = Field(
-        ..., description="User's response to the interaction"
-    )
-    mock: bool = Field(
-        default=True,
-        description="If true, modules return mock data instead of making real API calls."
-    )
-
-
 def compute_content_hash(workflow: Dict[str, Any]) -> str:
     """Compute content hash for workflow."""
-    content = json.dumps(workflow, sort_keys=True, separators=(",", ":"))
+    content = json.dumps(workflow, sort_keys=True)
     return f"sha256:{hashlib.sha256(content.encode()).hexdigest()}"
 
 
@@ -114,88 +84,6 @@ def to_virtual_response(
     )
 
 
-@router.post("/respond", response_model=VirtualWorkflowResponse)
-async def respond_virtual_module(
-    request: VirtualRespondRequest,
-    user_id: str = Depends(get_current_user_id),
-):
-    """
-    Process response to a virtual interaction.
-
-    Mirrors POST /workflow/respond for real workflows.
-
-    Requires virtual_db from the start response to reconstruct state.
-    Returns module outputs and updated virtual_db.
-    """
-    virtual_run_id = request.virtual_run_id
-    vdb: Optional[VirtualDatabase] = None
-
-    try:
-        # Create virtual database from provided state
-        vdb = VirtualDatabase(request.virtual_db)
-
-        # Store (potentially updated) workflow as version and update workflow run
-        # This allows editor to modify workflow between interactions
-        workflow_template_name = request.workflow.get("workflow_id", "virtual")
-        content_hash = compute_content_hash(request.workflow)
-
-        version_id, _, _ = vdb.version_repo.process_and_store_workflow_versions(
-            resolved_workflow=request.workflow,
-            content_hash=content_hash,
-            source_type="json",
-            workflow_template_name=workflow_template_name,
-            user_id=VIRTUAL_USER_ID,
-        )
-
-        # Update workflow run to use this version
-        vdb.workflow_runs.update_one(
-            {"workflow_run_id": virtual_run_id},
-            {"$set": {"current_workflow_version_id": version_id}},
-        )
-
-        # Track version history (same as resume_workflow_with_update)
-        vdb.workflow_repo.add_version_history_entry(
-            workflow_run_id=virtual_run_id,
-            workflow_version_id=version_id,
-        )
-
-        # Create processor with virtual DB
-        processor = WorkflowProcessor(vdb)
-
-        # Create execution target
-        target = ExecutionTarget(
-            step_id=request.target_step_id,
-            module_name=request.target_module_name,
-        )
-
-        # Call processor.respond (same as real /respond)
-        result = processor.respond(
-            workflow_run_id=virtual_run_id,
-            interaction_id=request.interaction_id,
-            response=request.response,
-            ai_config=VIRTUAL_AI_CONFIG,
-            target=target,
-            mock_mode=request.mock,
-        )
-
-        return to_virtual_response(result, vdb, virtual_run_id)
-
-    except Exception as e:
-        logger.exception("Virtual respond failed: %s", e)
-        return VirtualWorkflowResponse(
-            workflow_run_id=virtual_run_id,
-            status=WorkflowStatus.ERROR,
-            error=str(e),
-            result={
-                "error_type": "execution_failed",
-                "details": {"exception": str(e)},
-            },
-            virtual_run_id=virtual_run_id,
-            virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(virtual_run_id) if vdb else None,
-        )
-
-
 # =============================================================================
 # Resume/Confirm Endpoint
 # =============================================================================
@@ -220,6 +108,10 @@ class VirtualResumeConfirmRequest(BaseModel):
     mock: bool = Field(
         default=True,
         description="If true, modules return mock data instead of making real API calls."
+    )
+    capabilities: list[str] = Field(
+        default_factory=list,
+        description="Client capabilities used to select executable resolved workflow version.",
     )
 
 
@@ -319,6 +211,7 @@ async def resume_confirm_virtual(
             version_id=version_id,
             user_id=VIRTUAL_USER_ID,
             ai_config=VIRTUAL_AI_CONFIG,
+            capabilities=request.capabilities,
             target=target,
             mock_mode=request.mock,
         )

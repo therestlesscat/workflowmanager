@@ -174,7 +174,10 @@ class LLMCallModule(ExecutableModule):
 
         if output_schema:
             # Generate mock data conforming to the schema
-            mock_response = generate_mock_from_schema(output_schema)
+            mock_response = generate_mock_from_schema(
+                output_schema,
+                input_context=self.get_input_value(inputs, 'input'),
+            )
         else:
             # Return lorem ipsum text
             mock_response = generate_lorem_text(sentences=3)

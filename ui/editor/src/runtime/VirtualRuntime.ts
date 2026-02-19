@@ -18,6 +18,7 @@ import type {
   InteractionResponseData,
   InteractionRequest,
 } from "@wfm/shared";
+import { EDITOR_CAPABILITIES } from "@/lib/capabilities";
 import {
   virtualStart,
   virtualRespond,
@@ -535,6 +536,7 @@ export class VirtualRuntime {
         interaction_id: this.lastResponse.interaction_request!.interaction_id,
         response,
         mock: this.mockMode,
+        capabilities: EDITOR_CAPABILITIES,
       });
 
       this.lastResponse = serverResponse;
@@ -721,6 +723,7 @@ export class VirtualRuntime {
       target_step_id: target.step_id,
       target_module_name: target.module_name,
       mock: executionMockMode,
+      capabilities: EDITOR_CAPABILITIES,
     });
 
     console.log("[VirtualRuntime] resetAndStart - received response", {
@@ -764,6 +767,7 @@ export class VirtualRuntime {
       target_step_id: target.step_id,
       target_module_name: target.module_name,
       mock: executionMockMode,
+      capabilities: EDITOR_CAPABILITIES,
     };
     
     console.log("[VirtualRuntime] executeForward - calling /resume/confirm", {
@@ -891,6 +895,7 @@ export class VirtualRuntime {
           interaction_id: currentResponse.interaction_request!.interaction_id,
           response: selection,
           mock: executionMockMode,
+          capabilities: EDITOR_CAPABILITIES,
         });
 
         this.lastResponse = currentResponse;

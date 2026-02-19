@@ -19,3 +19,7 @@ class VirtualStartRequest(BaseModel):
         default=True,
         description="If true, modules return mock data instead of making real API calls. Used for preview mode in the editor.",
     )
+    capabilities: list[str] = Field(
+        default_factory=list,
+        description="Client capabilities used to select executable resolved workflow version.",
+    )

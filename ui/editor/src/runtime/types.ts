@@ -30,6 +30,8 @@ export interface VirtualStartRequest {
   target_module_name: string;
   /** If true, modules return mock data instead of making real API calls. Defaults to true. */
   mock?: boolean;
+  /** Client capabilities used to select executable resolved workflow version. */
+  capabilities?: string[];
 }
 
 /**
@@ -53,6 +55,8 @@ export interface VirtualRespondRequest {
   response: InteractionResponseData;
   /** If true, modules return mock data instead of making real API calls. Defaults to true. */
   mock?: boolean;
+  /** Client capabilities used to select executable resolved workflow version. */
+  capabilities?: string[];
 }
 
 /**
@@ -70,6 +74,8 @@ export interface VirtualResumeConfirmRequest {
   target_module_name: string;
   /** If true, modules return mock data instead of making real API calls. Defaults to true. */
   mock?: boolean;
+  /** Client capabilities used to select executable resolved workflow version. */
+  capabilities?: string[];
 }
 
 /**
