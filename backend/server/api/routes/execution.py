@@ -14,7 +14,6 @@ from fastapi.responses import Response
 
 from ..dependencies import get_db, get_processor, get_current_user_id
 from ..api_utils import resolve_workflow_from_content, summarize_response, set_api_keys_from_config
-from ..workflow_diff_utils import compute_workflow_diff
 from backend.workflow_engine.models import (
     StartWorkflowRequest,
     StartWorkflowByVersionRequest,
@@ -28,109 +27,6 @@ from backend.workflow_engine.models import (
 logger = logging.getLogger('workflow.api')
 
 router = APIRouter(prefix="/workflow", tags=["execution"])
-
-
-@router.post("/start", response_model=WorkflowResponse)
-async def start_workflow(
-    request: StartWorkflowRequest,
-    db = Depends(get_db),
-    processor = Depends(get_processor),
-    user_id: str = Depends(get_current_user_id)
-):
-    """
-    Start a new workflow with uploaded content.
-
-    Accepts workflow content as:
-    - dict: Pre-resolved workflow JSON (all $refs already expanded)
-    - str: Base64-encoded zip file containing workflow folder
-
-    For zip content, workflow_entry_point specifies the main workflow file.
-
-    If a different version already exists for this template, returns requires_confirmation
-    with a diff. Use /start/confirm to proceed with the new version.
-
-    For starting with an existing stored version, use POST /start/{version_id} instead.
-    """
-    start_time = time.time()
-    logger.info(f"[API REQUEST] POST /workflow/start - project={request.project_name}, force_new={request.force_new}, user_id={user_id}, capabilities={request.capabilities}")
-
-    # 1. Resolve workflow content (zip or JSON)
-    try:
-        resolved_workflow, content_hash, source_type = resolve_workflow_from_content(
-            request.workflow_content,
-            request.workflow_entry_point
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    # 2. Extract workflow_template_name from resolved workflow
-    workflow_template_name = resolved_workflow.get('workflow_id')
-    if not workflow_template_name:
-        raise HTTPException(
-            status_code=400,
-            detail="Workflow JSON missing 'workflow_id' field"
-        )
-
-    logger.debug(f"[WORKFLOW] Resolved workflow: template={workflow_template_name}, hash={content_hash[:20]}..., source={source_type}")
-
-    # 3. Check for existing source version (raw or unresolved) with different hash
-    existing_version = db.version_repo.get_latest_source_version(workflow_template_name, user_id)
-    if existing_version:
-        if existing_version.get("content_hash") == content_hash:
-            # Same version exists - use it (no diff needed)
-            version_id = existing_version.get("workflow_version_id")
-            logger.debug(f"[WORKFLOW] Found existing version with same hash: {version_id}")
-        else:
-            # Different version exists - compute diff and return for confirmation
-            old_workflow = existing_version.get("resolved_workflow", {})
-            diff = compute_workflow_diff(old_workflow, resolved_workflow)
-
-            logger.debug(f"[WORKFLOW] Version change detected: {diff['summary']}")
-
-            return WorkflowResponse(
-                workflow_run_id="",
-                status=WorkflowStatus.CREATED,
-                message="Workflow version changed - confirmation required",
-                result={
-                    "requires_confirmation": True,
-                    "version_diff": diff,
-                    "old_hash": existing_version.get("content_hash"),
-                    "new_hash": content_hash
-                }
-            )
-    else:
-        # No existing version - create source version and resolve execution groups
-        version_id, template_id, is_new = db.version_repo.process_and_store_workflow_versions(
-            resolved_workflow=resolved_workflow,
-            content_hash=content_hash,
-            source_type=source_type,
-            workflow_template_name=workflow_template_name,
-            user_id=user_id
-        )
-        logger.debug(f"[WORKFLOW] Created new version: {version_id}")
-
-    # 4. Set API keys in environment
-    ai_config = request.ai_config or {}
-    set_api_keys_from_config(ai_config)
-
-    # 5. Call processor with version_id
-    result = await asyncio.to_thread(
-        processor.start_workflow,
-        version_id=version_id,
-        project_name=request.project_name,
-        workflow_template_name=workflow_template_name,
-        user_id=user_id,
-        ai_config=ai_config,
-        force_new=request.force_new,
-        capabilities=request.capabilities
-    )
-
-    elapsed_ms = (time.time() - start_time) * 1000
-    logger.info(f"[API RESPONSE] POST /workflow/start - status={result.status}, workflow_run_id={result.workflow_run_id}, elapsed={elapsed_ms:.0f}ms")
-
-    return result
 
 
 @router.post("/start/confirm", response_model=WorkflowResponse)

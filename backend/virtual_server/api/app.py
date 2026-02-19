@@ -45,6 +45,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.db import Database
 from . import dependencies
 from .routes.workflow import router as workflow_router
+from .routes.workflow.start import router as workflow_start_router
 
 # Configure logger
 logger = logging.getLogger("workflow.virtual")
@@ -116,6 +117,7 @@ async def shutdown():
 # =============================================================================
 
 app.include_router(workflow_router)
+app.include_router(workflow_start_router)
 
 
 # =============================================================================
