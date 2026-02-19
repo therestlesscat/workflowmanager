@@ -17,6 +17,12 @@ from .resume_confirm_workflow import (
     ResumeConfirmWorkflowPolicy,
     ResumeConfirmWorkflowUseCase,
 )
+from .sub_action_workflow import (
+    SubActionExecutionParams,
+    SubActionResolution,
+    SubActionWorkflowPolicy,
+    SubActionWorkflowUseCase,
+)
 
 __all__ = [
     "StartExecutionParams",
@@ -30,4 +36,8 @@ __all__ = [
     "ResumeConfirmResolution",
     "ResumeConfirmWorkflowPolicy",
     "ResumeConfirmWorkflowUseCase",
+    "SubActionExecutionParams",
+    "SubActionResolution",
+    "SubActionWorkflowPolicy",
+    "SubActionWorkflowUseCase",
 ]

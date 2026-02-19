@@ -20,7 +20,6 @@ from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sse_starlette.sse import EventSourceResponse
 
 from backend.db.virtual import VIRTUAL_USER_ID, VirtualDatabase
 from backend.providers.media.base import GenerationError
@@ -31,7 +30,6 @@ from backend.workflow_engine.models import (
     WorkflowStatus,
 )
 from backend.workflow_engine.modules.media import MediaProviderRegistry
-from backend.workflow_engine.utils import sanitize_error_message
 from backend.workflow_engine import WorkflowProcessor
 
 from ...dependencies import get_current_user_id
@@ -251,143 +249,6 @@ async def get_virtual_interaction_history(
             interactions=[],
             pending_interaction=None,
         )
-
-
-# =============================================================================
-# Sub-Action Endpoint
-# =============================================================================
-
-
-class VirtualSubActionRequest(BaseModel):
-    """Request to execute a sub-action in virtual context."""
-
-    workflow: Dict[str, Any] = Field(
-        ..., description="Full resolved workflow JSON"
-    )
-    virtual_db: str = Field(
-        ...,
-        description="Base64-encoded gzip of virtual database JSON",
-    )
-    virtual_run_id: str = Field(
-        ..., description="Virtual workflow run ID"
-    )
-    interaction_id: str = Field(
-        ..., description="ID of the current interaction"
-    )
-    sub_action_id: str = Field(
-        ..., description="References sub_action.id in module schema"
-    )
-    params: Dict[str, Any] = Field(
-        default_factory=dict,
-        description="Action-specific params"
-    )
-    ai_config: Optional[Dict[str, Any]] = Field(
-        default=None,
-        description="Runtime override for AI configuration"
-    )
-    mock: bool = Field(
-        default=True,
-        description="If true, return mock data instead of real API calls"
-    )
-
-
-@router.post("/sub-action")
-async def execute_virtual_sub_action(
-    request: VirtualSubActionRequest,
-    user_id: str = Depends(get_current_user_id),
-):
-    """
-    Execute a sub-action in virtual context via SSE streaming.
-
-    Mirrors POST /workflow/{id}/sub-action for real workflows.
-
-    The virtual_db in the final completion event contains the updated
-    database state that should be sent back in subsequent requests.
-    """
-    vdb: Optional[VirtualDatabase] = None
-    virtual_run_id = request.virtual_run_id
-
-    logger.info(
-        "Virtual sub-action - run_id=%s, sub_action_id=%s, interaction=%s",
-        virtual_run_id[:8] if virtual_run_id else "none",
-        request.sub_action_id,
-        request.interaction_id,
-    )
-
-    async def event_generator():
-        nonlocal vdb
-
-        try:
-            # Create virtual database from provided state
-            vdb = VirtualDatabase(request.virtual_db)
-
-            # Store (potentially updated) workflow as version
-            workflow_template_name = request.workflow.get("workflow_id", "virtual")
-            content_hash = compute_content_hash(request.workflow)
-
-            version_id, _, _ = vdb.version_repo.process_and_store_workflow_versions(
-                resolved_workflow=request.workflow,
-                content_hash=content_hash,
-                source_type="json",
-                workflow_template_name=workflow_template_name,
-                user_id=VIRTUAL_USER_ID,
-            )
-
-            # Update workflow run to use this version
-            vdb.workflow_runs.update_one(
-                {"workflow_run_id": virtual_run_id},
-                {"$set": {"current_workflow_version_id": version_id}},
-            )
-
-            # Create processor with virtual DB
-            processor = WorkflowProcessor(vdb)
-
-            # Merge ai_config: request override takes precedence
-            ai_config = {**VIRTUAL_AI_CONFIG}
-            if request.ai_config:
-                ai_config.update(request.ai_config)
-
-            # Execute sub-action and stream events
-            async for event in processor.sub_action_handler.execute_sub_action(
-                workflow_run_id=virtual_run_id,
-                interaction_id=request.interaction_id,
-                sub_action_id=request.sub_action_id,
-                params=request.params,
-                ai_config=ai_config,
-                mock_mode=request.mock,
-            ):
-                # For completion event, include virtual_db state
-                if event.type.value == "complete":
-                    event.data["virtual_db"] = vdb.export_state()
-                    event.data["state"] = vdb.state_repo.get_module_outputs(
-                        virtual_run_id
-                    )
-
-                yield {
-                    "event": event.type.value,
-                    "data": json.dumps(event.data)
-                }
-
-            logger.info(
-                "Virtual sub-action completed - run_id=%s",
-                virtual_run_id[:8] if virtual_run_id else "none",
-            )
-
-        except Exception as e:
-            logger.exception("Virtual sub-action failed: %s", e)
-            error_data = {"message": sanitize_error_message(str(e))}
-            if vdb:
-                error_data["virtual_db"] = vdb.export_state()
-            yield {
-                "event": "error",
-                "data": json.dumps(error_data)
-            }
-
-    return EventSourceResponse(
-        event_generator(),
-        send_timeout=5,
-        headers={"X-Accel-Buffering": "no"}
-    )
 
 
 # =============================================================================

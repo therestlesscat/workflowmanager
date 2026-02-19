@@ -29,7 +29,6 @@ active_streams: Dict[str, threading.Event] = {}
 active_state_streams: Dict[str, Dict] = {}
 from backend.workflow_engine.models import (
     RespondRequest,
-    SubActionRequest,
     CancelRequest,
 )
 from backend.db import DbEventType
@@ -171,58 +170,6 @@ async def cancel_workflow(
         return {"message": "Cancellation requested", "workflow_run_id": workflow_run_id}
     else:
         return {"message": "No active stream found", "workflow_run_id": workflow_run_id}
-
-
-@router.post("/{workflow_run_id}/sub-action")
-async def execute_sub_action(
-    workflow_run_id: str,
-    request: SubActionRequest,
-    workflow: dict = Depends(get_verified_workflow),
-    processor = Depends(get_processor),
-):
-    """
-    Execute a sub-action via SSE streaming.
-
-    Sub-actions allow triggering operations from within an interactive module
-    without completing the interaction. The sub_action_id references a sub_action
-    definition in the module's schema.
-
-    Two sub-action types:
-    - target_sub_action: Execute a chain of modules as a child workflow
-    - self_sub_action: Invoke the module's own sub_action() method
-
-    Returns SSE stream with progress and completion events.
-    """
-    logger.info(
-        f"[SubAction] Request for workflow {workflow_run_id[:8]}..., "
-        f"sub_action_id={request.sub_action_id}, interaction={request.interaction_id}"
-    )
-    if request.ai_config:
-        logger.info(f"[SubAction] ai_config override: {request.ai_config}")
-
-    async def event_generator():
-        try:
-            logger.info(f"[SubAction] Starting event generator for {workflow_run_id[:8]}")
-            async for event in processor.sub_action_handler.execute_sub_action(
-                workflow_run_id=workflow_run_id,
-                interaction_id=request.interaction_id,
-                sub_action_id=request.sub_action_id,
-                params=request.params,
-                ai_config=request.ai_config,
-                mock_mode=request.mock,
-            ):
-                logger.info(f"[SubAction] Yielding event: {event.type.value}")
-                yield {"event": event.type.value, "data": json.dumps(event.data)}
-            logger.info(f"[SubAction] Event generator completed for {workflow_run_id[:8]}")
-        except Exception as e:
-            logger.error(f"[SubAction] Error for workflow {workflow_run_id[:8]}: {e}")
-            yield {"event": "error", "data": json.dumps({"message": sanitize_error_message(str(e))})}
-
-    return EventSourceResponse(
-        event_generator(),
-        send_timeout=5,  # Match workflow streaming config
-        headers={"X-Accel-Buffering": "no"}  # Disable proxy buffering (nginx, cloudflare)
-    )
 
 
 @router.get("/{workflow_run_id}/interaction/{interaction_id}/generations")

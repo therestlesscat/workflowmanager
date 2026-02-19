@@ -47,6 +47,7 @@ from .routes import (
     workflow_start_router,
     workflow_respond_router,
     workflow_resume_confirm_router,
+    workflow_sub_action_router,
     execution_router,
     streaming_router,
     state_router,
@@ -171,6 +172,7 @@ app.include_router(execution_router)
 app.include_router(workflow_start_router)
 app.include_router(workflow_respond_router)
 app.include_router(workflow_resume_confirm_router)
+app.include_router(workflow_sub_action_router)
 app.include_router(streaming_router)
 app.include_router(state_router)
 app.include_router(management_router)
