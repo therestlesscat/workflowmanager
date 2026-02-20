@@ -32,6 +32,7 @@ Endpoints:
     POST /workflow/{id}/interaction-history - Get interaction history
     POST /workflow/{id}/sub-action - Execute sub-action (SSE)
     POST /workflow/{id}/interaction/{id}/generations - Get generations
+    POST /workflow/{id}/media/preview - Get media preview info
     GET  /health                  - Health check
 """
 
@@ -257,6 +258,7 @@ Examples:
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/interaction-history")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/sub-action")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/interaction/{{id}}/generations")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/media/preview")
     print(f"  GET  http://{args.host}:{args.port}/health")
     print()
     print("Press Ctrl+C to stop")

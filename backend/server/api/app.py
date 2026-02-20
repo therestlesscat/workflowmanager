@@ -50,6 +50,7 @@ from .routes import (
     workflow_sub_action_router,
     workflow_interaction_generations_router,
     workflow_interaction_history_router,
+    workflow_media_preview_router,
     workflow_state_v2_router,
     execution_router,
     streaming_router,
@@ -57,7 +58,6 @@ from .routes import (
     management_router,
     files_router,
     listing_router,
-    media_router,
     tasks_router,
     models_router,
 )
@@ -178,13 +178,13 @@ app.include_router(workflow_resume_confirm_router)
 app.include_router(workflow_sub_action_router)
 app.include_router(workflow_interaction_generations_router)
 app.include_router(workflow_interaction_history_router)
+app.include_router(workflow_media_preview_router)
 app.include_router(workflow_state_v2_router)
 app.include_router(streaming_router)
 app.include_router(state_router)
 app.include_router(management_router)
 app.include_router(files_router)
 app.include_router(listing_router)
-app.include_router(media_router)
 app.include_router(tasks_router)
 app.include_router(models_router)
 app.include_router(auth.router)

@@ -128,15 +128,18 @@ export function createVirtualApiClient(
     },
 
     async getMediaPreview(
-      _workflowRunId: string,
+      workflowRunId: string,
       previewRequest: MediaPreviewRequest
     ): Promise<MediaPreviewResponse> {
       // Media preview doesn't need virtualDb - just calls the virtual endpoint
       // which bypasses workflow verification
-      return request<MediaPreviewResponse>("/workflow/media/preview", {
+      return request<MediaPreviewResponse>(
+        `/workflow/${workflowRunId}/media/preview`,
+        {
         method: "POST",
         body: JSON.stringify(previewRequest),
-      });
+        }
+      );
     },
 
     streamSubAction(

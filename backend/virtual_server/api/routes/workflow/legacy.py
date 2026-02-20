@@ -9,44 +9,13 @@ The virtual database state is transferred as a gzip-compressed, base64-encoded
 string to minimize bandwidth usage.
 """
 
-import hashlib
-import json
-import logging
-from typing import Any, Dict
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
-
-from backend.db.virtual import VIRTUAL_USER_ID, VirtualDatabase
-from backend.providers.media.base import GenerationError
-from backend.workflow_engine.models import (
-    ExecutionTarget,
-    VirtualWorkflowResponse,
-    WorkflowResponse,
-    WorkflowStatus,
-)
-from backend.workflow_engine.modules.media import MediaProviderRegistry
-from backend.workflow_engine import WorkflowProcessor
-
-from ...dependencies import get_current_user_id
-
-logger = logging.getLogger("workflow.virtual")
+from backend.db.virtual import VirtualDatabase
+from backend.workflow_engine.models import VirtualWorkflowResponse, WorkflowResponse
 
 # Use /workflow prefix - mirrors production endpoint structure
 router = APIRouter(prefix="/workflow", tags=["workflow"])
-
-# Fixed AI config for virtual execution - always use OpenAI gpt-4o-mini
-VIRTUAL_AI_CONFIG = {
-    "provider": "openai",
-    "model": "gpt-4o-mini",
-}
-
-
-def compute_content_hash(workflow: Dict[str, Any]) -> str:
-    """Compute content hash for workflow."""
-    content = json.dumps(workflow, sort_keys=True)
-    return f"sha256:{hashlib.sha256(content.encode()).hexdigest()}"
-
 
 def to_virtual_response(
     response: WorkflowResponse,
@@ -75,104 +44,4 @@ def to_virtual_response(
         virtual_run_id=virtual_run_id,
         virtual_db=vdb.export_state(),
         state=vdb.state_repo.get_module_outputs(virtual_run_id),
-    )
-
-
-# =============================================================================
-# Resume/Confirm Endpoint
-# =============================================================================
-
-
-# =============================================================================
-# Media Preview Endpoint
-# =============================================================================
-
-
-class VirtualMediaPreviewRequest(BaseModel):
-    """Request for media preview in virtual context."""
-
-    provider: str = Field(
-        ..., description="Media provider name (e.g., 'ideogram')"
-    )
-    action_type: str = Field(
-        ..., description="Action type (e.g., 'txt2img')"
-    )
-    params: Dict[str, Any] = Field(
-        default_factory=dict,
-        description="Generation parameters for preview calculation"
-    )
-
-
-class VirtualResolutionResponse(BaseModel):
-    """Resolution information."""
-
-    width: int
-    height: int
-    megapixels: float
-
-
-class VirtualCreditsResponse(BaseModel):
-    """Credit information."""
-
-    credits: float
-    cost_per_credit: float
-    total_cost_usd: float
-    num_images: int
-    credits_per_image: float
-    cost_per_image_usd: float
-
-
-class VirtualMediaPreviewResponse(BaseModel):
-    """Response for media preview."""
-
-    resolution: VirtualResolutionResponse
-    credits: VirtualCreditsResponse
-
-
-@router.post("/media/preview", response_model=VirtualMediaPreviewResponse)
-async def get_virtual_media_preview(
-    request: VirtualMediaPreviewRequest,
-    user_id: str = Depends(get_current_user_id),
-):
-    """
-    Get preview information for a media generation in virtual context.
-
-    Mirrors POST /workflow/{id}/media/preview for real workflows.
-
-    This endpoint doesn't require virtual_db since it only calculates
-    resolution and credits based on the provider and params.
-    """
-    # Get provider
-    try:
-        provider = MediaProviderRegistry.get(request.provider)
-    except (ValueError, GenerationError) as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    # Get preview info
-    try:
-        preview_info = provider.get_preview_info(
-            action_type=request.action_type,
-            params=request.params
-        )
-    except Exception as e:
-        logger.exception("Virtual media preview failed: %s", e)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to calculate preview: {str(e)}"
-        )
-
-    return VirtualMediaPreviewResponse(
-        resolution=VirtualResolutionResponse(
-            width=preview_info.resolution.width,
-            height=preview_info.resolution.height,
-            megapixels=preview_info.resolution.megapixels
-        ),
-        credits=VirtualCreditsResponse(
-            credits=preview_info.credits.credits,
-            cost_per_credit=preview_info.credits.cost_per_credit,
-            total_cost_usd=preview_info.credits.total_cost_usd,
-            num_images=preview_info.credits.num_images,
-            credits_per_image=preview_info.credits.credits_per_image,
-            cost_per_image_usd=preview_info.credits.cost_per_image_usd
-        )
     )
