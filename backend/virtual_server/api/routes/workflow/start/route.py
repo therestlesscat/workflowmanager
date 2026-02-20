@@ -13,7 +13,7 @@ from backend.workflow_engine.models import (
     ExecutionTarget,
     WorkflowStatus,
 )
-from backend.workflow_engine.services import StartWorkflowUseCase
+from backend.workflow_engine.services.workflow.start import StartWorkflowUseCase
 from backend.virtual_server.api.models import (
     VirtualResponseContext,
     VirtualWorkflowResponse,

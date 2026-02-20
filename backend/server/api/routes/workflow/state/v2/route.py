@@ -2,7 +2,10 @@
 
 from fastapi import APIRouter, Depends
 
-from backend.workflow_engine.services import WorkflowStateParams, WorkflowStateUseCase
+from backend.workflow_engine.services.workflow.state import (
+    WorkflowStateParams,
+    WorkflowStateUseCase,
+)
 
 from .....dependencies import get_db, get_verified_workflow
 from .policy import ServerWorkflowStateV2Policy

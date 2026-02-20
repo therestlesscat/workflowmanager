@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
 from backend.workflow_engine.models import RespondRequest
-from backend.workflow_engine.services import RespondWorkflowUseCase
+from backend.workflow_engine.services.workflow.respond import RespondWorkflowUseCase
 
 from ....api_utils import summarize_response
 from ....dependencies import get_current_user_id, get_db, get_processor

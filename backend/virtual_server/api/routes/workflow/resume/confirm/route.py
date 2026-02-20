@@ -11,7 +11,7 @@ from backend.workflow_engine.models import (
     ExecutionTarget,
     WorkflowStatus,
 )
-from backend.workflow_engine.services import ResumeConfirmWorkflowUseCase
+from backend.workflow_engine.services.workflow.resume.confirm import ResumeConfirmWorkflowUseCase
 from backend.virtual_server.api.models import (
     VirtualResponseContext,
     VirtualWorkflowResponse,

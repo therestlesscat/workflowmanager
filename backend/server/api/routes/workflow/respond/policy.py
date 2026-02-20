@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from backend.workflow_engine.services import RespondExecutionParams
+from backend.workflow_engine.services.workflow.respond import RespondExecutionParams
 
 
 @dataclass

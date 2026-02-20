@@ -5,7 +5,10 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from backend.providers.media.base import GenerationError
-from backend.workflow_engine.services import MediaPreviewParams, MediaPreviewUseCase
+from backend.workflow_engine.services.workflow.media.preview import (
+    MediaPreviewParams,
+    MediaPreviewUseCase,
+)
 
 from .....dependencies import get_current_user_id
 from .policy import VirtualMediaPreviewPolicy

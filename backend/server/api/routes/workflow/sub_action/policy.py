@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, Dict
 
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.sub_action import (
     SubActionExecutionParams,
     SubActionResolution,
 )

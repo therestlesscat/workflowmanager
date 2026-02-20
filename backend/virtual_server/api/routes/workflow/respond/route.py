@@ -11,7 +11,7 @@ from backend.workflow_engine.models import (
     ExecutionTarget,
     WorkflowStatus,
 )
-from backend.workflow_engine.services import RespondWorkflowUseCase
+from backend.workflow_engine.services.workflow.respond import RespondWorkflowUseCase
 from backend.virtual_server.api.models import (
     VirtualResponseContext,
     VirtualWorkflowResponse,

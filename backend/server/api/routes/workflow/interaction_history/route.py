@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from backend.workflow_engine.models import InteractionHistoryResponse
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.interaction_history import (
     InteractionHistoryParams,
     InteractionHistoryUseCase,
 )

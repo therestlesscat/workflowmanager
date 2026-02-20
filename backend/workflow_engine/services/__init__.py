@@ -1,44 +1,44 @@
 """Shared service layer for workflow engine route orchestration."""
 
-from .start_workflow import (
+from .workflow.start import (
     StartExecutionParams,
     StartVersionResolution,
     StartWorkflowPolicy,
     StartWorkflowUseCase,
 )
-from .respond_workflow import (
+from .workflow.respond import (
     RespondExecutionParams,
     RespondWorkflowPolicy,
     RespondWorkflowUseCase,
 )
-from .resume_confirm_workflow import (
+from .workflow.resume.confirm import (
     ResumeConfirmExecutionParams,
     ResumeConfirmResolution,
     ResumeConfirmWorkflowPolicy,
     ResumeConfirmWorkflowUseCase,
 )
-from .sub_action_workflow import (
+from .workflow.sub_action import (
     SubActionExecutionParams,
     SubActionResolution,
     SubActionWorkflowPolicy,
     SubActionWorkflowUseCase,
 )
-from .interaction_generations import (
+from .workflow.interaction.generations import (
     InteractionGenerationsParams,
     InteractionGenerationsPolicy,
     InteractionGenerationsUseCase,
 )
-from .interaction_history import (
+from .workflow.interaction_history import (
     InteractionHistoryParams,
     InteractionHistoryPolicy,
     InteractionHistoryUseCase,
 )
-from .media_preview import (
+from .workflow.media.preview import (
     MediaPreviewParams,
     MediaPreviewPolicy,
     MediaPreviewUseCase,
 )
-from .workflow_state import (
+from .workflow.state import (
     WorkflowStateParams,
     WorkflowStatePolicy,
     WorkflowStateUseCase,

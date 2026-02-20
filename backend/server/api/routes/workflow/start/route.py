@@ -6,7 +6,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException
 
 from backend.workflow_engine.models import StartWorkflowRequest, WorkflowResponse
-from backend.workflow_engine.services import StartWorkflowUseCase
+from backend.workflow_engine.services.workflow.start import StartWorkflowUseCase
 
 from ....api_utils import resolve_workflow_from_content, set_api_keys_from_config
 from ....dependencies import get_current_user_id, get_db, get_processor

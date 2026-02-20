@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from backend.db.virtual import VIRTUAL_USER_ID
 from backend.workflow_engine.models import ExecutionTarget
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.resume.confirm import (
     ResumeConfirmExecutionParams,
     ResumeConfirmResolution,
 )

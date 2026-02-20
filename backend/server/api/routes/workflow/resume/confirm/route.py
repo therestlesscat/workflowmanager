@@ -5,7 +5,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from backend.workflow_engine.models import ResumeWorkflowRequest, WorkflowResponse
-from backend.workflow_engine.services import ResumeConfirmWorkflowUseCase
+from backend.workflow_engine.services.workflow.resume.confirm import ResumeConfirmWorkflowUseCase
 
 from .....api_utils import resolve_workflow_from_content, set_api_keys_from_config
 from .....dependencies import get_db, get_processor, get_verified_workflow

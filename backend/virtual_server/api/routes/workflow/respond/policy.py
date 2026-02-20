@@ -8,7 +8,7 @@ from typing import Any
 
 from backend.db.virtual import VIRTUAL_USER_ID
 from backend.workflow_engine.models import ExecutionTarget
-from backend.workflow_engine.services import RespondExecutionParams
+from backend.workflow_engine.services.workflow.respond import RespondExecutionParams
 
 VIRTUAL_AI_CONFIG = {
     "provider": "openai",

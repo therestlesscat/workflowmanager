@@ -7,7 +7,7 @@ from typing import Any, Dict
 
 from backend.db.virtual import VIRTUAL_USER_ID
 from backend.virtual_server.api.models import VirtualResponseContext
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.sub_action import (
     SubActionExecutionParams,
     SubActionResolution,
 )

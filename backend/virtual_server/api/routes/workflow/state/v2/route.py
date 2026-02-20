@@ -6,7 +6,10 @@ from fastapi import APIRouter, Depends
 
 from backend.db.virtual import VirtualDatabase
 from backend.virtual_server.api.models import VirtualResponseContext
-from backend.workflow_engine.services import WorkflowStateParams, WorkflowStateUseCase
+from backend.workflow_engine.services.workflow.state import (
+    WorkflowStateParams,
+    WorkflowStateUseCase,
+)
 
 from .....dependencies import get_current_user_id
 from .policy import VirtualWorkflowStateV2Policy

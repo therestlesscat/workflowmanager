@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, Query
 
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.interaction.generations import (
     InteractionGenerationsParams,
     InteractionGenerationsUseCase,
 )

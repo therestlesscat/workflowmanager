@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 
 from backend.db.virtual import VirtualDatabase
 from backend.virtual_server.api.models import VirtualResponseContext
-from backend.workflow_engine.services import (
+from backend.workflow_engine.services.workflow.interaction.generations import (
     InteractionGenerationsParams,
     InteractionGenerationsUseCase,
 )
