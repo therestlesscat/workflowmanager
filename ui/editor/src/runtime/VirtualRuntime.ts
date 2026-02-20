@@ -921,9 +921,8 @@ export class VirtualRuntime {
     try {
       // Fetch both in parallel
       const [stateResponse, historyResponse] = await Promise.all([
-        virtualGetState({
+        virtualGetState(this.virtualRunId, {
           virtual_db: this.virtualDb,
-          virtual_run_id: this.virtualRunId,
         }),
         virtualGetInteractionHistory({
           virtual_db: this.virtualDb,
@@ -944,8 +943,11 @@ export class VirtualRuntime {
 
       this.pendingInteraction = historyResponse.pending_interaction;
 
+      const statePayload = (stateResponse.state || {}) as Record<string, unknown>;
+      const stateMapped =
+        (statePayload.state_mapped as Record<string, unknown> | undefined) || {};
       console.log("[VirtualRuntime] Fetched state and history:", {
-        stateKeys: Object.keys(stateResponse.state_mapped || {}),
+        stateKeys: Object.keys(stateMapped),
         interactionCount: historyResponse.interactions.length,
         hasPending: !!historyResponse.pending_interaction,
       });

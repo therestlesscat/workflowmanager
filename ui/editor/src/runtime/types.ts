@@ -80,26 +80,22 @@ export interface VirtualResumeConfirmRequest {
 
 /**
  * Request to get state from virtual database.
- * Sent to POST /workflow/virtual/state
+ * Sent to POST /workflow/{virtual_run_id}/state/v2
  */
 export interface VirtualStateRequest {
   /** Base64-encoded gzip of virtual database JSON */
   virtual_db: string;
-  /** Virtual run ID */
-  virtual_run_id: string;
 }
 
 /**
  * Response containing workflow state.
- * Returned from POST /workflow/virtual/state
+ * Returned from POST /workflow/{virtual_run_id}/state/v2
  */
 export interface VirtualStateResponse {
-  /** Hierarchical module state by step/module */
-  steps: Record<string, unknown>;
-  /** State-mapped values (flat dict) */
-  state_mapped: Record<string, unknown>;
-  /** File tree structure */
-  files: unknown[];
+  /** Virtual workflow run ID */
+  workflow_run_id: string;
+  /** Workflow state payload (same shape as server state/v2) */
+  state: Record<string, unknown>;
 }
 
 /**

@@ -41,43 +41,6 @@ async def get_workflow_state(
     }
 
 
-@router.get("/{workflow_run_id}/state/v2")
-async def get_workflow_state_v2(
-    workflow_run_id: str,
-    workflow: dict = Depends(get_verified_workflow),
-    db = Depends(get_db),
-):
-    """
-    Get current workflow state in hierarchical format including files.
-
-    Returns state organized by step -> module -> outputs, plus file tree.
-
-    Response format:
-    {
-        "workflow_run_id": "...",
-        "state": {
-            "steps": {
-                "step_id": {
-                    "module_name": { ...module outputs... }
-                }
-            },
-            "state_mapped": {
-                "key": value
-            },
-            "files": {
-                "category": { ... }  # Dynamic structure based on data
-            }
-        }
-    }
-    """
-    state = db.state_repo.get_full_workflow_state(workflow_run_id)
-
-    return {
-        "workflow_run_id": workflow_run_id,
-        "state": state
-    }
-
-
 @router.get("/{workflow_run_id}/state/v2/stream")
 async def stream_workflow_state_v2(
     workflow_run_id: str,
@@ -304,4 +267,3 @@ async def stream_workflow_state(
         send_timeout=5,
         headers={"X-Accel-Buffering": "no"}  # Disable proxy buffering (nginx, cloudflare)
     )
-

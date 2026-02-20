@@ -353,18 +353,19 @@ function AvailabilityDivider({ availableTo }: AvailabilityDividerProps) {
 /**
  * Transform VirtualStateResponse into the flat state format used by buildStateGroups.
  * 
- * The new format has:
- * - steps: { step_id: { module_name: { module_completed: {...} } } }
- * - state_mapped: { key: value }
+ * The virtual response wraps state like server state/v2:
+ * - workflow_run_id: "..."
+ * - state: { steps, state_mapped, files, ... }
  * 
  * We need to produce:
  * - { module_name: { ...outputs, _state_mapped: {...} }, state_key: value, ... }
  */
 function transformStateForDisplay(state: VirtualStateResponse): Record<string, unknown> {
   const result: Record<string, unknown> = {};
+  const payload = (state.state || {}) as Record<string, unknown>;
 
   // Extract module outputs from steps
-  const steps = state.steps || {};
+  const steps = (payload.steps as Record<string, unknown> | undefined) || {};
   for (const stepId of Object.keys(steps)) {
     const stepData = steps[stepId] as Record<string, unknown>;
     for (const moduleName of Object.keys(stepData)) {
@@ -378,7 +379,8 @@ function transformStateForDisplay(state: VirtualStateResponse): Record<string, u
   }
 
   // Add state_mapped values at root level
-  const stateMapped = state.state_mapped || {};
+  const stateMapped =
+    (payload.state_mapped as Record<string, unknown> | undefined) || {};
   for (const [key, value] of Object.entries(stateMapped)) {
     result[key] = value;
   }

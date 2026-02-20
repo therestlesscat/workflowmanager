@@ -28,7 +28,7 @@ Endpoints:
     POST /workflow/start          - Start virtual module execution
     POST /workflow/respond        - Respond to virtual interaction
     POST /workflow/resume/confirm - Resume with updated workflow
-    POST /workflow/state          - Get workflow state
+    POST /workflow/{id}/state/v2  - Get workflow state
     POST /workflow/sub-action     - Execute sub-action (SSE)
     GET  /health                  - Health check
 """
@@ -251,7 +251,7 @@ Examples:
     print(f"  POST http://{args.host}:{args.port}/workflow/start")
     print(f"  POST http://{args.host}:{args.port}/workflow/respond")
     print(f"  POST http://{args.host}:{args.port}/workflow/resume/confirm")
-    print(f"  POST http://{args.host}:{args.port}/workflow/state")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/state/v2")
     print(f"  POST http://{args.host}:{args.port}/workflow/sub-action")
     print(f"  GET  http://{args.host}:{args.port}/health")
     print()

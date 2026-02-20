@@ -6,7 +6,7 @@
  * - POST /workflow/start
  * - POST /workflow/respond
  * - POST /workflow/resume/confirm
- * - POST /workflow/state
+ * - POST /workflow/{virtual_run_id}/state/v2
  * - POST /workflow/interaction-history
  */
 
@@ -108,10 +108,11 @@ export async function virtualResumeConfirm(
  * Used to display state panel.
  */
 export async function virtualGetState(
+  virtualRunId: string,
   request: VirtualStateRequest
 ): Promise<VirtualStateResponse> {
   return postJson<VirtualStateResponse>(
-    "/workflow/state",
+    `/workflow/${virtualRunId}/state/v2`,
     request as unknown as Record<string, unknown>
   );
 }
