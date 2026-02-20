@@ -12,7 +12,7 @@ string to minimize bandwidth usage.
 import hashlib
 import json
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -81,101 +81,6 @@ def to_virtual_response(
 # =============================================================================
 # Resume/Confirm Endpoint
 # =============================================================================
-
-
-# =============================================================================
-# Interaction History Endpoint
-# =============================================================================
-
-
-class VirtualInteractionHistoryRequest(BaseModel):
-    """Request to get interaction history from virtual database."""
-
-    virtual_db: str = Field(
-        ...,
-        description="Base64-encoded gzip of virtual database JSON",
-    )
-    virtual_run_id: str = Field(
-        ..., description="Virtual run ID"
-    )
-
-
-class CompletedInteraction(BaseModel):
-    """A completed interaction with request and response."""
-
-    interaction_id: str
-    request: Dict[str, Any] = Field(
-        description="Full InteractionRequest data for rendering"
-    )
-    response: Dict[str, Any] = Field(
-        description="User's response data"
-    )
-    step_id: Optional[str] = None
-    module_name: Optional[str] = None
-    timestamp: Optional[str] = None
-
-
-class VirtualInteractionHistoryResponse(BaseModel):
-    """Response containing interaction history."""
-
-    interactions: list[CompletedInteraction] = Field(
-        default_factory=list,
-        description="List of completed interactions",
-    )
-    pending_interaction: Optional[Dict[str, Any]] = Field(
-        default=None,
-        description="Current pending interaction if any",
-    )
-
-
-@router.post("/interaction-history", response_model=VirtualInteractionHistoryResponse)
-async def get_virtual_interaction_history(
-    request: VirtualInteractionHistoryRequest,
-    user_id: str = Depends(get_current_user_id),
-):
-    """
-    Get interaction history from virtual database.
-
-    Mirrors GET /workflow/{id}/interaction-history for real workflows.
-
-    Returns all completed interactions (request + response pairs) and
-    the current pending interaction if any.
-    """
-    try:
-        # Create virtual database from provided state
-        vdb = VirtualDatabase(request.virtual_db)
-
-        # Get interaction history
-        interactions = vdb.state_repo.get_interaction_history(request.virtual_run_id)
-
-        # Get pending interaction from position
-        position = vdb.state_repo.get_workflow_position(request.virtual_run_id)
-        pending_data = position.get("pending_interaction")
-
-        # Convert to response format
-        completed = [
-            CompletedInteraction(
-                interaction_id=i.get("interaction_id", ""),
-                request=i.get("request", {}),
-                response=i.get("response", {}),
-                step_id=i.get("step_id"),
-                module_name=i.get("module_name"),
-                timestamp=str(i.get("timestamp")) if i.get("timestamp") else None,
-            )
-            for i in interactions
-        ]
-
-        return VirtualInteractionHistoryResponse(
-            interactions=completed,
-            pending_interaction=pending_data,
-        )
-
-    except Exception as e:
-        logger.exception("Virtual interaction-history failed: %s", e)
-        return VirtualInteractionHistoryResponse(
-            interactions=[],
-            pending_interaction=None,
-        )
 
 
 # =============================================================================

@@ -29,6 +29,7 @@ Endpoints:
     POST /workflow/{id}/respond   - Respond to virtual interaction
     POST /workflow/{id}/resume/confirm - Resume with updated workflow
     POST /workflow/{id}/state/v2  - Get workflow state
+    POST /workflow/{id}/interaction-history - Get interaction history
     POST /workflow/{id}/sub-action - Execute sub-action (SSE)
     POST /workflow/{id}/interaction/{id}/generations - Get generations
     GET  /health                  - Health check
@@ -253,6 +254,7 @@ Examples:
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/respond")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/resume/confirm")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/state/v2")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/interaction-history")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/sub-action")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/interaction/{{id}}/generations")
     print(f"  GET  http://{args.host}:{args.port}/health")

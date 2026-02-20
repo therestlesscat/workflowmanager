@@ -7,7 +7,7 @@
  * - POST /workflow/{virtual_run_id}/respond
  * - POST /workflow/{virtual_run_id}/resume/confirm
  * - POST /workflow/{virtual_run_id}/state/v2
- * - POST /workflow/interaction-history
+ * - POST /workflow/{virtual_run_id}/interaction-history
  */
 
 import { VIRTUAL_API_URL } from "@wfm/shared";
@@ -127,10 +127,11 @@ export async function virtualGetState(
  * Used to render preview of completed interactive modules.
  */
 export async function virtualGetInteractionHistory(
+  virtualRunId: string,
   request: VirtualInteractionHistoryRequest
 ): Promise<VirtualInteractionHistoryResponse> {
   return postJson<VirtualInteractionHistoryResponse>(
-    "/workflow/interaction-history",
+    `/workflow/${virtualRunId}/interaction-history`,
     request as unknown as Record<string, unknown>
   );
 }

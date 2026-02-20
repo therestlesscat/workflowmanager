@@ -98,13 +98,11 @@ export interface VirtualStateResponse {
 
 /**
  * Request to get interaction history from virtual database.
- * Sent to POST /workflow/virtual/interaction-history
+ * Sent to POST /workflow/{virtual_run_id}/interaction-history
  */
 export interface VirtualInteractionHistoryRequest {
   /** Base64-encoded gzip of virtual database JSON */
   virtual_db: string;
-  /** Virtual run ID */
-  virtual_run_id: string;
 }
 
 /**
@@ -123,7 +121,7 @@ export interface CompletedInteraction {
 
 /**
  * Response containing interaction history.
- * Returned from POST /workflow/virtual/interaction-history
+ * Returned from POST /workflow/{virtual_run_id}/interaction-history
  */
 export interface VirtualInteractionHistoryResponse {
   /** List of completed interactions */

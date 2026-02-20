@@ -10,7 +10,7 @@ Endpoints:
 - POST /workflow/{virtual_run_id}/respond - Respond to virtual interaction
 - POST /workflow/{virtual_run_id}/resume/confirm - Resume with updated workflow
 - POST /workflow/{virtual_run_id}/state/v2 - Get workflow state
-- POST /workflow/interaction-history - Get interaction history
+- POST /workflow/{virtual_run_id}/interaction-history - Get interaction history
 - POST /workflow/{virtual_run_id}/sub-action - Execute sub-action (SSE streaming)
 - POST /workflow/{virtual_run_id}/interaction/{interaction_id}/generations - Get generations
 - POST /workflow/media/preview - Get media preview info
@@ -51,6 +51,7 @@ from .routes.workflow.resume.confirm import router as workflow_resume_confirm_ro
 from .routes.workflow.sub_action import router as workflow_sub_action_router
 from .routes.workflow.generations import router as workflow_generations_router
 from .routes.workflow.state.v2 import router as workflow_state_v2_router
+from .routes.workflow.interaction_history import router as workflow_interaction_history_router
 
 # Configure logger
 logger = logging.getLogger("workflow.virtual")
@@ -128,6 +129,7 @@ app.include_router(workflow_resume_confirm_router)
 app.include_router(workflow_sub_action_router)
 app.include_router(workflow_generations_router)
 app.include_router(workflow_state_v2_router)
+app.include_router(workflow_interaction_history_router)
 
 
 # =============================================================================

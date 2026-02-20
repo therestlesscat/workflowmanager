@@ -28,6 +28,11 @@ from .interaction_generations import (
     InteractionGenerationsPolicy,
     InteractionGenerationsUseCase,
 )
+from .interaction_history import (
+    InteractionHistoryParams,
+    InteractionHistoryPolicy,
+    InteractionHistoryUseCase,
+)
 from .workflow_state import (
     WorkflowStateParams,
     WorkflowStatePolicy,
@@ -53,6 +58,9 @@ __all__ = [
     "InteractionGenerationsParams",
     "InteractionGenerationsPolicy",
     "InteractionGenerationsUseCase",
+    "InteractionHistoryParams",
+    "InteractionHistoryPolicy",
+    "InteractionHistoryUseCase",
     "WorkflowStateParams",
     "WorkflowStatePolicy",
     "WorkflowStateUseCase",

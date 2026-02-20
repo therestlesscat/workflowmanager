@@ -922,9 +922,8 @@ export class VirtualRuntime {
         virtualGetState(this.virtualRunId, {
           virtual_db: this.virtualDb,
         }),
-        virtualGetInteractionHistory({
+        virtualGetInteractionHistory(this.virtualRunId, {
           virtual_db: this.virtualDb,
-          virtual_run_id: this.virtualRunId,
         }),
       ]);
 
