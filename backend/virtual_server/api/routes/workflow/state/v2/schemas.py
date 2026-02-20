@@ -4,6 +4,8 @@ from typing import Any, Dict
 
 from pydantic import BaseModel, Field
 
+from backend.virtual_server.api.models import VirtualResponseContext
+
 
 class VirtualStateV2Request(BaseModel):
     """Request to get state from virtual database."""
@@ -19,3 +21,7 @@ class VirtualStateV2Response(BaseModel):
 
     workflow_run_id: str = Field(..., description="Virtual workflow run ID")
     state: Dict[str, Any] = Field(default_factory=dict, description="Workflow state payload")
+    context: VirtualResponseContext | None = Field(
+        default=None,
+        description="Virtual runtime context",
+    )

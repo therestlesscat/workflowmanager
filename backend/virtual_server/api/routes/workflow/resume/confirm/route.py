@@ -9,13 +9,15 @@ from backend.db.virtual import VirtualDatabase
 from backend.workflow_engine import WorkflowProcessor
 from backend.workflow_engine.models import (
     ExecutionTarget,
-    VirtualWorkflowResponse,
     WorkflowStatus,
 )
 from backend.workflow_engine.services import ResumeConfirmWorkflowUseCase
+from backend.virtual_server.api.models import (
+    VirtualResponseContext,
+    VirtualWorkflowResponse,
+)
 
 from .....dependencies import get_current_user_id
-from ...legacy import to_virtual_response
 from .policy import VirtualResumeConfirmPolicy
 from .schemas import VirtualResumeConfirmRequest
 
@@ -74,7 +76,13 @@ async def resume_confirm_virtual(
 
         response_virtual_run_id = result.workflow_run_id
 
-        return to_virtual_response(result, vdb, response_virtual_run_id)
+        return VirtualWorkflowResponse(
+            **result.model_dump(),
+            context=VirtualResponseContext.build(
+                virtual_run_id=response_virtual_run_id,
+                db=vdb,
+            ),
+        )
 
     except ValueError as e:
         logger.exception("Virtual resume/confirm failed: %s", e)
@@ -86,11 +94,12 @@ async def resume_confirm_virtual(
                 "error_type": "execution_failed",
                 "details": {"exception": str(e)},
             },
-            virtual_run_id=response_virtual_run_id,
-            virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(response_virtual_run_id)
-            if vdb and response_virtual_run_id
-            else None,
+            context=VirtualResponseContext.build(
+                virtual_run_id=response_virtual_run_id,
+                db=vdb,
+            )
+            if vdb
+            else VirtualResponseContext.build(virtual_run_id=response_virtual_run_id),
         )
 
     except Exception as e:
@@ -103,9 +112,10 @@ async def resume_confirm_virtual(
                 "error_type": "execution_failed",
                 "details": {"exception": str(e)},
             },
-            virtual_run_id=response_virtual_run_id,
-            virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(response_virtual_run_id)
-            if vdb and response_virtual_run_id
-            else None,
+            context=VirtualResponseContext.build(
+                virtual_run_id=response_virtual_run_id,
+                db=vdb,
+            )
+            if vdb
+            else VirtualResponseContext.build(virtual_run_id=response_virtual_run_id),
         )

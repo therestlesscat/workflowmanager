@@ -24,10 +24,9 @@ async def get_virtual_media_preview(
 ):
     """Get preview information for media generation in virtual context."""
 
-    del virtual_run_id
     del user_id
     use_case = MediaPreviewUseCase()
-    policy = VirtualMediaPreviewPolicy()
+    policy = VirtualMediaPreviewPolicy(virtual_run_id=virtual_run_id)
 
     try:
         return use_case.run(

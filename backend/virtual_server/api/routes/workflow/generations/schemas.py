@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from backend.virtual_server.api.models import VirtualResponseContext
+
 
 class VirtualGenerationsRequest(BaseModel):
     """Request to get generations in virtual context."""
@@ -17,3 +19,7 @@ class VirtualGenerationsResponse(BaseModel):
     """Response containing generations for an interaction."""
 
     generations: list = Field(default_factory=list, description="List of generation results")
+    context: VirtualResponseContext | None = Field(
+        default=None,
+        description="Virtual runtime context",
+    )

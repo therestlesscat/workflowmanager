@@ -57,7 +57,7 @@ export function VirtualPreview({
   const interactionRequest = response?.interaction_request as
     | InteractionRequest
     | undefined;
-  const state = response?.state;
+  const state = response?.context?.state;
 
   // Handle submit
   const handleSubmit = (responseData: InteractionResponseData) => {

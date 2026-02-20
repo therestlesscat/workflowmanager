@@ -94,6 +94,8 @@ export interface VirtualStateResponse {
   workflow_run_id: string;
   /** Workflow state payload (same shape as server state/v2) */
   state: Record<string, unknown>;
+  /** Virtual runtime context */
+  context?: VirtualResponseContext | null;
 }
 
 /**
@@ -128,6 +130,20 @@ export interface VirtualInteractionHistoryResponse {
   interactions: CompletedInteraction[];
   /** Current pending interaction if any */
   pending_interaction: Record<string, unknown> | null;
+  /** Virtual runtime context */
+  context?: VirtualResponseContext | null;
+}
+
+/**
+ * Virtual runtime context included in virtual endpoint responses.
+ */
+export interface VirtualResponseContext {
+  /** Virtual run ID for subsequent requests */
+  virtual_run_id: string;
+  /** Compressed database state (base64-encoded gzip JSON) */
+  virtual_db: string | null;
+  /** Current module outputs as plain dict */
+  state: Record<string, unknown> | null;
 }
 
 // =============================================================================
@@ -139,12 +155,8 @@ export interface VirtualInteractionHistoryResponse {
  * Extends WorkflowResponse with virtual-specific fields.
  */
 export interface VirtualWorkflowResponse extends WorkflowResponse {
-  /** Virtual run ID for subsequent requests */
-  virtual_run_id: string;
-  /** Compressed database state (base64-encoded gzip JSON) - opaque to client */
-  virtual_db: string | null;
-  /** Current module outputs as plain dict - readable by UI for state display */
-  state: Record<string, unknown> | null;
+  /** Virtual runtime context */
+  context: VirtualResponseContext | null;
 }
 
 // =============================================================================

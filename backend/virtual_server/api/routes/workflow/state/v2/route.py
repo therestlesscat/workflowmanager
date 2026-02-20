@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Depends
 
 from backend.db.virtual import VirtualDatabase
+from backend.virtual_server.api.models import VirtualResponseContext
 from backend.workflow_engine.services import WorkflowStateParams, WorkflowStateUseCase
 
 from .....dependencies import get_current_user_id
@@ -29,11 +30,28 @@ async def get_virtual_state_v2(
         vdb = VirtualDatabase(request.virtual_db)
         use_case = WorkflowStateUseCase()
         policy = VirtualWorkflowStateV2Policy()
-        return use_case.run(
+        response = use_case.run(
             db=vdb,
             params=WorkflowStateParams(workflow_run_id=virtual_run_id),
             policy=policy,
         )
+        return response.model_copy(
+            update={
+                "context": VirtualResponseContext.build(
+                    virtual_run_id=virtual_run_id,
+                    virtual_db=request.virtual_db,
+                    include_state=False,
+                )
+            }
+        )
     except Exception as e:
         logger.exception("Virtual state failed: %s", e)
-        return VirtualStateV2Response(workflow_run_id=virtual_run_id, state={})
+        return VirtualStateV2Response(
+            workflow_run_id=virtual_run_id,
+            state={},
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                virtual_db=request.virtual_db,
+                include_state=False,
+            ),
+        )

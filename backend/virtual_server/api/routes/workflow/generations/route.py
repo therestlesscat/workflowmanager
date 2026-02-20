@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Depends
 
 from backend.db.virtual import VirtualDatabase
+from backend.virtual_server.api.models import VirtualResponseContext
 from backend.workflow_engine.services import (
     InteractionGenerationsParams,
     InteractionGenerationsUseCase,
@@ -45,8 +46,22 @@ async def get_virtual_generations(
             ),
             policy=policy,
         )
-        return VirtualGenerationsResponse(generations=generations)
+        return VirtualGenerationsResponse(
+            generations=generations,
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                virtual_db=request.virtual_db,
+                include_state=False,
+            ),
+        )
 
     except Exception as e:
         logger.exception("Virtual generations failed: %s", e)
-        return VirtualGenerationsResponse(generations=[])
+        return VirtualGenerationsResponse(
+            generations=[],
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                virtual_db=request.virtual_db,
+                include_state=False,
+            ),
+        )

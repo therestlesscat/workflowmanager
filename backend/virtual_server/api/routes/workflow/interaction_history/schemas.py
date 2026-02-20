@@ -4,6 +4,8 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, Field
 
+from backend.virtual_server.api.models import VirtualResponseContext
+
 
 class VirtualInteractionHistoryRequest(BaseModel):
     """Request to get interaction history from virtual database."""
@@ -35,4 +37,8 @@ class VirtualInteractionHistoryResponse(BaseModel):
     pending_interaction: Optional[Dict[str, Any]] = Field(
         default=None,
         description="Current pending interaction if any",
+    )
+    context: VirtualResponseContext | None = Field(
+        default=None,
+        description="Virtual runtime context",
     )

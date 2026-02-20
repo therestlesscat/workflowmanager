@@ -482,7 +482,8 @@ export function WorkflowEditorPage() {
                     const state = await runtime.actions.runToModuleSilent(wf, target, [], {
                       mockModeOverride: true,
                     });
-                    return state?.state_mapped || null;
+                    const statePayload = (state?.state || {}) as Record<string, unknown>;
+                    return (statePayload.state_mapped as Record<string, unknown> | undefined) || null;
                   }
                 : undefined,
             }),

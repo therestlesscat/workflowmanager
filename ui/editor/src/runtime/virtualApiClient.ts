@@ -213,10 +213,10 @@ export function createVirtualApiClient(
                   // Update virtualDb if present in completion event
                   if (
                     currentEventType === "complete" &&
-                    data.virtual_db &&
+                    data.context?.virtual_db &&
                     onVirtualDbUpdate
                   ) {
-                    onVirtualDbUpdate(data.virtual_db);
+                    onVirtualDbUpdate(data.context.virtual_db);
                   }
 
                   onEvent(currentEventType, data);

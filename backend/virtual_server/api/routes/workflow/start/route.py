@@ -11,13 +11,15 @@ from backend.db.virtual import VirtualDatabase
 from backend.workflow_engine import WorkflowProcessor
 from backend.workflow_engine.models import (
     ExecutionTarget,
-    VirtualWorkflowResponse,
     WorkflowStatus,
 )
 from backend.workflow_engine.services import StartWorkflowUseCase
+from backend.virtual_server.api.models import (
+    VirtualResponseContext,
+    VirtualWorkflowResponse,
+)
 
 from ....dependencies import get_current_user_id
-from ..legacy import to_virtual_response
 from .policy import VirtualStartPolicy
 from .schemas import VirtualStartRequest
 
@@ -76,7 +78,13 @@ async def start_virtual_module(
             request.target_module_name,
             request.virtual_db is None,
         )
-        return to_virtual_response(result, vdb, virtual_run_id)
+        return VirtualWorkflowResponse(
+            **result.model_dump(),
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                db=vdb,
+            ),
+        )
 
     except Exception as e:
         logger.exception("Virtual start failed: %s", e)
@@ -88,9 +96,10 @@ async def start_virtual_module(
                 "error_type": "execution_failed",
                 "details": {"exception": str(e)},
             },
-            virtual_run_id=virtual_run_id,
-            virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(virtual_run_id)
-            if vdb and virtual_run_id
-            else None,
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                db=vdb,
+            )
+            if vdb
+            else VirtualResponseContext.build(virtual_run_id=virtual_run_id),
         )

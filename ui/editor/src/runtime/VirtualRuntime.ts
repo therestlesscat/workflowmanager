@@ -539,7 +539,8 @@ export class VirtualRuntime {
       });
 
       this.lastResponse = serverResponse;
-      this.virtualDb = serverResponse.virtual_db;
+      this.virtualDb = serverResponse.context?.virtual_db ?? null;
+      this.virtualRunId = serverResponse.context?.virtual_run_id ?? this.virtualRunId;
 
       if (serverResponse.status === "error") {
         this.status = "error";
@@ -727,14 +728,14 @@ export class VirtualRuntime {
 
     console.log("[VirtualRuntime] resetAndStart - received response", {
       status: response.status,
-      hasVirtualDb: !!response.virtual_db,
-      virtualDbLength: response.virtual_db?.length,
-      virtualRunId: response.virtual_run_id,
+      hasVirtualDb: !!response.context?.virtual_db,
+      virtualDbLength: response.context?.virtual_db?.length,
+      virtualRunId: response.context?.virtual_run_id,
     });
 
     this.lastResponse = response;
-    this.virtualDb = response.virtual_db;
-    this.virtualRunId = response.virtual_run_id;
+    this.virtualDb = response.context?.virtual_db ?? null;
+    this.virtualRunId = response.context?.virtual_run_id ?? null;
 
     // Handle response
     await this.processExecutionResponse(
@@ -781,8 +782,8 @@ export class VirtualRuntime {
     const response = await virtualResumeConfirm(this.virtualRunId, requestPayload);
 
     this.lastResponse = response;
-    this.virtualDb = response.virtual_db;
-    this.virtualRunId = response.virtual_run_id;
+    this.virtualDb = response.context?.virtual_db ?? null;
+    this.virtualRunId = response.context?.virtual_run_id ?? this.virtualRunId;
 
     await this.processExecutionResponse(
       workflow,
@@ -885,19 +886,24 @@ export class VirtualRuntime {
           module: interactionModule,
         });
 
-        currentResponse = await virtualRespond(currentResponse.virtual_run_id, {
+        currentResponse = await virtualRespond(
+          currentResponse.context?.virtual_run_id ?? this.virtualRunId!,
+          {
           workflow,
-          virtual_db: currentResponse.virtual_db!,
+          virtual_db: currentResponse.context?.virtual_db || this.virtualDb!,
           target_step_id: target.step_id,
           target_module_name: target.module_name,
           interaction_id: currentResponse.interaction_request!.interaction_id,
           response: selection,
           mock: executionMockMode,
           capabilities: EDITOR_CAPABILITIES,
-        });
+          }
+        );
 
         this.lastResponse = currentResponse;
-        this.virtualDb = currentResponse.virtual_db;
+        this.virtualDb = currentResponse.context?.virtual_db ?? this.virtualDb;
+        this.virtualRunId =
+          currentResponse.context?.virtual_run_id ?? this.virtualRunId;
       } else {
         // Unexpected status
         this.status = "error";

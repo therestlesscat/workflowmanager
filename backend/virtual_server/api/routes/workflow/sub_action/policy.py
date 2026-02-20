@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Dict
 
 from backend.db.virtual import VIRTUAL_USER_ID
+from backend.virtual_server.api.models import VirtualResponseContext
 from backend.workflow_engine.services import (
     SubActionExecutionParams,
     SubActionResolution,
@@ -87,8 +88,10 @@ class VirtualSubActionPolicy:
         event_data: Dict[str, Any],
     ) -> Dict[str, Any]:
         if event_type == "complete":
-            event_data["virtual_db"] = db.export_state()
-            event_data["state"] = db.state_repo.get_module_outputs(workflow_run_id)
+            event_data["context"] = VirtualResponseContext.build(
+                virtual_run_id=workflow_run_id,
+                db=db,
+            ).model_dump()
         return event_data
 
     def build_error_data(
@@ -101,5 +104,9 @@ class VirtualSubActionPolicy:
         del workflow_run_id
         return {
             "message": sanitize_error_message(str(error)),
-            "virtual_db": db.export_state(),
+            "context": VirtualResponseContext.build(
+                virtual_run_id=self.virtual_run_id,
+                db=db,
+                include_state=False,
+            ).model_dump(),
         }

@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 
+from backend.virtual_server.api.models import VirtualResponseContext
 from backend.workflow_engine.models import MediaPreviewRequest
 
 
@@ -29,6 +30,7 @@ class VirtualMediaPreviewResponse(BaseModel):
 
     resolution: VirtualResolutionResponse
     credits: VirtualCreditsResponse
+    context: VirtualResponseContext | None = None
 
 
 VirtualMediaPreviewRequest = MediaPreviewRequest

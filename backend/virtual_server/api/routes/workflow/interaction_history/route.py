@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Depends
 
 from backend.db.virtual import VirtualDatabase
+from backend.virtual_server.api.models import VirtualResponseContext
 from backend.workflow_engine.services import (
     InteractionHistoryParams,
     InteractionHistoryUseCase,
@@ -35,10 +36,19 @@ async def get_virtual_interaction_history(
         vdb = VirtualDatabase(request.virtual_db)
         use_case = InteractionHistoryUseCase()
         policy = VirtualInteractionHistoryPolicy()
-        return use_case.run(
+        response = use_case.run(
             db=vdb,
             params=InteractionHistoryParams(workflow_run_id=virtual_run_id),
             policy=policy,
+        )
+        return response.model_copy(
+            update={
+                "context": VirtualResponseContext.build(
+                    virtual_run_id=virtual_run_id,
+                    virtual_db=request.virtual_db,
+                    include_state=False,
+                )
+            }
         )
 
     except Exception as e:
@@ -46,4 +56,9 @@ async def get_virtual_interaction_history(
         return VirtualInteractionHistoryResponse(
             interactions=[],
             pending_interaction=None,
+            context=VirtualResponseContext.build(
+                virtual_run_id=virtual_run_id,
+                virtual_db=request.virtual_db,
+                include_state=False,
+            ),
         )

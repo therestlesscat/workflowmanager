@@ -5,7 +5,7 @@
  * - Opens automatically when execution starts (controlled by runtime)
  * - Shows loading state while request is in flight
  * - For UX requests: renders InteractionHost with virtual API client
- * - For non-UX requests: shows API response (excluding virtual_db and state)
+ * - For non-UX requests: shows API response (excluding context)
  * - Has a close button but state is managed by the runtime
  */
 
@@ -290,13 +290,12 @@ function IdleContent() {
 // =============================================================================
 
 /**
- * Filter out virtual_db and state from response for display.
+ * Filter out virtual context from response for display.
  */
 function filterResponse(
   response: VirtualWorkflowResponse
 ): Record<string, unknown> {
   const rest = { ...response } as Record<string, unknown>;
-  delete rest.virtual_db;
-  delete rest.state;
+  delete rest.context;
   return rest;
 }
