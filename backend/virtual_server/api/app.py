@@ -49,6 +49,7 @@ from .routes.workflow.start import router as workflow_start_router
 from .routes.workflow.respond import router as workflow_respond_router
 from .routes.workflow.resume.confirm import router as workflow_resume_confirm_router
 from .routes.workflow.sub_action import router as workflow_sub_action_router
+from .routes.workflow.generations import router as workflow_generations_router
 
 # Configure logger
 logger = logging.getLogger("workflow.virtual")
@@ -124,6 +125,7 @@ app.include_router(workflow_start_router)
 app.include_router(workflow_respond_router)
 app.include_router(workflow_resume_confirm_router)
 app.include_router(workflow_sub_action_router)
+app.include_router(workflow_generations_router)
 
 
 # =============================================================================

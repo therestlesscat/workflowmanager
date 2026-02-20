@@ -8,7 +8,7 @@ from sse_starlette.sse import EventSourceResponse
 from backend.workflow_engine.models import SubActionRequest
 from backend.workflow_engine.services import SubActionWorkflowUseCase
 
-from .....dependencies import get_db, get_processor, get_current_user_id, get_verified_workflow
+from ....dependencies import get_db, get_processor, get_current_user_id, get_verified_workflow
 from .policy import ServerSubActionPolicy
 
 logger = logging.getLogger("workflow.api")

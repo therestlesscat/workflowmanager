@@ -23,6 +23,11 @@ from .sub_action_workflow import (
     SubActionWorkflowPolicy,
     SubActionWorkflowUseCase,
 )
+from .interaction_generations import (
+    InteractionGenerationsParams,
+    InteractionGenerationsPolicy,
+    InteractionGenerationsUseCase,
+)
 
 __all__ = [
     "StartExecutionParams",
@@ -40,4 +45,7 @@ __all__ = [
     "SubActionResolution",
     "SubActionWorkflowPolicy",
     "SubActionWorkflowUseCase",
+    "InteractionGenerationsParams",
+    "InteractionGenerationsPolicy",
+    "InteractionGenerationsUseCase",
 ]

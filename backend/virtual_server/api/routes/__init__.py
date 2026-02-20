@@ -7,6 +7,7 @@ from .workflow.start import router as workflow_start_router
 from .workflow.respond import router as workflow_respond_router
 from .workflow.resume.confirm import router as workflow_resume_confirm_router
 from .workflow.sub_action import router as workflow_sub_action_router
+from .workflow.generations import router as workflow_generations_router
 
 __all__ = [
     'workflow_router',
@@ -14,4 +15,5 @@ __all__ = [
     'workflow_respond_router',
     'workflow_resume_confirm_router',
     'workflow_sub_action_router',
+    'workflow_generations_router',
 ]

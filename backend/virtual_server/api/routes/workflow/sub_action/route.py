@@ -9,7 +9,7 @@ from backend.db.virtual import VirtualDatabase
 from backend.workflow_engine import WorkflowProcessor
 from backend.workflow_engine.services import SubActionWorkflowUseCase
 
-from .....dependencies import get_current_user_id
+from ....dependencies import get_current_user_id
 from .policy import VirtualSubActionPolicy
 from .schemas import VirtualSubActionRequest
 
