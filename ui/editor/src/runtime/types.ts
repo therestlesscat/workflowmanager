@@ -36,15 +36,13 @@ export interface VirtualStartRequest {
 
 /**
  * Request to respond to virtual interaction.
- * Sent to POST /workflow/virtual/respond
+ * Sent to POST /workflow/{virtual_run_id}/respond
  */
 export interface VirtualRespondRequest {
   /** Full resolved workflow JSON */
   workflow: WorkflowDefinition;
   /** Base64-encoded gzip of virtual database JSON from start response */
   virtual_db: string;
-  /** Virtual run ID from start response */
-  virtual_run_id: string;
   /** Step ID containing target module */
   target_step_id: string;
   /** Module name */
@@ -61,7 +59,7 @@ export interface VirtualRespondRequest {
 
 /**
  * Request to resume virtual workflow with updated workflow and execute to target.
- * Sent to POST /workflow/virtual/resume/confirm
+ * Sent to POST /workflow/{virtual_run_id}/resume/confirm
  */
 export interface VirtualResumeConfirmRequest {
   /** Full resolved workflow JSON (potentially updated) */

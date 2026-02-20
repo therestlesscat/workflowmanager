@@ -1,4 +1,4 @@
-"""Policy implementation for virtual POST /workflow/resume/confirm."""
+"""Policy implementation for virtual POST /workflow/{id}/resume/confirm."""
 
 import hashlib
 import json
@@ -29,6 +29,7 @@ class VirtualResumeConfirmPolicy:
     """Virtual-specific policy for resume-confirm orchestration."""
 
     workflow: dict
+    expected_virtual_run_id: str
     target: ExecutionTarget
     mock: bool
     capabilities: list[str]
@@ -54,6 +55,10 @@ class VirtualResumeConfirmPolicy:
         virtual_run_id = existing_run.get("workflow_run_id", "")
         if not virtual_run_id:
             raise ValueError("workflow_run_id missing in virtual_db")
+        if virtual_run_id != self.expected_virtual_run_id:
+            raise ValueError(
+                "virtual_run_id mismatch between URL and virtual_db contents"
+            )
 
         return ResumeConfirmResolution(
             workflow_run_id=virtual_run_id,

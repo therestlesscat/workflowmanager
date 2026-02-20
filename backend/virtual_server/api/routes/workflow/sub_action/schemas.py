@@ -1,4 +1,4 @@
-"""Schemas for virtual POST /workflow/sub-action."""
+"""Schemas for virtual POST /workflow/{id}/sub-action."""
 
 from typing import Any, Dict, Optional
 
@@ -10,7 +10,6 @@ class VirtualSubActionRequest(BaseModel):
 
     workflow: Dict[str, Any] = Field(..., description="Full resolved workflow JSON")
     virtual_db: str = Field(..., description="Base64-encoded gzip of virtual database JSON")
-    virtual_run_id: str = Field(..., description="Virtual workflow run ID")
     interaction_id: str = Field(..., description="ID of the current interaction")
     sub_action_id: str = Field(..., description="References sub_action.id in module schema")
     params: Dict[str, Any] = Field(default_factory=dict, description="Action-specific params")

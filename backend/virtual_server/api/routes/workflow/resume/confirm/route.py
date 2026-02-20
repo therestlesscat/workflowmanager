@@ -1,4 +1,4 @@
-"""Route handler for virtual POST /workflow/resume/confirm."""
+"""Route handler for virtual POST /workflow/{id}/resume/confirm."""
 
 import logging
 from typing import Optional
@@ -23,15 +23,16 @@ logger = logging.getLogger("workflow.virtual")
 
 router = APIRouter(prefix="/workflow", tags=["workflow"])
 
-@router.post("/resume/confirm", response_model=VirtualWorkflowResponse)
+@router.post("/{virtual_run_id}/resume/confirm", response_model=VirtualWorkflowResponse)
 async def resume_confirm_virtual(
+    virtual_run_id: str,
     request: VirtualResumeConfirmRequest,
     user_id: str = Depends(get_current_user_id),
 ):
     """Resume virtual workflow with updated workflow and execute to target."""
 
     vdb: Optional[VirtualDatabase] = None
-    virtual_run_id = ""
+    response_virtual_run_id = virtual_run_id
 
     try:
         vdb = VirtualDatabase(request.virtual_db)
@@ -58,6 +59,7 @@ async def resume_confirm_virtual(
         processor = WorkflowProcessor(vdb)
         policy = VirtualResumeConfirmPolicy(
             workflow=request.workflow,
+            expected_virtual_run_id=virtual_run_id,
             target=target,
             mock=request.mock,
             capabilities=request.capabilities,
@@ -70,9 +72,9 @@ async def resume_confirm_virtual(
             policy=policy,
         )
 
-        virtual_run_id = result.workflow_run_id
+        response_virtual_run_id = result.workflow_run_id
 
-        return to_virtual_response(result, vdb, virtual_run_id)
+        return to_virtual_response(result, vdb, response_virtual_run_id)
 
     except ValueError as e:
         logger.exception("Virtual resume/confirm failed: %s", e)
@@ -84,26 +86,26 @@ async def resume_confirm_virtual(
                 "error_type": "execution_failed",
                 "details": {"exception": str(e)},
             },
-            virtual_run_id=virtual_run_id,
+            virtual_run_id=response_virtual_run_id,
             virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(virtual_run_id)
-            if vdb and virtual_run_id
+            state=vdb.state_repo.get_module_outputs(response_virtual_run_id)
+            if vdb and response_virtual_run_id
             else None,
         )
 
     except Exception as e:
         logger.exception("Virtual resume/confirm failed: %s", e)
         return VirtualWorkflowResponse(
-            workflow_run_id=virtual_run_id,
+            workflow_run_id=response_virtual_run_id,
             status=WorkflowStatus.ERROR,
             error=str(e),
             result={
                 "error_type": "execution_failed",
                 "details": {"exception": str(e)},
             },
-            virtual_run_id=virtual_run_id,
+            virtual_run_id=response_virtual_run_id,
             virtual_db=vdb.export_state() if vdb else None,
-            state=vdb.state_repo.get_module_outputs(virtual_run_id)
-            if vdb and virtual_run_id
+            state=vdb.state_repo.get_module_outputs(response_virtual_run_id)
+            if vdb and response_virtual_run_id
             else None,
         )

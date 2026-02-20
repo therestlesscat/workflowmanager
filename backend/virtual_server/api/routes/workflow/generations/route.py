@@ -1,4 +1,4 @@
-"""Route handler for virtual POST /workflow/generations."""
+"""Route handler for virtual POST /workflow/{id}/interaction/{id}/generations."""
 
 import logging
 
@@ -19,8 +19,13 @@ logger = logging.getLogger("workflow.virtual")
 router = APIRouter(prefix="/workflow", tags=["workflow"])
 
 
-@router.post("/generations", response_model=VirtualGenerationsResponse)
+@router.post(
+    "/{virtual_run_id}/interaction/{interaction_id}/generations",
+    response_model=VirtualGenerationsResponse,
+)
 async def get_virtual_generations(
+    virtual_run_id: str,
+    interaction_id: str,
     request: VirtualGenerationsRequest,
     user_id: str = Depends(get_current_user_id),
 ):
@@ -34,9 +39,9 @@ async def get_virtual_generations(
         generations = use_case.run(
             db=vdb,
             params=InteractionGenerationsParams(
-                interaction_id=request.interaction_id,
+                interaction_id=interaction_id,
                 content_type=request.content_type,
-                workflow_run_id=request.virtual_run_id,
+                workflow_run_id=virtual_run_id,
             ),
             policy=policy,
         )

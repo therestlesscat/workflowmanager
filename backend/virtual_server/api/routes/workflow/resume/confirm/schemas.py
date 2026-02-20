@@ -1,4 +1,4 @@
-"""Schemas for virtual POST /workflow/resume/confirm."""
+"""Schemas for virtual POST /workflow/{id}/resume/confirm."""
 
 from typing import Any, Dict
 

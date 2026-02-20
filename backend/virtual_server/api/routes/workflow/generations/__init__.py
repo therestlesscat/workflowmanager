@@ -1,4 +1,4 @@
-"""Virtual route package for POST /workflow/generations."""
+"""Virtual route package for POST /workflow/{id}/interaction/{id}/generations."""
 
 from .route import router
 

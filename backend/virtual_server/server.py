@@ -26,10 +26,11 @@ Note: --mongo and --db are used for user authentication (production database).
 
 Endpoints:
     POST /workflow/start          - Start virtual module execution
-    POST /workflow/respond        - Respond to virtual interaction
-    POST /workflow/resume/confirm - Resume with updated workflow
+    POST /workflow/{id}/respond   - Respond to virtual interaction
+    POST /workflow/{id}/resume/confirm - Resume with updated workflow
     POST /workflow/{id}/state/v2  - Get workflow state
-    POST /workflow/sub-action     - Execute sub-action (SSE)
+    POST /workflow/{id}/sub-action - Execute sub-action (SSE)
+    POST /workflow/{id}/interaction/{id}/generations - Get generations
     GET  /health                  - Health check
 """
 
@@ -249,10 +250,11 @@ Examples:
     print()
     print("Endpoints:")
     print(f"  POST http://{args.host}:{args.port}/workflow/start")
-    print(f"  POST http://{args.host}:{args.port}/workflow/respond")
-    print(f"  POST http://{args.host}:{args.port}/workflow/resume/confirm")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/respond")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/resume/confirm")
     print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/state/v2")
-    print(f"  POST http://{args.host}:{args.port}/workflow/sub-action")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/sub-action")
+    print(f"  POST http://{args.host}:{args.port}/workflow/{{id}}/interaction/{{id}}/generations")
     print(f"  GET  http://{args.host}:{args.port}/health")
     print()
     print("Press Ctrl+C to stop")

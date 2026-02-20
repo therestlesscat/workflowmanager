@@ -1,4 +1,4 @@
-"""Schemas for virtual POST /workflow/respond."""
+"""Schemas for virtual POST /workflow/{id}/respond."""
 
 from typing import Any, Dict
 
@@ -15,7 +15,6 @@ class VirtualRespondRequest(BaseModel):
         ...,
         description="Base64-encoded gzip of virtual database JSON from start response",
     )
-    virtual_run_id: str = Field(..., description="Virtual run ID from start response")
     target_step_id: str = Field(..., description="Step ID containing target module")
     target_module_name: str = Field(..., description="Module name")
     interaction_id: str = Field(..., description="Interaction ID from start response")

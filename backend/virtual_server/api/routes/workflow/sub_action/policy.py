@@ -1,4 +1,4 @@
-"""Policy implementation for virtual POST /workflow/sub-action."""
+"""Policy implementation for virtual POST /workflow/{id}/sub-action."""
 
 import hashlib
 import json

@@ -4,8 +4,8 @@
  * Communicates with the virtual-server which runs separately from the main
  * server for resource isolation. Endpoints are:
  * - POST /workflow/start
- * - POST /workflow/respond
- * - POST /workflow/resume/confirm
+ * - POST /workflow/{virtual_run_id}/respond
+ * - POST /workflow/{virtual_run_id}/resume/confirm
  * - POST /workflow/{virtual_run_id}/state/v2
  * - POST /workflow/interaction-history
  */
@@ -72,10 +72,11 @@ export async function virtualStart(
  * or a subsequent module).
  */
 export async function virtualRespond(
+  virtualRunId: string,
   request: VirtualRespondRequest
 ): Promise<VirtualWorkflowResponse> {
   return postJson<VirtualWorkflowResponse>(
-    "/workflow/respond",
+    `/workflow/${virtualRunId}/respond`,
     request as unknown as Record<string, unknown>
   );
 }
@@ -93,10 +94,11 @@ export async function virtualRespond(
  * 3. Resume execution from current position to the target module
  */
 export async function virtualResumeConfirm(
+  virtualRunId: string,
   request: VirtualResumeConfirmRequest
 ): Promise<VirtualWorkflowResponse> {
   return postJson<VirtualWorkflowResponse>(
-    "/workflow/resume/confirm",
+    `/workflow/${virtualRunId}/resume/confirm`,
     request as unknown as Record<string, unknown>
   );
 }

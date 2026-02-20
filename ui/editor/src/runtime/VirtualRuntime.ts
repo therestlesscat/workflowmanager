@@ -527,10 +527,9 @@ export class VirtualRuntime {
     this.openPanel();
 
     try {
-      const serverResponse = await virtualRespond({
+      const serverResponse = await virtualRespond(this.virtualRunId, {
         workflow,
         virtual_db: this.virtualDb,
-        virtual_run_id: this.virtualRunId,
         target_step_id: target.step_id,
         target_module_name: target.module_name,
         interaction_id: this.lastResponse.interaction_request!.interaction_id,
@@ -756,7 +755,7 @@ export class VirtualRuntime {
     selections: ModuleSelection[],
     executionMockMode: boolean
   ): Promise<void> {
-    if (!this.virtualDb) {
+    if (!this.virtualDb || !this.virtualRunId) {
       // No existing state, do fresh start
       return this.resetAndStart(workflow, target, selections, executionMockMode);
     }
@@ -779,7 +778,7 @@ export class VirtualRuntime {
       workflowId: workflow.workflow_id,
     });
 
-    const response = await virtualResumeConfirm(requestPayload);
+    const response = await virtualResumeConfirm(this.virtualRunId, requestPayload);
 
     this.lastResponse = response;
     this.virtualDb = response.virtual_db;
@@ -886,10 +885,9 @@ export class VirtualRuntime {
           module: interactionModule,
         });
 
-        currentResponse = await virtualRespond({
+        currentResponse = await virtualRespond(currentResponse.virtual_run_id, {
           workflow,
           virtual_db: currentResponse.virtual_db!,
-          virtual_run_id: currentResponse.virtual_run_id,
           target_step_id: target.step_id,
           target_module_name: target.module_name,
           interaction_id: currentResponse.interaction_request!.interaction_id,

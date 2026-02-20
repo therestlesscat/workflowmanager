@@ -1,4 +1,4 @@
-"""Route handler for virtual POST /workflow/respond."""
+"""Route handler for virtual POST /workflow/{id}/respond."""
 
 import logging
 from typing import Optional
@@ -24,14 +24,14 @@ logger = logging.getLogger("workflow.virtual")
 router = APIRouter(prefix="/workflow", tags=["workflow"])
 
 
-@router.post("/respond", response_model=VirtualWorkflowResponse)
+@router.post("/{virtual_run_id}/respond", response_model=VirtualWorkflowResponse)
 async def respond_virtual_module(
+    virtual_run_id: str,
     request: VirtualRespondRequest,
     user_id: str = Depends(get_current_user_id),
 ):
     """Process response to a virtual interaction."""
 
-    virtual_run_id = request.virtual_run_id
     vdb: Optional[VirtualDatabase] = None
 
     try:
@@ -44,7 +44,7 @@ async def respond_virtual_module(
         )
         policy = VirtualRespondPolicy(
             workflow=request.workflow,
-            virtual_run_id=request.virtual_run_id,
+            virtual_run_id=virtual_run_id,
             interaction_id=request.interaction_id,
             response=request.response,
             target=target,

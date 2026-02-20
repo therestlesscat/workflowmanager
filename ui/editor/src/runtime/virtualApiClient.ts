@@ -115,15 +115,16 @@ export function createVirtualApiClient(
         return { generations: [] };
       }
 
-      return request<GenerationsResponse>("/workflow/generations", {
-        method: "POST",
-        body: JSON.stringify({
-          virtual_db: virtualDb,
-          virtual_run_id: virtualRunId,
-          interaction_id: interactionId,
-          content_type: contentType,
-        }),
-      });
+      return request<GenerationsResponse>(
+        `/workflow/${virtualRunId}/interaction/${interactionId}/generations`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            virtual_db: virtualDb,
+            content_type: contentType,
+          }),
+        }
+      );
     },
 
     async getMediaPreview(
@@ -158,7 +159,7 @@ export function createVirtualApiClient(
       (async () => {
         try {
           const response = await fetch(
-            `${baseUrl}/workflow/sub-action`,
+            `${baseUrl}/workflow/${virtualRunId}/sub-action`,
             {
               method: "POST",
               credentials: "include",
@@ -166,7 +167,6 @@ export function createVirtualApiClient(
               body: JSON.stringify({
                 workflow,
                 virtual_db: virtualDb,
-                virtual_run_id: virtualRunId,
                 interaction_id: subActionRequest.interaction_id,
                 sub_action_id: subActionRequest.sub_action_id,
                 params: subActionRequest.params || {},

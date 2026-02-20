@@ -7,12 +7,12 @@ data isolation and shares authentication with the main server (same user databas
 
 Endpoints:
 - POST /workflow/start - Start virtual module execution
-- POST /workflow/respond - Respond to virtual interaction
-- POST /workflow/resume/confirm - Resume with updated workflow
+- POST /workflow/{virtual_run_id}/respond - Respond to virtual interaction
+- POST /workflow/{virtual_run_id}/resume/confirm - Resume with updated workflow
 - POST /workflow/{virtual_run_id}/state/v2 - Get workflow state
 - POST /workflow/interaction-history - Get interaction history
-- POST /workflow/sub-action - Execute sub-action (SSE streaming)
-- POST /workflow/generations - Get generations
+- POST /workflow/{virtual_run_id}/sub-action - Execute sub-action (SSE streaming)
+- POST /workflow/{virtual_run_id}/interaction/{interaction_id}/generations - Get generations
 - POST /workflow/media/preview - Get media preview info
 """
 

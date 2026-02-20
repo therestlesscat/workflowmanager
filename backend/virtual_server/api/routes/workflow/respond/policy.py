@@ -1,4 +1,4 @@
-"""Policy implementation for virtual POST /workflow/respond."""
+"""Policy implementation for virtual POST /workflow/{id}/respond."""
 
 import hashlib
 import json
@@ -36,7 +36,7 @@ def compute_content_hash(workflow: dict) -> str:
 
 @dataclass
 class VirtualRespondPolicy:
-    """Virtual-specific policy for /workflow/respond orchestration."""
+    """Virtual-specific policy for /workflow/{id}/respond orchestration."""
 
     workflow: dict
     virtual_run_id: str

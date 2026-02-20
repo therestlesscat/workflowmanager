@@ -2,12 +2,8 @@
 Virtual Workflow Execution API routes.
 
 Provides endpoints for running modules in virtual context using isolated MongoDB.
-These endpoints mirror the real workflow endpoints:
-
-    Virtual Server              Production Server
-    POST /workflow/start    →   POST /workflow/start
-    POST /workflow/respond  →   POST /workflow/respond
-    POST /workflow/sub-action → POST /workflow/{id}/sub-action
+This module keeps legacy virtual endpoints that have not yet moved into
+dedicated path-based route packages.
 
 The virtual database state is transferred as a gzip-compressed, base64-encoded
 string to minimize bandwidth usage.
