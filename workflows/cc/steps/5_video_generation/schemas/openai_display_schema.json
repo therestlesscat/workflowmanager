@@ -22,7 +22,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "prompt"
+              "source_field": "default.prompt"
             }
           },
           "model": {
@@ -118,16 +118,22 @@
       }
     },
     "properties": {
-      "prompt": {
-        "type": "string",
-        "_ux.display": false
-      },
-      "style_notes": {
-        "type": "string",
-        "_ux.display": true,
-        "_ux.display_label": "Style",
-        "_ux.highlight": true,
-        "_ux.highlight_color": "#4ECDC4"
+      "default": {
+        "type": "object",
+        "_ux.display": "passthrough",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "_ux.display": false
+          },
+          "style_notes": {
+            "type": "string",
+            "_ux.display": true,
+            "_ux.display_label": "Style",
+            "_ux.highlight": true,
+            "_ux.highlight_color": "#4ECDC4"
+          }
+        }
       }
     }
   }

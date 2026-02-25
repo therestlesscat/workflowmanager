@@ -51,7 +51,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "tag_prompt"
+              "source_field": "default.tag_prompt"
             }
           },
           "natural_prompt": {
@@ -61,7 +61,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "natural_prompt"
+              "source_field": "default.natural_prompt"
             }
           },
           "negative_prompt": {
@@ -71,7 +71,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "negative_prompt"
+              "source_field": "default.negative_prompt"
             }
           },
           "category": {
@@ -233,31 +233,39 @@
       }
     },
     "properties": {
-      "tag_prompt": {
-        "type": "string",
+      "default": {
+        "type": "object",
         "_ux": {
-          "display": false
-        }
-      },
-      "natural_prompt": {
-        "type": "string",
-        "_ux": {
-          "display": false
-        }
-      },
-      "negative_prompt": {
-        "type": "string",
-        "_ux": {
-          "display": false
-        }
-      },
-      "style_notes": {
-        "type": "string",
-        "_ux": {
-          "display": true,
-          "display_label": "Style",
-          "highlight": true,
-          "highlight_color": "#9B59B6"
+          "display": "passthrough"
+        },
+        "properties": {
+          "tag_prompt": {
+            "type": "string",
+            "_ux": {
+              "display": false
+            }
+          },
+          "natural_prompt": {
+            "type": "string",
+            "_ux": {
+              "display": false
+            }
+          },
+          "negative_prompt": {
+            "type": "string",
+            "_ux": {
+              "display": false
+            }
+          },
+          "style_notes": {
+            "type": "string",
+            "_ux": {
+              "display": true,
+              "display_label": "Style",
+              "highlight": true,
+              "highlight_color": "#9B59B6"
+            }
+          }
         }
       }
     }

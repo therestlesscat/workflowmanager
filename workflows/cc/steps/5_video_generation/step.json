@@ -99,15 +99,21 @@
             "$ref": "prompts/cc_video_prompts_shared.txt",
             "type": "text"
           },
+          "prompt_mode": "single",
           "container_schema": {
             "$ref": "schemas/cc_video_generation_display_schema.json",
             "type": "json"
           },
           "provider_configs": {
             "leonardo": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_video_prompts_provider_leonardo.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/leonardo_display_schema.json",
@@ -115,9 +121,14 @@
               }
             },
             "openai": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_video_prompts_provider_openai.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/openai_display_schema.json",

@@ -45,33 +45,33 @@ IMAGE PROMPTS
 {% if state.image_prompts %}
 --- Midjourney ---
 Prompt: 
-{{ state.image_prompts.prompts.midjourney.prompt }}
+{{ state.image_prompts.prompts.midjourney.default.prompt }}
 
-Aspect Ratio: {{ state.image_prompts.prompts.midjourney.style_notes }}
+Aspect Ratio: {{ state.image_prompts.prompts.midjourney.default.style_notes }}
 
 --- Leonardo Phoenix 1.0 ---
 Prompt: 
-{{ state.image_prompts.prompts.leonardo.prompt }}
+{{ state.image_prompts.prompts.leonardo.default.prompt }}
 
-Style notes: {{ state.image_prompts.prompts.leonardo.style_notes }}
+Style notes: {{ state.image_prompts.prompts.leonardo.default.style_notes }}
 
 --- OpenAI ---
 Prompt:
-{{ state.image_prompts.prompts.openai.prompt }}
+{{ state.image_prompts.prompts.openai.default.prompt }}
 
-Camera notes: {{ state.image_prompts.prompts.openai.camera_notes }}
+Camera notes: {{ state.image_prompts.prompts.openai.default.camera_notes }}
 
 --- Stable Diffusion --
 Tag prompt:
-{{ state.image_prompts.prompts.stable_diffusion.tag_prompt }}
+{{ state.image_prompts.prompts.stable_diffusion.default.tag_prompt }}
 
 Natural language prompt:
-{{ state.image_prompts.prompts.stable_diffusion.natural_prompt }}
+{{ state.image_prompts.prompts.stable_diffusion.default.natural_prompt }}
 
 Negative prompt:
-{{ state.image_prompts.prompts.stable_diffusion.negative_prompt }}
+{{ state.image_prompts.prompts.stable_diffusion.default.negative_prompt }}
 
-Style notes: {{ state.image_prompts.prompts.stable_diffusion.style_notes }}
+Style notes: {{ state.image_prompts.prompts.stable_diffusion.default.style_notes }}
 {%- endif %}
 
 ================================================================================
@@ -81,26 +81,26 @@ VIDEO PROMPTS
 {% if state.video_prompts %}
 --- Leonardo ---
 Positive: 
-{{ state.video_prompts.prompts.leonardo.positive_prompt }}
+{{ state.video_prompts.prompts.leonardo.default.positive_prompt }}
 
 Negative: 
-{{ state.video_prompts.prompts.leonardo.negative_prompt }}
+{{ state.video_prompts.prompts.leonardo.default.negative_prompt }}
 
-Motion strength: {{ state.video_prompts.prompts.leonardo.motion_strength }}
-Motion notes: {{ state.video_prompts.prompts.leonardo.motion_notes }}
+Motion strength: {{ state.video_prompts.prompts.leonardo.default.motion_strength }}
+Motion notes: {{ state.video_prompts.prompts.leonardo.default.motion_notes }}
 
 --- Sora ---
 Prompt:
-{{ state.video_prompts.prompts.sora.prompt }}
+{{ state.video_prompts.prompts.openai.default.prompt }}
 
-Style notes: {{ state.video_prompts.prompts.sora.style_notes }}
+Style notes: {{ state.video_prompts.prompts.openai.default.style_notes }}
 {%- endif %}
 
 ===================================================================
 MUSIC
 ================================================================================
 
-{% for music in state.music_prompts.prompts.elevenlabs.data %}
+{% for music in state.music_prompts.prompts.elevenlabs.default.data %}
 Name: {{ music.name }}
 Description: {{ music.description }}
 Prompt: {{ music.prompt }}

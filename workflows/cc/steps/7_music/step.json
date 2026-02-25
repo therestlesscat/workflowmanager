@@ -67,15 +67,21 @@
             "$ref": "prompts/cc_music_prompts_shared.txt",
             "type": "text"
           },
+          "prompt_mode": "single",
           "container_schema": {
             "$ref": "schemas/cc_audio_generation_display_schema.json",
             "type": "json"
           },
           "provider_configs": {
             "elevenlabs": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_music_prompts_provider_elevenlabs.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/elevenlabs_display_schema.json",

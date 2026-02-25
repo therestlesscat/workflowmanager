@@ -70,15 +70,21 @@
             "$ref": "prompts/cc_image_prompts_shared.txt",
             "type": "text"
           },
+          "prompt_mode": "single",
           "container_schema": {
             "$ref": "schemas/cc_image_prompts_display_schema.json",
             "type": "json"
           },
           "provider_configs": {
             "midjourney": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_image_prompts_provider_midjourney.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/midjourney_display_schema.json",
@@ -86,9 +92,14 @@
               }
             },
             "leonardo": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_image_prompts_provider_leonardo.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/leonardo_display_schema.json",
@@ -96,9 +107,14 @@
               }
             },
             "openai": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_image_prompts_provider_openai.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/openai_display_schema.json",
@@ -106,9 +122,14 @@
               }
             },
             "stable_diffusion": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/cc_image_prompts_provider_stable_diffusion.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "default": {
+                  "label": "Default"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/stable_diffusion_display_schema.json",
