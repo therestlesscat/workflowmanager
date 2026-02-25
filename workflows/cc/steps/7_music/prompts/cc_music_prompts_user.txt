@@ -8,9 +8,9 @@ Generate 3 music prompts for this pet video:
 
 ## Scene Details
 
-**Title:** {{ state.selected_scene.title }}
-**Narrative:** {{ state.selected_scene.narrative }}
-**Emotional Arc:** {{ state.selected_scene.emotional_arc }}
+**Title:** {{ state.select_scene.selected_data.title }}
+**Narrative:** {{ state.select_scene.selected_data.narrative }}
+**Emotional Arc:** {{ state.select_scene.selected_data.emotional_arc }}
 
 ## Duration
 

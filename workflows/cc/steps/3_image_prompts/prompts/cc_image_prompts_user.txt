@@ -2,22 +2,22 @@ Generate image prompts based on this scene concept:
 
 ## Scene Details
 
-**Title:** {{ state.selected_scene.selected_data.title }}
+**Title:** {{ state.select_scene.selected_data.title }}
 
-**Hook:** {{ state.selected_scene.selected_data.hook }}
+**Hook:** {{ state.select_scene.selected_data.hook }}
 
-**Narrative:** {{ state.selected_scene.selected_data.narrative }}
+**Narrative:** {{ state.select_scene.selected_data.narrative }}
 
 **Key Visual Moments:**
-{% for moment in state.selected_scene.selected_data.visual_moments %}
+{% for moment in state.select_scene.selected_data.visual_moments %}
 - {{ moment }}
 {% endfor %}
 
-**Pet Behavior Focus:** {{ state.selected_scene.selected_data.pet_behavior }}
+**Pet Behavior Focus:** {{ state.select_scene.selected_data.pet_behavior }}
 
-**Setting:** {{ state.selected_scene.selected_data.setting }}
+**Setting:** {{ state.select_scene.selected_data.setting }}
 
-**Emotional Arc:** {{ state.selected_scene.selected_data.emotional_arc }}
+**Emotional Arc:** {{ state.select_scene.selected_data.emotional_arc }}
 
 ## Context from User Selections
 

@@ -2,10 +2,10 @@ Generate text overlays for this pet video:
 
 ## Scene Details
 
-**Title:** {{ state.selected_scene.title }}
-**Narrative:** {{ state.selected_scene.narrative }}
-**Emotional Arc:** {{ state.selected_scene.emotional_arc }}
-**Pet Behavior:** {{ state.selected_scene.pet_behavior }}
+**Title:** {{ state.select_scene.selected_data.title }}
+**Narrative:** {{ state.select_scene.selected_data.narrative }}
+**Emotional Arc:** {{ state.select_scene.selected_data.emotional_arc }}
+**Pet Behavior:** {{ state.select_scene.selected_data.pet_behavior }}
 
 ## Context
 
