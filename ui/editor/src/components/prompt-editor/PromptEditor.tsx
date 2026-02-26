@@ -1,9 +1,9 @@
 /**
  * Prompt Editor Component
  *
- * A dialog for editing LLM prompts with:
- * - Left panel: Available state variables for reference
- * - Right panel: System prompts (top) and User prompts (bottom)
+ * A dialog for managing LLM prompts with:
+ * - Main popup: prompt list management and structured prompt actions
+ * - Edit popup: Monaco editor with state variables reference
  * - Drag-and-drop reordering within each group
  * - Support for text prompts, file references, and Jinja2 templates
  */
@@ -311,7 +311,7 @@ function SortablePromptItem({
 }
 
 // =============================================================================
-// Full-height Prompt Editor (when editing)
+// Prompt Editor Content (inside edit popup)
 // =============================================================================
 
 function FullHeightPromptEditor({
@@ -901,34 +901,26 @@ export function PromptEditor({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="full" className="h-[85vh] max-h-[85vh] flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
-          <DialogTitle>Edit Prompts</DialogTitle>
-          <DialogDescription>
-            Configure system and user prompts for the LLM call.
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          onOpenChange(nextOpen);
+          if (!nextOpen) {
+            setEditingId(null);
+          }
+        }}
+      >
+        <DialogContent size="full" className="h-[85vh] max-h-[85vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
+            <DialogTitle>Edit Prompts</DialogTitle>
+            <DialogDescription>
+              Configure system and user prompts for the LLM call.
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="flex-1 min-h-0 flex overflow-hidden">
-          {/* Left Panel - State Variables */}
-          <div className="w-64 border-r bg-muted/30 shrink-0">
-            <StateVariablesPanel
-              variables={stateVariables}
-              onInsert={handleInsertVariable}
-            />
-          </div>
-
-          {/* Right Panel - Either prompt list or full-height editor */}
-          {editingItem ? (
-            /* Full-height editor mode */
-            <FullHeightPromptEditor
-              item={editingItem}
-              onSave={handleEditorSave}
-            />
-          ) : (
-            /* Prompt list mode */
-            <div className="flex-1 overflow-auto p-4 space-y-6">
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <div className="h-full overflow-auto p-4 space-y-6">
               {structuredConfig && structuredConfig.fields.length > 0 && (
                 <div className="rounded-md border bg-muted/20 p-3 space-y-3">
                   <div>
@@ -1165,29 +1157,55 @@ export function PromptEditor({
                 </DragOverlay>
               </DndContext>
             </div>
-          )}
-        </div>
+          </div>
 
-        <DialogFooter className="px-6 py-4 border-t relative">
-          {editingId && (
-            <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-10">
-              <span className="text-sm text-muted-foreground">
-                Click "Done" above to finish editing prompt
-              </span>
+          <DialogFooter className="px-6 py-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => {
+                onOpenChange(false);
+                setEditingId(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>Save Prompts</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!editingItem}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setEditingId(null);
+          }
+        }}
+      >
+        <DialogContent size="full" className="h-[85vh] max-h-[85vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
+            <DialogTitle>Edit Prompt</DialogTitle>
+            <DialogDescription>
+              Update prompt content and reference state variables while editing.
+            </DialogDescription>
+          </DialogHeader>
+
+          {editingItem && (
+            <div className="flex-1 min-h-0 flex overflow-hidden">
+              <div className="w-64 border-r bg-muted/30 shrink-0">
+                <StateVariablesPanel
+                  variables={stateVariables}
+                  onInsert={handleInsertVariable}
+                />
+              </div>
+              <FullHeightPromptEditor
+                item={editingItem}
+                onSave={handleEditorSave}
+              />
             </div>
           )}
-          <Button 
-            variant="outline" 
-            onClick={() => onOpenChange(false)}
-            disabled={!!editingId}
-          >
-            Cancel
-          </Button>
-          <Button onClick={handleSave} disabled={!!editingId}>
-            Save Prompts
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
