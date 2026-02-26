@@ -847,7 +847,7 @@ function ExpandedView({
         actions: [
           {
             id: "edit-shared-schema",
-            label: "Schema",
+            label: "Display Schema",
             onClick: openContainerSchemaEditor,
           },
         ],
@@ -868,7 +868,7 @@ function ExpandedView({
             actions: [
               {
                 id: `edit-provider-schema:${provider}`,
-                label: "Schema",
+                label: "Display Schema",
                 onClick: () => openProviderSchemaEditor(provider),
               },
             ],
@@ -886,7 +886,7 @@ function ExpandedView({
             actions: [
               {
                 id: `edit-subprompt-schema:${provider}:${promptId}`,
-                label: "Schema",
+                label: "Display Schema",
                 onClick: () => openProviderSchemaEditor(provider),
               },
             ],

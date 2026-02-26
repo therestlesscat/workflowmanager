@@ -953,27 +953,31 @@ export function PromptEditor({
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
                                   Suggested
                                 </span>
-                                <span className="flex-1 text-xs text-muted-foreground truncate">
+                                <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">
                                   {rootField.label}: {getPromptSummary(structuredValues[rootField.key] || "")}
                                 </span>
-                                <button
-                                  type="button"
-                                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                  onClick={() => setEditingId(rootId)}
-                                >
-                                  Edit
-                                </button>
-                                {rootField.actions?.map((action) => (
+                                <div className="ml-auto flex items-center gap-1">
                                   <Button
-                                    key={`${rootField.key}:${action.id}`}
                                     size="sm"
                                     variant="outline"
                                     className="h-6 px-2 text-[11px]"
-                                    onClick={action.onClick}
+                                    onClick={() => setEditingId(rootId)}
                                   >
-                                    {action.label}
+                                    Edit Prompt
                                   </Button>
-                                ))}
+                                  {rootField.actions?.map((action) => (
+                                    <Button
+                                      key={`${rootField.key}:${action.id}`}
+                                      size="sm"
+                                      variant="outline"
+                                      className="h-6 px-2 text-[11px]"
+                                      onClick={action.onClick}
+                                    >
+                                      {action.label}
+                                    </Button>
+                                  ))}
+                                  <div className="h-6 w-[52px]" />
+                                </div>
                               </div>
                             </div>
                             {childFields.map((childField) => {
@@ -985,41 +989,48 @@ export function PromptEditor({
                                       <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
                                         Suggested
                                       </span>
-                                      <span className="flex-1 text-xs text-muted-foreground truncate">
+                                      <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">
                                         {childField.label}: {getPromptSummary(structuredValues[childField.key] || "")}
                                       </span>
-                                      <button
-                                        type="button"
-                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                        onClick={() => moveStructuredSibling(childField.key, "up")}
-                                      >
-                                        ↑
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                        onClick={() => moveStructuredSibling(childField.key, "down")}
-                                      >
-                                        ↓
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                        onClick={() => setEditingId(childId)}
-                                      >
-                                        Edit
-                                      </button>
-                                      {childField.actions?.map((action) => (
+                                      <div className="ml-auto flex items-center gap-1">
                                         <Button
-                                          key={`${childField.key}:${action.id}`}
                                           size="sm"
                                           variant="outline"
                                           className="h-6 px-2 text-[11px]"
-                                          onClick={action.onClick}
+                                          onClick={() => setEditingId(childId)}
                                         >
-                                          {action.label}
+                                          Edit Prompt
                                         </Button>
-                                      ))}
+                                        {childField.actions?.map((action) => (
+                                          <Button
+                                            key={`${childField.key}:${action.id}`}
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-6 px-2 text-[11px]"
+                                            onClick={action.onClick}
+                                          >
+                                            {action.label}
+                                          </Button>
+                                        ))}
+                                        <div className="flex h-6 w-[52px] items-center justify-end gap-1">
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-6 w-6 p-0 text-[11px]"
+                                            onClick={() => moveStructuredSibling(childField.key, "up")}
+                                          >
+                                            ↑
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-6 w-6 p-0 text-[11px]"
+                                            onClick={() => moveStructuredSibling(childField.key, "down")}
+                                          >
+                                            ↓
+                                          </Button>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
