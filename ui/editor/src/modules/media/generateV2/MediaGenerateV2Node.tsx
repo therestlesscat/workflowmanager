@@ -898,14 +898,6 @@ function ExpandedView({
             label: `${PROVIDER_LABELS[provider]} / ${promptId}`,
             badge: "suggested",
             content: getPromptText(prompts[promptId]?.prompt),
-            actions: [
-              {
-                id: `edit-subprompt-schema:${provider}:${promptId}`,
-                label: "Display Schema",
-                alignmentKey: "display-schema",
-                onClick: () => openProviderSchemaEditor(provider),
-              },
-            ],
             move: {
               canReorderWithinParent: true,
               canMoveAcrossParents: true,

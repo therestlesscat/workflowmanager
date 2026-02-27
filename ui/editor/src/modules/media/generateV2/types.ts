@@ -110,6 +110,13 @@ function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
 function getDefaultRenderAs(actionType: ActionType): string {
   if (actionType === "img2vid") {
     return "tab.media[input_schema,video_generation]";
@@ -194,6 +201,32 @@ export function createDefaultProviderConfig(
   };
 }
 
+export function normalizeProviderDisplaySchema(
+  provider: ProviderId,
+  value: unknown,
+  actionType: ActionType
+): Record<string, unknown> {
+  const direct = asRecord(value);
+  if (!direct) {
+    return createDefaultProviderDisplaySchema(provider, actionType);
+  }
+
+  const directProviderNode = asRecord(direct[provider]);
+  if (directProviderNode) {
+    return directProviderNode;
+  }
+
+  const rootProps = asRecord(direct.properties);
+  const promptsNode = rootProps ? asRecord(rootProps.prompts) : null;
+  const promptProps = promptsNode ? asRecord(promptsNode.properties) : null;
+  const nestedProviderNode = promptProps ? asRecord(promptProps[provider]) : null;
+  if (nestedProviderNode) {
+    return nestedProviderNode;
+  }
+
+  return direct;
+}
+
 export function stitchContainerWithProviders(
   containerSchema: Record<string, unknown>,
   providers: ProviderId[],
@@ -212,9 +245,11 @@ export function stitchContainerWithProviders(
 
   const stitchedPromptProps: Record<string, unknown> = {};
   for (const provider of providers) {
-    stitchedPromptProps[provider] =
-      providerConfigs[provider]?.display_schema ||
-      createDefaultProviderDisplaySchema(provider, actionType);
+    stitchedPromptProps[provider] = normalizeProviderDisplaySchema(
+      provider,
+      providerConfigs[provider]?.display_schema,
+      actionType
+    );
   }
 
   promptsNode.properties = stitchedPromptProps;
