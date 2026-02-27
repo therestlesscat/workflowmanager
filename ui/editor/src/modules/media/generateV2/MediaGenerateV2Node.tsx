@@ -3,7 +3,8 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useReportNodeHeight } from "@/hooks/useNodeHeights";
 import {
   PromptEditor,
-  type PromptEditorStructuredConfig,
+  type PromptEditorGroup,
+  type PromptEditorNode,
   type StateVariable,
 } from "@/components/prompt-editor";
 import {
@@ -462,7 +463,7 @@ function ExpandedView({
     });
   };
 
-  const openContainerSchemaEditor = () => {
+  const openContainerSchemaEditor = useCallback(() => {
     setUxEditMode("container");
     setUxProviderId(null);
     setUxEditablePath([]);
@@ -495,9 +496,9 @@ function ExpandedView({
     setDidInitialPreview(false);
     setHasEditedUxSchema(false);
     setIsUxEditorOpen(true);
-  };
+  }, [actionType, module]);
 
-  const openProviderSchemaEditor = (provider: ProviderId) => {
+  const openProviderSchemaEditor = useCallback((provider: ProviderId) => {
     setUxEditMode("provider");
     setUxProviderId(provider);
     const editablePath = ["properties", "prompts", "properties", provider];
@@ -530,7 +531,7 @@ function ExpandedView({
     setDidInitialPreview(false);
     setHasEditedUxSchema(false);
     setIsUxEditorOpen(true);
-  };
+  }, [actionType, module]);
 
   const buildPreviewModuleOverride = useCallback((): MediaGenerateV2Module | null => {
     if (!uxDraftSchema) {
@@ -835,67 +836,161 @@ function ExpandedView({
     });
   };
 
-  const structuredConfig: PromptEditorStructuredConfig = {
-    title: "Prompt Workspace",
-    description: "Unified editing for shared, provider, and subprompt prompts.",
-    fields: [
+  const promptGroups = useMemo<PromptEditorGroup[]>(() => {
+    const systemItems = Array.isArray(module.inputs.prompt_config.system)
+      ? module.inputs.prompt_config.system
+      : module.inputs.prompt_config.system
+        ? [module.inputs.prompt_config.system]
+        : [];
+
+    const userItems = Array.isArray(module.inputs.prompt_config.user)
+      ? module.inputs.prompt_config.user
+      : module.inputs.prompt_config.user
+        ? [module.inputs.prompt_config.user]
+        : [];
+
+    const workspaceNodes: PromptEditorNode[] = [
       {
-        key: "shared_prompt",
+        id: "shared_prompt",
         label: "Shared Prompt",
-        value: getSharedPrompt(module),
-        inputType: "textarea",
+        badge: "suggested",
+        content: getSharedPrompt(module),
         actions: [
           {
             id: "edit-shared-schema",
             label: "Display Schema",
+            alignmentKey: "display-schema",
             onClick: openContainerSchemaEditor,
           },
         ],
+        move: {
+          canReorderWithinParent: true,
+          canMoveAcrossParents: false,
+        },
       },
-      ...module.inputs.providers.flatMap((provider) => {
+      ...module.inputs.providers.map((provider) => {
         const prompts = normalizePromptsForMode(
           getProviderPromptsMap(module, provider),
           promptMode
         );
-        const providerFieldKey = `provider:${provider}`;
-        const fields: PromptEditorStructuredConfig["fields"] = [
-          {
-            key: providerFieldKey,
-            label: `${PROVIDER_LABELS[provider]} Provider Prompt`,
-            value: getProviderPrompt(module, provider),
-            inputType: "textarea",
-            defaultValue: `Use ${SHARED_PROMPT_REF_TOKEN}.`,
-            actions: [
-              {
-                id: `edit-provider-schema:${provider}`,
-                label: "Display Schema",
-                onClick: () => openProviderSchemaEditor(provider),
-              },
-            ],
-          },
-        ];
+        const providerNodeId = `provider:${provider}`;
+        const allowedTargetParents = module.inputs.providers.map((p) => `provider:${p}`);
 
-        for (const promptId of Object.keys(prompts)) {
-          fields.push({
-            key: `subprompt:${provider}:${promptId}`,
+        return {
+          id: providerNodeId,
+          label: `${PROVIDER_LABELS[provider]} Provider Prompt`,
+          badge: "suggested",
+          content: getProviderPrompt(module, provider),
+          actions: [
+            {
+              id: `edit-provider-schema:${provider}`,
+              label: "Display Schema",
+              alignmentKey: "display-schema",
+              onClick: () => openProviderSchemaEditor(provider),
+            },
+          ],
+          move: {
+            canReorderWithinParent: true,
+            canMoveAcrossParents: false,
+          },
+          children: Object.keys(prompts).map((promptId) => ({
+            id: `subprompt:${provider}:${promptId}`,
             label: `${PROVIDER_LABELS[provider]} / ${promptId}`,
-            value: getPromptText(prompts[promptId]?.prompt),
-            parentKey: providerFieldKey,
-            inputType: "textarea",
-            defaultValue: "",
+            badge: "suggested",
+            content: getPromptText(prompts[promptId]?.prompt),
             actions: [
               {
                 id: `edit-subprompt-schema:${provider}:${promptId}`,
                 label: "Display Schema",
+                alignmentKey: "display-schema",
                 onClick: () => openProviderSchemaEditor(provider),
               },
             ],
-          });
-        }
-        return fields;
+            move: {
+              canReorderWithinParent: true,
+              canMoveAcrossParents: true,
+              allowedTargetParentIds: allowedTargetParents,
+            },
+            removable: false,
+          })),
+        } satisfies PromptEditorNode;
       }),
-    ],
-  };
+    ];
+
+    return [
+      {
+        id: "system-prompts",
+        title: "System Prompts",
+        nodes: systemItems.map((content, index) => ({
+          id: `system:${index}`,
+          label: `System ${index + 1}`,
+          badge: "system",
+          content,
+          move: {
+            canReorderWithinParent: true,
+            canMoveAcrossParents: false,
+          },
+        })),
+        addActions: [
+          {
+            id: "add-system",
+            label: "+ Add System",
+            createNode: () => ({
+              id: `system:new:${Date.now()}`,
+              label: "System",
+              badge: "system",
+              content: "",
+              move: {
+                canReorderWithinParent: true,
+                canMoveAcrossParents: false,
+              },
+            }),
+          },
+        ],
+      },
+      {
+        id: "user-prompts",
+        title: "User Prompts",
+        nodes: userItems.map((content, index) => ({
+          id: `user:${index}`,
+          label: `User ${index + 1}`,
+          badge: "user",
+          content,
+          move: {
+            canReorderWithinParent: true,
+            canMoveAcrossParents: false,
+          },
+        })),
+        addActions: [
+          {
+            id: "add-user",
+            label: "+ Add User",
+            createNode: () => ({
+              id: `user:new:${Date.now()}`,
+              label: "User",
+              badge: "user",
+              content: "",
+              move: {
+                canReorderWithinParent: true,
+                canMoveAcrossParents: false,
+              },
+            }),
+          },
+        ],
+      },
+      {
+        id: "prompt-workspace",
+        title: "Prompt Workspace",
+        description: "Unified editing for shared, provider, and subprompt prompts.",
+        nodes: workspaceNodes,
+      },
+    ];
+  }, [
+    module,
+    openContainerSchemaEditor,
+    openProviderSchemaEditor,
+    promptMode,
+  ]);
 
   return (
     <>
@@ -1036,40 +1131,43 @@ function ExpandedView({
       <PromptEditor
         open={isWorkspaceOpen}
         onOpenChange={setIsWorkspaceOpen}
-        system={module.inputs.prompt_config.system}
-        input={getPromptText(module.inputs.prompt_config.user)}
+        groups={promptGroups}
         stateVariables={[] as StateVariable[]}
-        structuredConfig={structuredConfig}
-        onSave={(system, input) => {
-          updateInputs({
-            prompt_config: {
-              ...module.inputs.prompt_config,
-              system,
-              user: input,
-            },
-          });
-        }}
-        onStructuredSave={(values) => {
+        onSave={(groups) => {
+          const systemGroup = groups.find((g) => g.id === "system-prompts");
+          const userGroup = groups.find((g) => g.id === "user-prompts");
+          const workspaceGroup = groups.find((g) => g.id === "prompt-workspace");
+
+          const system = (systemGroup?.nodes || []).map((node) => node.content);
+          const userItems = (userGroup?.nodes || []).map((node) => node.content);
+          const workspaceNodes = workspaceGroup?.nodes || [];
+
+          const sharedNode = workspaceNodes.find((node) => node.id === "shared_prompt");
+          const sharedText = sharedNode ? getPromptText(sharedNode.content) : "";
+
           const nextProviderConfigs: Partial<Record<ProviderId, ProviderConfig>> = {};
           const currentProviderConfigs = module.inputs.prompt_config.provider_configs || {};
 
           for (const provider of module.inputs.providers) {
             const currentConfig = currentProviderConfigs[provider];
+            const providerNode = workspaceNodes.find((node) => node.id === `provider:${provider}`);
             const currentRaw = currentConfig?.provider_prompt;
             const currentText = getPromptText(currentRaw);
-            const providerValue = values[`provider:${provider}`];
-            const nextProviderPromptValue = typeof providerValue === "string" ? providerValue : "";
+            const nextProviderPromptValue = providerNode ? getPromptText(providerNode.content) : "";
             const ensuredDisplaySchema =
               currentConfig?.display_schema ||
               createDefaultProviderConfig(provider, actionType).display_schema;
 
             const prompts = normalizePromptsForMode(getProviderPromptsMap(module, provider), promptMode);
+            const providerChildren = providerNode?.children || [];
             for (const promptId of Object.keys(prompts)) {
-              const subpromptValue = values[`subprompt:${provider}:${promptId}`];
-              if (typeof subpromptValue === "string") {
+              const subpromptNode = providerChildren.find(
+                (child) => child.id === `subprompt:${provider}:${promptId}`
+              );
+              if (subpromptNode) {
                 prompts[promptId] = {
                   ...prompts[promptId],
-                  prompt: subpromptValue,
+                  prompt: getPromptText(subpromptNode.content),
                 };
               }
             }
@@ -1087,7 +1185,6 @@ function ExpandedView({
 
           const currentSharedRaw = module.inputs.prompt_config.shared_prompt;
           const currentSharedText = getPromptText(currentSharedRaw);
-          const nextSharedValue = values.shared_prompt || "";
           const baseContainerSchema =
             module.inputs.prompt_config.container_schema || createDefaultContainerSchema();
           const stitchedContainer = stitchContainerWithProviders(
@@ -1097,14 +1194,32 @@ function ExpandedView({
             actionType
           );
 
+          const normalizedUserItems = userItems.map((item) => {
+            if (typeof item === "string") return item;
+            if (isJsonRefObject(item)) return item;
+            if (typeof item === "object" && item !== null) {
+              return (item as { content?: string }).content ?? "";
+            }
+            return "";
+          });
+
+          const nextUser =
+            normalizedUserItems.length === 0
+              ? ""
+              : normalizedUserItems.length === 1
+                ? normalizedUserItems[0]
+                : normalizedUserItems;
+
           updateInputs({
             prompt_config: {
               ...module.inputs.prompt_config,
+              system,
+              user: nextUser,
               prompt_mode: promptMode,
               shared_prompt:
-                currentSharedRaw && nextSharedValue === currentSharedText
+                currentSharedRaw && sharedText === currentSharedText
                   ? currentSharedRaw
-                  : nextSharedValue,
+                  : sharedText,
               container_schema: stitchedContainer,
               provider_configs: nextProviderConfigs,
             },

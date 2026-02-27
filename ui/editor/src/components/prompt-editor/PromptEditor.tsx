@@ -1,28 +1,15 @@
-/**
- * Prompt Editor Component
- *
- * A dialog for managing LLM prompts with:
- * - Main popup: prompt list management and structured prompt actions
- * - Edit popup: Monaco editor with state variables reference
- * - Drag-and-drop reordering within each group
- * - Support for text prompts, file references, and Jinja2 templates
- */
-
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type * as Monaco from "monaco-editor";
 import {
   DndContext,
-  DragOverlay,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
-  type DragStartEvent,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -40,19 +27,8 @@ import {
   Label,
 } from "@wfm/shared";
 import Editor from "@monaco-editor/react";
-import type { SystemMessageItem, InputContent, ContentRef } from "@/modules/api/llm";
+import type { SystemMessageItem } from "@/modules/api/llm";
 import { useMonacoTheme } from "@/hooks/useMonacoTheme";
-
-// =============================================================================
-// Types
-// =============================================================================
-
-export type PromptItem = {
-  id: string;
-  type: "system" | "user" | "suggested";
-  content: SystemMessageItem;
-  label?: string;
-};
 
 export type StateVariable = {
   key: string;
@@ -60,86 +36,99 @@ export type StateVariable = {
   type: "string" | "number" | "boolean" | "array" | "object" | "unknown";
 };
 
-export type PromptEditorStructuredField = {
-  key: string;
+export type PromptEditorNodeAction = {
+  id: string;
   label: string;
-  value: string;
-  parentKey?: string;
-  placeholder?: string;
-  description?: string;
-  inputType?: "text" | "textarea";
-  defaultValue?: string;
-  actions?: Array<{
-    id: string;
-    label: string;
-    onClick: () => void;
-  }>;
+  alignmentKey?: string;
+  icon?: ReactNode;
+  onClick?: () => void;
 };
 
-export type PromptEditorStructuredConfig = {
-  title?: string;
+export type PromptEditorMoveConfig = {
+  canReorderWithinParent?: boolean;
+  canMoveAcrossParents?: boolean;
+  allowedTargetParentIds?: string[];
+};
+
+export type PromptEditorNode = {
+  id: string;
+  label: string;
+  content: SystemMessageItem;
+  badge?: "system" | "user" | "suggested";
+  actions?: PromptEditorNodeAction[];
+  children?: PromptEditorNode[];
+  move?: PromptEditorMoveConfig;
+  removable?: boolean;
+};
+
+export type PromptEditorGroupAddAction = {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  createNode: () => PromptEditorNode;
+};
+
+export type PromptEditorGroup = {
+  id: string;
+  title: string;
   description?: string;
-  fields: PromptEditorStructuredField[];
+  nodes: PromptEditorNode[];
+  addActions?: PromptEditorGroupAddAction[];
 };
 
 export type PromptEditorProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** System prompts */
-  system: SystemMessageItem[] | string | undefined;
-  /** User input prompts */
-  input: InputContent;
-  /** Available state variables */
   stateVariables: StateVariable[];
-  /** Optional structured fields shown above the generic prompt list */
-  structuredConfig?: PromptEditorStructuredConfig;
-  /** Callback when prompts are saved */
-  onSave: (system: SystemMessageItem[], input: InputContent) => void;
-  /** Callback for structured fields save (if structuredConfig is provided) */
-  onStructuredSave?: (values: Record<string, string>) => void;
-  /** Optional custom content block rendered inside structured section */
-  structuredCustomContent?: ReactNode;
+  groups: PromptEditorGroup[];
+  onSave: (groups: PromptEditorGroup[]) => void;
 };
 
-// =============================================================================
-// Helpers
-// =============================================================================
+type NodeLocation = {
+  groupId: string;
+  parentId: string;
+  index: number;
+  node: PromptEditorNode;
+  parentChain: string[];
+};
+
+type EditableNode = {
+  groupId: string;
+  node: PromptEditorNode;
+};
+
+type GroupActionLayout = {
+  keys: string[];
+  labels: Record<string, string>;
+  hasIcon: Record<string, boolean>;
+};
+
+const EDIT_ACTION_KEY = "__edit_prompt__";
+
+function getGroupRootId(groupId: string): string {
+  return `group:${groupId}`;
+}
 
 function generateId(): string {
   return Math.random().toString(36).slice(2, 9);
 }
 
-function isContentRef(value: unknown): value is ContentRef {
+function isContentRef(value: unknown): value is { $ref: string; type?: string } {
   return (
     typeof value === "object" &&
     value !== null &&
     "$ref" in value &&
-    typeof (value as ContentRef).$ref === "string"
+    typeof (value as { $ref?: unknown }).$ref === "string"
   );
 }
 
-function normalizeToArray(
-  value: SystemMessageItem[] | string | undefined
-): SystemMessageItem[] {
-  if (!value) return [];
-  if (typeof value === "string") return [value];
-  return value;
-}
-
-function normalizeInputToArray(value: InputContent): SystemMessageItem[] {
-  if (!value) return [];
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value;
-  if (isContentRef(value)) return [value];
-  return [];
-}
-
-function getSuggestedItemId(key: string): string {
-  return `suggested:${key}`;
-}
-
-function getSuggestedKeyFromId(id: string): string | null {
-  return id.startsWith("suggested:") ? id.slice("suggested:".length) : null;
+function contentToPlainText(content: SystemMessageItem): string {
+  if (typeof content === "string") return content;
+  if (isContentRef(content)) return content.$ref;
+  if (typeof content === "object" && content !== null) {
+    return (content as { content?: string }).content ?? "";
+  }
+  return "";
 }
 
 function getPromptSummary(content: SystemMessageItem): string {
@@ -163,27 +152,200 @@ function getPromptSummary(content: SystemMessageItem): string {
   return "Unknown prompt";
 }
 
-function contentToPlainText(content: SystemMessageItem): string {
-  if (typeof content === "string") return content;
-  if (isContentRef(content)) return content.$ref;
-  if (typeof content === "object" && content !== null) {
-    return (content as { content?: string }).content ?? "";
-  }
-  return "";
+function cloneGroups(groups: PromptEditorGroup[]): PromptEditorGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    nodes: cloneNodes(group.nodes),
+  }));
 }
 
+function cloneNodes(nodes: PromptEditorNode[]): PromptEditorNode[] {
+  return nodes.map((node) => ({
+    ...node,
+    children: node.children ? cloneNodes(node.children) : undefined,
+  }));
+}
 
+function collectNodeLocations(groups: PromptEditorGroup[]): Map<string, NodeLocation> {
+  const map = new Map<string, NodeLocation>();
 
-// =============================================================================
-// Sortable Prompt Item (collapsed view only)
-// =============================================================================
+  const visit = (
+    groupId: string,
+    parentId: string,
+    nodes: PromptEditorNode[],
+    parentChain: string[]
+  ) => {
+    nodes.forEach((node, index) => {
+      map.set(node.id, {
+        groupId,
+        parentId,
+        index,
+        node,
+        parentChain,
+      });
+      if (node.children?.length) {
+        visit(groupId, node.id, node.children, [...parentChain, node.id]);
+      }
+    });
+  };
 
-function SortablePromptItem({
-  item,
+  for (const group of groups) {
+    visit(group.id, getGroupRootId(group.id), group.nodes, []);
+  }
+
+  return map;
+}
+
+function findNodeById(nodes: PromptEditorNode[], id: string): PromptEditorNode | null {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    if (node.children?.length) {
+      const found = findNodeById(node.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function removeNode(nodes: PromptEditorNode[], id: string): {
+  nodes: PromptEditorNode[];
+  removed: PromptEditorNode | null;
+} {
+  let removed: PromptEditorNode | null = null;
+  const nextNodes: PromptEditorNode[] = [];
+
+  for (const node of nodes) {
+    if (node.id === id) {
+      removed = node;
+      continue;
+    }
+
+    if (node.children?.length) {
+      const result = removeNode(node.children, id);
+      if (result.removed) {
+        removed = result.removed;
+        nextNodes.push({ ...node, children: result.nodes });
+      } else {
+        nextNodes.push(node);
+      }
+      continue;
+    }
+
+    nextNodes.push(node);
+  }
+
+  return { nodes: nextNodes, removed };
+}
+
+function insertNodeAtParent(
+  nodes: PromptEditorNode[],
+  parentId: string,
+  nodeToInsert: PromptEditorNode,
+  atIndex: number,
+  rootId: string
+): PromptEditorNode[] {
+  if (parentId === rootId) {
+    const index = Math.max(0, Math.min(atIndex, nodes.length));
+    return [...nodes.slice(0, index), nodeToInsert, ...nodes.slice(index)];
+  }
+
+  return nodes.map((node) => {
+    if (node.id === parentId) {
+      const children = node.children ? [...node.children] : [];
+      const index = Math.max(0, Math.min(atIndex, children.length));
+      children.splice(index, 0, nodeToInsert);
+      return { ...node, children };
+    }
+    if (node.children?.length) {
+      return {
+        ...node,
+        children: insertNodeAtParent(node.children, parentId, nodeToInsert, atIndex, rootId),
+      };
+    }
+    return node;
+  });
+}
+
+function updateNodeContent(
+  nodes: PromptEditorNode[],
+  id: string,
+  content: SystemMessageItem
+): PromptEditorNode[] {
+  return nodes.map((node) => {
+    if (node.id === id) {
+      return { ...node, content };
+    }
+    if (node.children?.length) {
+      return {
+        ...node,
+        children: updateNodeContent(node.children, id, content),
+      };
+    }
+    return node;
+  });
+}
+
+function getBadgeClass(badge: PromptEditorNode["badge"] | undefined): string {
+  if (badge === "system") return "bg-blue-500";
+  if (badge === "user") return "bg-green-500";
+  if (badge === "suggested") return "bg-amber-500";
+  return "bg-slate-500";
+}
+
+function getBadgeLabel(badge: PromptEditorNode["badge"] | undefined): string {
+  if (badge === "system") return "System";
+  if (badge === "user") return "User";
+  if (badge === "suggested") return "Suggested";
+  return "Prompt";
+}
+
+function resolveActionAlignmentKey(action: PromptEditorNodeAction): string {
+  if (action.alignmentKey && action.alignmentKey.trim().length > 0) {
+    return action.alignmentKey.trim();
+  }
+  return action.label.trim().toLowerCase().replace(/\s+/g, "-") || action.id;
+}
+
+function walkNodes(nodes: PromptEditorNode[], visitor: (node: PromptEditorNode) => void): void {
+  for (const node of nodes) {
+    visitor(node);
+    if (node.children?.length) {
+      walkNodes(node.children, visitor);
+    }
+  }
+}
+
+function buildGroupActionLayout(group: PromptEditorGroup): GroupActionLayout {
+  const keys: string[] = [EDIT_ACTION_KEY];
+  const labels: Record<string, string> = {
+    [EDIT_ACTION_KEY]: "Edit Prompt",
+  };
+  const hasIcon: Record<string, boolean> = {
+    [EDIT_ACTION_KEY]: false,
+  };
+
+  walkNodes(group.nodes, (node) => {
+    for (const action of node.actions || []) {
+      const key = resolveActionAlignmentKey(action);
+      if (!keys.includes(key)) {
+        keys.push(key);
+      }
+      labels[key] = labels[key] || action.label;
+      hasIcon[key] = hasIcon[key] || !!action.icon;
+    }
+  });
+
+  return { keys, labels, hasIcon };
+}
+
+function SortableNodeRow({
+  node,
+  actionLayout,
   onEdit,
   onRemove,
 }: {
-  item: PromptItem;
+  node: PromptEditorNode;
+  actionLayout: GroupActionLayout;
   onEdit: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
@@ -194,7 +356,7 @@ function SortablePromptItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: node.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -202,27 +364,17 @@ function SortablePromptItem({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const typeColor =
-    item.type === "system"
-      ? "bg-blue-500"
-      : item.type === "user"
-        ? "bg-green-500"
-        : "bg-amber-500";
-  const typeLabel =
-    item.type === "system"
-      ? "System"
-      : item.type === "user"
-        ? "User"
-        : "Suggested";
+  const actionsByKey = new Map<string, PromptEditorNodeAction>();
+  for (const action of node.actions || []) {
+    const key = resolveActionAlignmentKey(action);
+    if (!actionsByKey.has(key)) {
+      actionsByKey.set(key, action);
+    }
+  }
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="rounded-md border bg-card overflow-hidden"
-    >
-      <div className="flex items-center gap-2 p-2 bg-muted/30">
-        {/* Drag handle */}
+    <div ref={setNodeRef} style={style} className="rounded-md border bg-card p-2">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           className="cursor-grab touch-none text-muted-foreground hover:text-foreground"
@@ -249,121 +401,163 @@ function SortablePromptItem({
           </svg>
         </button>
 
-        {/* Type badge */}
         <span
-          className={`px-1.5 py-0.5 rounded text-[10px] font-medium text-white ${typeColor}`}
+          className={`px-1.5 py-0.5 rounded text-[10px] font-medium text-white ${getBadgeClass(node.badge)}`}
         >
-          {typeLabel}
+          {getBadgeLabel(node.badge)}
         </span>
 
-        {/* Summary */}
-        <span className="flex-1 text-xs text-muted-foreground truncate">
-          {item.label ? `${item.label}: ` : ""}
-          {getPromptSummary(item.content)}
+        <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">
+          {node.label}: {getPromptSummary(node.content)}
         </span>
 
-        {/* Edit button */}
-        <button
-          type="button"
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-          onClick={() => onEdit(item.id)}
-          title="Edit"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-            <path d="m15 5 4 4" />
-          </svg>
-        </button>
+        <div className="ml-auto flex items-center gap-1">
+          <div className="flex items-center gap-1">
+            {actionLayout.keys.map((key) => {
+              if (key === EDIT_ACTION_KEY) {
+                return (
+                  <div key={`${node.id}:${key}`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-6 px-2 text-[11px]"
+                      onClick={() => onEdit(node.id)}
+                    >
+                      Edit Prompt
+                    </Button>
+                  </div>
+                );
+              }
 
-        {/* Remove button */}
-        <button
-          type="button"
-          className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
-          onClick={() => onRemove(item.id)}
-          title="Remove"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M18 6L6 18" />
-            <path d="M6 6l12 12" />
-          </svg>
-        </button>
+              const action = actionsByKey.get(key);
+              if (!action) {
+                const placeholderLabel = actionLayout.labels[key] || "";
+                const placeholderHasIcon = !!actionLayout.hasIcon[key];
+                return (
+                  <Button
+                    key={`${node.id}:${key}`}
+                    size="sm"
+                    variant="outline"
+                    className="invisible h-6 px-2 text-[11px] pointer-events-none"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    {placeholderHasIcon ? <span className="mr-1">.</span> : null}
+                    {placeholderLabel}
+                  </Button>
+                );
+              }
+
+              return (
+                <Button
+                  key={`${node.id}:${key}`}
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[11px]"
+                  onClick={action.onClick}
+                >
+                  {action.icon ? <span className="mr-1">{action.icon}</span> : null}
+                  {action.label}
+                </Button>
+              );
+            })}
+          </div>
+          {node.removable === false ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="invisible h-6 w-6 p-0 text-[11px] pointer-events-none"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              x
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-6 w-6 p-0 text-[11px]"
+              onClick={() => onRemove(node.id)}
+              title="Remove"
+            >
+              x
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-// =============================================================================
-// Prompt Editor Content (inside edit popup)
-// =============================================================================
+function RenderNodeTree({
+  nodes,
+  depth,
+  actionLayout,
+  onEdit,
+  onRemove,
+}: {
+  nodes: PromptEditorNode[];
+  depth: number;
+  actionLayout: GroupActionLayout;
+  onEdit: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  if (nodes.length === 0) {
+    return null;
+  }
+
+  return (
+    <SortableContext items={nodes.map((n) => n.id)} strategy={verticalListSortingStrategy}>
+      <div className="space-y-2">
+        {nodes.map((node) => (
+          <div key={node.id} className={depth > 0 ? "ml-4 border-l pl-2" : ""}>
+            <SortableNodeRow
+              node={node}
+              actionLayout={actionLayout}
+              onEdit={onEdit}
+              onRemove={onRemove}
+            />
+            {node.children?.length ? (
+              <RenderNodeTree
+                nodes={node.children}
+                depth={depth + 1}
+                actionLayout={actionLayout}
+                onEdit={onEdit}
+                onRemove={onRemove}
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </SortableContext>
+  );
+}
 
 function FullHeightPromptEditor({
-  item,
+  node,
   onSave,
 }: {
-  item: PromptItem;
-  onSave: (item: PromptItem) => void;
+  node: PromptEditorNode;
+  onSave: (content: SystemMessageItem) => void;
 }) {
   const monacoTheme = useMonacoTheme();
-  const [content, setContent] = useState(() => {
-    if (typeof item.content === "string") return item.content;
-    if (isContentRef(item.content)) return item.content.$ref;
-    if (typeof item.content === "object" && item.content !== null) {
-      const c = item.content as { content?: string };
-      return c.content ?? "";
-    }
-    return "";
-  });
-
+  const [content, setContent] = useState(() => contentToPlainText(node.content));
   const [promptType, setPromptType] = useState<"text" | "file">(() => {
-    if (isContentRef(item.content)) return "file";
+    if (isContentRef(node.content)) return "file";
     return "text";
   });
 
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
   const decorationsRef = useRef<Monaco.editor.IEditorDecorationsCollection | null>(null);
 
-  const typeColor =
-    item.type === "system"
-      ? "bg-blue-500"
-      : item.type === "user"
-        ? "bg-green-500"
-        : "bg-amber-500";
-  const typeLabel =
-    item.type === "system"
-      ? "System"
-      : item.type === "user"
-        ? "User"
-        : "Suggested";
-
   const handleSave = () => {
-    let newContent: SystemMessageItem;
     if (promptType === "file") {
-      newContent = { $ref: content, type: "text" };
-    } else {
-      newContent = content;
+      onSave({ $ref: content, type: "text" });
+      return;
     }
-    onSave({ ...item, content: newContent });
+    onSave(content);
   };
 
-  // Update decorations when content changes
   const updateDecorations = useCallback((editor: Monaco.editor.IStandaloneCodeEditor) => {
     const model = editor.getModel();
     if (!model) return;
@@ -371,9 +565,8 @@ function FullHeightPromptEditor({
     const text = model.getValue();
     const decorations: Monaco.editor.IModelDeltaDecoration[] = [];
 
-    // Find all Jinja expressions: {{ ... }} (variable output)
     const expressionRegex = /\{\{[\s\S]*?\}\}/g;
-    let match;
+    let match: RegExpExecArray | null;
     while ((match = expressionRegex.exec(text)) !== null) {
       const startPos = model.getPositionAt(match.index);
       const endPos = model.getPositionAt(match.index + match[0].length);
@@ -387,31 +580,25 @@ function FullHeightPromptEditor({
         },
         options: {
           inlineClassName: "jinja-expression-decoration",
-          hoverMessage: { value: "**Jinja2 Variable**\n\nThis will be replaced with the value at runtime." },
+          hoverMessage: { value: "**Jinja2 Variable**\n\nThis will be replaced at runtime." },
         },
       });
     }
 
-    // Find all Jinja control blocks: {% ... %} (if, for, endif, endfor, etc.)
     const controlRegex = /\{%[\s\S]*?%\}/g;
     while ((match = controlRegex.exec(text)) !== null) {
       const startPos = model.getPositionAt(match.index);
       const endPos = model.getPositionAt(match.index + match[0].length);
-      
-      // Determine if it's a conditional or loop
-      const content = match[0].toLowerCase();
-      const isConditional = content.includes("if") || content.includes("else") || content.includes("elif") || content.includes("endif");
-      const isLoop = content.includes("for") || content.includes("endfor");
+      const lower = match[0].toLowerCase();
 
       let className = "jinja-control-decoration";
       let hoverMessage = "**Jinja2 Control Block**";
-      
-      if (isConditional) {
+      if (lower.includes("if") || lower.includes("else") || lower.includes("endif")) {
         className = "jinja-conditional-decoration";
-        hoverMessage = "**Jinja2 Conditional**\n\nControls which content is rendered based on conditions.";
-      } else if (isLoop) {
+        hoverMessage = "**Jinja2 Conditional**";
+      } else if (lower.includes("for") || lower.includes("endfor")) {
         className = "jinja-loop-decoration";
-        hoverMessage = "**Jinja2 Loop**\n\nRepeats content for each item in a collection.";
+        hoverMessage = "**Jinja2 Loop**";
       }
 
       decorations.push({
@@ -428,7 +615,6 @@ function FullHeightPromptEditor({
       });
     }
 
-    // Apply decorations
     if (decorationsRef.current) {
       decorationsRef.current.set(decorations);
     } else {
@@ -436,40 +622,29 @@ function FullHeightPromptEditor({
     }
   }, []);
 
-  // Handle editor mount
   const handleEditorMount = useCallback(
     (editor: Monaco.editor.IStandaloneCodeEditor) => {
       editorRef.current = editor;
-
-      // Define custom CSS for Jinja decorations
-      // NOTE: Avoid padding/margin as they break cursor positioning in Monaco
       const styleId = "jinja-decoration-styles";
       if (!document.getElementById(styleId)) {
         const style = document.createElement("style");
         style.id = styleId;
         style.textContent = `
-          /* Variable expressions: {{ ... }} - Purple */
           .jinja-expression-decoration {
             background-color: rgba(139, 92, 246, 0.35);
             border-radius: 3px;
             box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.6);
           }
-
-          /* Conditional blocks: {% if %}, {% else %}, {% endif %} - Amber/Orange */
           .jinja-conditional-decoration {
             background-color: rgba(245, 158, 11, 0.35);
             border-radius: 3px;
             box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.6);
           }
-
-          /* Loop blocks: {% for %}, {% endfor %} - Cyan/Teal */
           .jinja-loop-decoration {
             background-color: rgba(6, 182, 212, 0.35);
             border-radius: 3px;
             box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.6);
           }
-
-          /* Other control blocks: {% ... %} - Gray */
           .jinja-control-decoration {
             background-color: rgba(156, 163, 175, 0.35);
             border-radius: 3px;
@@ -479,10 +654,7 @@ function FullHeightPromptEditor({
         document.head.appendChild(style);
       }
 
-      // Initial decorations
       updateDecorations(editor);
-
-      // Update decorations on content change
       editor.onDidChangeModelContent(() => {
         updateDecorations(editor);
       });
@@ -490,7 +662,6 @@ function FullHeightPromptEditor({
     [updateDecorations]
   );
 
-  // Update decorations when content changes externally
   useEffect(() => {
     if (editorRef.current) {
       updateDecorations(editorRef.current);
@@ -499,16 +670,12 @@ function FullHeightPromptEditor({
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-      {/* Header */}
       <div className="flex items-center gap-2 p-3 border-b bg-muted/30">
-        {/* Type badge */}
         <span
-          className={`px-1.5 py-0.5 rounded text-[10px] font-medium text-white ${typeColor}`}
+          className={`px-1.5 py-0.5 rounded text-[10px] font-medium text-white ${getBadgeClass(node.badge)}`}
         >
-          {typeLabel}
+          {getBadgeLabel(node.badge)}
         </span>
-
-        {/* Type selector */}
         <select
           className="text-xs rounded border bg-background px-2 py-1"
           value={promptType}
@@ -517,34 +684,12 @@ function FullHeightPromptEditor({
           <option value="text">Text / Jinja2</option>
           <option value="file">File Reference</option>
         </select>
-
-        {/* Spacer */}
         <div className="flex-1" />
-
-        {/* Done button - prominent and clear */}
-        <Button
-          size="sm"
-          variant="default"
-          className="h-7 px-3 text-xs"
-          onClick={handleSave}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="mr-1"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+        <Button size="sm" variant="default" className="h-7 px-3 text-xs" onClick={handleSave}>
           Done
         </Button>
       </div>
 
-      {/* Editor - takes remaining space */}
       {promptType === "file" ? (
         <div className="p-4">
           <Label className="text-xs mb-2 block">File Path</Label>
@@ -587,10 +732,6 @@ function FullHeightPromptEditor({
   );
 }
 
-// =============================================================================
-// State Variables Panel
-// =============================================================================
-
 function StateVariablesPanel({
   variables,
   onInsert,
@@ -602,15 +743,11 @@ function StateVariablesPanel({
     <div className="h-full flex flex-col">
       <div className="p-3 border-b">
         <h3 className="text-sm font-semibold">State Variables</h3>
-        <p className="text-xs text-muted-foreground mt-1">
-          Click to copy Jinja2 reference
-        </p>
+        <p className="text-xs text-muted-foreground mt-1">Click to copy Jinja2 reference</p>
       </div>
       <div className="flex-1 overflow-auto p-2 space-y-1">
         {variables.length === 0 ? (
-          <p className="text-xs text-muted-foreground p-2">
-            No state variables available
-          </p>
+          <p className="text-xs text-muted-foreground p-2">No state variables available</p>
         ) : (
           variables.map((v) => (
             <button
@@ -622,13 +759,9 @@ function StateVariablesPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-mono truncate">{v.key}</span>
-                <span className="text-[10px] text-muted-foreground">
-                  {v.type}
-                </span>
+                <span className="text-[10px] text-muted-foreground">{v.type}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground font-mono truncate">
-                {v.path}
-              </p>
+              <p className="text-[10px] text-muted-foreground font-mono truncate">{v.path}</p>
             </button>
           ))
         )}
@@ -637,133 +770,37 @@ function StateVariablesPanel({
   );
 }
 
-// =============================================================================
-// Main Component
-// =============================================================================
-
 export function PromptEditor({
   open,
   onOpenChange,
-  system,
-  input,
   stateVariables,
-  structuredConfig,
+  groups,
   onSave,
-  onStructuredSave,
-  structuredCustomContent,
 }: PromptEditorProps) {
-  // Convert inputs to prompt items
-  const [prompts, setPrompts] = useState<PromptItem[]>(() => {
-    const items: PromptItem[] = [];
-    
-    // Add system prompts
-    const systemArray = normalizeToArray(system);
-    systemArray.forEach((content) => {
-      items.push({ id: generateId(), type: "system", content });
-    });
-    
-    // Add user prompts
-    const inputArray = normalizeInputToArray(input);
-    inputArray.forEach((content) => {
-      items.push({ id: generateId(), type: "user", content });
-    });
-    
-    return items;
-  });
-
+  const [draftGroups, setDraftGroups] = useState<PromptEditorGroup[]>(() => cloneGroups(groups));
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [structuredValues, setStructuredValues] = useState<Record<string, string>>({});
-  const [structuredOrder, setStructuredOrder] = useState<string[]>([]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!open) return;
-    if (!structuredConfig) {
-      setStructuredValues({});
-      return;
-    }
-
-    const initialValues: Record<string, string> = {};
-    for (const field of structuredConfig.fields) {
-      initialValues[field.key] = field.value ?? "";
-    }
-    setStructuredValues(initialValues);
-    setStructuredOrder(structuredConfig.fields.map((f) => f.key));
-  }, [open, structuredConfig]);
+    setDraftGroups(cloneGroups(groups));
+    setEditingId(null);
+  }, [open, groups]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Separate system and user prompts for display
-  const systemPrompts = useMemo(
-    () => prompts.filter((p) => p.type === "system"),
-    [prompts]
-  );
-  const userPrompts = useMemo(
-    () => prompts.filter((p) => p.type === "user"),
-    [prompts]
-  );
-  const suggestedPrompts = useMemo<PromptItem[]>(() => {
-    if (!structuredConfig || structuredConfig.fields.length === 0) {
-      return [];
+  const nodeLocations = useMemo(() => collectNodeLocations(draftGroups), [draftGroups]);
+
+  const editingNode: EditableNode | null = (() => {
+    if (!editingId) return null;
+    for (const group of draftGroups) {
+      const found = findNodeById(group.nodes, editingId);
+      if (found) {
+        return { groupId: group.id, node: found };
+      }
     }
-    return structuredConfig.fields.map((field) => ({
-      id: getSuggestedItemId(field.key),
-      type: "suggested",
-      content: structuredValues[field.key] ?? "",
-      label: field.label,
-    }));
-  }, [structuredConfig, structuredValues]);
+    return null;
+  })();
 
-  const isHierarchicalStructured = useMemo(
-    () => !!structuredConfig?.fields.some((f) => !!f.parentKey),
-    [structuredConfig]
-  );
-
-  const orderedStructuredFields = useMemo(() => {
-    if (!structuredConfig) return [] as PromptEditorStructuredField[];
-    const byKey = new Map(structuredConfig.fields.map((f) => [f.key, f] as const));
-    const ordered = structuredOrder
-      .map((key) => byKey.get(key))
-      .filter((f): f is PromptEditorStructuredField => !!f);
-    const missing = structuredConfig.fields.filter((f) => !structuredOrder.includes(f.key));
-    return [...ordered, ...missing];
-  }, [structuredConfig, structuredOrder]);
-
-  const structuredChildrenByParent = useMemo(() => {
-    const groups: Record<string, PromptEditorStructuredField[]> = {};
-    for (const field of orderedStructuredFields) {
-      const parent = field.parentKey || "__root__";
-      if (!groups[parent]) groups[parent] = [];
-      groups[parent].push(field);
-    }
-    return groups;
-  }, [orderedStructuredFields]);
-
-  const moveStructuredSibling = useCallback(
-    (fieldKey: string, direction: "up" | "down") => {
-      if (!structuredConfig) return;
-      const field = structuredConfig.fields.find((f) => f.key === fieldKey);
-      if (!field) return;
-      const parent = field.parentKey || "__root__";
-      const siblings = (structuredChildrenByParent[parent] || []).map((f) => f.key);
-      const idx = siblings.indexOf(fieldKey);
-      if (idx < 0) return;
-      const target = direction === "up" ? idx - 1 : idx + 1;
-      if (target < 0 || target >= siblings.length) return;
-      const swapWith = siblings[target];
-      setStructuredOrder((prev) => {
-        const next = [...prev];
-        const a = next.indexOf(fieldKey);
-        const b = next.indexOf(swapWith);
-        if (a < 0 || b < 0) return prev;
-        [next[a], next[b]] = [next[b], next[a]];
-        return next;
-      });
-    },
-    [structuredConfig, structuredChildrenByParent]
-  );
-
-  // DnD sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -771,134 +808,128 @@ export function PromptEditor({
     })
   );
 
-  const handleDragStart = useCallback((event: DragStartEvent) => {
-    setActiveId(event.active.id as string);
-  }, []);
-
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveId(null);
-
-    if (!over || active.id === over.id) return;
-
-    const allItems = [...prompts, ...suggestedPrompts];
-    const activeItem = allItems.find((p) => p.id === active.id);
-    const overItem = allItems.find((p) => p.id === over.id);
-
-    if (!activeItem || !overItem) return;
-
-    // Only allow reordering within the same type
-    if (activeItem.type !== overItem.type) return;
-
-    setPrompts((prev) => {
-      const oldIndex = prev.findIndex((p) => p.id === active.id);
-      const newIndex = prev.findIndex((p) => p.id === over.id);
-      if (oldIndex < 0 || newIndex < 0) return prev;
-      return arrayMove(prev, oldIndex, newIndex);
-    });
-  }, [prompts, suggestedPrompts]);
-
-  const handleAddPrompt = useCallback((type: "system" | "user") => {
-    const newItem: PromptItem = {
-      id: generateId(),
-      type,
-      content: "",
-    };
-    setPrompts((prev) => {
-      if (type === "system") {
-        // Add at end of system prompts
-        const systemEnd = prev.filter((p) => p.type === "system").length;
-        return [...prev.slice(0, systemEnd), newItem, ...prev.slice(systemEnd)];
-      } else {
-        // Add at end
-        return [...prev, newItem];
-      }
-    });
-    setEditingId(newItem.id);
-  }, []);
-
-  const handleRemovePrompt = useCallback((id: string) => {
-    const suggestedKey = getSuggestedKeyFromId(id);
-    if (suggestedKey) {
-      setStructuredValues((prev) => ({
-        ...prev,
-        [suggestedKey]: "",
-      }));
-      if (editingId === id) setEditingId(null);
-      return;
-    }
-    setPrompts((prev) => prev.filter((p) => p.id !== id));
-    if (editingId === id) setEditingId(null);
-  }, [editingId]);
-
-  const handleUpdatePrompt = useCallback((updated: PromptItem) => {
-    const suggestedKey = getSuggestedKeyFromId(updated.id);
-    if (suggestedKey) {
-      setStructuredValues((prev) => ({
-        ...prev,
-        [suggestedKey]: contentToPlainText(updated.content),
-      }));
-      setEditingId(null);
-      return;
-    }
-    setPrompts((prev) =>
-      prev.map((p) => (p.id === updated.id ? updated : p))
-    );
-    setEditingId(null);
-  }, []);
-
   const handleInsertVariable = useCallback((path: string) => {
     const reference = `{{ ${path} }}`;
     navigator.clipboard.writeText(reference);
-    // TODO: Could show a toast notification
   }, []);
 
-  const handleSave = useCallback(() => {
-    const systemItems = prompts
-      .filter((p) => p.type === "system")
-      .map((p) => p.content);
-    const userItems = prompts
-      .filter((p) => p.type === "user")
-      .map((p) => p.content);
+  const handleAddNode = useCallback((groupId: string, action: PromptEditorGroupAddAction) => {
+    const created = action.createNode();
+    const nextNode = {
+      ...created,
+      id: created.id || generateId(),
+      children: created.children ? cloneNodes(created.children) : undefined,
+    };
 
-    // Convert back to the expected format
-    // InputContent can be string | ContentRef | SystemMessageItem[]
-    let newInput: InputContent;
-    if (userItems.length === 0) {
-      newInput = "";
-    } else if (userItems.length === 1) {
-      const item = userItems[0];
-      // If it's a string or ContentRef, use directly
-      if (typeof item === "string" || isContentRef(item)) {
-        newInput = item;
-      } else {
-        // It's an object with content - extract the content
-        newInput = (item as { content?: string }).content ?? "";
+    setDraftGroups((prev) =>
+      prev.map((group) => {
+        if (group.id !== groupId) return group;
+        return {
+          ...group,
+          nodes: [...group.nodes, nextNode],
+        };
+      })
+    );
+  }, []);
+
+  const handleRemoveNode = useCallback((id: string) => {
+    setDraftGroups((prev) =>
+      prev.map((group) => {
+        const result = removeNode(group.nodes, id);
+        if (!result.removed) return group;
+        return {
+          ...group,
+          nodes: result.nodes,
+        };
+      })
+    );
+    if (editingId === id) {
+      setEditingId(null);
+    }
+  }, [editingId]);
+
+  const handleNodeContentSave = useCallback(
+    (content: SystemMessageItem) => {
+      if (!editingNode) return;
+      setDraftGroups((prev) =>
+        prev.map((group) => {
+          if (group.id !== editingNode.groupId) return group;
+          return {
+            ...group,
+            nodes: updateNodeContent(group.nodes, editingNode.node.id, content),
+          };
+        })
+      );
+      setEditingId(null);
+    },
+    [editingNode]
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const source = nodeLocations.get(active.id as string);
+      const target = nodeLocations.get(over.id as string);
+      if (!source || !target) return;
+
+      if (target.parentChain.includes(source.node.id) || target.parentId === source.node.id) {
+        return;
       }
-    } else {
-      newInput = userItems;
-    }
 
-    onSave(systemItems, newInput);
-    if (onStructuredSave) {
-      onStructuredSave(structuredValues);
-    }
+      const sameParent =
+        source.groupId === target.groupId && source.parentId === target.parentId;
+
+      const moveConfig = source.node.move || {};
+      if (sameParent && moveConfig.canReorderWithinParent === false) {
+        return;
+      }
+      if (!sameParent) {
+        if (moveConfig.canMoveAcrossParents !== true) {
+          return;
+        }
+        if (
+          moveConfig.allowedTargetParentIds &&
+          !moveConfig.allowedTargetParentIds.includes(target.parentId)
+        ) {
+          return;
+        }
+      }
+
+      setDraftGroups((prev) => {
+        const next = cloneGroups(prev);
+        const sourceGroup = next.find((g) => g.id === source.groupId);
+        const targetGroup = next.find((g) => g.id === target.groupId);
+        if (!sourceGroup || !targetGroup) return prev;
+
+        const removedFromSource = removeNode(sourceGroup.nodes, source.node.id);
+        if (!removedFromSource.removed) return prev;
+        sourceGroup.nodes = removedFromSource.nodes;
+
+        let insertIndex = target.index;
+        if (sameParent && source.index < target.index) {
+          insertIndex = Math.max(0, target.index - 1);
+        }
+
+        targetGroup.nodes = insertNodeAtParent(
+          targetGroup.nodes,
+          target.parentId,
+          removedFromSource.removed,
+          insertIndex,
+          getGroupRootId(targetGroup.id)
+        );
+
+        return next;
+      });
+    },
+    [nodeLocations]
+  );
+
+  const handleSave = useCallback(() => {
+    onSave(cloneGroups(draftGroups));
     onOpenChange(false);
-  }, [prompts, onSave, onOpenChange, onStructuredSave, structuredValues]);
-
-  const activeItem = activeId
-    ? [...prompts, ...suggestedPrompts].find((p) => p.id === activeId)
-    : null;
-
-  // Find the item being edited
-  const editingItem = editingId
-    ? [...prompts, ...suggestedPrompts].find((p) => p.id === editingId)
-    : null;
-
-  const handleEditorSave = (updated: PromptItem) => {
-    handleUpdatePrompt(updated);
-    setEditingId(null);
-  };
+  }, [draftGroups, onOpenChange, onSave]);
 
   return (
     <>
@@ -915,246 +946,61 @@ export function PromptEditor({
           <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
             <DialogTitle>Edit Prompts</DialogTitle>
             <DialogDescription>
-              Configure system and user prompts for the LLM call.
+              Configure prompt groups and nested prompt nodes.
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 min-h-0 overflow-hidden">
             <div className="h-full overflow-auto p-4 space-y-6">
-              {structuredConfig && structuredConfig.fields.length > 0 && (
-                <div className="rounded-md border bg-muted/20 p-3 space-y-3">
-                  <div>
-                    <Label className="text-sm font-medium">
-                      {structuredConfig.title || "Suggested Prompt Structure"}
-                    </Label>
-                    {structuredConfig.description && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {structuredConfig.description}
-                      </p>
-                    )}
-                  </div>
-                  <div className="space-y-2 min-h-[60px] rounded-md border border-dashed p-2">
-                    {isHierarchicalStructured ? (
-                      (structuredChildrenByParent["__root__"] || []).map((rootField) => {
-                        const rootId = getSuggestedItemId(rootField.key);
-                        const childFields = structuredChildrenByParent[rootField.key] || [];
-                        return (
-                          <div key={rootField.key} className="space-y-1">
-                            <div className="rounded border bg-card p-2">
-                              <div className="flex items-center gap-2">
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
-                                  Suggested
-                                </span>
-                                <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">
-                                  {rootField.label}: {getPromptSummary(structuredValues[rootField.key] || "")}
-                                </span>
-                                <div className="ml-auto flex items-center gap-1">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-6 px-2 text-[11px]"
-                                    onClick={() => setEditingId(rootId)}
-                                  >
-                                    Edit Prompt
-                                  </Button>
-                                  {rootField.actions?.map((action) => (
-                                    <Button
-                                      key={`${rootField.key}:${action.id}`}
-                                      size="sm"
-                                      variant="outline"
-                                      className="h-6 px-2 text-[11px]"
-                                      onClick={action.onClick}
-                                    >
-                                      {action.label}
-                                    </Button>
-                                  ))}
-                                  <div className="h-6 w-[52px]" />
-                                </div>
-                              </div>
-                            </div>
-                            {childFields.map((childField) => {
-                              const childId = getSuggestedItemId(childField.key);
-                              return (
-                                <div key={childField.key} className="ml-4 border-l pl-2">
-                                  <div className="rounded border bg-card p-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-white bg-amber-500">
-                                        Suggested
-                                      </span>
-                                      <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">
-                                        {childField.label}: {getPromptSummary(structuredValues[childField.key] || "")}
-                                      </span>
-                                      <div className="ml-auto flex items-center gap-1">
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          className="h-6 px-2 text-[11px]"
-                                          onClick={() => setEditingId(childId)}
-                                        >
-                                          Edit Prompt
-                                        </Button>
-                                        {childField.actions?.map((action) => (
-                                          <Button
-                                            key={`${childField.key}:${action.id}`}
-                                            size="sm"
-                                            variant="outline"
-                                            className="h-6 px-2 text-[11px]"
-                                            onClick={action.onClick}
-                                          >
-                                            {action.label}
-                                          </Button>
-                                        ))}
-                                        <div className="flex h-6 w-[52px] items-center justify-end gap-1">
-                                          <Button
-                                            size="sm"
-                                            variant="outline"
-                                            className="h-6 w-6 p-0 text-[11px]"
-                                            onClick={() => moveStructuredSibling(childField.key, "up")}
-                                          >
-                                            ↑
-                                          </Button>
-                                          <Button
-                                            size="sm"
-                                            variant="outline"
-                                            className="h-6 w-6 p-0 text-[11px]"
-                                            onClick={() => moveStructuredSibling(childField.key, "down")}
-                                          >
-                                            ↓
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <SortableContext
-                        items={suggestedPrompts.map((p) => p.id)}
-                        strategy={verticalListSortingStrategy}
-                      >
-                        {suggestedPrompts.map((item) => (
-                          <SortablePromptItem
-                            key={item.id}
-                            item={item}
-                            onEdit={setEditingId}
-                            onRemove={handleRemovePrompt}
-                          />
-                        ))}
-                      </SortableContext>
-                    )}
-                  </div>
-                  {structuredCustomContent}
-                </div>
-              )}
-
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
-                onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
               >
-                {/* System Prompts */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium">System Prompts</Label>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      onClick={() => handleAddPrompt("system")}
-                    >
-                      + Add System
-                    </Button>
-                  </div>
-                  <div className="space-y-2 min-h-[60px] rounded-md border border-dashed p-2">
-                    {systemPrompts.length === 0 ? (
-                      <p className="text-xs text-muted-foreground text-center py-4">
-                        No system prompts. Click "+ Add System" to add one.
-                      </p>
-                    ) : (
-                      <SortableContext
-                        items={systemPrompts.map((p) => p.id)}
-                        strategy={verticalListSortingStrategy}
-                      >
-                        {systemPrompts.map((item) => (
-                          <SortablePromptItem
-                            key={item.id}
-                            item={item}
-                            onEdit={setEditingId}
-                            onRemove={handleRemovePrompt}
-                          />
-                        ))}
-                      </SortableContext>
-                    )}
-                  </div>
-                </div>
-
-                {/* User Prompts */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium">User Prompts</Label>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      onClick={() => handleAddPrompt("user")}
-                    >
-                      + Add User
-                    </Button>
-                  </div>
-                  <div className="space-y-2 min-h-[60px] rounded-md border border-dashed p-2">
-                    {userPrompts.length === 0 ? (
-                      <p className="text-xs text-muted-foreground text-center py-4">
-                        No user prompts. Click "+ Add User" to add one.
-                      </p>
-                    ) : (
-                      <SortableContext
-                        items={userPrompts.map((p) => p.id)}
-                        strategy={verticalListSortingStrategy}
-                      >
-                        {userPrompts.map((item) => (
-                          <SortablePromptItem
-                            key={item.id}
-                            item={item}
-                            onEdit={setEditingId}
-                            onRemove={handleRemovePrompt}
-                          />
-                        ))}
-                      </SortableContext>
-                    )}
-                  </div>
-                </div>
-
-                <DragOverlay>
-                  {activeItem ? (
-                    <div className="rounded-md border bg-card p-2 shadow-lg opacity-90">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-medium text-white ${
-                            activeItem.type === "system"
-                              ? "bg-blue-500"
-                              : activeItem.type === "user"
-                                ? "bg-green-500"
-                                : "bg-amber-500"
-                          }`}
-                        >
-                          {activeItem.type === "system"
-                            ? "System"
-                            : activeItem.type === "user"
-                              ? "User"
-                              : "Suggested"}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate">
-                          {getPromptSummary(activeItem.content)}
-                        </span>
+                {draftGroups.map((group) => (
+                  <div key={group.id} className="rounded-md border bg-muted/20 p-3 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <Label className="text-sm font-medium">{group.title}</Label>
+                        {group.description ? (
+                          <p className="text-xs text-muted-foreground mt-1">{group.description}</p>
+                        ) : null}
                       </div>
+                      {group.addActions?.length ? (
+                        <div className="flex items-center gap-1">
+                          {group.addActions.map((action) => (
+                            <Button
+                              key={`${group.id}:${action.id}`}
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-xs"
+                              onClick={() => handleAddNode(group.id, action)}
+                            >
+                              {action.icon ? <span className="mr-1">{action.icon}</span> : null}
+                              {action.label}
+                            </Button>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
-                </DragOverlay>
+
+                    <div className="space-y-2 min-h-[60px] rounded-md border border-dashed p-2">
+                      {group.nodes.length === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-4">
+                          No prompts in this group.
+                        </p>
+                      ) : (
+                        <RenderNodeTree
+                          nodes={group.nodes}
+                          depth={0}
+                          actionLayout={buildGroupActionLayout(group)}
+                          onEdit={setEditingId}
+                          onRemove={handleRemoveNode}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
               </DndContext>
             </div>
           </div>
@@ -1175,7 +1021,7 @@ export function PromptEditor({
       </Dialog>
 
       <Dialog
-        open={!!editingItem}
+        open={!!editingNode}
         onOpenChange={(nextOpen) => {
           if (!nextOpen) {
             setEditingId(null);
@@ -1190,7 +1036,7 @@ export function PromptEditor({
             </DialogDescription>
           </DialogHeader>
 
-          {editingItem && (
+          {editingNode ? (
             <div className="flex-1 min-h-0 flex overflow-hidden">
               <div className="w-64 border-r bg-muted/30 shrink-0">
                 <StateVariablesPanel
@@ -1199,11 +1045,12 @@ export function PromptEditor({
                 />
               </div>
               <FullHeightPromptEditor
-                item={editingItem}
-                onSave={handleEditorSave}
+                key={editingNode.node.id}
+                node={editingNode.node}
+                onSave={handleNodeContentSave}
               />
             </div>
-          )}
+          ) : null}
         </DialogContent>
       </Dialog>
     </>

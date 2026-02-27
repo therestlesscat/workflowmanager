@@ -6,7 +6,7 @@
  * - Expanded state: Shows configuration details with prompt editor
  */
 
-import { memo, useRef, useCallback, useState } from "react";
+import { memo, useRef, useCallback, useMemo, useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useReportNodeHeight } from "@/hooks/useNodeHeights";
 import {
@@ -16,13 +16,16 @@ import {
 import { ModuleNodeShell } from "@/components/module-node/ModuleNodeShell";
 import {
   type LLMModule,
-  type SystemMessageItem,
-  type InputContent,
   getInputSummary,
   getOutputSchemaSummary,
   isContentRef,
 } from "./types";
-import { PromptEditor, type StateVariable } from "@/components/prompt-editor";
+import {
+  PromptEditor,
+  type PromptEditorGroup,
+  type PromptEditorNode,
+  type StateVariable,
+} from "@/components/prompt-editor";
 
 // =============================================================================
 // Types
@@ -177,10 +180,96 @@ function ExpandedView({
     });
   };
 
-  const handlePromptsSave = (
-    system: SystemMessageItem[],
-    input: InputContent
-  ) => {
+  const promptGroups = useMemo<PromptEditorGroup[]>(() => {
+    const systemItems = Array.isArray(module.inputs.system)
+      ? module.inputs.system
+      : module.inputs.system
+        ? [module.inputs.system]
+        : [];
+    const userItems = Array.isArray(module.inputs.input)
+      ? module.inputs.input
+      : module.inputs.input
+        ? [module.inputs.input]
+        : [];
+
+    return [
+      {
+        id: "system-prompts",
+        title: "System Prompts",
+        nodes: systemItems.map((content, index) => ({
+          id: `system:${index}`,
+          label: `System ${index + 1}`,
+          badge: "system",
+          content,
+          move: {
+            canReorderWithinParent: true,
+            canMoveAcrossParents: false,
+          },
+        })),
+        addActions: [
+          {
+            id: "add-system",
+            label: "+ Add System",
+            createNode: (): PromptEditorNode => ({
+              id: `system:new:${Date.now()}`,
+              label: "System",
+              badge: "system",
+              content: "",
+              move: {
+                canReorderWithinParent: true,
+                canMoveAcrossParents: false,
+              },
+            }),
+          },
+        ],
+      },
+      {
+        id: "user-prompts",
+        title: "User Prompts",
+        nodes: userItems.map((content, index) => ({
+          id: `user:${index}`,
+          label: `User ${index + 1}`,
+          badge: "user",
+          content,
+          move: {
+            canReorderWithinParent: true,
+            canMoveAcrossParents: false,
+          },
+        })),
+        addActions: [
+          {
+            id: "add-user",
+            label: "+ Add User",
+            createNode: (): PromptEditorNode => ({
+              id: `user:new:${Date.now()}`,
+              label: "User",
+              badge: "user",
+              content: "",
+              move: {
+                canReorderWithinParent: true,
+                canMoveAcrossParents: false,
+              },
+            }),
+          },
+        ],
+      },
+    ];
+  }, [module.inputs.input, module.inputs.system]);
+
+  const handlePromptsSave = (groups: PromptEditorGroup[]) => {
+    const systemGroup = groups.find((g) => g.id === "system-prompts");
+    const userGroup = groups.find((g) => g.id === "user-prompts");
+
+    const system = (systemGroup?.nodes || []).map((node) => node.content);
+    const user = (userGroup?.nodes || []).map((node) => node.content);
+
+    let input = "" as LLMModule["inputs"]["input"];
+    if (user.length === 1) {
+      input = user[0] as LLMModule["inputs"]["input"];
+    } else if (user.length > 1) {
+      input = user as LLMModule["inputs"]["input"];
+    }
+
     updateInputs({
       system: system.length > 0 ? system : undefined,
       input,
@@ -331,8 +420,7 @@ function ExpandedView({
       <PromptEditor
         open={isPromptEditorOpen}
         onOpenChange={setIsPromptEditorOpen}
-        system={module.inputs.system}
-        input={module.inputs.input}
+        groups={promptGroups}
         stateVariables={stateVariables}
         onSave={handlePromptsSave}
       />
