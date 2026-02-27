@@ -73,8 +73,6 @@ const nodeTypes = buildNodeTypes({
   placeholder: PlaceholderNode,
 });
 
-
-
 // =============================================================================
 // =============================================================================
 // Main Component
@@ -424,6 +422,7 @@ export function WorkflowEditorPage() {
               onPreviewWithOverride: async (moduleOverride: unknown) => {
                 const target = { step_id: step.step_id, module_name: module.name! };
                 const wf = buildWorkflowDefinitionWithOverride(target, moduleOverride);
+
                 await runtime.actions.runToModuleSilent(wf, target, [], {
                   mockModeOverride: true,
                 });
@@ -453,15 +452,7 @@ export function WorkflowEditorPage() {
                     target
                   );
 
-                  const isLastResponseForTarget =
-                    runtime.lastResponse?.progress?.current_step === target.step_id &&
-                    runtime.lastResponse?.progress?.current_module === target.module_name;
-
-                  if (
-                    isCurrentTarget &&
-                    isLastResponseForTarget &&
-                    runtime.lastResponse?.interaction_request
-                  ) {
+                  if (isCurrentTarget && runtime.lastResponse?.interaction_request) {
                     return runtime.lastResponse.interaction_request as InteractionRequest;
                   }
 
