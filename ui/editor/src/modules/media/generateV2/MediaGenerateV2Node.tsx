@@ -271,6 +271,11 @@ function getPromptMode(module: MediaGenerateV2Module): PromptMode {
   return module.inputs.prompt_config.prompt_mode === "multiple" ? "multiple" : "single";
 }
 
+function isMediaPreviewDebugEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem("debug.media.generateV2.preview") === "1";
+}
+
 function getProviderPromptsMap(
   module: MediaGenerateV2Module,
   provider: ProviderId
@@ -608,6 +613,24 @@ function ExpandedView({
     if (!onPreviewWithOverride || isPreviewRefreshing) return;
     const moduleOverride = buildPreviewModuleOverride();
     if (!moduleOverride) return;
+
+    if (isMediaPreviewDebugEnabled()) {
+      const promptConfig = moduleOverride.inputs.prompt_config;
+      const providerConfigs = promptConfig.provider_configs || {};
+      const providerSchemas = Object.fromEntries(
+        Object.entries(providerConfigs).map(([providerId, config]) => [
+          providerId,
+          asRecord(config)?.display_schema ?? null,
+        ])
+      );
+
+      console.groupCollapsed("[media.generateV2] Preview payload");
+      console.log("target providers:", moduleOverride.inputs.providers);
+      console.log("container_schema:", promptConfig.container_schema);
+      console.log("provider display_schema map:", providerSchemas);
+      console.log("full module override:", moduleOverride);
+      console.groupEnd();
+    }
 
     const runId = ++previewRequestSeqRef.current;
     setIsPreviewRefreshing(true);

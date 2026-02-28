@@ -22,6 +22,11 @@ import type {
   VirtualInteractionHistoryResponse,
 } from "./types";
 
+function isVirtualApiDebugEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem("debug.virtual.api") === "1";
+}
+
 /**
  * POST JSON to a virtual server endpoint and return typed response.
  */
@@ -29,6 +34,12 @@ async function postJson<T>(
   endpoint: string,
   body: Record<string, unknown>
 ): Promise<T> {
+  if (isVirtualApiDebugEnabled()) {
+    console.groupCollapsed(`[virtual-api] POST ${endpoint}`);
+    console.log("request body:", body);
+    console.groupEnd();
+  }
+
   const response = await fetch(`${VIRTUAL_API_URL}${endpoint}`, {
     method: "POST",
     credentials: "include",
