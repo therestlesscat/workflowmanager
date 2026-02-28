@@ -129,6 +129,7 @@ class MediaActor(ActorBase):
         interaction_id = payload["interaction_id"]
         provider_name = payload["provider"]
         action_type = payload["action_type"]
+        interaction_prompt_id = payload.get("prompt_id")
         params = payload["params"]
         source_data = payload.get("source_data")
 
@@ -141,9 +142,13 @@ class MediaActor(ActorBase):
                 "Missing required params.prompt_id for media generation"
             )
 
+        storage_prompt_id = interaction_prompt_id
+        if not isinstance(storage_prompt_id, str) or not storage_prompt_id.strip():
+            storage_prompt_id = prompt_id
+
         logger.info(
             f"[MediaActor] Starting {action_type} for "
-            f"provider={provider_name}, prompt_id={prompt_id}"
+            f"provider={provider_name}, prompt_id={prompt_id}, storage_prompt_id={storage_prompt_id}"
         )
 
         # Get provider instance
@@ -165,7 +170,7 @@ class MediaActor(ActorBase):
             workflow_run_id=workflow_run_id,
             interaction_id=interaction_id,
             provider=provider_name,
-            prompt_id=prompt_id,
+            prompt_id=storage_prompt_id,
             operation=action_type,
             request_params=params,
             source_data=source_data,
