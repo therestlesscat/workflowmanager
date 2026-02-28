@@ -14,64 +14,71 @@
           "layout_columns_sm": 2
         },
         "properties": {
-          "prompt_type": {
+          "prompt_id": {
             "type": "string",
-            "title": "Prompt Style",
+            "title": "Prompt Variant",
             "enum": [
-              "tag",
-              "natural"
+              "prompt_a",
+              "prompt_b",
+              "prompt_c"
             ],
             "enum_labels": {
-              "tag": "Tag-based",
-              "natural": "Natural Language"
+              "prompt_a": "Prompt A",
+              "prompt_b": "Prompt B",
+              "prompt_c": "Prompt C Negative"
             },
-            "default": "tag",
+            "default": "prompt_a",
             "_ux": {
               "input_type": "select",
               "enum_labels": {
-                "tag": "Tag-based",
-                "natural": "Natural Language"
+                "prompt_a": "Prompt A",
+                "prompt_b": "Prompt B",
+                "prompt_c": "Prompt C Negative"
               }
             },
             "controls": {
-              "tag_prompt": {
+              "prompt_a": {
                 "type": "visibility",
-                "visible_when": "tag"
+                "visible_when": "prompt_a"
               },
-              "natural_prompt": {
+              "prompt_b": {
                 "type": "visibility",
-                "visible_when": "natural"
+                "visible_when": "prompt_b"
+              },
+              "prompt_c": {
+                "type": "visibility",
+                "visible_when": "prompt_c"
               }
             }
           },
-          "tag_prompt": {
+          "prompt_a": {
             "type": "string",
-            "title": "Tag Prompt",
+            "title": "Prompt A",
             "_ux": {
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "tag_prompt"
+              "source_field": "prompt_a"
             }
           },
-          "natural_prompt": {
+          "prompt_b": {
             "type": "string",
-            "title": "Natural Prompt",
+            "title": "Prompt B",
             "_ux": {
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "natural_prompt"
+              "source_field": "prompt_b"
             }
           },
-          "negative_prompt": {
+          "prompt_c": {
             "type": "string",
-            "title": "Negative Prompt",
+            "title": "Prompt C Negative",
             "_ux": {
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "negative_prompt"
+              "source_field": "prompt_c"
             }
           },
           "category": {
@@ -233,19 +240,19 @@
       }
     },
     "properties": {
-      "tag_prompt": {
+      "prompt_a": {
         "type": "string",
         "_ux": {
           "display": false
         }
       },
-      "natural_prompt": {
+      "prompt_b": {
         "type": "string",
         "_ux": {
           "display": false
         }
       },
-      "negative_prompt": {
+      "prompt_c": {
         "type": "string",
         "_ux": {
           "display": false

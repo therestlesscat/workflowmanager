@@ -14,6 +14,13 @@
           "layout_columns_sm": 2
         },
         "properties": {
+          "prompt_id": {
+            "type": "string",
+            "default": "prompt",
+            "_ux": {
+              "display": "hidden"
+            }
+          },
           "_text": {
             "type": "string",
             "title": "Prompt",
@@ -22,7 +29,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "default.prompt"
+              "source_field": "prompt"
             }
           },
           "aspect_ratio": {
@@ -95,27 +102,19 @@
       }
     },
     "properties": {
-      "default": {
-        "type": "object",
+      "prompt": {
+        "type": "string",
         "_ux": {
-          "display": "passthrough"
-        },
-        "properties": {
-          "prompt": {
-            "type": "string",
-            "_ux": {
-              "display": false
-            }
-          },
-          "style_notes": {
-            "type": "string",
-            "_ux": {
-              "display": true,
-              "display_label": "Style",
-              "highlight": true,
-              "highlight_color": "#7B68EE"
-            }
-          }
+          "display": false
+        }
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Style",
+          "highlight": true,
+          "highlight_color": "#7B68EE"
         }
       }
     }

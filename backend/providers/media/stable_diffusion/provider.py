@@ -18,7 +18,7 @@ import base64
 import logging
 import requests
 import threading
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from ..base import (
     MediaProviderBase,
@@ -793,42 +793,32 @@ class StableDiffusionProvider(MediaProviderBase):
 
     def format_params(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Apply prompt selection and category-specific enforcement.
+        Apply category-specific enforcement.
 
-        First selects the correct prompt based on prompt_type:
-        - "tag": Uses tag_prompt field
-        - "natural": Uses natural_prompt field
-        - If neither, uses existing prompt field
+        Prepends positive_prompt_enforcement to selected prompt field
+        identified by prompt_id and appends
+        negative_prompt_enforcement to negative_prompt.
+
+        Selected prompt field is not remapped to a generic "prompt" key.
+        Runtime selection is handled by prompt_id.
 
         Then applies category-specific enforcement:
-        - Prepends positive_prompt_enforcement to prompt
+        - Prepends positive_prompt_enforcement to selected prompt field
         - Appends negative_prompt_enforcement to negative_prompt
 
         Args:
             params: Generation parameters dict containing:
-                - prompt_type: "tag" or "natural" for prompt selection
-                - tag_prompt: Tag-based prompt text
-                - natural_prompt: Natural language prompt text
+                - prompt_id: selected prompt field key
                 - category: Category ID for enforcement lookup
                 - negative_prompt: User's negative prompt text
 
         Returns:
-            Modified params dict with prompt selected and enforcement applied.
+            Modified params dict with enforcement applied.
         """
         # Create a copy to avoid mutating the original
         result = params.copy()
 
-        # Step 1: Select prompt based on prompt_type
-        prompt_type = result.get("prompt_type")
-        if prompt_type == "tag" and "tag_prompt" in result:
-            result["prompt"] = result["tag_prompt"]
-            logger.debug("[StableDiffusion] Using tag_prompt as prompt")
-        elif prompt_type == "natural" and "natural_prompt" in result:
-            result["prompt"] = result["natural_prompt"]
-            logger.debug("[StableDiffusion] Using natural_prompt as prompt")
-        # else: keep existing prompt (if any)
-
-        # Step 2: Apply category enforcement
+        # Apply category enforcement
         category = result.get("category")
         if not category:
             return result
@@ -848,11 +838,14 @@ class StableDiffusionProvider(MediaProviderBase):
         # Apply positive prompt enforcement (prepend)
         positive_enforcement = enforcement.get("positive_prompt_enforcement", "")
         if positive_enforcement:
-            current_prompt = result.get("prompt", "")
-            result["prompt"] = f"{positive_enforcement},{current_prompt}"
-            logger.debug(
-                f"[StableDiffusion] Applied positive enforcement for {category}"
-            )
+            prompt_id = result.get("prompt_id")
+            if isinstance(prompt_id, str) and prompt_id:
+                current_prompt = result.get(prompt_id, "")
+                if isinstance(current_prompt, str):
+                    result[prompt_id] = f"{positive_enforcement},{current_prompt}"
+                    logger.debug(
+                        f"[StableDiffusion] Applied positive enforcement for {category}"
+                    )
 
         # Apply negative prompt enforcement (append)
         negative_enforcement = enforcement.get("negative_prompt_enforcement", "")
@@ -965,5 +958,55 @@ class StableDiffusionProvider(MediaProviderBase):
                 "negative_prompt",
                 "style_notes",
             ],
+            "additionalProperties": False,
+        }
+
+    @classmethod
+    def get_prompt_output_schema_for_action(
+        cls,
+        action_type: str,
+        prompt_ids: List[str],
+        prompt_descriptions: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        base = cls.get_data_schema_for_action(action_type)
+        if not isinstance(base, dict) or not base:
+            return {}
+
+        properties = dict(base.get("properties") or {})
+        required = list(base.get("required") or [])
+        base_prompt_props = {
+            key: value
+            for key, value in properties.items()
+            if key in {"tag_prompt", "natural_prompt", "negative_prompt"}
+        }
+
+        for key in ["tag_prompt", "natural_prompt", "negative_prompt"]:
+            properties.pop(key, None)
+        required = [
+            field
+            for field in required
+            if field not in {"tag_prompt", "natural_prompt", "negative_prompt"}
+        ]
+
+        descriptions = prompt_descriptions or {}
+        for prompt_id in prompt_ids:
+            field_schema: Dict[str, Any] = {"type": "string"}
+            description = descriptions.get(prompt_id)
+            if isinstance(description, str) and description.strip():
+                field_schema["description"] = description.strip()
+            else:
+                base_schema = base_prompt_props.get(prompt_id)
+                if isinstance(base_schema, dict):
+                    base_description = base_schema.get("description")
+                    if isinstance(base_description, str) and base_description.strip():
+                        field_schema["description"] = base_description.strip()
+            properties[prompt_id] = field_schema
+            if prompt_id not in required:
+                required.append(prompt_id)
+
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": required,
             "additionalProperties": False,
         }

@@ -14,10 +14,40 @@
           "layout_columns_sm": 2
         },
         "properties": {
-          "_text": {
+          "prompt_id": {
             "type": "string",
-            "title": "Prompt",
-            "destination_field": "prompt",
+            "title": "Prompt Variant",
+            "enum": [
+              "positive_prompt",
+              "negative_prompt"
+            ],
+            "enum_labels": {
+              "positive_prompt": "Positive Prompt",
+              "negative_prompt": "Negative Prompt"
+            },
+            "default": "positive_prompt",
+            "_ux": {
+              "input_type": "select",
+              "col_span": "full",
+              "enum_labels": {
+                "positive_prompt": "Positive Prompt",
+                "negative_prompt": "Negative Prompt"
+              }
+            },
+            "controls": {
+              "positive_prompt": {
+                "type": "visibility",
+                "visible_when": "positive_prompt"
+              },
+              "negative_prompt": {
+                "type": "visibility",
+                "visible_when": "negative_prompt"
+              }
+            }
+          },
+          "positive_prompt": {
+            "type": "string",
+            "title": "Positive Prompt",
             "_ux": {
               "input_type": "textarea",
               "col_span": "full",

@@ -79,8 +79,9 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Primary music generation prompt"
                 }
               },
               "display_schema": {

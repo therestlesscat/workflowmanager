@@ -351,6 +351,23 @@ class MediaProviderBase(ABC):
         """
         return {}
 
+    @classmethod
+    def get_prompt_output_schema_for_action(
+        cls,
+        action_type: str,
+        prompt_ids: List[str],
+        prompt_descriptions: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Build provider prompt-output schema for generateV2.
+
+        Providers can override this to place workflow prompt IDs in provider-
+        specific locations. Default behavior returns get_data_schema_for_action.
+        """
+        del prompt_ids
+        del prompt_descriptions
+        return cls.get_data_schema_for_action(action_type)
+
     def format_params(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """
         Format/transform generation parameters before execution.

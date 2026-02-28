@@ -82,8 +82,9 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Midjourney prompt text"
                 }
               },
               "display_schema": {
@@ -97,8 +98,9 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Leonardo prompt text"
                 }
               },
               "display_schema": {
@@ -112,8 +114,9 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "OpenAI image prompt text"
                 }
               },
               "display_schema": {
@@ -127,8 +130,17 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "tag_prompt": {
+                  "label": "Tag Prompt",
+                  "description": "Token-based Stable Diffusion prompt with weighted tags"
+                },
+                "natural_prompt": {
+                  "label": "Natural Prompt",
+                  "description": "Natural language Stable Diffusion prompt"
+                },
+                "negative_prompt": {
+                  "label": "Negative Prompt",
+                  "description": "Negative prompt listing artifacts and failures to avoid"
                 }
               },
               "display_schema": {

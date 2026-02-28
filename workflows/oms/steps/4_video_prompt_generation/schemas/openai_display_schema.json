@@ -14,6 +14,13 @@
           "layout_columns_sm": 2
         },
         "properties": {
+          "prompt_id": {
+            "type": "string",
+            "default": "prompt",
+            "_ux": {
+              "display": "hidden"
+            }
+          },
           "_text": {
             "type": "string",
             "title": "Prompt",

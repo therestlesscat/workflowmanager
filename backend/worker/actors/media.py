@@ -129,9 +129,17 @@ class MediaActor(ActorBase):
         interaction_id = payload["interaction_id"]
         provider_name = payload["provider"]
         action_type = payload["action_type"]
-        prompt_id = payload["prompt_id"]
         params = payload["params"]
         source_data = payload.get("source_data")
+
+        if not isinstance(params, dict):
+            raise GenerationError("Media payload params must be an object")
+
+        prompt_id = params.get("prompt_id")
+        if not isinstance(prompt_id, str) or not prompt_id.strip():
+            raise GenerationError(
+                "Missing required params.prompt_id for media generation"
+            )
 
         logger.info(
             f"[MediaActor] Starting {action_type} for "
@@ -170,7 +178,11 @@ class MediaActor(ActorBase):
             generation_params = provider.format_params(params)
 
             # Prepare arguments based on action type (using enriched params)
-            prompt = generation_params.get("prompt", "")
+            prompt = generation_params.get(prompt_id)
+            if not isinstance(prompt, str) or not prompt.strip():
+                raise GenerationError(
+                    f"Missing or empty prompt text for selected prompt_id '{prompt_id}'"
+                )
             method_params = {k: v for k, v in generation_params.items() if k != "prompt"}
 
             # Extract additional fields from source_data that may not be in params

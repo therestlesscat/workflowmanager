@@ -14,15 +14,55 @@
           "layout_columns_sm": 2
         },
         "properties": {
-          "_text": {
+          "prompt_id": {
             "type": "string",
-            "title": "Prompt",
-            "destination_field": "prompt",
+            "title": "Prompt Variant",
+            "enum": [
+              "phoenix_1_0",
+              "anime_xl"
+            ],
+            "enum_labels": {
+              "phoenix_1_0": "Phoenix 1.0",
+              "anime_xl": "Anime XL"
+            },
+            "default": "phoenix_1_0",
+            "_ux": {
+              "input_type": "select",
+              "col_span": "full",
+              "enum_labels": {
+                "phoenix_1_0": "Phoenix 1.0",
+                "anime_xl": "Anime XL"
+              }
+            },
+            "controls": {
+              "phoenix_1_0": {
+                "type": "visibility",
+                "visible_when": "phoenix_1_0"
+              },
+              "anime_xl": {
+                "type": "visibility",
+                "visible_when": "anime_xl"
+              }
+            }
+          },
+          "phoenix_1_0": {
+            "type": "string",
+            "title": "Phoenix 1.0 Prompt",
             "_ux": {
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "prompt"
+              "source_field": "phoenix_1_0"
+            }
+          },
+          "anime_xl": {
+            "type": "string",
+            "title": "Anime XL Prompt",
+            "_ux": {
+              "input_type": "textarea",
+              "col_span": "full",
+              "rows": 4,
+              "source_field": "anime_xl"
             }
           },
           "model_id": {
@@ -160,7 +200,13 @@
       }
     },
     "properties": {
-      "prompt": {
+      "phoenix_1_0": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "anime_xl": {
         "type": "string",
         "_ux": {
           "display": false

@@ -111,9 +111,19 @@
           },
           "provider_configs": {
             "leonardo": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/motion_2_0_instructions.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "positive_prompt": {
+                  "label": "Positive Prompt",
+                  "description": "Primary motion prompt describing selected animated elements"
+                },
+                "negative_prompt": {
+                  "label": "Negative Prompt",
+                  "description": "Elements and motion artifacts that must remain blocked"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/leonardo_display_schema.json",
@@ -121,9 +131,15 @@
               }
             },
             "openai": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/midjourney_animate_instructions.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Primary Sora motion prompt"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/openai_display_schema.json",

@@ -74,9 +74,15 @@
           },
           "provider_configs": {
             "elevenlabs": {
-              "prompt": {
+              "provider_prompt": {
                 "$ref": "prompts/music_prompts_provider_elevenlabs.txt",
                 "type": "text"
+              },
+              "prompts": {
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Primary music generation prompt"
+                }
               },
               "display_schema": {
                 "$ref": "schemas/elevenlabs_display_schema.json",

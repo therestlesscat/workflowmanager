@@ -16,7 +16,7 @@ import os
 import base64
 import logging
 import requests
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from ..base import (
     MediaProviderBase,
@@ -485,5 +485,40 @@ class ElevenLabsProvider(MediaProviderBase):
                 }
             },
             "required": ["data"],
+            "additionalProperties": False,
+        }
+
+    @classmethod
+    def get_prompt_output_schema_for_action(
+        cls,
+        action_type: str,
+        prompt_ids: List[str],
+        prompt_descriptions: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        if action_type != "txt2audio":
+            return {}
+
+        properties: Dict[str, Any] = {
+            "style_notes": {
+                "type": "string",
+                "description": "Brief note on arrangement, pacing, and sonic identity",
+            }
+        }
+        required: List[str] = ["style_notes"]
+
+        descriptions = prompt_descriptions or {}
+        for prompt_id in prompt_ids:
+            field_schema: Dict[str, Any] = {"type": "string"}
+            description = descriptions.get(prompt_id)
+            if isinstance(description, str) and description.strip():
+                field_schema["description"] = description.strip()
+            properties[prompt_id] = field_schema
+            if prompt_id not in required:
+                required.append(prompt_id)
+
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": required,
             "additionalProperties": False,
         }

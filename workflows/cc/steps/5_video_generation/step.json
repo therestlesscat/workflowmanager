@@ -111,8 +111,13 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "positive_prompt": {
+                  "label": "Positive Prompt",
+                  "description": "Primary motion prompt describing desired video action"
+                },
+                "negative_prompt": {
+                  "label": "Negative Prompt",
+                  "description": "Prompt for unwanted motion/artifacts to avoid"
                 }
               },
               "display_schema": {
@@ -126,8 +131,9 @@
                 "type": "text"
               },
               "prompts": {
-                "default": {
-                  "label": "Default"
+                "prompt": {
+                  "label": "Prompt",
+                  "description": "Primary Sora video prompt"
                 }
               },
               "display_schema": {

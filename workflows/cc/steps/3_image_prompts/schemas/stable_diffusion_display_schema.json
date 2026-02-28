@@ -14,33 +14,33 @@
           "layout_columns_sm": 2
         },
         "properties": {
-          "prompt_type": {
+          "prompt_id": {
             "type": "string",
             "title": "Prompt Style",
             "enum": [
-              "tag",
-              "natural"
+              "tag_prompt",
+              "natural_prompt"
             ],
             "enum_labels": {
-              "tag": "Tag-based",
-              "natural": "Natural Language"
+              "tag_prompt": "Tag-based",
+              "natural_prompt": "Natural Language"
             },
-            "default": "tag",
+            "default": "tag_prompt",
             "_ux": {
               "input_type": "select",
               "enum_labels": {
-                "tag": "Tag-based",
-                "natural": "Natural Language"
+                "tag_prompt": "Tag-based",
+                "natural_prompt": "Natural Language"
               }
             },
             "controls": {
               "tag_prompt": {
                 "type": "visibility",
-                "visible_when": "tag"
+                "visible_when": "tag_prompt"
               },
               "natural_prompt": {
                 "type": "visibility",
-                "visible_when": "natural"
+                "visible_when": "natural_prompt"
               }
             }
           },
@@ -51,7 +51,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "default.tag_prompt"
+               "source_field": "tag_prompt"
             }
           },
           "natural_prompt": {
@@ -61,7 +61,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "default.natural_prompt"
+               "source_field": "natural_prompt"
             }
           },
           "negative_prompt": {
@@ -71,7 +71,7 @@
               "input_type": "textarea",
               "col_span": "full",
               "rows": 4,
-              "source_field": "default.negative_prompt"
+               "source_field": "negative_prompt"
             }
           },
           "category": {
@@ -233,39 +233,31 @@
       }
     },
     "properties": {
-      "default": {
-        "type": "object",
+      "tag_prompt": {
+        "type": "string",
         "_ux": {
-          "display": "passthrough"
-        },
-        "properties": {
-          "tag_prompt": {
-            "type": "string",
-            "_ux": {
-              "display": false
-            }
-          },
-          "natural_prompt": {
-            "type": "string",
-            "_ux": {
-              "display": false
-            }
-          },
-          "negative_prompt": {
-            "type": "string",
-            "_ux": {
-              "display": false
-            }
-          },
-          "style_notes": {
-            "type": "string",
-            "_ux": {
-              "display": true,
-              "display_label": "Style",
-              "highlight": true,
-              "highlight_color": "#9B59B6"
-            }
-          }
+          "display": false
+        }
+      },
+      "natural_prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "negative_prompt": {
+        "type": "string",
+        "_ux": {
+          "display": false
+        }
+      },
+      "style_notes": {
+        "type": "string",
+        "_ux": {
+          "display": true,
+          "display_label": "Style",
+          "highlight": true,
+          "highlight_color": "#9B59B6"
         }
       }
     }

@@ -23,7 +23,7 @@ import base64
 import logging
 import time
 import requests
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from ..base import (
     MediaProviderBase,
@@ -1164,3 +1164,46 @@ class OpenAIProvider(MediaProviderBase):
             }
 
         return {}
+
+    @classmethod
+    def get_prompt_output_schema_for_action(
+        cls,
+        action_type: str,
+        prompt_ids: List[str],
+        prompt_descriptions: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        base = cls.get_data_schema_for_action(action_type)
+        if not isinstance(base, dict) or not base:
+            return {}
+
+        prompt_slots_by_action = {
+            "txt2img": {"prompt"},
+            "img2vid": {"prompt"},
+        }
+        prompt_slots = prompt_slots_by_action.get(action_type, set())
+
+        properties = dict(base.get("properties") or {})
+        required = [
+            field for field in list(base.get("required") or [])
+            if field not in prompt_slots
+        ]
+
+        for slot in prompt_slots:
+            properties.pop(slot, None)
+
+        descriptions = prompt_descriptions or {}
+        for prompt_id in prompt_ids:
+            field_schema: Dict[str, Any] = {"type": "string"}
+            description = descriptions.get(prompt_id)
+            if isinstance(description, str) and description.strip():
+                field_schema["description"] = description.strip()
+            properties[prompt_id] = field_schema
+            if prompt_id not in required:
+                required.append(prompt_id)
+
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": required,
+            "additionalProperties": False,
+        }
